@@ -1,8 +1,65 @@
 # lint-anything
 
-Check anything against plain-English policies, judged by the decision model of your choice: any model served behind a System One, OpenAI Decisions, or Gemini Decisions endpoint, or, with no endpoint set, a Cloudflare model on Workers AI ([Clef](https://developers.cloudflare.com/workers-ai/models/clef/) unless you name another). A policy's selector decides what is checked: parts of files, facts derived from them, a repository's history, a third-party service, and images, audio, and video, for models that take them.
+**Never tell your coding agent the same thing twice.** Turn feedback into a plain-English check that travels with the repository.
+
+> Move that VIP discount out of checkout. Remember this. Pricing decisions belong in the pricing service.
+
+The agent fixes checkout and writes a policy. It replays the mistake and the fix with your decision model before saving the rule. When a fresh session adds a free-shipping threshold to another handler, the same check can catch it before the agent finishes.
+
+## Install the agent skill
+
+For automatic setup, [copy the setup prompt](https://lint-anything.dev/) and paste it into Codex or Claude Code in a trusted Git repository. With the published 0.9.0 package, the prompt uses project instructions to run checks. For the CLI alone, skip to [Run](#run).
+
+The Stop hook and replay helper require a build that includes `setup.js`. To use them with this checkout, run `bun install`, `bun run build` and `bun pm pack` here first. In the target project, use `bun add -d /path/to/the-package.tgz` in place of the registry install below. Run the commands at the project root with [Bun](https://bun.sh) 1.2.23 or later.
+
+```sh
+bun add -d @andrueandersoncs/lint-anything
+
+# Pick the agent you use
+bun node_modules/@andrueandersoncs/lint-anything/setup.js codex
+# or
+bun node_modules/@andrueandersoncs/lint-anything/setup.js claude
+```
+
+Setup links the [skill](skills/lint-anything/SKILL.md) to the installed package, adds a project Stop hook and excludes `.lint-anything/cache/` from Git. It requires symlink support and a POSIX shell. It leaves existing skills in place and merges the hook into existing JSON settings. Run it again to restore a missing link or hook.
+
+| Agent | Project skill link | Project hook |
+| --- | --- | --- |
+| [Codex](https://developers.openai.com/codex/hooks/) | `.agents/skills/lint-anything` | `.codex/hooks.json` |
+| [Claude Code](https://code.claude.com/docs/en/hooks#stop) | `.claude/skills/lint-anything` | `.claude/settings.json` |
+
+[Connect a decision model](#choosing-a-decision-model) with the project's environment or an untracked `.env.local`. Review the hook and policies before enabling them in a new session. **Selectors execute shell commands, and your model receives the selected content.** Review changes to selectors and their dependencies just as you would a build script.
+
+### Try it in chat
+
+- **Remember this.** Give your agent a correction like the checkout example above. It checks the original and the fix, saves a verified example alongside the rule, then scans the project for similar mistakes.
+- **Learn this codebase.** Ask the agent to read AGENTS.md, CLAUDE.md and contributor docs, find one clear rule that requires judgment, and demonstrate it on a pair of examples. Ask for a shortlist first if you only want suggestions.
+
+The agent writes a normal policy under `.lint-anything/rules/`. Commit it, its example in `.lint-anything/examples/`, the skill link and the hook configuration to share the check. Each checkout needs its own dependencies and model access.
+
+The hook runs the installed CLI at the Git root at the end of a turn once policies exist. A violation asks the agent to investigate once, even if it later decides the finding was a false alarm. A follow-up stop never requests another continuation. Reviews, inconclusive results and setup errors produce a notice. The hook has a 120-second timeout. To disable automatic checks, remove just the Stop entry whose command ends in `lint-anything/scripts/stop.js`. Manual runs still work.
+
+### Replay the example
+
+Run this with a configured model, even in a project with no active policies.
+
+```sh
+skill=node_modules/@andrueandersoncs/lint-anything/skills/lint-anything
+bun "$skill/scripts/replay.js" "$skill/examples/thin-routes.md" "$skill/examples/thin-routes.json"
+```
+
+A [sample policy](skills/lint-anything/examples/thin-routes.md) and [two revisions of checkout](skills/lint-anything/examples/thin-routes.json) produced these results with Clef.
+
+```text
+before  src/routes/checkout.ts:2  violation
+after   src/routes/checkout.ts:2  pass
+```
+
+The helper uses separate temporary directories with one source file at the same relative path in each. It links the project's `node_modules` and `.lint-anything/lib` for selectors, uses the normal answer cache and leaves the working file untouched. The selector must emit a matching path and line range on both sides. A missed line, uncertain verdict on the fix or missed violation fails verification. One pair checks that correction only. For broader evidence, [score the policy against labeled files](#tuning-against-labels).
 
 ## Run
+
+Check anything against plain-English policies, judged by the decision model of your choice: any model served behind a System One, OpenAI Decisions, or Gemini Decisions endpoint, or, with no endpoint set, a Cloudflare model on Workers AI ([Clef](https://developers.cloudflare.com/workers-ai/models/clef/) unless you name another). A policy's selector decides what is checked: parts of files, facts derived from them, a repository's history, a third-party service, and images, audio, and video, for models that take them.
 
 Requires [Bun](https://bun.sh) 1.2.23 or later, plus whatever your policies' selectors call (`rg`, `jq`, and `ast-grep` are common; none are bundled).
 
@@ -129,7 +186,7 @@ A missing rules directory, one with no `.md` files, or an invalid policy stops t
 
 Policies are meant to be written and tuned by a coding agent: give it the rule you want and let it iterate on the selector, the body, and the criteria together, measured against labeled code (below). Because the CLI adds nothing, any way of asking the model that a request can express is available to a policy. `evals/corpus/selectors-excerpts/` is the earlier CLI's whole-file judging written as policies: its selector cuts files into 1,000-byte excerpts, and its body and criteria are that CLI's own words.
 
-`skills/lint-anything/SKILL.md` is an agent skill covering running the CLI, acting on findings, sorting a project's AGENTS.md or contributor docs into what becomes a policy and what doesn't, writing and tuning policies, and the pitfalls selectors run into. It ships in the package (`node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/`) with its bundled `scripts/score.js` and `scripts/select.js` helpers; copy that directory into a coding agent's skills directory.
+The [agent skill](skills/lint-anything/SKILL.md) includes guides for [writing selectors and policies](skills/lint-anything/references/policies.md), [tuning](skills/lint-anything/references/tuning.md) and [interpreting findings](skills/lint-anything/references/running.md). It ships with `replay.js`, `score.js` and `select.js`. See [installation](#install-the-agent-skill) for project setup.
 
 ### Tuning against labels
 
@@ -234,8 +291,8 @@ An error that stops the run (exit `2`) is printed to stderr as one line, `error:
 bun install
 bunx tsc --noEmit
 bun index.ts              # run from source
-bun run build             # dist/cli.js (the `lint-anything` bin), skills/lint-anything/scripts/{score,select}.js, dist/lib.js and dist/types (the library)
-bun pm pack               # the tarball npm would get: dist/cli.js, dist/lib.js, dist/types, skills/ (with score.js and select.js), README, LICENSE
+bun run build             # dist/cli.js (the `lint-anything` bin), skills/lint-anything/scripts/{replay,score,select}.js, dist/lib.js and dist/types (the library)
+bun pm pack               # the tarball npm would get: dist/cli.js, dist/lib.js, dist/types, setup.js, skills/, README, LICENSE
 npm publish               # runs prepublishOnly (type check, build) first; the package is public
 ```
 

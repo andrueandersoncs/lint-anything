@@ -1,0 +1,59 @@
+## Testing and tuning a policy
+
+Tune against labeled code, not against findings you happen to see. A policy tuned until it fits the cases you looked at gets worse on the ones you didn't: on the evals, one rule's selector improved on the tuning half and lost 0.06 AUROC on the held-out half.
+
+1. **Run the selector by hand** from the project root and read its items. This is the only way to see what the model will be asked, and the only way to catch a selector that silently emits nothing:
+   ```sh
+   sh -c "$(bun -e 'const [, fm] = (await Bun.file(process.argv[1]).text()).match(/^---\r?\n(.*?)\r?\n---/s); console.log(Bun.YAML.parse(fm).select)' .lint-anything/rules/<name>.md)" < /dev/null | head
+   ```
+   The `< /dev/null` matters: without it, `rg` and similar tools search stdin instead of the directory. Count the items with `| wc -l`.
+2. **Label dev files** in `.lint-anything/labels/<name>.jsonl` (the policy's name, subdirectories included), with `"split": "dev"`. Commit it with the policy. Label no test files yet: they are labeled for a decision (step 6). See "Labels" below.
+3. **Score** the policy from the project root with the script in this skill's directory:
+   ```sh
+   bun <this skill's directory>/scripts/score.js <name>
+   ```
+   It runs the selector, judges only the items in labeled files (answers share the CLI's cache), and prints per split: labels, violations reached by some item, AUROC with a 95% interval, caught, surfaced, false alarms, and ambiguous files given `review`. Then it lists the **dev** files the policy gets wrong and the labeled violations no item contains. Test files are summarized but never listed: they are held out.
+4. **Fix reach first.** A labeled violation in no item can't be found by any wording; change the selector until "violations reached" is complete.
+5. **Change a copy and compare on dev.** Edit a candidate copy outside the rules directory and score both:
+   ```sh
+   cp .lint-anything/rules/<name>.md /tmp/<name>.candidate.md   # edit the copy
+   bun <this skill's directory>/scripts/score.js <name> /tmp/<name>.candidate.md
+   ```
+   The comparison gives candidate − current per split with paired 95% intervals. Try as many candidates as you like, and choose among them on dev.
+6. **Decide once, on freshly labeled test files.** When you have the candidate you would adopt, label files never labeled for this policy, with `"split": "test"`, and score the candidate against the current policy once. Adopt it only if test improves outside noise (the interval excludes 0) and nothing on test gets worse outside noise; then copy it over the policy. For a new policy, the decision is whether its test numbers are good enough to rely on it.
+7. **A test split that has decided is spent.** Whatever you decided, change those files' `split` to `dev`: they become tuning data, and the next decision gets newly labeled test files. Never score a second candidate against test files that have already decided, and never go looking for a candidate that passes them. On the evals, checking candidate after candidate against one test split adopted a candidate no better than the current policy in 23% of tuning runs within ten candidates (10 violating and 10 clean test files; 34% with 20 + 20). The adopted candidate's gain on those test files, +0.16 AUROC, was −0.005 on fresh files. Picking on dev and deciding once stayed at 2–7%. Labels the project already has with `"split": "test"` that candidates have been compared on are spent too.
+8. Intervals are wide with few labels. With fewer than about 10 violating and 10 clean files per split, most differences are within noise: label more instead of reading meaning into decimals. More test files don't make a reused test split safe: narrower intervals let noise pass more often.
+
+### Labels
+
+One JSON object per line, one per labeled file:
+
+```jsonl
+{"path": "src/orders/export.ts", "label": "violates", "lines": [[41, 58]], "split": "dev", "note": "flag parameter `dryRun` switches behavior"}
+{"path": "src/orders/quota.ts", "label": "complies", "split": "test"}
+{"path": "src/legacy/sync.ts", "label": "ambiguous", "split": "dev", "note": "models split; user: depends on whether retries count"}
+{"item": "9acebc18", "label": "violates", "split": "test", "note": "for items without a path (commits): their id"}
+```
+
+- `label` is `violates`, `complies`, or `ambiguous`. A violating file gives `lines`: the 1-based inclusive range of each violation in it. An item of that file counts as a violation when its lines overlap one of the ranges, and as clean otherwise; so labels stay valid when the selector changes.
+- A file's score is its highest item score, as a lint run reports it; a file with no items scores 0.
+- `split` is `dev` (tune on it) or `test` (labeled fresh for one decision, then changed to `dev`). For a decision, label at least about 10 violating and 10 clean test files.
+- Label real code the selector covers: a sample of files, plus files you know violate. Planted violations (code edited to break the rule) are easier to catch than real ones; use them only to check reach, and say so in `note`.
+
+**How to label.** Label each file independently with **two or three different models** (for example subagents running models from different families), each given the rule and the file and asked for a label and the violating line ranges.
+- Where they agree, record the label.
+- Where they disagree, or any of them calls it ambiguous, **ask the user** about that file, showing the rule, the code, and each model's reasoning. Record what the user decides; if the user says reasonable reviewers could disagree, record `ambiguous`. Ambiguous files are left out of AUROC and counted as right when they land in `review`.
+- One model alone labels with its own reading of the rule, and tuning against those labels only makes the policy agree with that reading.
+
+The lint-anything repository has worked examples: 21 policies in `evals/corpus/policies/` and the source of the bundled `scripts/select.js` helpers in `evals/steps/`. Its evals score them the same way, against a labeled corpus. `$EVAL_STEPS` exists only inside those evals; in real projects use `scripts/select.js` (or copy it into `.lint-anything/lib/`).
+
+## Quick checklist for a tuned policy
+
+- [ ] The file is in `.lint-anything/rules/`, ends in `.md`, and has a descriptive name (it is printed on every finding).
+- [ ] `select: |` is a block literal and the selector runs by hand from the project root with `< /dev/null`; its item count is plausible and it reaches the known violations.
+- [ ] The selector can't fail silently (no unguarded failure early in a pipe) and doesn't stop the run when nothing matches.
+- [ ] `criteria.true` describes a **violation**, specifically. `criteria.false` covers compliant items **and** items the rule doesn't govern.
+- [ ] The body holds only what the model should read: a one-line framing, then `Rule:` and a precise rule with exemptions.
+- [ ] Facts are computed in the selector, not left for the model to derive.
+- [ ] `.lint-anything/labels/<name>.jsonl` labels files (labels from two or three models, disagreements settled by the user), and `score.js` reaches every labeled violation.
+- [ ] Each change was picked on dev and decided once on freshly labeled test files, which then moved to dev.

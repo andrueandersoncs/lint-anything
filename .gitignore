@@ -6,6 +6,7 @@ out
 dist
 # the skill's bundled scripts, built by `bun run build`
 skills/lint-anything/scripts/score.js
+skills/lint-anything/scripts/replay.js
 skills/lint-anything/scripts/select.js
 *.tgz
 

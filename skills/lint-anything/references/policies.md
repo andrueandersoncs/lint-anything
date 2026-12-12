@@ -1,0 +1,156 @@
+## Turning AGENTS.md into policies
+
+Projects already write their rules down: AGENTS.md, CLAUDE.md, CONTRIBUTING, style guides. Only some of those lines are rules a policy can check, and those are worded to guide someone writing code, not to judge it. Triage the document before writing any policy.
+
+1. **Collect the instructions.** An instruction tells someone to do or not do something: an imperative ("Use `Bun.file`", "Don't create `utils.ts` files") or a must, should, or never. A mention is not an instruction: "The CLI is built on Effect" describes the project; "Model dependencies as Effect services" instructs. Rationale, examples, and code blocks are context for the instruction they sit next to.
+   - **One rule, one entry.** Merge restatements of the same rule. Fold a heading-like line ("Default to Bun") into the bullets under it.
+   - **Split a line only where its parts get different answers in step 2**, and quote each part on its own. "Aim for sub-2s tests. Wait on a condition rather than `sleep`" is two instructions: test timings show nowhere the repository keeps, but `sleep` shows in test code. "Use `bun run`, not `npm run`" is a script in `package.json` and docs, and nowhere in the commands an agent types.
+   - **A pointer stands for its target.** "Follow `docs/testing.md`" means: triage the rules in that file. List a pointer whose target you can't read as untriaged.
+2. **Ask two questions of each instruction.**
+   - **Where would a violation show?** In code; in another record a selector can fetch (commit messages and diffs from `git log`, PR titles and descriptions from the forge's API, such as `gh api`, docs files); or nowhere (how an agent works or talks, whether it asked first). An instruction to run something shows where its result would: "run `make fmt` after edits" shows as unformatted code, and "read the guide first" shows nowhere. Count a record only if it shows the violation itself, not a hint of it.
+   - **What decides it?** A *script* that is right every time: a banned import, a count, a regex on a commit title. A *pattern, then judgment*: a pattern finds the candidates, and deciding needs reading what they mean ("no `any` unless a comment says why", "`!` instead of `?.` when the value always exists"). *Judgment* alone: a name that doesn't match its behavior, a comment that says what instead of why, a function doing two jobs.
+
+   | Shows | Decided by | Goes to |
+   | --- | --- | --- |
+   | nowhere | | Stays prose in AGENTS.md, or a git or agent hook (outside lint-anything) |
+   | in code or a record | a script | The project's linter, compiler options, or CI, if it covers the rule or can be configured to (read the lint config and CI first). Otherwise a policy whose selector emits only the items that break it, so the model only confirms |
+   | in code or a record | a pattern, then judgment | A policy whose selector finds the pattern and computes the facts |
+   | in code or a record | judgment | A policy |
+
+   - An instruction no two reviewers would apply alike ("Do the work", "No detail is too small") stays prose, wherever it would show: nobody could label its violations.
+   - A condition recorded nowhere ("without the user's permission", "for AI-authored PRs") doesn't stop a check of the rest. A policy can still find a new CLI flag; a finding then means "check whether the condition held".
+3. **Show the user the triage** before writing any policy: each instruction, where it shows, what decides it, where it goes, and a one-line reason. List together, without further work, the instructions that show nowhere, the ones too vague to label, and the untriaged pointers. Start with the clearest judgment rule in scope. A replay checks one correction. See [tuning](tuning.md) for broader validation.
+4. **Write the rule; don't copy the line.** Write each policy as in "Writing a policy": the rule stated precisely, with its exemptions. On the evals' test split, rules quoted from open-source AGENTS.md files did worse than the same rules written out with exemptions (both through selectors written for the latter): file AUROC 0.933 → 0.882, and false alarms 12% → 21%. When the document doesn't say what is exempt, ask the user; don't invent exemptions. Put the quoted line and its file in a YAML comment in the frontmatter, so the policy can be traced back to it.
+5. **Leave the instruction in AGENTS.md.** It still guides whoever writes the code; the policy checks the result.
+
+## Writing a policy
+
+A policy is any `*.md` file under `.lint-anything/rules/`, including in subdirectories. Every `.md` file there must be a valid policy: a `README.md` in the rules directory stops every run with `error: README: missing frontmatter`. Keep notes and shared scripts elsewhere, for example in `.lint-anything/lib/`. Files that aren't `.md` are ignored.
+
+```md
+---
+# Each TODO or FIXME comment in TypeScript files. (YAML comments are for people; the model never sees them.)
+select: |
+  rg --json -w 'TODO|FIXME' -g '*.{ts,tsx}' |
+    jq -c 'select(.type == "match") | {id: "\(.data.path.text):\(.data.line_number)", path: .data.path.text,
+           lines: [.data.line_number, .data.line_number], text: (.data.lines.text // (.data.lines.bytes | @base64d))}'
+criteria:
+  "true": "The comment is a TODO or FIXME with no tracking issue."
+  "false": "The comment references a tracking issue, or isn't a TODO or FIXME."
+---
+Each question shows one comment. Decide whether it breaks the rule below.
+
+Rule: every `TODO` or `FIXME` comment must reference a tracking issue, written as `#123`, `ABC-123`, or a full issue URL.
+```
+
+Frontmatter keys are `select` and `criteria` (with both `true` and `false`), both required. Any other key stops the run (`unknown frontmatter threshold`), so there is no per-policy threshold, model, or name.
+
+### Criteria: get the direction right
+
+The model's "yes" is read as **"this item violates the rule"**:
+
+- `criteria.true` describes an item that **violates** the rule — be rule-specific rather than generic ("The item contains a violation"). On the fresh 216-file holdout (H28/H34), replacing generic criteria with rule-specific `criteria.true` and exemption-explicit `criteria.false` plus targeted selector fixes raised Applicable File AUROC `+0.015`, Localized Caught `+6.5 pts`, and TPR@5% `+6.5 pts` outside noise at the same false-alarm rate.
+- `criteria.false` describes an item that **follows** it, **its explicit exemptions**, **or items the rule doesn't govern**. Selectors usually over-select, and decision models read `criteria` immediately adjacent to every question.
+
+If you swap them, every verdict inverts. Nothing catches this but the evidence: before relying on a new policy, run it on at least one known violation and one known-clean item and check that the scores point the right way.
+
+`criteria.true` is also the reason printed on every finding, so make it specific and readable on its own. "The function uses a boolean parameter to switch between two behaviors." helps whoever fixes it; the generic "The item contains a violation of the rule." doesn't.
+
+### The body
+
+- Everything after the closing `---` is sent to the model verbatim as the text of every request. Don't put notes for people, changelogs, or TODOs in it. Put those in YAML comments in the frontmatter.
+- The body must not be empty.
+- State the rule precisely, with its exemptions. Vague wording costs accuracy: one-line versions of the eval rules doubled false alarms (13% → 27%) and lost about 0.04 AUROC.
+- One rule per policy, about one item. Start with "Each question shows one <item>. Decide whether it breaks the rule below.", then `Rule:` and the rule.
+- Examples in the body make scores better calibrated but more conservative: fewer false alarms, slightly fewer violations caught, about 10% more cost.
+- Every edit to the body re-asks every item of that policy, whitespace included, because the body is part of the cache key.
+
+### The selector (`select`)
+
+The selector is a shell command that finds what to judge and prints **JSONL**, one item per line:
+
+| Field | Required | Notes |
+| --- | --- | --- |
+| `id` | yes | non-empty **string** (`3` is rejected); names the item in findings. Doesn't need to be unique |
+| `text` | yes | non-empty string: **everything the model reads for this item**, including its context |
+| `path` | no | file path, for the location |
+| `lines` | no | `[start, end]`, integers, **1-based**, inclusive, `1 ≤ start ≤ end` |
+| `media` | no | array of file paths, from the project root: images, audio, and video the model is shown with the text |
+
+Any other field, a non-JSON line, or a wrong type stops the whole run with `selector output line N is not a valid item: …`. Blank lines are skipped. So does a `media` file that doesn't exist, has a type the models don't take, or is one too many of its kind.
+
+**Media items.** `media` files are typed by extension: `.png`, `.jpg`, `.jpeg`, `.webp`; `.wav`, `.mp3`, `.flac`, `.ogg`; `.mp4`, `.webm`. An item shows at most 4 images, 4 audio clips, and 2 videos, at most 4 MiB per image and 8 MiB in all (larger is `inconclusive`). Keep `text` short and say what the media is: it is the question asked about them.
+
+```yaml
+select: |
+  for f in docs/screenshots/*.png; do
+    jq -cn --arg f "$f" '{id: $f, path: $f, text: "screenshot \($f)", media: [$f]}'
+  done
+```
+
+Items share a request only with items showing the same files, so a policy over 200 screenshots sends 200 requests on its first run. Several questions about one file (a heading rule and a button rule, as separate items with the same `media`) do share one.
+
+How a selector runs:
+
+- With `sh -c`, from the current directory, with no arguments and an empty stdin. It has the CLI's environment, including variables from `.env`, minus every variable starting with `CLOUDFLARE_` or `LINT_ANYTHING_`.
+- A non-zero exit stops the run. stderr is shown only then, cut to 500 characters.
+- After 10 minutes it is killed, with everything it started, and the run stops.
+- Up to 8 policies run at once, so selectors run concurrently. Don't have two of them write to the same temp file.
+- Policies whose `select` strings are byte-for-byte identical share one run of it per lint run. To share, call the same script with the same text, for example `select: bash .lint-anything/lib/functions.sh`.
+
+### Selector pitfalls
+
+| Pitfall | What happens | Do this |
+| --- | --- | --- |
+| `rg`, `grep`, `ast-grep` exit 1 when nothing matches | a bare search with no matches stops the run: `selector exited 1` | pipe it on (`rg … \| jq …`), or end it with `\|\| true` |
+| `sh` has no `pipefail` | a failing command early in a pipe is ignored: a bad `rg` regex piped into `jq` gives **0 items, exit 0, no error**. The policy looks clean | [test the selector by hand](tuning.md); for anything non-trivial, use a script run with `bash` and `set -euo pipefail` |
+| `sh` is dash on Linux, bash on macOS | `[[ … ]]`, `<(…)`, and arrays work on a Mac and fail in Linux CI | write POSIX sh, or `select: bash .lint-anything/lib/x.sh` |
+| debug `echo` to stdout | `selector output line 1 is not a valid item: not valid JSON` | write diagnostics to stderr (`>&2`) |
+| `rg --hidden` | also searches `.git/`, `.env`, and `.lint-anything/` (your policies contain the word TODO too) | add `-g '!.git' -g '!.lint-anything' -g '!.env*'`, or leave out `--hidden` (plain `rg` skips hidden files and respects `.gitignore`) |
+| non-UTF-8 lines in `rg --json` | the line comes as `.data.lines.bytes`, so `text` is null and the run stops | `text: (.data.lines.text // (.data.lines.bytes \| @base64d))` |
+| `ast-grep --json` ranges are **0-based** | locations off by one, or `lines: [0, …]` rejected | `lines: [.range.start.line + 1, .range.end.line + 1]` |
+| `rg --json` multi-line matches (`-U`) | `line_number` is only the first line | end = start + number of lines − 1 (see the multi-line example below) |
+| folded YAML (`select: >`) | newlines become spaces and shell comments swallow the rest of the line | always use a block literal, `select: \|` |
+| tools missing on the machine | as the last command: `selector exited 127`. Earlier in a pipe: **silently 0 items** (the pipefail row above) | `rg`, `jq`, and `ast-grep` are not bundled; the project must provide them (for example `bun add -d @ast-grep/cli` and running `bunx ast-grep`) |
+| huge items (whole large files) | `inconclusive`: a request is capped at 64,000 bytes, including the body and the JSON-escaped text | cut smaller units: functions, blocks, about 1,000-byte excerpts |
+
+Multi-line `rg` matches (a comment block plus the line after it):
+
+```sh
+rg --json -U -P '^(?:[ \t]*(?://|#).*\n)+.*' -g '*.{ts,py,go}' |
+  jq -c 'select(.type == "match") | (.data.lines.text | rtrimstr("\n")) as $t |
+    {id: "\(.data.path.text):\(.data.line_number)", path: .data.path.text,
+     lines: [.data.line_number, .data.line_number + ($t | split("\n") | length) - 1], text: $t}'
+```
+
+Structural units with the bundled selector helper (`scripts/select.js`, run `--help` to see every step and flag):
+
+```yaml
+select: |
+  rg --files -g '*.{ts,tsx,js,py,go}' |
+    bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/select.js functions --flags --no-call-items |
+    bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/select.js file-role |
+    bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/select.js present --no-lines
+```
+
+`scripts/select.js` bundles the eval-proven file cutters (`functions`, `comments`, `errors`, `errors-go`, `literals`, `module-exports`, `module-state`, `module-outline`, `tests`, `duplicates`, `excerpts`, `whole-file`) and pipe steps (`file-role`, `enclosing`, `blame`, `present`). Steps that parse ASTs resolve `ast-grep` from `PATH` or `./node_modules/.bin/ast-grep` (install with `bun add -d @ast-grep/cli`). Copy `scripts/select.js` into `.lint-anything/lib/select.js` (or reference it from `node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/select.js`) so CI and teammates share the exact same selector path. Pass `--no-lines` to `present` to omit `(lines start-end)` from `text` and preserve cache hits when lines above shift.
+
+Or write a custom ast-grep selector directly:
+
+```sh
+ast-grep run -p 'function $NAME($$$PARAMS) { $$$BODY }' -l ts --json=stream |
+  jq -c '{id: "\(.file):\(.range.start.line + 1)", path: .file,
+          lines: [.range.start.line + 1, .range.end.line + 1], text: .text}'
+```
+
+Selectors can select things other than files: `git log`, an API, a database. Use `id` and leave out `path`/`lines` when there's no file.
+
+### What goes in `text`
+
+What decides accuracy is what the item's text says (from the evals):
+
+- **Items must reach every possible violation.** A violation that no item contains can't be found.
+- **Compute facts; don't make the model derive them.** For "TODOs older than 90 days need an issue", giving the TODO's age in days scored 99% accuracy. Giving its commit date and today's date scored 84%, and the TODO alone 76%. Don't rely on the model for date math or counting (Clef got both wrong on the evals). Do it in the selector, with `git blame` or a script.
+- **Add only the context the rule turns on**: the enclosing function for a magic number, the call sites for a flag parameter, whether a symbol is used for a public-surface rule. Context costs input tokens.
+- **Line numbers in `text` reduce cache hits.** The cache is keyed on the text, so `"text": "src/a.ts:42: …"` gets asked again whenever a line above it is added or removed. Location is already in `path`/`lines`. Put the path in the text only if the rule needs it (test-file rules, say), and put line numbers in only if the rule needs them.
+- **Selectors built for a rule beat generic ones.** If you reword a rule, check its selector still reaches what the new wording covers.

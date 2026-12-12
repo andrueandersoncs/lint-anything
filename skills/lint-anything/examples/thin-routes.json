@@ -1,0 +1,11 @@
+{
+  "path": "src/routes/checkout.ts",
+  "before": {
+    "line": 2,
+    "source": "export function checkout(cart) {\n  const total = cart.vip ? cart.total * 0.9 : cart.total\n  return Response.json({ total })\n}\n"
+  },
+  "after": {
+    "line": 2,
+    "source": "export function checkout(cart) {\n  const total = pricing.total(cart)\n  return Response.json({ total })\n}\n"
+  }
+}

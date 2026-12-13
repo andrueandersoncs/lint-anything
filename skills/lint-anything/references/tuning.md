@@ -1,5 +1,7 @@
 ## Testing and tuning a policy
 
+For ordinary file corrections, start with [automatic policy optimization](../SKILL.md#automatic-policy-optimization). Use this guide for a policy with existing labels, a broader measurement, or a selector that needs real project context. Apply the same bounded revision loop. For a new policy, keep the Markdown outside the rules directory and pass its path as the second argument to `score.js` throughout. The helper scores the draft alone when no active policy exists.
+
 Tune against labeled code, not against findings you happen to see. A policy tuned until it fits the cases you looked at gets worse on the ones you didn't: on the evals, one rule's selector improved on the tuning half and lost 0.06 AUROC on the held-out half.
 
 1. **Run the selector by hand** from the project root and read its items. This is the only way to see what the model will be asked, and the only way to catch a selector that silently emits nothing:
@@ -10,16 +12,16 @@ Tune against labeled code, not against findings you happen to see. A policy tune
 2. **Label dev files** in `.lint-anything/labels/<name>.jsonl` (the policy's name, subdirectories included), with `"split": "dev"`. Commit it with the policy. Label no test files yet: they are labeled for a decision (step 6). See "Labels" below.
 3. **Score** the policy from the project root with the script in this skill's directory:
    ```sh
-   bun <this skill's directory>/scripts/score.js <name>
+   bun <this skill's directory>/scripts/score.js <name> [draft.md]
    ```
    It runs the selector, judges only the items in labeled files (answers share the CLI's cache), and prints per split: labels, violations reached by some item, AUROC with a 95% interval, caught, surfaced, false alarms, and ambiguous files given `review`. Then it lists the **dev** files the policy gets wrong and the labeled violations no item contains. Test files are summarized but never listed: they are held out.
-4. **Fix reach first.** A labeled violation in no item can't be found by any wording; change the selector until "violations reached" is complete.
+4. **Fix reach first.** Check “violations reached” and “compliant targets selected” on both sides of a comparison. A target with no items scores zero and cannot verify a pass. Inspect the actual selected items and confirm the relevant lines were judged, including reported false positives. Keep the active policy unchanged during tuning. Create fresh test labels only after choosing one draft.
 5. **Change a copy and compare on dev.** Edit a candidate copy outside the rules directory and score both:
    ```sh
    cp .lint-anything/rules/<name>.md /tmp/<name>.candidate.md   # edit the copy
    bun <this skill's directory>/scripts/score.js <name> /tmp/<name>.candidate.md
    ```
-   The comparison gives candidate − current per split with paired 95% intervals. Try as many candidates as you like, and choose among them on dev.
+   With an existing rule the comparison gives candidate − current per split with paired 95% intervals. Choose on dev. For automatic optimization, stop after at most three revisions.
 6. **Decide once, on freshly labeled test files.** When you have the candidate you would adopt, label files never labeled for this policy, with `"split": "test"`, and score the candidate against the current policy once. Adopt it only if test improves outside noise (the interval excludes 0) and nothing on test gets worse outside noise; then copy it over the policy. For a new policy, the decision is whether its test numbers are good enough to rely on it.
 7. **A test split that has decided is spent.** Whatever you decided, change those files' `split` to `dev`: they become tuning data, and the next decision gets newly labeled test files. Never score a second candidate against test files that have already decided, and never go looking for a candidate that passes them. On the evals, checking candidate after candidate against one test split adopted a candidate no better than the current policy in 23% of tuning runs within ten candidates (10 violating and 10 clean test files; 34% with 20 + 20). The adopted candidate's gain on those test files, +0.16 AUROC, was −0.005 on fresh files. Picking on dev and deciding once stayed at 2–7%. Labels the project already has with `"split": "test"` that candidates have been compared on are spent too.
 8. Intervals are wide with few labels. With fewer than about 10 violating and 10 clean files per split, most differences are within noise: label more instead of reading meaning into decimals. More test files don't make a reused test split safe: narrower intervals let noise pass more often.

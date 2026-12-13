@@ -4,13 +4,13 @@
 
 > Move that VIP discount out of checkout. Remember this. Pricing decisions belong in the pricing service.
 
-The agent fixes checkout and writes a policy. It replays the mistake and the fix with your decision model before saving the rule. When a fresh session adds a free-shipping threshold to another handler, the same check can catch it before the agent finishes.
+The agent fixes checkout and drafts a policy. It checks that the rule catches a handler choosing a fee while still allowing a handler to format a price. When a fresh session adds a free-shipping threshold to another handler, the same check can catch it before the agent finishes.
 
 ## Install the agent skill
 
 For automatic setup, [copy the setup prompt](https://lint-anything.dev/) and paste it into Codex or Claude Code in a trusted Git repository. With the published 0.9.0 package, the prompt uses project instructions to run checks. For the CLI alone, skip to [Run](#run).
 
-The Stop hook and replay helper require a build that includes `setup.js`. To use them with this checkout, run `bun install`, `bun run build` and `bun pm pack` here first. In the target project, use `bun add -d /path/to/the-package.tgz` in place of the registry install below. Run the commands at the project root with [Bun](https://bun.sh) 1.2.23 or later.
+Automatic policy optimization, the Stop hook and the replay helper are available in this checkout. To try them before release, run `bun install`, `bun run build` and `bun pm pack` here first. In the target project, use `bun add -d /path/to/the-package.tgz` in place of the registry install below. Run the commands at the project root with [Bun](https://bun.sh) 1.2.23 or later.
 
 ```sh
 bun add -d @andrueandersoncs/lint-anything
@@ -32,10 +32,13 @@ Setup links the [skill](skills/lint-anything/SKILL.md) to the installed package,
 
 ### Try it in chat
 
-- **Remember this.** Give your agent a correction like the checkout example above. It checks the original and the fix, saves a verified example alongside the rule, then scans the project for similar mistakes.
-- **Learn this codebase.** Ask the agent to read AGENTS.md, CLAUDE.md and contributor docs, find one clear rule that requires judgment, and demonstrate it on a pair of examples. Ask for a shortlist first if you only want suggestions.
+- **Remember this.** Give your agent a correction like the checkout example above. It automatically tries similar mistakes and allowed cases, improves the draft, then checks a fresh pair before saving.
+- **That’s a false positive.** Tell the agent what should be allowed, for example “Formatting a price is fine.” It reproduces the finding, keeps that code as a regression example and checks the revised policy against earlier examples. Compliant application code stays intact.
+- **Learn this codebase.** Ask the agent to read AGENTS.md, CLAUDE.md and contributor docs and apply the same process to one clear rule that requires judgment. Ask for a shortlist if you only want suggestions.
 
-The agent writes a normal policy under `.lint-anything/rules/`. Commit it, its example in `.lint-anything/examples/`, the skill link and the hook configuration to share the check. Each checkout needs its own dependencies and model access.
+The [skill](skills/lint-anything/SKILL.md#automatic-policy-optimization) uses your coding agent to create examples and your configured decision model to check them. The agent can revise the draft up to three times, improving the selector, context, criteria or wording. If verification fails, the draft stays outside the active rules and any previous rule stays in place. The agent reports which cases passed and scans the project after saving. Ordinary lint runs and the Stop hook skip this tuning work.
+
+Commit the policy under `.lint-anything/rules/`, its safe examples in `.lint-anything/examples/`, the skill link and the hook configuration to share the check. Each checkout needs its own dependencies and model access.
 
 The hook runs the installed CLI at the Git root at the end of a turn once policies exist. A violation asks the agent to investigate once, even if it later decides the finding was a false alarm. A follow-up stop never requests another continuation. Reviews, inconclusive results and setup errors produce a notice. The hook has a 120-second timeout. To disable automatic checks, remove just the Stop entry whose command ends in `lint-anything/scripts/stop.js`. Manual runs still work.
 
@@ -48,14 +51,20 @@ skill=node_modules/@andrueandersoncs/lint-anything/skills/lint-anything
 bun "$skill/scripts/replay.js" "$skill/examples/thin-routes.md" "$skill/examples/thin-routes.json"
 ```
 
-A [sample policy](skills/lint-anything/examples/thin-routes.md) and [two revisions of checkout](skills/lint-anything/examples/thin-routes.json) produced these results with Clef.
+A [sample policy](skills/lint-anything/examples/thin-routes.md) and [seven examples](skills/lint-anything/examples/thin-routes.json) produced these results with Clef.
 
 ```text
 before  src/routes/checkout.ts:2  violation
-after   src/routes/checkout.ts:2  pass
+after  src/routes/checkout.ts:2  pass
+choose a fee  src/routes/delivery.ts:2  violation
+validate discount code format  src/routes/discount.ts:2  pass
+display a price  src/routes/receipt.ts:2  pass
+discount before formatting  src/routes/invoice.ts:2  violation
+format the quoted total  src/routes/invoice.ts:2  pass
+Caught 3/3 violations. Passed 4/4 allowed cases.
 ```
 
-The helper uses separate temporary directories with one source file at the same relative path in each. It links the project's `node_modules` and `.lint-anything/lib` for selectors, uses the normal answer cache and leaves the working file untouched. The selector must emit a matching path and line range on both sides. A missed line, uncertain verdict on the fix or missed violation fails verification. One pair checks that correction only. For broader evidence, [score the policy against labeled files](#tuning-against-labels).
+The original `path`, `before` and `after` pair still works. Each additional entry in `cases` has a unique `name`, an expected verdict (`expect` is `pass` or `violation`), a relative `path`, the file's `source` and a 1-based `line`. You can pass several JSON files for the same policy. The helper runs the selector in a separate temporary directory per case, links the project's `node_modules` and `.lint-anything/lib`, uses the normal answer cache and leaves working files untouched. The selector must reach every specified line. An expected violation needs a covering violation, and all items covering an allowed line must pass. For broader evidence, [score the policy against labeled files](#tuning-against-labels).
 
 ## Run
 
@@ -194,7 +203,7 @@ A policy's labels live in `.lint-anything/labels/<policy>.jsonl`, next to the ru
 
 ```sh
 bun <skill directory>/scripts/score.js <policy>                  # per split: reach, AUROC [95%], caught, surfaced, false alarms
-bun <skill directory>/scripts/score.js <policy> candidate.md     # and candidate − current, paired intervals
+bun <skill directory>/scripts/score.js <policy> candidate.md     # compare with current, or score a new draft on its own
 ```
 
 An item counts as a violation when its lines overlap a labeled violation, and a file scores its highest item score, so labels stay valid when the selector changes. It lists dev mistakes and unreached violations; test is only summarized. A change is picked on dev and decided once, on freshly labeled test files, which then move to dev: in simulated tuning runs on the corpus, rechecking one test split candidate after candidate adopted a candidate no better than the current policy in 23–34% of runs within ten candidates (`evals/RESEARCH.md`, H25). The skill asks for labels from two or three different models, with the user settling their disagreements. The evals score the corpus with the same code (`src/score.ts`).

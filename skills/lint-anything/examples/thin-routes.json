@@ -7,5 +7,42 @@
   "after": {
     "line": 2,
     "source": "export function checkout(cart) {\n  const total = pricing.total(cart)\n  return Response.json({ total })\n}\n"
-  }
+  },
+  "cases": [
+    {
+      "name": "choose a fee",
+      "expect": "violation",
+      "path": "src/routes/delivery.ts",
+      "line": 2,
+      "source": "export function delivery(order) {\n  const fee = order.express ? 15 : 5\n  return Response.json({ fee })\n}\n"
+    },
+    {
+      "name": "validate discount code format",
+      "expect": "pass",
+      "path": "src/routes/discount.ts",
+      "line": 2,
+      "source": "export function discount(code) {\n  if (!/^[A-Z]{6}$/.test(code)) return new Response(null, { status: 400 })\n  return Response.json(pricing.lookup(code))\n}\n"
+    },
+    {
+      "name": "display a price",
+      "expect": "pass",
+      "path": "src/routes/receipt.ts",
+      "line": 2,
+      "source": "export function receipt(order) {\n  const total = pricing.total(order).toFixed(2)\n  return Response.json({ total })\n}\n"
+    },
+    {
+      "name": "discount before formatting",
+      "expect": "violation",
+      "path": "src/routes/invoice.ts",
+      "line": 2,
+      "source": "export function invoice(bill) {\n  const total = (bill.member ? bill.total * 0.85 : bill.total).toFixed(2)\n  return Response.json({ total })\n}\n"
+    },
+    {
+      "name": "format the quoted total",
+      "expect": "pass",
+      "path": "src/routes/invoice.ts",
+      "line": 2,
+      "source": "export function invoice(bill) {\n  const total = pricing.quote(bill).toFixed(2)\n  return Response.json({ total })\n}\n"
+    }
+  ]
 }

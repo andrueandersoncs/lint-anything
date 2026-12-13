@@ -2,7 +2,7 @@
 // The lint-anything skill's score script, bundled to skills/lint-anything/scripts/score.js. Scores a policy
 // against the code labeled for it in .lint-anything/labels/<policy>.jsonl, from the project root:
 //   bun score.js <policy>                  the policy in .lint-anything/rules/<policy>.md
-//   bun score.js <policy> <candidate.md>   that policy against a candidate (any path), paired
+//   bun score.js <policy> <candidate.md>   compare with a draft, or score the draft alone for a new rule
 // Only items in labeled files are judged, by the decision model the CLI would ask; answers share the CLI's
 // cache in .lint-anything/cache.
 import { BunServices } from "@effect/platform-bun"
@@ -53,15 +53,18 @@ const itemsOfSplit = (scored: PolicyScore, split: Split) => {
 
 const table = (scored: PolicyScore) => {
   const rows = [
-    "| split | labels (violates / complies / ambiguous) | violations reached | AUROC [95%] | caught | surfaced | false alarms | item PR-AUC | item prec(V) | ambiguous → review | too large |",
-    "|---|---|---|---|---|---|---|---|---|---|---|"
+    "| split | labels (violates / complies / ambiguous) | violations reached | compliant targets selected | AUROC [95%] | caught | surfaced | false alarms | item PR-AUC | item prec(V) | ambiguous → review | too large |",
+    "|---|---|---|---|---|---|---|---|---|---|---|---|"
   ]
   for (const split of splits) {
     const cases = ofSplit(scored.targets, split)
     const items = itemsOfSplit(scored, split)
+    const selected = new Set(items.map((item) => item.group))
+    const clean = cases.filter((target) => target.label === "complies")
     const q = quality(cases, cliThresholds)
     const { reached, total } = scored.reach[split]
-    rows.push(`| ${split} | ${count(cases, "violates")} / ${count(cases, "complies")} / ${count(cases, "ambiguous")} | ${reached}/${total} | ` +
+    rows.push(`| ${split} | ${count(cases, "violates")} / ${clean.length} / ${count(cases, "ambiguous")} | ${reached}/${total} | ` +
+      `${clean.filter((target) => selected.has(target.group)).length}/${clean.length} | ` +
       `${fixed(q.auroc)} ${interval(bootstrapInterval(cases, auroc), fixed)} | ${percent(q.caught)} | ${percent(q.surfaced)} | ` +
       `${percent(q.falseAlarms)} | ${fixed(auprc(items))} | ${percent(violationPrecision(items, cliThresholds))} | ` +
       `${percent(q.ambiguousToReview)} | ${q.inconclusive} |`)
@@ -104,6 +107,8 @@ const devMistakes = (scored: PolicyScore) => {
         !items.some((item) => item.lines === undefined || (item.lines[0] <= end && start <= item.lines[1])))
       if (unreached.length > 0) lines.push(`- ${where}: violation at ${unreached.map(([s, e]) => `${s}-${e}`).join(", ")} is in no item`)
       if (got !== "violation") lines.push(`- ${where}: violates, got ${got} (${score})`)
+    } else if (target.label === "complies" && itemsOf(record).length === 0) {
+      lines.push(`- ${where}: no items selected, cannot verify a pass`)
     } else if (target.label === "complies" && got !== "pass") {
       const worst = itemsOf(record).toSorted((a, b) => (b.score ?? 0) - (a.score ?? 0))[0]
       const at = worst?.subject.lines === undefined ? "" : ` at ${worst.subject.lines[0]}-${worst.subject.lines[1]}`
@@ -120,8 +125,11 @@ const program = Effect.gen(function*() {
   if (name === undefined || name.startsWith("-") || extra.length > 0) return yield* new UsageError({ message: usage })
   const fs = yield* FileSystem.FileSystem
   const read = (path: string) => fs.readFileString(path).pipe(Effect.mapError(() => new UsageError({ message: `cannot read ${path}` })))
-  const current = yield* parsePolicy(name, yield* read(`${rulesDirectory}/${name}.md`))
-  const candidate: Policy | undefined = candidatePath === undefined
+  const activePath = `${rulesDirectory}/${name}.md`
+  const draftOnly = candidatePath !== undefined && !(yield* fs.exists(activePath))
+  const basePath = draftOnly ? candidatePath : activePath
+  const current = yield* parsePolicy(name, yield* read(basePath))
+  const candidate: Policy | undefined = candidatePath === undefined || draftOnly
     ? undefined
     : yield* parsePolicy(`${name} (candidate)`, yield* read(candidatePath))
   const labels = yield* loadLabels(name)
@@ -133,13 +141,13 @@ const program = Effect.gen(function*() {
   const total = (split: Split) => labels.filter((record) => record.split === split).length
   yield* Console.log(`${name}: ${labels.length} labeled targets (dev ${total("dev")}, test ${total("test")}); verdicts at the CLI's cut-offs ` +
     `${cliThresholds.floor} / ${cliThresholds.threshold}; a target scores its highest item (0 without items); intervals are 95% bootstraps over targets.\n`)
-  yield* Console.log(`current (${rulesDirectory}/${name}.md)\n${table(base)}\n`)
+  yield* Console.log(`${draftOnly ? "candidate" : "current"} (${basePath})\n${table(base)}\n`)
   if (other !== undefined) {
     yield* Console.log(`candidate (${candidatePath})\n${table(other)}\n`)
     yield* Console.log(`candidate − current, paired over the same targets\n${comparison(base, other)}\n`)
     yield* Console.log("Decide on test; tune on dev.\n")
   }
-  yield* Console.log(`dev mistakes (${other === undefined ? "current" : "candidate"}; test is held out)\n${devMistakes(other ?? base)}\n`)
+  yield* Console.log(`dev mistakes (${candidatePath === undefined ? "current" : "candidate"}; test is held out)\n${devMistakes(other ?? base)}\n`)
   const spent = sumUsage((yield* model.stats).values())
   const price = model.target.inputTokenPrice
   yield* Console.log(`cost: ${spent.requests} requests, ${spent.cached} answers from the cache, ${spent.inputTokens} input tokens, ` +

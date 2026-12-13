@@ -19,7 +19,7 @@ Projects already write their rules down: AGENTS.md, CLAUDE.md, CONTRIBUTING, sty
 
    - An instruction no two reviewers would apply alike ("Do the work", "No detail is too small") stays prose, wherever it would show: nobody could label its violations.
    - A condition recorded nowhere ("without the user's permission", "for AI-authored PRs") doesn't stop a check of the rest. A policy can still find a new CLI flag; a finding then means "check whether the condition held".
-3. **Show the user the triage** before writing any policy: each instruction, where it shows, what decides it, where it goes, and a one-line reason. List together, without further work, the instructions that show nowhere, the ones too vague to label, and the untriaged pointers. Start with the clearest judgment rule in scope. A replay checks one correction. See [tuning](tuning.md) for broader validation.
+3. **Show the user the triage** before writing any policy. Give each instruction, what decides it, where it goes and a one-line reason. Group process rules, vague instructions and untriaged pointers together. Start with the clearest judgment rule in scope. [Optimize the draft](../SKILL.md#automatic-policy-optimization) before saving it.
 4. **Write the rule; don't copy the line.** Write each policy as in "Writing a policy": the rule stated precisely, with its exemptions. On the evals' test split, rules quoted from open-source AGENTS.md files did worse than the same rules written out with exemptions (both through selectors written for the latter): file AUROC 0.933 → 0.882, and false alarms 12% → 21%. When the document doesn't say what is exempt, ask the user; don't invent exemptions. Put the quoted line and its file in a YAML comment in the frontmatter, so the policy can be traced back to it.
 5. **Leave the instruction in AGENTS.md.** It still guides whoever writes the code; the policy checks the result.
 
@@ -52,7 +52,7 @@ The model's "yes" is read as **"this item violates the rule"**:
 - `criteria.true` describes an item that **violates** the rule — be rule-specific rather than generic ("The item contains a violation"). On the fresh 216-file holdout (H28/H34), replacing generic criteria with rule-specific `criteria.true` and exemption-explicit `criteria.false` plus targeted selector fixes raised Applicable File AUROC `+0.015`, Localized Caught `+6.5 pts`, and TPR@5% `+6.5 pts` outside noise at the same false-alarm rate.
 - `criteria.false` describes an item that **follows** it, **its explicit exemptions**, **or items the rule doesn't govern**. Selectors usually over-select, and decision models read `criteria` immediately adjacent to every question.
 
-If you swap them, every verdict inverts. Nothing catches this but the evidence: before relying on a new policy, run it on at least one known violation and one known-clean item and check that the scores point the right way.
+Swapping the criteria inverts every verdict. [Replay the examples](../SKILL.md#replay-examples) and check that scores move in the expected direction on both violations and similar allowed code.
 
 `criteria.true` is also the reason printed on every finding, so make it specific and readable on its own. "The function uses a boolean parameter to switch between two behaviors." helps whoever fixes it; the generic "The item contains a violation of the rule." doesn't.
 

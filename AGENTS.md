@@ -4,6 +4,10 @@ globs: "*.ts, *.tsx, *.html, *.css, *.js, *.jsx, package.json"
 alwaysApply: false
 ---
 
+## Vision
+
+**lint-anything becomes a repository's institutional memory.** Every interaction with a human teaches the repository how its software should be written, and every future coding agent benefits from those lessons automatically.
+
 ## Original Idea
 
 - Use "Decision Models" to check arbitrary rules, in order to enforce "semantic rules" that would be difficult or impossible with traditional static analysis

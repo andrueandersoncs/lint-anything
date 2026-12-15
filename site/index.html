@@ -41,7 +41,8 @@
           <span class="logo-text">lint-anything</span>
         </a>
         <div class="nav-links">
-          <a href="#demo" class="how-link">How it works</a>
+          <a href="#demo" class="how-link"><span>How it works</span><span>Demo</span></a>
+          <a href="#automatic-learning">Learning</a>
           <a href="https://github.com/andrueandersoncs/lint-anything#readme" class="docs-link">Docs</a>
           <a
             href="https://github.com/andrueandersoncs/lint-anything"
@@ -111,7 +112,7 @@
             <li>
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v13H9l-6 4zM7 9h10M7 13h6"/></svg>
               <h3>Give feedback</h3>
-              <p>“Move that discount from checkout into the pricing service. <strong>Remember this.</strong>”</p>
+              <p>“Move that discount out of checkout. <strong>Pricing decisions belong in the pricing service.</strong>”</p>
             </li>
             <li>
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H4v20h16V8zm0 0v6h6M8 14l3 3 5-6"/></svg>
@@ -138,6 +139,38 @@
             </div>
           </figure>
         </div>
+      </section>
+
+      <section id="automatic-learning" class="workbench" aria-labelledby="learning-title">
+        <div class="workbench-heading">
+          <h2 id="learning-title">Automatic learning</h2>
+          <span class="version">v0.10.0</span>
+        </div>
+        <div class="walkthrough">
+          <dl class="hooks">
+            <dt>When a session starts <code>SessionStart</code></dt>
+            <dd>Codex and Claude Code run the project hooks you enable. At session start, lint-anything marks expired proposals and looks for rules that cover the same ground. The agent must verify a combined rule against both sets of examples before replacing either rule.</dd>
+            <dt>On each message <code>UserPromptSubmit</code></dt>
+            <dd>Your decision model looks for reusable feedback. A clear requirement like the pricing rule above can go straight to testing. The agent tries mistakes, allowed cases and a fresh example before saving a rule. Routine requests get no extra instructions.</dd>
+            <dt>At the end of each turn <code>Stop</code></dt>
+            <dd>The CLI runs at the Git root whenever there are active rules, even if nothing changed. <strong>Every rule runs its selector.</strong> The hook passes no transcript or list of edits. If you edit only <code>checkout.ts</code>, the pricing rule can still flag <code>shipping.ts</code>. A violation asks the agent to investigate once before finishing.</dd>
+          </dl>
+          <figure class="rule-example">
+            <figcaption>Candidate rule · inactive</figcaption>
+            <div class="rule-body">
+              <code>.lint-anything/candidates/<span>shared-dates.md</span></code>
+              <blockquote>“Use the shared date formatter in this receipt.”</blockquote>
+              <p>Should that apply to every customer email? When the scope is unclear, the agent can save a proposal here. Candidates never run as lint checks.</p>
+            </div>
+            <div class="rule-fix">
+              <h3>How it becomes a rule</h3>
+              <p>Two separate sessions must support the proposal, and a project guide must back it up. The agent then tests it against the saved examples and a fresh mistake and fix. Conflicting feedback blocks promotion.</p>
+              <h3>When it expires</h3>
+              <p>After 30 days without supporting feedback, the proposal expires. The next session marks the file expired and keeps it for review.</p>
+            </div>
+          </figure>
+        </div>
+        <p class="learning-guide"><a href="https://github.com/andrueandersoncs/lint-anything#automatic-learning">Read the full guide to verification, saved files and hook settings →</a></p>
         <div class="questions">
           <details>
             <summary>What can a rule check?</summary>
@@ -145,7 +178,7 @@
           </details>
           <details>
             <summary>Where does my code go?</summary>
-            <p>The command runs locally. lint-anything sends the selected content and rule to the decision model you configure. It caches answers locally so unchanged checks can reuse them. <a href="https://github.com/andrueandersoncs/lint-anything#choosing-a-decision-model">Choose a model</a></p>
+            <p>Selectors run locally. The linter sends the rule and selected content to your decision model and caches answers locally. Automatic learning also sends each prompt, rule summaries, candidate principles and up to 6,000 characters of recent conversation, which may include code. Verification can send examples and a cited project guide. <a href="https://github.com/andrueandersoncs/lint-anything#what-automatic-learning-sends-and-saves">See what gets sent and saved</a></p>
           </details>
           <details>
             <summary>Can I run it myself?</summary>
@@ -194,7 +227,7 @@ Use the skill to check one clear rule from our project guidelines, or ask me for
           <div class="lesson-frame" hidden>
             <div class="lesson-chat">
               <h3>You</h3>
-              <p>Move that discount into the pricing service. <strong>Remember this.</strong></p>
+              <p>Move that discount out of checkout. <strong>Pricing decisions belong in the pricing service.</strong></p>
               <h3 data-at="4">Agent</h3>
               <p data-at="4">Done. I’ll test a rule against the mistake and the fix.</p>
             </div>

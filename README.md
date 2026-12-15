@@ -6,6 +6,8 @@
 
 The agent fixes checkout and drafts a policy. It checks that the rule catches a handler choosing a fee while still allowing a handler to format a price. When a fresh session adds a free-shipping threshold to another handler, the same check can catch it before the agent finishes.
 
+See [Automatic learning](#automatic-learning) for what happens on each prompt, how a proposal becomes a rule and what gets checked at the end of a turn.
+
 ## Install the agent skill
 
 For automatic setup, [copy the setup prompt](https://lint-anything.dev/) and paste it into Codex or Claude Code in a trusted Git repository. For the CLI alone, skip to [Run](#run).
@@ -32,6 +34,62 @@ Setup links the [skill](skills/lint-anything/SKILL.md) to the installed package,
 
 [Connect a decision model](#choosing-a-decision-model) with the project's environment or an untracked `.env.local`. Review the hooks and policies before enabling them in a new session. **Selectors execute shell commands, and your model receives the selected content.** Review changes to selectors and their dependencies just as you would a build script.
 
+## Automatic learning
+
+With the [project hooks enabled](#install-the-agent-skill), Codex and Claude Code can turn ordinary feedback into checks. You can say “Pricing decisions belong in the pricing service” without saying “remember this.” The agent can take that explicit project rule straight to verification. “Use a flat fee for this demo only” applies to the task alone.
+
+| When | Hook | What happens |
+| --- | --- | --- |
+| A session starts | `SessionStart` | Marks expired proposals and compares active rule summaries for overlap. If two rules look redundant, the agent reviews their scope. Combining them requires passing both sets of examples and a fresh mistake and fix. |
+| You send a message | `UserPromptSubmit` | A decision model looks for reusable feedback. It can ask the agent to draft a rule, record a proposal, or investigate a disputed or missed finding. For routine requests the hook adds no instructions to the agent’s context. |
+| The agent tries to finish a turn | `Stop` | Runs the full linter if any active rules exist, even on a turn with no edits. A violation can keep the turn open once for investigation. |
+
+### What gets checked at the end of a turn?
+
+**Every active policy runs at the end of each turn.** The session can stay open for more messages. The hook runs the installed CLI with no arguments at the Git root, just like running `bunx lint-anything` there. It passes no transcript, tool output or list of changed files to the CLI.
+
+Each [policy’s selector](#policies) is a shell command that chooses what to check. For example, the [pricing rule](skills/lint-anything/examples/thin-routes.md) selects nonempty files matching `src/routes/**/*.ts`. If you edit only `checkout.ts`, an untouched `shipping.ts` can still trigger a finding. A different selector could check commit history or an API. Identical selectors share a run, and unchanged questions can reuse [cached answers](#how-it-works).
+
+On a violation, the hook asks the agent to rerun the CLI, inspect the findings and fix only confirmed problems it introduced within the requested scope. It must respect read-only requests and leave unrelated code alone. The hook skips the follow-up stop to prevent a loop. Reviews, inconclusive results and setup errors alone produce a notice. The hook has a 120-second timeout.
+
+### Where do candidate rules live?
+
+A **candidate** is a proposed rule whose scope is still unclear. Suppose you say “Use the shared date formatter in this receipt.” The agent might record that in `.lint-anything/candidates/shared-dates.md` while it waits for evidence that the preference applies to other emails. The agent creates the directory with the first proposal. **Candidates never run as lint checks.**
+
+- **Support.** Each Markdown record lists the proposed principle, examples, scope and rationale. Supporting feedback updates `lastSupported` and sets `expires` to 30 days after that feedback. Repeating yourself in one session counts as one supporting session.
+- **Promotion.** With support from at least two distinct sessions and a matching project guide such as `AGENTS.md`, the agent verifies the draft against evidence from every supporting session and fresh examples. Only a successful review puts the rule in `.lint-anything/rules/`. A failed review leaves the candidate pending.
+- **Conflicts.** Contradictory feedback marks the proposal `conflicted`. It adds no support, leaves the expiry date unchanged and blocks promotion until the conflict is resolved.
+- **Expiry and dismissal.** On the UTC date in `expires`, the proposal stops being considered. The next `SessionStart` marks the file `expired` and keeps it for inspection. To close a proposal yourself, set `status: dismissed` in the header.
+
+### Try it in chat
+
+- **Correct an edit.** Give your agent a correction like the checkout example above. It automatically tries similar mistakes and allowed cases, improves the draft, then checks a fresh pair before saving.
+- **That’s a false positive.** Tell the agent what should be allowed, for example “Formatting a price is fine.” It reproduces the finding, keeps that code as a regression example and checks the revised policy against earlier examples. Compliant application code stays intact.
+- **Learn this codebase.** Ask the agent to read AGENTS.md, CLAUDE.md and contributor docs and apply the same process to one clear rule that requires judgment. Ask for a shortlist if you only want suggestions.
+
+### How the agent verifies a rule
+
+For a file rule, the [skill](skills/lint-anything/SKILL.md#automatic-policy-optimization) asks the coding agent to prepare at least two violations and three allowed cases. It runs the actual selector and checks the decision model’s verdicts against the expected answers, including any examples saved for an existing rule. The agent can revise the selector, context, criteria or wording up to three times. Once all cases pass, it tests the chosen draft once on a separate mistake and fix that it kept out of tuning.
+
+If the selector misses a required line or the model gets a final example wrong, the draft stays outside the active rules. Any previous rule and the requested application fix stay in place. After a successful review, the agent saves the rule, scans the project and reports the results. Ordinary lint runs and the Stop hook skip this tuning work.
+
+Commit the policy under `.lint-anything/rules/`, its safe examples in `.lint-anything/examples/`, the skill link and the hook configuration to share the check. Each checkout needs its own dependencies and model access.
+
+### What automatic learning sends and saves
+
+The prompt hook sends the current message, summaries of active policies and up to 16 open candidate IDs and principles to the configured decision model. When the client supplies a readable JSONL transcript, the hook also sends up to 6,000 characters from recent messages, edits and findings. These excerpts can contain sensitive material. Missing transcripts do not prevent detection. The hook passes a hashed session token to the agent when it suggests learning.
+
+SessionStart checks active policy summaries for overlap and may send those summaries to the decision model. Verification sends policy text and selected examples. For candidate promotion the model also receives the cited local guide, candidate principle and proposed rule to check the scope.
+
+Drafts and captured code live in `.lint-anything/drafts/`, including evidence under `<id>/evidence/`. Review records under `.lint-anything/history/` show the previous and proposed policies and their verdicts. Inspect these files and saved examples for sensitive content before sharing.
+
+### How to turn off individual hooks
+
+Edit the [project configuration for your agent](#install-the-agent-skill). Remove only the lint-anything entries you want to disable.
+
+- To keep linting and stop automatic learning, remove the `UserPromptSubmit` and `SessionStart` commands ending in `lint-anything/scripts/prompt.js`.
+- To keep learning and skip turn-end checks, remove the `Stop` command ending in `lint-anything/scripts/stop.js`. Manual runs still work.
+
 ### Why we use a decision model for feedback
 
 The UserPromptSubmit hook asks the project's decision model whether a message teaches a reusable rule. For “Run the checkout tests,” the hook stays silent. For “All pricing decisions belong in the pricing service,” it asks the agent to capture the original code and follow the [learning workflow](skills/lint-anything/references/learning.md). The agent checks the user's intent and verifies the proposed rule before activation. If the model fails or exceeds the five-second decision timeout, the task proceeds without a learning instruction.
@@ -42,27 +100,7 @@ The tradeoff is a model call on every prompt. In that comparison the median hook
 
 For whole-file rules where a single violation counts, the agent describes indirect violations and similar allowed behavior. On 1,815 rule and file pairs, this drafting approach caught 31 more violations and accepted 18 more compliant examples. The gain remains uncertain across rule families.
 
-### What automatic learning sends and saves
-
-The prompt hook sends the current message, summaries of active policies and up to 16 open candidate IDs and principles to the configured decision model. When the client supplies a readable JSONL transcript, the hook also sends up to 6,000 characters from recent messages, edits and findings. These excerpts can contain sensitive material. Missing transcripts do not prevent detection. The hook passes a hashed session token to the agent when it suggests learning.
-
-SessionStart checks active policy summaries for overlap and may send those summaries to the decision model. Verification sends policy text and selected examples. Review these files before sharing them. To disable automatic learning while keeping Stop checks, remove the UserPromptSubmit and SessionStart entries ending in `lint-anything/scripts/prompt.js`.
-
-- Inspect inactive proposals in `.lint-anything/candidates/`. Each Markdown file shows the example, scope, rationale, independent session count, last support and expiry. Change its frontmatter status to `dismissed` to close it. SessionStart marks records expired after 30 days without support. Conflicts stay inactive. A second supporting session plus project guidance triggers verification. Promotion sends the cited local text guide, candidate principle and proposed rule to the decision model to check the scope.
-- Inspect drafts and captured examples in `.lint-anything/drafts/` and before/after decisions in `.lint-anything/history/`. Review these files for sensitive code before sharing. Only verified Markdown in `.lint-anything/rules/` participates in lint checks.
-- See the [learning evaluation](evals/learning/README.md) for the three-way benchmark and the latest measurements.
-
-### Try it in chat
-
-- **Correct an edit.** Give your agent a correction like the checkout example above. It automatically tries similar mistakes and allowed cases, improves the draft, then checks a fresh pair before saving.
-- **That’s a false positive.** Tell the agent what should be allowed, for example “Formatting a price is fine.” It reproduces the finding, keeps that code as a regression example and checks the revised policy against earlier examples. Compliant application code stays intact.
-- **Learn this codebase.** Ask the agent to read AGENTS.md, CLAUDE.md and contributor docs and apply the same process to one clear rule that requires judgment. Ask for a shortlist if you only want suggestions.
-
-The [skill](skills/lint-anything/SKILL.md#automatic-policy-optimization) uses your coding agent to create examples and your configured decision model to check them. The agent can revise the draft up to three times, improving the selector, context, criteria or wording. If verification fails, the draft stays outside the active rules and any previous rule stays in place. The agent reports which cases passed and scans the project after saving. Ordinary lint runs and the Stop hook skip this tuning work.
-
-Commit the policy under `.lint-anything/rules/`, its safe examples in `.lint-anything/examples/`, the skill link and the hook configuration to share the check. Each checkout needs its own dependencies and model access.
-
-The Stop hook runs the installed CLI at the Git root at the end of a turn once policies exist. A violation asks the agent to investigate once, even if it later decides the finding was a false alarm. A follow-up stop never requests another continuation. Reviews, inconclusive results and setup errors produce a notice. The hook has a 120-second timeout. To disable automatic checks, remove just the Stop entry whose command ends in `lint-anything/scripts/stop.js`. Manual runs still work.
+See the [learning evaluation](evals/learning/README.md) for the three-way benchmark and the latest measurements.
 
 ### Replay the example
 

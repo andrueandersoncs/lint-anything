@@ -90,6 +90,7 @@ a { color: var(--accent-bright); text-underline-offset: 0.2em; }
 }
 
 .nav-links { gap: clamp(1.1rem, 2.35vw, 2.5rem); }
+.how-link span:last-child { display: none; }
 
 .nav-links a {
   color: #c9cbc6;
@@ -355,14 +356,21 @@ a { color: var(--accent-bright); text-underline-offset: 0.2em; }
   stroke-linecap: round;
 }
 
-.steps h3, .questions summary {
+.steps h3, .hooks dt, .questions summary {
   font: 700 1.32rem/1.2 var(--font-label);
   letter-spacing: 0.015em;
 }
 
 .workbench p { color: var(--muted); text-wrap: pretty; }
 .steps p { margin-top: 0.35rem; }
-.steps strong { color: var(--foreground); }
+.steps strong, .hooks strong { color: var(--foreground); }
+
+.version { order: 1; font: 1rem var(--font-panel); color: var(--accent-bright); }
+.hooks dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.75rem; }
+.hooks dt code { color: var(--pass); }
+.hooks dd { color: var(--muted); margin-top: 0.35rem; text-wrap: pretty; }
+.hooks dd + dt { margin-top: 1.5rem; }
+.learning-guide { margin-top: 1.5rem; }
 
 .rule-example {
   container-type: inline-size;
@@ -641,17 +649,21 @@ dialog {
   .lesson-chat, .lesson-code { padding: 1rem; }
   .lesson figcaption { font-size: 0.79rem; }
 }
-@media (max-width: 570px) {
+@media (max-width: 670px) {
   .docs-link { display: none; }
+}
+@media (max-width: 620px) {
+  .how-link span:first-child { display: none; }
+  .how-link span:last-child { display: inline; }
+  .nav-links { gap: 0.65rem; }
+  .nav-github { padding: 0.55rem; }
+  .nav-github span { display: none; }
 }
 @media (max-width: 480px) {
   .logo-text { font-size: clamp(1.32rem, 5.65vw, 1.55rem); }
   .workbench-heading { gap: 0.5rem; }
   .workbench-heading::after { display: none; }
   .workbench-heading h2 { font-size: min(8vw, 2rem); }
-  .nav-github { padding: 0.55rem; }
-  .nav-github span { display: none; }
-  .nav-links { gap: 0.8rem; }
   .nav-links a { font-size: 0.83rem; }
   .hero-actions .btn-primary { flex: 1; }
   .dialog-actions .btn { width: 100%; }

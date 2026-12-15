@@ -12,7 +12,7 @@ See [Automatic learning](#automatic-learning) for what happens on each prompt, [
 
 For automatic setup, [copy the setup prompt](https://lint-anything.dev/) and paste it into Codex or Claude Code in a trusted Git repository. For the CLI alone, skip to [Run](#run).
 
-Version 0.10.0 adds automatic learning, rule optimization, agent hooks and the replay helper. To install or upgrade, run the commands below at the project root with [Bun](https://bun.sh) 1.2.23 or later. Run setup for each agent you use to enable its hooks.
+Version 0.11.0 lets agents verify [candidate rules](#how-does-a-candidate-rule-become-active) from repeated feedback even when the convention isn’t written down. To install or upgrade, run the commands below at the project root with [Bun](https://bun.sh) 1.2.23 or later. Run setup for each agent you use to enable its hooks.
 
 **Before enabling automatic learning**, check that your configured decision model may receive each prompt and recent conversation excerpts, including code. This also applies when upgrading a project that already has the UserPromptSubmit hook. See [what the hook sends](#what-automatic-learning-sends-and-saves).
 
@@ -62,7 +62,7 @@ A **candidate rule** records feedback whose scope is still unclear. Suppose you 
 
 ### How does a candidate rule become active?
 
-**Written guidance is optional in the repository version.** The published 0.10.0 package still requires a supporting guide for candidate rules.
+**Written guidance is optional starting in 0.11.0.** Feedback from two independent sessions can establish an unwritten convention.
 
 The coding agent starts a review when it recognizes feedback supporting the same candidate rule in another session. You don’t need to ask for a review. Opening a new session alone does nothing to advance the candidate rule.
 

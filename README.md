@@ -8,9 +8,9 @@ The agent fixes checkout and drafts a policy. It checks that the rule catches a 
 
 ## Install the agent skill
 
-For automatic setup, [copy the setup prompt](https://lint-anything.dev/) and paste it into Codex or Claude Code in a trusted Git repository. With the published 0.9.0 package, the prompt uses project instructions to run checks. For the CLI alone, skip to [Run](#run).
+For automatic setup, [copy the setup prompt](https://lint-anything.dev/) and paste it into Codex or Claude Code in a trusted Git repository. For the CLI alone, skip to [Run](#run).
 
-Automatic learning, policy optimization, the agent hooks and the replay helper are available in this checkout. To try them before release, run `bun install`, `bun run build` and `bun pm pack` here first. In the target project, use `bun add -d /path/to/the-package.tgz` in place of the registry install below. Run the commands at the project root with [Bun](https://bun.sh) 1.2.23 or later.
+Version 0.10.0 adds automatic learning, policy optimization, agent hooks and the replay helper. To install or upgrade, run the commands below at the project root with [Bun](https://bun.sh) 1.2.23 or later. Run setup for each agent you use to enable its hooks.
 
 **Before enabling automatic learning**, check that your configured decision model may receive each prompt and recent conversation excerpts, including code. This also applies when upgrading a project that already has the UserPromptSubmit hook. See [what the hook sends](#what-automatic-learning-sends-and-saves).
 
@@ -322,9 +322,9 @@ An error that stops the run (exit `2`) is printed to stderr as one line, `error:
 bun install
 bunx tsc --noEmit
 bun index.ts              # run from source
-bun run build             # dist/cli.js (the `lint-anything` bin), skills/lint-anything/scripts/{replay,score,select}.js, dist/lib.js and dist/types (the library)
+bun run build             # build the CLI, bundled skill helpers and library
 bun pm pack               # the tarball npm would get: dist/cli.js, dist/lib.js, dist/types, setup.js, skills/, README, LICENSE
-npm publish               # runs prepublishOnly (type check, build) first; the package is public
+bun publish               # runs prepublishOnly (type check, build) first; the package is public
 ```
 
 The CLI bundle includes every dependency, so installing the package for the CLI installs nothing else. The version printed by `--version` is `package.json`'s, inlined at build time.

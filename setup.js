@@ -3,7 +3,7 @@ import { appendFile, lstat, mkdir, readlink, symlink } from "node:fs/promises"
 import { dirname, relative } from "node:path"
 
 const skill = "node_modules/@andrueandersoncs/lint-anything/skills/lint-anything"
-const command = `root=$(git rev-parse --show-toplevel) && cd "$root" && bun ${skill}/scripts/stop.js`
+const run = script => `root=$(git rev-parse --show-toplevel) && cd "$root" && bun ${skill}/scripts/${script}.js`
 const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value)
 const existing = (path) => lstat(path).catch((error) => {
   if (error.code !== "ENOENT") throw error
@@ -14,7 +14,9 @@ async function setup() {
   if (!["codex", "claude"].includes(agent) || extra.length) throw new Error("choose codex or claude")
   const root = await Bun.$`git rev-parse --show-prefix`.quiet().nothrow()
   if (root.exitCode !== 0 || root.text().trim()) throw new Error("run setup at the root of a trusted Git repository")
-  if (!(await Bun.file(`${skill}/scripts/replay.js`).exists())) throw new Error("install the built package in this project first")
+  for (const script of ["stop", "prompt", "candidates", "replay", "review"]) {
+    if (!await Bun.file(`${skill}/scripts/${script}.js`).exists()) throw new Error("install the built package in this project first")
+  }
 
   const config = agent === "codex" ? ".codex/hooks.json" : ".claude/settings.json"
   const link = agent === "codex" ? ".agents/skills/lint-anything" : ".claude/skills/lint-anything"
@@ -33,9 +35,15 @@ async function setup() {
     throw new Error(`unexpected settings in ${config}`)
   }
   settings.hooks ??= {}
-  if ("Stop" in settings.hooks && !Array.isArray(settings.hooks.Stop)) throw new Error(`unexpected Stop hooks in ${config}`)
-  const groups = settings.hooks.Stop ??= []
-  const installed = groups.some((group) => group.hooks?.some((hook) => hook.command === command))
+  let changed = false
+  for (const [event, script, timeout] of [["Stop", "stop", 120], ["UserPromptSubmit", "prompt", 8], ["SessionStart", "prompt", 8]]) {
+    if (event in settings.hooks && !Array.isArray(settings.hooks[event])) throw new Error(`unexpected ${event} hooks in ${config}`)
+    const groups = settings.hooks[event] ??= []
+    const command = run(script)
+    if (groups.some(group => group.hooks?.some(hook => hook.command === command))) continue
+    groups.push({ hooks: [{ type: "command", command, timeout }] })
+    changed = true
+  }
   const ignore = Bun.file(".gitignore")
   const rules = await ignore.exists() ? await ignore.text() : ""
 
@@ -46,11 +54,11 @@ async function setup() {
   if (!/^\/?\.lint-anything\/cache\/?\r?$/m.test(rules)) {
     await appendFile(".gitignore", `${rules && !rules.endsWith("\n") ? "\n" : ""}/.lint-anything/cache/\n`)
   }
-  if (!installed) {
-    groups.push({ hooks: [{ type: "command", command, timeout: 120 }] })
+  if (changed) {
     await Bun.write(file, JSON.stringify(settings, null, 2) + "\n")
   }
-  console.log(`Linked ${link}. Review the Stop hook in ${config} and enable it in a new session.`)
+  console.log(`Linked ${link}. Review the UserPromptSubmit, SessionStart and Stop hooks in ${config} and enable them in a new session.`)
+  console.log("The prompt hook sends each message, recent conversation excerpts, active policy summaries and candidate principles to your configured decision model. Reviews can also send examples and cited guides.")
   console.log("Policies run shell commands and send selected items to your configured model. Review them before use.")
 }
 

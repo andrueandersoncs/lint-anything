@@ -2,7 +2,7 @@
 
 **Never tell your coding agent the same thing twice.** Turn feedback into a plain-English check that travels with the repository.
 
-> Move that VIP discount out of checkout. Remember this. Pricing decisions belong in the pricing service.
+> Move that VIP discount out of checkout. Pricing decisions belong in the pricing service.
 
 The agent fixes checkout and drafts a policy. It checks that the rule catches a handler choosing a fee while still allowing a handler to format a price. When a fresh session adds a free-shipping threshold to another handler, the same check can catch it before the agent finishes.
 
@@ -10,7 +10,9 @@ The agent fixes checkout and drafts a policy. It checks that the rule catches a 
 
 For automatic setup, [copy the setup prompt](https://lint-anything.dev/) and paste it into Codex or Claude Code in a trusted Git repository. With the published 0.9.0 package, the prompt uses project instructions to run checks. For the CLI alone, skip to [Run](#run).
 
-Automatic policy optimization, the Stop hook and the replay helper are available in this checkout. To try them before release, run `bun install`, `bun run build` and `bun pm pack` here first. In the target project, use `bun add -d /path/to/the-package.tgz` in place of the registry install below. Run the commands at the project root with [Bun](https://bun.sh) 1.2.23 or later.
+Automatic learning, policy optimization, the agent hooks and the replay helper are available in this checkout. To try them before release, run `bun install`, `bun run build` and `bun pm pack` here first. In the target project, use `bun add -d /path/to/the-package.tgz` in place of the registry install below. Run the commands at the project root with [Bun](https://bun.sh) 1.2.23 or later.
+
+**Before enabling automatic learning**, check that your configured decision model may receive each prompt and recent conversation excerpts, including code. This also applies when upgrading a project that already has the UserPromptSubmit hook. See [what the hook sends](#what-automatic-learning-sends-and-saves).
 
 ```sh
 bun add -d @andrueandersoncs/lint-anything
@@ -21,18 +23,38 @@ bun node_modules/@andrueandersoncs/lint-anything/setup.js codex
 bun node_modules/@andrueandersoncs/lint-anything/setup.js claude
 ```
 
-Setup links the [skill](skills/lint-anything/SKILL.md) to the installed package, adds a project Stop hook and excludes `.lint-anything/cache/` from Git. It requires symlink support and a POSIX shell. It leaves existing skills in place and merges the hook into existing JSON settings. Run it again to restore a missing link or hook.
+Setup links the [skill](skills/lint-anything/SKILL.md) to the installed package, adds project UserPromptSubmit, SessionStart and Stop hooks and excludes `.lint-anything/cache/` from Git. It requires symlink support and a POSIX shell. It leaves existing skills in place and merges the hooks into existing JSON settings. Run it again to restore a missing link or hook.
 
 | Agent | Project skill link | Project hook |
 | --- | --- | --- |
 | [Codex](https://developers.openai.com/codex/hooks/) | `.agents/skills/lint-anything` | `.codex/hooks.json` |
 | [Claude Code](https://code.claude.com/docs/en/hooks#stop) | `.claude/skills/lint-anything` | `.claude/settings.json` |
 
-[Connect a decision model](#choosing-a-decision-model) with the project's environment or an untracked `.env.local`. Review the hook and policies before enabling them in a new session. **Selectors execute shell commands, and your model receives the selected content.** Review changes to selectors and their dependencies just as you would a build script.
+[Connect a decision model](#choosing-a-decision-model) with the project's environment or an untracked `.env.local`. Review the hooks and policies before enabling them in a new session. **Selectors execute shell commands, and your model receives the selected content.** Review changes to selectors and their dependencies just as you would a build script.
+
+### Why we use a decision model for feedback
+
+The UserPromptSubmit hook asks the project's decision model whether a message teaches a reusable rule. For “Run the checkout tests,” the hook stays silent. For “All pricing decisions belong in the pricing service,” it asks the agent to capture the original code and follow the [learning workflow](skills/lint-anything/references/learning.md). The agent checks the user's intent and verifies the proposed rule before activation. If the model fails or exceeds the five-second decision timeout, the task proceeds without a learning instruction.
+
+We initially chose a fixed instruction for speed and cost. In a [400-message comparison](evals/learning/comparison/README.md) using synthetic feedback and real code, Clef reduced unnecessary proposals from **108 to 6**. Precision rose from 64% to 97%. Recall was similar at 96% and 97%. On disputed findings, Clef suggested refining the existing rule 99 times out of 100, compared with 65 for fixed guidance. We chose selective guidance to avoid starting unnecessary work and creating competing rules.
+
+The tradeoff is a model call on every prompt. In that comparison the median hook time rose from 33 to 429 ms. Estimated detection and guidance costs rose from $0.038 to $0.459 per 1,000 prompts. Average guidance sent to the coding agent fell from 127 to 66 tokens per prompt. These figures cover the hook and its instructions. Full-session costs and response times depend on the model and workload.
+
+For whole-file rules where a single violation counts, the agent describes indirect violations and similar allowed behavior. On 1,815 rule and file pairs, this drafting approach caught 31 more violations and accepted 18 more compliant examples. The gain remains uncertain across rule families.
+
+### What automatic learning sends and saves
+
+The prompt hook sends the current message, summaries of active policies and up to 16 open candidate IDs and principles to the configured decision model. When the client supplies a readable JSONL transcript, the hook also sends up to 6,000 characters from recent messages, edits and findings. These excerpts can contain sensitive material. Missing transcripts do not prevent detection. The hook passes a hashed session token to the agent when it suggests learning.
+
+SessionStart checks active policy summaries for overlap and may send those summaries to the decision model. Verification sends policy text and selected examples. Review these files before sharing them. To disable automatic learning while keeping Stop checks, remove the UserPromptSubmit and SessionStart entries ending in `lint-anything/scripts/prompt.js`.
+
+- Inspect inactive proposals in `.lint-anything/candidates/`. Each Markdown file shows the example, scope, rationale, independent session count, last support and expiry. Change its frontmatter status to `dismissed` to close it. SessionStart marks records expired after 30 days without support. Conflicts stay inactive. A second supporting session plus project guidance triggers verification. Promotion sends the cited local text guide, candidate principle and proposed rule to the decision model to check the scope.
+- Inspect drafts and captured examples in `.lint-anything/drafts/` and before/after decisions in `.lint-anything/history/`. Review these files for sensitive code before sharing. Only verified Markdown in `.lint-anything/rules/` participates in lint checks.
+- See the [learning evaluation](evals/learning/README.md) for the three-way benchmark and the latest measurements.
 
 ### Try it in chat
 
-- **Remember this.** Give your agent a correction like the checkout example above. It automatically tries similar mistakes and allowed cases, improves the draft, then checks a fresh pair before saving.
+- **Correct an edit.** Give your agent a correction like the checkout example above. It automatically tries similar mistakes and allowed cases, improves the draft, then checks a fresh pair before saving.
 - **That’s a false positive.** Tell the agent what should be allowed, for example “Formatting a price is fine.” It reproduces the finding, keeps that code as a regression example and checks the revised policy against earlier examples. Compliant application code stays intact.
 - **Learn this codebase.** Ask the agent to read AGENTS.md, CLAUDE.md and contributor docs and apply the same process to one clear rule that requires judgment. Ask for a shortlist if you only want suggestions.
 
@@ -40,7 +62,7 @@ The [skill](skills/lint-anything/SKILL.md#automatic-policy-optimization) uses yo
 
 Commit the policy under `.lint-anything/rules/`, its safe examples in `.lint-anything/examples/`, the skill link and the hook configuration to share the check. Each checkout needs its own dependencies and model access.
 
-The hook runs the installed CLI at the Git root at the end of a turn once policies exist. A violation asks the agent to investigate once, even if it later decides the finding was a false alarm. A follow-up stop never requests another continuation. Reviews, inconclusive results and setup errors produce a notice. The hook has a 120-second timeout. To disable automatic checks, remove just the Stop entry whose command ends in `lint-anything/scripts/stop.js`. Manual runs still work.
+The Stop hook runs the installed CLI at the Git root at the end of a turn once policies exist. A violation asks the agent to investigate once, even if it later decides the finding was a false alarm. A follow-up stop never requests another continuation. Reviews, inconclusive results and setup errors produce a notice. The hook has a 120-second timeout. To disable automatic checks, remove just the Stop entry whose command ends in `lint-anything/scripts/stop.js`. Manual runs still work.
 
 ### Replay the example
 

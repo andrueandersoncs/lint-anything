@@ -1,0 +1,105 @@
+import { existsSync } from "node:fs"
+import { mkdir, rename, rm } from "node:fs/promises"
+import { Schema } from "effect"
+
+const directory = ".lint-anything/candidates"
+const slug = Schema.String.check(Schema.isPattern(/^[a-z0-9][a-z0-9-]{0,79}$/))
+const summary = Schema.NonEmptyString.check(Schema.isMaxLength(500), Schema.isPattern(/^[^\r\n]+$/))
+const Evidence = Schema.Struct({
+  id: slug,
+  session: Schema.String.check(Schema.isPattern(/^[a-f0-9]{16}$/)),
+  principle: summary,
+  scope: summary,
+  rationale: summary,
+  example: summary,
+  conflict: Schema.Boolean
+})
+const Metadata = Schema.Struct({
+  status: Schema.Literals(["pending", "conflicted", "dismissed", "expired", "promoted"]),
+  sessions: Schema.Array(Evidence.fields.session),
+  lastSupported: Schema.String,
+  expires: Schema.String
+})
+type Candidate = typeof Metadata.Type & { body: string }
+
+export const candidateFile = (id: string) => directory + "/" + Schema.decodeUnknownSync(slug)(id) + ".md"
+const today = () => new Date().toISOString().slice(0, 10)
+export function inactive(c: Candidate) {
+  return c.expires <= today() || (c.status !== "pending" && c.status !== "conflicted")
+}
+
+export async function readCandidate(id: string): Promise<Candidate | undefined> {
+  const file = Bun.file(candidateFile(id))
+  if (!(await file.exists())) return
+  const match = /^---\r?\n(.*?)\r?\n---\r?\n(.*)$/s.exec(await file.text())
+  if (!match) throw new Error("invalid candidate " + id)
+  return { ...Schema.decodeUnknownSync(Metadata)(Bun.YAML.parse(match[1]!)), body: match[2]! }
+}
+
+// Only send the principle from the heading. Evidence and session IDs stay local.
+// Each proposal adds two detector questions, so bound the set per prompt.
+export async function candidateSummaries() {
+  const summaries: Record<string, string> = {}
+  if (!existsSync(directory)) return summaries
+  for await (const file of new Bun.Glob("*.md").scan(directory)) {
+    const id = file.slice(0, -3)
+    const c = await readCandidate(id).catch(() => undefined)
+    if (!c || inactive(c)) continue
+    const principle = /^# ([^\r\n]+)/.exec(c.body)?.[1]?.trim()
+    if (!principle) continue
+    summaries[id] = principle.slice(0, 500)
+    if (Object.keys(summaries).length === 16) break
+  }
+  return summaries
+}
+
+export async function saveCandidate(id: string, { body, ...metadata }: Candidate) {
+  const file = candidateFile(id)
+  const temp = file + "." + crypto.randomUUID()
+  await Bun.write(temp, `---\n${Bun.YAML.stringify(metadata, null, 2).trim()}\n---\n${body}`)
+  await rename(temp, file)
+}
+
+export async function expireCandidates() {
+  if (!existsSync(directory)) return
+  for await (const file of new Bun.Glob("*.md").scan(directory)) {
+    const id = file.slice(0, -3)
+    const c = await readCandidate(id).catch(() => undefined)
+    if (!c || (c.status !== "pending" && c.status !== "conflicted")) continue
+    if (c.expires <= today()) {
+      await saveCandidate(id, { ...c, status: "expired" })
+    }
+  }
+}
+
+export async function record() {
+  const e = Schema.decodeUnknownSync(Evidence)(await Bun.stdin.json(), { onExcessProperty: "error" })
+  await mkdir(directory, { recursive: true })
+  const lock = candidateFile(e.id) + ".lock"
+  await mkdir(lock)
+  try {
+    const old = await readCandidate(e.id)
+    if (old && inactive(old)) throw new Error("Candidate closed. Do not reopen it automatically.")
+    if (e.conflict && !old) throw new Error("A conflict requires an existing candidate")
+    const sessions = new Set(old?.sessions)
+    if (!e.conflict) sessions.add(e.session)
+    const status = e.conflict || old?.status === "conflicted" ? "conflicted" : "pending"
+    const entry = `- ${today()} · ${e.conflict ? "Conflict" : "Support"} · ${e.session} · ${e.example} — ${e.conflict ? e.principle + ". " : ""}${e.rationale} (${e.scope})`
+    const count = `Inactive · ${sessions.size} supporting session${sessions.size === 1 ? "" : "s"}. Scope unresolved until verified.`
+    // Preserve any human annotations alongside the evidence.
+    let body = old ? old.body.replace(/^Inactive · .*$/m, count) : `# ${e.principle}\n\n${count}\n\n`
+    if (!body.split("\n").includes(entry)) body = body.trimEnd() + (old ? "\n" : "\n\n") + entry + "\n"
+    await saveCandidate(e.id, {
+      status,
+      sessions: [...sessions],
+      body,
+      lastSupported: e.conflict ? old!.lastSupported : today(),
+      expires: e.conflict ? old!.expires : new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10)
+    })
+    console.log(candidateFile(e.id), status, sessions.size, "supporting session(s)")
+    if (sessions.size >= 2 && status === "pending")
+      console.log("Check project guidance now. If corroborated, verify against every supporting example.")
+  } finally {
+    await rm(lock, { recursive: true })
+  }
+}

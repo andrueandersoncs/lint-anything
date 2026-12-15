@@ -8,6 +8,9 @@ dist
 skills/lint-anything/scripts/score.js
 skills/lint-anything/scripts/replay.js
 skills/lint-anything/scripts/select.js
+skills/lint-anything/scripts/prompt.js
+skills/lint-anything/scripts/candidates.js
+skills/lint-anything/scripts/review.js
 *.tgz
 
 # code coverage

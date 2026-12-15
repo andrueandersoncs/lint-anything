@@ -1,0 +1,199 @@
+// Final decision for an agent-authored draft. Development and held-out cases
+// are separate so a broken selector never spends the final comparison.
+import { mkdtemp, rename, rm } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { Effect, Schema } from "effect"
+import { DecisionModel } from "../src/decision-model.ts"
+import { decide, defaultThreshold, judge, select } from "../src/lint.ts"
+import { parsePolicy, type Policy } from "../src/policy.ts"
+import { corroborate } from "./maintenance.ts"
+import { candidateFile, inactive, readCandidate, saveCandidate } from "./catalog.ts"
+import { readCases, targets, type ReplayCase } from "./examples.ts"
+
+const Name = Schema.String.check(Schema.isPattern(/^[\w-]+(?:\/[\w-]+)*$/))
+const Review = Schema.Struct({
+  name: Name,
+  correction: Schema.NonEmptyString.check(Schema.isMaxLength(500)),
+  merge: Schema.optional(Schema.Array(Name)),
+  candidate: Schema.optional(Schema.NonEmptyString),
+  guide: Schema.optional(Schema.NonEmptyString)
+})
+const rule = (name: string) => `.lint-anything/rules/${name}.md`
+const examples = (name: string) => `.lint-anything/examples/${name}.json`
+const read = async (path: string) => ((await Bun.file(path).exists()) ? Bun.file(path).text() : undefined)
+const cell = (value: string) => value.replaceAll("|", "\\|").replaceAll("\n", " ")
+
+// Preserve the original pair, labels and case names. Give colliding names
+// from other suites a suffix, never silently overwrite an expectation.
+function combine(suites: ReplayCase[][]) {
+  const all: ReplayCase[] = []
+  for (const example of suites.flat()) {
+    const existing = all.find((c) => c.path === example.path && c.line === example.line && c.source === example.source)
+    if (existing) {
+      if (existing.expect !== example.expect) throw new Error("Conflicting labels for " + example.path)
+      continue
+    }
+    let name = example.name
+    for (let i = 2; all.some((c) => c.name === name); i++) name = example.name + " " + i
+    all.push({ ...example, name })
+  }
+  return all
+}
+
+function suite([before, after, ...cases]: ReplayCase[]) {
+  const revision = (c: ReplayCase) => ({ source: c.source, line: c.line })
+  return JSON.stringify({ path: before!.path, before: revision(before!), after: revision(after!), cases }, null, 2) + "\n"
+}
+
+async function verdict(policy: Policy, example: ReplayCase, directory: string) {
+  const items = await targets(policy, join(directory, crypto.randomUUID()), example)
+  if (!items.length) return ["missed"]
+  const answers = await Effect.runPromise(
+    judge(policy, items).pipe(Effect.provide(DecisionModel.layer(".lint-anything/cache")))
+  )
+  return decide(policy, items, answers, defaultThreshold).map((f) => f.verdict)
+}
+
+async function review() {
+  const {
+    name,
+    correction,
+    merge = [],
+    candidate,
+    guide
+  } = Schema.decodeUnknownSync(Review)(await Bun.stdin.json(), { onExcessProperty: "error" })
+  const draft = ".lint-anything/drafts/" + name
+  const history = `.lint-anything/history/${name}/${new Date().toISOString().replaceAll(":", "-")}.md`
+  const directory = await mkdtemp(join(tmpdir(), "lint-anything-review-"))
+  const report = [`# Review of ${name}`, "", correction, "", `Draft in \`${draft}\``, ""]
+  const originals = new Map<string, string | undefined>()
+  const previous: Policy[] = []
+  const changed: string[] = []
+  async function replace(path: string, content: string | undefined) {
+    if (content === undefined) return rm(path, { force: true })
+    const temp = path + "." + crypto.randomUUID()
+    await Bun.write(temp, content)
+    await rename(temp, path)
+  }
+  try {
+    const suites: ReplayCase[][] = []
+    for (const id of new Set([name, ...merge])) {
+      const source = await read(rule(id))
+      const saved = await read(examples(id))
+      originals.set(rule(id), source)
+      originals.set(examples(id), saved)
+      if (source !== undefined) {
+        previous.push(await Effect.runPromise(parsePolicy(id, source)))
+        report.push("## Original " + id, "", "~~~~", source, "~~~~", "")
+      } else if (id !== name) throw new Error("Missing policy " + id)
+      if (saved !== undefined) suites.push(await readCases(examples(id)))
+      else if (merge.length && source !== undefined) throw new Error("Cannot consolidate without examples for " + id)
+    }
+    suites.push(await readCases(draft + "/examples.json"))
+    const source = await Bun.file(draft + "/policy.md").text()
+    report.push("## Proposed policy", "", "~~~~", source, "~~~~", "")
+    const policy = await Effect.runPromise(parsePolicy(name, source))
+    const proposal = candidate ? await readCandidate(candidate) : undefined
+    if (candidate) {
+      if (
+        !proposal ||
+        inactive(proposal) ||
+        proposal.status !== "pending" ||
+        new Set(proposal.sessions).size < 2 ||
+        !guide ||
+        !(await Bun.file(guide).exists())
+      )
+        throw new Error("Need independent support, resolved scope and a project guide")
+      originals.set(guide, await corroborate(guide, proposal.body.split("\n")[0]!, policy.body))
+      originals.set(candidateFile(candidate), await read(candidateFile(candidate)))
+      const evidence = `.lint-anything/drafts/${candidate}/evidence`
+      const supported = new Set<string>()
+      for await (const file of new Bun.Glob("*.json").scan(evidence)) {
+        const session = file.split("-")[0]!
+        if (!proposal.sessions.includes(session)) continue
+        supported.add(session)
+        suites.push(await readCases(join(evidence, file)))
+      }
+      if (proposal.sessions.some((session) => !supported.has(session))) {
+        throw new Error("Missing replay evidence for a supporting session in " + evidence)
+      }
+      report.push("Supporting proposal " + candidate + " · " + guide, "")
+    }
+    const dev = combine(suites)
+    if (dev.filter((c) => c.expect === "violation").length < 2 || dev.filter((c) => c.expect === "pass").length < 3) {
+      throw new Error("Include another violation and two allowed boundary cases before final review")
+    }
+    const columns = ["Case", "Location", "Expected", ...previous.map((p) => p.name), "Draft"]
+    report.push("| " + columns.join(" | ") + " |", "|" + "---|".repeat(columns.length))
+    async function check(cases: ReplayCase[]) {
+      let failed = false
+      for (const c of cases) {
+        const row = [c.name, c.path + ":" + c.line, c.expect]
+        for (const original of previous) row.push((await verdict(original, c, directory)).join(", "))
+        const results = await verdict(policy, c, directory)
+        const ok = c.expect === "violation" ? results.includes("violation") : results.every((v) => v === "pass")
+        if (!ok) failed = true
+        row.push(results.join(", ") + (ok ? "" : " (failed)"))
+        report.push("| " + row.map(cell).join(" | ") + " |")
+        console.log(row.join("  "))
+      }
+      if (failed) throw new Error("Missing selector coverage or incorrect verdict")
+    }
+    await check(dev)
+    const fresh = await readCases(draft + "/final.json")
+    if (fresh.length !== 2 || fresh.some((c) => dev.some((d) => d.source === c.source))) {
+      throw new Error("Reserve a distinct final violation and pass")
+    }
+    const final = fresh.map((c) => ({ ...c, name: "final " + c.name }))
+    await check(final)
+    if (!(await Effect.runPromise(select(policy))).length) throw new Error("Draft selects no real items")
+    for (const [path, snapshot] of originals) {
+      if ((await read(path)) !== snapshot) throw new Error("File changed during review: " + path)
+    }
+    const writes = new Map<string, string | undefined>([
+      [examples(name), suite(combine([dev, final]))],
+      [rule(name), source]
+    ])
+    for (const id of merge) {
+      if (id === name) continue
+      writes.set(rule(id), undefined)
+      writes.set(examples(id), undefined)
+    }
+    for (const [path, content] of writes) {
+      await replace(path, content)
+      changed.push(path)
+    }
+    if (candidate && proposal) {
+      await saveCandidate(candidate, {
+        ...proposal,
+        status: "promoted",
+        body: proposal.body.replace(
+          /^Inactive · .*$/m,
+          `Promoted to ${name} with ${proposal.sessions.length} supporting sessions.`
+        )
+      })
+      changed.push(candidateFile(candidate))
+    }
+    report.push("", "Verified and activated " + name)
+    await Bun.write(history, report.join("\n") + "\n")
+  } catch (error) {
+    for (const path of changed.reverse()) await replace(path, originals.get(path))
+    report.push(
+      "",
+      "Failed draft. Active policies retained: " + (previous.map((p) => p.name).join(", ") || "none"),
+      "",
+      error instanceof Error ? error.message : "Verification failed"
+    )
+    await Bun.write(history, report.join("\n") + "\n")
+    throw error
+  } finally {
+    console.log(history)
+    await rm(directory, { recursive: true, force: true })
+  }
+}
+
+review().catch((error) => {
+  console.error(error.message)
+  process.exitCode = 1
+})

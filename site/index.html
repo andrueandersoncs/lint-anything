@@ -164,9 +164,11 @@
             </div>
             <div class="rule-fix">
               <h3>How it becomes active</h3>
-              <p>A candidate rule needs support from at least two separate sessions and a project guide. The agent then tests it against the saved examples and a fresh mistake and fix. Conflicting feedback blocks promotion.</p>
+              <p>In another session, you ask for the same formatter in a shipping email. With two sessions supporting the candidate rule, the agent looks for written guidance in the repo.</p>
+              <p>If a file like <code>AGENTS.md</code> calls for that formatter in all customer emails, the agent tests the draft on the saved examples and a fresh mistake and fix. It activates the rule only if verification passes. Missing, narrower or conflicting guidance keeps the broader rule inactive.</p>
               <h3>When it expires</h3>
               <p>After 30 days without supporting feedback, the candidate rule expires. The next session marks the file expired and keeps it for review.</p>
+              <a href="https://github.com/andrueandersoncs/lint-anything#how-does-a-candidate-rule-become-active">See the activation steps →</a>
             </div>
           </figure>
         </div>
@@ -174,7 +176,7 @@
         <div class="questions">
           <details>
             <summary>What can a rule check?</summary>
-            <p>Each rule includes a shell command that picks what to check. It can select a function, a commit message, or even data from an API. The rule describes in plain English what counts as a violation. <a href="https://github.com/andrueandersoncs/lint-anything#policies">Read about policies</a></p>
+            <p>Each rule includes a shell command that picks what to check. It can select a function, a commit message, or even data from an API. The rule describes in plain English what counts as a violation. <a href="https://github.com/andrueandersoncs/lint-anything#rules">Read about rules</a></p>
           </details>
           <details>
             <summary>Where does my code go?</summary>

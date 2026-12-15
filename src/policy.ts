@@ -1,7 +1,7 @@
 import { Effect, FileSystem, Path, Runtime, Schema } from "effect"
 
 /**
- * A Markdown policy: everything the decision model is asked. The body after the frontmatter is the request's
+ * A Markdown rule: everything the decision model is asked. The body after the frontmatter is the request's
  * text, sent exactly as written (the rule, and any framing or examples the author wants). The `select` shell
  * command finds what to judge itself and emits it as items; each item's text is one question. `criteria`
  * says what a yes (the item violates the rule) and a no mean for every question: without them a model may read yes as
@@ -67,7 +67,7 @@ export const parsePolicy = Effect.fn("parsePolicy")(function*(name: string, sour
   } satisfies Policy
 })
 
-/** Loads every `*.md` policy under `directory`. A missing or empty directory is an error. */
+/** Loads every `*.md` rule under `directory`. A missing or empty directory is an error. */
 export const loadPolicies = Effect.fn("loadPolicies")(function*(directory: string) {
   const fs = yield* FileSystem.FileSystem
   const path = yield* Path.Path

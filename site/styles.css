@@ -413,13 +413,13 @@ a { color: var(--accent-bright); text-underline-offset: 0.2em; }
 .rule-body p { font-size: 0.92rem; }
 .rule-fix { background: #0b1010; border-top: 1px solid #343836; }
 .rule-fix p { margin: 0.55rem 0 0.85rem; font-size: 0.97rem; }
-.rule-fix code { display: block; padding: 0.22rem 0.6rem; white-space: pre-wrap; }
+.rule-fix pre code { display: block; padding: 0.22rem 0.6rem; white-space: pre-wrap; }
 .rule-example code span { display: inline-block; }
 
 @container (max-width: 25rem) {
   .rule-body, .rule-fix, .rule-example figcaption { padding-inline: 1rem; }
   .rule-body > code { font-size: 0.8rem; }
-  .rule-fix code { font-size: 0.75rem; padding-inline: 0.45rem; }
+  .rule-fix pre code { font-size: 0.75rem; padding-inline: 0.45rem; }
 }
 
 .questions {

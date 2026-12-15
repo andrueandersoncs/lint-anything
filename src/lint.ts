@@ -6,7 +6,7 @@ import { runSelector, type SelectorRuns } from "./select.ts"
 
 export type Verdict = "pass" | "review" | "violation" | "inconclusive"
 
-/** One judgment: of one item a policy's selector emitted (`item`, its id). */
+/** One judgment: of one item a rule's selector emitted (`item`, its id). */
 export interface Finding {
   readonly policy: string
   readonly verdict: Verdict
@@ -31,7 +31,7 @@ export const verdictOf = (violates: number, floor: number, threshold: number): V
 // criteria gets them in the question's instructions). Packing a policy's items as
 // questions of one request won the eval suite's sweep (README, Evals); one request per item cost 2.5×.
 // An item's media goes with its question, so only items showing the same files share a request.
-/** The question that judges `item` against `policy`, asked under the policy body. */
+/** The question that judges `item` against `policy`, asked under the rule body. */
 export const itemQuestion = (policy: Policy, item: Item): Question => ({
   instructions: item.text,
   criteria: policy.criteria,
@@ -67,7 +67,7 @@ const byLocation = (a: Item, b: Item) =>
 
 /**
  * Select stage: runs `policy.select` from `cwd` (default: the current directory) and returns its items in
- * the order they are judged. With `runs`, policies with the same selector run it once.
+ * the order they are judged. With `runs`, rules with the same selector run it once.
  */
 export const select = Effect.fn("select")(function*(
   policy: Policy,
@@ -80,7 +80,7 @@ export const select = Effect.fn("select")(function*(
 })
 
 /**
- * Judge stage: asks the decision model whether each item violates `policy`, under the policy body. Results
+ * Judge stage: asks the decision model whether each item violates `policy`, under the rule body. Results
  * follow `items` order: the probability that the item violates the rule, or why there is none
  * (`RequestTooLarge`, `Declined`).
  */
@@ -108,7 +108,7 @@ export const decide = (
 const policyConcurrency = 8
 
 /**
- * Runs each policy's selector from the current directory and judges the items it selects. Findings follow
+ * Runs each rule's selector from the current directory and judges the items it selects. Findings follow
  * `policies` order.
  */
 export const lint = Effect.fn("lint")(function*(

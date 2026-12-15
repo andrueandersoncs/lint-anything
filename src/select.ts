@@ -21,7 +21,7 @@ interface SelectorOutput {
 }
 
 /**
- * The selectors one lint run has started, so policies with the same selector run it once. Create one per
+ * The selectors one lint run has started, so rules with the same selector run it once. Create one per
  * run: what selectors read may change between runs.
  */
 export type SelectorRuns = Map<string, Promise<SelectorOutput>>

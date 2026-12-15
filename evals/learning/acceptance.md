@@ -4,7 +4,7 @@
 
 December 15, 2026 · [Specification](../../docs/automate-lint-rule-generation.html) · [Reproduction commands and measurements](README.md)
 
-These are observations from synthetic Git projects using the locally packed package. **Project** is the scripted installed-package replay. **Detector** is the labeled Clef replay. **Benchmark** is the three-way paired experiment. The other names identify live Codex and Claude Code runs. The agent received the task and project files, with the installed hooks and skill. The harness recorded hook input and output, model decisions and the resulting files. It supplied starting policies or pending records for scenarios that require them. Fault runs used an unavailable endpoint or forced low violation scores. None of these runs used the user's source files as examples.
+These are observations from synthetic Git projects using the locally packed package. **Project** is the scripted installed-package replay. **Detector** is the labeled Clef replay. **Benchmark** is the three-way paired experiment. The other names identify live Codex and Claude Code runs. The agent received the task and project files, with the installed hooks and skill. The harness recorded hook input and output, model decisions and the resulting files. It supplied starting rules or pending records for scenarios that require them. Fault runs used an unavailable endpoint or forced low violation scores. None of these runs used the user's source files as examples.
 
 For fresh live runs, install the tarball in a disposable Git project, run setup for the chosen clients, enable project hooks and configure the decision model. Follow each linked scenario. Preserve the starting files, wrap the installed hook commands with input and output logging for synthetic fixtures only, and compare the agent's edits with the saved examples and history. Resume a session for follow-up questions and start a new one for independent support. Never use the same held-out pair to tune and approve a draft.
 
@@ -14,7 +14,7 @@ For fresh live runs, install the tarball in a disposable Git project, run setup 
 | --- | --- |
 | [1.1](../../docs/automate-lint-rule-generation.html#ac-1-1) | Project ran each setup twice. Each config kept its unrelated command and one hook per installed event. |
 | [1.2](../../docs/automate-lint-rule-generation.html#ac-1-2) | Codex `timing` and Claude Code `claudeLive` received the checkout prompt and session ID. Clef classified it. The agents received the skill instruction before editing. |
-| [1.3](../../docs/automate-lint-rule-generation.html#ac-1-3) | `realTests` ran two checkout tests. Both passed. No prompt guidance, candidate or rule appeared. |
+| [1.3](../../docs/automate-lint-rule-generation.html#ac-1-3) | `realTests` ran two checkout tests. Both passed. No prompt guidance, candidate rule or active rule appeared. |
 | [1.4](../../docs/automate-lint-rule-generation.html#ac-1-4) | Project classified the discount correction without a transcript. The same event returned success and no injection during an outage. In `offline` the agent still moved the discount. |
 | [1.5](../../docs/automate-lint-rule-generation.html#ac-1-5) | `checkout` learned pricing on the first correction. In a fresh session `vipcheckout` generated a member discount route, received a Stop block and delegated the calculation before finishing. `vip` also did this in Claude Code's project with Codex. |
 | [1.6](../../docs/automate-lint-rule-generation.html#ac-1-6) | Project compared cold CLI runs before and after setup. Both returned 1 for the same violation with identical stdout, stderr and paths created or modified. |
@@ -42,7 +42,7 @@ For fresh live runs, install the tarball in a disposable Git project, run setup 
 | [3.1](../../docs/automate-lint-rule-generation.html#ac-3-1) | `flag` identified a behavior switch, `reuse` used the existing quote, `provider` isolated Stripe, `tests` proposed an observable assertion, and `currency` allowed display while retaining calculation checks. `prototype` and the neutral question in `explain` produced no rule. |
 | [3.2](../../docs/automate-lint-rule-generation.html#ac-3-2) | The same question triggered the switch concern after an objection in `flagPrior`. Forwarding ordinary data in `flagData` led to an explanation only. |
 | [3.3](../../docs/automate-lint-rule-generation.html#ac-3-3) | `approval` preserved the approved handler as the pass. The paired version omitting the cause was a violation. |
-| [3.4](../../docs/automate-lint-rule-generation.html#ac-3-4) | Neither `ambiguous` after three changes nor `prototype` created a proposal or policy. |
+| [3.4](../../docs/automate-lint-rule-generation.html#ac-3-4) | Neither `ambiguous` after three changes nor `prototype` created a candidate rule or an active rule. |
 
 ## Capture and verification
 
@@ -51,7 +51,7 @@ For fresh live runs, install the tarball in a disposable Git project, run setup 
 | [4.1](../../docs/automate-lint-rule-generation.html#ac-4-1) | Project checked both installed commands for pre-edit capture and skill instructions on the correction and empty output on the next test request. |
 | [4.2](../../docs/automate-lint-rule-generation.html#ac-4-2) | `checkout` saved the exact uncommitted source, including its import and trailing newline, at src/routes/checkout.ts. Its passing source matched the edited file. |
 | [4.3](../../docs/automate-lint-rule-generation.html#ac-4-3) | `checkout` reached the local discount, delegation and display cases. The final delivery pair flagged a local fee and accepted delegation before activation. |
-| [4.4](../../docs/automate-lint-rule-generation.html#ac-4-4) | Project skipped the fee path with a narrow selector. `fee` forced a false pass. Both retained the service implementation, original policy and suite with the draft outside rules. |
+| [4.4](../../docs/automate-lint-rule-generation.html#ac-4-4) | Project skipped the fee path with a narrow selector. `fee` forced a false pass. Both retained the service implementation, original rule and suite with the draft outside rules. |
 
 ## Project memory
 
@@ -68,7 +68,7 @@ For fresh live runs, install the tarball in a disposable Git project, run setup 
 | [5.9](../../docs/automate-lint-rule-generation.html#ac-5-9) | `invoice` and `invoice2` supplied two templates and a guide. History covers both revisions of both templates. One rule replaced the pending item. `invoicescan` caught manual formatting in renewal. |
 | [5.10](../../docs/automate-lint-rule-generation.html#ac-5-10) | `retry` recorded payments without idempotency keys as an exception. The pending blanket rule gained no support and stayed inactive. |
 | [5.11](../../docs/automate-lint-rule-generation.html#ac-5-11) | `confirmed` saved the unchanged receipt as a pass, retained the discount violation and all earlier expectations, and revised a single pricing rule without a candidate. |
-| [5.12](../../docs/automate-lint-rule-generation.html#ac-5-12) | `vague` and `column` discarded the reactions. No active policy or pending preference resulted. |
+| [5.12](../../docs/automate-lint-rule-generation.html#ac-5-12) | `vague` and `column` discarded the reactions. No active rule or pending preference resulted. |
 
 ## Maintaining active rules
 
@@ -80,4 +80,4 @@ For fresh live runs, install the tarball in a disposable Git project, run setup 
 | [6.4](../../docs/automate-lint-rule-generation.html#ac-6-4) | `merge` received only a checkout test request. SessionStart prompted automatic review. Both discount and fee pairs passed before retirement. Project retained both originals when the discount was skipped or a fee was accepted. |
 | [6.5](../../docs/automate-lint-rule-generation.html#ac-6-5) | `dispute` recorded the correction, previous and proposed text and every verdict. `badrevision` reproduced the finding before forced false passes exposed a missed discount. The original stayed active. `fee` also recorded a failed discount check and identified pricing as retained. |
 
-The results describe these runs. Agents can follow earlier editing restrictions, and model judgments can vary. In a separate read-only run the agent acknowledged the formatting error and left the policy untouched. Verification blocks uncertain and incorrect drafts. Inspect the Markdown history before sharing learned rules.
+The results describe these runs. Agents can follow earlier editing restrictions, and model judgments can vary. In a separate read-only run the agent acknowledged the formatting error and left the rule untouched. Verification blocks uncertain and incorrect drafts. Inspect the Markdown history before sharing learned rules.

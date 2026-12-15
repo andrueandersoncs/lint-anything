@@ -10,7 +10,7 @@ Both validation rates improved. **The result fell short of our statistical crite
 
 ## First drafts
 
-Gemini 3.5 Flash-Lite wrote draft policies for 50 engineering instructions in 17 rule families. Each version of a rule has its own labels. The inputs include terse instructions, style guides and guidance from public repositories. The grader used real TypeScript, Python and Go files with clear labels from the [existing corpus](../../RESEARCH.md). No generated selector ran. Each arm got identical file batches and verdict cutoffs. We measured the policy's wording separately from choosing a directory, recognizing feedback or optimizing a draft.
+Gemini 3.5 Flash-Lite wrote draft rules for 50 engineering instructions in 17 rule families. Each version of a rule has its own labels. The inputs include terse instructions, style guides and guidance from public repositories. The grader used real TypeScript, Python and Go files with clear labels from the [existing corpus](../../RESEARCH.md). No generated selector ran. Each arm got identical file batches and verdict cutoffs. We measured the rule's wording separately from choosing a directory, recognizing feedback or optimizing a draft.
 
 One case is one wording paired with one file. Development used 752 cases from 164 files in 75 repositories. Validation used 1,815 cases from 143 other files in 57 other repositories. No development repository or file content crossed into validation. Both splits use the same rule families and the same frozen drafts. Previous research has already used this corpus. This comparison measures transfer to different repositories within a familiar set of topics.
 

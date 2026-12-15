@@ -9,7 +9,7 @@ revised to fit the prediction.
 Make the semantic evals better at telling us how lint-anything does, in this priority order:
 
 1. **Correctness**: gold labels are right, and measured verdicts are right (precision, calibration).
-2. **Completeness**: every semantic policy has enough clear violations on both splits to measure it,
+2. **Completeness**: every semantic rule has enough clear violations on both splits to measure it,
    and the corpus covers the code and rule shapes real users bring (real rule wording, long files, tests).
 3. **Efficiency**: cost per label and per Clef request.
 4. **Speed**: wall time to grow and re-score the corpus.
@@ -19,7 +19,7 @@ A hypothesis that would improve a lower goal at the expense of a higher one is r
 ## Constraints
 
 - CLI surface is fixed (AGENTS.md): every helper lives in `evals/`; flags on eval scripts are fine.
-- Corpus invariant (`evals/corpus.ts` `loadCorpus`): each file carries exactly one label per policy whose
+- Corpus invariant (`evals/corpus.ts` `loadCorpus`): each file carries exactly one label per rule whose
   globs match its path; pairs are reciprocal; real files are byte-identical to a pinned upstream commit
   under a permissive license.
 - Clef requests cost money and draw on a daily Workers AI allocation (error 4006); answers are cached in
@@ -28,10 +28,10 @@ A hypothesis that would improve a lower goal at the expense of a higher one is r
 
 ## Baseline (2026-10-20, before any change)
 
-112 files (70 real from 31 repos, 30 synthetic, 12 planted), 17 semantic + 4 control policies.
-Clear semantic violations per policy:
+112 files (70 real from 31 repos, 30 synthetic, 12 planted), 17 semantic + 4 control rules.
+Clear semantic violations per rule:
 
-| Policy | test | dev |
+| Rule | test | dev |
 |---|---|---|
 | architecture/separate-decisions-from-effects | 0 | 10 |
 | architecture/thin-entry-points | 0 | 6 |
@@ -55,39 +55,39 @@ Clear semantic violations per policy:
 
 | ID | Goal | Hypothesis | Status |
 |---|---|---|---|
-| H1 | correctness | The current test split cannot resolve per-policy quality | supported (width criterion failed; holds after relabel) |
+| H1 | correctness | The current test split cannot resolve per-rule quality | supported (width criterion failed; holds after relabel) |
 | H2 | correctness, efficiency | An LLM labeler from another model family reproduces adjudicated gold well enough to label new data | Claude labeler yes (κ 0.77). gpt-6.1-sol no (κ 0.51): it over-flags, but 36 of its extra flags were upheld, so gold likely misses violations. Gold is single-family |
-| H3 | completeness | Code review comments in OSS repos yield real violations of the thin policies at a useful rate | refuted as stated: 1.5× enrichment (relabeled gold), but 4.5% yield and ~0 for thin policies |
+| H3 | completeness | Code review comments in OSS repos yield real violations of the thin rules at a useful rate | refuted as stated: 1.5× enrichment (relabeled gold), but 4.5% yield and ~0 for thin rules |
 | H4 | correctness | Review-mined violations are harder for Clef than planted ones | supported on scores, borderline after relabel; pair accuracy untestable (8 pairs) |
 | H5 | correctness | Sampling candidates with Clef biases the corpus toward violations Clef already finds | supported: drops 50–61% of violations, ~2–3× inflated catch rate |
-| H6 | completeness | Real-world rule wording (terse, style-guide text) changes Clef's quality vs. our polished policies | supported: terse −0.05 to −0.06 AUROC, false alarms ×4–7 |
+| H6 | completeness | Real-world rule wording (terse, style-guide text) changes Clef's quality vs. our polished rules | supported: terse −0.05 to −0.06 AUROC, false alarms ×4–7 |
 | H7 | correctness | Operator-planted violations overstate Clef's quality vs. real violations | supported for LLM plants (+0.12, relabeled gold); synthetic +0.24 |
 | H8 | correctness | Clef does better on famous repos' files (memorization) | null not rejected; test too weak |
 | H9 | completeness | With excerpts, file size no longer predicts Clef's quality | refuted on the original gold; **inconclusive** after relabel (−0.07, interval reaches 0) |
-| H10 | completeness | Randomly sampled real files carry semantic violations at about the curated files' rate | supported: 0.88× overall, 1.14× thin policies |
+| H10 | completeness | Randomly sampled real files carry semantic violations at about the curated files' rate | supported: 0.88× overall, 1.14× thin rules |
 | H11 | correctness | The two-model labeling protocol behaves on new files as it did on the corpus in H2 | mostly: κ 0.50 / 0.44 as predicted; adjudication upholds more gpt-only flags than predicted (63–75%) |
-| H12 | correctness | LLM-planted violations remain easier than real ones at scale | partly: +0.10 pooled, but +0.03 (within noise) with policies matched |
+| H12 | correctness | LLM-planted violations remain easier than real ones at scale | partly: +0.10 pooled, but +0.03 (within noise) with rules matched |
 | H13 | correctness | With gold labeled against each wording, real-world wording still costs quality | refuted for terse ranking (±0.02 on 451 real files); borrowed wordings −0.02 to −0.035, outside noise; false alarms ×~2 |
 | H14 | correctness | Memorization, retested with recent commits and small repos | null not rejected; intervals ±0.04 |
 | H15 | completeness | Size effect under production, retested on the grown corpus | supported: −0.061 [−0.095, −0.023] |
-| H16 | correctness | Production's misses come from a few policies and from comparing scores across policies (diagnostic) | supported: one policy (comments) is 30% of misses; pooled AUROC 0.863 vs. 0.898 within policy; no excerpt-aggregation rule beats `max` |
-| H17 | correctness | A per-policy score offset, found without corpus labels, recovers the within-policy ranking | content-free and unlabeled offsets: refuted. Offsets from ≥ 3 labeled example files per class: +0.03 AUROC on production, only ≥ 5 on the H19 shape |
-| H18 | correctness | Other request shapes or models rank violations better (sweep, grown corpus) | refuted: clef-omni −0.08, one policy per request −0.013; line numbers, outline, 2 KB excerpts, no "complete" within noise; averaging two policy orders +0.01 at 2× cost |
+| H16 | correctness | Production's misses come from a few rules and from comparing scores across rules (diagnostic) | supported: one rule (comments) is 30% of misses; pooled AUROC 0.863 vs. 0.898 within rule; no excerpt-aggregation rule beats `max` |
+| H17 | correctness | A per-rule score offset, found without corpus labels, recovers the within-rule ranking | content-free and unlabeled offsets: refuted. Offsets from ≥ 3 labeled example files per class: +0.03 AUROC on production, only ≥ 5 on the H19 shape |
+| H18 | correctness | Other request shapes or models rank violations better (sweep, grown corpus) | refuted: clef-omni −0.08, one rule per request −0.013; line numbers, outline, 2 KB excerpts, no "complete" within noise; averaging two rule orders +0.01 at 2× cost |
 | H19 | correctness | The rule in the state and the file's excerpts as questions ranks violations better | supported on dev and test: AUROC +0.036 to +0.041 with 4 KB excerpts, +0.043 to +0.051 with 1 KB; holds for terse wording and control rules; 3.5–4.7× cost |
 | H20 | correctness | Selectors still beat whole-file judging on the grown corpus | supported for comments (0.85 → 0.95 dev, 0.79 → 0.94 test); refuted for magic values (its selector reaches 2/3 of the gold violation lines); test names mixed (16–20 violations) |
-| H21 | correctness | Every policy judged through a selector built for its rule beats judging every rule against the same excerpts | supported on test: file AUROC 0.913 → 0.930 [+0.006, +0.028]; at 14% false alarms 69% caught vs. 55%; loses for no-flag-parameters and names-match-behavior; reworded rules lose 0.04–0.07 through selectors built for other text |
-| H22 | correctness | With nothing added by the CLI, a policy can reproduce the excerpt CLI (H19) exactly in score, so a rule's own selector has it as a floor | supported: excerpt policies 0.918 / 0.914 vs. H19 0.914 / 0.913 (dev / test, intervals include 0); rule selectors beat them by +0.016 to +0.019 pooled; per rule, no-flag-parameters loses on test |
+| H21 | correctness | Tailoring selectors to individual rules beats judging every rule against the same excerpts | supported on test: file AUROC 0.913 → 0.930 [+0.006, +0.028]; at 14% false alarms 69% caught vs. 55%; loses for no-flag-parameters and names-match-behavior; reworded rules lose 0.04–0.07 through selectors built for other text |
+| H22 | correctness | With nothing added by the CLI, a rule can reproduce the excerpt CLI (H19) exactly in score, so a rule's own selector has it as a floor | supported: excerpt rules 0.918 / 0.914 vs. H19 0.914 / 0.913 (dev / test, intervals include 0); rule selectors beat them by +0.016 to +0.019 pooled; per rule, no-flag-parameters loses on test |
 | H23 | completeness | Clustering review comments rediscovers a repo's documented code norms (rule mining, step 4) | partly: 38% of documented norms reviewers invoked come back as a theme (20% in the top 20); 59% of themes share no norm; ~2.5 undocumented norms per repo from ≥ 2 reviewers. Clustering raw prose is the bottleneck |
 | H24 | correctness, efficiency, speed | Clef served by Flide (exact state forking, arXiv 2610.42148) matches Clef on Workers AI, and forking makes answers independent of packing | partly tested: on Workers AI, asking each item alone ranks worse than packing (item AUROC 0.894 vs. 0.915, 13,560 dev items); Flide does not fork Clef; GPU runs skipped |
 | H25 | correctness | Checking candidate after candidate on one test split adopts candidates that are no better | supported: within ten no-better candidates, 23% (10 + 10 test files) to 34% (20 + 20) of tuning runs adopt one, reporting +0.10 to +0.16 AUROC that fresh files don't show; picking on dev and deciding once on test stays at 2–7% |
 | H26 | correctness | The corpus test split has been read often but has rarely chosen a default | supported: test numbers in 9 entries (19 with pooled cases); it chose 2 defaults, each one check of a dev-tuned cut-off, and confirmed 8 that dev already supported. Spent for new decisions; a fresh holdout is about 216 real files labeled with the H11 protocol |
-| H27 | correctness, efficiency | Gemini Decision 1 on Google's Decisions API judges the corpus policies about as well as Clef | supported on dev: file AUROC 0.937 on both [−0.008, +0.008], Brier 0.104 → 0.076, item AUROC −0.017; lower scores (caught 59% vs. 68%, false alarms 7% vs. 13% at 0.5 / 0.65); 45% of Clef's cost per file, p50 343 vs. 512 ms; no safety blocks |
-| H28 | correctness | Rule-specific, exemption-explicit `criteria` and targeted selector fixes (`no-flag-parameters`, `comments-explain-why`, `file-role`) improve item precision and file AUROC over the generic-criteria corpus policies | supported on dev: `policies-v2` beats baseline outside noise on File AUROC 0.937 → 0.945 [+0.001, +0.014], Appl. AUROC 0.918 → 0.932 [+0.005, +0.022], Brier 0.104 → 0.091 [−0.016, −0.010], Localized Caught 61% → 68%, TPR@5% 64% → 70%; `no-flag-parameters` Item PR-AUC 0.395 → 0.834 & Prec 27% → 66% |
-| H29 | correctness | Decomposing hard rules into atomic trigger + exemption predicates (`p_trigger * (1 - p_exempt)`) improves item PR-AUC and precision over monolithic questions | mixed pooled, huge per-policy wins on 4/5 rules: `test-behavior` PR-AUC 0.508 → 0.687 & FA 27.8% → 5.6% (100% caught), `no-flag-parameters` PR-AUC 0.395 → 0.482 & Prec 27% → 43%, `single-responsibility` FA 38.9% → 15.7% & Prec 33% → 53%, `comments` PR-AUC 0.357 → 0.379; dragged pooled down because `minimal-public-surface` exemption wasn't observable from a single symbol (0.401 → 0.190) |
-| H30 | correctness | Packing 4 fixed synthetic contrastive anchor items per policy into requests stabilizes scores and calibrates logits across policies and models | refuted for logit calibration (synthetic anchors score 0.02 vs 0.95 and mis-estimate real-code scale; PR-AUC 0.352 → 0.299); raw in-batch anchors lower Brier (0.122 → 0.103) and FA (18.3% → 12.9%) but cut caught (71.6% → 52.3%) |
+| H27 | correctness, efficiency | Gemini Decision 1 on Google's Decisions API judges the corpus rules about as well as Clef | supported on dev: file AUROC 0.937 on both [−0.008, +0.008], Brier 0.104 → 0.076, item AUROC −0.017; lower scores (caught 59% vs. 68%, false alarms 7% vs. 13% at 0.5 / 0.65); 45% of Clef's cost per file, p50 343 vs. 512 ms; no safety blocks |
+| H28 | correctness | Rule-specific, exemption-explicit `criteria` and targeted selector fixes (`no-flag-parameters`, `comments-explain-why`, `file-role`) improve item precision and file AUROC over the generic-criteria corpus rules | supported on dev: `policies-v2` beats baseline outside noise on File AUROC 0.937 → 0.945 [+0.001, +0.014], Appl. AUROC 0.918 → 0.932 [+0.005, +0.022], Brier 0.104 → 0.091 [−0.016, −0.010], Localized Caught 61% → 68%, TPR@5% 64% → 70%; `no-flag-parameters` Item PR-AUC 0.395 → 0.834 & Prec 27% → 66% |
+| H29 | correctness | Decomposing hard rules into atomic trigger + exemption predicates (`p_trigger * (1 - p_exempt)`) improves item PR-AUC and precision over monolithic questions | mixed pooled, huge per-rule wins on 4/5 rules: `test-behavior` PR-AUC 0.508 → 0.687 & FA 27.8% → 5.6% (100% caught), `no-flag-parameters` PR-AUC 0.395 → 0.482 & Prec 27% → 43%, `single-responsibility` FA 38.9% → 15.7% & Prec 33% → 53%, `comments` PR-AUC 0.357 → 0.379; dragged pooled down because `minimal-public-surface` exemption wasn't observable from a single symbol (0.401 → 0.190) |
+| H30 | correctness | Packing 4 fixed synthetic contrastive anchor items per rule into requests stabilizes scores and calibrates logits across rules and models | refuted for logit calibration (synthetic anchors score 0.02 vs 0.95 and mis-estimate real-code scale; PR-AUC 0.352 → 0.299); raw in-batch anchors lower Brier (0.122 → 0.103) and FA (18.3% → 12.9%) but cut caught (71.6% → 52.3%) |
 | H31 | correctness, efficiency | Selective antithetic (inverted-polarity) verification on only the `p >= 0.35` tail raises item precision and PR-AUC at ~15% extra token cost | supported on dev: `Mean(v, 1-c)` Item PR-AUC 0.419 → 0.442 [+0.009, +0.037], Item Prec(V) 46.3% → 50.1%, TPR@5% 63.5% → 66.4%, File AUROC 0.937 → 0.939 (`Weighted` [+0.001, +0.004]), at +23% cost ($16.31 → $20.06) |
 | H32 | correctness, efficiency | Cross-family cascading (Gemini Decision 1 → Clef on uncertain items) beats both models alone while costing 30–40% less than Clef | supported on dev: Cascade `[0.15, 0.85]` file AUROC 0.937 → 0.944 [+0.001, +0.014], TPR@5% 63.5% → 70.7%, FA 13.0% → 6.5%, Item Prec(V) 46.4% → 52.6%, at 26.6% 2nd calls (~$11.61 vs $16.31); full ensemble 0.949 [+0.008, +0.017] |
-| H33 | correctness | Warm-cache 1-miss batches degrade Clef severely (H24), and padding tiny warm miss batches (< 5 items) with 4 cached sibling items recovers packed accuracy with zero policy changes | supported on dev (`warm-pad.ts`, 400 items): `single` crashes Item AUROC 0.851 → 0.735 [−0.177, −0.066] and PR-AUC 0.755 → 0.637; padding with 4 cached siblings fully recovers both (0.862 AUROC, 0.760 PR-AUC, Brier 0.151). Shipped in `src/decision-model.ts` |
+| H33 | correctness | Warm-cache 1-miss batches degrade Clef severely (H24), and padding tiny warm miss batches (< 5 items) with 4 cached sibling items recovers packed accuracy with zero rule changes | supported on dev (`warm-pad.ts`, 400 items): `single` crashes Item AUROC 0.851 → 0.735 [−0.177, −0.066] and PR-AUC 0.755 → 0.637; padding with 4 cached siblings fully recovers both (0.862 AUROC, 0.760 PR-AUC, Brier 0.151). Shipped in `src/decision-model.ts` |
 | H34 | correctness | On a fresh, unseen 216-file H26 holdout (72 new repos, H11 protocol, 537 clear violations), `policies-v2` beats `production` on Clef outside noise, and `Cascade G→C [0.10, 0.90]` beats single models outside noise | supported: (a) on Clef, `policies-v2` beats `production` outside noise on File AUROC 0.908 → 0.917 [+0.000, +0.017], Appl. AUROC 0.876 → 0.891 [+0.004, +0.026], Brier 0.111 → 0.101 [−0.014, −0.006], TPR@5% +6.5 pts, Localized Caught +6.5 pts at same 12.8% FA; (b) `Cascade G→C [0.10, 0.90]` cuts Brier 0.101 → 0.080 and FA 12.8% → 6.8% at 31.6% 2nd calls (AUROC 0.920 within noise vs v2, +0.011 outside noise on `production`); `Ensemble LogitMean` hits 0.925 [+0.003, +0.013] and Item PR-AUC 0.444 [+0.002, +0.061] |
 | H35 | correctness, efficiency | Selective antithetic verification (swapped rule-specific criteria on `p >= 0.35` / `>= 0.50`) on the promoted `policies-v2` corpus across all 455 real dev files recovers `policies-v2`'s Item Prec(V) dip while preserving its Localized Caught and File AUROC gains on Clef alone | **refuted**: on promoted `policies-v2` (455 real dev files, 68,304 items), `Mean(v, 1-c)` leaves File AUROC (0.931 → 0.930), Appl. AUROC (0.912 → 0.911), Item PR-AUC (0.419 → 0.421 [−0.005, +0.009]), and Item Prec(V) (40.5% → 40.4%) flat while costing +12–20% more; rule-specific `criteria` already eliminated the polarity bias H31 fixed on generic criteria |
 
@@ -102,38 +102,38 @@ Ranked by the goal order. Every step stays in `evals/`.
 1. **Correctness of gold first.** Gold is all one model family (H2). Where gpt-6.1-sol and the Claude
    adjudicator agree against gold, their verdict now replaces gold (119 labels). Report headline numbers on `real` only: synthetic files are far
    easier (AUROC 0.921 vs. 0.804 real, H7) and inflate pooled numbers.
-2. **Completeness target**: ≥ 20 clear violations per policy per split (H1), sampled across size bins
+2. **Completeness target**: ≥ 20 clear violations per rule per split (H1), sampled across size bins
    (H9: half the violations, 98 of 201, sit in 30 files above 9 KB; the size effect under production is
    about −0.07 AUROC and no longer clearly outside noise).
 3. **Sources, in the order to use them:**
-   - **LLM-planted twins** of real files for the thin policies (H7): cheap (3 calls per verified twin,
-     89% confirmed, all located), on demand per policy. They run about 0.1 easier than real violations,
+   - **LLM-planted twins** of real files for the thin rules (H7): cheap (3 calls per verified twin,
+     89% confirmed, all located), on demand per rule. They run about 0.1 easier than real violations,
      so keep them as `planted` and never pool them into real-code headlines.
    - **Review-mined real files** (H3, H4): about 1.5× the violation rate of random files, similar difficulty
      as existing real violations, mostly large files, plus reviewer-flagged clean files as hard
-     negatives. Yield is low for thin policies, so it complements planting rather than replacing it.
+     negatives. Yield is low for thin rules, so it complements planting rather than replacing it.
      Use `evals/mine.ts`, keep only top-level comments and high-confidence classifications.
    - **A Clef pre-screen only as a stratified sample** with inverse-probability weights (H5); never as
      the only sampler.
-4. **Labeling protocol for new files** (H2): one Claude labeler pass per file with all matching policies,
+4. **Labeling protocol for new files** (H2): one Claude labeler pass per file with all matching rules,
    a second independent pass, adjudication of disagreements. gpt-6.1-sol is the cross-family second
    model: a recall check, not a labeler (H2 rerun).
-5. **Rule wording as an axis** (H6): add variant policy sets (terse, borrowed style-guide text, and
+5. **Rule wording as an axis** (H6): add variant rule sets (terse, borrowed style-guide text, and
    rules from OSS repos' AGENTS.md/CONTRIBUTING) with gold labeled against each wording, and report
    quality per wording. Terse rules cost about 0.05–0.06 AUROC and 4–7× false alarms.
 6. **Record provenance** that later tests need: commit date (H8 memorization: prefer post-cutoff
    commits), sampling stratum (H5), and source (mined, planted, random).
-7. **Report methods**: per-policy intervals that don't collapse at small n, with n shown (H1); results
+7. **Report methods**: per-rule intervals that don't collapse at small n, with n shown (H1); results
    broken out by size bin (H9) and origin (H7).
 
 **Status (2026-10-21, corpus growth):** steps 1–7 are done. The corpus has 623 files: 462 real (70
-curated, 288 sampled, 104 mined), 131 planted (119 LLM plants), and 30 synthetic. Every semantic policy
+curated, 288 sampled, 104 mined), 131 planted (119 LLM plants), and 30 synthetic. Every semantic rule
 has ≥ 20 clear violations per split, counting plants. Every file records its provenance (source, stratum,
 committed date). Three wording sets carry their own gold. `run.ts` breaks results out by origin, size,
-and policy, with n. What H10–H15 changed in the plan:
+and rule, with n. What H10–H15 changed in the plan:
 - Sampled real files carry violations at the curated rate (H10), so random and mined files filled most
-  policies; plants were needed for 10 of 34 policy–split cells.
-- With policies matched, LLM plants are not clearly easier than real violations (H12). Keep them separate
+  rules; plants were needed for 10 of 34 rule–split cells.
+- With rules matched, LLM plants are not clearly easier than real violations (H12). Keep them separate
   anyway.
 - Terse wording costs no ranking quality once gold matches the wording. It costs false alarms (H13).
 - Curated files are harder than sampled ones (0.804 vs. 0.882), and the labeling protocol doesn't explain
@@ -147,57 +147,59 @@ are now the CLI's.
 
 ---
 
-## H1: the test split cannot resolve per-policy quality
+<a name="h1-the-test-split-cannot-resolve-per-policy-quality"></a>
 
-- **Hypothesis**: per-policy AUROC on the test split is too noisy to compare strategies or tune cut-offs.
-- **Prediction** (written before running): for at least 10 of 17 semantic policies the 95% bootstrap
+## H1: the test split cannot resolve per-rule quality
+
+- **Hypothesis**: per-rule AUROC on the test split is too noisy to compare strategies or tune cut-offs.
+- **Prediction** (written before running): for at least 10 of 17 semantic rules the 95% bootstrap
   interval of test AUROC is wider than 0.3 or undefined (no clear violation), and reaching a ±0.05
-  half-width needs on the order of 20+ clear violations per policy per split.
+  half-width needs on the order of 20+ clear violations per rule per split.
 - **Method**: re-score production on all cases from the answer cache (no new requests), bootstrap
-  per-policy AUROC by resampling files, then simulate interval width vs. number of violations by
-  subsampling dev+test cases of the best-populated policies.
+  per-rule AUROC by resampling files, then simulate interval width vs. number of violations by
+  subsampling dev+test cases of the best-populated rules.
 - **Result** (2026-10-20; `bun evals/run.ts --split all --category semantic production production,chunk=0`, all
   answers from cache, 0 new requests; per-case scores in `evals/results/all.semantic/`):
-  - Percentile bootstrap (1,000 file resamples) of test AUROC: 3 policies undefined (no clear
+  - Percentile bootstrap (1,000 file resamples) of test AUROC: 3 rules undefined (no clear
     violation), 4 more wider than 0.3: **7 of 17**, below the predicted 10. But the percentile bootstrap
-    collapses when a policy has 1–2 violations: `minimal-public-surface` (1 violation) and
+    collapses when a rule has 1–2 violations: `minimal-public-surface` (1 violation) and
     `single-responsibility` (2) both get [1.00, 1.00], and the interval is defined in only 62–89% of
     resamples. Those narrow intervals are artifacts, not precision.
   - Hanley–McNeil 95% half-width at AUROC 0.9 with 80 clean cases: 1 violation ±0.41, 2 ±0.29,
     3 ±0.24, 5 ±0.18, 10 ±0.13, 20 ±0.09, 40 ±0.07, 60 ±0.06. Subsampling the three best-populated
-    policies (pooled dev+test) gives a tighter empirical spread: ±0.13–0.19 at 3–5 violations,
+    rules (pooled dev+test) gives a tighter empirical spread: ±0.13–0.19 at 3–5 violations,
     ±0.05–0.09 at 10, ±0.03–0.07 at 15 (an underestimate, because it draws from a finite pool).
-    13 of 17 test policies have ≤ 4 clear violations, so their half-width is ≥ ±0.2 by the analytic bound.
+    13 of 17 test rules have ≤ 4 clear violations, so their half-width is ≥ ±0.2 by the analytic bound.
   - Comparing strategies: production vs. `chunk=0` is outside noise pooled on dev (AUROC +0.029 to
-    +0.070) but not on test (−0.025 to +0.079). Per policy, the paired interval excludes 0 for 1 of 17
-    policies on dev and **0 of 14** on test (3 have no violation).
+    +0.070) but not on test (−0.025 to +0.079). Per rule, the paired interval excludes 0 for 1 of 17
+    rules on dev and **0 of 14** on test (3 have no violation).
 - **Conclusion**: supported in substance, though the width criterion as written fails (7 < 10), because
   the percentile bootstrap is unreliable with 1–2 positives. The test split cannot compare strategies
-  per policy and only barely pooled. Target for the corpus: **≥ 20 clear violations per policy per
+  per rule and only barely pooled. Target for the corpus: **≥ 20 clear violations per rule per
   split** (about ±0.06–0.09 half-width), so test needs about 280 more clear semantic violations,
-  mostly for the 13 policies with ≤ 4. Per-policy intervals in eval reports should use a method that
+  mostly for the 13 rules with ≤ 4. Per-rule intervals in eval reports should use a method that
   doesn't collapse at small n, or report n next to them.
-- **Re-score (2026-10-21, relabeled gold; cached answers)**: test violations per policy are now 0
+- **Re-score (2026-10-21, relabeled gold; cached answers)**: test violations per rule are now 0
   (separate-decisions, thin-entry-points, cohesive-modules), 1 (names-match-behavior), 2
   (explicit-dependencies, single-responsibility, protect-internal-state, test-behavior), 3
   (no-flag-parameters, descriptive-test-names), 4 (preserve-error-context, minimal-public-surface), 5
   (duplicated-knowledge), 9 (intent-revealing-names, abstraction-level, magic values), 11 (comments).
-  Width > 0.3 or undefined: 8 of 17 (was 7); 12 policies have ≤ 4 violations. Production vs.
-  `chunk=0`: per policy 1 of 17 dev and 0 of 14 test intervals exclude 0; pooled dev +0.022 to +0.061,
-  test −0.005 to +0.077. Test needs 274 more violations to reach 20 per policy. Conclusion unchanged.
+  Width > 0.3 or undefined: 8 of 17 (was 7); 12 rules have ≤ 4 violations. Production vs.
+  `chunk=0`: per rule 1 of 17 dev and 0 of 14 test intervals exclude 0; pooled dev +0.022 to +0.061,
+  test −0.005 to +0.077. Test needs 274 more violations to reach 20 per rule. Conclusion unchanged.
 
 ## H2: an LLM labeler reproduces adjudicated gold
 
-- **Hypothesis**: a labeler from a different model family than Clef, given the policy text and the
+- **Hypothesis**: a labeler from a different model family than Clef, given the rule text and the
   file, agrees with adjudicated gold on clear cases about as well as the original blind labelers agreed
   with each other (κ 0.80).
 - **Prediction**: Cohen's κ ≥ 0.6 between labeler and gold over clear cases (violates vs. clean), with
-  violation recall ≥ 0.7; it will be worse on the thin architecture/encapsulation policies.
-- **Method**: blind labeler prompt (policy, numbered file, answer label + lines + note), run on a sample
+  violation recall ≥ 0.7; it will be worse on the thin architecture/encapsulation rules.
+- **Method**: blind labeler prompt (rule, numbered file, answer label + lines + note), run on a sample
   of existing cases stratified so every clear violation is included plus an equal number of clean cases;
-  compute κ, recall, precision, per policy. Disagreements are reviewed to see whether gold or labeler
+  compute κ, recall, precision, per rule. Disagreements are reviewed to see whether gold or labeler
   erred.
-- **Result** (2026-10-20). Setup: one request per file with every matching semantic policy (the
+- **Result** (2026-10-20). Setup: one request per file with every matching semantic rule (the
   efficient shape for labeling new files), structured output (label, lines, note), blind to gold, all
   101 semantic files. Labelers: Claude (`completion` model `default`) and `openai-codex/gpt-6.1-sol`
   (reached by setting `modelRoles.slow` to it for this session only, with approval, and restoring `{}`
@@ -213,11 +215,11 @@ are now the CLI's.
   | gpt-6.1-sol | 1,479 | 0.512 | 0.964 (160/166) | 0.423 (160/378) |
   | Claude vs. gpt-6.1-sol | 1,478 | 0.403 | – | – |
 
-  - Claude κ by origin: real 0.717, planted 0.815, synthetic 0.942. Lowest per policy:
+  - Claude κ by origin: real 0.717, planted 0.815, synthetic 0.942. Lowest per rule:
     `minimal-public-surface` 0.56 (recall 0.4), `comments-explain-why` 0.57 (recall 0.54). Of gold's 76
     ambiguous cases, Claude called 21 violations.
   - gpt-6.1-sol κ by origin: real 0.495, synthetic 0.536, planted 0.458. It called 61 of the 76
-    ambiguous cases violations. Highest per policy: comments 0.81, no-flag-parameters 0.76,
+    ambiguous cases violations. Highest per rule: comments 0.81, no-flag-parameters 0.76,
     names-match-behavior 0.76. Lowest: explicit-dependencies 0.22 (precision 0.17), magic values 0.27,
     single-responsibility 0.32.
   - Adjudication of all 224 clear disagreements between gold and gpt-6.1-sol (Claude `default`, blinded
@@ -244,10 +246,10 @@ are now the CLI's.
   - After the relabel, clear semantic violations: real 137, planted 38, synthetic 26; semantic
     ambiguous cases 154 of 1,555. Each hypothesis below has a "Re-score" bullet with its numbers against this gold.
 - **Conclusion**: prediction holds for the Claude labeler (κ 0.767 ≥ 0.6, recall 0.76 ≥ 0.7) and the
-  thin-policy part is partly right (minimal-public-surface is worst; architecture is fine). It fails
+  thin-rule part is partly right (minimal-public-surface is worst; architecture is fine). It fails
   for gpt-6.1-sol (κ 0.51): it over-flags (precision 0.42) but catches nearly every gold violation
   (recall 0.96). Decisions:
-  1. New files are labeled by the Claude labeler with the policies-per-file prompt; gpt-6.1-sol labels
+  1. New files are labeled by the Claude labeler with the rules-per-file prompt; gpt-6.1-sol labels
      them independently as the second model; disagreements go to adjudication. A single Claude pass
      misses about a quarter of gold's violations, and gpt-6.1-sol's recall covers that gap.
   2. gpt-6.1-sol is not a labeler on its own: most of its extra flags are upheld as clean or ambiguous.
@@ -258,49 +260,49 @@ are now the CLI's.
 ## H3: review comments yield real violations
 
 - **Hypothesis**: PR review comments that cite a semantic concern, plus the commit that addressed them,
-  give real violating/complying file pairs for the thin policies.
+  give real violating/complying file pairs for the thin rules.
 - **Prediction**: after keyword filtering, ≥ 20% of candidate comments map to a clear violation of one of
-  our semantic policies in the commented file, and a few hundred comments per large repo give ≥ 5 usable
-  pairs per thin policy across 5–10 repos.
+  our semantic rules in the commented file, and a few hundred comments per large repo give ≥ 5 usable
+  pairs per thin rule across 5–10 repos.
 - **Method**: `gh api` review comments for permissively licensed repos; filter by rule keywords; fetch the
-  file at the comment's commit and after the fix; label with the H2 labeler; count yield per policy.
+  file at the comment's commit and after the fix; label with the H2 labeler; count yield per rule.
 - **Result** (2026-10-20). Tool: `evals/mine.ts` (fetch, license check, keyword filter; raw pages cached in
   `evals/.cache/research/review/`). Then, in the research kernel: a Claude `default` classifier picked
-  the one policy (or none) each top-level comment says the code breaks, given the comment and its diff
+  the one rule (or none) each top-level comment says the code breaks, given the comment and its diff
   hunk; the file was fetched at the comment's commit ("before") and at the PR's merge commit ("after");
-  two independent Claude labeler passes (H2 prompt, target policy only) labeled each side. Funnel:
+  two independent Claude labeler passes (H2 prompt, target rule only) labeled each side. Funnel:
 
   | Stage | Count |
   |---|---|
   | Review comments fetched (12 repos × 1,000 newest) | 12,000 |
   | On a source file, not a bot | 9,820 → 7,909 |
-  | Matched a policy keyword | 1,129 |
+  | Matched a rule keyword | 1,129 |
   | Top-level (not a reply) | 633 |
-  | Classifier: comment says the code breaks a policy | 172 (27% of 633; 33 high, 112 medium, 27 low confidence) |
+  | Classifier: comment says the code breaks a rule | 172 (27% of 633; 33 high, 112 medium, 27 low confidence) |
   | "Before" file fetched and ≤ 120 KB | 146 |
-  | Both labeler passes: before violates the target policy | **51** (35% of 146) |
+  | Both labeler passes: before violates the target rule | **51** (35% of 146) |
   | …with a violation within 3 lines of the commented line | 23 (12 of 26 high-confidence, 9 of 101 medium, 2 of 19 low) |
   | …and the PR merged and both passes call "after" compliant | **8 usable pairs** |
 
-  - Enrichment: at gold's per-policy base rates for real files, 146 random real files with the same
-    policy mix would hold about 31 violating files; the mined set holds 51 even under two-pass
+  - Enrichment: at gold's per-rule base rates for real files, 146 random real files with the same
+    rule mix would hold about 31 violating files; the mined set holds 51 even under two-pass
     agreement, which is stricter than gold (one Claude pass recalls 0.76 of gold). So it's ≥ 1.65× random.
-  - The concentration is in already-populated policies: no-duplicated-knowledge 23/47, comments 13/18.
-    The six thinnest test policies got 5 clear violations in total (thin-entry-points,
+  - The concentration is in already-populated rules: no-duplicated-knowledge 23/47, comments 13/18.
+    The six thinnest test rules got 5 clear violations in total (thin-entry-points,
     separate-decisions, cohesive-modules: 0).
   - 15 of 23 located violations come from PRs that were not merged (no "after" side). Mined files are
     large (median about 15 KB), which is the bin H9 says is underpopulated.
   - API cost is negligible (about 10 requests per 1,000 comments; 830 requests total, no rate limit).
     The cost is model calls: 1 classification per top-level comment plus 4 labels per candidate.
 - **Conclusion**: refuted as stated. 51 of 1,129 keyword candidates (4.5%) are clear violations, not
-  ≥ 20%, and no thin policy reached 5 usable pairs (8 pairs in total). Review mining roughly doubles
+  ≥ 20%, and no thin rule reached 5 usable pairs (8 pairs in total). Review mining roughly doubles
   the violation rate per labeled file, so it's a more efficient source of real violations than random
-  files, but at about 4 clear violations per 1,000 comments, filling the thin policies (≈ 0.4 per 1,000
-  comments) would take about 100k comments per policy. Use it as one source among several, for its
-  real large files and located violations, not as the answer for thin policies. Keep the classifier's
+  files, but at about 4 clear violations per 1,000 comments, filling the thin rules (≈ 0.4 per 1,000
+  comments) would take about 100k comments per rule. Use it as one source among several, for its
+  real large files and located violations, not as the answer for thin rules. Keep the classifier's
   high-confidence cut (46% located) and drop replies.
 - **Re-score (2026-10-21, relabeled gold)**: gold's real-file base rates rose, so 146 random files with
-  the same policy mix would hold about 34 violating files; the mined 51 is **1.5×** random (was ≥ 1.65×).
+  the same rule mix would hold about 34 violating files; the mined 51 is **1.5×** random (was ≥ 1.65×).
   The mined labels themselves don't depend on corpus gold. Conclusion unchanged.
 
 ## H4: review-mined violations are harder than planted ones
@@ -308,14 +310,14 @@ are now the CLI's.
 - **Hypothesis**: Clef orders review-mined pairs correctly less often than planted pairs.
 - **Prediction**: pair accuracy on mined pairs is lower than on planted pairs by ≥ 0.1.
 - **Method**: score mined pairs with production; compare pair accuracy and violation scores with the
-  existing planted pairs per policy.
-- **Result** (2026-10-20). Production scores (semantic policies only; control policies left out of the
+  existing planted pairs per rule.
+- **Result** (2026-10-20). Production scores (semantic rules only; control rules left out of the
   requests, a small departure from run.ts) for the 146 mined "before" files and 83 "after" files:
   1,440 requests sent.
   - Mined clear violations (both passes): 51, mean 0.330. Planted (old 29 + new 32): 61, mean about
     0.43. Mined − planted: **−0.174 to −0.030**. Mined − real corpus violations: −0.039 to +0.072
     (same difficulty); for files > 9 KB only: 0.329 vs. 0.323 (−0.055, +0.067).
-  - Within the mined pool (target policy; 51 violating vs. 89 labeled clean by both passes, the clean
+  - Within the mined pool (target rule; 51 violating vs. 89 labeled clean by both passes, the clean
     ones being code a reviewer flagged), AUROC 0.734, below the real-corpus 0.802: hard negatives.
   - Mined pairs ordered correctly: 8 of 8 (too few to compare with planted's 84%).
 - **Conclusion**: supported on scores (mined violations score 0.03–0.17 lower than planted), not
@@ -342,8 +344,8 @@ are now the CLI's.
   | Pool | Clear violations | Clef ≤ 0.3 (dropped by pre-screen) | Caught, true | Caught, measured on pre-screened corpus | Violation rate before → after pre-screen |
   |---|---|---|---|---|---|
   | Real corpus, semantic | 119 | 67 (56%) | 19% | 44% | 14% → 43% |
-  | Real corpus, 9 thin policies | 36 | 16 (44%) | 33% | 60% | 7% → 29% |
-  | Mined pool, target policy | 51 | 30 (59%) | 25% | 62% | 36% → 66% |
+  | Real corpus, 9 thin rules | 36 | 16 (44%) | 33% | 60% | 7% → 29% |
+  | Mined pool, target rule | 51 | 30 (59%) | 25% | 62% | 36% → 66% |
 
   - Clear-case AUROC on real files falls from 0.802 to 0.631 if only pre-screened cases are kept.
 - **Conclusion**: supported (44–59% of violations score below the floor, above the predicted third). A
@@ -354,21 +356,21 @@ are now the CLI's.
   Record the sampling stratum on each file.
 - **Re-score (2026-10-21, relabeled gold)**: real corpus, semantic: 137 violations, 84 (61%) at or below
   the floor; caught 16% true vs. 42% on a pre-screened corpus; violation rate 17% → 54%. Thin 9
-  policies: 42 violations, 21 (50%) dropped; 29% vs. 57%; 9% → 39%. AUROC 0.804 → 0.624 if only
+  rules: 42 violations, 21 (50%) dropped; 29% vs. 57%; 9% → 39%. AUROC 0.804 → 0.624 if only
   pre-screened cases are kept. Conclusion unchanged; the bias is slightly larger.
 
 ## H6: real-world rule wording changes quality
 
 - **Hypothesis**: rules written the way users write them (one terse line, or a style guide's own text)
-  score worse than our polished policies on the same gold.
+  score worse than our polished rules on the same gold.
 - **Prediction**: terse one-line variants lower semantic AUROC on dev by ≥ 0.03 and raise false alarms on
   exemption cases (gold notes that cite an exemption).
-- **Method**: variant policy directories with the same names and globs; score dev with production
-  through an eval-only policies directory option; paired bootstrap vs. the corpus policies.
-- **Result** (2026-10-20). Two variant policy directories, same names, globs, and controls, so request
+- **Method**: variant rule directories with the same names and globs; score dev with production
+  through an eval-only rules directory option; paired bootstrap vs. the corpus rules.
+- **Result** (2026-10-20). Two variant rule directories, same names, globs, and controls, so request
   packing matches; all 101 semantic files scored with production (265 requests each). False alarm =
   clean case scored ≥ 0.45; caught = violation scored ≥ 0.45.
-  1. **Terse**: each semantic policy replaced by one line as users write them in AGENTS.md
+  1. **Terse**: each semantic rule replaced by one line as users write them in AGENTS.md
      (e.g. "Don't use boolean flag parameters.", "No magic numbers.", "Use descriptive names.").
 
   | Split | AUROC polished → terse (paired interval) | False alarms | Caught |
@@ -378,9 +380,9 @@ are now the CLI's.
 
      - The 42 `complies` cases whose gold note cites an exemption or intrinsic reason: mean score 0.27 →
        0.35, flagged 5 → 10.
-     - Largest per-policy drops: minimal-public-surface 0.865 → 0.589, intent-revealing-names 0.945 →
+     - Largest per-rule drops: minimal-public-surface 0.865 → 0.589, intent-revealing-names 0.945 →
        0.703, separate-decisions 0.900 → 0.770 (false alarms 0% → 30%), comments 0.861 → 0.742.
-  2. **Style-guide text**, verbatim, for the three policies with a close published equivalent: PEP 8
+  2. **Style-guide text**, verbatim, for the three rules with a close published equivalent: PEP 8
      on comments, Google TypeScript Style Guide "Descriptive names", Uber Go Style Guide "Error
      Wrapping" (Apache-2.0). AUROC polished → source: comments 0.861 → 0.800 (−0.130, +0.005);
      naming **0.945 → 0.707 (−0.436, −0.071)**; errors 0.906 → 0.965 (−0.016, +0.161). Caught falls for
@@ -389,17 +391,17 @@ are now the CLI's.
   - Caveat: gold was labeled against the polished text. A terse or borrowed rule means something
     slightly different (it drops our exemptions and examples), so part of each drop is a change in the
     rule, not only Clef's reading of it.
-  - The corpus policies are all paragraphs (56–124 words; the terse variants are 3–12). The README
+  - The corpus rules are all paragraphs (56–124 words; the terse variants are 3–12). The README
     said "some are one-liners"; it was corrected.
 - **Conclusion**: supported: terse wording costs about 0.045 AUROC on both splits (above the predicted
   0.03) and raises false alarms about 4–5×, concentrated on exemption cases. Real-world wording is a
   distinct axis the corpus doesn't cover. Since users bring their own wording, the eval should carry
-  rule-wording variants as their own policy sets with their own gold (labels against *that* wording),
+  rule-wording variants as their own rule sets with their own gold (labels against *that* wording),
   and report quality per wording.
 - **Re-score (2026-10-21, relabeled gold)**: terse vs. polished: dev 0.849 → 0.801 (−0.087, −0.010),
   false alarms 0.7% → 4.7%, caught 22% → 32%; test 0.834 → 0.776 (−0.089, −0.030), false alarms 1.3%
   → 5.9%, caught 24% → 30%. 34 exemption-cited `complies` cases: mean 0.261 → 0.351, flagged 3 → 9. Per
-  policy: minimal-public-surface 0.912 → 0.665, intent-revealing-names 0.821 → 0.685,
+  rule: minimal-public-surface 0.912 → 0.665, intent-revealing-names 0.821 → 0.685,
   separate-decisions 0.937 → 0.729 (false alarms 0% → 29%), comments 0.820 → 0.783. Style-guide
   text: comments 0.820 → 0.801 (−0.087, +0.048); naming 0.821 → 0.694 (−0.276, +0.015), **now within
   noise**; errors 0.903 → 0.974 (**+0.008, +0.150**, now outside noise in the source text's favor),
@@ -409,24 +411,24 @@ are now the CLI's.
 ## H7: planted violations overstate quality
 
 - **Hypothesis**: violations planted by mechanical per-rule edits are easier for Clef than real ones.
-- **Prediction**: for policies with both, the mean Clef score of planted violations exceeds that of real
+- **Prediction**: for rules with both, the mean Clef score of planted violations exceeds that of real
   violations by ≥ 0.1.
-- **Method**: compare existing planted vs. real violation scores per policy; then generate operator-planted
+- **Method**: compare existing planted vs. real violation scores per rule; then generate operator-planted
   twins, verify labels, and compare again.
 - **Result** (2026-10-20).
   1. Existing corpus (cached production scores, clear violations): planted 29, mean 0.374; real 119,
-     mean 0.315; synthetic 18, mean 0.679. Planted − real +0.059 (−0.015, +0.134); per policy, planted
+     mean 0.315; synthetic 18, mean 0.679. Planted − real +0.059 (−0.015, +0.134); per rule, planted
      is higher in 8 of 14. Synthetic − real **+0.36 (+0.285, +0.439)**, and synthetic AUROC is 0.998
      vs. 0.857 planted and 0.802 real.
   2. New LLM-planted twins (`evals/.cache/research/plants/`): Claude `default` made one minimal edit
      (returned as a line-range replacement, median 19 lines) introducing a violation of one of the 9
-     thinnest policies into 4 random real files per policy whose gold for that policy is `complies`
+     thinnest rules into 4 random real files per rule whose gold for that rule is `complies`
      (files < 20 KB). 36 made; both labeler passes confirmed 32, every one located on the edited lines;
      4 had 0/2 votes (rejected). Scored with production through the cached client (95 new requests;
      `evals/.cache/research/score.ts`, verified byte-for-byte against `run.ts`: 156 cached scores, 0
      differences).
 
-  | Violations of the 9 thin policies | n | Mean score | Surfaced (> 0.3) | Caught (≥ 0.45) |
+  | Violations of the 9 thin rules | n | Mean score | Surfaced (> 0.3) | Caught (≥ 0.45) |
   |---|---|---|---|---|
   | Real | 36 | 0.390 | 56% | 33% |
   | Hand-planted (existing) | 15 | 0.469 | – | – |
@@ -440,11 +442,11 @@ are now the CLI's.
   predicted 0.1); not shown for the existing hand-planted twins. The bigger inflation is synthetic files:
   they are almost perfectly separable, so pooled "all origins" numbers overstate real-code quality. LLM
   planting is cheap (3 model calls per verified twin, 89% confirmed) and is the only source here that
-  fills thin policies on demand, so use it, but keep `planted` separate and never pool it with `real`
+  fills thin rules on demand, so use it, but keep `planted` separate and never pool it with `real`
   for headline numbers, and don't add more `synthetic` files.
 - **Re-score (2026-10-21, relabeled gold)**: existing corpus: planted 38 (mean 0.331), real 137 (0.297),
   synthetic 26 (0.538). Planted − real −0.032 to +0.102; synthetic − real **+0.135 to +0.343** (was
-  +0.36); AUROC synthetic 0.921 (was 0.998), planted 0.822, real 0.804. Real thin-policy violations: 42,
+  +0.36); AUROC synthetic 0.921 (was 0.998), planted 0.822, real 0.804. Real thin-rule violations: 42,
   mean 0.369, surfaced 50%, caught 29%. LLM plants − real thin: **+0.022 to +0.208**; vs. real < 20 KB
   (29, mean 0.352): +0.035 to +0.231. One plant source (rgo-14, single-responsibility) is now
   `ambiguous` in gold, not `complies`. Conclusion holds: LLM plants run about 0.1 easier; synthetic
@@ -485,7 +487,7 @@ are now the CLI's.
 
   - Large − small AUROC: production −0.209 to −0.046; `chunk=0` −0.271 to −0.093. Both exclude 0.
   - Excerpts still help on large files: production − `chunk=0` +0.030 to +0.081.
-  - Not a policy-mix artifact: within-policy large − small AUROC is negative for 14 of 16 policies
+  - Not a rule-mix artifact: within-rule large − small AUROC is negative for 14 of 16 rules
     with cases in both bins (mean −0.113 production, −0.146 `chunk=0`).
   - Mechanism: under production, clean cases in large files score higher (0.12 → 0.19), consistent with
     taking the highest of many excerpt scores, while violations still score lower (0.465 → 0.330).
@@ -503,8 +505,8 @@ are now the CLI's.
   | > 9 KB | 30 | 98 | 0.795 | 0.758 | 0.176 / 0.131 | 0.312 / 0.249 |
 
   - Large − small: production **−0.150 to +0.005** (now includes 0); `chunk=0` −0.194 to −0.027.
-    Production − `chunk=0` on large files +0.012 to +0.064. Within policy, large − small is negative
-    for 10 of 16 policies (mean −0.058) under production, 13 of 16 (−0.075) under `chunk=0`.
+    Production − `chunk=0` on large files +0.012 to +0.064. Within rule, large − small is negative
+    for 10 of 16 rules (mean −0.058) under production, 13 of 16 (−0.075) under `chunk=0`.
   - Most of the change is in small files: the relabel added 9 clear violations there that Clef scores
     low, so small-file AUROC fell 0.915 → 0.868.
   - Conclusion revised: **inconclusive**. The size effect under production shrank to about −0.07 and
@@ -518,16 +520,16 @@ are now the CLI's.
   files, size bins drawn uniformly) carry clear semantic violations at about the rate of the curated
   real files.
 - **Prediction** (written before labeling): clear semantic violations per file within 0.5×–2× of the
-  curated rate (137 in 59 files, 2.3 per file), and for the 9 thin policies within 0.5×–2× of 0.71 per
+  curated rate (137 in 59 files, 2.3 per file), and for the 9 thin rules within 0.5×–2× of 0.71 per
   file. Sampled files skew toward newer and smaller projects, so the rate leans higher, not lower.
 - **Method**: label every new file with the H11 protocol; compare per-file rates with a bootstrap
   over files.
 - **Result** (2026-10-21). 291 files sampled from 99 repos; 2 skipped (CRLF line endings), 1 dropped
-  because the Claude labeler refused it (a trading bot's bridge module, usage-policy refusal), 288
+  because the Claude labeler refused it (a trading bot's bridge module, usage-rule refusal), 288
   ingested (146 dev, 142 test, split by repo within language × star tier). 249 of 291 were last changed
   in 2026. Clear semantic violations per file, 95% bootstrap over files of the ratio:
 
-  | Source | Files | Per file | vs. curated | Thin 9 policies per file | vs. curated |
+  | Source | Files | Per file | vs. curated | Thin 9 rules per file | vs. curated |
   |---|---|---|---|---|---|
   | Curated | 59 | 2.32 | – | 0.71 | – |
   | Sampled | 288 | 2.05 | 0.88× [0.68, 1.17] | 0.81 | 1.14× [0.74, 1.91] |
@@ -536,10 +538,10 @@ are now the CLI's.
   - Sampled rate by size: 0.74 per file under 4 KB, 1.74 at 4–9 KB, 3.95 above 9 KB.
   - Mined: 130 high-confidence top-level comments from 2,229 top-level candidates across 45 repos
     (12 from H3 plus 33 of 36 new; 3 skipped for license NOASSERTION); 104 distinct files after dropping
-    repeats, non-Go/Python/TypeScript files and files above 100 KB. The file breaks the comment's policy
+    repeats, non-Go/Python/TypeScript files and files above 100 KB. The file breaks the comment's rule
     in 68 of 104 (65%).
 - **Conclusion**: supported. Random files carry violations at the curated rate, including the thin
-  policies, so random sampling is a usable source for every policy but cohesive-modules (5 violations in
+  rules, so random sampling is a usable source for every rule but cohesive-modules (5 violations in
   288 files). Mined files carry about 1.7× as many per file because they are large.
 
 ## H11: the two-model protocol on new files
@@ -549,7 +551,7 @@ are now the CLI's.
 - **Prediction**: Claude vs. gpt-6.1-sol κ on clear labels between 0.3 and 0.5 (H2: 0.40); of
   violations only gpt-6.1-sol flags, 35–60% are adjudicated violates or ambiguous (H2: 105 of 218, 48%).
 - **Method**: Claude (`default`) and gpt-6.1-sol (`slow` mapped for the session) each label every
-  matching policy of every new real file (one request per file); disagreements on violates vs. clean
+  matching rule of every new real file (one request per file); disagreements on violates vs. clean
   go to a blinded Claude adjudicator (H2 prompt, arguments in random order). Agreement of two of the
   three is gold; an adjudicated `ambiguous` is `ambiguous`. Prompts: `evals/.cache/research/pipeline.py`.
 - **Result** (2026-10-21; 0 label failures after retries, 1 refusal):
@@ -582,34 +584,34 @@ are now the CLI's.
 - **Hypothesis**: H7's finding (LLM plants score about 0.1 above real violations) holds with many more
   plants, verified by both model families.
 - **Prediction**: plants confirmed by both Claude and gpt-6.1-sol on the edited lines: 80–95% (H7: 89%
-  with two Claude passes). Mean production score of plants − real violations of the same policies:
+  with two Claude passes). Mean production score of plants − real violations of the same rules:
   +0.05 to +0.15, interval excluding 0.
-- **Method**: one twin per unpaired real host whose gold for the policy is `complies`, hosts drawn across
-  size bins, as many per policy and split as needed to reach 20 clear violations; the H7 plant prompt;
-  verified by a full Claude labeling pass on the twin and gpt-6.1-sol on the target policy plus any policy
+- **Method**: one twin per unpaired real host whose gold for the rule is `complies`, hosts drawn across
+  size bins, as many per rule and split as needed to reach 20 clear violations; the H7 plant prompt;
+  verified by a full Claude labeling pass on the twin and gpt-6.1-sol on the target rule plus any rule
   the edit touched; the twin's other labels are its host's, shifted past the edit.
-- **Result** (2026-10-21). Gap after adding sampled and mined files: 89 violations in 10 policy–split cells.
+- **Result** (2026-10-21). Gap after adding sampled and mined files: 89 violations in 10 rule–split cells.
   142 plant attempts (1.4× the gap plus one per cell, 3 more for protect-internal-state test); 119
   confirmed by both models on the edited lines (**84%**). Of the 23 rejected, both models missed the
   violation in 9, only Claude in 10, only gpt-6.1-sol in 4. 55 of the 119 kept edits touched other
-  policies' lines (112 cases); those went through the protocol (93 agree, 4 adjudicated violates, 7
+  rules' lines (112 cases); those went through the protocol (93 agree, 4 adjudicated violates, 7
   adjudicated clean, 8 ambiguous). Plants:
   cohesive-modules 45, thin-entry-points 25, test-behavior 24, names-match-behavior 11,
   protect-internal-state 7, descriptive-test-names 6, separate-decisions 1.
 
-  | Production scores, same 7 policies | n | Mean | Surfaced (> 0.3) | Caught (≥ 0.45) |
+  | Production scores, same 7 rules | n | Mean | Surfaced (> 0.3) | Caught (≥ 0.45) |
   |---|---|---|---|---|
   | LLM plants | 119 | 0.501 | 85% | 58% |
   | Real violations | 192 | 0.400 | 64% | 39% |
 
-  - Pooled plants − real: **+0.059 to +0.142**. Weighted by the plants' policy mix (per-policy
-    differences): **+0.033 (−0.020, +0.085)**. Per policy: thin-entry-points 0.552 vs. 0.517,
+  - Pooled plants − real: **+0.059 to +0.142**. Weighted by the plants' rule mix (per-rule
+    differences): **+0.033 (−0.020, +0.085)**. Per rule: thin-entry-points 0.552 vs. 0.517,
     cohesive-modules 0.427 vs. 0.438, test-behavior 0.615 vs. 0.579, names-match 0.580 vs. 0.451,
     protect-internal-state 0.452 vs. 0.247, descriptive-test-names 0.274 vs. 0.348.
-  - Twins scored above their host on the target policy: 116 of 119 (97.5%).
+  - Twins scored above their host on the target rule: 116 of 119 (97.5%).
 - **Conclusion**: confirmation rate as predicted (84%). The pooled score gap is as predicted and
-  outside noise. With policies matched it is +0.03 and within noise, so most of H7's +0.1 was which
-  policies got planted, not how. Keep plants as `planted`: the matched gap is not ruled out, and pair
+  outside noise. With rules matched it is +0.03 and within noise, so most of H7's +0.1 was which
+  rules got planted, not how. Keep plants as `planted`: the matched gap is not ruled out, and pair
   ordering at 97.5% is far easier than ranking across files.
 
 ## H13: wording with wording-matched gold
@@ -636,8 +638,8 @@ are now the CLI's.
   | agents-md | test | 65 → 124 | 0.832 → 0.827 [−0.055, +0.046] | 7.1% → 18.1% | 25% → 27% |
 
   - Each wording's gold has 41–66% more violations than polished gold: rules without our exemptions
-    forbid more. Per-policy n is small here (101 files), so per-policy rows are in `wordings.ts` output
-    only. The largest per-policy drops follow vague wording: terse minimal-public-surface (8 → 2
+    forbid more. Per-rule n is small here (101 files), so per-rule rows are in `wordings.ts` output
+    only. The largest per-rule drops follow vague wording: terse minimal-public-surface (8 → 2
     violations, AUROC 0.912 → 0.495), agents-md intent-revealing-names (0.821 → 0.463, 7 violations).
 - **Conclusion**: refuted for terse ranking: once gold follows the terse text, AUROC is unchanged, so H6's
   0.045 loss was a change in what the rule means. Borrowed wordings lose about 0.03 (one split's interval
@@ -675,8 +677,8 @@ are now the CLI's.
 - **Method**: H9's bins on real files only, production scores, bootstrap over files.
 - **Result** (2026-10-21, all splits, semantic, real files, production): < 4 KB 133 files, 108 violations,
   AUROC 0.897 [0.862, 0.926]; 4–9 KB 146 files, 293 violations, 0.811 [0.782, 0.838]; > 9 KB 172 files,
-  747 violations, 0.836 [0.817, 0.853]. Large − small **−0.061 [−0.095, −0.023]**. Within policy, large −
-  small is negative for 14 of 17 policies (mean −0.033). Clean cases score 0.111 / 0.157 / 0.183 by bin,
+  747 violations, 0.836 [0.817, 0.853]. Large − small **−0.061 [−0.095, −0.023]**. Within rule, large −
+  small is negative for 14 of 17 rules (mean −0.033). Clean cases score 0.111 / 0.157 / 0.183 by bin,
   violations 0.319 / 0.326 / 0.359.
 - **Conclusion**: supported, and H9's "inconclusive" resolves to a real but modest effect. The mechanism
   is the one H9 found: clean cases in large files score higher (more excerpts, highest score kept). The
@@ -689,34 +691,36 @@ of clean cases not passed. H16–H20 look for what would raise those rates. Thes
 prediction was written before running them, so read them as a search on dev with test as confirmation.
 Metric: AUROC, and TPR@k%: the share of clear violations scored above the score that flags k% of clean
 cases (the caught rate at a fixed false-alarm rate, free of any one pair of cut-offs). Real files,
-semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
+semantic rules, 95% paired bootstrap over files. Scripts and per-case scores:
 `evals/.cache/research/ident/` (`shapes.ts`, `aggregate.ts`, `calibrate.ts`, `context-cal.ts`,
 `examples-cal.ts`, `selectors.ts`, `matched.ts`, `verdicts.ts`, `out/`).
 
 ## H16: where production's misses are
 
-- **Question**: which policies hold the misses, and is the excerpt aggregation (`max`) losing them?
+- **Question**: which rules hold the misses, and is the excerpt aggregation (`max`) losing them?
 - **Result** (cached production answers, 0 requests): at the score that flags 10% of clean cases (0.273
   dev, 0.279 test), TPR is 0.571 dev / 0.628 test.
   - Misses concentrate: comments-explain-why misses 95% of its violations on both splits and is 30–31% of
     all misses; then no-duplicated-knowledge (13%), intent-revealing-names (12–14%), magic values (10% on
-    dev). Comments violations average 0.176, below the clean mean of four other policies
+    dev). Comments violations average 0.176, below the clean mean of four other rules
     (single-responsibility clean cases average 0.221).
-  - Pooled AUROC 0.863 dev / 0.870 test vs. violation-weighted within-policy AUROC 0.898 / 0.900: a
-    third of the ranking loss is policies sitting on different score scales under one pair of cut-offs.
+  - Pooled AUROC 0.863 dev / 0.870 test vs. violation-weighted within-rule AUROC 0.898 / 0.900: a
+    third of the ranking loss is rules sitting on different score scales under one pair of cut-offs.
   - Aggregation over excerpts: `max` is best or tied. Mean −0.06, noisy-OR −0.007 to −0.023, logit `max`
     minus a penalty per excerpt −0.03 to −0.09, top-2 mean −0.003 to −0.006; `max` + ½ second-highest
     +0.003 dev [−0.001, +0.008], +0.008 test [+0.004, +0.012]. In excerpted files the highest excerpt
     holds the gold lines in 69–70% of violations.
   - Duplicated knowledge whose copies sit in different excerpts scores like duplication within one
     excerpt (dev: 0.312, n 39, vs. 0.318, n 27), so excerpting is not what hides it.
-- **Conclusion**: two levers, ranked: per-policy scale (worth up to +0.035 AUROC if solved) and comments
+- **Conclusion**: two levers, ranked: per-rule scale (worth up to +0.035 AUROC if solved) and comments
   (a third of misses). Aggregation is not one.
 
-## H17: per-policy offsets
+<a name="h17-per-policy-offsets"></a>
 
-- **Question**: can each policy's score scale be corrected without the corpus's labels?
-- **Result**: offsets in logit space, per policy, applied before pooling.
+## H17: per-rule offsets
+
+- **Question**: can each rule's score scale be corrected without the corpus's labels?
+- **Result**: offsets in logit space, per rule, applied before pooling.
 
   | Offset source | AUROC dev | TPR@10% dev | AUROC test | TPR@10% test |
   |---|---|---|---|---|
@@ -728,12 +732,12 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
   | 3 labeled files per class from the other split (mean of 30 draws) | 0.895 | 0.683 | 0.901 | 0.683 |
   | 5 per class | 0.903 | 0.706 | 0.905 | 0.700 |
 
-  - Content-free answers don't track the policy's clean-score level (descriptive-test-names: 0.41 on an
+  - Content-free answers don't track the rule's clean-score level (descriptive-test-names: 0.41 on an
     empty file, clean 90th percentile 0.32–0.35).
   - On the H19 shape (1 KB excerpts), 2–3 examples per class hurt on average (AUROC 0.913 → 0.901–0.913)
     and 5 help (0.914 → 0.924 dev, 0.913 → 0.925 test, 24–27 of 30 draws).
-- **Conclusion**: only labels fix the scale. A policy's `examples` could carry them (score the examples,
-  center the policy between its clean and violating examples), but it needs about 5 example files per
+- **Conclusion**: only labels fix the scale. A rule's `examples` could carry them (score the examples,
+  center the rule between its clean and violating examples), but it needs about 5 example files per
   class to be safe, and gains less once H19's shape narrows the scale gap.
 
 ## H18: other request shapes and models
@@ -745,15 +749,15 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
   |---|---|---|---|
   | production | 0.863 | 0.571 | $4.56 |
   | `clef-omni` (new 2026-10-09, $0.15 / M tokens) | 0.784 [−0.098, −0.059] | 0.481 | $2.74 |
-  | one policy per request (`batch=1`) | 0.850 [−0.024, −0.003] | 0.545 | $18.97 |
+  | one rule per request (`batch=1`) | 0.850 [−0.024, −0.003] | 0.545 | $18.97 |
   | 2 KB excerpts | 0.864 [−0.007, +0.010] | 0.612 | – |
   | line numbers in the excerpt | 0.866 [−0.004, +0.010] | 0.581 | – |
   | the whole file's top-level lines as an `outline` | 0.861 [−0.009, +0.004] | 0.584 | – |
   | criteria without "complete" | 0.858 [−0.011, +0.001] | 0.571 | – |
-  | policies in reverse order | 0.871 [−0.001, +0.017] | 0.614 | $4.56 |
+  | rules in reverse order | 0.871 [−0.001, +0.017] | 0.614 | $4.56 |
   | mean of production and reverse order | 0.873 [+0.005, +0.015] | 0.599 | $9.12 |
 
-  - Reversing the order moves each policy's mean logit by −0.16 to +0.37 with no trend by position, so
+  - Reversing the order moves each rule's mean logit by −0.16 to +0.37 with no trend by position, so
     order adds noise rather than a positional bias; averaging two orders removes some of it.
 - **Conclusion**: refuted. Nothing cheap beats production by more than +0.01 AUROC; clef-omni is clearly
   worse.
@@ -762,11 +766,11 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
 
 - **Question**: production puts the excerpt in the state and asks one question per rule. Selector items
   use the reverse (the rule in the state, one question per item) and rank far better (README). Does the
-  reverse shape help whole-file policies?
-- **Method**: per file and policy, one request: state = guidance ("Each question shows one excerpt of a
+  reverse shape help whole-file rules?
+- **Method**: per file and rule, one request: state = guidance ("Each question shows one excerpt of a
   file with its path and line range. Decide whether that excerpt contains at least one violation of the
   rule below.") + the rule; one `noul` question per excerpt (path with line range, then the text; the
-  production criteria); a policy's score is its highest excerpt. Excerpts cut by `excerpts()`.
+  production criteria); a rule's score is its highest excerpt. Excerpts cut by `excerpts()`.
 - **Result**:
 
   | Variant | AUROC dev | TPR@10% dev | AUROC test | TPR@10% test | $ / 1k files (dev / test) |
@@ -781,7 +785,7 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
 
   - 1 KB vs. 4 KB, paired: dev +0.010 [+0.003, +0.018], test +0.007 [+0.000, +0.014]. Judging a file's
     excerpts together beats one request each: −0.013 [−0.019, −0.006].
-  - Within-policy AUROC rises 0.898 → 0.928–0.935, and with 4 KB excerpts 15 of 17 policies improve on
+  - Within-rule AUROC rises 0.898 → 0.928–0.935, and with 4 KB excerpts 15 of 17 rules improve on
     dev; comments caught at 10% false alarms goes from 4 to 26 of 82. The pooled-vs-within gap (H16)
     stays about 0.02.
   - Terse wording, against its own gold (1 KB): dev 0.866 → 0.894 [+0.018, +0.040], test 0.864 → 0.897
@@ -802,9 +806,9 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
     are judgment calls (27 of the 80 highest clean test cases are single-responsibility).
 - **Conclusion**: supported, and the largest gain found: AUROC +0.04 to +0.05 on both splits and both
   wordings, surfaced violations 63% → 70–72% at the same false-alarm rate, no loss on control rules.
-  The cost is the shape: every policy re-reads the file, so tokens scale with policies × file size
+  The cost is the shape: every rule re-reads the file, so tokens scale with rules × file size
   (3.5× production at 4 KB excerpts, 4.7× at 1 KB). Shipping it means re-tuning the file cut-offs
-  (both rise, to about 0.4–0.48 / 0.59–0.62) and one request per file and policy.
+  (both rise, to about 0.4–0.48 / 0.59–0.62) and one request per file and rule.
 
 ## H20: selectors on the grown corpus
 
@@ -816,7 +820,7 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
   items.
 - **Result**:
 
-  | Policy | AUROC dev: file → selector | AUROC test | Gold violation lines a selector item reaches (dev / test) |
+  | Rule | AUROC dev: file → selector | AUROC test | Gold violation lines a selector item reaches (dev / test) |
   |---|---|---|---|
   | comments-explain-why | 0.850 → 0.949 | 0.788 → 0.942 | 97% / 95% |
   | explain-magic-values | 0.905 → 0.863 | 0.894 → 0.825 | 67% / 66% |
@@ -826,34 +830,36 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
   test 0.870 → 0.891 [+0.011, +0.032]; TPR@10% 0.571 → 0.674 and 0.628 → 0.691.
 - **Conclusion**: a selector is worth it when it reaches nearly every violation (comments); the
   magic-values selector reaches two thirds, so per-file judging beats it. For users: rules about
-  individual comments, names, or tests should be selector policies, and their selector must cover the
+  individual comments, names, or tests should be selector rules, and their selector must cover the
   violation's lines.
 
 ## Synthesis: raising identification rates
 
 1. **Change the file request shape (H19)**: the rule in the state and the file's excerpts as questions,
-   one request per file and policy, excerpts of 1–4 KB, cut-offs re-tuned on dev. +0.04 to +0.05 AUROC on
+   one request per file and rule, excerpts of 1–4 KB, cut-offs re-tuned on dev. +0.04 to +0.05 AUROC on
    dev and test; at production's false-alarm rate it surfaces 70–72% of violations instead of 63%. It
    costs 3.5–4.7× production's tokens ($15–22 per 1,000 files vs. $4.5) and changes no CLI surface.
-2. **Selector policies for item-shaped rules (H20)**: comments 0.79–0.85 → 0.94–0.95 AUROC. The CLI
+2. **Selectors for individual items (H20)**: comments 0.79–0.85 → 0.94–0.95 AUROC. The CLI
    already supports this; the gain depends on the selector reaching the violating lines.
-3. **Per-policy offsets from `examples` (H17)**: +0.03 AUROC on production with 3+ example files per
+3. **Per-rule offsets from `examples` (H17)**: +0.03 AUROC on production with 3+ example files per
    class, but needs 5 per class on the H19 shape and asks users for whole-file examples. Lowest priority.
-4. Not worth doing: other aggregation rules, clef-omni, one policy per request, line numbers, outlines,
+4. Not worth doing: other aggregation rules, clef-omni, one rule per request, line numbers, outlines,
    wording of the criteria (H16, H18).
 
-## H21: a selector for every policy
+<a name="h21-a-selector-for-every-policy"></a>
 
-- **Context**: product decision (2026-10-22): there is no default unit of judgment; every policy declares
+## H21: a selector for every rule
+
+- **Context**: product decision (2026-10-22): there is no default unit of judgment; every rule declares
   a `select` command. The excerpt path (H19) was removed from `src/`. Exploratory, no prediction written.
-- **Method**: each corpus policy got a selector built for its rule, designed on dev only by four parallel
+- **Method**: each corpus rule got a custom selector, designed on dev only by four parallel
   agents (functions, module-level, snippets and errors, tests; steps in `evals/steps/`, structure via
   ast-grep), measured with the item shape and a file's score as its highest item score (0 with no
   items). Baseline: H19's 1 KB excerpt scores. Then confirmed once on test.
 - **Result**: real semantic, test: file AUROC 0.913 → 0.930 [+0.006, +0.028], TPR@10% 0.721 → 0.797
   [+0.028, +0.120]; at the shipped cut-offs (0.5 / 0.65) caught 69%, surfaced 86%, false alarms 14% (H19
   at its cut-offs: 55%, 78%, 14%), $14–17 per 1,000 files (H19: $20–22). Dev 0.914 → 0.939. All test
-  cases: F1 0.583 (H19: 0.571). Control rules 0.94–1.0. Per policy on test: minimal-public-surface
+  cases: F1 0.583 (H19: 0.571). Control rules 0.94–1.0. Per rule on test: minimal-public-surface
   +0.072 [+0.020, +0.126]; no-flag-parameters −0.067 [−0.141, −0.003] (82% of clean items flagged);
   names-match-behavior −0.072 [−0.160, +0.001]; protect-internal-state reaches 15 of 27 gold ranges.
   Gold ranges reached: 98% dev, 96% test.
@@ -866,31 +872,33 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
   user-facing consequence. Next: no-flag-parameters and names-match-behavior selectors, and
   protect-internal-state coverage (all designed on dev; test exposed them).
 
-## H22: the earlier CLI as a policy
+<a name="h22-the-earlier-cli-as-a-policy"></a>
+
+## H22: the earlier CLI as a rule
 
 - **Context**: owner direction (2026-10-22): selectors, context, and globs are one concept, and the design
   must hold every earlier strategy, so it can never score below one. Exploratory, no prediction written.
 - **Step 1, the excerpt CLI through the item request** (dev, `evals/steps/excerpts.ts` reproducing H19's
   cutter; `ablate.ts`): the item request of H21 (CLI guidance "item … location … context", item criteria,
-  `location:`/`item:` layout, policy file with frontmatter as the rule) scored 0.907 vs. H19's 0.914
+  `location:`/`item:` layout, rule file with frontmatter as the rule) scored 0.907 vs. H19's 0.914
   [−0.013, −0.001]. Rebuilding H19's exact bodies from the same items gave 0.914 (cache hits), so the
   items were right and the framing cost the gap. Ablations (dev AUROC): H19 framing with the frontmatter
   0.910; item framing without the frontmatter 0.908; H19 framing without the frontmatter **0.919**; item
   framing with H19 item text 0.906–0.909. Test: H19 framing without frontmatter 0.916 vs. 0.913.
-- **Design that follows**: the CLI adds nothing. The request's text is the policy body exactly as written;
+- **Design that follows**: the CLI adds nothing. The request's text is the rule body exactly as written;
   each question is an item's text; optional `criteria` set what yes and no mean. Items are `{id, text,
   path?, lines?}` (context goes into `text`); frontmatter is `select`, `criteria`, `limit` (globs,
   `evidence` steps, `{{name}}`, and `examples` are gone: files are the selector's to pick, context and
-  examples are text). Corpus policies carry the earlier framing in their bodies; their selectors end in
-  `present.ts` (the old `location:`/`item:` layout). `evals/corpus/selectors-excerpts/` is H19 as policies.
+  examples are text). Corpus rules carry the earlier framing in their bodies; their selectors end in
+  `present.ts` (the old `location:`/`item:` layout). `evals/corpus/selectors-excerpts/` is H19 as rules.
 - **Result** (real semantic, file AUROC, paired over the same cases):
 
-  | Split | H19 | Excerpt policies | Rule selectors | Rule − excerpt policies | TPR@10%: excerpt → rule |
+  | Split | H19 | Excerpt rules | Rule selectors | Custom − excerpt selectors | TPR@10%: excerpt → rule |
   |---|---|---|---|---|---|
   | dev | 0.914 | 0.918 [−0.002, +0.010] | 0.937 | +0.019 [+0.008, +0.029] | 0.707 → 0.828 |
   | test | 0.913 | 0.914 [−0.005, +0.006] | 0.930 | +0.016 [+0.006, +0.027] | 0.702 → 0.801 |
 
-  - Per rule, choosing the rule selector only where its dev gain over the excerpt policy is outside noise
+  - Per rule, choosing the rule selector only where its dev gain over the excerpt rule is outside noise
     selects none (n is 4–82 violations per rule; test-behavior's interval starts at +0.000), which
     forfeits the pooled gain. no-flag-parameters: dev 0.961 → 0.976, test 0.977 → 0.915 [−0.133,
     −0.003].
@@ -902,14 +910,14 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
   - history.ts: today's date on each item no longer helps (0.877 → 0.859, within noise); computed age
     still decides it (1.000). examples.ts: examples in the body improve Brier on both splits (−0.006 to
     −0.009) and leave AUROC unchanged.
-- **Conclusion**: supported. The earlier CLI is a policy, scoring what it scored, so the design contains
+- **Conclusion**: supported. The earlier CLI is a rule, scoring what it scored, so the design contains
   it; selectors built per rule beat it pooled. Per-rule regressions (no-flag-parameters) are selector
-  quality, found only on held-out data; the excerpt policy is the fallback a tuning agent compares against.
+  quality, found only on held-out data; the excerpt rule is the fallback a tuning agent compares against.
 
 ## H23: mining review comments rediscovers documented norms
 
 - **Context**: step 4 of `docs/decomposition.md`, a separate product that mines PR review comments for the
-  norms a team enforces, so a coding agent can turn them into policies. Before building it: does it find
+  norms a team enforces, so a coding agent can turn them into rules. Before building it: does it find
   rules the team wrote down? Exploratory, no prediction written.
 - **Repos**: the 12 of the 45 mined repos (`mine.ts` cache: the latest 1,000 review comments each) with
   in-repo norm docs of ≥ 75 norm-like lines and ≥ 200 human top-level comments on source files: airflow,
@@ -1020,10 +1028,10 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
   so an agent that tries ten candidates checks ten times against the same test files. Adage's eval
   protocol has the opposite rule: a set whose result informs a decision is spent.
 - **Hypothesis**: checking one test split candidate after candidate adopts candidates that are no better
-  than the current policy, and the bigger the gain a test split reports at adoption, the less of it is real.
+  than the current rule, and the bigger the gain a test split reports at adoption, the less of it is real.
 - **Prediction** (written before running):
   - (a) One check: with 10 violating and 10 clean test files, a candidate no better than the current
-    policy is adopted 3–10% of the time (above the 2.5% one metric would give: three metrics can each
+    rule is adopted 3–10% of the time (above the 2.5% one metric would give: three metrics can each
     "improve", and a percentile bootstrap over 20 targets is too narrow).
   - (b) Ten candidates checked on the same test split: ≥ 25% of tuning runs adopt at least one candidate
     that is no better, at 10 + 10 test files; ≥ 15% at 20 + 20.
@@ -1032,24 +1040,24 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
   - (d) At adoption, the test split reports an AUROC gain ≥ +0.05 (10 + 10); on fresh files the same
     candidate's gain is within ±0.01 of 0.
 - **Method** (`evals/spent.ts`; stored results only, no requests): the real semantic file cases of the
-  current corpus, dev and test pooled per policy (violates and complies; ambiguous and not-applicable
+  current corpus, dev and test pooled per rule (violates and complies; ambiguous and not-applicable
   left out). Each file case has three stored scores, under rule selectors (`production`), whole-file
-  judging (`production,chunk=0`), and 4,000-byte excerpts (`production,shape=file,chunk=4000`). A policy
+  judging (`production,chunk=0`), and 4,000-byte excerpts (`production,shape=file,chunk=4000`). A rule
   *version* draws each file's score from one of the three at random, so every version is exactly as good
   as every other and any adoption is false; the spread between strategies stands for the noise of a real
-  rewrite. A run picks an eligible policy at random and samples disjoint sets of n violating + n clean
+  rewrite. A run picks an eligible rule at random and samples disjoint sets of n violating + n clean
   files. The adoption rule is `score.js`'s: paired 95% bootstrap over files (2,000 resamples) for AUROC,
   caught, and false alarms; adopt when one improves outside noise and none worsens outside noise.
   - Loop A (the skill before H25): candidates are checked on the same test files one by one against the
-    current policy; record whether any is adopted within K candidates, and at the first adoption, its
+    current rule; record whether any is adopted within K candidates, and at the first adoption, its
     test AUROC gain and its gain on fresh files.
   - Loop B (the rule H25 proposes): K candidates compared on dev files by AUROC gain, the best one
     checked once on test.
 - **Result** (2026-11-11; `bun evals/spent.ts`, 400 runs per size, seed 1; 4,921 file cases, 17
-  policies; 0 requests). Share of tuning runs that adopt a candidate no better than the current policy
+  rules; 0 requests). Share of tuning runs that adopt a candidate no better than the current rule
   [95% Wilson]:
 
-  | Test files per class | Policies | Loop A, K = 1 | K = 3 | K = 5 | K = 10 | K = 20 | Loop B, K = 10 | K = 20 |
+  | Test files per class | Rules | Loop A, K = 1 | K = 3 | K = 5 | K = 10 | K = 20 | Loop B, K = 10 | K = 20 |
   |---|---|---|---|---|---|---|---|---|
   | 5 + 5 | 16 | 0.5% | 2.3% | 4.8% | 7.0% | 9.5% [7.0, 12.8] | 1.0% | 0.8% |
   | 10 + 10 | 14 | 4.3% [2.7, 6.7] | 9.5% | 15.0% | 23.3% [19.4, 27.6] | 31.0% [26.7, 35.7] | 4.5% | 3.8% [2.3, 6.1] |
@@ -1093,7 +1101,7 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
     excludes 0 in the same direction, or dev chose it by rule), so test confirmed rather than chose.
   - (d) At least one decision went with test where dev pointed the other way or was within noise.
 - **Method**: read every entry H1–H24 and README's findings (sections after "Evals"), list each decision
-  that changed the CLI, the policy format, the corpus policies, or the eval protocol (shipped, removed, or
+  that changed the CLI, the rule format, the corpus rules, or the eval protocol (shipped, removed, or
   rejected), and for each record: which split chose it, what dev said, what test said, and how many
   earlier entries had read test. A decision "chose on test" when test was needed for it: dev within noise
   or against it, or the entry says test decided.
@@ -1106,27 +1114,27 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
   - Most of today's test split is younger than the early reads: 189 of its 216 real files (142 sampled,
     47 mined) arrived on 2026-10-21 (H10, H11). H1–H9 read only the 27 curated real test files, plus
     synthetic and planted ones.
-  - Every decision that changed or kept a default, the policy format, or the corpus policies, and what
+  - Every decision that changed or kept a default, the rule format, or the corpus rules, and what
     each split said:
 
     | Decision | Chosen by | Dev alone | Test | Test needed? |
     |---|---|---|---|---|
-    | Per-policy cut-offs not shipped (2026-10-20, `cutoffs.ts`) | test | an in-sample fit, so no evidence | surfaced 72% → 52% for F1 +0.002 | yes: one check of a dev-tuned fit |
+    | Per-rule cut-offs not shipped (2026-10-20, `cutoffs.ts`) | test | an in-sample fit, so no evidence | surfaced 72% → 52% for F1 +0.002 | yes: one check of a dev-tuned fit |
     | Clef stays the model, not clef-flash | dev | −0.150 to −0.081 AUROC | −0.146 to −0.051 | no |
     | Packed requests, not one per item (2026-10-21) | dev | AUROC within noise, 2.4× cheaper | `single` Brier worse outside noise | no |
     | File cut-offs 0.3 / 0.45 kept, 112-file corpus (2026-10-21) | dev | dev maximum +0.018 [−0.011, +0.049] F1, within noise even in-sample | +0.009 [−0.023, +0.042] | no |
     | File cut-offs 0.275 / 0.375, grown corpus (2026-10-21, `8ad2115`) | test | in-sample fit (+0.020 to +0.058 F1) | +0.011 to +0.048 F1, real semantic | yes: one check of a dev-tuned fit |
     | H19's shape, 1 KB excerpts, cut-offs 0.45 / 0.575 (2026-10-21) | dev | +0.038 to +0.063 AUROC; 1 KB over 4 KB +0.003 to +0.018 | three variants checked; 1 KB +0.030 to +0.057 | no |
-    | A selector for every policy (H21, 2026-10-22) | owner, before measuring; selectors designed on dev | +0.019 [+0.008, +0.029] over excerpt policies (H22) | +0.016 [+0.006, +0.027], checked once | no |
+    | A selector for every rule (H21, 2026-10-22) | owner, before measuring; selectors designed on dev | +0.019 [+0.008, +0.029] over excerpt rules (H22) | +0.016 [+0.006, +0.027], checked once | no |
     | The body alone as the request's text (H22) | dev ablation | 0.910 → 0.919 | 0.916 vs. H19's 0.913 | no |
     | Item cut-offs kept at 0.5 / 0.65 (`items.ts`, then H21 and H22) | dev | dev F1 maximum (0.575 / 0.725) +0.012 [−0.004, +0.028] F1 even in-sample; caught 71% → 61% | +0.010 [−0.005, +0.025]; caught 73% → 63% | no |
     | Examples in the body, as advice | dev | Brier −0.007 to −0.006 | −0.009 to −0.007 | no |
 
   - Test exposed per-rule regressions it was never used to fix. H21 named no-flag-parameters (−0.067
     [−0.141, −0.003]), names-match-behavior, and protect-internal-state's reach as next work, "found only
-    on held-out data". Their selectors have not changed since: the only later commits to those policies
+    on held-out data". Their selectors have not changed since: the only later commits to those rules
     (`e6d879e`) moved file finding into the selectors, with item sets unchanged. README's advice to keep
-    the excerpt policy as a tuning baseline comes from the no-flag-parameters result.
+    the excerpt rule as a tuning baseline comes from the no-flag-parameters result.
   - On the grown corpus, the file cut-offs were the first split-level check of its test split (H14 and
     H15 had pooled its test cases with dev). H16 and H17 read test before H19's shape was adopted, and
     H19 and H20 before H21 and H22.
@@ -1135,7 +1143,7 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
   - (b) holds: 10 decisions cite test.
   - (c) holds: dev alone supported 8 of 10. The other 2 were cut-offs tuned on dev, which dev can't
     check in-sample; each was decided by one test check, the way H25 recommends.
-  - (d) refuted: no decision followed test against dev evidence. Test overruled dev once, on per-policy
+  - (d) refuted: no decision followed test against dev evidence. Test overruled dev once, on per-rule
     cut-offs, and what it overruled was an in-sample fit.
 - **Conclusion**: the hypothesis holds. The corpus test split has been read often and has chosen little:
   two cut-off questions, each in one check of a dev-tuned fit. It confirmed eight dev-supported choices
@@ -1161,9 +1169,9 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
     of their disagreements. That is about 2.1 adjudications per sampled file and 3.7 per mined file
     (H11: 617 for 288 sampled files, 380 for 104 mined). In all, about 430 labeling requests and 570
     adjudications. Judging the files costs Clef about $14 per 1,000 files.
-  - **Per-policy decisions** need ≥ 20 clear violations per policy (H1). Random and mined files won't
+  - **Per-rule decisions** need ≥ 20 clear violations per rule (H1). Random and mined files won't
     reach that for cohesive-modules, thin-entry-points, or test-behavior-not-implementation (4, 3, and 8
-    real test violations today), so per-policy work on those needs plants (H12), reported apart.
+    real test violations today), so per-rule work on those needs plants (H12), reported apart.
   - **Use it once.** Label it when there is a decision to make, decide once, then fold it into dev (H25).
 
 ## H27: Gemini Decision 1 against Clef
@@ -1173,7 +1181,7 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
   `true_description` / `false_description`, answers clipped to 0.01–0.99, a 262,144-token window, up to
   1,000 questions per request, $0.10 / M input tokens on the paid tier (free tier: 200 RPM, 50,000 TPM,
   10,000 RPD). lint-anything now speaks it (format `gemini`, picked by the endpoint's host). With the same
-  bodies, packing, and cut-offs, does it judge the corpus policies as well as Clef?
+  bodies, packing, and cut-offs, does it judge the corpus rules as well as Clef?
 - **Wire check** (2026-11-11, 2 probe requests): the key works in `x-goog-api-key` and is refused as a
   bearer token (HTTP 401, "Expected OAuth 2 access token"). A TODO probe like the 2026-10-23 one (run
   log), with criteria: issue-less TODO 0.975, `TODO(#12)` 0.025 (Clef there: 0.94, 0.02).
@@ -1196,7 +1204,7 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
   bun evals/engines.ts evals/results/dev.real.semantic/production.items.jsonl \
     evals/results/dev.real.semantic.model-gemini-decision-1/production.items.jsonl
   ```
-  The same `engines.ts` on the file results (`production.jsonl`). Per-policy and verdict-F1 paired
+  The same `engines.ts` on the file results (`production.jsonl`). Per-rule and verdict-F1 paired
   intervals come from scratch scripts over the same stored scores (`pairedInterval`, `verdictF1` from
   `src/score.ts`; not kept). Tokens and times are summed from the run's cache entries.
 - **Result** (2026-11-11, dev real semantic: 3,691 file cases in 239 files, 39,274 items):
@@ -1222,7 +1230,7 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
     `run.ts` tunes in-sample move down to fit: 0.35 / 0.575 → F1 0.613 for Gemini, against Clef's
     0.575 / 0.725 → 0.578. Each model loses at the other's tuned cut-offs (Gemini at Clef's: 0.532;
     Clef at Gemini's: 0.541), so its cut-offs belong to the model.
-  - Per policy (file AUROC, paired): Gemini is worse outside noise on 3 of 17, descriptive-test-names
+  - Per rule (file AUROC, paired): Gemini is worse outside noise on 3 of 17, descriptive-test-names
     0.967 → 0.872 [−0.200, −0.013], comments-explain-why 0.957 → 0.923 [−0.056, −0.014], and
     thin-entry-points 0.979 → 0.950 [−0.062, −0.005], and better on none (cohesive-modules, 4 violations,
     0.985 → 0.996 [+0.000, +0.028]). With 17 intervals, one exclusion is expected by chance.
@@ -1243,7 +1251,7 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
 - **Conclusion**: Gemini Decision 1 ranks the corpus's files as well as Clef (file AUROC 0.937 on both,
   ±0.008), is better calibrated (Brier −0.028), and costs 45% as much per file at its paid price, with
   lower and much steadier latency. Ranking within files is slightly worse (item AUROC −0.017), and three
-  policies lose outside noise, most on descriptive-test-names. Its scores sit lower, so with the shipped
+  rules lose outside noise, most on descriptive-test-names. Its scores sit lower, so with the shipped
   0.5 / 0.65 cut-offs it reports fewer violations and fewer false alarms at the same F1; anyone switching
   to it should re-tune cut-offs for Gemini rather than carry over Clef's. That tuning, like any choice of
   Gemini as a default, needs a held-out check: these numbers are dev only, and the corpus test split is
@@ -1253,12 +1261,12 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
 
 ## H28: rule-specific criteria and targeted selector fixes
 
-- **Question**: Every corpus policy currently sends generic boilerplate criteria (`"The item contains at least one complete violation of the rule."` / `"The item follows the rule, or the rule governs nothing in it."`), and error auditing (`evals/audit.ts`) found concrete selector bugs (`no-flag-parameters` emitting standalone call-site items without callee bodies, `comments-explain-why` showing only 1 line after a comment, and missing file-role hints on exemption-heavy rules). Does replacing the generic criteria (`policies-criteria`) and fixing those selectors (`policies-v2`) improve item precision, PR-AUC, and file AUROC?
+- **Question**: Every corpus rule currently sends generic boilerplate criteria (`"The item contains at least one complete violation of the rule."` / `"The item follows the rule, or the rule governs nothing in it."`), and error auditing (`evals/audit.ts`) found concrete selector bugs (`no-flag-parameters` emitting standalone call-site items without callee bodies, `comments-explain-why` showing only 1 line after a comment, and missing file-role hints on exemption-heavy rules). Does replacing the generic criteria (`policies-criteria`) and fixing those selectors (`policies-v2`) improve item precision, PR-AUC, and file AUROC?
 - **Predictions** (written before running, dev real semantic on Clef):
   - (a) `policies-criteria` improves Item PR-AUC by ≥ +0.02 and lowers false alarms by ≥ 2 pts (or raises Item Prec(V) by ≥ 4 pts) with File AUROC ≥ baseline.
   - (b) `policies-v2` raises `no-flag-parameters` Item AUROC from ~0.71 to ≥ 0.85 and Item Prec(V) from 27% to ≥ 55%, raises `comments-explain-why` Item AUROC by ≥ +0.02, and improves pooled Applicable File AUROC and Item PR-AUC outside noise over baseline.
 - **Method**: `bun evals/run.ts --split dev --origin real --category semantic --concurrency 6 --selectors evals/corpus/policies-criteria --selectors evals/corpus/policies-v2`.
-- **Result** (2026-11-21, dev real semantic, all 17 policies, 3,691 cases in 239 files, Clef):
+- **Result** (2026-11-21, dev real semantic, all 17 rules, 3,691 cases in 239 files, Clef):
 
   | Variant | File AUROC [vs prod] | Appl. AUROC [vs prod] | TPR@5% | Concordance | Brier [vs prod] | Verdict F1 (tuned) | Caught (Loc.) | FA | Item AUROC | Item PR-AUC | $/1k files |
   |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -1266,7 +1274,7 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
   | `policies-criteria` | 0.941 [−0.002, +0.011] | 0.927 [+0.002, +0.018] | 70% | 0.910 [+0.002, +0.014] | 0.093 [−0.014, −0.008] | 0.587 (0.603) | 74% (68%) | 13% | 0.922 | 0.406 | $17.72 |
   | `policies-v2` | **0.945** [+0.001, +0.014] | **0.932** [+0.005, +0.022] | **70%** | **0.913** [+0.005, +0.017] | **0.091** [−0.016, −0.010] | **0.591** (0.603) | **73% (68%)** | **12%** | **0.925** | **0.426** | $18.38 |
 
-  - Per-policy item gains (`production` → `policies-v2`):
+  - Per-rule item gains (`production` → `policies-v2`):
     - `no-flag-parameters`: File AUROC `0.976 → 0.992 [+0.002, +0.034]`, Item AUROC `0.710 → 0.892`, Item PR-AUC `0.395 → 0.834`, Item Prec(V) `27.4% → 65.9%`.
     - `comments-explain-why`: Item AUROC `0.860 → 0.886`, Item PR-AUC `0.357 → 0.395`.
     - `explain-magic-values`: File AUROC `0.936 → 0.957`, Item AUROC `0.910 → 0.920`, Item PR-AUC `0.389 → 0.481`, Item Prec(V) `40.7% → 44.4%`.
@@ -1279,16 +1287,16 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
 
 ## H29: decomposed multi-predicate questions
 
-- **Question**: Decision models produce no chain-of-thought tokens, so one question must jointly evaluate trigger conditions and multiple exemptions. Does factoring hard rules into two orthogonal predicates (`trigger` and `exemption`) asked over the same policy body and combined via `p_trigger * (1 - p_exempt)` raise Item PR-AUC, Item Prec(V), and reduce false alarms?
-- **Predictions** (written before running, dev real semantic on Clef, 5 policies: `no-flag-parameters`, `comments-explain-why`, `minimal-public-surface`, `single-responsibility`, `test-behavior-not-implementation`):
-  - (a) `p * (1 - e)` reduces pooled file false alarms on these 5 policies by ≥ 5 pts and raises Item Prec(V) by ≥ 8 pts.
+- **Question**: Decision models produce no chain-of-thought tokens, so one question must jointly evaluate trigger conditions and multiple exemptions. Does factoring hard rules into two orthogonal predicates (`trigger` and `exemption`) asked over the same rule body and combined via `p_trigger * (1 - p_exempt)` raise Item PR-AUC, Item Prec(V), and reduce false alarms?
+- **Predictions** (written before running, dev real semantic on Clef, 5 rules: `no-flag-parameters`, `comments-explain-why`, `minimal-public-surface`, `single-responsibility`, `test-behavior-not-implementation`):
+  - (a) `p * (1 - e)` reduces pooled file false alarms on these 5 rules by ≥ 5 pts and raises Item Prec(V) by ≥ 8 pts.
   - (b) Pooled Item PR-AUC improves by ≥ +0.02 over monolithic baseline (paired CI excluding 0), at roughly 2× token cost.
-- **Method**: `bun evals/decompose.ts` (5 policies, 1,009 dev real cases, 8,080 items, Clef).
+- **Method**: `bun evals/decompose.ts` (5 rules, 1,009 dev real cases, 8,080 items, Clef).
 - **Result** (2026-11-21):
-  - Pooled across all 5 policies: File AUROC `0.916 → 0.911 [−0.017, +0.006]`, File Brier `0.127 → 0.104`, File FA `21.4% → 14.2%`, Item PR-AUC `0.348 → 0.290 [−0.112, −0.001]`, Cost `\$2.72 → \$5.84`.
-  - Per policy (`Baseline → Decomposed p*(1-e)`):
+  - Pooled across all 5 rules: File AUROC `0.916 → 0.911 [−0.017, +0.006]`, File Brier `0.127 → 0.104`, File FA `21.4% → 14.2%`, Item PR-AUC `0.348 → 0.290 [−0.112, −0.001]`, Cost `\$2.72 → \$5.84`.
+  - Per rule (`Baseline → Decomposed p*(1-e)`):
 
-    | Policy | File AUROC | FA | Caught | Item AUROC | Item PR-AUC | Item Prec(V) |
+    | Rule | File AUROC | FA | Caught | Item AUROC | Item PR-AUC | Item Prec(V) |
     |---|---|---|---|---|---|---|
     | `design/no-flag-parameters` | 0.976 → **0.992** | 6.8% → **3.4%** | 88.9% → **92.6%** | 0.710 → **0.788** | 0.395 → **0.482** | 27.4% → **42.6%** |
     | `readability/comments-explain-why` | 0.957 → 0.955 | 6.3% → **2.1%** | 54.9% → 46.3% | 0.860 → **0.878** | 0.357 → **0.379** | 46.0% → 46.0% |
@@ -1296,33 +1304,33 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
     | `design/single-responsibility` | 0.966 → 0.956 | 38.9% → **15.7%** | 100.0% → 78.6% | 0.965 → **0.970** | 0.632 → 0.629 | 33.3% → **53.2%** |
     | `testing/test-behavior-not-implementation` | 1.000 → 0.985 | 27.8% → **5.6%** | 100.0% → **100.0%** | 0.973 → **0.980** | 0.508 → **0.687** | 32.9% → **42.6%** |
 
-- **Conclusion**: refuted pooled as written because `minimal-public-surface`'s exemption ("is this file a utility toolbox or interface member?") isn't observable from one symbol, collapsing its PR-AUC (`0.401 → 0.190`) and flooding pooled top scores. On the **4 policies whose exemption is observable in the item**, decomposition delivers massive gains: `test-behavior` PR-AUC `+0.179` with FA `27.8% → 5.6%` at `100%` caught; `no-flag-parameters` File AUROC `0.992`, PR-AUC `+0.087`, Prec `+15.2 pts`; `single-responsibility` FA `−23.2 pts`, Prec `+19.9 pts`; `comments` Item AUROC `+0.018`, PR-AUC `+0.022`, FA `6.3% → 2.1%`. Note: gating Check 2 (exemption) on `Check 1 >= 0.35` cuts the `2×` cost down to `~1.15×`.
+- **Conclusion**: refuted pooled as written because `minimal-public-surface`'s exemption ("is this file a utility toolbox or interface member?") isn't observable from one symbol, collapsing its PR-AUC (`0.401 → 0.190`) and flooding pooled top scores. On the **4 rules whose exemption is observable in the item**, decomposition delivers massive gains: `test-behavior` PR-AUC `+0.179` with FA `27.8% → 5.6%` at `100%` caught; `no-flag-parameters` File AUROC `0.992`, PR-AUC `+0.087`, Prec `+15.2 pts`; `single-responsibility` FA `−23.2 pts`, Prec `+19.9 pts`; `comments` Item AUROC `+0.018`, PR-AUC `+0.022`, FA `6.3% → 2.1%`. Note: gating Check 2 (exemption) on `Check 1 >= 0.35` cuts the `2×` cost down to `~1.15×`.
 - **Status**: measured on dev real semantic (Clef).
 
 ## H30: in-batch contrastive calibration anchors
 
-- **Question**: Packing 4 fixed synthetic near-boundary anchor items (2 clean exemption traps + 2 clear violations) as questions in each policy's requests provides both a stable comparative frame and an empirical anchor midpoint `(μ_clean + μ_viol) / 2` in logit space. Does this reduce Brier, close the cross-policy scale gap, and calibrate scores without repo-specific labels?
-- **Predictions** (written before running, dev real semantic on Clef, 6 policies):
-  - (a) Policy-level anchor logit calibration narrows cross-policy scale drift, improving pooled File AUROC by ≥ +0.005 and reducing File Brier by ≥ 0.015.
+- **Question**: Packing 4 fixed synthetic near-boundary anchor items (2 clean exemption traps + 2 clear violations) as questions in each rule's requests provides both a stable comparative frame and an empirical anchor midpoint `(μ_clean + μ_viol) / 2` in logit space. Does this reduce Brier, close the cross-rule scale gap, and calibrate scores without repo-specific labels?
+- **Predictions** (written before running, dev real semantic on Clef, 6 rules):
+  - (a) Rule-level anchor logit calibration narrows cross-rule scale drift, improving pooled File AUROC by ≥ +0.005 and reducing File Brier by ≥ 0.015.
   - (b) On Gemini Decision 1 (whose raw scores sit lower than Clef's), anchor logit calibration shifts scores upward into the 0.5 / 0.65 cut-off band, raising caught rate without hurting AUROC.
-- **Method**: `bun evals/anchors.ts` (Clef, 6 policies: `single-responsibility`, `minimal-public-surface`, `comments-explain-why`, `no-flag-parameters`, `separate-decisions-from-effects`, `test-behavior-not-implementation`; 1,248 dev real cases, 10,426 items).
+- **Method**: `bun evals/anchors.ts` (Clef, 6 rules: `single-responsibility`, `minimal-public-surface`, `comments-explain-why`, `no-flag-parameters`, `separate-decisions-from-effects`, `test-behavior-not-implementation`; 1,248 dev real cases, 10,426 items).
 - **Result** (2026-11-21):
-  - Synthetic anchors scored cleanly extreme on every policy (`cleanAnchor` 0.017–0.053, `violAnchor` 0.855–0.967), so their midpoints (`-0.692` for `minimal-public-surface`, which actually has the highest real-code clean p90 at 0.79!) pointed in the wrong direction for real-code calibration.
+  - Synthetic anchors scored cleanly extreme on every rule (`cleanAnchor` 0.017–0.053, `violAnchor` 0.855–0.967), so their midpoints (`-0.692` for `minimal-public-surface`, which actually has the highest real-code clean p90 at 0.79!) pointed in the wrong direction for real-code calibration.
 
   | Variant | File AUROC | TPR@5% | Brier | Caught | FA | Item AUROC | Item PR-AUC | Item Prec(V) | Reqs | $/1k files |
   |---|---|---|---|---|---|---|---|---|---|---|
   | Baseline | 0.921 | 50.3% | 0.122 | 71.6% | 18.3% | 0.906 | 0.352 | 33.1% | 968 | $3.64 |
   | In-batch anchors (raw) | 0.917 [−0.015, +0.006] | 42.6% | 0.103 | 52.3% | 12.9% | 0.912 | 0.349 [−0.037, +0.031] | 38.4% | 974 | $4.27 |
   | In-batch anchors + batch logit cal | 0.918 [−0.015, +0.007] | 37.6% | 0.121 | 72.1% | 17.9% | 0.907 | 0.303 [−0.090, −0.006] | 30.1% | 974 | $4.27 |
-  | In-batch anchors + policy logit cal | 0.914 [−0.019, +0.004] | 34.5% | 0.122 | 66.0% | 18.3% | 0.904 | 0.299 [−0.094, −0.010] | 30.4% | 974 | $4.27 |
-  | Baseline + policy anchor logit cal | 0.920 [−0.005, +0.003] | 47.7% | 0.146 | 84.3% | 25.8% | 0.899 | 0.323 [−0.050, −0.005] | 28.2% | 974 | $3.64 |
+  | In-batch anchors + rule logit cal | 0.914 [−0.019, +0.004] | 34.5% | 0.122 | 66.0% | 18.3% | 0.904 | 0.299 [−0.094, −0.010] | 30.4% | 974 | $4.27 |
+  | Baseline + rule anchor logit cal | 0.920 [−0.005, +0.003] | 47.7% | 0.146 | 84.3% | 25.8% | 0.899 | 0.323 [−0.050, −0.005] | 28.2% | 974 | $3.64 |
 
 - **Conclusion**: refuted for synthetic-anchor logit calibration. Extending H17, textbook synthetic examples are too easy to estimate real-code clean distributions; calibrating off them hurts PR-AUC outside noise (`−0.05`). Raw in-batch anchors act as a conservative calibration shift (lower Brier and FA, higher Item Prec(V), lower Caught). Do not ship synthetic logit calibration.
 - **Status**: measured on dev real semantic (Clef).
 
 ## H33: warm-cache single-item cliff and cached-sibling padding
 
-- **Question**: H24 found that asking Clef one item alone (`single`) ranks worse than packed batches. In the CLI (`src/decision-model.ts`), cache hits are stripped before `planRequests()`, so an incremental edit touching 1–2 functions turns into a 1–2 item request. How large is the warm-cache 1-miss cliff, and does padding tiny miss batches (`< 5` items) with 4 already-cached sibling items from the same policy (discarding the siblings' new answers so cached verdicts never churn) recover packed accuracy?
+- **Question**: H24 found that asking Clef one item alone (`single`) ranks worse than packed batches. In the CLI (`src/decision-model.ts`), cache hits are stripped before `planRequests()`, so an incremental edit touching 1–2 functions turns into a 1–2 item request. How large is the warm-cache 1-miss cliff, and does padding tiny miss batches (`< 5` items) with 4 already-cached sibling items from the same rule (discarding the siblings' new answers so cached verdicts never churn) recover packed accuracy?
 - **Method**: `bun evals/warm-pad.ts` on 400 stratified dev real items (150 violating, 250 clean) across `comments-explain-why`, `single-responsibility`, and `minimal-public-surface` on Clef: `packed` vs. `single` vs. `single + 4 cached siblings` vs. `single + 4 fixed anchors`.
 - **Result** (2026-11-21):
 
@@ -1333,17 +1341,17 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
   | Single + 4 cached siblings | 0.862 [−0.010, +0.035] | 0.760 [−0.043, +0.055] | 0.151 | 79.7% | 0.0863 |
   | Single + 4 fixed anchors | 0.853 [−0.026, +0.033] | 0.764 [−0.058, +0.075] | 0.156 | 82.4% | 0.1097 |
 
-- **Conclusion**: strongly supported. On warm-cache 1-miss runs, Clef suffers a massive `−0.116` Item AUROC / `−0.118` PR-AUC / `−11.6 pts` precision drop. Padding up to 5 items with small already-cached siblings from the same policy completely eliminates the cliff (`0.862` AUROC, `0.760` PR-AUC, `0.151` Brier) with zero policy changes, zero extra requests, and zero churn on cached verdicts. Shipped directly in `src/decision-model.ts` for System One models when a warm cache leaves 1–4 text misses.
+- **Conclusion**: strongly supported. On warm-cache 1-miss runs, Clef suffers a massive `−0.116` Item AUROC / `−0.118` PR-AUC / `−11.6 pts` precision drop. Padding up to 5 items with small already-cached siblings from the same rule completely eliminates the cliff (`0.862` AUROC, `0.760` PR-AUC, `0.151` Brier) with zero rule changes, zero extra requests, and zero churn on cached verdicts. Shipped directly in `src/decision-model.ts` for System One models when a warm cache leaves 1–4 text misses.
 - **Status**: measured on dev real semantic and shipped in `src/decision-model.ts`.
 
 ## H31: selective antithetic (inverted-polarity) verification on the flagged tail
 
 - **Question**: Over 80% of items score `< 0.35` with `< 2%` empirical violation rate. If Pass 2 asks the exact inverted question ("Does this item comply or qualify for an exemption?") ONLY for items scoring `>= 0.35` (~12–15% of items), does combining `p_viol` with `1 - p_comply` cancel yes-bias, raising Item PR-AUC and Item Prec(V) at ~15% extra token cost?
-- **Predictions** (written before running, dev real semantic on Clef, all 17 policies):
+- **Predictions** (written before running, dev real semantic on Clef, all 17 rules):
   - (a) `Mean(v, 1-c)` or `LogitMean(v, 1-c)` improves Item PR-AUC by ≥ +0.02 (CI excluding 0) and File Brier by ≥ 0.015, cutting file false alarms by ≥ 3 pts.
   - (b) Pass 2 adds ≤ 25% extra input tokens over Pass 1.
 - **Method**: `bun evals/verify.ts --cutoff 0.35`.
-- **Result** (2026-11-21, dev real semantic, all 17 policies, 39,274 items; 7,455 items = 19.0% sent to Pass 2):
+- **Result** (2026-11-21, dev real semantic, all 17 rules, 39,274 items; 7,455 items = 19.0% sent to Pass 2):
 
   | Variant | File AUROC | TPR@5% | Brier | Caught | FA | Item AUROC | Item PR-AUC | Item Prec(V) | Reqs | $/1k files |
   |---|---|---|---|---|---|---|---|---|---|---|
@@ -1372,7 +1380,7 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
   | Ensemble Mean(C, G) | 0.949 [+0.008, +0.017] | 0.933 | 70.7% | 0.079 | 58.3% (53.8%) | 6.6% | 0.929 | 0.433 [−0.004, +0.037] | 53.1% | 100.0% | $23.58 |
 
 - **Result (2026-11-22, `policies-v2` on Gemini Decision 1 + `bun evals/cascade.ts --variant policies-v2`)**:
-  - Gemini Decision 1 alone on `policies-v2`: File AUROC `0.936 [−0.005, +0.004]`, Within-policy File AUROC `0.943 → 0.949`, Localized Caught `51% → 56%`, FA `7% → 6%`, Verdict F1 `0.574 → 0.581`, Item PR-AUC `0.359 → 0.384`, p50 latency `308 ms`, `$8.19 / 1k files`. Six individual policies improved outside noise (0 regressed): `descriptive-test-names` `0.872 → 0.927 [+0.004, +0.126]`, `thin-entry-points` `0.950 → 0.975 [+0.003, +0.055]`, `no-flag-parameters` `0.981 → 0.996 [+0.003, +0.031]`, `single-responsibility` `0.956 → 0.972 [+0.005, +0.032]`, `explain-magic-values` `0.950 → 0.968 [+0.002, +0.036]`, `test-behavior` `0.987 → 0.990 [+0.000, +0.015]`.
+  - Gemini Decision 1 alone on `policies-v2`: File AUROC `0.936 [−0.005, +0.004]`, Within-rule File AUROC `0.943 → 0.949`, Localized Caught `51% → 56%`, FA `7% → 6%`, Verdict F1 `0.574 → 0.581`, Item PR-AUC `0.359 → 0.384`, p50 latency `308 ms`, `$8.19 / 1k files`. Six individual rules improved outside noise (0 regressed): `descriptive-test-names` `0.872 → 0.927 [+0.004, +0.126]`, `thin-entry-points` `0.950 → 0.975 [+0.003, +0.055]`, `no-flag-parameters` `0.981 → 0.996 [+0.003, +0.031]`, `single-responsibility` `0.956 → 0.972 [+0.005, +0.032]`, `explain-magic-values` `0.950 → 0.968 [+0.002, +0.036]`, `test-behavior` `0.987 → 0.990 [+0.000, +0.015]`.
   - Cross-family cascade & ensemble on `policies-v2` (`95%` paired bootstrap vs. Clef `policies-v2`):
 
     | Strategy (`policies-v2`) | File AUROC [vs Clef v2] | Appl. AUROC | TPR@5% | Brier | Caught (Loc.) | FA | Item AUROC | Item PR-AUC [vs Clef v2] | Item Prec(V) | 2nd % |
@@ -1414,12 +1422,12 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
 
 ## H35: selective antithetic verification on promoted `policies-v2` (455-file expanded `dev`)
 
-- **Question**: Promoted `policies-v2` raised Clef Applicable File AUROC `+0.015`, TPR@5% `+6.5 pts`, and Localized Caught `+6.5 pts` on the unseen holdout, but lowered Item Prec(V) (`48.5% → 40.9%`) due to higher scores on borderline items. Does selective antithetic verification (swapping each policy's own rule-specific `criteria.true` and `criteria.false` on only the `p >= 0.35` or `p >= 0.50` tail) recover Item Prec(V) (to `>= 48%`) and raise Item PR-AUC (`+0.02+`) and File AUROC on Clef alone across all 455 real dev files (`1,148` clear violations)?
+- **Question**: Promoted `policies-v2` raised Clef Applicable File AUROC `+0.015`, TPR@5% `+6.5 pts`, and Localized Caught `+6.5 pts` on the unseen holdout, but lowered Item Prec(V) (`48.5% → 40.9%`) due to higher scores on borderline items. Does selective antithetic verification (swapping each rule's own rule-specific `criteria.true` and `criteria.false` on only the `p >= 0.35` or `p >= 0.50` tail) recover Item Prec(V) (to `>= 48%`) and raise Item PR-AUC (`+0.02+`) and File AUROC on Clef alone across all 455 real dev files (`1,148` clear violations)?
 - **Predictions** (written before running):
   - (a) `Mean(v, 1-c)` on `>= 0.35` improves Item PR-AUC by ≥ +0.025 (paired CI excluding 0), raises Item Prec(V) by ≥ +6 pts (from ~40% toward ~48–50%), lowers File Brier by ≥ 0.008, and cuts File FA by ≥ 2 pts.
   - (b) Restricting Pass 2 to `>= 0.50` keeps ≥ 85% of the precision and PR-AUC gain at ≤ +12% extra token cost.
 - **Method**: `bun evals/verify.ts --cutoff 0.35 --concurrency 8` (Pass 1 100% cached across all 455 real dev files; Pass 2 runs only on `p >= 0.35` items with swapped rule-specific criteria).
-- **Result** (455 real dev files, 17 semantic policies, 68,304 items; 12,062 (`17.7%`) >= 0.35 sent to Pass 2, Clef):
+- **Result** (455 real dev files, 17 semantic rules, 68,304 items; 12,062 (`17.7%`) >= 0.35 sent to Pass 2, Clef):
 
   | Variant | File AUROC | Appl. AUROC | TPR@5% | Brier | Caught (Loc.) | FA | Item AUROC | Item PR-AUC | Item Prec(V) | Reqs | $/1k files |
   |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -1442,7 +1450,7 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
   production,chunk=0`, 0 requests).
 - 2026-10-20: H2 Claude labeling, 101 files; the first launch from worker threads failed (completion
   handles must be created on the kernel's main thread) and was rerun from the main thread.
-- 2026-10-20: `evals/mine.ts` written (subagent) and run on 12 repos; 172 comments classified as policy
+- 2026-10-20: `evals/mine.ts` written (subagent) and run on 12 repos; 172 comments classified as rule
   concerns, 146 before files and 83 after files fetched and labeled twice (482 label calls).
 - 2026-10-20: `evals/.cache/research/score.ts` (throwaway scorer, parity with `run.ts` checked);
   Clef requests sent: 95 (plants), 1,440 (mined), 265 (terse), 265 (style-guide text).
@@ -1475,24 +1483,24 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
   with `wordings.ts --origin real`. No new requests.
 - 2026-10-21: identification-rate study (H16–H20). Clef: 74,769 new cache entries, 244.3M input tokens
   (`clef`) plus 4.4M (`clef-omni`), about $59.30. Most of it is H19's sweep (one request per file and
-  policy) on dev and test, terse wording, and control rules.
+  rule) on dev and test, terse wording, and control rules.
 - 2026-10-21: H19 shipped. `src/clef.ts` judges files with the rule in the state and 1 KB excerpts as
   questions; file cut-offs 0.45 / 0.575 (dev F1 maximum, all cases). `evals/strategy.ts` gained `shape`
   (`rule` | `file`; the earlier production is `shape=file,chunk=4000`). Test, all cases: F1 0.571 vs.
   0.558; real semantic: AUROC 0.913, caught 55%, surfaced 78%, false alarms 14%. Wording sets re-scored
   (`wordings.ts --origin real`): terse −0.016 to −0.020 AUROC, borrowed wordings within noise.
-- 2026-10-22: selectors required for every policy (H21). `src/` lost whole-file judging; `evals/run.ts`
+- 2026-10-22: selectors required for every rule (H21). `src/` lost whole-file judging; `evals/run.ts`
   rewritten around selectors (strategy.ts, scoring.ts, items.ts, compare.ts removed); wording files hold
   only rule bodies. Clef: 34,520 new cache entries, 164.5M input tokens, about $39.47.
 - 2026-10-22: one concept (H22). Frontmatter is `select`, `criteria`, `limit`; the body is the request's
   text; items are id, text, path, lines. Corpus globs moved into selectors (a POSIX `case` filter, checked
-  to accept exactly each policy's labeled files); `excerpts.ts`, `present.ts`, and the excerpt policies
+  to accept exactly each rule's labeled files); `excerpts.ts`, `present.ts`, and the excerpt rules
   added; `selectors-evidence` and `selectors-evidence-constants` removed. Clef: 73,810 new cache entries,
   341.8M input tokens, about $82.04.
 - 2026-10-23: `clef-flash` removed from `src/clef.ts` and the eval client; `clef` is the only model.
   Request bodies and cache keys are unchanged, so existing caches still hit. No requests sent.
 - 2026-10-23: `criteria.true` and `criteria.false` required. A rule-only body inverted verdicts
-  (`TODO(#12)` 0.94, issue-less TODO 0.02); with criteria, 0.02 and 0.94. Every corpus policy already
+  (`TODO(#12)` 0.94, issue-less TODO 0.02); with criteria, 0.02 and 0.94. Every corpus rule already
   had both, so request bodies and cache keys are unchanged. About 30 probe requests.
 - 2026-10-23: after the error-output, `clef-flash`, and required-criteria changes, `run.ts --origin real
   --category semantic` re-run on dev and test: 0 new cache entries (every request body unchanged) and
@@ -1505,7 +1513,7 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
   `evals/.cache/research/discover/`.
 - 2026-10-27: evals moved onto `src/score.ts` (labels, item labeling, file scores, reach, metrics, intervals), shared with the skill's score script; `evals/metrics.ts` keeps only `pairAccuracy`. Replayed from cache with selector output pinned: `run.ts` (dev, test, test real semantic), `cutoffs.ts`, `history.ts`, `examples.ts`, `counts.ts` print identically; on identical scored items (48,960 dev, 42,775 test) every metric and interval matches. Found on the way: the `preserve-error-context` selector (`errors.ts` step) is not deterministic (14 of 1,096 dev items differed between two selections of the same code), so its requests can miss the cache; 16 real requests were sent before the API was pointed at a dead address for the replays. `wordings.ts` not replayed (cache misses from that selector).
 - 2026-10-27: `evals/steps/errors.ts` made deterministic: ast-grep streams matches in no fixed order, and the step kept the first match at a line, so 7–11 of 279 files changed item order between runs of the same code. It now sorts matches as `tests.ts` does. Checked with 4 runs of every file-reading step over all corpus files: every step's output is identical within each file (`errors-go.ts` and `literals.ts` still vary only in the order of files, which the evals' one-file directories and the CLI's sort make irrelevant). `run.ts` dev, test, and test real semantic re-run (17 new requests): only preserve-error-context's rows and the aggregates holding them moved, by ≤ 0.003; a rerun is byte-identical. `wordings.ts --origin real` replayed on test and dev (39 new requests): README's wording table updated (≤ 0.001 on two intervals, 16.6% → 16.7%), and README's 4–9 KB size AUROC corrected to 0.897, as `run.ts` prints it.
-- 2026-11-10: `limit` removed from the policy format as unnecessary; `evals/counts.ts`, which measured it, removed with it (both in the git history, last at `e6a0b07`). Every other eval's request bodies and cache keys are unchanged. No requests sent.
+- 2026-11-10: `limit` removed from the rule format as unnecessary; `evals/counts.ts`, which measured it, removed with it (both in the git history, last at `e6a0b07`). Every other eval's request bodies and cache keys are unchanged. No requests sent.
 - 2026-11-11: H24 (Flide). `evals/engines.ts` added: compares two stored runs (answer agreement, verdict
   changes, paired AUROC and Brier). `run.ts` prints each variant's request latency. A replay of dev with
   `production single` sent real `single` requests (credentials load from `.env.local`; that shape was not
@@ -1522,8 +1530,8 @@ semantic policies, 95% paired bootstrap over files. Scripts and per-case scores:
   dev real semantic replay was unchanged (0 requests). Gemini, free-tier key: 2 probe requests, then
   3,285 requests for dev real semantic (17.37M input tokens, $0 on the free tier; $1.74 at the paid
   price), 4 h 58 min at concurrency 4.
-- 2026-11-21: Eval harness & core improvements + H28–H33. `src/score.ts` gained `labelFileItems` (nested-range artifact fix), `auprc`, `tprAtFpr`, and `violationPrecision`; `evals/run.ts` and `score.ts` now report Applicable AUROC, Within-policy AUROC, TPR@5%, Localized Caught, Item PR-AUC, and Item Prec(V). `src/lint.ts` replaced `localeCompare` with deterministic code-unit sorting; `src/media.ts` streams SHA-256 hashing; `src/decision-model.ts` gained Gemini JSON `retryDelay` 429 handling, in-flight miss deduplication, `DecisionModel.cascadeLayer`, and warm-cache cached-sibling padding (H33). Added `evals/audit.ts`, `evals/cascade.ts` (H32), `evals/verify.ts` (H31), `evals/decompose.ts` (H29), `evals/anchors.ts` (H30), `evals/warm-pad.ts` (H33), `evals/steps/comments.ts`, `evals/steps/file-role.ts`, and policy sets `evals/corpus/policies-criteria/` & `evals/corpus/policies-v2/` (H28). All experiments run on dev real semantic only (test split untouched per H26).
+- 2026-11-21: Eval harness & core improvements + H28–H33. `src/score.ts` gained `labelFileItems` (nested-range artifact fix), `auprc`, `tprAtFpr`, and `violationPrecision`; `evals/run.ts` and `score.ts` now report Applicable AUROC, Within-rule AUROC, TPR@5%, Localized Caught, Item PR-AUC, and Item Prec(V). `src/lint.ts` replaced `localeCompare` with deterministic code-unit sorting; `src/media.ts` streams SHA-256 hashing; `src/decision-model.ts` gained Gemini JSON `retryDelay` 429 handling, in-flight miss deduplication, `DecisionModel.cascadeLayer`, and warm-cache cached-sibling padding (H33). Added `evals/audit.ts`, `evals/cascade.ts` (H32), `evals/verify.ts` (H31), `evals/decompose.ts` (H29), `evals/anchors.ts` (H30), `evals/warm-pad.ts` (H33), `evals/steps/comments.ts`, `evals/steps/file-role.ts`, and rule sets `evals/corpus/policies-criteria/` & `evals/corpus/policies-v2/` (H28). All experiments run on dev real semantic only (test split untouched per H26).
 - 2026-11-22: Gemini Decision 1 scored on `dev.real.semantic` `policies-v2` (paid tier, `p50 308 ms`, `$8.19/1k`) and paired with Clef via `evals/cascade.ts --variant policies-v2` (H32). Built fresh 216-file H26 holdout from 72 unseen permissively licensed repos (`evals/holdout.ts`: 216 Claude + 216 Codex + 530 blinded adjudications, 0 errors, 537 clear violations, 92 ambiguous) and ran one-time locked decision check on Clef and Gemini (`evals/decide-holdout.ts`, H34). Promoted `policies-v2` into `evals/corpus/policies/`, folded the 216 spent holdout files into `dev` (`evals/validate.ts --require-splits`: 678 real files, 11,178 real cases, 1,844 real violations), and updated `skills/lint-anything/SKILL.md`.
 - 2026-11-22: H35 (`evals/verify.ts --cutoff 0.35 --concurrency 8`, 455 real dev files, 2,563 new Pass 2 Clef requests) refuted selective antithetic verification on promoted `policies-v2` (Item PR-AUC `0.419 → 0.421 [−0.005, +0.009]`, Item Prec(V) `40.5% → 40.4%`): rule-specific criteria already removed the polarity bias H31 fixed. Exposed optional CLI cross-family cascading (`LINT_ANYTHING_SECONDARY_{ENDPOINT,MODEL,API_KEY}`, default `[0.10, 0.90]`) in `src/decision-model.ts` and bundled reusable selector helpers (`select-steps.ts` → `skills/lint-anything/scripts/select.js`, including `present --no-lines`).
 - Artifacts (gitignored, local only): `evals/.cache/research/` holds labels, adjudications, mined
-  candidates and files, plants, policy variants, and score outputs behind every number above.
+  candidates and files, plants, rule variants, and score outputs behind every number above.

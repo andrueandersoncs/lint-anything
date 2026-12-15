@@ -1,6 +1,8 @@
-## Turning AGENTS.md into policies
+<a name="turning-agentsmd-into-policies"></a>
 
-Projects already write their rules down: AGENTS.md, CLAUDE.md, CONTRIBUTING, style guides. Only some of those lines are rules a policy can check, and those are worded to guide someone writing code, not to judge it. Triage the document before writing any policy.
+## Turning AGENTS.md into rules
+
+Start with the project’s instructions in AGENTS.md, CLAUDE.md, CONTRIBUTING and style guides. Identify which instructions the linter can check before turning them into rules.
 
 1. **Collect the instructions.** An instruction tells someone to do or not do something: an imperative ("Use `Bun.file`", "Don't create `utils.ts` files") or a must, should, or never. A mention is not an instruction: "The CLI is built on Effect" describes the project; "Model dependencies as Effect services" instructs. Rationale, examples, and code blocks are context for the instruction they sit next to.
    - **One rule, one entry.** Merge restatements of the same rule. Fold a heading-like line ("Default to Bun") into the bullets under it.
@@ -13,19 +15,21 @@ Projects already write their rules down: AGENTS.md, CLAUDE.md, CONTRIBUTING, sty
    | Shows | Decided by | Goes to |
    | --- | --- | --- |
    | nowhere | | Stays prose in AGENTS.md, or a git or agent hook (outside lint-anything) |
-   | in code or a record | a script | The project's linter, compiler options, or CI, if it covers the rule or can be configured to (read the lint config and CI first). Otherwise a policy whose selector emits only the items that break it, so the model only confirms |
-   | in code or a record | a pattern, then judgment | A policy whose selector finds the pattern and computes the facts |
-   | in code or a record | judgment | A policy |
+   | in code or a record | a script | The project's linter, compiler options, or CI, if it covers the rule or can be configured to (read the lint config and CI first). Otherwise a rule whose selector emits only the items that break it, so the model only confirms |
+   | in code or a record | a pattern, then judgment | A rule whose selector finds the pattern and computes the facts |
+   | in code or a record | judgment | A rule |
 
    - An instruction no two reviewers would apply alike ("Do the work", "No detail is too small") stays prose, wherever it would show: nobody could label its violations.
-   - A condition recorded nowhere ("without the user's permission", "for AI-authored PRs") doesn't stop a check of the rest. A policy can still find a new CLI flag; a finding then means "check whether the condition held".
-3. **Show the user the triage** before writing any policy. Give each instruction, what decides it, where it goes and a one-line reason. Group process rules, vague instructions and untriaged pointers together. Start with the clearest judgment rule in scope. [Optimize the draft](../SKILL.md#automatic-policy-optimization) before saving it.
-4. **Write the rule; don't copy the line.** Write each policy as in "Writing a policy": the rule stated precisely, with its exemptions. On the evals' test split, rules quoted from open-source AGENTS.md files did worse than the same rules written out with exemptions (both through selectors written for the latter): file AUROC 0.933 → 0.882, and false alarms 12% → 21%. When the document doesn't say what is exempt, ask the user; don't invent exemptions. Put the quoted line and its file in a YAML comment in the frontmatter, so the policy can be traced back to it.
-5. **Leave the instruction in AGENTS.md.** It still guides whoever writes the code; the policy checks the result.
+   - A condition recorded nowhere ("without the user's permission", "for AI-authored PRs") doesn't stop a check of the rest. A rule can still find a new CLI flag; a finding then means "check whether the condition held".
+3. **Show the user the triage** before writing any rule. Give each instruction, what decides it, where it goes and a one-line reason. Group process rules, vague instructions and untriaged pointers together. Start with the clearest judgment rule in scope. [Optimize the draft](../SKILL.md#automatic-rule-optimization) before saving it.
+4. **Spell out the exceptions.** Follow [Writing a rule](#writing-a-rule) to describe both violations and allowed cases. On the evals' test split, rules quoted from open-source AGENTS.md files did worse than the same rules written out with exemptions (both through selectors written for the latter): file AUROC 0.933 → 0.882, and false alarms 12% → 21%. When the document doesn't say what is exempt, ask the user; don't invent exemptions. Put the quoted line and its file in a YAML comment in the frontmatter, so the rule can be traced back to it.
+5. **Leave the instruction in AGENTS.md.** It still guides whoever writes the code; the rule checks the result.
 
-## Writing a policy
+<a name="writing-a-policy"></a>
 
-A policy is any `*.md` file under `.lint-anything/rules/`, including in subdirectories. Every `.md` file there must be a valid policy: a `README.md` in the rules directory stops every run with `error: README: missing frontmatter`. Keep notes and shared scripts elsewhere, for example in `.lint-anything/lib/`. Files that aren't `.md` are ignored.
+## Writing a rule
+
+A rule is any `*.md` file under `.lint-anything/rules/`, including in subdirectories. Every `.md` file there must be a valid rule: a `README.md` in the rules directory stops every run with `error: README: missing frontmatter`. Keep notes and shared scripts elsewhere, for example in `.lint-anything/lib/`. Files that aren't `.md` are ignored.
 
 ```md
 ---
@@ -43,7 +47,7 @@ Each question shows one comment. Decide whether it breaks the rule below.
 Rule: every `TODO` or `FIXME` comment must reference a tracking issue, written as `#123`, `ABC-123`, or a full issue URL.
 ```
 
-Frontmatter keys are `select` and `criteria` (with both `true` and `false`), both required. Any other key stops the run (`unknown frontmatter threshold`), so there is no per-policy threshold, model, or name.
+Frontmatter keys are `select` and `criteria` (with both `true` and `false`), both required. Any other key stops the run (`unknown frontmatter threshold`), so there is no per-rule threshold, model, or name.
 
 ### Criteria: get the direction right
 
@@ -61,9 +65,9 @@ Swapping the criteria inverts every verdict. [Replay the examples](../SKILL.md#r
 - Everything after the closing `---` is sent to the model verbatim as the text of every request. Don't put notes for people, changelogs, or TODOs in it. Put those in YAML comments in the frontmatter.
 - The body must not be empty.
 - State the rule precisely, with its exemptions. Vague wording costs accuracy: one-line versions of the eval rules doubled false alarms (13% → 27%) and lost about 0.04 AUROC.
-- One rule per policy, about one item. Start with "Each question shows one <item>. Decide whether it breaks the rule below.", then `Rule:` and the rule.
+- Write one rule per Markdown file and judge one item at a time. Start with "Each question shows one <item>. Decide whether it breaks the rule below.", then `Rule:` and the rule.
 - Examples in the body make scores better calibrated but more conservative: fewer false alarms, slightly fewer violations caught, about 10% more cost.
-- Every edit to the body re-asks every item of that policy, whitespace included, because the body is part of the cache key.
+- Every edit to the body re-asks every item of that rule, whitespace included, because the body is part of the cache key.
 
 ### The selector (`select`)
 
@@ -88,25 +92,25 @@ select: |
   done
 ```
 
-Items share a request only with items showing the same files, so a policy over 200 screenshots sends 200 requests on its first run. Several questions about one file (a heading rule and a button rule, as separate items with the same `media`) do share one.
+Items share a request only with items showing the same files, so a rule over 200 screenshots sends 200 requests on its first run. Several questions about one file (a heading rule and a button rule, as separate items with the same `media`) do share one.
 
 How a selector runs:
 
 - With `sh -c`, from the current directory, with no arguments and an empty stdin. It has the CLI's environment, including variables from `.env`, minus every variable starting with `CLOUDFLARE_` or `LINT_ANYTHING_`.
 - A non-zero exit stops the run. stderr is shown only then, cut to 500 characters.
 - After 10 minutes it is killed, with everything it started, and the run stops.
-- Up to 8 policies run at once, so selectors run concurrently. Don't have two of them write to the same temp file.
-- Policies whose `select` strings are byte-for-byte identical share one run of it per lint run. To share, call the same script with the same text, for example `select: bash .lint-anything/lib/functions.sh`.
+- Up to 8 rules run at once, so selectors run concurrently. Don't have two of them write to the same temp file.
+- Rules whose `select` strings are byte-for-byte identical share one run of it per lint run. To share, call the same script with the same text, for example `select: bash .lint-anything/lib/functions.sh`.
 
 ### Selector pitfalls
 
 | Pitfall | What happens | Do this |
 | --- | --- | --- |
 | `rg`, `grep`, `ast-grep` exit 1 when nothing matches | a bare search with no matches stops the run: `selector exited 1` | pipe it on (`rg … \| jq …`), or end it with `\|\| true` |
-| `sh` has no `pipefail` | a failing command early in a pipe is ignored: a bad `rg` regex piped into `jq` gives **0 items, exit 0, no error**. The policy looks clean | [test the selector by hand](tuning.md); for anything non-trivial, use a script run with `bash` and `set -euo pipefail` |
+| `sh` has no `pipefail` | a failing command early in a pipe is ignored: a bad `rg` regex piped into `jq` gives **0 items, exit 0, no error**. The rule looks clean | [test the selector by hand](tuning.md); for anything non-trivial, use a script run with `bash` and `set -euo pipefail` |
 | `sh` is dash on Linux, bash on macOS | `[[ … ]]`, `<(…)`, and arrays work on a Mac and fail in Linux CI | write POSIX sh, or `select: bash .lint-anything/lib/x.sh` |
 | debug `echo` to stdout | `selector output line 1 is not a valid item: not valid JSON` | write diagnostics to stderr (`>&2`) |
-| `rg --hidden` | also searches `.git/`, `.env`, and `.lint-anything/` (your policies contain the word TODO too) | add `-g '!.git' -g '!.lint-anything' -g '!.env*'`, or leave out `--hidden` (plain `rg` skips hidden files and respects `.gitignore`) |
+| `rg --hidden` | also searches `.git/`, `.env`, and `.lint-anything/` (your rules contain the word TODO too) | add `-g '!.git' -g '!.lint-anything' -g '!.env*'`, or leave out `--hidden` (plain `rg` skips hidden files and respects `.gitignore`) |
 | non-UTF-8 lines in `rg --json` | the line comes as `.data.lines.bytes`, so `text` is null and the run stops | `text: (.data.lines.text // (.data.lines.bytes \| @base64d))` |
 | `ast-grep --json` ranges are **0-based** | locations off by one, or `lines: [0, …]` rejected | `lines: [.range.start.line + 1, .range.end.line + 1]` |
 | `rg --json` multi-line matches (`-U`) | `line_number` is only the first line | end = start + number of lines − 1 (see the multi-line example below) |

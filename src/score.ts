@@ -7,7 +7,7 @@ import type { Policy } from "./policy.ts"
 // what the evals report on their corpus. Labels name code locations, not selector items, so a changed
 // selector is scored against the same labels.
 
-/** What a label says about a file (or an item) against one policy. */
+/** What a label says about a file (or an item) against one rule. */
 export type Label = "violates" | "complies" | "ambiguous"
 
 /** Labels are tuned on (`dev`) or held out to decide with (`test`). */
@@ -30,7 +30,7 @@ const LabelFields = Schema.Struct({
 })
 
 /**
- * One labeled target for a policy: a file (`path`), or an item without a path (`item`, its id). A violating
+ * One labeled target for a rule: a file (`path`), or an item without a path (`item`, its id). A violating
  * file gives the line ranges of its violations (`lines`); an item of that file is a violation when its lines
  * overlap one of them.
  */
@@ -78,7 +78,7 @@ export const parseLabels = Effect.fn("parseLabels")(function*(name: string, text
   return records
 })
 
-/** Loads `<directory>/<policy name>.jsonl`. */
+/** Loads `<directory>/<rule name>.jsonl`. */
 export const loadLabels = Effect.fn("loadLabels")(function*(policyName: string, directory = ".lint-anything/labels") {
   const fs = yield* FileSystem.FileSystem
   const path = yield* Path.Path
@@ -157,7 +157,7 @@ export const itemsOf = (record: LabelRecord, items: ReadonlyArray<Item>) =>
 // --- Metrics ----------------------------------------------------------------------------------------
 
 /**
- * A labeled unit with a policy's violation probability (`null`: too large to send). `group` is the
+ * A labeled unit with a rule's violation probability (`null`: too large to send). `group` is the
  * resampling unit for intervals: units in one group share requests and are not independent.
  */
 export interface Scored<A> {
@@ -445,7 +445,7 @@ export const bootstrapInterval = <A>(
 
 // --- Scoring a policy -------------------------------------------------------------------------------
 
-/** What scoring a policy against its labels found. */
+/** What scoring a rule against its labels found. */
 export interface PolicyScore {
   /** Each labeled target with its score: the highest score of its items, as a lint run reports it. */
   readonly targets: ReadonlyArray<Scored<LabelRecord>>

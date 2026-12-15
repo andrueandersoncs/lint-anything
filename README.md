@@ -6,13 +6,13 @@
 
 The agent fixes checkout and drafts a rule. It checks that the rule catches a handler choosing a fee while still allowing a handler to format a price. When a fresh session adds a free-shipping threshold to another handler, the same check can catch it before the agent finishes.
 
-See [Automatic learning](#automatic-learning) for what happens on each prompt, how a candidate rule becomes active and what gets checked at the end of a turn.
+See [Automatic learning](#automatic-learning) for what happens on each prompt, [how a candidate rule becomes active](#how-does-a-candidate-rule-become-active) and what gets checked at the end of a turn.
 
 ## Install the agent skill
 
 For automatic setup, [copy the setup prompt](https://lint-anything.dev/) and paste it into Codex or Claude Code in a trusted Git repository. For the CLI alone, skip to [Run](#run).
 
-Version 0.10.0 adds automatic learning, policy optimization, agent hooks and the replay helper. To install or upgrade, run the commands below at the project root with [Bun](https://bun.sh) 1.2.23 or later. Run setup for each agent you use to enable its hooks.
+Version 0.10.0 adds automatic learning, rule optimization, agent hooks and the replay helper. To install or upgrade, run the commands below at the project root with [Bun](https://bun.sh) 1.2.23 or later. Run setup for each agent you use to enable its hooks.
 
 **Before enabling automatic learning**, check that your configured decision model may receive each prompt and recent conversation excerpts, including code. This also applies when upgrading a project that already has the UserPromptSubmit hook. See [what the hook sends](#what-automatic-learning-sends-and-saves).
 
@@ -32,7 +32,7 @@ Setup links the [skill](skills/lint-anything/SKILL.md) to the installed package,
 | [Codex](https://developers.openai.com/codex/hooks/) | `.agents/skills/lint-anything` | `.codex/hooks.json` |
 | [Claude Code](https://code.claude.com/docs/en/hooks#stop) | `.claude/skills/lint-anything` | `.claude/settings.json` |
 
-[Connect a decision model](#choosing-a-decision-model) with the project's environment or an untracked `.env.local`. Review the hooks and policies before enabling them in a new session. **Selectors execute shell commands, and your model receives the selected content.** Review changes to selectors and their dependencies just as you would a build script.
+[Connect a decision model](#choosing-a-decision-model) with the project's environment or an untracked `.env.local`. Review the hooks and rules before enabling them in a new session. **Selectors execute shell commands, and your model receives the selected content.** Review changes to selectors and their dependencies just as you would a build script.
 
 ## Automatic learning
 
@@ -48,7 +48,7 @@ With the [project hooks enabled](#install-the-agent-skill), Codex and Claude Cod
 
 **Every active rule runs at the end of each turn.** The session can stay open for more messages. The hook runs the installed CLI with no arguments at the Git root, just like running `bunx lint-anything` there. It passes no transcript, tool output or list of changed files to the CLI.
 
-Each [rule’s selector](#policies) is a shell command that chooses what to check. For example, the [pricing rule](skills/lint-anything/examples/thin-routes.md) selects nonempty files matching `src/routes/**/*.ts`. If you edit only `checkout.ts`, an untouched `shipping.ts` can still trigger a finding. A different selector could check commit history or an API. Identical selectors share a run, and unchanged questions can reuse [cached answers](#how-it-works).
+Each [rule’s selector](#rules) is a shell command that chooses what to check. For example, the [pricing rule](skills/lint-anything/examples/thin-routes.md) selects nonempty files matching `src/routes/**/*.ts`. If you edit only `checkout.ts`, an untouched `shipping.ts` can still trigger a finding. A different selector could check commit history or an API. Identical selectors share a run, and unchanged questions can reuse [cached answers](#how-it-works).
 
 On a violation, the hook asks the agent to rerun the CLI, inspect the findings and fix only confirmed problems it introduced within the requested scope. It must respect read-only requests and leave unrelated code alone. The hook skips the follow-up stop to prevent a loop. Reviews, inconclusive results and setup errors alone produce a notice. The hook has a 120-second timeout.
 
@@ -57,9 +57,19 @@ On a violation, the hook asks the agent to rerun the CLI, inspect the findings a
 A **candidate rule** records feedback whose scope is still unclear. Suppose you say “Use the shared date formatter in this receipt.” The agent might record that in `.lint-anything/candidates/shared-dates.md` while it waits for evidence that the preference applies to other emails. The agent creates the directory when it saves the first candidate rule. **Candidate rules never run as lint checks.**
 
 - **Support.** Each Markdown record lists the principle, examples, scope and rationale. Supporting feedback updates `lastSupported` and sets `expires` to 30 days after that feedback. Repeating yourself in one session counts as one supporting session.
-- **Promotion.** With support from at least two distinct sessions and a matching project guide such as `AGENTS.md`, the agent verifies the draft against evidence from every supporting session and fresh examples. Only a successful review puts the rule in `.lint-anything/rules/`. A failed review leaves the candidate rule pending.
 - **Conflicts.** Contradictory feedback marks the candidate rule `conflicted`. It adds no support, leaves the expiry date unchanged and blocks promotion until the conflict is resolved.
 - **Expiry and dismissal.** On the UTC date in `expires`, the agent stops considering the candidate rule. The next `SessionStart` marks the file `expired` and keeps it for inspection. To dismiss a candidate rule yourself, set `status: dismissed` in the header.
+
+### How does a candidate rule become active?
+
+The coding agent starts a review when it recognizes feedback supporting the same candidate rule in another session. You don’t need to ask for a review. Opening a new session alone does nothing to advance the candidate rule.
+
+1. **Confirm independent support.** In the receipt example, suppose you later tell the agent “Use the shared date formatter in the shipping email too.” The agent records the second example under the same candidate rule. It needs saved examples from at least two distinct sessions.
+2. **Check the project’s written guidance.** The agent cites a **project guide**, an existing text file in the repository that describes the team’s conventions. This could be `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` or `docs/email-style.md`. The decision model checks the draft against the guide. “Use the shared formatter for all customer emails” supports this rule. “Use it on receipts” only covers receipts. If the agent finds no guide supporting the full scope, the candidate rule stays pending.
+3. **Test the draft.** The agent runs the [verification process](#how-the-agent-verifies-a-rule) with evidence from every supporting session, including cases that should pass. The draft must also catch a fresh mistake, accept its fix and select at least one real project item.
+4. **Activate on success.** The review helper writes the rule to `.lint-anything/rules/`, saves its examples in `.lint-anything/examples/` and marks the original candidate rule `promoted`. The agent runs the linter against the project. If verification fails, the candidate rule stays pending and the review record in `.lint-anything/history/` explains why.
+
+The two-session requirement applies only to candidate rules. An explicit instruction such as “All customer emails must use the shared date formatter” can go straight to verification.
 
 ### Try it in chat
 
@@ -69,7 +79,7 @@ A **candidate rule** records feedback whose scope is still unclear. Suppose you 
 
 ### How the agent verifies a rule
 
-For a file rule, the [skill](skills/lint-anything/SKILL.md#automatic-policy-optimization) asks the coding agent to prepare at least two violations and three allowed cases. It runs the actual selector and checks the decision model’s verdicts against the expected answers, including any examples saved for an existing rule. The agent can revise the selector, context, criteria or wording up to three times. Once all cases pass, it tests the chosen draft once on a separate mistake and fix that it kept out of tuning.
+For a file rule, the [skill](skills/lint-anything/SKILL.md#automatic-rule-optimization) asks the coding agent to prepare at least two violations and three allowed cases. It runs the actual selector and checks the decision model’s verdicts against the expected answers, including any examples saved for an existing rule. The agent can revise the selector, context, criteria or wording up to three times. Once all cases pass, it tests the chosen draft once on a separate mistake and fix that it kept out of tuning.
 
 If the selector misses a required line or the model gets a final example wrong, the draft stays outside the active rules. Any previous rule and the requested application fix stay in place. After a successful review, the agent saves the rule, scans the project and reports the results. Ordinary lint runs and the Stop hook skip this tuning work.
 
@@ -79,7 +89,7 @@ Commit the rule under `.lint-anything/rules/`, its safe examples in `.lint-anyth
 
 The prompt hook sends the current message, summaries of active rules and the IDs and principles of up to 16 open candidate rules to the configured decision model. When the client supplies a readable JSONL transcript, the hook also sends up to 6,000 characters from recent messages, edits and findings. These excerpts can contain sensitive material. Missing transcripts do not prevent detection. The hook passes a hashed session token to the agent when it suggests learning.
 
-SessionStart checks active rule summaries for overlap and may send those summaries to the decision model. Verification sends rule text and selected examples. To check the scope before activation, the model also receives the candidate rule’s principle, the draft and the cited project guide.
+SessionStart checks active rule summaries for overlap and may send those summaries to the decision model. Verification sends rule text and selected examples. When reviewing a candidate rule, the model also receives its principle, the draft and the **entire cited guide**. Choose a file free of secrets. The helper accepts repository-local `.md`, `.mdx`, `.txt` and `.rst` files up to 40,000 bytes.
 
 Drafts and captured code live in `.lint-anything/drafts/`, including evidence under `<id>/evidence/`. Review records under `.lint-anything/history/` show the verdicts for the previous rule and the draft along with the text of each. Inspect these files and saved examples for sensitive content before sharing.
 
@@ -104,14 +114,14 @@ See the [learning evaluation](evals/learning/README.md) for the three-way benchm
 
 ### Replay the example
 
-Run this with a configured model, even in a project with no active policies.
+Run this with a configured model, even in a project with no active rules.
 
 ```sh
 skill=node_modules/@andrueandersoncs/lint-anything/skills/lint-anything
 bun "$skill/scripts/replay.js" "$skill/examples/thin-routes.md" "$skill/examples/thin-routes.json"
 ```
 
-A [sample policy](skills/lint-anything/examples/thin-routes.md) and [seven examples](skills/lint-anything/examples/thin-routes.json) produced these results with Clef.
+A [sample rule](skills/lint-anything/examples/thin-routes.md) and [seven examples](skills/lint-anything/examples/thin-routes.json) produced these results with Clef.
 
 ```text
 before  src/routes/checkout.ts:2  violation
@@ -124,13 +134,13 @@ format the quoted total  src/routes/invoice.ts:2  pass
 Caught 3/3 violations. Passed 4/4 allowed cases.
 ```
 
-The original `path`, `before` and `after` pair still works. Each additional entry in `cases` has a unique `name`, an expected verdict (`expect` is `pass` or `violation`), a relative `path`, the file's `source` and a 1-based `line`. You can pass several JSON files for the same policy. The helper runs the selector in a separate temporary directory per case, links the project's `node_modules` and `.lint-anything/lib`, uses the normal answer cache and leaves working files untouched. The selector must reach every specified line. An expected violation needs a covering violation, and all items covering an allowed line must pass. For broader evidence, [score the policy against labeled files](#tuning-against-labels).
+The original `path`, `before` and `after` pair still works. Each additional entry in `cases` has a unique `name`, an expected verdict (`expect` is `pass` or `violation`), a relative `path`, the file's `source` and a 1-based `line`. You can pass several JSON files for the same rule. The helper runs the selector in a separate temporary directory per case, links the project's `node_modules` and `.lint-anything/lib`, uses the normal answer cache and leaves working files untouched. The selector must reach every specified line. An expected violation needs a covering violation, and all items covering an allowed line must pass. For broader evidence, [score the rule against labeled files](#tuning-against-labels).
 
 ## Run
 
-Check anything against plain-English policies, judged by the decision model of your choice: any model served behind a System One, OpenAI Decisions, or Gemini Decisions endpoint, or, with no endpoint set, a Cloudflare model on Workers AI ([Clef](https://developers.cloudflare.com/workers-ai/models/clef/) unless you name another). A policy's selector decides what is checked: parts of files, facts derived from them, a repository's history, a third-party service, and images, audio, and video, for models that take them.
+Check anything against plain-English rules, judged by the decision model of your choice: any model served behind a System One, OpenAI Decisions, or Gemini Decisions endpoint, or, with no endpoint set, a Cloudflare model on Workers AI ([Clef](https://developers.cloudflare.com/workers-ai/models/clef/) unless you name another). A rule's selector decides what is checked: parts of files, facts derived from them, a repository's history, a third-party service, and images, audio, and video, for models that take them.
 
-Requires [Bun](https://bun.sh) 1.2.23 or later, plus whatever your policies' selectors call (`rg`, `jq`, and `ast-grep` are common; none are bundled).
+Requires [Bun](https://bun.sh) 1.2.23 or later, plus whatever your rules' selectors call (`rg`, `jq`, and `ast-grep` are common; none are bundled).
 
 ```sh
 bun add -d @andrueandersoncs/lint-anything   # or: bun add -g @andrueandersoncs/lint-anything
@@ -148,7 +158,7 @@ bunx lint-anything                          # from the project root
 
 The command is `lint-anything`. It runs on Bun, not Node: without Bun on the `PATH` it fails with `env: bun: No such file or directory`.
 
-The CLI takes no arguments, and one flag, `--debug`: each run checks every policy. Policies are read from `.lint-anything/rules` under the current directory, and each policy's selector finds what it checks. Items are judged by the decision model the environment configures (below) and printed as text. Answers are cached in `.lint-anything/cache/answers.sqlite` (add `.lint-anything/cache` to `.gitignore`). Effect CLI also provides its global flags (`--help`, `--version`, `--wizard`, `--completions`, `--log-level`); they are expected and stay.
+The CLI takes no arguments, and one flag, `--debug`: each run checks every rule. Rules are read from `.lint-anything/rules` under the current directory, and each rule's selector finds what it checks. Items are judged by the decision model the environment configures (below) and printed as text. Answers are cached in `.lint-anything/cache/answers.sqlite` (add `.lint-anything/cache` to `.gitignore`). Effect CLI also provides its global flags (`--help`, `--version`, `--wizard`, `--completions`, `--log-level`); they are expected and stay.
 
 | Environment variable | Required | Meaning |
 | --- | --- | --- |
@@ -178,13 +188,13 @@ Items can show the model images, audio, and video (`media`, under Selectors), as
 
 | Model | Images | Audio | Video | Where a request carries them |
 | --- | --- | --- | --- | --- |
-| Gemini Decision 1 (Gemini Decisions) | yes | yes | yes | `input`: an `image`, `audio`, or `video` block per file, in base64, then the policy body as a `text` block |
-| OpenAI Decisions | yes | no | no | `input`: one user message, an `input_image` data URL per image, then the policy body as `input_text` |
+| Gemini Decision 1 (Gemini Decisions) | yes | yes | yes | `input`: an `image`, `audio`, or `video` block per file, in base64, then the rule body as a `text` block |
+| OpenAI Decisions | yes | no | no | `input`: one user message, an `input_image` data URL per image, then the rule body as `input_text` |
 | `clef-omni` on Workers AI | yes | yes | yes | `images`, `audio`, and `videos`: data URLs, before the `state` |
 | `clef`, `clef-flash` on Workers AI | yes | no | no | `images`, as above |
 | any other System One model | its server decides | | | as for Clef; LiteLLM's proxy takes these lists and translates them for the model it routes to (Jev's images go through it, as `assets`) |
 
-An item whose media a model doesn't take stops the run (exit 2) before anything is sent: `Clef takes text and images, not audio clips: prompts/welcome.wav`. Media are sent as given, so a model's other limits (Clef's 16 megapixels per image, clef-omni's 300 seconds of audio and 60 of video) are its endpoint's to enforce: a file over one stops the run with the endpoint's error. The evals are all text, so no accuracy number here covers media: check a media policy on labeled files (`score.js`) before trusting its verdicts.
+An item whose media a model doesn't take stops the run (exit 2) before anything is sent: `Clef takes text and images, not audio clips: prompts/welcome.wav`. Media are sent as given, so a model's other limits (Clef's 16 megapixels per image, clef-omni's 300 seconds of audio and 60 of video) are its endpoint's to enforce: a file over one stops the run with the endpoint's error. The evals are all text, so no accuracy number here covers media: check a media rule on labeled files (`score.js`) before trusting its verdicts.
 
 ```sh
 # any System One server, such as a LiteLLM proxy
@@ -220,17 +230,19 @@ LINT_ANYTHING_SECONDARY_MODEL=clef
 - A question the model refuses (an OpenAI Decisions `refusal`) is `inconclusive`, with the reason `<model> declined to answer`. It isn't cached, so it is asked again next run. Gemini's input safety filters block a whole request instead (HTTP 400 with an error code such as `safety`), so every question in that request is `inconclusive` the same way.
 - `--debug` prices tokens only for Clef. For other models, the cost column shows `-`.
 - Errors name the model: `error: typesafe/jev-latest responded with HTTP 401: …`. A configuration that can't work stops the run (exit 2) before anything is sent: an endpoint without `LINT_ANYTHING_MODEL`, an endpoint that isn't an http(s) URL, `LINT_ANYTHING_API_KEY` without an endpoint, or a model name like `typesafe/jev-latest` without an endpoint (Workers AI only serves Cloudflare models by name).
-- Every accuracy number in this README was measured on Clef, the model the evals were built with. Clef-flash scored much worse on the same corpus (Evals, "Defaults of the removed flags"), so check another model on your own labels (`score.js`, below) or on the corpus (`bun evals/run.ts` with the same variables set) before trusting its verdicts. Gemini Decision 1 has been checked once, on the corpus's dev split (real files, semantic policies; [H27](evals/RESEARCH.md)): it ranks files as well as Clef (AUROC 0.937 on both) at 45% of the cost per file, but its scores run lower, so at the shipped cut-offs it catches fewer violations (59% vs. 68%) and raises fewer false alarms (7% vs. 13%).
+- Every accuracy number in this README was measured on Clef, the model the evals were built with. Clef-flash scored much worse on the same corpus (Evals, "Defaults of the removed flags"), so check another model on your own labels (`score.js`, below) or on the corpus (`bun evals/run.ts` with the same variables set) before trusting its verdicts. Gemini Decision 1 has been checked once, on the corpus's dev split (real files, semantic rules; [H27](evals/RESEARCH.md)): it ranks files as well as Clef (AUROC 0.937 on both) at 45% of the cost per file, but its scores run lower, so at the shipped cut-offs it catches fewer violations (59% vs. 68%) and raises fewer false alarms (7% vs. 13%).
 
-## Policies
+<a name="policies"></a>
 
-There are no built-in policies, and the CLI adds nothing to what a policy asks. A policy is a Markdown file anywhere under the rules directory (subdirectories included) that says everything the decision model is asked:
+## Rules
 
-- the **body** (after the frontmatter) is the text of every request, sent exactly as written: the rule, and any framing or examples that help the model judge it;
-- the **`select`** command decides what is judged: which files, which parts of them, and what context goes with each part. Each item it emits is one yes/no question;
-- the **`criteria`** say what a yes and a no mean: `true` describes an item that violates the rule, `false` one that follows it.
+Each active rule is a Markdown file under `.lint-anything/rules/`, including subdirectories. The CLI has no built-in rules. Each file defines what to check and how the decision model should judge it.
 
-The CLI reads the model's yes as "this item violates the rule", so a policy must have both criteria. Without them, the model may read the question as whether the item *follows* the rule, which inverts every verdict. On Clef: With only `Rule: every TODO must reference a tracking issue like #123.` as the body and no criteria, `// TODO(#12): tracked` scored 0.94 (`violation`) and `// TODO: fix this later` scored 0.02 (`pass`). With criteria added, they scored 0.02 and 0.94. A body that says what to decide ("Decide whether it breaks the rule below") helps too.
+- The **body** after the frontmatter contains the requirement and any examples or context. The CLI sends it to the model exactly as written.
+- The **`select`** command chooses the items to check and the context to include with each one. Each item becomes one yes/no question.
+- The **`criteria`** define the two answers. `true` describes a violation and `false` describes an allowed case.
+
+The CLI reads the model's yes as "this item violates the rule", so a rule must have both criteria. Without them, the model may read the question as whether the item *follows* the rule, which inverts every verdict. On Clef: With only `Rule: every TODO must reference a tracking issue like #123.` as the body and no criteria, `// TODO(#12): tracked` scored 0.94 (`violation`) and `// TODO: fix this later` scored 0.02 (`pass`). With criteria added, they scored 0.02 and 0.94. A body that says what to decide ("Decide whether it breaks the rule below") helps too.
 
 ````md
 ---
@@ -249,28 +261,28 @@ Rule: every `TODO` or `FIXME` comment must reference a tracking issue, written a
 
 - Frontmatter holds `select` and `criteria` (`true` and `false`), both required. Any other key is an error.
 - The body must not be empty.
-- The policy name is its path relative to the rules directory, without `.md` (for example `sub/todo-has-issue`).
+- The rule name is its path relative to the rules directory, without `.md` (for example `sub/todo-has-issue`).
 
-A missing rules directory, one with no `.md` files, or an invalid policy stops the run.
+A missing rules directory, one with no `.md` files, or an invalid rule stops the run.
 
-Policies are meant to be written and tuned by a coding agent: give it the rule you want and let it iterate on the selector, the body, and the criteria together, measured against labeled code (below). Because the CLI adds nothing, any way of asking the model that a request can express is available to a policy. `evals/corpus/selectors-excerpts/` is the earlier CLI's whole-file judging written as policies: its selector cuts files into 1,000-byte excerpts, and its body and criteria are that CLI's own words.
+Tell your coding agent what to enforce. It can tune the selector, body and criteria together using [labeled examples](#tuning-against-labels). For example, the rules in `evals/corpus/selectors-excerpts/` reproduce the earlier CLI’s behavior by selecting 1,000-byte excerpts and using its original wording and criteria.
 
-The [agent skill](skills/lint-anything/SKILL.md) includes guides for [writing selectors and policies](skills/lint-anything/references/policies.md), [tuning](skills/lint-anything/references/tuning.md) and [interpreting findings](skills/lint-anything/references/running.md). It ships with `replay.js`, `score.js` and `select.js`. See [installation](#install-the-agent-skill) for project setup.
+The [agent skill](skills/lint-anything/SKILL.md) includes guides for [writing selectors and rules](skills/lint-anything/references/policies.md), [tuning](skills/lint-anything/references/tuning.md) and [interpreting findings](skills/lint-anything/references/running.md). It ships with `replay.js`, `score.js` and `select.js`. See [installation](#install-the-agent-skill) for project setup.
 
 ### Tuning against labels
 
-A policy's labels live in `.lint-anything/labels/<policy>.jsonl`, next to the rules and committed with them; the CLI never reads them. Each line labels one file (`path`, or `item` for items without a path) as `violates` (with the line ranges of its violations), `complies`, or `ambiguous`, and puts it in the `dev` or `test` split. The skill's script scores a policy against them from the project root, judging only items in labeled files:
+A rule's labels live in `.lint-anything/labels/<rule>.jsonl`, next to the rules and committed with them; the CLI never reads them. Each line labels one file (`path`, or `item` for items without a path) as `violates` (with the line ranges of its violations), `complies`, or `ambiguous`, and puts it in the `dev` or `test` split. The skill's script scores a rule against them from the project root, judging only items in labeled files:
 
 ```sh
-bun <skill directory>/scripts/score.js <policy>                  # per split: reach, AUROC [95%], caught, surfaced, false alarms
-bun <skill directory>/scripts/score.js <policy> candidate.md     # compare with current, or score a new draft on its own
+bun <skill directory>/scripts/score.js <rule>                  # per split: reach, AUROC [95%], caught, surfaced, false alarms
+bun <skill directory>/scripts/score.js <rule> candidate.md     # compare with current, or score a new draft on its own
 ```
 
-An item counts as a violation when its lines overlap a labeled violation, and a file scores its highest item score, so labels stay valid when the selector changes. It lists dev mistakes and unreached violations; test is only summarized. A change is picked on dev and decided once, on freshly labeled test files, which then move to dev: in simulated tuning runs on the corpus, rechecking one test split candidate after candidate adopted a candidate no better than the current policy in 23–34% of runs within ten candidates (`evals/RESEARCH.md`, H25). The skill asks for labels from two or three different models, with the user settling their disagreements. The evals score the corpus with the same code (`src/score.ts`).
+An item counts as a violation when its lines overlap a labeled violation, and a file scores its highest item score, so labels stay valid when the selector changes. It lists dev mistakes and unreached violations; test is only summarized. A change is picked on dev and decided once, on freshly labeled test files, which then move to dev: in simulated tuning runs on the corpus, rechecking one test split candidate after candidate adopted a candidate no better than the current rule in 23–34% of runs within ten candidates (`evals/RESEARCH.md`, H25). The skill asks for labels from two or three different models, with the user settling their disagreements. The evals score the corpus with the same code (`src/score.ts`).
 
 ### Selectors
 
-- The selector runs once per lint run with `sh -c`, from the current directory, with no arguments, an empty stdin, and the CLI's environment (`.env` included) without any variable whose name starts with `CLOUDFLARE_` or `LINT_ANYTHING_`, so a policy's shell never sees the model's API token or key. It finds what it checks itself: the example above searches the `.ts` and `.tsx` files under the current directory (`rg` skips what `.gitignore` ignores). A selector can select things that aren't files (`git log`, an API, a database), or facts derived from them.
+- The selector runs once per lint run with `sh -c`, from the current directory, with no arguments, an empty stdin, and the CLI's environment (`.env` included) without any variable whose name starts with `CLOUDFLARE_` or `LINT_ANYTHING_`, so a rule's shell never sees the model's API token or key. It finds what it checks itself: the example above searches the `.ts` and `.tsx` files under the current directory (`rg` skips what `.gitignore` ignores). A selector can select things that aren't files (`git log`, an API, a database), or facts derived from them.
 - It must print JSONL, one item per line, with these fields and no others:
 
   | Field | Required | Meaning |
@@ -295,14 +307,14 @@ An item counts as a violation when its lines overlap a labeled violation, and a 
 - From the evals:
   - Items must reach every place a violation can be: a selector whose items miss the violating lines can't find them.
   - Context belongs in each item's text, and computed facts beat raw data: a TODO's age in days lets the model judge "older than 90 days" at 99% accuracy; its commit date and today's date do not. Context costs input tokens.
-  - Packing a policy's items as questions of one request matches one request per item and costs 2.4× less.
+  - Packing a rule's items as questions of one request matches one request per item and costs 2.4× less.
 - An item's answer is cached by its text and the contents of its media, so whatever they hold decides when it is asked again. Line numbers in the text (as in the example above) re-ask every item below an edit in that file; text without them stays cached until the item itself changes. `path` and `lines` set the finding's location either way.
 - Structural units (functions, classes, handlers, tests, comments, exports, mutable state, magic literals) are easiest to select with the skill's bundled `scripts/select.js` helper (built from `evals/steps/`, run as `bun <skill>/scripts/select.js --help`) or directly with [ast-grep](https://ast-grep.github.io/). A selector lists the files it judges (`rg --files -g '*.{ts,tsx,js,py,go}'`) and pipes their paths through a file-cutting step (`functions`, `comments`, `errors`, `errors-go`, `literals`, `module-exports`, `module-state`, `module-outline`, `tests`, `duplicates`, `excerpts`), optional context steps (`file-role`, `enclosing`, `blame`), and `present` (pass `--no-lines` to omit line numbers from `text` for cache hits). Steps that parse ASTs (`functions`, `errors`, `errors-go`, `literals`, `tests`) resolve `ast-grep` from `PATH` or `./node_modules/.bin/ast-grep`.
-- Policies with the same `select` command share one run of it per lint run, so a selector several policies use can live in a script (for example `.lint-anything/lib/functions.sh`) that each calls.
+- Rules with the same `select` command share one run of it per lint run, so a selector several rules use can live in a script (for example `.lint-anything/lib/functions.sh`) that each calls.
 
 ## How it works
 
-Each policy's selector runs from the current directory, then the decision model judges the selected items. Up to 8 policies run at once, and at most 8 requests are in flight across the run. A request's text is the policy body; it carries one yes/no question per item, the item's text, with the policy's criteria. Each item gets its own finding. A policy whose selector emits nothing sends nothing. Findings are printed in policy order.
+Each rule's selector runs from the current directory, then the decision model judges the selected items. Up to 8 rules run at once, and at most 8 requests are in flight across the run. A request's text is the rule body; it carries one yes/no question per item, the item's text, with the rule's criteria. Each item gets its own finding. A rule whose selector emits nothing sends nothing. Findings are printed in rule order.
 
 A request holds at most 64 questions and 64,000 bytes of text, whichever model is asked (Clef's limits; every decision API that documents a limit allows at least as many questions). Items that don't fit in one request are split across several. A request shows its media for every question in it (Clef and Gemini take media for the whole request, not per question), so items share a request only with items that show the same files, in the same order: one request per screenshot, say, however many questions it answers. An item's media are read when its request is sent, at most 4 MiB per image and 8 MiB in all (Clef's limits; 8 MiB in base64 fits Workers AI's 13 MiB request). Each request is POSTed to the model's endpoint with its API token or key as a bearer token (to Google's Gemini API, as `x-goog-api-key`): on Workers AI, `https://api.cloudflare.com/client/v4/accounts/<account>/ai/run/@cf/cloudflare/<model>`; otherwise `LINT_ANYTHING_ENDPOINT` as given.
 
@@ -317,7 +329,7 @@ A request holds at most 64 questions and 64,000 bytes of text, whichever model i
 
 An attempt that hasn't returned its whole response within 60 seconds counts as a transient failure. Transient HTTP failures (timeouts, network errors, 408, 429, 5xx) are retried up to 3 times with exponential backoff, waiting at least as long as a `Retry-After` header asks. A request that still fails stops the run (exit 2) with the HTTP status and the endpoint's error, or the network error.
 
-Answers are cached on disk in one SQLite database, `.lint-anything/cache/answers.sqlite`, one row per question, keyed by the model (for a model at `LINT_ANYTHING_ENDPOINT`, its URL and name), the request's text (the policy body), the question (item text and criteria), and the type and SHA-256 of each media file it shows, so an edited image is asked again and a renamed one isn't. Each run reads every media file once to fingerprint it. Only questions whose inputs changed are sent: re-running when nothing changed sends nothing, and editing a policy re-asks only that policy. Each request's answers are written in one transaction as it returns, so a run stopped by a failed request keeps the answers it already received, and a crash can't leave a partial answer. Runs can share the cache at once (WAL mode; a writer waits up to 10 seconds for another's lock). A cache that can't be opened (for example, a file that isn't a SQLite database) stops the run (exit 2). Delete the directory to judge everything afresh.
+Answers are cached on disk in one SQLite database, `.lint-anything/cache/answers.sqlite`, one row per question, keyed by the model (for a model at `LINT_ANYTHING_ENDPOINT`, its URL and name), the request's text (the rule body), the question (item text and criteria), and the type and SHA-256 of each media file it shows, so an edited image is asked again and a renamed one isn't. Each run reads every media file once to fingerprint it. Only questions whose inputs changed are sent: re-running when nothing changed sends nothing, and editing a rule re-asks only that rule. Each request's answers are written in one transaction as it returns, so a run stopped by a failed request keeps the answers it already received, and a crash can't leave a partial answer. Runs can share the cache at once (WAL mode; a writer waits up to 10 seconds for another's lock). A cache that can't be opened (for example, a file that isn't a SQLite database) stops the run (exit 2). Delete the directory to judge everything afresh.
 
 A cached answer stands for 30 days; each run starts by deleting older answers, so their questions are asked again, answers follow updates to the model, and the cache doesn't grow without bound. A row can only hold a probability between 0 and 1. With 50,000 cached answers the database is 5.5 MB, and a run that takes every answer from it reads them in under half a second.
 
@@ -325,7 +337,7 @@ A model's answer to one question can shift a little with the other questions in 
 
 ## Output
 
-The CLI prints one line per non-passing finding — verdict, violation probability, location, policy, and reason — then a count per verdict. The location is the item's `path:start-end`, or its `id` when it has no path and lines. A decision model answers only with a probability, so an item's reason is the policy's `criteria.true`: what the policy says a violation is.
+The CLI prints one line per non-passing finding — verdict, violation probability, location, rule, and reason — then a count per verdict. The location is the item's `path:start-end`, or its `id` when it has no path and lines. A decision model answers only with a probability, so an item's reason is the rule's `criteria.true`: what the rule says a violation is.
 
 ```
 violation     0.97   src/a.ts:4-4  todo  The comment has no tracking issue.
@@ -335,7 +347,7 @@ violation     0.97   9acebc18  commits  The commit message doesn't say why.
 
 Only `violation` fails the run; `review` and `inconclusive` are reported but exit `0`.
 
-With `--debug`, the CLI also prints, to stderr after the findings (or before the error, if the run stops), what each policy cost: requests sent, answers taken from the cache, input tokens the model reported, and their cost at Clef's input-token price, then the total. For any other model the cost column is `-`, since lint-anything doesn't know its price; a line under the table counts requests whose response reported no token count.
+With `--debug`, the CLI also prints, to stderr after the findings (or before the error, if the run stops), what each rule cost: requests sent, answers taken from the cache, input tokens the model reported, and their cost at Clef's input-token price, then the total. For any other model the cost column is `-`, since lint-anything doesn't know its price; a line under the table counts requests whose response reported no token count.
 
 ```
 policy   requests  cached  input tokens  cost (USD)
@@ -348,7 +360,7 @@ total           1       3           379     $0.0001
 | --- | --- |
 | `0` | No violations |
 | `1` | At least one violation |
-| `2` | Invalid command line; policy, selector, configuration, or decision model API error |
+| `2` | Invalid command line; rule, selector, configuration, or decision model API error |
 | `130` | Interrupted (SIGINT or SIGTERM): running selectors are killed and answers already received stay cached |
 | `129` | Killed by SIGHUP (terminal closed): running selectors are killed first |
 
@@ -369,21 +381,23 @@ The CLI bundle includes every dependency, so installing the package for the CLI 
 
 ## Library
 
+The TypeScript API calls a rule a `Policy`. Each file that `loadPolicies` reads defines one rule. The `policy` column in [debug output](#output) shows the rule’s name.
+
 The package also exports the stages a run composes as an [Effect](https://effect.website) library (Bun only). `effect` 4.1 or later (`^4.1.2`) is an optional peer dependency: install it to use the library.
 
 | Export | What it does |
 | --- | --- |
-| `select(policy, cwd?, runs?)` | Runs a policy's selector; returns its items, sorted as they are judged |
+| `select(policy, cwd?, runs?)` | Runs a rule's selector; returns its items, sorted as they are judged |
 | `judge(policy, items)` | Each item's violation probability, or why there is none: `RequestTooLarge` or `Declined` (needs `DecisionModel`) |
 | `decide(policy, items, answers, threshold)` | One finding per item from those answers; pure |
-| `lint(policies, threshold)` | All three for every policy, as the CLI runs them |
-| `DecisionModel.ask(source, state, questions)` | Yes/no questions under a shared state, packed, cached, retried; no policy needed |
+| `lint(policies, threshold)` | All three for every rule, as the CLI runs them |
+| `DecisionModel.ask(source, state, questions)` | Yes/no questions under a shared state, packed, cached, retried; no rule needed |
 | `DecisionModel.layer(cacheDirectory?)` | The `DecisionModel` service for the model the environment variables above configure (`configuredTarget`, automatically cascading into `configuredSecondaryTarget` when set) |
 | `DecisionModel.layerFor(target, cacheDirectory?)` | The same for a model given in code: `workersAiTarget({ accountId, token, model? })` or `endpointTarget({ url, model, token? })` |
 | `DecisionModel.cascadeLayer(primary, secondary, cacheDirectory?, options?)` | Cross-family cascade: asks `primary` first and escalates only `[low, high]` (default `[0.10, 0.90]`) probabilities to `secondary`, combining both answers |
 | `planRequests(state, questions, model?)` | The exact request bodies a model would be sent (default: Clef's) |
-| `loadPolicies(directory)`, `parsePolicy(name, source)` | Policies from Markdown (`loadPolicies` needs `FileSystem` and `Path`, e.g. `BunServices.layer` from `@effect/platform-bun`) |
-| `loadLabels(policy)`, `scorePolicy(policy, labels, cwd?)` | A policy scored against `.lint-anything/labels/<policy>.jsonl`: per labeled file and item, with reach (`labelFileItems`) |
+| `loadPolicies(directory)`, `parsePolicy(name, source)` | Rules from Markdown (`loadPolicies` needs `FileSystem` and `Path`, e.g. `BunServices.layer` from `@effect/platform-bun`) |
+| `loadLabels(policy)`, `scorePolicy(policy, labels, cwd?)` | A rule scored against `.lint-anything/labels/<rule>.jsonl`: per labeled file and item, with reach (`labelFileItems`) |
 | `quality`, `auroc`, `auprc`, `tprAtFpr`, `violationPrecision`, `pairedInterval`, `bootstrapInterval`, … | The metrics and 95% bootstrap intervals the evals and the score script report |
 
 `Clef` and `ClefError` remain as deprecated names for `DecisionModel` and `DecisionModelError`.
@@ -394,9 +408,9 @@ import { Effect, Layer } from "effect"
 import { DecisionModel, decide, defaultThreshold, judge, loadPolicies, select } from "@andrueandersoncs/lint-anything"
 
 const findings = await Effect.runPromise(Effect.gen(function*() {
-  const [policy] = yield* loadPolicies(".lint-anything/rules")
-  const items = yield* select(policy!)
-  return decide(policy!, items, yield* judge(policy!, items), defaultThreshold)
+  const [rule] = yield* loadPolicies(".lint-anything/rules")
+  const items = yield* select(rule!)
+  return decide(rule!, items, yield* judge(rule!, items), defaultThreshold)
 }).pipe(Effect.provide(Layer.mergeAll(DecisionModel.layer(".lint-anything/cache"), BunServices.layer))))
 ```
 
@@ -404,34 +418,34 @@ Selectors still run in their own process groups and are killed when the process 
 
 ## Evals
 
-`evals/` scores policies (body, selector, criteria) and request shapes against a hand-labeled corpus, so changes can be measured instead of guessed. Its item labeling, file scores, metrics, and intervals are `src/score.ts`, the same code the skill's score script reports with. The evals ask the decision model the CLI would, configured by the same environment variables: Clef by default, so `LINT_ANYTHING_ENDPOINT=… LINT_ANYTHING_MODEL=… bun evals/run.ts` scores another model on the same cases. Its per-case scores go to their own `….model-<name>` results directory.
+`evals/` scores rules (body, selector, criteria) and request shapes against a hand-labeled corpus, so changes can be measured instead of guessed. Its item labeling, file scores, metrics, and intervals are `src/score.ts`, the same code the skill's score script reports with. The evals ask the decision model the CLI would, configured by the same environment variables: Clef by default, so `LINT_ANYTHING_ENDPOINT=… LINT_ANYTHING_MODEL=… bun evals/run.ts` scores another model on the same cases. Its per-case scores go to their own `….model-<name>` results directory.
 
 ```sh
-bun evals/validate.ts                      # check the corpus, print label counts per policy and origin
+bun evals/validate.ts                      # check the corpus, print label counts per rule and origin
 bun evals/validate.ts --verify-upstream    # also check every real file against GitHub, byte for byte
-bun evals/run.ts                           # every corpus policy through its selector, dev split
+bun evals/run.ts                           # every corpus rule through its selector, dev split
 bun evals/run.ts --split test --origin real --category semantic
 bun evals/run.ts production single         # request shapes for the same items
-bun evals/run.ts --selectors evals/corpus/selectors-excerpts   # another set of policies vs. the corpus policies
+bun evals/run.ts --selectors evals/corpus/selectors-excerpts   # another set of rules vs. the corpus rules
 bun evals/history.ts                       # context from outside the file: a dated git fixture
 bun evals/shared.ts                        # a shared selector runs once (stub decision model, no requests)
-bun evals/examples.ts                      # examples written into the policy body, as few-shot
-bun evals/cutoffs.ts                       # per-policy cut-offs tuned on dev vs. global (stored scores)
+bun evals/examples.ts                      # examples written into the rule body, as few-shot
+bun evals/cutoffs.ts                       # per-rule cut-offs tuned on dev vs. global (stored scores)
 bun evals/spent.ts                         # tuning loops that reuse one test split vs. decide once (stored scores)
 bun evals/cache.ts                         # the answer cache: requests on re-runs and edits (real requests)
 bun evals/packing.ts                       # repeatability of fresh runs (real requests) and batch independence
 bun evals/mine.ts prometheus/prometheus    # candidate real violations from PR review comments (GitHub API, cached)
 bun evals/sample.ts --per-repo 3 owner/repo …   # random real files by language, test vs. source, and size (GitHub API, cached)
-bun evals/wordings.ts --split test         # each rule-wording set vs. the polished policies, each scored against its own gold
+bun evals/wordings.ts --split test         # each rule-wording set vs. the polished rules, each scored against its own gold
 ```
 
 `evals/RESEARCH.md` is the research notebook. It lists each hypothesis with its prediction, method, result, and conclusion, the labeling protocol for new files, and the experiments behind the CLI's design.
 
-- **Policies** (`evals/corpus/policies/`) come in two categories, picked with `--category`. Each body is a short framing ("Each question shows one item with its location and any context. Decide whether that item contains at least one violation of the rule below. …"), then a line `Rule:` and the rule; gold labels refer to the rule. Each selector finds the files its rule applies to (`rg` with globs), cuts out the units its rule judges, and ends with `evals/steps/present.ts`, which writes each item's location and context into its text. The scripts selectors call are in `evals/steps/` (run as `bun "$EVAL_STEPS/<step>.ts"`, with `ast-grep` from the dev dependencies on the `PATH`); those that cut files read their paths on stdin, one per line.
+- **Rules** (`evals/corpus/policies/`) come in two categories, picked with `--category`. Each body is a short framing ("Each question shows one item with its location and any context. Decide whether that item contains at least one violation of the rule below. …"), then a line `Rule:` and the rule; gold labels refer to the rule. Each selector finds the files its rule applies to (`rg` with globs), cuts out the units its rule judges, and ends with `evals/steps/present.ts`, which writes each item's location and context into its text. The scripts selectors call are in `evals/steps/` (run as `bun "$EVAL_STEPS/<step>.ts"`, with `ast-grep` from the dev dependencies on the `PATH`); those that cut files read their paths on stdin, one per line.
   - `semantic/`: 17 rules of the kind lint-anything is for, which static analysis can't practically enforce. They cover naming (intent-revealing names, names that match behavior), readability (one level of abstraction per function, named magic values, comments that explain why), design (no flag parameters, single responsibility, explicit dependencies, preserving error context), architecture (decisions separate from I/O, thin entry points), encapsulation (no leaked mutable state, minimal public surface), organization (cohesive modules), maintainability (no duplicated knowledge), and testing (behavior over implementation, descriptive test names). Most apply to every `.ts`/`.js`/`.py`/`.go` file; the two testing rules apply to test files. Their voice varies and some list exceptions, but each rule is a paragraph of 56–124 words. Rules worded as users write them are a separate axis (rule wordings, below).
   - `control/`: four mechanical rules that existing linters already handle (TODOs need an issue, no `any`, Go errors handled, no swallowed Python exceptions), kept for comparison.
 
-  | Selector | Policies | Each item, and its context |
+  | Selector | Rules | Each item, and its context |
   | --- | --- | --- |
   | `functions.ts` (ast-grep) | no-flag-parameters, single-responsibility, separate-decisions-from-effects, thin-entry-points, consistent-abstraction-level, names-match-behavior, intent-revealing-names, explicit-dependencies | a function or method, filtered and annotated per rule by flags: only those with a positional boolean parameter (`--flags`), a minimum length, class outlines, call sites, side effects, docs, module-level globals and hidden dependencies |
   | `module-*.ts`, `duplicates.ts` | minimal-public-surface, protect-internal-state, cohesive-modules, no-duplicated-knowledge | an exported symbol with whether the file uses it; a class or struct with its mutable fields and the members that expose them; the file's outline; candidate pairs of similar blocks |
@@ -439,20 +453,20 @@ bun evals/wordings.ts --split test         # each rule-wording set vs. the polis
   | `literals.ts` + `enclosing.ts` | explain-magic-values | a line holding a number or string literal that isn't already named or self-explanatory, with its enclosing block |
   | `tests.ts` | descriptive-test-names, test-behavior-not-implementation | a test's name with its suite and assertions; a test's body with computed facts: private members touched, what is mocked, calls asserted |
   | `rg` + `jq` | comments-explain-why, todo-has-issue, no-any, no-swallowed-exceptions | a comment run with the line after it; a TODO line; a line with `any`; an `except` handler |
-- **The excerpt policies** (`evals/corpus/selectors-excerpts/`): every corpus rule written the way the CLI judged files before policies had selectors. The selector `excerpts.ts` cuts each file into excerpts of at most 1,000 bytes (before a top-level declaration where it can), each item's text is that CLI's question (`path: <file> (lines a-b of n)`, then `file:` and the excerpt), and the body and criteria are that CLI's guidance and criteria. It is the floor a rule's own selector has to beat (findings below).
-- **Corpus** (`evals/corpus/`): every file is labeled `violates`, `complies`, `not-applicable`, or `ambiguous` against every policy that applies to it (its labels say which, and each policy's selector keeps exactly those files): 623 files, 10,623 cases (1,859 violating, 561 ambiguous). Each file has an `origin` and a `provenance` (how it entered the corpus, its sampling stratum, and the date of the last upstream commit that touched it):
+- **The excerpt rules** (`evals/corpus/selectors-excerpts/`): every corpus rule written the way the CLI judged files before rules had selectors. The selector `excerpts.ts` cuts each file into excerpts of at most 1,000 bytes (before a top-level declaration where it can), each item's text is that CLI's question (`path: <file> (lines a-b of n)`, then `file:` and the excerpt), and the body and criteria are that CLI's guidance and criteria. It is the floor a rule's own selector has to beat (findings below).
+- **Corpus** (`evals/corpus/`): every file is labeled `violates`, `complies`, `not-applicable`, or `ambiguous` against every rule that applies to it (its labels say which, and each rule's selector keeps exactly those files): 623 files, 10,623 cases (1,859 violating, 561 ambiguous). Each file has an `origin` and a `provenance` (how it entered the corpus, its sampling stratum, and the date of the last upstream commit that touched it):
   - `real`: 462 files copied verbatim from 149 permissively licensed GitHub projects (7,812 cases: 1,307 violating, 442 ambiguous). Each record pins its upstream repo, commit, path, and SPDX license; the license texts are in `evals/corpus/licenses/`. By source:
     - `curated`: 70 files from 31 projects picked by hand, among them VS Code, Hono, ky, Deno std, NestJS, tRPC, Django, Flask, requests, scikit-learn, Home Assistant, Kubernetes, Prometheus, cobra, gin, the GitHub CLI, caddy, and etcd.
     - `sampled`: 288 files drawn at random by `evals/sample.ts` from 99 projects (Go, Python, and TypeScript; under 1k, 1k–20k, and over 20k stars; pushed after 2026-09-15), up to 3 per project, about 30% test files, size bins drawn evenly.
-    - `mined`: 104 files from 34 projects, each the file at the commit where a top-level PR review comment, classified with high confidence, said the code breaks a semantic policy (`evals/mine.ts`).
+    - `mined`: 104 files from 34 projects, each the file at the commit where a top-level PR review comment, classified with high confidence, said the code breaks a semantic rule (`evals/mine.ts`).
   - `synthetic`: 15 contrast pairs written for the corpus. Each pair is a realistic file that violates one target semantic rule, and a twin with only that violation fixed (522 cases).
   - `planted`: 131 twins of real files, each with one minimal edit that introduces a violation of one semantic rule (2,289 cases): 12 planted by hand, 119 by Claude and kept only when Claude and gpt-6.1-sol both flagged the edited lines. Each twin is paired with its original, and each real file has at most one twin.
 
-  Every semantic policy has at least 20 clear violations on each split, counting plants. Real files alone fall short on at least one split for 7 policies, worst cohesive-modules (4 dev / 4 test), thin-entry-points (12 / 3), and test-behavior-not-implementation (11 / 8); `run.ts` prints n next to every per-policy number. Planted and synthetic files have scored higher than real ones (`evals/RESEARCH.md`, H7, H12), so `run.ts` breaks results out by origin; read headline numbers on `real`.
+  Every semantic rule has at least 20 clear violations on each split, counting plants. Real files alone fall short on at least one split for 7 rules, worst cohesive-modules (4 dev / 4 test), thin-entry-points (12 / 3), and test-behavior-not-implementation (11 / 8); `run.ts` prints n next to every per-rule number. Planted and synthetic files have scored higher than real ones (`evals/RESEARCH.md`, H7, H12), so `run.ts` breaks results out by origin; read headline numbers on `real`.
 
-  Labels model reality, ambiguity included. The 112 original files were labeled three times by `claude-opus-5-5` subagents and adjudicated; a cross-family pass with gpt-6.1-sol, adjudicated by Claude, then changed 119 labels where the two models agreed against gold (`evals/RESEARCH.md`, H2). Files added later are labeled by the two-model protocol (H11): Claude and gpt-6.1-sol each label every matching policy, a blinded Claude adjudicator decides their disagreements, and an adjudicated `ambiguous` stays `ambiguous`. Applied to the curated files, the protocol matches their gold in 128 of 137 violations and contradicts one clear label. Semantic ambiguous cases are 6%. Files are split dev/test (new files by project), and pairs stay together.
-- **Rule wordings** (`evals/corpus/wordings/<set>/`): the same semantic rules worded as users write them, each with gold labeled against its own text on every corpus file with semantic policies: `terse` (one line each), `style-guide` (published style-guide passages), and `agents-md` (rules from open-source projects' AGENTS.md and contributor docs). Each file holds only the rule; a reworded policy is the corpus policy with its rule (after `Rule:`) replaced, so it differs only in rule text. Sources and licenses are in each set's `sources.json`. `run.ts --wording <set>` scores a set; `wordings.ts` compares each with the polished policies on the same items.
-- **Runner** (`evals/run.ts`): runs every corpus policy's selector, for every file it applies to, from that file's directory in `evals/corpus/files/` (which holds only that file), and judges the items as the CLI does. Each item is labeled `violates` when its lines overlap the file's gold violation lines and clean otherwise; items of files labeled `ambiguous` for the policy are left out of item metrics. A file's score for a policy is its highest item score (0 when the selector found nothing), compared with the file-level gold. Variants: request shapes (`production`, the CLI's: the body once, one question per item; `single`, one request per item) and `--selectors <dir>`, a set of policies that replace their corpus namesakes (same rule). `--origin` and `--category` decide which cases are scored; `--wording <set>` swaps in that set's rules and gold.
+  Labels model reality, ambiguity included. The 112 original files were labeled three times by `claude-opus-5-5` subagents and adjudicated; a cross-family pass with gpt-6.1-sol, adjudicated by Claude, then changed 119 labels where the two models agreed against gold (`evals/RESEARCH.md`, H2). Files added later are labeled by the two-model protocol (H11): Claude and gpt-6.1-sol each label every matching rule, a blinded Claude adjudicator decides their disagreements, and an adjudicated `ambiguous` stays `ambiguous`. Applied to the curated files, the protocol matches their gold in 128 of 137 violations and contradicts one clear label. Semantic ambiguous cases are 6%. Files are split dev/test (new files by project), and pairs stay together.
+- **Rule wordings** (`evals/corpus/wordings/<set>/`): the same semantic rules worded as users write them, each with gold labeled against its own text on every corpus file with semantic rules: `terse` (one line each), `style-guide` (published style-guide passages), and `agents-md` (rules from open-source projects' AGENTS.md and contributor docs). Each file holds only the rule; a reworded rule is the corpus rule with its rule (after `Rule:`) replaced, so it differs only in rule text. Sources and licenses are in each set's `sources.json`. `run.ts --wording <set>` scores a set; `wordings.ts` compares each with the polished rules on the same items.
+- **Runner** (`evals/run.ts`): runs every corpus rule's selector, for every file it applies to, from that file's directory in `evals/corpus/files/` (which holds only that file), and judges the items as the CLI does. Each item is labeled `violates` when its lines overlap the file's gold violation lines and clean otherwise; items of files labeled `ambiguous` for the rule are left out of item metrics. A file's score for a rule is its highest item score (0 when the selector found nothing), compared with the file-level gold. Variants: request shapes (`production`, the CLI's: the body once, one question per item; `single`, one request per item) and `--selectors <dir>`, a set of rules that replace their corpus namesakes (same rule). `--origin` and `--category` decide which cases are scored; `--wording <set>` swaps in that set's rules and gold.
 - **Metrics**: the ideal score is 1 for a clear violation, 0.5 for an ambiguous case, and 0 otherwise.
   - file-level AUROC on clear cases, ordinal concordance (whether ambiguous cases fall between clean and violating ones), and Brier score against the 0 / 0.5 / 1 target;
   - three-way verdict macro-F1 (`pass`↔clean, `review`↔ambiguous, `violation`↔violates);
@@ -470,19 +484,19 @@ Findings (2026-10-22, re-run 2026-10-23 with every answer from the cache; `run.t
 | dev | 3,691 | 611 | 0.937 | 0.567 | 68% | 87% | 13% | 0.919 | 1,428 / 1,459 | $16.31 |
 | test | 3,258 | 537 | 0.930 | 0.566 | 69% | 85% | 13% | 0.909 | 1,045 / 1,093 | $13.98 |
 
-The same rules as the earlier excerpt CLI (`evals/RESEARCH.md`, H19), as excerpt policies, and with their own selectors (file AUROC on clear cases, paired over the same cases):
+We compared the earlier CLI with two ways of checking the same rules, using fixed excerpts or a selector tailored to each rule. The table shows file AUROC on the same clear cases (`evals/RESEARCH.md`, H19).
 
-| Real files, semantic | Excerpt CLI | Excerpt policies | Rule selectors | Rule selectors − excerpt policies | TPR at 10% false alarms: excerpt policies → rule selectors |
+| Real files, semantic | Excerpt CLI | Excerpt rules | Rule selectors | Rule selectors − excerpt rules | TPR at 10% false alarms: excerpt rules → rule selectors |
 | --- | --- | --- | --- | --- | --- |
 | dev | 0.914 | 0.918 [−0.002, +0.010] vs. the CLI | 0.937 | +0.019 [+0.008, +0.029] | 0.71 → 0.83 [+0.07, +0.16] |
 | test | 0.913 | 0.914 [−0.005, +0.006] vs. the CLI | 0.930 | +0.016 [+0.006, +0.027] | 0.70 → 0.80 [+0.05, +0.14] |
 
-- The earlier CLI is one policy file per rule: its excerpt policies score what it scored, on both splits. Nothing that CLI did is out of a policy's reach, so a rule's own selector has that as its floor.
+- The excerpt selectors reproduced the earlier CLI’s scores on both splits. They give each custom selector a baseline to beat.
 - Selectors built for each rule beat it: +0.016 to +0.019 AUROC, and at the same false-alarm rate they find 10–12 points more violations. At the CLI's cut-offs they catch 69% of test violations and surface 85%, with 13% false alarms (the excerpt CLI: 55%, 78%, 14%), for $14–16 per 1,000 files (excerpt CLI: $20–22).
-- Per rule, a selector can still lose to the floor, and with 3–70 violations per rule and split the evidence is thin. Picking per rule on dev (custom selector only where its dev gain over the excerpt policy is outside noise) keeps every rule on the excerpt policy and gives up the pooled gain. On test, no-flag-parameters loses to its excerpt policy outside noise (0.977 → 0.915), although dev favored the selector (0.961 → 0.976): its selector only shows functions with a positional boolean, and Clef flags most of them. A coding agent tuning a policy should keep the excerpt policy as its baseline and hold out data to check.
+- Per rule, a selector can still lose to the floor, and with 3–70 violations per rule and split the evidence is thin. Picking per rule on dev (custom selector only where its dev gain over the excerpt rule is outside noise) keeps every rule on the excerpt rule and gives up the pooled gain. On test, no-flag-parameters loses to its excerpt rule outside noise (0.977 → 0.915), although dev favored the selector (0.961 → 0.976): its selector only shows functions with a positional boolean, and Clef flags most of them. A coding agent tuning a rule should keep the excerpt rule as its baseline and hold out data to check.
 - Control rules on test: 0.93 for Go errors, 1.0 for the other three.
 - File size still matters a little. Real test files: AUROC 0.919 under 4 KB, 0.897 at 4–9 KB, 0.917 above 9 KB.
-- Measured with earlier request shapes (`evals/RESEARCH.md`): hand-picked files are harder than random ones (semantic AUROC 0.804 curated, 0.882 sampled, 0.845 mined, H10–H11); Clef doesn't score famous or older code better (H14); LLM plants run slightly easier than real violations of the same policies, within noise (+0.033 [−0.020, +0.085], H12).
+- Measured with earlier request shapes (`evals/RESEARCH.md`): hand-picked files are harder than random ones (semantic AUROC 0.804 curated, 0.882 sampled, 0.845 mined, H10–H11); Clef doesn't score famous or older code better (H14); LLM plants run slightly easier than real violations of the same rules, within noise (+0.033 [−0.020, +0.085], H12).
 
 Rule wording, each set scored against gold labeled for its own text, through the corpus selectors (`wordings.ts --origin real`, real files):
 
@@ -492,7 +506,7 @@ Rule wording, each set scored against gold labeled for its own text, through the
 | | test | 537 → 677 | 0.930 → 0.886 [−0.060, −0.030] | 13.3% → 26.8% | 69% → 74% |
 | style-guide passages | dev | 611 → 755 | 0.937 → 0.909 [−0.040, −0.016] | 13.0% → 16.7% | 68% → 65% |
 | | test | 537 → 658 | 0.930 → 0.900 [−0.044, −0.014] | 13.3% → 16.7% | 69% → 63% |
-| AGENTS.md rules (16 policies) | dev | 591 → 834 | 0.939 → 0.895 [−0.060, −0.029] | 12.4% → 20.4% | 68% → 71% |
+| 16 rules from AGENTS.md | dev | 591 → 834 | 0.939 → 0.895 [−0.060, −0.029] | 12.4% → 20.4% | 68% → 71% |
 | | test | 524 → 735 | 0.933 → 0.882 [−0.069, −0.035] | 12.2% → 20.5% | 69% → 68% |
 
 - A selector belongs to its rule. The corpus selectors were built for the polished rules, and a reworded rule means something different: its gold has 23–41% more violations, and the polished rules' selectors reach fewer of them (dev: 98% of gold ranges for the polished rules, 87–95% for the reworded ones). Through selectors built for other text, reworded rules lose 0.03–0.05 AUROC and raise false alarms. A rule needs a selector written for it.
@@ -514,13 +528,13 @@ Each feature has an intended purpose, an eval that measures it, and a result. Ch
 | Feature | Intended purpose | Eval | Result | In the CLI |
 | --- | --- | --- | --- | --- |
 | Context in an item's text | Items judged better with what the rule turns on | `history.ts` | Holds once it states the fact: accuracy 76% → 99% with a computed age; dates alone don't help | yes |
-| Shared selector runs | Policies with the same selector don't repeat it | `shared.ts` | Holds: 6 → 1 runs, identical findings | yes |
+| Shared selector runs | Rules with the same selector don't repeat it | `shared.ts` | Holds: 6 → 1 runs, identical findings | yes |
 | Examples in the body (few-shot) | Examples improve judgments | `examples.ts` | Calibration only: Brier better on both splits, AUROC unchanged | yes (write them in the body) |
 | Sorted items | The same files get the same verdicts | `packing.ts` | Holds: two fresh runs went from 40 differing verdicts to 0 | yes |
 | Answer cache (always on) | Re-runs pay only for changes; stable verdicts | `cache.ts` | Holds: 0 requests unchanged, 4 of 38 after an edit, 0 vs 38 verdict changes in untouched files | yes |
 | `limit` | Count rules judged reliably | `counts.ts` | Holds: 100% vs 92% (79% at the boundary) | no: removed as unnecessary (below) |
-| Per-policy cut-offs | Better verdicts than global cut-offs | `cutoffs.ts` | Fails: surfaced violations fall from 72% to 52% for +0.002 F1 | no |
-| Policy file sent whole as the rule | Clef reads the rule with its frontmatter | `evals/.cache/research/ident/ablate.ts` (2026-10-22) | Replaced: with the excerpt framing, sending the body without the frontmatter (selector code) raised dev AUROC 0.910 → 0.919; the body alone is now the request's text | no |
+| Per-rule cut-offs | Better verdicts than global cut-offs | `cutoffs.ts` | Fails: surfaced violations fall from 72% to 52% for +0.002 F1 | no |
+| Sending the entire rule file | Clef reads the rule with its frontmatter | `evals/.cache/research/ident/ablate.ts` (2026-10-22) | Replaced: with the excerpt framing, sending the body without the frontmatter (selector code) raised dev AUROC 0.910 → 0.919; the body alone is now the request's text | no |
 | `ask` routing step | Drop items a rule doesn't govern, cutting false alarms | (commit `a4caa7c`) | Fails: dev false alarms rose, violations dropped | no |
 | `check` subcommand, `--baseline` / `--changed-since`, `--sarif` | Example checks; adoption on existing code; code scanning | (commits `47705a7` to `cfab4c3`) | Each measured; see below | no: removed, because the CLI takes no subcommands and no flags but `--debug` |
 
@@ -540,11 +554,11 @@ Purpose: context from outside the file makes rules about time or history judgeab
 
 #### Shared selector runs
 
-Purpose: policies that share a selector don't repeat the work. `evals/shared.ts` lints this repository's `src/*.ts` with six policies that share one selector, against a stub decision model that sends no requests, and counts executions through a log the selector appends to: it runs once instead of six times, and the findings (516, 86 per policy) are the same as without sharing. Sharing is scoped to one lint run.
+Purpose: rules that share a selector don't repeat the work. `evals/shared.ts` lints this repository's `src/*.ts` with six rules that share one selector, against a stub decision model that sends no requests, and counts executions through a log the selector appends to: it runs once instead of six times, and the findings (516, 86 per rule) are the same as without sharing. Sharing is scoped to one lint run.
 
 #### Examples in the body
 
-Purpose: examples improve judgments (few-shot). `evals/examples.ts` appends to each corpus policy's body two violating and two clean items' code from the other split, as an examples section:
+Purpose: examples improve judgments (few-shot). `evals/examples.ts` appends to each corpus rule's body two violating and two clean items' code from the other split, as an examples section:
 
 | Split | Items (violating) | Item AUROC | Brier | Caught / surfaced / false alarms | $ / 1k items |
 | --- | --- | --- | --- | --- | --- |
@@ -553,15 +567,17 @@ Purpose: examples improve judgments (few-shot). `evals/examples.ts` appends to e
 
 Examples calibrate (Brier better on both splits) without ranking better; they make Clef more conservative, so fewer violations are caught at the same cut-offs. Cost rises about 10%.
 
-#### Per-policy cut-offs (not shipped)
+<a name="per-policy-cut-offs-not-shipped"></a>
 
-Purpose: cut-offs fitted to each policy beat the global ones. `evals/cutoffs.ts` tunes each policy's cut-offs on its dev item scores and applies them to test (21 policies, 39,157 test items):
+#### Per-rule cut-offs (not shipped)
 
-| Test split | Verdict F1, global → per policy | Violations → `violation` | Violations surfaced | Clean not passed |
+Purpose: cut-offs fitted to each rule beat the global ones. `evals/cutoffs.ts` tunes each rule's cut-offs on its dev item scores and applies them to test (21 rules, 39,157 test items):
+
+| Test split | Verdict F1, global → per rule | Violations → `violation` | Violations surfaced | Clean not passed |
 | --- | --- | --- | --- | --- |
 | items | 0.497 → 0.499 | 56.0% → 49.9% | 72.2% → 52.2% | 6.4% → 2.6% |
 
-The purpose fails: per-policy cut-offs barely move F1 and give up over a quarter of the surfaced violations, because they overfit dev. Policies keep the global cut-offs.
+The purpose fails: per-rule cut-offs barely move F1 and give up over a quarter of the surfaced violations, because they overfit dev. Rules keep the global cut-offs.
 
 #### Packing and repeatability
 
@@ -571,7 +587,7 @@ Purpose of sorting items: the same files get the same verdicts. Before items wer
 
 #### Answer cache
 
-Purpose: re-runs pay only for what changed, with results that hold still. `evals/cache.ts` lints 24 dev corpus files with five corpus policies through the CLI's Clef path, with a fresh cache directory, then appends a function (narrating comment, issue-less TODO, magic number) to the three files first in path order, which shifts the packing of every item after them:
+Purpose: re-runs pay only for what changed, with results that hold still. `evals/cache.ts` lints 24 dev corpus files with five corpus rules through the CLI's Clef path, with a fresh cache directory, then appends a function (narrating comment, issue-less TODO, magic number) to the three files first in path order, which shifts the packing of every item after them:
 
 | Run | Requests | Cached answers | Findings vs. a fresh run |
 | --- | --- | --- | --- |
@@ -595,7 +611,7 @@ Each flag the CLI used to take is now fixed at one value. Whether that value is 
 
 | Flag | Fixed at | Evidence | Best default? |
 | --- | --- | --- | --- |
-| `--threshold` | floor 0.5, threshold 0.65 | `run.ts`, corpus policies (2026-10-22): the dev F1 maximum is 0.575 / 0.725 (all cases). On all test cases it gives F1 0.591 vs. 0.580, but catches 63% of violations instead of 73% and surfaces 80% instead of 86% (false alarms 8% vs. 12%) | yes: F1 is flat across both, and 0.5 / 0.65 finds more violations |
+| `--threshold` | floor 0.5, threshold 0.65 | `run.ts`, corpus rules (2026-10-22): the dev F1 maximum is 0.575 / 0.725 (all cases). On all test cases it gives F1 0.591 vs. 0.580, but catches 63% of violations instead of 73% and surfaces 80% instead of 86% (false alarms 8% vs. 12%) | yes: F1 is flat across both, and 0.5 / 0.65 finds more violations |
 | `--model` | `clef` | `run.ts` with the earlier request shape (cached answers): clef-flash AUROC 0.879 → 0.764 [−0.150, −0.081] on dev, 0.869 → 0.771 [−0.146, −0.051] on test; false alarms 4% → 32% (dev) | yes: Clef stays the default. The flag stays removed; `LINT_ANYTHING_MODEL` and `LINT_ANYTHING_ENDPOINT` now pick another model (Run, "Choosing a decision model"), and the evals score whichever model they name |
 | `--no-cache` | cache on | `cache.ts` above | yes (on) |
 | `--changed-since` | off | Throwaway script on `adoption.ts`'s repository and stub (below) | yes (off) |
@@ -619,8 +635,8 @@ Either default passes a clean checkout that has violations, and changed-since fa
 
 These were built and measured, then removed: the flags and subcommands because the CLI takes no arguments, and `limit` because it was unnecessary. The code and evals are in the git history.
 
-- `lint-anything check` (commit `47705a7`): judged each policy's examples against the rule without them. It caught a rule about the wrong thing (examples agreeing fell from 90% to 48%) but not an inverted one (87%), and it failed two semantic policies in their own wording.
+- `lint-anything check` (commit `47705a7`): judged each rule's examples against the rule without them. It caught a rule about the wrong thing (examples agreeing fell from 90% to 48%) but not an inverted one (87%), and it failed two semantic rules in their own wording.
 - `--baseline` and `--changed-since` (commit `9ddefd2`): on a generated repository, all five adoption scenarios behaved as expected; a baseline keyed by item text survived line shifts (one keyed by line would have called 7 of 11 accepted findings new).
 - `--sarif` (commit `cfab4c3`): the log validated against the SARIF 2.1.0 schema and every finding mapped to one result.
-- `ask` routing step (commit `a4caa7c`): routing the comments policy's items through "is this exempt?" raised dev false alarms from 8.2% to 11.5% and dropped 3 of 36 violating comments.
+- `ask` routing step (commit `a4caa7c`): routing the comments rule's items through "is this exempt?" raised dev false alarms from 8.2% to 11.5% and dropped 3 of 36 violating comments.
 - `limit` (commit `d4a6620`, `evals/counts.ts`): judged each item, then reported one finding per file or per run, a violation when more than `max` items violated the rule. On 64 generated files with 0 to 7 issue-less TODOs, counting judged TODOs against "at most 3" was exact on every file, where asking the count rule of the whole file got 92% (79% of the 24 files at 3 or 4), at about 1.7× the cost.

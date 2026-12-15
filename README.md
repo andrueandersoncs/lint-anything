@@ -4,9 +4,9 @@
 
 > Move that VIP discount out of checkout. Pricing decisions belong in the pricing service.
 
-The agent fixes checkout and drafts a policy. It checks that the rule catches a handler choosing a fee while still allowing a handler to format a price. When a fresh session adds a free-shipping threshold to another handler, the same check can catch it before the agent finishes.
+The agent fixes checkout and drafts a rule. It checks that the rule catches a handler choosing a fee while still allowing a handler to format a price. When a fresh session adds a free-shipping threshold to another handler, the same check can catch it before the agent finishes.
 
-See [Automatic learning](#automatic-learning) for what happens on each prompt, how a proposal becomes a rule and what gets checked at the end of a turn.
+See [Automatic learning](#automatic-learning) for what happens on each prompt, how a candidate rule becomes active and what gets checked at the end of a turn.
 
 ## Install the agent skill
 
@@ -40,31 +40,31 @@ With the [project hooks enabled](#install-the-agent-skill), Codex and Claude Cod
 
 | When | Hook | What happens |
 | --- | --- | --- |
-| A session starts | `SessionStart` | Marks expired proposals and compares active rule summaries for overlap. If two rules look redundant, the agent reviews their scope. Combining them requires passing both sets of examples and a fresh mistake and fix. |
-| You send a message | `UserPromptSubmit` | A decision model looks for reusable feedback. It can ask the agent to draft a rule, record a proposal, or investigate a disputed or missed finding. For routine requests the hook adds no instructions to the agent’s context. |
+| A session starts | `SessionStart` | Marks expired candidate rules and compares active rule summaries for overlap. If two rules look redundant, the agent reviews their scope. Combining them requires passing both sets of examples and a fresh mistake and fix. |
+| You send a message | `UserPromptSubmit` | A decision model looks for reusable feedback. It can ask the agent to draft a rule, record a candidate rule, or investigate a disputed or missed finding. For routine requests the hook adds no instructions to the agent’s context. |
 | The agent tries to finish a turn | `Stop` | Runs the full linter if any active rules exist, even on a turn with no edits. A violation can keep the turn open once for investigation. |
 
 ### What gets checked at the end of a turn?
 
-**Every active policy runs at the end of each turn.** The session can stay open for more messages. The hook runs the installed CLI with no arguments at the Git root, just like running `bunx lint-anything` there. It passes no transcript, tool output or list of changed files to the CLI.
+**Every active rule runs at the end of each turn.** The session can stay open for more messages. The hook runs the installed CLI with no arguments at the Git root, just like running `bunx lint-anything` there. It passes no transcript, tool output or list of changed files to the CLI.
 
-Each [policy’s selector](#policies) is a shell command that chooses what to check. For example, the [pricing rule](skills/lint-anything/examples/thin-routes.md) selects nonempty files matching `src/routes/**/*.ts`. If you edit only `checkout.ts`, an untouched `shipping.ts` can still trigger a finding. A different selector could check commit history or an API. Identical selectors share a run, and unchanged questions can reuse [cached answers](#how-it-works).
+Each [rule’s selector](#policies) is a shell command that chooses what to check. For example, the [pricing rule](skills/lint-anything/examples/thin-routes.md) selects nonempty files matching `src/routes/**/*.ts`. If you edit only `checkout.ts`, an untouched `shipping.ts` can still trigger a finding. A different selector could check commit history or an API. Identical selectors share a run, and unchanged questions can reuse [cached answers](#how-it-works).
 
 On a violation, the hook asks the agent to rerun the CLI, inspect the findings and fix only confirmed problems it introduced within the requested scope. It must respect read-only requests and leave unrelated code alone. The hook skips the follow-up stop to prevent a loop. Reviews, inconclusive results and setup errors alone produce a notice. The hook has a 120-second timeout.
 
 ### Where do candidate rules live?
 
-A **candidate** is a proposed rule whose scope is still unclear. Suppose you say “Use the shared date formatter in this receipt.” The agent might record that in `.lint-anything/candidates/shared-dates.md` while it waits for evidence that the preference applies to other emails. The agent creates the directory with the first proposal. **Candidates never run as lint checks.**
+A **candidate rule** records feedback whose scope is still unclear. Suppose you say “Use the shared date formatter in this receipt.” The agent might record that in `.lint-anything/candidates/shared-dates.md` while it waits for evidence that the preference applies to other emails. The agent creates the directory when it saves the first candidate rule. **Candidate rules never run as lint checks.**
 
-- **Support.** Each Markdown record lists the proposed principle, examples, scope and rationale. Supporting feedback updates `lastSupported` and sets `expires` to 30 days after that feedback. Repeating yourself in one session counts as one supporting session.
-- **Promotion.** With support from at least two distinct sessions and a matching project guide such as `AGENTS.md`, the agent verifies the draft against evidence from every supporting session and fresh examples. Only a successful review puts the rule in `.lint-anything/rules/`. A failed review leaves the candidate pending.
-- **Conflicts.** Contradictory feedback marks the proposal `conflicted`. It adds no support, leaves the expiry date unchanged and blocks promotion until the conflict is resolved.
-- **Expiry and dismissal.** On the UTC date in `expires`, the proposal stops being considered. The next `SessionStart` marks the file `expired` and keeps it for inspection. To close a proposal yourself, set `status: dismissed` in the header.
+- **Support.** Each Markdown record lists the principle, examples, scope and rationale. Supporting feedback updates `lastSupported` and sets `expires` to 30 days after that feedback. Repeating yourself in one session counts as one supporting session.
+- **Promotion.** With support from at least two distinct sessions and a matching project guide such as `AGENTS.md`, the agent verifies the draft against evidence from every supporting session and fresh examples. Only a successful review puts the rule in `.lint-anything/rules/`. A failed review leaves the candidate rule pending.
+- **Conflicts.** Contradictory feedback marks the candidate rule `conflicted`. It adds no support, leaves the expiry date unchanged and blocks promotion until the conflict is resolved.
+- **Expiry and dismissal.** On the UTC date in `expires`, the agent stops considering the candidate rule. The next `SessionStart` marks the file `expired` and keeps it for inspection. To dismiss a candidate rule yourself, set `status: dismissed` in the header.
 
 ### Try it in chat
 
 - **Correct an edit.** Give your agent a correction like the checkout example above. It automatically tries similar mistakes and allowed cases, improves the draft, then checks a fresh pair before saving.
-- **That’s a false positive.** Tell the agent what should be allowed, for example “Formatting a price is fine.” It reproduces the finding, keeps that code as a regression example and checks the revised policy against earlier examples. Compliant application code stays intact.
+- **That’s a false positive.** Tell the agent what should be allowed, for example “Formatting a price is fine.” It reproduces the finding, keeps that code as a regression example and checks the revised rule against earlier examples. Compliant application code stays intact.
 - **Learn this codebase.** Ask the agent to read AGENTS.md, CLAUDE.md and contributor docs and apply the same process to one clear rule that requires judgment. Ask for a shortlist if you only want suggestions.
 
 ### How the agent verifies a rule
@@ -73,15 +73,15 @@ For a file rule, the [skill](skills/lint-anything/SKILL.md#automatic-policy-opti
 
 If the selector misses a required line or the model gets a final example wrong, the draft stays outside the active rules. Any previous rule and the requested application fix stay in place. After a successful review, the agent saves the rule, scans the project and reports the results. Ordinary lint runs and the Stop hook skip this tuning work.
 
-Commit the policy under `.lint-anything/rules/`, its safe examples in `.lint-anything/examples/`, the skill link and the hook configuration to share the check. Each checkout needs its own dependencies and model access.
+Commit the rule under `.lint-anything/rules/`, its safe examples in `.lint-anything/examples/`, the skill link and the hook configuration to share the check. Each checkout needs its own dependencies and model access.
 
 ### What automatic learning sends and saves
 
-The prompt hook sends the current message, summaries of active policies and up to 16 open candidate IDs and principles to the configured decision model. When the client supplies a readable JSONL transcript, the hook also sends up to 6,000 characters from recent messages, edits and findings. These excerpts can contain sensitive material. Missing transcripts do not prevent detection. The hook passes a hashed session token to the agent when it suggests learning.
+The prompt hook sends the current message, summaries of active rules and the IDs and principles of up to 16 open candidate rules to the configured decision model. When the client supplies a readable JSONL transcript, the hook also sends up to 6,000 characters from recent messages, edits and findings. These excerpts can contain sensitive material. Missing transcripts do not prevent detection. The hook passes a hashed session token to the agent when it suggests learning.
 
-SessionStart checks active policy summaries for overlap and may send those summaries to the decision model. Verification sends policy text and selected examples. For candidate promotion the model also receives the cited local guide, candidate principle and proposed rule to check the scope.
+SessionStart checks active rule summaries for overlap and may send those summaries to the decision model. Verification sends rule text and selected examples. To check the scope before activation, the model also receives the candidate rule’s principle, the draft and the cited project guide.
 
-Drafts and captured code live in `.lint-anything/drafts/`, including evidence under `<id>/evidence/`. Review records under `.lint-anything/history/` show the previous and proposed policies and their verdicts. Inspect these files and saved examples for sensitive content before sharing.
+Drafts and captured code live in `.lint-anything/drafts/`, including evidence under `<id>/evidence/`. Review records under `.lint-anything/history/` show the verdicts for the previous rule and the draft along with the text of each. Inspect these files and saved examples for sensitive content before sharing.
 
 ### How to turn off individual hooks
 
@@ -92,9 +92,9 @@ Edit the [project configuration for your agent](#install-the-agent-skill). Remov
 
 ### Why we use a decision model for feedback
 
-The UserPromptSubmit hook asks the project's decision model whether a message teaches a reusable rule. For “Run the checkout tests,” the hook stays silent. For “All pricing decisions belong in the pricing service,” it asks the agent to capture the original code and follow the [learning workflow](skills/lint-anything/references/learning.md). The agent checks the user's intent and verifies the proposed rule before activation. If the model fails or exceeds the five-second decision timeout, the task proceeds without a learning instruction.
+The UserPromptSubmit hook asks the project's decision model whether a message teaches a reusable rule. For “Run the checkout tests,” the hook stays silent. For “All pricing decisions belong in the pricing service,” it asks the agent to capture the original code and follow the [learning workflow](skills/lint-anything/references/learning.md). The agent checks the user's intent and verifies the draft before activation. If the model fails or exceeds the five-second decision timeout, the task proceeds without a learning instruction.
 
-We initially chose a fixed instruction for speed and cost. In a [400-message comparison](evals/learning/comparison/README.md) using synthetic feedback and real code, Clef reduced unnecessary proposals from **108 to 6**. Precision rose from 64% to 97%. Recall was similar at 96% and 97%. On disputed findings, Clef suggested refining the existing rule 99 times out of 100, compared with 65 for fixed guidance. We chose selective guidance to avoid starting unnecessary work and creating competing rules.
+We initially chose a fixed instruction for speed and cost. In a [400-message comparison](evals/learning/comparison/README.md) using synthetic feedback and real code, Clef reduced unnecessary suggestions to create or revise a rule from **108 to 6**. Precision rose from 64% to 97%. Recall was similar at 96% and 97%. On disputed findings, Clef suggested refining the existing rule 99 times out of 100, compared with 65 for fixed guidance. We chose selective guidance to avoid starting unnecessary work and creating competing rules.
 
 The tradeoff is a model call on every prompt. In that comparison the median hook time rose from 33 to 429 ms. Estimated detection and guidance costs rose from $0.038 to $0.459 per 1,000 prompts. Average guidance sent to the coding agent fell from 127 to 66 tokens per prompt. These figures cover the hook and its instructions. Full-session costs and response times depend on the model and workload.
 

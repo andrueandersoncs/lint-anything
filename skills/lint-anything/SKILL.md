@@ -9,7 +9,7 @@ Work from the project root. A Markdown policy in `.lint-anything/rules/` runs a 
 
 ## Automatic learning
 
-The prompt hook asks the configured decision model whether a message warrants learning. When it suggests an action, confirm the user's intent in context and follow the [automatic learning guide](references/learning.md). Skip routine tasks, neutral questions, vague praise, read-only work and one-offs. For relevant feedback, capture the affected working file before editing. Complete the user’s task and handle the learning pass in the same turn. Check overlap, retain uncertain candidates, and use the review helper for verified activation and Markdown history.
+The prompt hook asks the configured decision model whether a message warrants learning. When it suggests an action, confirm the user's intent in context and follow the [automatic learning guide](references/learning.md). Skip routine tasks, neutral questions, vague praise, read-only work and one-offs. For relevant feedback, capture the affected working file before editing. Complete the user’s task and handle the learning pass in the same turn. Check overlap, keep candidate rules inactive while their scope is unclear, and use the review helper for verified activation and Markdown history.
 
 ## Remember this
 
@@ -19,7 +19,7 @@ The prompt hook asks the configured decision model whether a message warrants le
 
 ## Learn this codebase
 
-Read applicable AGENTS.md, CLAUDE.md, contributor docs and linked guides. Use [the triage guide](references/policies.md#turning-agentsmd-into-policies) and show the shortlist with sources. Stop there for proposals only.
+Read applicable AGENTS.md, CLAUDE.md, contributor docs and linked guides. Use [the triage guide](references/policies.md#turning-agentsmd-into-policies) and show the shortlist with sources. Stop there if the user only asked for a shortlist.
 
 For implementation, start with one clear uncovered rule unless asked for more. Cite the source path in a YAML comment. Use a real correction if available. Otherwise pair a real compliant unit with a deliberately violating variation **in the example only**. Run the same optimization loop and disclose synthetic examples.
 

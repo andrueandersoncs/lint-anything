@@ -149,7 +149,7 @@
         <div class="walkthrough">
           <dl class="hooks">
             <dt>When a session starts <code>SessionStart</code></dt>
-            <dd>Codex and Claude Code run the project hooks you enable. At session start, lint-anything marks expired proposals and looks for rules that cover the same ground. The agent must verify a combined rule against both sets of examples before replacing either rule.</dd>
+            <dd>Codex and Claude Code run the project hooks you enable. At session start, lint-anything marks expired candidate rules and looks for rules that cover the same ground. The agent must verify a combined rule against both sets of examples before replacing either rule.</dd>
             <dt>On each message <code>UserPromptSubmit</code></dt>
             <dd>Your decision model looks for reusable feedback. A clear requirement like the pricing rule above can go straight to testing. The agent tries mistakes, allowed cases and a fresh example before saving a rule. Routine requests get no extra instructions.</dd>
             <dt>At the end of each turn <code>Stop</code></dt>
@@ -160,13 +160,13 @@
             <div class="rule-body">
               <code>.lint-anything/candidates/<span>shared-dates.md</span></code>
               <blockquote>“Use the shared date formatter in this receipt.”</blockquote>
-              <p>Should that apply to every customer email? When the scope is unclear, the agent can save a proposal here. Candidates never run as lint checks.</p>
+              <p>Should that apply to every customer email? When the scope is unclear, the agent can save the feedback here as a candidate rule. It stays out of lint checks until it becomes active.</p>
             </div>
             <div class="rule-fix">
-              <h3>How it becomes a rule</h3>
-              <p>Two separate sessions must support the proposal, and a project guide must back it up. The agent then tests it against the saved examples and a fresh mistake and fix. Conflicting feedback blocks promotion.</p>
+              <h3>How it becomes active</h3>
+              <p>A candidate rule needs support from at least two separate sessions and a project guide. The agent then tests it against the saved examples and a fresh mistake and fix. Conflicting feedback blocks promotion.</p>
               <h3>When it expires</h3>
-              <p>After 30 days without supporting feedback, the proposal expires. The next session marks the file expired and keeps it for review.</p>
+              <p>After 30 days without supporting feedback, the candidate rule expires. The next session marks the file expired and keeps it for review.</p>
             </div>
           </figure>
         </div>
@@ -178,7 +178,7 @@
           </details>
           <details>
             <summary>Where does my code go?</summary>
-            <p>Selectors run locally. The linter sends the rule and selected content to your decision model and caches answers locally. Automatic learning also sends each prompt, rule summaries, candidate principles and up to 6,000 characters of recent conversation, which may include code. Verification can send examples and a cited project guide. <a href="https://github.com/andrueandersoncs/lint-anything#what-automatic-learning-sends-and-saves">See what gets sent and saved</a></p>
+            <p>Selectors run locally. The linter sends the rule and selected content to your decision model and caches answers locally. Automatic learning also sends each prompt, rule summaries, the principles of candidate rules and up to 6,000 characters of recent conversation, which may include code. Verification can send examples and a cited project guide. <a href="https://github.com/andrueandersoncs/lint-anything#what-automatic-learning-sends-and-saves">See what gets sent and saved</a></p>
           </details>
           <details>
             <summary>Can I run it myself?</summary>
@@ -198,7 +198,7 @@
 
 Use Bun 1.2.23+ at the repo root. If needed, run `bun add -d @andrueandersoncs/lint-anything`. Read README.md and skills/lint-anything/SKILL.md in node_modules/@andrueandersoncs/lint-anything.
 
-If setup.js is present, inspect it and the hooks. Before enabling automatic learning, explain that the prompt hook sends each message, recent conversation excerpts, active policy summaries and candidate principles to the configured decision model to decide whether to suggest learning. Reviews can also send examples and cited project guides to that model. Run `bun node_modules/@andrueandersoncs/lint-anything/setup.js codex` for Codex. For Claude Code, replace the final argument with `claude`.
+If setup.js is present, inspect it and the hooks. Before enabling automatic learning, explain that the prompt hook sends each message, recent conversation excerpts, active rule summaries and the principles of candidate rules to the configured decision model to decide whether to suggest learning. Reviews can also send examples and cited project guides to that model. Run `bun node_modules/@andrueandersoncs/lint-anything/setup.js codex` for Codex. For Claude Code, replace the final argument with `claude`.
 
 Otherwise, link the bundled skill to .agents/skills/lint-anything (Codex) or .claude/skills/lint-anything (Claude Code). Ignore .lint-anything/cache/ in Git. In AGENTS.md or CLAUDE.md, tell the agent to save verified “remember this” corrections as rules and run `bunx lint-anything` before finishing edits when rules exist.
 

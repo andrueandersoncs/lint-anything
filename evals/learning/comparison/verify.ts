@@ -11,6 +11,11 @@ const archive = resolve("andrueandersoncs-lint-anything-" + version + ".tgz")
 const root = await mkdtemp(join(tmpdir(), "installed-hook-"))
 const script = join(root, "node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/prompt.js")
 const matched = new Set<number>()
+// The original comparison predates optional written guidance. Only this
+// instruction changed. Still require exact request bytes and every other word.
+const oldCandidate = "Record the correction as an inactive candidate with candidates.js and save the exact evidence pair. On independent support check project guidance and verify for promotion now."
+const newCandidate = "Record the correction as an inactive candidate rule with candidates.js and save the exact evidence pair. After support from two sessions, verify the narrowest shared rule now, even without written guidance."
+let updated = 0
 const proxy = Bun.serve({
   hostname: "127.0.0.1",
   port: 0,
@@ -44,10 +49,13 @@ try {
       })
       .quiet()
     const context = result.text() ? result.json().hookSpecificOutput.additionalContext : ""
-    if (!matched.has(n) || result.stderr.length || context !== selective.context)
+    const expected = selective.context.replace(oldCandidate, newCandidate)
+    if (expected !== selective.context) updated++
+    if (!matched.has(n) || result.stderr.length || context !== expected)
       throw new Error("Request or guidance changed for turn " + n)
   })
-  console.log(matched.size, "installed hook requests and instructions matched the recorded comparison")
+  if (updated !== 7) throw new Error("Expected seven recorded candidate instructions")
+  console.log(matched.size, "requests matched the recorded comparison,", updated, "updated candidate instructions")
 } finally {
   proxy.stop(true)
   await rm(root, { recursive: true, force: true })

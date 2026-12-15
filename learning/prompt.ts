@@ -13,7 +13,7 @@ const guidance = {
   approval: "Capture the specifically approved code as a pass and contrast it with a violating variation.",
   draft: "Draft a rule for a durable requirement, or refine the overlapping rule.",
   candidate:
-    "Record the correction as an inactive candidate with candidates.js and save the exact evidence pair. On independent support check project guidance and verify for promotion now.",
+    "Record the correction as an inactive candidate rule with candidates.js and save the exact evidence pair. After support from two sessions, verify the narrowest shared rule now, even without written guidance.",
   conflict:
     "Record the conflicting requirement as an exception on the existing candidate. Do not strengthen or activate the blanket proposal."
 }

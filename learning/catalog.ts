@@ -36,7 +36,7 @@ export async function readCandidate(id: string): Promise<Candidate | undefined> 
   return { ...Schema.decodeUnknownSync(Metadata)(Bun.YAML.parse(match[1]!)), body: match[2]! }
 }
 
-// Only send the principle from the heading. Evidence and session IDs stay local.
+// Prompt detection uses only the principle. Keep session IDs and evidence out of it.
 // Each proposal adds two detector questions, so bound the set per prompt.
 export async function candidateSummaries() {
   const summaries: Record<string, string> = {}
@@ -58,6 +58,21 @@ export async function saveCandidate(id: string, { body, ...metadata }: Candidate
   const temp = file + "." + crypto.randomUUID()
   await Bun.write(temp, `---\n${Bun.YAML.stringify(metadata, null, 2).trim()}\n---\n${body}`)
   await rename(temp, file)
+}
+
+// Read only the rationale and scope in generated support entries. Don't include
+// dates, session tokens, example paths or free-form notes in the scope check.
+export function supportingFeedback(candidate: Candidate) {
+  const feedback = new Set<string>()
+  const missing = new Set(candidate.sessions)
+  for (const line of candidate.body.split("\n")) {
+    const entry = /^- \d{4}-\d{2}-\d{2} · Support · ([a-f0-9]{16}) · .+ — (.+ \(.+\))$/.exec(line)
+    if (!entry || !candidate.sessions.includes(entry[1]!)) continue
+    missing.delete(entry[1]!)
+    feedback.add(entry[2]!)
+  }
+  if (missing.size) throw new Error("Missing scope or rationale for a supporting session")
+  return [...feedback]
 }
 
 export async function expireCandidates() {
@@ -98,7 +113,7 @@ export async function record() {
     })
     console.log(candidateFile(e.id), status, sessions.size, "supporting session(s)")
     if (sessions.size >= 2 && status === "pending")
-      console.log("Check project guidance now. If corroborated, verify against every supporting example.")
+      console.log("Verify the narrowest shared rule now against every supporting example. Written guidance is optional.")
   } finally {
     await rm(lock, { recursive: true })
   }

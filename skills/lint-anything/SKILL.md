@@ -11,6 +11,8 @@ Work from the project root. A Markdown rule in `.lint-anything/rules/` runs a sh
 
 The prompt hook asks the configured decision model whether a message warrants learning. When it suggests an action, confirm the user's intent in context and follow the [automatic learning guide](references/learning.md). Skip routine tasks, neutral questions, vague praise, read-only work and one-offs. For relevant feedback, capture the affected working file before editing. Complete the user’s task and handle the learning pass in the same turn. Check overlap, keep candidate rules inactive while their scope is unclear, and use the review helper for verified activation and Markdown history.
 
+When a candidate rule gains support from a second independent session, [verify it](references/learning.md#candidate-rules) against every supporting example. Written guidance is optional. Respect explicit limits in the feedback and leave unresolved conflicts inactive.
+
 ## Remember this
 
 1. **Capture the correction.** Keep the affected unit at its relative path before editing. Fix the code within scope and capture the revised unit. If already fixed, use the conversation or matching diff. Never reset the working tree. Identify reconstructed examples.

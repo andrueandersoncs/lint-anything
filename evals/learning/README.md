@@ -1,5 +1,7 @@
 # Automatic learning evaluation
 
+The [candidate rule promotion evaluation](promotion/README.md) checks whether the review helper activates the right rules after feedback has been recorded. It covers written and unwritten conventions, exceptions, conflicting evidence and drafts that fail verification. Run `bun evals/learning/promotion/report.ts` to reproduce the metrics offline.
+
 The [400-message comparison](comparison/README.md) directly compares the decision model detector now used by the package with the former fixed instruction. It reports proposal accuracy, hook latency, context usage and estimated first-read costs.
 
 Start with the [larger drafting and detection comparison](drafts/README.md). It includes 752 development cases, 1,815 validation cases, 400 feedback messages and an offline replay. The smaller checks below isolate integration problems and measure cost. They reuse development examples.

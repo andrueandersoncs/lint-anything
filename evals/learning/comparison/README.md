@@ -78,4 +78,4 @@ bun evals/learning/comparison/meter.ts
 bun evals/learning/comparison/report.ts live
 ```
 
-With completed local hook traces from this comparison, run `bun pm pack` then `bun evals/learning/comparison/verify.ts`. It installs the tarball in a temporary directory and supplies recorded answers only for identical detector request hashes. It checks the returned guidance or silence on every turn.
+With completed local hook traces from this comparison, run `bun pm pack` then `bun evals/learning/comparison/verify.ts`. It installs the tarball in a temporary directory and supplies recorded answers only for identical detector request hashes. It checks the returned guidance or silence on every turn, allowing only the exact wording update about optional written guidance on the seven candidate instructions. Token counts above reflect the original wording.

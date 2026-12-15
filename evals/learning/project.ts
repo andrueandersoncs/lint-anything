@@ -145,7 +145,7 @@ try {
     id: "pricing",
     principle: "Delegate pricing to the pricing service",
     example: dev.path,
-    scope: "Unclear beyond checkout",
+    scope: "Pricing decisions in HTTP route handlers",
     rationale: "Avoid discount drift",
     conflict: false
   }
@@ -169,6 +169,41 @@ try {
   const review = ["bun", scripts + "/review.js"]
   const decision = { name: "pricing", correction: proposal.principle, candidate: "pricing", guide: "AGENTS.md" }
   await write(draft + "/policy.md", policy)
+  // Verify without written guidance in the installed package, then restore
+  // the same pending record for the guided comparison below.
+  const recordPath = root + "/candidates/pricing.md"
+  const originalRecord = await file(recordPath).text()
+  const implicit = { ...decision, guide: undefined }
+  // An outage during the unguided scope check must preserve the pending rule.
+  // Inspect the request here, before replay sends the actual examples.
+  await write(recordPath, originalRecord + "\nPrivate annotation for the maintainer\n")
+  let scopeRequest = ""
+  const offline = Bun.serve({
+    hostname: "127.0.0.1",
+    port: 0,
+    async fetch(req) {
+      scopeRequest = await req.text()
+      return new Response(null, { status: 400 })
+    }
+  })
+  try {
+    const blocked = await run(review, implicit, {
+      ...process.env, LINT_ANYTHING_ENDPOINT: offline.url.href, LINT_ANYTHING_MODEL: "offline"
+    })
+    if (!blocked.status || (await candidate("pricing")).status !== "pending" ||
+        await file(root + "/rules/pricing.md").exists()) throw new Error("Activated without checking scope")
+    if (!scopeRequest.includes(proposal.scope) || !scopeRequest.includes(proposal.rationale) ||
+        ["Private annotation", "aaaaaaaaaaaaaaaa", dev.path, "editor config"].some(s => scopeRequest.includes(s)))
+      throw new Error("Unexpected context during scope review")
+  } finally {
+    offline.stop(true)
+  }
+  const verified = await run(review, implicit)
+  if (verified.status || (await candidate("pricing")).status !== "promoted" ||
+      !(await file(root + "/rules/pricing.md").exists()) || !(await file(root + "/examples/pricing.json").exists()))
+    throw new Error("Unwritten convention failed verification")
+  await write(recordPath, originalRecord)
+  for (const path of ["rules/pricing.md", "examples/pricing.json"]) await rm(join(cwd, root, path))
   const unrelated = await run(review, decision)
   if (!unrelated.status || !unrelated.stderr.includes("corroborate") || (await file(root + "/rules/pricing.md").exists()))
     throw new Error("Unrelated guide accepted or wrong failure")

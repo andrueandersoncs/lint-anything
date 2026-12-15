@@ -62,14 +62,20 @@ A **candidate rule** records feedback whose scope is still unclear. Suppose you 
 
 ### How does a candidate rule become active?
 
+**Written guidance is optional in the repository version.** The published 0.10.0 package still requires a supporting guide for candidate rules.
+
 The coding agent starts a review when it recognizes feedback supporting the same candidate rule in another session. You don’t need to ask for a review. Opening a new session alone does nothing to advance the candidate rule.
 
 1. **Confirm independent support.** In the receipt example, suppose you later tell the agent “Use the shared date formatter in the shipping email too.” The agent records the second example under the same candidate rule. It needs saved examples from at least two distinct sessions.
-2. **Check the project’s written guidance.** The agent cites a **project guide**, an existing text file in the repository that describes the team’s conventions. This could be `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` or `docs/email-style.md`. The decision model checks the draft against the guide. “Use the shared formatter for all customer emails” supports this rule. “Use it on receipts” only covers receipts. If the agent finds no guide supporting the full scope, the candidate rule stays pending.
+2. **Determine the scope.** The agent checks the corrections, nearby code and any relevant project instructions. Receipt and shipping emails may support a rule for customer emails. They say nothing about dates in database exports. Without a guide, the decision model compares the draft with the recorded feedback and checks for overreach, exceptions and temporary preferences.
 3. **Test the draft.** The agent runs the [verification process](#how-the-agent-verifies-a-rule) with evidence from every supporting session, including cases that should pass. The draft must also catch a fresh mistake, accept its fix and select at least one real project item.
 4. **Activate on success.** The review helper writes the rule to `.lint-anything/rules/`, saves its examples in `.lint-anything/examples/` and marks the original candidate rule `promoted`. The agent runs the linter against the project. If verification fails, the candidate rule stays pending and the review record in `.lint-anything/history/` explains why.
 
+**What if the team already wrote this down?** A project guide is a repository file such as `AGENTS.md`, `CLAUDE.md` or `docs/email-style.md`. The agent can cite a relevant guide as evidence. A cited guide must support the draft’s scope. If it conflicts with the draft, the agent must narrow the rule or leave it inactive.
+
 The two-session requirement applies only to candidate rules. An explicit instruction such as “All customer emails must use the shared date formatter” can go straight to verification.
+
+In a [416-case evaluation](evals/learning/promotion/README.md), the review helper activated 85 of 96 valid unwritten rules. All 288 cases that should have stayed inactive did. The evaluation used scripted corrections and drafts with a live decision model.
 
 ### Try it in chat
 
@@ -89,7 +95,7 @@ Commit the rule under `.lint-anything/rules/`, its safe examples in `.lint-anyth
 
 The prompt hook sends the current message, summaries of active rules and the IDs and principles of up to 16 open candidate rules to the configured decision model. When the client supplies a readable JSONL transcript, the hook also sends up to 6,000 characters from recent messages, edits and findings. These excerpts can contain sensitive material. Missing transcripts do not prevent detection. The hook passes a hashed session token to the agent when it suggests learning.
 
-SessionStart checks active rule summaries for overlap and may send those summaries to the decision model. Verification sends rule text and selected examples. When reviewing a candidate rule, the model also receives its principle, the draft and the **entire cited guide**. Choose a file free of secrets. The helper accepts repository-local `.md`, `.mdx`, `.txt` and `.rst` files up to 40,000 bytes.
+SessionStart checks active rule summaries for overlap and may send those summaries to the decision model. Verification sends rule text and selected examples. For a candidate rule, the scope check sends its principle and draft plus the recorded rationales and scopes when no guide is cited. If the agent cites a guide, the model receives the **entire cited guide** in place of those summaries. Choose a file free of secrets. The helper accepts repository-local `.md`, `.mdx`, `.txt` and `.rst` files up to 40,000 bytes.
 
 Drafts and captured code live in `.lint-anything/drafts/`, including evidence under `<id>/evidence/`. Review records under `.lint-anything/history/` show the verdicts for the previous rule and the draft along with the text of each. Inspect these files and saved examples for sensitive content before sharing.
 

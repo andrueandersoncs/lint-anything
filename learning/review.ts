@@ -7,8 +7,8 @@ import { Effect, Schema } from "effect"
 import { DecisionModel } from "../src/decision-model.ts"
 import { decide, defaultThreshold, judge, select } from "../src/lint.ts"
 import { parsePolicy, type Policy } from "../src/policy.ts"
-import { corroborate } from "./maintenance.ts"
-import { candidateFile, inactive, readCandidate, saveCandidate } from "./catalog.ts"
+import { checkFeedbackScope, corroborate } from "./maintenance.ts"
+import { candidateFile, inactive, readCandidate, saveCandidate, supportingFeedback } from "./catalog.ts"
 import { readCases, targets, type ReplayCase } from "./examples.ts"
 
 const Name = Schema.String.check(Schema.isPattern(/^[\w-]+(?:\/[\w-]+)*$/))
@@ -100,12 +100,9 @@ async function review() {
         !proposal ||
         inactive(proposal) ||
         proposal.status !== "pending" ||
-        new Set(proposal.sessions).size < 2 ||
-        !guide ||
-        !(await Bun.file(guide).exists())
+        new Set(proposal.sessions).size < 2
       )
-        throw new Error("Need independent support, resolved scope and a project guide")
-      originals.set(guide, await corroborate(guide, proposal.body.split("\n")[0]!, policy.body))
+        throw new Error("Need a pending candidate rule supported by at least two independent sessions")
       originals.set(candidateFile(candidate), await read(candidateFile(candidate)))
       const evidence = `.lint-anything/drafts/${candidate}/evidence`
       const supported = new Set<string>()
@@ -118,7 +115,10 @@ async function review() {
       if (proposal.sessions.some((session) => !supported.has(session))) {
         throw new Error("Missing replay evidence for a supporting session in " + evidence)
       }
-      report.push("Supporting proposal " + candidate + " · " + guide, "")
+      const principle = proposal.body.split("\n")[0]!
+      report.push("Candidate rule " + candidate + " · " + (guide ?? "repeated feedback only"), "")
+      if (guide) originals.set(guide, await corroborate(guide, principle, policy.body))
+      else await checkFeedbackScope(principle, supportingFeedback(proposal), policy.body)
     }
     const dev = combine(suites)
     if (dev.filter((c) => c.expect === "violation").length < 2 || dev.filter((c) => c.expect === "pass").length < 3) {

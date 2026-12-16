@@ -6,7 +6,7 @@
     <title>lint-anything — Teach your coding agent once</title>
     <meta
       name="description"
-      content="lint-anything is a command-line linter that checks code against plain-English rules in your repo. Turn feedback into checks for Codex and Claude Code."
+      content="Turn feedback into plain-English lint rules for Codex and Claude Code. See which rules your agents learned and the mistakes they caught and fixed."
     >
     <meta name="theme-color" content="#111516">
     <meta property="og:type" content="website">
@@ -24,14 +24,16 @@
     <link rel="preload" href="assets/fonts/teko-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/share-tech-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="impact.css">
     <link rel="icon" href="assets/mark.svg">
     <noscript>
       <style>
-        .hero-actions, #instructions, .watch, .dialog-actions, .close { display: none; }
+        .hero-actions, #instructions, .watch, .dialog-actions, .close, .impact-demo { display: none; }
         #setup { display: block; position: static; margin: 1rem auto; }
       </style>
     </noscript>
     <script type="module" src="script.js"></script>
+    <script type="module" src="impact.js"></script>
   </head>
   <body id="top">
     <nav class="nav">
@@ -42,6 +44,7 @@
         </a>
         <div class="nav-links">
           <a href="#demo" class="how-link"><span>How it works</span><span>Demo</span></a>
+          <a href="#project-impact">Impact</a>
           <a href="#automatic-learning">Learning</a>
           <a href="https://github.com/andrueandersoncs/lint-anything#readme" class="docs-link">Docs</a>
           <a
@@ -136,9 +139,72 @@
               <h3>In a fresh chat</h3>
               <p>The same rule catches a shipping fee in a different route. The agent moves it into the pricing service.</p>
               <pre aria-label="Shipping route before and after the fix"><code class="removed">- const fee = <span>cart.total &gt;= 50 ? 0 : 5</span></code><code class="added">+ const fee = <span>pricing.shipping(cart)</span></code></pre>
+              <a class="impact-jump" href="#project-impact">See what else this rule caught ↓</a>
             </div>
           </figure>
         </div>
+      </section>
+
+      <section id="project-impact" class="workbench" aria-labelledby="impact-title">
+        <div class="workbench-heading">
+          <h2 id="impact-title">Project impact</h2>
+          <a href="https://github.com/andrueandersoncs/lint-anything#project-impact" class="count-guide">How we count ↗</a>
+        </div>
+        <p class="impact-intro">See what your agents learned and how often it helped. Pick a rule to trace a fix back to your feedback.</p>
+        <div class="impact-demo">
+          <div class="impact-toolbar">
+            <div class="impact-project">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 18V5a2 2 0 0 1 2-2h12v18H7a2 2 0 1 1 0-4h12M10 3v8l2.5-2 2.5 2V3"/></svg>
+              checkout-api <span>Example data</span>
+            </div>
+            <div class="periods" role="group" aria-label="Example reporting period">
+              <button type="button" data-days="7" aria-pressed="false">7 days</button>
+              <button type="button" data-days="30" aria-pressed="false">30 days</button>
+              <button type="button" data-days="90" aria-pressed="false">90 days</button>
+              <button type="button" data-days="0" aria-pressed="true">All time</button>
+            </div>
+          </div>
+          <div class="impact-totals">
+            <div class="impact-metric learned">
+              <h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5L2 9ZM6 11v6l6 3 6-3v-6m4-2v7"/></svg>Rules discovered and verified</h3>
+              <strong></strong>
+              <p>Learned automatically from your feedback.</p>
+              <div class="daily" role="slider" tabindex="0" aria-label="Rules learned by day"></div>
+              <div class="chart-key"></div>
+            </div>
+            <div class="impact-metric fixed">
+              <h3><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m7.5 12 3 3 6-6"/></svg>Agent mistakes caught and fixed</h3>
+              <strong></strong>
+              <p>Flagged by lint-anything, fixed by your agents and rechecked.</p>
+              <div class="daily" role="slider" tabindex="0" aria-label="Verified fixes by day"></div>
+              <div class="chart-key"></div>
+            </div>
+          </div>
+          <div class="impact-explorer">
+            <div class="impact-list">
+              <h3>Featured rules <span>Agent fixes</span></h3>
+              <div class="featured-rules" role="group" aria-label="Select a rule to see its feedback and fixes"></div>
+            </div>
+            <div class="impact-evidence" id="impact-evidence">
+              <div class="impact-quote">
+                <h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v13H9l-6 4zM7 9h10M7 13h6"/></svg> You <span></span></h3>
+                <blockquote></blockquote>
+              </div>
+              <div class="impact-fix">
+                <div class="fix-heading">
+                  <h3>Recent fixes</h3>
+                  <div class="fix-controls">
+                    <button type="button" aria-label="Previous fix"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+                    <span></span>
+                    <button type="button" aria-label="Next fix"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+                  </div>
+                </div>
+                <div class="fix-content" aria-live="polite" aria-atomic="true"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="impact-instructions">To see your own project, ask Codex or Claude Code <strong>“Show my lint-anything dashboard.”</strong></p>
       </section>
 
       <section id="automatic-learning" class="workbench" aria-labelledby="learning-title">

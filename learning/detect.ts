@@ -1,5 +1,6 @@
 import { Effect, Result } from "effect"
 import { DecisionModel, type Question } from "../src/decision-model.ts"
+import { redactViewer } from "../timeline/privacy.ts"
 
 const signals = {
   behaviorSwitch: [
@@ -78,7 +79,7 @@ export const detect = Effect.fn("detect")(function* (context: Context) {
     criteria: { true: yes!, false: no! }
   }))
   const ids = Object.keys(context.candidates)
-  for (const id of ids) {
+  for (const id of ids.map(redactViewer)) {
     questions.push(
       {
         instructions: `Does the latest message concern the same engineering preference as pending proposal ${id}, including a narrower scope?`,
@@ -97,7 +98,9 @@ export const detect = Effect.fn("detect")(function* (context: Context) {
     "Preceding conversation: " + context.recent,
     "Latest human message: " + context.prompt
   ].join("\n")
-  const answers = yield* model.ask("feedback", state, questions)
+  // Only sanitize the model input. The quote cache separately rejects the
+  // original message if it contains a viewer link.
+  const answers = yield* model.ask("feedback", redactViewer(state), questions)
   if (!answers.every(Result.isSuccess)) return
   return classify(
     answers.map((answer) => answer.success),

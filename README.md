@@ -6,15 +6,15 @@
 
 The agent fixes checkout and drafts a rule. It checks that the rule catches a handler choosing a fee while still allowing a handler to format a price. When a fresh session adds a free-shipping threshold to another handler, the same check can catch it before the agent finishes.
 
-See [Automatic learning](#automatic-learning) for what happens on each prompt, [how a candidate rule becomes active](#how-does-a-candidate-rule-become-active) and what gets checked at the end of a turn.
+Open the [impact dashboard](#project-impact) to see how many rules your agents learned automatically and how many mistakes they caught and fixed. See [Automatic learning](#automatic-learning) for what happens on each prompt and [how a candidate rule becomes active](#how-does-a-candidate-rule-become-active).
 
 ## Install the agent skill
 
 For automatic setup, [copy the setup prompt](https://lint-anything.dev/) and paste it into Codex or Claude Code in a trusted Git repository. For the CLI alone, skip to [Run](#run).
 
-Version 0.11.0 lets agents verify [candidate rules](#how-does-a-candidate-rule-become-active) from repeated feedback even when the convention isn’t written down. To install or upgrade, run the commands below at the project root with [Bun](https://bun.sh) 1.2.23 or later. Run setup for each agent you use to enable its hooks.
+Version 0.12.0 adds a local [project impact dashboard](#project-impact). See which rules your agents learned from feedback and compare mistakes with the edits that passed. To install or upgrade, run the commands below at the project root with [Bun](https://bun.sh) 1.2.23 or later. Run setup for each agent you use to enable its hooks.
 
-**Before enabling automatic learning**, check that your configured decision model may receive each prompt and recent conversation excerpts, including code. This also applies when upgrading a project that already has the UserPromptSubmit hook. See [what the hook sends](#what-automatic-learning-sends-and-saves).
+**Before enabling automatic learning**, check that your configured decision model may receive each prompt and recent conversation excerpts, including code. The project hooks can also keep short feedback, session identifiers and samples of flagged and corrected code in a private local cache for the dashboard. This also applies when upgrading a project that already has the UserPromptSubmit hook. See [what the hook sends and saves](#what-automatic-learning-sends-and-saves).
 
 ```sh
 bun add -d @andrueandersoncs/lint-anything
@@ -34,6 +34,35 @@ Setup links the [skill](skills/lint-anything/SKILL.md) to the installed package,
 
 [Connect a decision model](#choosing-a-decision-model) with the project's environment or an untracked `.env.local`. Review the hooks and rules before enabling them in a new session. **Selectors execute shell commands, and your model receives the selected content.** Review changes to selectors and their dependencies just as you would a build script.
 
+## Project impact
+
+Ask your agent to **show my lint-anything dashboard**, or run this from the project root and open the printed address.
+
+```sh
+bun node_modules/@andrueandersoncs/lint-anything/timeline/server.ts
+```
+
+The dashboard opens with all-time totals. Choose 7, 30 or 90 days to narrow the report. Hover over the charts or use the arrow keys to inspect daily counts. Search, filter or sort the table to see which rules account for the most fixes. **View example** opens a separate fictional project. Refresh to load new data. Press Ctrl+C in the terminal to stop the viewer.
+
+**Open a rule** to read the feedback behind it and inspect the code. Use **Project impact** or your browser’s Back button to return to the same spot in the table.
+
+Under **Recent fixes**, expand a file to compare the flagged code with what passed on recheck. The newest saved fix opens automatically. Highlights show what the agent edited. The model may have judged the whole file without pinpointing one line.
+
+The agent reports which session ran the review. Older rules may have only the agent’s summary, or no review at all. Use the full local URL printed at launch and keep it private. The link includes a temporary access token after `#view=`. Anyone on this machine with the link can read this project’s dashboard, including saved messages and code, until the viewer stops. The example works without the token.
+
+| Metric | What counts |
+| --- | --- |
+| Rules discovered and verified | The first successful activation of a rule inferred automatically from feedback or promoted from a candidate. Each rule name counts once. Refinements, failed drafts, explicit requests for rules and rules without evidence of automatic discovery add nothing. |
+| Agent mistakes caught and fixed | The Stop hook flags a violation. The agent reports that it introduced and corrected the mistake this turn. The follow-up checks the changed item with the same rule and model and gets a pass. |
+
+Each verified finding counts once. Two rules can flag one edit. The agent reports authorship, so missing or incorrect reports affect the total. Manual CLI runs, example replays and later unrelated passes add nothing. Selectors need stable item IDs and unambiguous locations. A missing item, unchanged text, an uncertain verdict or a new rule version cannot verify a fix.
+
+**What stays local.** The viewer listens on `127.0.0.1` and reads local data without running selectors or asking a model. Discovery dates come from review records in `.lint-anything/history/`. Earlier candidate promotions can count. Older direct reviews without an origin stay unclassified.
+
+Fix counts start with the updated Stop hook in this checkout. The Git-ignored `.lint-anything/cache/impact.sqlite` keeps daily counts per rule for 90 UTC days. On the next credited fix, older counts roll into one total per rule. Pending checks hold hashes and one-use keys for encrypted samples. Unused checks expire after 30 minutes and the next write removes them. This database keeps no source text, file locations, raw session IDs or event log. Removing it resets fix counts and disconnects the samples.
+
+**Local code samples.** The Stop hook can temporarily cache up to 12 encrypted selector inputs per run in `~/.cache/lint-anything/feedback/`. It samples text with file locations up to 32,768 characters and skips media, common sensitive paths and likely credentials. Filtering is best effort. After a confirmed, passing recheck it keeps up to three recent examples per rule for 90 UTC days in this private cache. Each contains the location, date, rule criterion and up to 12 lines of plain text per side. Large edits and earlier fixes may have counts only. Session start or the next private cache write removes expired data. Remove this directory to clear both samples and cached feedback for all checkouts.
+
 ## Automatic learning
 
 With the [project hooks enabled](#install-the-agent-skill), Codex and Claude Code can turn ordinary feedback into checks. You can say “Pricing decisions belong in the pricing service” without saying “remember this.” The agent can take that explicit project rule straight to verification. “Use a flat fee for this demo only” applies to the task alone.
@@ -46,11 +75,11 @@ With the [project hooks enabled](#install-the-agent-skill), Codex and Claude Cod
 
 ### What gets checked at the end of a turn?
 
-**Every active rule runs at the end of each turn.** The session can stay open for more messages. The hook runs the installed CLI with no arguments at the Git root, just like running `bunx lint-anything` there. It passes no transcript, tool output or list of changed files to the CLI.
+**Every active rule runs at the end of each turn.** The session can stay open for more messages. The hook uses the same lint engine, rules and answer cache as `bunx lint-anything` at the Git root. The linter receives no transcript, tool output or list of changed files.
 
 Each [rule’s selector](#rules) is a shell command that chooses what to check. For example, the [pricing rule](skills/lint-anything/examples/thin-routes.md) selects nonempty files matching `src/routes/**/*.ts`. If you edit only `checkout.ts`, an untouched `shipping.ts` can still trigger a finding. A different selector could check commit history or an API. Identical selectors share a run, and unchanged questions can reuse [cached answers](#how-it-works).
 
-On a violation, the hook asks the agent to rerun the CLI, inspect the findings and fix only confirmed problems it introduced within the requested scope. It must respect read-only requests and leave unrelated code alone. The hook skips the follow-up stop to prevent a loop. Reviews, inconclusive results and setup errors alone produce a notice. The hook has a 120-second timeout.
+On a violation, the hook asks the agent to rerun the CLI, inspect the findings and fix only confirmed problems it introduced within the requested scope. It must respect read-only requests and leave unrelated code alone. The agent reports the findings it introduced and fixed through the bundled confirmation helper. On the next stop in that continuation, the hook silently rechecks only the reported rules once. This can rerun selectors and ask the model about changed inputs. It never blocks a second time. Reviews, inconclusive results and setup errors alone produce a notice. The hook has a 120-second timeout.
 
 ### Where do candidate rules live?
 
@@ -94,6 +123,10 @@ Commit the rule under `.lint-anything/rules/`, its safe examples in `.lint-anyth
 ### What automatic learning sends and saves
 
 The prompt hook sends the current message, summaries of active rules and the IDs and principles of up to 16 open candidate rules to the configured decision model. When the client supplies a readable JSONL transcript, the hook also sends up to 6,000 characters from recent messages, edits and findings. These excerpts can contain sensitive material. Missing transcripts do not prevent detection. The hook passes a hashed session token to the agent when it suggests learning.
+
+**Local feedback.** When the detector suggests a new rule or supporting feedback, the hook temporarily caches the submitted message, time, client and session reference in a per-checkout SQLite file under `~/.cache/lint-anything/feedback/`. It keeps a session UUID when available and otherwise uses a hashed token. It skips the text for messages over 800 characters, fenced code and some credential or injected-context patterns. Filtering is best effort. Keep secrets out of prompts. The dashboard never reads your transcripts.
+
+The temporary message stays encrypted until the agent links it to a candidate or a new rule using a one-use source token and the matching session token. Linked feedback is saved as plain text in that private local cache. Unused references expire after an hour and candidate feedback after 30 days. Session start or the next cache write removes expired entries. On successful initial review the cache retains the linked feedback, up to one message per supporting session. This survives removal of a review file. To clear all local quotes and fix samples, remove `~/.cache/lint-anything/feedback/`. That leaves the project’s rules, reviews and fix counts intact.
 
 SessionStart checks active rule summaries for overlap and may send those summaries to the decision model. Verification sends rule text and selected examples. For a candidate rule, the scope check sends its principle and draft plus the recorded rationales and scopes when no guide is cited. If the agent cites a guide, the model receives the **entire cited guide** in place of those summaries. Choose a file free of secrets. The helper accepts repository-local `.md`, `.mdx`, `.txt` and `.rst` files up to 40,000 bytes.
 
@@ -335,7 +368,7 @@ A request holds at most 64 questions and 64,000 bytes of text, whichever model i
 
 An attempt that hasn't returned its whole response within 60 seconds counts as a transient failure. Transient HTTP failures (timeouts, network errors, 408, 429, 5xx) are retried up to 3 times with exponential backoff, waiting at least as long as a `Retry-After` header asks. A request that still fails stops the run (exit 2) with the HTTP status and the endpoint's error, or the network error.
 
-Answers are cached on disk in one SQLite database, `.lint-anything/cache/answers.sqlite`, one row per question, keyed by the model (for a model at `LINT_ANYTHING_ENDPOINT`, its URL and name), the request's text (the rule body), the question (item text and criteria), and the type and SHA-256 of each media file it shows, so an edited image is asked again and a renamed one isn't. Each run reads every media file once to fingerprint it. Only questions whose inputs changed are sent: re-running when nothing changed sends nothing, and editing a rule re-asks only that rule. Each request's answers are written in one transaction as it returns, so a run stopped by a failed request keeps the answers it already received, and a crash can't leave a partial answer. Runs can share the cache at once (WAL mode; a writer waits up to 10 seconds for another's lock). A cache that can't be opened (for example, a file that isn't a SQLite database) stops the run (exit 2). Delete the directory to judge everything afresh.
+Answers are cached on disk in one SQLite database, `.lint-anything/cache/answers.sqlite`, one row per question, keyed by the model (for a model at `LINT_ANYTHING_ENDPOINT`, its URL and name), the request's text (the rule body), the question (item text and criteria), and the type and SHA-256 of each media file it shows, so an edited image is asked again and a renamed one isn't. Each run reads every media file once to fingerprint it. Only questions whose inputs changed are sent: re-running when nothing changed sends nothing, and editing a rule re-asks only that rule. Each request's answers are written in one transaction as it returns, so a run stopped by a failed request keeps the answers it already received, and a crash can't leave a partial answer. Runs can share the cache at once (WAL mode; a writer waits up to 10 seconds for another's lock). A cache that can't be opened (for example, a file that isn't a SQLite database) stops the run (exit 2). To force fresh judgments, stop the linter and remove only `.lint-anything/cache/answers.sqlite` and its `-wal` and `-shm` files. Deleting the entire directory also erases the dashboard’s fix counts and disconnects saved code samples.
 
 A cached answer stands for 30 days; each run starts by deleting older answers, so their questions are asked again, answers follow updates to the model, and the cache doesn't grow without bound. A row can only hold a probability between 0 and 1. With 50,000 cached answers the database is 5.5 MB, and a run that takes every answer from it reads them in under half a second.
 
@@ -378,8 +411,9 @@ An error that stops the run (exit `2`) is printed to stderr as one line, `error:
 bun install
 bunx tsc --noEmit
 bun index.ts              # run from source
+bun timeline/server.ts    # open the local viewer from source
 bun run build             # build the CLI, bundled skill helpers and library
-bun pm pack               # the tarball npm would get: dist/cli.js, dist/lib.js, dist/types, setup.js, skills/, README, LICENSE
+bun pm pack               # pack the CLI, library, setup, skill, dashboard and assets
 bun publish               # runs prepublishOnly (type check, build) first; the package is public
 ```
 

@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs"
 import { mkdir, rename, rm } from "node:fs/promises"
 import { Schema } from "effect"
+import { rememberSupport } from "../timeline/feedback.ts"
 
 const directory = ".lint-anything/candidates"
 const slug = Schema.String.check(Schema.isPattern(/^[a-z0-9][a-z0-9-]{0,79}$/))
@@ -8,6 +9,7 @@ const summary = Schema.NonEmptyString.check(Schema.isMaxLength(500), Schema.isPa
 const Evidence = Schema.Struct({
   id: slug,
   session: Schema.String.check(Schema.isPattern(/^[a-f0-9]{16}$/)),
+  source: Schema.optional(Schema.String),
   principle: summary,
   scope: summary,
   rationale: summary,
@@ -111,6 +113,7 @@ export async function record() {
       lastSupported: e.conflict ? old!.lastSupported : today(),
       expires: e.conflict ? old!.expires : new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10)
     })
+    if (!e.conflict && e.source) rememberSupport(e.id, e.session, e.source)
     console.log(candidateFile(e.id), status, sessions.size, "supporting session(s)")
     if (sessions.size >= 2 && status === "pending")
       console.log("Verify the narrowest shared rule now against every supporting example. Written guidance is optional.")

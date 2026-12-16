@@ -1,6 +1,7 @@
 // Both agents write JSONL. Read only a bounded tail, skipping instructions,
 // reasoning, metadata, images and malformed or partially flushed records.
 import { lstat } from "node:fs/promises"
+import { redactViewer } from "../timeline/privacy.ts"
 
 // Never forward unrestricted shell output (e.g. environment dumps).
 function findings(output: unknown) {
@@ -41,7 +42,8 @@ export async function recent(path?: string) {
   for (const line of tail.split("\n").reverse()) {
     try {
       const value = excerpt(JSON.parse(line))
-      if (value) parts.unshift(value.slice(-1800))
+      // Remove private links before either truncation can split a key.
+      if (value) parts.unshift(redactViewer(value).slice(-1800))
       if (parts.length >= 8) break
     } catch {
       /* incomplete line */

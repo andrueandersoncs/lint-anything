@@ -69,4 +69,4 @@ You can't adjust the 0.5 / 0.65 cut-offs, per rule or at all.
 - Answers expire after 30 days, so everything is asked again about once a month, and verdicts can shift slightly if the model has been updated.
 - A machine without the cache (a fresh CI runner) pays for every item on every run, unless CI keeps `.lint-anything/cache` between runs.
 - Cost depends on the model. `--debug` prices only Clef ($0.24 per million input tokens; output is free); on another model its cost column is `-`, and the project's provider bills it. On the evals, with Clef, rule-specific selectors cost about $14–16 per 1,000 files across 17 rules. Nothing caps spending: a selector that emits every line of a large repository sends all of them, so check the item count by hand first.
-- Deleting `.lint-anything/cache` forces a fresh judgment of everything.
+- Removing the entire cache also erases the dashboard’s local fix counts. To force fresh judgments while keeping those counts, remove only `.lint-anything/cache/answers.sqlite` and its sidecars with the linter stopped.

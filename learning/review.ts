@@ -10,11 +10,15 @@ import { parsePolicy, type Policy } from "../src/policy.ts"
 import { checkFeedbackScope, corroborate } from "./maintenance.ts"
 import { candidateFile, inactive, readCandidate, saveCandidate, supportingFeedback } from "./catalog.ts"
 import { readCases, targets, type ReplayCase } from "./examples.ts"
+import { rememberReview } from "../timeline/feedback.ts"
 
 const Name = Schema.String.check(Schema.isPattern(/^[\w-]+(?:\/[\w-]+)*$/))
 const Review = Schema.Struct({
   name: Name,
   correction: Schema.NonEmptyString.check(Schema.isMaxLength(500)),
+  origin: Schema.optional(Schema.Literal("automatic")),
+  session: Schema.optional(Schema.String),
+  source: Schema.optional(Schema.String),
   merge: Schema.optional(Schema.Array(Name)),
   candidate: Schema.optional(Schema.NonEmptyString),
   guide: Schema.optional(Schema.NonEmptyString)
@@ -59,12 +63,16 @@ async function review() {
   const {
     name,
     correction,
+    origin,
+    session,
+    source: feedbackSource,
     merge = [],
     candidate,
     guide
   } = Schema.decodeUnknownSync(Review)(await Bun.stdin.json(), { onExcessProperty: "error" })
   const draft = ".lint-anything/drafts/" + name
-  const history = `.lint-anything/history/${name}/${new Date().toISOString().replaceAll(":", "-")}.md`
+  const at = new Date().toISOString()
+  const history = `.lint-anything/history/${name}/${at.replaceAll(":", "-")}.md`
   const directory = await mkdtemp(join(tmpdir(), "lint-anything-review-"))
   const report = [`# Review of ${name}`, "", correction, "", `Draft in \`${draft}\``, ""]
   const originals = new Map<string, string | undefined>()
@@ -175,8 +183,15 @@ async function review() {
       })
       changed.push(candidateFile(candidate))
     }
+    // Candidate promotions already identify their source in the review.
+    if (origin === "automatic" && !candidate && !previous.length && !merge.length) {
+      report.push("", "Origin · automatic")
+    }
     report.push("", "Verified and activated " + name)
     await Bun.write(history, report.join("\n") + "\n")
+    if (!previous.length && !merge.length) {
+      rememberReview(name, at, { source: feedbackSource, session, candidate, sessions: proposal?.sessions })
+    }
   } catch (error) {
     for (const path of changed.reverse()) await replace(path, originals.get(path))
     report.push(

@@ -14,7 +14,7 @@ async function setup() {
   if (!["codex", "claude"].includes(agent) || extra.length) throw new Error("choose codex or claude")
   const root = await Bun.$`git rev-parse --show-prefix`.quiet().nothrow()
   if (root.exitCode !== 0 || root.text().trim()) throw new Error("run setup at the root of a trusted Git repository")
-  for (const script of ["stop", "prompt", "candidates", "replay", "review"]) {
+  for (const script of ["stop", "check", "confirm", "prompt", "candidates", "replay", "review"]) {
     if (!await Bun.file(`${skill}/scripts/${script}.js`).exists()) throw new Error("install the built package in this project first")
   }
 
@@ -59,6 +59,7 @@ async function setup() {
   }
   console.log(`Linked ${link}. Review the UserPromptSubmit, SessionStart and Stop hooks in ${config} and enable them in a new session.`)
   console.log("The prompt hook sends each message, recent conversation excerpts, active policy summaries and candidate principles to your configured decision model. Reviews can also send examples and cited guides.")
+  console.log("For rule details the hooks cache short feedback, session identifiers and samples of flagged and corrected code under ~/.cache/lint-anything/feedback/. Keep sensitive information out of prompts and selectors.")
   console.log("Policies run shell commands and send selected items to your configured model. Review them before use.")
 }
 

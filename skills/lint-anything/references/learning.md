@@ -17,12 +17,14 @@ A SessionStart instruction means at least two rules may overlap. Review their fu
 
 ## Candidate rules
 
+When the prompt hook gives you a **source token**, pass it as `source` alongside the current `session` token to `candidates.js` for supporting feedback, or directly to `review.js` for a new rule. The token links the original message to this lesson locally. Use it once, only for the lesson from that message. Omit it for conflicts, sensitive feedback, unrelated changes and existing rules. Never copy the message into a helper request or history file.
+
 Work at the Git root. Use the session token supplied by the hook. Reuse the same short lowercase ID for the same principle across files, sessions and agents. Look for matching or conflicting records in `.lint-anything/candidates/` first. Ignore dismissed, promoted and expired records, including any whose expiry date has arrived during this session. Supply concise summaries, never a prompt, transcript or credentials. Include the path, relevant line and a short description of the example. For a correction, save safe exact revisions as replay JSON under `.lint-anything/drafts/<id>/evidence/<session>-<example>.json` using the skill's example format. Use the exact token as the filename prefix. The review helper includes all of these files and requires a pair per supporting session before promotion. Link or name this file in the summary.
 
 ```sh
 skill=node_modules/@andrueandersoncs/lint-anything/skills/lint-anything
 bun "$skill/scripts/candidates.js" <<'JSON'
-{"id":"shared-dates","session":"0123456789abcdef","principle":"Use the shared date formatter in customer emails","scope":"Unclear beyond receipts","rationale":"Keep displayed dates consistent","example":"emails/receipt.ts:4 formats manually, see evidence/0123456789abcdef-receipt.json","conflict":false}
+{"id":"shared-dates","session":"0123456789abcdef","source":"fedcba9876543210fedcba9876543210","principle":"Use the shared date formatter in customer emails","scope":"Unclear beyond receipts","rationale":"Keep displayed dates consistent","example":"emails/receipt.ts:4 formats manually, see evidence/0123456789abcdef-receipt.json","conflict":false}
 JSON
 ```
 
@@ -40,13 +42,17 @@ Use the skill's [automatic optimization loop](../SKILL.md#automatic-rule-optimiz
 
 For a first draft where each item is one complete source file and a single breach counts, follow the [drafting instructions](drafting.md). Start the Markdown body after the frontmatter with the [whole-file scope paragraph](whole-file.md) verbatim, then a blank line and the rule. This specifies how to handle a file containing both compliant and violating code. Keep the criteria specific to the rule. Omit the paragraph for excerpts, other kinds of items and rules about an aggregate property.
 
+When the prompt hook leads you to infer a new rule from ordinary feedback, include `"origin":"automatic"` in the review request. For example, “Pricing decisions belong in the pricing service” can teach a rule this way. Omit `origin` when the user asks you to write or remember a rule, during setup or codebase discovery, and for refinements, merges or uncertain origins. Candidate promotions already record their source through `candidate`.
+
+For a new rule, include the current hook’s `session` in `review.js` so the dashboard can identify which session verified it. For a direct review include the matching `source` as well. For a promotion the candidate already has that reference. Replace example tokens with the actual values from the hook and omit unavailable fields. Never infer tokens from unrelated turns.
+
 1. Write `policy.md`, development `examples.json` and a **separate** unseen mistake/fix pair in `final.json`. Both JSON files use the replay format. Include the captured revisions and supporting evidence. For approval, create a contrasting violation against the approved pass. Put the full boundary in the Markdown body as well as the criteria. Use the bundled thin-routes example for guidance. When refining a rule, include development examples covering the old and new boundaries before deciding once on the fresh pair. Write expected outcomes before tuning.
 2. Run `replay.js` on the draft with development examples and **every existing suite** being refined or consolidated. Evaluate one combined rule whenever rules express the same intent. Require the combined selector to reach all their examples. Preserve each original rule and example file throughout development. Keep a safe backup for the post-save scan. For labeled rules, apply the additional scoring gate in the tuning guide first. When isolated file replay is infeasible use the scoring workflow and document the same evidence, before/after verdicts and outcome in Markdown. Never activate unverifiable changes.
 3. Run the helper below once on the chosen draft. Use the existing name when refining. List other rules to retire in `merge` only for consolidation. For promotion add `"candidate":"shared-dates"` using the actual candidate rule ID. Add `"guide":"AGENTS.md"` only when citing a supporting file. Summarize the correction in your own words. The helper automatically includes earlier saved suites, records the original and draft rules and per-case verdicts under `.lint-anything/history/<name>/`, checks the final pair only after development passes, and activates only on success. If development fails before the helper runs, record the failed attempt, wording/selector changes, prior and draft verdicts and retained rules in that directory yourself.
 
 ```sh
 bun "$skill/scripts/review.js" <<'JSON'
-{"name":"pricing","correction":"Allow formatting a service-provided price while keeping pricing decisions in the service","merge":[]}
+{"name":"pricing","correction":"Allow formatting a service-provided price while keeping pricing decisions in the service","origin":"automatic","session":"0123456789abcdef","source":"fedcba9876543210fedcba9876543210"}
 JSON
 ```
 

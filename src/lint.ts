@@ -115,12 +115,22 @@ export const lint = Effect.fn("lint")(function*(
   policies: ReadonlyArray<Policy>,
   threshold: number
 ) {
-  // Policies with the same selector run it once in this run.
-  const runs: SelectorRuns = new Map()
-  const findings = yield* Effect.forEach(policies, (policy) =>
-    Effect.gen(function*() {
-      const items = yield* select(policy, undefined, runs)
-      return decide(policy, items, yield* judge(policy, items), threshold)
-    }), { concurrency: policyConcurrency })
+  const findings = yield* lintWith(policies, threshold, (_, __, findings) => findings)
   return findings.flat()
 })
+
+// Let the Stop hook fingerprint the selected text before it is discarded,
+// without rerunning selectors or exposing the text in public findings.
+export function lintWith<A>(
+  policies: ReadonlyArray<Policy>,
+  threshold: number,
+  collect: (policy: Policy, items: ReadonlyArray<Item>, findings: Finding[]) => A
+) {
+  // Policies with the same selector run it once in this run.
+  const runs: SelectorRuns = new Map()
+  return Effect.forEach(policies, (policy) =>
+    Effect.gen(function*() {
+      const items = yield* select(policy, undefined, runs)
+      return collect(policy, items, decide(policy, items, yield* judge(policy, items), threshold))
+    }), { concurrency: policyConcurrency })
+}

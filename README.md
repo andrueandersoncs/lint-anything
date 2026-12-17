@@ -8,6 +8,10 @@ The agent fixes checkout and drafts a rule. It checks that the rule catches a ha
 
 Open the [impact dashboard](#project-impact) to see how many rules your agents learned automatically and how many mistakes they caught and fixed. See [Automatic learning](#automatic-learning) for what happens on each prompt and [how a candidate rule becomes active](#how-does-a-candidate-rule-become-active).
 
+> **The session itself becomes a lintable artifact.**
+>
+> **[Institutional memory and session linting](docs/design.md)** is the single source of truth for the project's design and direction. It links decisions to the [original conversation and annotations](docs/design-session.md) and separates them from the [proposed implementation and acceptance criteria](docs/design.md#phased-implementation-plan). The instructions below cover what's available today.
+
 ## Install the agent skill
 
 For automatic setup, [copy the setup prompt](https://lint-anything.dev/) and paste it into Codex or Claude Code in a trusted Git repository. For the CLI alone, skip to [Run](#run).
@@ -406,6 +410,8 @@ total           1       3           379     $0.0001
 An error that stops the run (exit `2`) is printed to stderr as one line, `error: <message>`; stdout holds only findings.
 
 ## Develop
+
+Start with the [canonical design](docs/design.md). Find the [phase](docs/design.md#phased-implementation-plan) for your change and use its acceptance criteria to decide what evidence to collect. The [evaluation protocol](docs/design.md#evaluation-protocol) explains how to compare the alternatives.
 
 ```sh
 bun install

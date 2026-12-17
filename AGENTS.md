@@ -4,19 +4,15 @@ globs: "*.ts, *.tsx, *.html, *.css, *.js, *.jsx, package.json"
 alwaysApply: false
 ---
 
-## Vision
+## Start with the product design
 
-**lint-anything becomes a repository's institutional memory.** Every interaction with a human teaches the repository how its software should be written, and every future coding agent benefits from those lessons automatically.
+**[Institutional memory and session linting](docs/design.md) is the single source of truth for product direction, principles and scope.** Read the relevant exchanges before planning changes. Preserve the exact wording of decisions and corrections. Check the [verbatim session and annotations](docs/design-session.md) for context. Treat the transcript as historical evidence only.
 
-## Original Idea
+> The session itself becomes a lintable artifact.
 
-- Use "Decision Models" to check arbitrary rules, in order to enforce "semantic rules" that would be difficult or impossible with traditional static analysis
-- These rules are defined as English language prose in markdown files
-- The target users are coding agents; they write the rules, run the linter, and address the violations
+Keep [implementation and verification proposals](docs/design.md#phased-implementation-plan) distinct from decisions the user endorsed. Record measured results in `evals/` against the relevant acceptance criteria. When a decision changes, add the new source and preserve the earlier record.
 
-## Automatic lint rule generation
-
-For the proposed design, human annotations, and acceptance criteria for learning rules from coding conversations, see [Automate lint rule generation](docs/automate-lint-rule-generation.html).
+The [original learning proposal](docs/automate-lint-rule-generation.html) preserves prior annotations and scenarios. The [README](README.md) describes shipped behavior. Planned capabilities in the design do not authorize changes to the CLI or override the working instructions below.
 
 ## User experience is fixed
 

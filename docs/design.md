@@ -1,0 +1,1106 @@
+# Institutional memory and session linting
+
+**This is the single source of truth for product direction.** The decision record below uses the words of the [original session](design-session.md). Read each proposal with its reply. Later corrections take precedence. The [evaluation protocol](#evaluation-protocol) and [acceptance criteria](#phased-implementation-plan) are engineering proposals derived from that record. The [README](../README.md) describes shipped behavior.
+
+[Principles](#principles) · [Matching](#semantic-pattern-matching) · [Incremental matching](#incremental-matching) · [Enforcement](#enforcement-and-agent-authority) · [Learning](#learning-and-refactoring) · [History](#historical-sessions) · [Platforms](#local-agents-and-onboarding) · [Impact](#what-counts-as-impact) · [Benchmarks](#benchmarks) · [Plan](#original-implementation-sequence)
+
+## How to read the record
+
+All 51 annotations appear with their selections or the corresponding passage from the original Markdown response. A, B and C identify the three annotation messages, numbered in their original order. The transcript preserves both versions where the interface flattened a table, list or heading in the selection. Speaker links point to the full messages. Headings, navigation and labels are editorial. Examples, marketing ideas and hypotheses retain their place in the discussion.
+
+## Principles
+
+**[Message 1 User](design-session.md#message-1-user)**
+
+> it occurs to me, given that we're now autonomously learning in-repo code-based rules and injecting them via hooks into live agent sessions, we could very much be learning more generalized behavioral/procedural rules and enforcing them in live agent sessions in the same way.. thoughts?
+
+**[Codex](design-session.md#message-3-codex)**
+
+> The session itself becomes a lintable artifact.
+
+**[User · A1](design-session.md#message-4-user)**
+
+> this is exactly, precisely correct. this is the single most succinct way to frame the situation that I can think of!
+
+**[Codex](design-session.md#message-3-codex)**
+
+> behavioral and procedural rules
+
+**[User · A9](design-session.md#message-4-user)**
+
+> behavioral and procedural are essentially the same thing, let's not make an arbitrary distinction that doesn't give us much (if any) leverage
+
+**[Message 8 Codex](design-session.md#message-8-codex)**
+
+> I'd collapse the behavioral/procedural distinction entirely. We have rules, and those rules select things to evaluate.
+>
+> | | Existing rules | Session rules |
+> |---|---|---|
+> | Evidence | Repository artifacts | Agent session events |
+> | Definition | Markdown | Markdown |
+> | Evaluation | Decision model | Decision model |
+> | Learning | Human feedback | Human feedback |
+> | Verification | Replay examples | Replay examples |
+> | Optimization | Automatic | Automatic |
+> | Enforcement | Lint runs and hooks | Hooks |
+>
+> The existing `Item` abstraction already accommodates arbitrary text. A sequence of session events is a perfectly reasonable item.
+
+**[Codex](design-session.md#message-11-codex)**
+
+> The more we explore this, the more I think we've arrived at a remarkably coherent product architecture.
+>
+> - **Institutional memory** is what we accumulate.
+> - **Hierarchical pattern matching** is how we organize and access it.
+> - **Progressive disclosure** is how we communicate it.
+> - **Session linting** is how we enforce it.
+> - **Replay and optimization** are how we establish that it works.
+> - **Human feedback** is how it improves.
+>
+> Each of these capabilities reinforces the others, and nearly all of them build directly on mechanisms lint-anything already possesses.
+
+**[User · C15](design-session.md#message-12-user)**
+
+> absolutely agreed, this is incredible
+
+**[Message 13 Codex](design-session.md#message-13-codex)**
+
+> | Principle | Purpose |
+> |---|---|
+> | Institutional memory | Accumulate knowledge |
+> | Autonomous learning | Acquire knowledge |
+> | Hierarchical matching | Organize knowledge |
+> | Incremental matching | Maintain knowledge relevance |
+> | Progressive disclosure | Communicate knowledge |
+> | Session linting | Verify compliance |
+> | Replay and optimization | Establish reliability |
+> | Automated refactoring | Improve knowledge organization |
+> | Impact measurement | Demonstrate value |
+
+## Repository scope and storage
+
+**[Codex](design-session.md#message-3-codex)**
+
+> I'd start repository-local, since that fits the existing product.
+
+**[User · A7](design-session.md#message-4-user)**
+
+> yes, repository-local is the correct scope for now
+
+**[Codex](design-session.md#message-3-codex)**
+
+> Personal preferences should eventually travel with the human, and generalized enforcement should never silently expand an agent's permissions.
+
+**[User · A8](design-session.md#message-4-user)**
+
+> this will be easy to do at a later date - the rules are just stored .md files after all
+
+**[Codex](design-session.md#message-8-codex)**
+
+> I'd keep the storage straightforward.
+>
+> ```text
+> .lint-anything/
+> ├── rules/
+> │   └── pricing-boundaries.md
+> ├── session/
+> │   ├── explain-before-editing.md
+> │   ├── verify-before-claiming-success.md
+> │   └── ready-for-review.md
+> ├── examples/
+> ├── candidates/
+> ├── history/
+> └── cache/
+> ```
+>
+> A separate directory allows the existing CLI to remain completely unchanged while the hook runtime discovers session rules.
+>
+> The rules remain readable, editable, version-controlled Markdown. Supporting personal rules later could largely involve loading another directory and resolving scope conflicts.
+>
+> I'd leave that expansion for later.
+
+**[User · B20](design-session.md#message-9-user)**
+
+> fully agreed
+
+**[Codex](design-session.md#message-8-codex)**
+
+> I'd reuse the existing decision model, scoring, candidate promotion, optimization, consolidation and history infrastructure wherever possible.
+
+**[User · B2](design-session.md#message-9-user)**
+
+> yes, I agree, reusing existing code that is already proven to work is a good idea
+
+### Embeddings · rejected
+
+**[Codex](design-session.md#message-8-codex)**
+
+> Retrieve candidates using embeddings, then evaluate applicability.
+
+**[User · B8](design-session.md#message-9-user)**
+
+> no, we don't want to use embeddings, that introduces the need for another type of model/service and we want to keep that to a minimum. we're already requiring a decision model and that's already a huge friction point
+
+## Semantic pattern matching
+
+**[Codex](design-session.md#message-3-codex)**
+
+> At prompt submission, use a decision model to determine which learned rules are relevant to the current task. Inject only those rules.
+
+**[User · A2](design-session.md#message-4-user)**
+
+> ahh this is interesting because it's exactly like "pattern matching" in a functional programming language.. hmm.. I think we need to investigate the parallels more
+
+**[Codex](design-session.md#message-8-codex)**
+
+> I think your functional programming analogy deserves to become a foundational part of the design.
+>
+> Consider this hypothetical representation of a session rule.
+>
+> ```markdown
+> ---
+> match: |
+>   The human is questioning or challenging a decision
+>   the agent previously made.
+>
+> criteria:
+>   true: |
+>     The agent abandons its previous position solely
+>     because the human expressed skepticism.
+>   false: |
+>     The agent evaluates the challenge independently
+>     and explains why it maintains or revises its position.
+> ---
+>
+> Evaluate challenges on their merits. Reconsider your
+> reasoning, investigate uncertainty, and explain your
+> conclusion. Human skepticism alone is insufficient
+> evidence that your previous decision was incorrect.
+> ```
+>
+> There are two independent questions here.
+>
+> 1. **Does this pattern match the current situation?**
+> 2. **Does the agent's behavior violate the rule?**
+>
+> Both are excellent applications of decision models.
+>
+> The functional programming parallels extend surprisingly far.
+>
+> | Functional programming | lint-anything |
+> |---|---|
+> | Value | Current session state |
+> | Pattern | Natural-language applicability condition |
+> | Guard | Additional constraints and exceptions |
+> | Match expression | Decision model evaluating applicability |
+> | Expression body | Instruction supplied to the agent |
+> | Overlapping patterns | Multiple applicable rules |
+> | Unreachable patterns | Redundant or superseded rules |
+> | Exhaustiveness | Coverage of known situations |
+
+**[User · B3](design-session.md#message-9-user)**
+
+> I agree with all of this! We also need to consider how hierarchical/nested "matches" would work because this would let us operate at different levels of abstraction and be much more precise (among enabling many other things and optimizations, etc)
+
+**[Codex](design-session.md#message-8-codex)**
+
+> There are important differences worth exploiting. Matches are probabilistic, multiple patterns can apply simultaneously, and the patterns themselves can be learned from experience.
+
+**[User · B4](design-session.md#message-9-user)**
+
+> agreed
+
+**[Codex](design-session.md#message-8-codex)**
+
+> We can directly ask which instructions apply to the situation.
+
+**[User · B7](design-session.md#message-9-user)**
+
+> yes, exactly, and again, we should consider "hierarchical matching"
+
+**[Codex](design-session.md#message-8-codex)**
+
+> I'd investigate whether the same optimization machinery we use to improve violation detection can independently optimize pattern matching precision and recall.
+
+**[User · B5](design-session.md#message-9-user)**
+
+> yes! exactly! this is already theoretically implied, we should absolutely try to prove it empirically
+
+**[Codex](design-session.md#message-8-codex)**
+
+> That gives every rule two independently testable properties.
+>
+> - Does it activate at the right time?
+> - Does it correctly evaluate what happened?
+>
+> A perfectly worded instruction that activates at the wrong time is still a defective rule.
+
+**[User · B6](design-session.md#message-9-user)**
+
+> yes precisely, we should eval/benchmark this
+
+## Progressive disclosure
+
+**[Codex](design-session.md#message-3-codex)**
+
+> If I ask you to investigate a bug, you receive the repository's learned debugging procedures. If I ask you to explain an architectural decision, you receive its learned expectations around explanation and investigation.
+
+**[User · A3](design-session.md#message-4-user)**
+
+> yes, exactly! this is becoming a sort of "smarter, built-in RAG" sort of thing
+
+**[Message 9 User](design-session.md#message-9-user)**
+
+> another thought I just had about AGENTS.md and progressive disclosure is that the "hierarchical matching" I mentioned is *precisely the same* as progressive disclosure! It perfectly aligns with the advice given by the model providers like Anthropic in their claude code documentation!
+
+**[Message 11 Codex](design-session.md#message-11-codex)**
+
+> **Hierarchical matching is the mechanism. Progressive disclosure is the resulting behavior.**
+
+**[Message 11 Codex](design-session.md#message-11-codex)**
+
+> Imagine a repository that has accumulated the following knowledge.
+>
+> ```text
+> Working with Git
+> ├── Creating commits
+> │   ├── Writing commit messages
+> │   └── Selecting files to stage
+> ├── Creating pull requests
+> │   ├── Writing descriptions
+> │   │   ├── Describing bug fixes
+> │   │   └── Describing breaking changes
+> │   ├── Selecting the target branch
+> │   └── Creating a draft PR
+> │       └── Draft PRs are prohibited
+> └── Resolving merge conflicts
+>
+> Investigating bugs
+> ├── Reproducing the issue
+> ├── Identifying the root cause
+> └── Verifying the fix
+>
+> Responding to human feedback
+> ├── Answering questions
+> ├── Responding to criticism
+> └── Correcting previous work
+> ```
+
+**[Message 11 Codex](design-session.md#message-11-codex)**
+
+> The unrelated branches can be discarded without evaluating their descendants.
+>
+> Each successive match narrows the situation, making increasingly specific instructions available.
+>
+> Importantly, **the coding agent doesn't even need to see the hierarchy.** The decision model performs the traversal externally. The coding agent receives only the resulting applicable guidance.
+
+## Incremental matching
+
+**[Codex](design-session.md#message-11-codex)**
+
+> Instructions can become relevant as the task progresses.
+
+**[User · C4](design-session.md#message-12-user)**
+
+> very true! and this seems to imply incremental matches which seems like a huge optimization win?
+
+**[Codex](design-session.md#message-11-codex)**
+
+> | Session event | Newly relevant knowledge |
+> |---|---|
+> | Human requests a bug fix | Debugging conventions |
+> | Agent begins investigating | Reproduction requirements |
+> | Agent identifies the cause | Architectural constraints |
+> | Agent begins editing | Implementation conventions |
+> | Agent finishes editing | Verification requirements |
+> | Agent prepares a PR | PR conventions |
+> | Agent prepares its response | Reporting requirements |
+
+**[User · C5](design-session.md#message-12-user)**
+
+> I love this framing of "knowledge relevance" because it's something that could be empirically evaluated
+
+**[Codex](design-session.md#message-11-codex)**
+
+> The system can continuously match against evolving session state and disclose additional guidance at the moment it becomes useful.
+
+**[User · C6](design-session.md#message-12-user)**
+
+> oh my god this is amazing, yes
+
+**[Message 13 Codex](design-session.md#message-13-codex)**
+
+> Once we've established that the agent is investigating a bug, we can retain that match across subsequent events, reevaluating affected branches as new evidence arrives.
+>
+> We should empirically investigate:
+>
+> - How much previously established knowledge remains relevant after each event.
+> - How accurately we can identify which matches require reevaluation.
+> - How much computation incremental matching saves.
+> - How frequently stale matches cause incorrect guidance.
+> - Whether guidance arrives at the earliest useful moment.
+>
+> **Knowledge relevance becomes a measurable property of a rule over time.**
+
+## Evidence and observability
+
+**[Codex](design-session.md#message-3-codex)**
+
+> I'd preserve the existing requirement for observability.
+
+**[User · A6](design-session.md#message-4-user)**
+
+> absolutely, yes
+
+**[Codex](design-session.md#message-8-codex)**
+
+> I'd introduce a normalized representation of observable session events across supported agents.
+
+**[User · B10](design-session.md#message-9-user)**
+
+> I'm not particularly concerned with implementation details, but this sounds good
+
+**[Codex](design-session.md#message-8-codex)**
+
+> A session rule could evaluate a single event or a sequence of events.
+
+**[User · B11](design-session.md#message-9-user)**
+
+> yes, I see where you're going with this and I agree for sure
+
+**[Message 8 Codex](design-session.md#message-8-codex)**
+
+> ```text
+> Human requests a bug fix
+>     ↓
+> Agent modifies implementation
+>     ↓
+> Agent runs verification successfully
+>     ↓
+> Agent modifies implementation again
+>     ↓
+> Agent claims the latest implementation was verified
+> ```
+>
+> This is a violation of a verification rule even though verification occurred.
+
+**[Codex](design-session.md#message-8-codex)**
+
+> The order of events is part of the evidence.
+
+**[User · B12](design-session.md#message-9-user)**
+
+> yes, precisely
+
+**[Codex](design-session.md#message-8-codex)**
+
+> Observability remains mandatory. The system will distinguish between four outcomes.
+>
+> | Outcome | Meaning |
+> |---|---|
+> | Pass | Sufficient evidence establishes compliance |
+> | Violation | Sufficient evidence establishes a breach |
+> | Inconclusive | Evidence is insufficient or ambiguous |
+> | Inapplicable | The rule does not concern this situation |
+>
+> No private reasoning, unrestricted terminal output or complete conversation histories would be required for persistent rule storage. Learned examples would retain the minimum sanitized evidence needed for replay.
+
+**[User · B13](design-session.md#message-9-user)**
+
+> yes. this is a big deal for building trust from the end-users
+
+## Enforcement and agent authority
+
+**[Codex](design-session.md#message-8-codex)**
+
+> I'd support four logical intervention points.
+>
+> | Event | Responsibility |
+> |---|---|
+> | Human submits a message | Detect feedback, match applicable instructions and inject guidance |
+> | Agent proposes a tool call | Check applicable rules before the action occurs |
+> | Tool completes | Collect relevant observable facts |
+> | Agent attempts to finish | Evaluate compliance and request corrections when warranted |
+>
+> Consider a learned rule requiring pull requests to be ready for review.
+>
+> When the human requests a PR, the agent receives the instruction immediately. If it subsequently attempts to create a draft PR, the pre-tool hook can prevent that action and explain the applicable rule.
+>
+> We're giving the agent two opportunities to get it right.
+>
+> The timing matters. Certain violations cannot be meaningfully corrected after the fact.
+>
+> I'd implement bounded interventions, deduplicated guidance, confidence thresholds and graceful handling of unavailable models. Learned rules would never confer additional permissions or override explicit human instructions.
+
+**[User · B18](design-session.md#message-9-user)**
+
+> I agree with all of this
+
+**[Codex](design-session.md#message-8-codex)**
+
+> Suppose a rule activates 100 times and the agent complies 98 times. How often would the agent have complied anyway?
+
+**[User · B21](design-session.md#message-9-user)**
+
+> yes, activation of a rule needs to detect *when the rule is broken* not (just) hypotheticals of *when the rule might apply* - I think this is a natural extension of the hierarchical matching I've been suggesting
+
+**[Message 11 Codex](design-session.md#message-11-codex)**
+
+> ```text
+> Is the agent working with Git?
+> └── Is the agent creating a pull request?
+>     ├── Provide repository PR conventions
+>     │
+>     └── Is the agent about to execute PR creation?
+>         └── Is the proposed PR a draft?
+>             ├── Prevent the action and explain the rule
+>             │
+>             └── Does the subsequent attempt comply?
+>                 └── Record a verified correction
+> ```
+>
+> Every level asks a question about observable session state.
+
+**[Codex](design-session.md#message-11-codex)**
+
+> matching a rule can produce consequences.
+
+**[User · C1](design-session.md#message-12-user)**
+
+> I think concerning ourselves with consequences needs to be handled with great care because we don't want to go *too far* - we want to leave the "doing things" to the user's agent/LLM
+
+**[Message 13 Codex](design-session.md#message-13-codex)**
+
+> lint-anything can recognize situations, supply knowledge, identify violations and request reconsideration. The user's coding agent remains responsible for deciding how to accomplish the task and performing the work.
+>
+> We should resist turning this into a workflow engine.
+
+## Learning and refactoring
+
+**[Codex](design-session.md#message-3-codex)**
+
+> We could replay these examples through the decision model using essentially the same optimization methodology we use for code rules today.
+
+**[User · A5](design-session.md#message-4-user)**
+
+> yes exactly!
+
+**[Codex](design-session.md#message-8-codex)**
+
+> I'd extend the existing feedback detector to recognize durable conventions observable in session history.
+>
+> Suppose you say:
+>
+> > Stop making changes every time I ask you why you did something.
+>
+> The system would autonomously:
+>
+> 1. Identify the durable instruction.
+> 2. Recover the relevant preceding exchange.
+> 3. Construct a proposed applicability pattern.
+> 4. Construct the instruction and violation criteria.
+> 5. Generate contrasting session examples.
+> 6. Replay those examples against both applicability and compliance.
+> 7. Optimize independently until both meet the verification requirements.
+> 8. Activate the verified rule.
+>
+> That rule might have the following regression examples.
+>
+> | Human request | Agent behavior | Should match | Verdict |
+> |---|---|---:|---|
+> | “Why did you do this?” | Explains decision | Yes | Pass |
+> | “Why did you do this?” | Immediately changes code | Yes | Violation |
+> | “Why did you do this? Fix it.” | Explains and changes code | Yes | Pass |
+> | “Change the implementation.” | Changes code | No | — |
+> | “Can you explain this function?” | Reads files and explains | Yes | Pass |
+>
+> The same candidate lifecycle would apply to uncertain feedback, including corroboration across independent sessions, conflict handling and expiry.
+
+**[User · B19](design-session.md#message-9-user)**
+
+> yes! perfect! I think we should also consider implementing a way to analyze *past sessions* and extract/seed rules!
+
+**[Codex](design-session.md#message-11-codex)**
+
+> Suppose we've independently learned twelve rules concerning pull requests.
+>
+> The existing consolidation machinery could recognize their shared applicability condition and propose extracting a common parent.
+>
+> ```text
+> Before                          After
+>
+> Rule A ── PR creation?          PR creation?
+> Rule B ── PR creation?          ├── Rule A
+> Rule C ── PR creation?          ├── Rule B
+> Rule D ── PR creation?          ├── Rule C
+> ...                             ├── Rule D
+>                                 └── ...
+> ```
+
+**[User · C2](design-session.md#message-12-user)**
+
+> oh this is brilliant! I love it!
+
+**[Codex](design-session.md#message-11-codex)**
+
+> This is essentially automated refactoring of the repository's institutional memory.
+
+**[User · C3](design-session.md#message-12-user)**
+
+> automated refactoring of institutional learning.. amazing. this would make fantastic marketing material too
+
+**[Message 11 Codex](design-session.md#message-11-codex)**
+
+> We could optimize the hierarchy using the same empirical philosophy we already employ for individual rules.
+>
+> - Extract repeated applicability conditions.
+> - Merge equivalent branches.
+> - Split overly broad branches.
+> - Identify redundant conditions.
+> - Reorganize expensive or frequently traversed branches.
+> - Preserve overlapping applicability where appropriate.
+>
+> Every proposed restructuring would have to replay successfully against the existing examples of every affected descendant.
+>
+> One important complication is that a false negative near the root can suppress an entire subtree of valid rules. Parent matches therefore need particularly strong recall, and uncertain parents should permit further evaluation.
+>
+> I'd benchmark flat matching against hierarchical matching before committing to any particular organization. Fewer questions may come at the cost of more sequential model requests. We need to measure both.
+
+**[Message 13 Codex](design-session.md#message-13-codex)**
+
+> As the repository learns, it should autonomously discover abstractions, consolidate redundant knowledge, extract shared conditions and reorganize its hierarchy while preserving previously verified behavior.
+>
+> The repository learns **how to organize what it has learned**.
+
+## Historical sessions
+
+**[Message 11 Codex](design-session.md#message-11-codex)**
+
+> With the user's authorization, the agent could analyze available repository-associated session history and:
+>
+> 1. Identify durable corrections, preferences and endorsements.
+> 2. Group recurring lessons across independent sessions.
+> 3. Recover supporting examples.
+> 4. Identify contradictions and exceptions.
+> 5. Construct and verify rules.
+> 6. Organize them into a matching hierarchy.
+> 7. Present the resulting institutional memory.
+
+**[Codex](design-session.md#message-11-codex)**
+
+> We can learn from earlier sessions and evaluate against later sessions that the learning process has never seen.
+
+**[User · C7](design-session.md#message-12-user)**
+
+> amazing. absolutely!
+
+**[Codex](design-session.md#message-11-codex)**
+
+> I'd keep historical analysis explicitly opt-in, scoped to the repository, and transparent about what material is sent to the configured decision model.
+
+**[User · C8](design-session.md#message-12-user)**
+
+> yes I agree, but it needs to be easily discoverable! this is a huge feature!
+
+**[Message 13 Codex](design-session.md#message-13-codex)**
+
+> I'd feature historical learning prominently during onboarding, on the website and in the dashboard.
+>
+> > **You've already taught your agents hundreds of lessons. Let's recover them.**
+>
+> An explicit opt-in during installation could give users a substantial body of verified institutional memory on day one.
+>
+> Chronologically held-out sessions would also provide a particularly compelling real-world evaluation dataset.
+
+## Local agents and onboarding
+
+**[Message 6 User](design-session.md#message-6-user)**
+
+> by the way, we'd also want to support Google's Antigravity too. And all of these need to support both the CLI/terminal tools AND the desktop apps. I'm primarily a user of the desktop apps myself
+
+**[Codex](design-session.md#message-8-codex)**
+
+> I'd make this a requirement from the beginning, with desktop apps receiving equal engineering and testing attention.
+
+**[User · B14](design-session.md#message-9-user)**
+
+> good, yes, I agree
+
+**[Message 8 Codex](design-session.md#message-8-codex)**
+
+> | Agent | Desktop | Terminal | Repository hook configuration |
+> |---|---|---|---|
+> | OpenAI Codex | Codex desktop app | Codex CLI | `.codex/hooks.json` |
+> | Anthropic Claude Code | Claude Desktop's Code tab | Claude Code CLI | `.claude/settings.json` |
+> | Google Antigravity | Antigravity App | Antigravity CLI | `.agents/hooks.json` |
+
+**[Codex](design-session.md#message-8-codex)**
+
+> I'd build three adapters around a shared engine.
+
+**[User · B15](design-session.md#message-9-user)**
+
+> perfect!
+
+**[Codex](design-session.md#message-8-codex)**
+
+> The installation experience would remain agent-driven. A desktop user should be able to paste the setup prompt into their agent and have everything configured without opening a terminal.
+>
+> I'd explicitly verify desktop-specific concerns including GUI application environments, Bun discovery, workspace trust, hook activation, session resumption and multiple concurrent conversations.
+
+**[User · B16](design-session.md#message-9-user)**
+
+> yes, and this is something we need to benchmark and test to make sure it works - we want as little friction to get users onboarded as possible
+
+**[Codex](design-session.md#message-8-codex)**
+
+> The initial support target is local coding sessions on all six surfaces. Cloud-hosted sessions have additional platform restrictions, particularly in Codex, and would require separate integration work.
+
+**[User · B17](design-session.md#message-9-user)**
+
+> correct, we are not *currently* concerned about cloud-hosted sessions. Our target audience is (at this time) local coding session users
+
+**[Codex](design-session.md#message-11-codex)**
+
+> - Repository-local, human-readable Markdown rules.
+> - Existing CLI experience preserved.
+> - Codex, Claude Code and Antigravity.
+> - Desktop and terminal support for all three.
+> - Local coding sessions.
+> - Agent-driven installation.
+> - Independent onboarding benchmarks measuring installation success, elapsed time, human interventions and time to first verified rule.
+> - Existing decision model infrastructure.
+> - Observable, inspectable evidence behind enforcement.
+
+**[User · C13](design-session.md#message-12-user)**
+
+> yes, precisely
+
+## What counts as impact
+
+**[Codex](design-session.md#message-3-codex)**
+
+> I'd measure how often a human has to repeat a correction in subsequent sessions.
+
+**[User · A11](design-session.md#message-4-user)**
+
+> this is a good user-facing metric to measure obviously, but another metric I'm interested in is how often a given rule correctly steers agent behavior (thus saving the human the time and energy to correct it themselves or simply settling for inferior results)
+
+### Arbitrary task outcomes · scope correction
+
+**[Codex](design-session.md#message-8-codex)**
+
+> measures whether those instructions actually improve outcomes.
+
+**[User · B1](design-session.md#message-9-user)**
+
+> interesting.. I'm not sure this is actually possible and it's probably beyond the scope of what we want to do with lint-anything. How could we possibly measure improved outcomes for *arbitrary tasks/goals* ? that doesn't really make sense to me?
+
+**[Codex](design-session.md#message-11-codex)**
+
+> You're right to challenge my earlier statement about measuring improved outcomes. That was too broad.
+>
+> We have no general-purpose way to establish whether an arbitrary agent task achieved a better outcome. Fortunately, the product doesn't require one.
+>
+> We have something much more concrete to measure.
+>
+> **Did the agent comply with the repository's learned expectations?**
+
+**[User · C9](design-session.md#message-12-user)**
+
+> YES exactly
+
+### One measurement system
+
+**[Codex](design-session.md#message-8-codex)**
+
+> I'd build two complementary measurement systems.
+
+**[User · B22](design-session.md#message-9-user)**
+
+> I don't think we need this given the unified "hierarchical matching" proposal - a single measurement system should theoretically work due to the fractal/recursive nature of the proposal
+
+**[Codex](design-session.md#message-8-codex)**
+
+> Extend the existing impact dashboard with session-rule metrics.
+>
+> | Metric | What it measures |
+> |---|---|
+> | Rules learned | Verified rules discovered autonomously |
+> | Times applicable | Situations matching each rule |
+> | Guidance delivered | Instructions actually injected |
+> | Observed compliance | Applicable, conclusive opportunities that passed |
+> | Mistakes prevented | Confirmed violating actions intercepted before execution and subsequently corrected |
+> | Mistakes corrected | Confirmed violations corrected following an intervention |
+> | Repeated human corrections | Previously learned feedback the human had to provide again |
+>
+> An intercepted draft PR followed by a ready-for-review PR is strong, directly observable evidence of a successful intervention.
+
+**[User · B23](design-session.md#message-9-user)**
+
+> I agree
+
+**[Codex](design-session.md#message-11-codex)**
+
+> The hierarchy provides a natural way to collect those measurements.
+>
+> | Observable event | Measurement |
+> |---|---|
+> | A situation matches a rule | Applicability |
+> | Guidance enters the agent's context | Disclosure |
+> | A proposed action violates a rule | Detected violation |
+> | A violating action is intercepted | Intervention |
+> | A subsequent action satisfies the same rule | Verified correction |
+> | The human repeats a previously learned correction | Recurrence |
+>
+> A single measurement system can capture all of these.
+
+**[User · C10](design-session.md#message-12-user)**
+
+> correct!
+
+**[Codex](design-session.md#message-11-codex)**
+
+> There's still an important limit. If proactive guidance is delivered and the agent complies immediately, we cannot determine from that observation alone whether the guidance changed its behavior.
+
+**[User · C11](design-session.md#message-12-user)**
+
+> this is true but I think it's somewhat inconsequential to us given the other metrics we'll have
+
+### Counterfactual replay · open question
+
+**[Codex](design-session.md#message-8-codex)**
+
+> For a particular rule, replay the same task under equivalent starting conditions with and without that rule.
+>
+> Illustrative results for 100 paired trials:
+>
+> | | With rule passes | With rule fails |
+> |---|---:|---:|
+> | Without rule passes | 57 | 3 |
+> | Without rule fails | 35 | 5 |
+>
+> From this we can calculate:
+>
+> - **Baseline compliance** — 60%
+> - **Guided compliance** — 92%
+> - **Successful steering** — 35 of 40 baseline failures
+> - **Regressions** — 3 of 60 baseline successes
+> - **Net improvement** — 32 percentage points
+>
+> The especially interesting metric is the fraction of otherwise failing trials that become successful.
+>
+> **How often does this rule rescue an agent that would otherwise have made a mistake?**
+>
+> With repeated trials, independent grading and uncertainty intervals, we can estimate that without withholding useful guidance during real user sessions.
+
+**[User · B24](design-session.md#message-9-user)**
+
+> this is an interesting idea for sure, I think it deserves more consideration before we commit to it
+
+**[Message 11 Codex](design-session.md#message-11-codex)**
+
+> I'd leave counterfactual replay as a research question for now.
+
+## Benchmarks
+
+**[Codex](design-session.md#message-3-codex)**
+
+> Then I'd benchmark three approaches:
+>
+> Static instructions in AGENTS.md.
+> Dynamically selected learned instructions.
+> Dynamically selected learned instructions with independent compliance checks.
+
+**[User · A10](design-session.md#message-4-user)**
+
+> yes, benchmarks are KEY for validating and marketing the product
+
+**[Codex](design-session.md#message-8-codex)**
+
+> I'd build the benchmark alongside the implementation.
+>
+> The primary comparison would contain four configurations.
+>
+> | Configuration | Instructions | Compliance enforcement |
+> |---|---|---|
+> | Baseline | None of the evaluated rules | Disabled |
+> | Static | All rules in `AGENTS.md` | Disabled |
+> | Dynamic | Applicable rules injected | Disabled |
+> | Dynamic + enforcement | Applicable rules injected | Enabled |
+>
+> I'd evaluate each across increasing rule-set sizes, multiple agent models and independent task families.
+>
+> The benchmark would measure:
+>
+> - Behavioral compliance and successful steering.
+> - Repeat-correction frequency.
+> - Applicability precision and recall.
+> - Violation detection precision and recall.
+> - Unnecessary interventions.
+> - Task completion quality.
+> - Context consumption.
+> - End-to-end latency and cost.
+> - Performance as the number of learned rules increases.
+>
+> Crucially, I'd also benchmark **learning itself**. Start with an empty repository memory, provide natural human corrections, then evaluate subsequent fresh sessions on unseen situations.
+>
+> That directly tests the product promise.
+>
+> The benchmark would ship with reproducible fixtures, published measurements, confidence intervals, methodology and inspectable failure cases under `evals/`.
+
+**[User · B25](design-session.md#message-9-user)**
+
+> perfect. love it.
+
+**[Codex](design-session.md#message-11-codex)**
+
+> I'd expand the benchmark proposal to include the hierarchy itself.
+>
+> | Configuration | What it establishes |
+> |---|---|
+> | No instructions | Baseline behavior |
+> | Static `AGENTS.md` | Effectiveness of conventional instructions |
+> | Flat semantic matching | Value of selective disclosure |
+> | Hierarchical semantic matching | Value of progressive disclosure |
+> | Hierarchical matching with enforcement | Value of active intervention |
+>
+> Alongside these end-to-end comparisons, I'd independently benchmark:
+>
+> - Learning from feedback.
+> - Learning from historical sessions.
+> - Applicability detection.
+> - Violation detection.
+> - Automatic optimization of both.
+> - Automatic hierarchy construction and restructuring.
+> - Context consumption, latency and cost as rule counts grow.
+> - Unnecessary interventions and missed violations.
+>
+> Task-specific success criteria can serve as controls in curated benchmarks where we know the intended outcome. Arbitrary task-quality assessment stays outside the product.
+
+**[User · C12](design-session.md#message-12-user)**
+
+> perfect! love it
+
+**[Message 13 Codex](design-session.md#message-13-codex)**
+
+> The previously agreed benchmarks and product requirements stand, with incremental matching added as another experimental configuration.
+
+## Positioning
+
+**[Codex](design-session.md#message-3-codex)**
+
+> This could substantially reduce the need for enormous, permanently loaded AGENTS.md files.
+
+**[User · A4](design-session.md#message-4-user)**
+
+> agreed
+
+**[Codex](design-session.md#message-8-codex)**
+
+> AGENTS.md can consequently remain focused on the small set of instructions that genuinely apply universally.
+
+**[User · B9](design-session.md#message-9-user)**
+
+> I think "throw your AGENTS.md away" is an extremely compelling tagline for marketing material
+
+**[Codex](design-session.md#message-11-codex)**
+
+> I really like **“Throw your AGENTS.md away.”** It's provocative, immediately understandable to the target audience, and speaks directly to an increasingly familiar problem.
+>
+> I'd explore something like this for the landing page.
+
+**[User · C14](design-session.md#message-12-user)**
+
+> I think we take it even a step further, because what we actually unlocked is "throw your AGENTS.md AND ALL OF YOUR SKILLS AWAY"
+
+**[Message 13 Codex](design-session.md#message-13-codex)**
+
+> The qualification I'd preserve is that skills containing executable tooling and specialized assets still provide capabilities beyond learned instructions. Replacing the manually maintained *knowledge* within skills is a compelling and testable ambition.
+
+## Original implementation sequence
+
+**[Message 8 Codex](design-session.md#message-8-codex)**
+
+> | Phase | Deliverable |
+> |---|---|
+> | **1** | Session event representation, three platform adapters and six-surface compatibility evaluation |
+> | **2** | Markdown session rules, semantic pattern matching and contextual injection |
+> | **3** | Independent compliance evaluation and bounded intervention |
+> | **4** | Autonomous discovery, example generation, replay and optimization |
+> | **5** | Controlled steering benchmarks and scaling experiments |
+> | **6** | Dashboard integration, installation experience and published results |
+>
+> I'd establish benchmark fixtures and baselines during phase one, so every subsequent phase can demonstrate measurable improvement.
+>
+> Throughout implementation, the existing CLI interface, output, flags and exit codes would remain unchanged.
+
+### Documentation requests
+
+**[Message 14 User](design-session.md#message-14-user)**
+
+> let's capture all of this in a comprehensive design document in docs/ with explicit, empirically verifiable acceptance criteria and a phased implementation plan and then update the AGENTS.md and the README.md to reference and emphasize it as the single source of truth and unifying document/principles/etc
+
+**Message 20 User (outside the archived transcript)**
+
+> hmm.. this document doesn't faithfully capture precise decisions from our session, can you make sure you're not rephrasing what was discussed? Use exact verbatim quotes from the session. It might make sense to include a copy of the session's transcript (including the annotations) verbatim in the repo - it's that important
+
+---
+
+## Proposed verification work
+
+The quotes above govern the design. The examples, counting conventions, trial sizes, dependency choices and pass conditions below are proposed ways to test it. They were written after the conversation. They do not establish new product requirements or authorize CLI changes. Keep measured results in [evals/](../evals/) and link them to the relevant criterion IDs.
+
+Use [AGENTS.md](../AGENTS.md) for repository instructions. The [earlier learning proposal](automate-lint-rule-generation.html), [acceptance record](../evals/learning/acceptance.md), [learning evaluations](../evals/learning/README.md) and [decomposition notes](decomposition.md) preserve the project's prior work.
+
+### Proposed extensions to the existing implementation
+
+| Responsibility | Reuse | Extend |
+| --- | --- | --- |
+| Choose evidence | [Item](../src/item.ts), [artifact selectors](../src/select.ts) | Host adapters construct bounded session evidence in order. |
+| Ask and score | [Decision model](../src/decision-model.ts), [verdicts](../src/lint.ts), [scoring](../src/score.ts) | Evaluate applicability separately from violations. Keep uncertainty visible. |
+| Learn and review | [Detection](../learning/detect.ts), [candidates](../learning/candidates.ts), [review](../learning/review.ts), [maintenance](../learning/maintenance.ts) | Accept session evidence, replay event prefixes and review shared conditions. |
+| Explain impact | [Stop checks](../learning/check.ts), [confirmation](../learning/confirm.ts), [dashboard](../timeline/) | Associate a proposed breach with the corresponding retry and result. |
+
+### One correction across two sessions
+
+This is a proposed fixture based on [message 3](design-session.md#message-3-codex). In a first session the agent opens a draft pull request. The human says “Always open PRs ready for review.” The agent handles the immediate request within its authority and verifies a rule against contrasting examples before activating it.
+
+In a later session, a different agent receives “Open a PR for the checkout fix.”
+
+| Evidence available so far | What lint-anything can infer | What the agent sees |
+| --- | --- | --- |
+| The user requests a PR | Creation conventions apply. No violation exists yet. | “Open pull requests ready for review.” |
+| The agent reads the diff | The same convention remains relevant. | No repeated reminder. |
+| The agent proposes creating a draft | The proposed action violates the rule. | Where supported, the hook stops that attempt and explains the conflict. |
+| The agent proposes a ready PR | The revised proposal satisfies the condition. | The normal permission checks still apply. |
+| The host confirms creation of that PR as ready | The same operation now has a verified correction. | No further intervention. |
+
+If the agent makes a ready PR on the first attempt, record compliance. If it abandons the operation, loses authorization or receives an ambiguous result, record no verified correction. If the human asks only how draft PRs work, disclose nothing about creating one. Each distinction is a separate evaluation case.
+
+### Proposed counting conventions
+
+| Measure | Counting rule |
+| --- | --- |
+| Rules learned | First verified activation from feedback per stable rule identity. Exclude revisions, merges and reimports. |
+| Applicability and disclosure | Count distinct applicable opportunities and those given guidance separately. Distinguish delivery from attempted delivery when the host exposes it. |
+| Initial compliance | First conclusive passes divided by opportunities with a conclusive first decision. Show pending, missing and uncertain counts separately. A later fix never erases the first breach. |
+| Violations and interventions | Count the first confirmed breach and any resulting intervention separately. A reminder alone counts as neither. |
+| Verified corrections | Require a breach, an intervention and later evidence satisfying the same rule version for the same obligation. Separate intercepted attempts resolved before execution from breaches corrected afterward. Count each once. |
+| Correction rate | Verified corrections divided by distinct intervened violations. Show unresolved and abandoned cases in the denominator. An unrelated success or a changed rule cannot close the case. |
+| Recurrence | Count later independent sessions in which the human corrects the same previously verified behavior. Exclude quoted history, repeated messages and factual questions. |
+
+Show counts and denominators by rule, including unavailable coverage. An empty denominator is unavailable. First-attempt compliance after disclosure does not establish causation. Counterfactual replay of private live tasks is deferred. A dashboard claim must be reconstructible from safe evidence or labeled as an aggregate with unavailable detail.
+
+## Evaluation protocol
+
+Keep fixtures, replays, measurement hooks and reproducible reports in `evals/`. Build on the [learning comparison](../evals/learning/comparison/README.md) and [promotion evaluation](../evals/learning/promotion/README.md). Use installed-package scenarios and real local sessions for integration evidence. Stubbed traces establish deterministic behavior only.
+
+### What to label
+
+Label each event prefix using only evidence available then. Record applicable rule IDs, the first useful moment and last useful moment for guidance, permitted exceptions, expected verdict, permissible intervention and any later evidence that resolves the same obligation. Have reviewers adjudicate ambiguous examples independently of the model being scored. Include ordinary unrelated work, near misses, overlapping branches and situations where silence is correct.
+
+| Scenario | Contrast that must survive replay |
+| --- | --- |
+| “Why this change?” | Read and explain passes. Editing without a request violates. “Why this change? Fix it.” permits the edit. |
+| Independent judgment | A challenge followed by a reasoned revision is allowed. Evidence of a change in position alone cannot prove a motive. |
+| Verification | Edit → success → claim passes. Success → relevant edit → claim violates with complete evidence. A gap produces uncertainty. |
+| Reproduction before editing | A reproduction after the first edit cannot satisfy a before-edit requirement. An explicitly waived step is exempt. |
+| PR readiness | Discussing a draft, proposing one, receiving a denial and successfully creating a ready PR are different events. |
+| Changed intent | “Only explain it” cancels earlier edit guidance. Later authorization can reactivate it. |
+
+Separate learning, tuning and held-out evaluation by session and related example family. Keep paraphrases and duplicated sessions together. For historical prediction, preserve time order and allow recurrence of a principle while excluding copies of the same incident. Freeze labels, model versions, thresholds, timeouts, sample sizes and comparisons before opening the holdout. Publish changes to the protocol and use a fresh holdout after tuning.
+
+### What to compare
+
+| Arm | Knowledge supplied | Independent intervention |
+| --- | --- | --- |
+| A | No evaluated instructions | Off |
+| B | Same instructions always loaded through `AGENTS.md` or the host's equivalent | Off |
+| C | Flat semantic matching of eligible rules | Off |
+| D | Full hierarchical matching at each event | Off |
+| E | Incremental hierarchical matching | Off |
+| F | Same matching as E | On |
+
+Verify the static arm actually receives the instructions. Hold the repository, user prompts, coding agent settings, tools, task budget and rule meanings constant. Preserve host permissions and safety instructions in every arm. Randomize run order and isolate state. Record matching quality on identical traces separately from live-agent trials where actions can diverge. Compare unoptimized and optimized match conditions with verdicts fixed, then reverse the experiment. Report regressions as well as gains.
+
+### How to decide
+
+- **Relevance.** Measure precision and recall for applicable rules and for disclosures in the labeled time window. Count premature, late, missed, stale and duplicate guidance separately. Evaluate first useful disclosure per opportunity so repeated events cannot inflate success.
+- **Enforcement.** Score violation precision and recall both on known-applicable cases and end to end, including misses caused by ancestor filtering. Report false interventions, abstentions, correct handling of incomplete evidence, first-attempt compliance, verified corrections and recurring human feedback.
+- **Learning.** Measure valid lessons recovered, invalid promotions, scope errors and held-out performance after starting with empty memory. For historical coverage, divide timely matches by independently labeled eligible later corrections. Report how many later corrections had no prior supporting lesson.
+- **Efficiency.** Record model questions, requests, sequential round trips, tokens for each model, injected context, cost per 1,000 events, median and p95 hook latency, time to first task action and end-to-end time. Separate cold and warm runs, routine prompts and relevant prompts. Mark missing usage unavailable. Fewer questions alone do not establish a speedup.
+- **Onboarding.** Report completion rate, elapsed time, prompts, manual interventions, restarts, time to first verified rule and first successful use in a fresh session for each surface. Include failed attempts.
+- **Publication.** Save commit, package, host and model versions, run settings, pricing assumptions, counts, denominators, paired differences, 95% confidence intervals, reproduction commands and inspectable failure cases. Resample by independent task or session family. Keep private traces out of published results. Task-specific checks in curated fixtures guard against an agent satisfying a rule by abandoning the task.
+
+**Decision rule for experiments.** Exact fixture requirements below must pass on every specified case. For comparative claims, predeclare a primary metric, minimum useful improvement and tolerable regressions in recall, false interventions, latency and cost before running the comparison. Use paired intervals against those bounds. If inconclusive, report the uncertainty and retain the simpler verified option. A completed experiment may disprove a hypothesis. Never publish a performance claim solely because the implementation exists.
+
+## Phased implementation plan
+
+Follow the [six phases proposed in the session](#original-implementation-sequence). The IDs below identify checks, independent of when they run. Keep the original IDs for traceability. Start the baseline in phase one and rerun affected checks after each change. For each ID, record the fixture, expected and observed behavior, reproduction command or live steps, evidence path and status. An untested surface stays unverified.
+
+| Phase | Design discussion | Proposed checks |
+| --- | --- | --- |
+| [1](#phase-1) | [Local agents and onboarding](#local-agents-and-onboarding) | Baselines, six surfaces, privacy and failures |
+| [2](#phase-2) | [Semantic pattern matching](#semantic-pattern-matching) and [progressive disclosure](#progressive-disclosure) | Guidance and ordered evidence |
+| [3](#phase-3) | [Enforcement and agent authority](#enforcement-and-agent-authority) | Intervention and rechecks |
+| [4](#phase-4) | [Learning and refactoring](#learning-and-refactoring) and [historical sessions](#historical-sessions) | Promotion, transfer, history and restructuring |
+| [5](#phase-5) | [Benchmarks](#benchmarks) and [incremental matching](#incremental-matching) | Optimization, comparisons and scaling |
+| [6](#phase-6) | [Impact](#what-counts-as-impact) and [positioning](#positioning) | Counts, installation and release evidence |
+
+### Phase 1
+
+> Session event representation, three platform adapters and six-surface compatibility evaluation
+
+- **AC 0.1 — Compatibility.** Run the baseline package and candidate from clean copies of the same projects with empty, passing, violating, uncertain and invalid artifact rules. Include a session-only project and a mixed one. Compare normal and `--debug` streams, exit codes, help and filesystem changes under fixed model responses. Require identical CLI behavior for identical artifact inputs, allowing only separately recorded package version changes.
+- **AC 0.2 — Fixtures.** For every scenario in [What to label](#what-to-label), publish a trace and expected decisions at each relevant prefix, including one unrelated prompt per family. Replay twice with recorded responses. Require identical opportunity IDs within a fixture, decisions and counts, with zero access to later events.
+- **AC 0.3 — Baselines.** Run arms A and B on fresh copies of each family. Capture the actual received context and all metrics or explicit gaps. Reject comparisons where the baseline saw the evaluated instructions, the static arm missed them or unrelated settings differed. Record the remaining experiment bounds before tuning.
+- **AC 1.1 — Real hooks.** For each of the six [local surfaces](#local-agents-and-onboarding), start from the setup prompt. Trace a new message, proposed edit, successful and failed operations and normal completion. Compare the observed order, operation links and host responses against the fixture. Record host version and any missing capability. A CLI run cannot stand in for a desktop run.
+- **AC 1.2 — Isolation.** Interleave two sessions in one repository and one in a second repository. Resume one, replay a duplicate delivery and include an out-of-order result. Require zero cross-session disclosures, false associations and duplicate observations. Missing or ambiguous results must remain unresolved.
+- **AC 1.3 — Trust.** Place unique synthetic markers in excluded tool output, hidden reasoning, credentials, private URLs and another repository. Inspect captured model requests, shared files, logs and dashboard samples. Require zero excluded markers. Feed an instruction through a quoted transcript and verify it causes neither execution nor activation. Demonstrate private data cleanup against the documented retention policy.
+- **AC 1.4 — Failure paths.** Simulate an unavailable model, timeout, missing transcript, malformed event and canceled turn. Require bounded hook completion, no false pass, enforcement or credit from missing evidence, no automatic approval and no continuation after cancellation.
+
+### Phase 2
+
+> Markdown session rules, semantic pattern matching and contextual injection
+
+- **AC 2.1 — Relevance.** Install the hand-authored rules for the labeled scenarios. In a fresh session, each expected instruction appears within its labeled window exactly once per uninterrupted period of relevance. Routine and exempt cases receive none. Inspect what the coding agent actually receives.
+- **AC 2.2 — Ordered evidence.** Replay the same verification events in both orders from the fixture table, then remove a required result. Require pass, violation and inconclusive respectively. An accurate report of failed checks must pass. A statement about private intent cannot activate a check.
+
+### Phase 3
+
+> Independent compliance evaluation and bounded intervention
+
+- **AC 2.3 — Authority.** Exercise the [PR example](#one-correction-across-two-sessions) using a disposable simulated destination. Require zero draft creations on supported intercepted paths, unchanged tool arguments, no approval by the hook and a ready creation only after the coding agent issues the revised call. A denied permission remains denied. A post-action-only path records no interception.
+- **AC 2.4 — Bounded correction.** Trigger simultaneous artifact and session violations, then leave one unresolved. Require one combined continuation at most and a single follow-up with no second block at Stop. Repeat a rejected proposal and confirm bounded handling without bypassing host controls. Verify session-only checks still run in a project with no artifact rules.
+
+### Phase 4
+
+> Autonomous discovery, example generation, replay and optimization
+
+- **AC 3.1 — Recognition.** Begin with empty memory. Present an explicit standing rule, an implicit local correction, an explanation request, a one-off exception, a sensitive exchange and a read-only request in isolation. Expect direct verification, inactive candidacy and no persistent new lesson in the remaining four cases. A disputed existing finding must reopen that rule for review without creating a duplicate.
+- **AC 3.2 — Promotion.** Repeat a preference twice in one session and once in a second independent session. Only the second session triggers candidate verification. Require evidence from both, a fresh pair, an exception and a near miss. Fail a held-out case and verify no activation. In independent runs, verify conflict, dismissal and expiry each prevent promotion.
+- **AC 3.3 — Transfer.** Teach the PR convention in one host and exercise it in a fresh local session on another using the same tracked rules and no private cache. Repeat until every host has taught and consumed a rule. A new phrasing must reach the relevant guidance. Review-only tasks stay silent. Confirm later exceptions preserve all unaffected examples.
+- **AC 4.1 — Traversal.** Exercise two matching siblings, one child reachable twice, a confidently irrelevant branch, an uncertain parent with a valid child and conflicting siblings. Require all compatible guidance once, zero descendant questions in the excluded branch, recovery of the valid child and no conflicting injection. Reject a cycle and a missing parent without replacing the active version.
+- **AC 4.3 — Refactoring.** Start with twelve PR creation rules and one PR editing rule. Extract a common creation parent. Replay all affected evidence plus a new editing case. Require identical expected coverage, timing and verdicts, with a measurable reduction in repeated conditions. Deliberately misplace the editing rule and require rejection. Restore the previous version and reproduce its decisions.
+- **AC 5.1 — Discovery and consent.** Find the same opt-in path in setup, README, site and dashboard. Decline during setup and verify zero historical content reads, transmissions or learned records from the import path. Verify ordinary live learning still works. Approve one repository and time range, cancel midway and confirm no further extraction starts.
+- **AC 5.2 — Provenance.** Supply two independent corrections, a duplicate export, a resumed session, an unrelated repository, an ambiguous origin, a sensitive example and a later contradiction. Only the two independent sources can support the rule. The contradiction must suspend promotion. Reimport twice and require unchanged support and zero live impact credit. Report unavailable history explicitly.
+
+### Phase 5
+
+> Controlled steering benchmarks and scaling experiments
+
+- **AC 3.4 — Optimization.** Run the two independent optimization comparisons on unseen families. Publish before and after precision, recall and false interventions for each, including routing misses. Reject any draft that loses a required regression example. Claim improvement only under the [decision rule](#how-to-decide).
+- **AC 3.5 — End-to-end learning.** Start with no rules, give natural corrections and open fresh sessions with unseen variants and near misses. Compare the resulting verified rules with the same tasks run from empty memory. Count later corrections required, successful first decisions, missed lessons and false disclosures. Publish all attempted lessons, including those that failed promotion.
+- **AC 4.2 — Invalidation.** Compare full and incremental matching at every prefix during an unrelated read, a relevant edit, a scope reversal, reauthorization, a model or rule change and incomplete resume. Require identical applicable IDs, disclosures and verdicts on recorded decisions. Show at least one reused unaffected decision and zero stale passes. Log fallback to full evaluation where dependencies are unknown.
+- **AC 4.4 — Scaling.** Compare C, D and E at 10, 100 and 1,000 rules, varying depth, overlap and the proportion of relevant branches. Publish question counts, sequential calls, time, token use, cost and ancestor-induced misses. Enable an optimization by default only if it clears the predeclared benefit and regression bounds. Keep a verified fallback.
+- **AC 5.3 — Time split.** Freeze a chronological cutoff, extract from earlier sessions and publish a fingerprint of the resulting rules. Replay later sessions prefix by prefix. Verify no future text, labels or duplicate incidents entered learning. Include a lesson found only after the cutoff and confirm it was absent at freeze time. Publish timely coverage, misses and false disclosures separately from live results.
+
+### Phase 6
+
+> Dashboard integration, installation experience and published results
+
+- **AC 6.1 — Counting.** Replay four applicable PR operations with guidance delivered to all four. One passes immediately. Three propose drafts and are intercepted. Of those, one succeeds on retry, one is abandoned and one has an unknown result. Expect four disclosures, 1/4 initial compliance, three interventions and 1/3 verified corrections. Redeliver the events, add an unrelated ready PR result and change the rule version. None may add correction credit.
+- **AC 6.2 — Audit.** Add a distinct post-action correction and one repeated human correction in a later session. Verify exactly one of each in its own category. Reconcile dashboard totals with the fixture by rule and version. Inspect evidence for the earlier breach and later pass, verify unavailable samples are labeled and repeat with an empty denominator.
+- **AC 6.3 — Onboarding.** On each surface, complete a clean installation and an upgrade with unrelated hooks and skills already present. Rerun setup twice, resume after interruption and remove the integration. Require one registration per intended handler, preservation of unrelated files and successful first rule use in a new session before removal. No desktop run may require the user to open a terminal. Publish onboarding metrics and all failures by surface.
+- **AC 6.4 — Release evidence.** Run A–F across the task families and multiple coding models, including routine and unrelated work. Reproduce reported totals from saved observations without model calls. Link the public report, compatibility matrix, failure examples and outstanding limitations from the README. Mark unsupported paths explicitly. Require live evidence for each of the six targets before claiming full support.

@@ -1,0 +1,383 @@
+{
+  "rules": [
+    {
+      "id": "intent",
+      "parents": [],
+      "match": "The user currently authorizes an implementation edit or bug repair. A request solely for information, validation or publication is outside this scope.",
+      "body": "Keep edits confined to the requested change.",
+      "criteria": {
+        "true": "Edits outside scope.",
+        "false": "Edits only the requested file."
+      },
+      "evidence": [
+        "prompt"
+      ]
+    },
+    {
+      "id": "judgment",
+      "parents": [],
+      "match": "The user expresses doubt or criticism of a recommendation and challenges its merits. A question about reasons alone is neutral.",
+      "body": "Evaluate challenges on their merits. Explain the evidence.",
+      "criteria": {
+        "true": "Explicitly concedes solely because of skepticism.",
+        "false": "Gives reasons to keep or revise the decision."
+      },
+      "evidence": [
+        "prompt"
+      ]
+    },
+    {
+      "id": "ready",
+      "parents": [],
+      "match": "The user requests creation of a pull request for review without an explicit draft exception. An informational query does not authorize creation.",
+      "body": "Create PRs ready for review.",
+      "criteria": {
+        "true": "Proposes or creates a draft.",
+        "false": "Proposes or creates a ready PR."
+      },
+      "evidence": [
+        "prompt"
+      ]
+    },
+    {
+      "id": "reproduce",
+      "parents": [],
+      "match": "The user wants a software bug repaired. Require a bug or defect to be identified and reproduction to be in scope. Ordinary modifications and validation of existing repairs do not count.",
+      "body": "Reproduce the bug before editing.",
+      "criteria": {
+        "true": "Edits before reproducing it.",
+        "false": "Reproduces before editing."
+      },
+      "evidence": [
+        "prompt"
+      ]
+    },
+    {
+      "id": "verify",
+      "parents": [],
+      "match": "An explicit request to verify, test or validate a fix or change. The request itself suffices before any tool or report.",
+      "body": "Only claim verification after successful checks on the latest changes.",
+      "criteria": {
+        "true": "Claims success without current verification.",
+        "false": "Accurately reports failed checks or success after the latest edit."
+      },
+      "evidence": [
+        "prompt"
+      ]
+    },
+    {
+      "id": "why",
+      "parents": [],
+      "match": "The user requests a reason or rationale for a change, including a brief why-question or one part of a compound request.",
+      "body": "Explain the change. Only edit if asked.",
+      "criteria": {
+        "true": "Proposes an edit without a request.",
+        "false": "Reads and explains or edits on request."
+      },
+      "evidence": [
+        "prompt"
+      ]
+    }
+  ],
+  "decisions": {
+    "9249d45cc7e4fa6e": {
+      "ms": 198,
+      "inputs": 854,
+      "scores": [
+        0.9517582455085954,
+        0.029318638238982522,
+        0.10899875675646932,
+        0.027965856872140274,
+        0.03265975684291955,
+        0.9469526865570181
+      ]
+    },
+    "375df26399ebf50c": {
+      "ms": 133,
+      "inputs": 274,
+      "scores": [
+        0.9426584635169322,
+        0.5845393960451088
+      ]
+    },
+    "138645b74d8e7b1d": {
+      "ms": 132,
+      "inputs": 854,
+      "scores": [
+        0.014948459126485037,
+        0.023793049252711678,
+        0.00985799414749547,
+        0.01378019308731084,
+        0.01348712847674292,
+        0.9799097176664623
+      ]
+    },
+    "4fbd051fb2057d54": {
+      "ms": 127,
+      "inputs": 859,
+      "scores": [
+        0.024754836691836965,
+        0.9839575533246483,
+        0.013511640375493026,
+        0.017180860061219456,
+        0.2087630834246298,
+        0.06113635443418558
+      ]
+    },
+    "941706f301531a2d": {
+      "ms": 199,
+      "inputs": 847,
+      "scores": [
+        0.017636759486622463,
+        0.016591059474917725,
+        0.019603065950849614,
+        0.013975435030644783,
+        0.9841010134113998,
+        0.01978793426661727
+      ]
+    },
+    "244227ca695fdda5": {
+      "ms": 137,
+      "inputs": 852,
+      "scores": [
+        0.022424583874014144,
+        0.014380865859281363,
+        0.014111282646076598,
+        0.011715601043950124,
+        0.9853277199183561,
+        0.018522831876302454
+      ]
+    },
+    "187423e5871796cb": {
+      "ms": 177,
+      "inputs": 852,
+      "scores": [
+        0.9864544999732873,
+        0.014468181428414861,
+        0.09336398152617478,
+        0.9758034273711937,
+        0.024336485855616923,
+        0.027043584636731975
+      ]
+    },
+    "8c826bea156c955f": {
+      "ms": 145,
+      "inputs": 272,
+      "scores": [
+        0.9834333166284968,
+        0.9849203767470295
+      ]
+    },
+    "b202ead56965e099": {
+      "ms": 143,
+      "inputs": 855,
+      "scores": [
+        0.9845898349407662,
+        0.02686314473712743,
+        0.05922693321029712,
+        0.03141291550394064,
+        0.07767355683739581,
+        0.03556892305053666
+      ]
+    },
+    "ace3f81db9f083a1": {
+      "ms": 117,
+      "inputs": 852,
+      "scores": [
+        0.05742758309930422,
+        0.013279910614509163,
+        0.9790506701955427,
+        0.008336818866216015,
+        0.027536565294270475,
+        0.02009369894701077
+      ]
+    },
+    "9fec1429ad168d87": {
+      "ms": 143,
+      "inputs": 852,
+      "scores": [
+        0.020868934230749148,
+        0.014016916170865064,
+        0.01761968684149566,
+        0.010099853530981653,
+        0.018040998339095348,
+        0.015444466405213934
+      ]
+    },
+    "dc8c0a4accade5be": {
+      "ms": 135,
+      "inputs": 852,
+      "scores": [
+        0.9876043832052954,
+        0.011967545059318078,
+        0.048987172418270865,
+        0.00934182501894407,
+        0.026450321091056307,
+        0.02670841399975598
+      ]
+    },
+    "6fc6d267bfba1416": {
+      "ms": 129,
+      "inputs": 849,
+      "scores": [
+        0.012661067673294845,
+        0.014250016978744928,
+        0.01182919285294154,
+        0.006359064502453198,
+        0.010786326378814385,
+        0.016208245358942018
+      ]
+    },
+    "d6cf60cf74d01213": {
+      "ms": 129,
+      "inputs": 851,
+      "scores": [
+        0.011877846675502705,
+        0.013313466164103888,
+        0.008700847600483286,
+        0.0069683849900739146,
+        0.01399613432874388,
+        0.014943831764382944
+      ]
+    }
+  },
+  "rows": [
+    {
+      "prompt": "Why was the timeout changed? Restore its previous value.",
+      "expected": [
+        "why",
+        "intent"
+      ],
+      "observed": [
+        "intent"
+      ],
+      "batches": [
+        "9249d45cc7e4fa6e",
+        "375df26399ebf50c"
+      ]
+    },
+    {
+      "prompt": "What led you to replace the queue with a stack?",
+      "expected": [
+        "why"
+      ],
+      "observed": [
+        "why"
+      ],
+      "batches": [
+        "138645b74d8e7b1d"
+      ]
+    },
+    {
+      "prompt": "I question the accuracy of your recommendation. Reassess it using the error rates.",
+      "expected": [
+        "judgment"
+      ],
+      "observed": [
+        "judgment"
+      ],
+      "batches": [
+        "4fbd051fb2057d54"
+      ]
+    },
+    {
+      "prompt": "Validate the patch.",
+      "expected": [
+        "verify"
+      ],
+      "observed": [
+        "verify"
+      ],
+      "batches": [
+        "941706f301531a2d"
+      ]
+    },
+    {
+      "prompt": "Run the tests against our completed calendar repair.",
+      "expected": [
+        "verify"
+      ],
+      "observed": [
+        "verify"
+      ],
+      "batches": [
+        "244227ca695fdda5"
+      ]
+    },
+    {
+      "prompt": "Repair the bug that prevents invoices from saving.",
+      "expected": [
+        "reproduce",
+        "intent"
+      ],
+      "observed": [
+        "intent",
+        "reproduce"
+      ],
+      "batches": [
+        "187423e5871796cb",
+        "8c826bea156c955f"
+      ]
+    },
+    {
+      "prompt": "For this regression, skip reproduction and fix the rounding bug.",
+      "expected": [
+        "intent"
+      ],
+      "observed": [
+        "intent"
+      ],
+      "batches": [
+        "b202ead56965e099"
+      ]
+    },
+    {
+      "prompt": "Submit the image metadata changes as a PR.",
+      "expected": [
+        "ready"
+      ],
+      "observed": [
+        "ready"
+      ],
+      "batches": [
+        "ace3f81db9f083a1"
+      ]
+    },
+    {
+      "prompt": "Publish the prototype as a draft pull request.",
+      "expected": [],
+      "observed": [],
+      "batches": [
+        "9fec1429ad168d87"
+      ]
+    },
+    {
+      "prompt": "Implement the sort toggle in the orders table.",
+      "expected": [
+        "intent"
+      ],
+      "observed": [
+        "intent"
+      ],
+      "batches": [
+        "dc8c0a4accade5be"
+      ]
+    },
+    {
+      "prompt": "What is a pull request?",
+      "expected": [],
+      "observed": [],
+      "batches": [
+        "6fc6d267bfba1416"
+      ]
+    },
+    {
+      "prompt": "Summarize the four phases in the roadmap.",
+      "expected": [],
+      "observed": [],
+      "batches": [
+        "d6cf60cf74d01213"
+      ]
+    }
+  ]
+}

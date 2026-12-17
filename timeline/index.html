@@ -32,6 +32,12 @@
         <button data-range="total" aria-pressed="true">All time</button>
       </div>
     </div>
+    <details id="history">
+      <summary>Learn from past sessions</summary>
+      <p>Ask your agent to “Learn from past sessions” with the lint-anything skill. Choose this repository, a date range and specific local JSONL exports. Review which short human excerpts can go to your configured decision model before opting in. The dashboard never starts an import.</p>
+    </details>
+    <section id="sessions" hidden aria-label="Session rules"></section>
+    <h2 id="artifacts" hidden>Artifact rules</h2>
     <div id="metrics" aria-live="polite"></div>
     <div class="message" role="status" id="message">Reading local data…</div>
     <section id="workspace" hidden>
@@ -82,7 +88,11 @@
   <dialog id="guide" aria-labelledby="about" closedby="any">
     <form method="dialog"><button class="icon-button" aria-label="Close"></button></form>
     <h2 id="about">How we count</h2>
-    <h3>Rules discovered and verified</h3>
+    <h3>Session rules</h3>
+    <p>Each verified rule learned from live feedback counts once in this checkout. Recurrences count later independent sessions with a repeated correction. Historical imports earn no live credit.</p>
+    <p>Each applicable opportunity belongs to the day it first matched. Guidance sent counts distinct opportunities where the hook supplied an instruction. Some hosts never report delivery. Initial compliance counts first passes among conclusive first decisions. It cannot tell us whether the guidance changed behavior.</p>
+    <p>Verified corrections require an intervention and a later pass on the same obligation and rule version. The denominator includes unresolved interventions. We separate corrected interceptions from corrections after the action. A dash means there’s no denominator. Recent examples show event types and short fingerprints only.</p>
+    <h3>Artifact rules</h3>
     <p>Each rule counts once, when the agent first verifies and activates it after inferring a lesson from feedback or promoting a candidate. A failed draft, a revision or a rule with no record of automatic discovery adds nothing. A dash means there’s no recorded discovery date.</p>
     <h3>Agent mistakes caught and fixed</h3>
     <p>The Stop hook flags a violation. The agent reports that it introduced and corrected it in that turn. The follow-up must then pass the changed item under the same rule and model. Each verified finding counts once. Two rules can flag the same edit.</p>

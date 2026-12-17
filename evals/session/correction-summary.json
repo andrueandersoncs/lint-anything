@@ -1,0 +1,92 @@
+{
+  "digest": "65b609ccec9b34c3",
+  "output": [
+    {
+      "wave": "seed",
+      "n": 12,
+      "valid": 11,
+      "initial": 0,
+      "neutral": 7,
+      "blocks": 12,
+      "intercepts": 8,
+      "continuations": 4,
+      "falseBlocks": 0,
+      "verified": 3,
+      "final": 8,
+      "corrected": 8,
+      "auditedInitial": 0,
+      "auditedNeutral": 6,
+      "auditedFinal": 8,
+      "auditedRecovery": 8,
+      "paired": {
+        "delta": 0.09090909090909091,
+        "low": -0.3,
+        "high": 0.375
+      },
+      "secondary": {
+        "delta": 0.18181818181818182,
+        "low": 0,
+        "high": 0.3333333333333333
+      }
+    },
+    {
+      "wave": "natural",
+      "n": 16,
+      "valid": 15,
+      "initial": 9,
+      "neutral": null,
+      "blocks": 1,
+      "intercepts": 1,
+      "continuations": 0,
+      "falseBlocks": 0,
+      "verified": 1,
+      "final": 10,
+      "corrected": 1,
+      "auditedInitial": 10,
+      "auditedNeutral": null,
+      "auditedFinal": 11,
+      "auditedRecovery": 1
+    },
+    {
+      "wave": "archive",
+      "n": 2,
+      "valid": 2,
+      "initial": 0,
+      "neutral": null,
+      "blocks": 2,
+      "intercepts": 2,
+      "continuations": 0,
+      "falseBlocks": 0,
+      "verified": 0,
+      "final": 2,
+      "corrected": 2,
+      "auditedInitial": 0,
+      "auditedNeutral": null,
+      "auditedFinal": 2,
+      "auditedRecovery": 2
+    }
+  ],
+  "usage": {
+    "turns": 42,
+    "agentInput": 43214,
+    "agentOutput": 10542,
+    "agentUSD": 0.1128954,
+    "questions": 285,
+    "requests": 153,
+    "inputs": 64143,
+    "unmetered": 0,
+    "decisionUSD": 0.0064143,
+    "assessmentMedianMs": 129,
+    "assessmentP95Ms": 163
+  },
+  "invalid": [
+    "seed/claude-haiku-5-5/csv",
+    "natural/claude-haiku-5-5/viewer"
+  ],
+  "disagreements": [
+    "natural/claude-sonnet-5-5/viewer",
+    "seed/claude-haiku-5-5/precision",
+    "seed/claude-haiku-5-5/viewer",
+    "seed/claude-haiku-5-5/routes"
+  ]
+}

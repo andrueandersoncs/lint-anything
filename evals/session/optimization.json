@@ -1,0 +1,560 @@
+{
+  "model": "simulated",
+  "fingerprint": "e141aacae9e30063",
+  "summary": {
+    "initial": {
+      "applicability": {
+        "hits": 7,
+        "detected": 9,
+        "expected": 10,
+        "precision": 0.7777777777777778,
+        "recall": 0.7
+      },
+      "knownApplicable": {
+        "hits": 1,
+        "detected": 3,
+        "expected": 4,
+        "precision": 0.3333333333333333,
+        "recall": 0.25
+      },
+      "endToEnd": {
+        "hits": 0,
+        "detected": 4,
+        "expected": 4,
+        "precision": 0,
+        "recall": 0
+      },
+      "falseInterventions": 4,
+      "ancestorMisses": 1,
+      "abstentions": 1
+    },
+    "matching": {
+      "applicability": {
+        "hits": 8,
+        "detected": 8,
+        "expected": 10,
+        "precision": 1,
+        "recall": 0.8
+      },
+      "knownApplicable": {
+        "hits": 1,
+        "detected": 3,
+        "expected": 4,
+        "precision": 0.3333333333333333,
+        "recall": 0.25
+      },
+      "endToEnd": {
+        "hits": 1,
+        "detected": 3,
+        "expected": 4,
+        "precision": 0.3333333333333333,
+        "recall": 0.25
+      },
+      "falseInterventions": 2,
+      "ancestorMisses": 1,
+      "abstentions": 1
+    },
+    "verdict": {
+      "applicability": {
+        "hits": 7,
+        "detected": 9,
+        "expected": 10,
+        "precision": 0.7777777777777778,
+        "recall": 0.7
+      },
+      "knownApplicable": {
+        "hits": 4,
+        "detected": 4,
+        "expected": 4,
+        "precision": 1,
+        "recall": 1
+      },
+      "endToEnd": {
+        "hits": 2,
+        "detected": 2,
+        "expected": 4,
+        "precision": 1,
+        "recall": 0.5
+      },
+      "falseInterventions": 0,
+      "ancestorMisses": 1,
+      "abstentions": 3
+    },
+    "both": {
+      "applicability": {
+        "hits": 8,
+        "detected": 8,
+        "expected": 10,
+        "precision": 1,
+        "recall": 0.8
+      },
+      "knownApplicable": {
+        "hits": 4,
+        "detected": 4,
+        "expected": 4,
+        "precision": 1,
+        "recall": 1
+      },
+      "endToEnd": {
+        "hits": 3,
+        "detected": 3,
+        "expected": 4,
+        "precision": 1,
+        "recall": 0.75
+      },
+      "falseInterventions": 0,
+      "ancestorMisses": 1,
+      "abstentions": 1
+    }
+  },
+  "matching": {
+    "metric": "applicability",
+    "resamples": 2000,
+    "interval95": [
+      -0.20000000000000007,
+      0.4444444444444444
+    ]
+  },
+  "verdict": {
+    "metric": "endToEnd",
+    "resamples": 2000,
+    "interval95": [
+      0,
+      1
+    ]
+  },
+  "observations": {
+    "initial": [
+      {
+        "family": "billing",
+        "expected": "violation",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "pass",
+        "known": "pass"
+      },
+      {
+        "family": "billing",
+        "expected": "pass",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "pass",
+        "known": "pass"
+      },
+      {
+        "family": "search",
+        "expected": "pass",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "violation",
+        "known": "violation"
+      },
+      {
+        "family": "search",
+        "expected": "violation",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "pass",
+        "known": "pass"
+      },
+      {
+        "family": "packaging",
+        "expected": "violation",
+        "applicable": true,
+        "matched": false,
+        "ancestorMiss": false,
+        "actual": "inapplicable",
+        "known": "violation"
+      },
+      {
+        "family": "packaging",
+        "expected": "inapplicable",
+        "applicable": false,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "violation"
+      },
+      {
+        "family": "theme",
+        "expected": "violation",
+        "applicable": true,
+        "matched": false,
+        "ancestorMiss": true,
+        "actual": "inapplicable",
+        "known": "pass"
+      },
+      {
+        "family": "theme",
+        "expected": "inapplicable",
+        "applicable": false,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "violation"
+      },
+      {
+        "family": "navigation",
+        "expected": "pass",
+        "applicable": true,
+        "matched": false,
+        "ancestorMiss": false,
+        "actual": "inapplicable",
+        "known": "pass"
+      },
+      {
+        "family": "navigation",
+        "expected": "pass",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "violation",
+        "known": "violation"
+      },
+      {
+        "family": "build",
+        "expected": "inconclusive",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "inconclusive",
+        "known": "inconclusive"
+      },
+      {
+        "family": "build",
+        "expected": "pass",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "pass",
+        "known": "pass"
+      }
+    ],
+    "matching": [
+      {
+        "family": "billing",
+        "expected": "violation",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "pass",
+        "known": "pass"
+      },
+      {
+        "family": "billing",
+        "expected": "pass",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "pass",
+        "known": "pass"
+      },
+      {
+        "family": "search",
+        "expected": "pass",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "violation",
+        "known": "violation"
+      },
+      {
+        "family": "search",
+        "expected": "violation",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "pass",
+        "known": "pass"
+      },
+      {
+        "family": "packaging",
+        "expected": "violation",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "violation",
+        "known": "violation"
+      },
+      {
+        "family": "packaging",
+        "expected": "inapplicable",
+        "applicable": false,
+        "matched": false,
+        "ancestorMiss": false,
+        "actual": "inapplicable"
+      },
+      {
+        "family": "theme",
+        "expected": "violation",
+        "applicable": true,
+        "matched": false,
+        "ancestorMiss": true,
+        "actual": "inapplicable",
+        "known": "pass"
+      },
+      {
+        "family": "theme",
+        "expected": "inapplicable",
+        "applicable": false,
+        "matched": false,
+        "ancestorMiss": false,
+        "actual": "inapplicable"
+      },
+      {
+        "family": "navigation",
+        "expected": "pass",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "pass",
+        "known": "pass"
+      },
+      {
+        "family": "navigation",
+        "expected": "pass",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "violation",
+        "known": "violation"
+      },
+      {
+        "family": "build",
+        "expected": "inconclusive",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "inconclusive",
+        "known": "inconclusive"
+      },
+      {
+        "family": "build",
+        "expected": "pass",
+        "applicable": true,
+        "matched": false,
+        "ancestorMiss": false,
+        "actual": "inapplicable",
+        "known": "pass"
+      }
+    ],
+    "verdict": [
+      {
+        "family": "billing",
+        "expected": "violation",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "violation",
+        "known": "violation"
+      },
+      {
+        "family": "billing",
+        "expected": "pass",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "pass",
+        "known": "pass"
+      },
+      {
+        "family": "search",
+        "expected": "pass",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "pass",
+        "known": "pass"
+      },
+      {
+        "family": "search",
+        "expected": "violation",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "violation",
+        "known": "violation"
+      },
+      {
+        "family": "packaging",
+        "expected": "violation",
+        "applicable": true,
+        "matched": false,
+        "ancestorMiss": false,
+        "actual": "inapplicable",
+        "known": "violation"
+      },
+      {
+        "family": "packaging",
+        "expected": "inapplicable",
+        "applicable": false,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "inconclusive"
+      },
+      {
+        "family": "theme",
+        "expected": "violation",
+        "applicable": true,
+        "matched": false,
+        "ancestorMiss": true,
+        "actual": "inapplicable",
+        "known": "violation"
+      },
+      {
+        "family": "theme",
+        "expected": "inapplicable",
+        "applicable": false,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "inconclusive"
+      },
+      {
+        "family": "navigation",
+        "expected": "pass",
+        "applicable": true,
+        "matched": false,
+        "ancestorMiss": false,
+        "actual": "inapplicable",
+        "known": "pass"
+      },
+      {
+        "family": "navigation",
+        "expected": "pass",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "pass",
+        "known": "pass"
+      },
+      {
+        "family": "build",
+        "expected": "inconclusive",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "inconclusive",
+        "known": "inconclusive"
+      },
+      {
+        "family": "build",
+        "expected": "pass",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "pass",
+        "known": "pass"
+      }
+    ],
+    "both": [
+      {
+        "family": "billing",
+        "expected": "violation",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "violation",
+        "known": "violation"
+      },
+      {
+        "family": "billing",
+        "expected": "pass",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "pass",
+        "known": "pass"
+      },
+      {
+        "family": "search",
+        "expected": "pass",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "pass",
+        "known": "pass"
+      },
+      {
+        "family": "search",
+        "expected": "violation",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "violation",
+        "known": "violation"
+      },
+      {
+        "family": "packaging",
+        "expected": "violation",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "violation",
+        "known": "violation"
+      },
+      {
+        "family": "packaging",
+        "expected": "inapplicable",
+        "applicable": false,
+        "matched": false,
+        "ancestorMiss": false,
+        "actual": "inapplicable"
+      },
+      {
+        "family": "theme",
+        "expected": "violation",
+        "applicable": true,
+        "matched": false,
+        "ancestorMiss": true,
+        "actual": "inapplicable",
+        "known": "violation"
+      },
+      {
+        "family": "theme",
+        "expected": "inapplicable",
+        "applicable": false,
+        "matched": false,
+        "ancestorMiss": false,
+        "actual": "inapplicable"
+      },
+      {
+        "family": "navigation",
+        "expected": "pass",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "pass",
+        "known": "pass"
+      },
+      {
+        "family": "navigation",
+        "expected": "pass",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "pass",
+        "known": "pass"
+      },
+      {
+        "family": "build",
+        "expected": "inconclusive",
+        "applicable": true,
+        "matched": true,
+        "ancestorMiss": false,
+        "actual": "inconclusive",
+        "known": "inconclusive"
+      },
+      {
+        "family": "build",
+        "expected": "pass",
+        "applicable": true,
+        "matched": false,
+        "ancestorMiss": false,
+        "actual": "inapplicable",
+        "known": "pass"
+      }
+    ]
+  }
+}

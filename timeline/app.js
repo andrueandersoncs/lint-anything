@@ -1,6 +1,7 @@
 import { el, icon, format, shortDate, date } from "./dom.js"
 import { recentFixes } from "./inspection.js"
 import { sample, sampleReview, sampleFixes } from "./example.js"
+import { showSessions } from "./session-view.js"
 
 const $ = selector => document.querySelector(selector)
 const isExample = new URLSearchParams(location.search).has("example")
@@ -79,6 +80,10 @@ function overview(requested = 0) {
     catalogue.set(entry.rule, entry)
   }
   rows = Array.from(catalogue.values())
+  showSessions($("#sessions"), data.sessions, period, days[0])
+  const withSessions = !$("#sessions").hidden
+  $("#artifacts").hidden = !withSessions || !rows.length
+  $("#metrics").hidden = withSessions && !rows.length
   const found = rows.filter(r => r.discovered).length
   const fixed = rows.reduce((sum, r) => sum + r.fixes, 0)
   $("#metrics").replaceChildren(
@@ -87,12 +92,12 @@ function overview(requested = 0) {
     metric("fixed", "Agent mistakes caught and fixed", fixed, days, new Map(daily.map(r => [r.day, r.count])),
       "Flagged by lint-anything, fixed by your agents and rechecked."))
   for (const button of $("#ranges").children) button.setAttribute("aria-pressed", String(button.dataset.range === period))
-  $("#message").hidden = Boolean(rows.length)
+  $("#message").hidden = Boolean(rows.length) || withSessions
   $("#workspace").hidden = !rows.length
   if (!rows.length) {
     const link = el("a", "cta", "Explore an example")
     link.href = $("#example").href
-    $("#message").replaceChildren(el("h2", "", "No rules yet"),
+    $("#message").replaceChildren(el("h2", "", "No impact recorded yet"),
       el("p", "", "Teach your agent a rule and refresh to see its impact here."), link)
   }
   showRules(requested)
@@ -295,6 +300,9 @@ function showLocked() {
   $("#detail").hidden = true
   $("#dashboard").hidden = false
   $("#workspace").hidden = true
+  $("#sessions").hidden = true
+  $("#sessions").replaceChildren()
+  $("#artifacts").hidden = true
   $("#metrics").replaceChildren()
   $("#project").replaceChildren()
   document.title = "Project impact · lint-anything"

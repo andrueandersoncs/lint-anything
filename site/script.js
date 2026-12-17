@@ -20,8 +20,8 @@ function showCopyState(copied) {
     button.classList.toggle("copied", copied);
     button.querySelector("span").textContent = copied ? "Prompt copied" : "Copy setup prompt";
   }
-  instructions.textContent = copied ? "Now paste it into Codex or Claude Code in your project." : initialHint;
-  copyHint.textContent = copied ? "Paste into Codex or Claude Code in your project." : "";
+  instructions.textContent = copied ? "Now paste it into Codex, Claude Code or Antigravity in your project." : initialHint;
+  copyHint.textContent = copied ? "Paste into Codex, Claude Code or Antigravity in your project." : "";
 }
 
 // Preview, clipboard, and manual selection always use the same text.

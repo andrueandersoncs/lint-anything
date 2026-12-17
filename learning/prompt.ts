@@ -5,7 +5,9 @@ import { detect, type Detection } from "./detect.ts"
 import { candidateSummaries, expireCandidates } from "./catalog.ts"
 import { overlap, policySummaries } from "./maintenance.ts"
 import { expireFeedback, rememberPrompt } from "../timeline/feedback.ts"
-import { discardPending } from "../timeline/activity.ts"
+import { runHook } from "../session/runtime.ts"
+import { safeText } from "../session/privacy.ts"
+import type { Hook } from "../session/types.ts"
 
 const guidance = {
   "false-positive":
@@ -38,36 +40,34 @@ function instruction({ action, candidate }: Detection, session: string, prompt: 
   ].join(" ")
 }
 
-async function prompt() {
-  const event = await Bun.stdin.json()
-  const hookEventName = event.hook_event_name
-  let additionalContext: string | undefined
-  if (hookEventName === "UserPromptSubmit") {
-    discardPending(event.session_id)
-    if (typeof event.prompt !== "string" || !event.prompt.trim()) return
-    if (typeof event.session_id !== "string" || !event.session_id.trim()) return
+const screened = (summaries: Record<string, string>) =>
+  Object.fromEntries(Object.entries(summaries).filter(([key, value]) => safeText(key) && safeText(value)))
+
+async function prompt({ event, session, transcript, start }: Hook) {
+  if (event?.kind === "prompt" && event.text) {
     const context = {
-      prompt: event.prompt,
-      recent: await recent(event.transcript_path).catch(() => ""),
-      candidates: await candidateSummaries(),
-      policies: await policySummaries()
+      prompt: event.text,
+      recent: await recent(transcript, session).catch(() => ""),
+      candidates: screened(await candidateSummaries()),
+      policies: screened(await policySummaries())
     }
     const result = await Effect.runPromise(
       detect(context).pipe(Effect.provide(DecisionModel.layer()), Effect.timeout("5 seconds"))
     )
-    if (!result) return
-    additionalContext = instruction(result, event.session_id, event.prompt,
-      typeof event.transcript_path === "string" ? event.transcript_path : undefined)
-    if (!additionalContext) return
-  } else if (hookEventName === "SessionStart") {
+    if (result) return {
+      guidance: instruction(result, session, event.text, transcript),
+      artifactEvidence: (result.probabilities.observable ?? 0) >= 0.6
+    }
+  } else if (start) {
     expireFeedback()
     await expireCandidates()
-    if (!(await overlap(await policySummaries()))) return
-    additionalContext =
-      "Use the lint-anything skill for an automatic policy review this session. Check active rules for shared intent. If confirmed, evaluate a consolidated draft with review.js and merge against every original example and a fresh pair. Retire originals only on success. Preserve unrelated work and respect read-only requests."
-  } else return
-  console.log(JSON.stringify({ hookSpecificOutput: { hookEventName, additionalContext } }))
+    const policies = screened(await policySummaries())
+    if (!(await overlap(policies))) return
+    return {
+      guidance: "Use the lint-anything skill for an automatic policy review this session. Check active rules for shared intent. If confirmed, evaluate a consolidated draft with review.js and merge against every original example and a fresh pair. Retire originals only on success. Preserve unrelated work and respect read-only requests."
+    }
+  }
 }
 
 // Invalid events and unavailable models must never block a turn.
-await prompt().catch(() => {})
+await runHook("prompt", prompt).catch(() => {})

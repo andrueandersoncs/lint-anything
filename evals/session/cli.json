@@ -1,0 +1,235 @@
+{
+  "baseline": "9f4cfc144124b8be32baed21742a4d72f40cb928",
+  "version": "0.12.0",
+  "bun": "1.4.4",
+  "records": [
+    {
+      "name": "empty",
+      "args": [],
+      "out": "",
+      "err": "error: cannot read policies in .lint-anything/rules\n",
+      "exit": 2,
+      "changed": []
+    },
+    {
+      "name": "empty",
+      "args": [
+        "--debug"
+      ],
+      "out": "",
+      "err": "error: cannot read policies in .lint-anything/rules\n",
+      "exit": 2,
+      "changed": []
+    },
+    {
+      "name": "empty",
+      "args": [
+        "--help"
+      ],
+      "out": "DESCRIPTION\n  Check every policy in .lint-anything/rules with a decision model (Cloudflare Clef by default)\n\nUSAGE\n  lint-anything [flags]\n\nFLAGS\n  --debug    Also print debugging details to stderr: each policy's requests, cached answers, input tokens, and cost\n\nGLOBAL FLAGS\n  --help, -h                                                          Show help information\n  --version, -v                                                       Show version information\n  --wizard                                                            Start wizard mode for a command\n  --completions <bash|zsh|fish|powershell|sh|pwsh>                    Print shell completion script (choices: bash, zsh, fish, powershell, sh, pwsh)\n  --log-level <all|trace|debug|info|warn|warning|error|fatal|none>    Sets the minimum log level (choices: all, trace, debug, info, warn, warning, error, fatal, none)\n",
+      "err": "",
+      "exit": 0,
+      "changed": []
+    },
+    {
+      "name": "pass",
+      "args": [],
+      "out": "1 checks: 0 violation, 0 review, 0 inconclusive, 1 pass\n",
+      "err": "",
+      "exit": 0,
+      "changed": [
+        ".lint-anything/cache/answers.sqlite",
+        ".lint-anything/cache/answers.sqlite-shm",
+        ".lint-anything/cache/answers.sqlite-wal"
+      ]
+    },
+    {
+      "name": "pass",
+      "args": [
+        "--debug"
+      ],
+      "out": "1 checks: 0 violation, 0 review, 0 inconclusive, 1 pass\n",
+      "err": "policy  requests  cached  input tokens  cost (USD)\na              1       0             0           -\ntotal          1       0             0           -\n1 requests reported no token count; their cost is not included\n",
+      "exit": 0,
+      "changed": [
+        ".lint-anything/cache/answers.sqlite",
+        ".lint-anything/cache/answers.sqlite-shm",
+        ".lint-anything/cache/answers.sqlite-wal"
+      ]
+    },
+    {
+      "name": "pass",
+      "args": [
+        "--help"
+      ],
+      "out": "DESCRIPTION\n  Check every policy in .lint-anything/rules with a decision model (Cloudflare Clef by default)\n\nUSAGE\n  lint-anything [flags]\n\nFLAGS\n  --debug    Also print debugging details to stderr: each policy's requests, cached answers, input tokens, and cost\n\nGLOBAL FLAGS\n  --help, -h                                                          Show help information\n  --version, -v                                                       Show version information\n  --wizard                                                            Start wizard mode for a command\n  --completions <bash|zsh|fish|powershell|sh|pwsh>                    Print shell completion script (choices: bash, zsh, fish, powershell, sh, pwsh)\n  --log-level <all|trace|debug|info|warn|warning|error|fatal|none>    Sets the minimum log level (choices: all, trace, debug, info, warn, warning, error, fatal, none)\n",
+      "err": "",
+      "exit": 0,
+      "changed": []
+    },
+    {
+      "name": "violate",
+      "args": [],
+      "out": "violation     0.98   item  a  bad\n1 checks: 1 violation, 0 review, 0 inconclusive, 0 pass\n",
+      "err": "",
+      "exit": 1,
+      "changed": [
+        ".lint-anything/cache/answers.sqlite",
+        ".lint-anything/cache/answers.sqlite-shm",
+        ".lint-anything/cache/answers.sqlite-wal"
+      ]
+    },
+    {
+      "name": "violate",
+      "args": [
+        "--debug"
+      ],
+      "out": "violation     0.98   item  a  bad\n1 checks: 1 violation, 0 review, 0 inconclusive, 0 pass\n",
+      "err": "policy  requests  cached  input tokens  cost (USD)\na              1       0             0           -\ntotal          1       0             0           -\n1 requests reported no token count; their cost is not included\n",
+      "exit": 1,
+      "changed": [
+        ".lint-anything/cache/answers.sqlite",
+        ".lint-anything/cache/answers.sqlite-shm",
+        ".lint-anything/cache/answers.sqlite-wal"
+      ]
+    },
+    {
+      "name": "violate",
+      "args": [
+        "--help"
+      ],
+      "out": "DESCRIPTION\n  Check every policy in .lint-anything/rules with a decision model (Cloudflare Clef by default)\n\nUSAGE\n  lint-anything [flags]\n\nFLAGS\n  --debug    Also print debugging details to stderr: each policy's requests, cached answers, input tokens, and cost\n\nGLOBAL FLAGS\n  --help, -h                                                          Show help information\n  --version, -v                                                       Show version information\n  --wizard                                                            Start wizard mode for a command\n  --completions <bash|zsh|fish|powershell|sh|pwsh>                    Print shell completion script (choices: bash, zsh, fish, powershell, sh, pwsh)\n  --log-level <all|trace|debug|info|warn|warning|error|fatal|none>    Sets the minimum log level (choices: all, trace, debug, info, warn, warning, error, fatal, none)\n",
+      "err": "",
+      "exit": 0,
+      "changed": []
+    },
+    {
+      "name": "uncertain",
+      "args": [],
+      "out": "review        0.57   item  a  bad\n1 checks: 0 violation, 1 review, 0 inconclusive, 0 pass\n",
+      "err": "",
+      "exit": 0,
+      "changed": [
+        ".lint-anything/cache/answers.sqlite",
+        ".lint-anything/cache/answers.sqlite-shm",
+        ".lint-anything/cache/answers.sqlite-wal"
+      ]
+    },
+    {
+      "name": "uncertain",
+      "args": [
+        "--debug"
+      ],
+      "out": "review        0.57   item  a  bad\n1 checks: 0 violation, 1 review, 0 inconclusive, 0 pass\n",
+      "err": "policy  requests  cached  input tokens  cost (USD)\na              1       0             0           -\ntotal          1       0             0           -\n1 requests reported no token count; their cost is not included\n",
+      "exit": 0,
+      "changed": [
+        ".lint-anything/cache/answers.sqlite",
+        ".lint-anything/cache/answers.sqlite-shm",
+        ".lint-anything/cache/answers.sqlite-wal"
+      ]
+    },
+    {
+      "name": "uncertain",
+      "args": [
+        "--help"
+      ],
+      "out": "DESCRIPTION\n  Check every policy in .lint-anything/rules with a decision model (Cloudflare Clef by default)\n\nUSAGE\n  lint-anything [flags]\n\nFLAGS\n  --debug    Also print debugging details to stderr: each policy's requests, cached answers, input tokens, and cost\n\nGLOBAL FLAGS\n  --help, -h                                                          Show help information\n  --version, -v                                                       Show version information\n  --wizard                                                            Start wizard mode for a command\n  --completions <bash|zsh|fish|powershell|sh|pwsh>                    Print shell completion script (choices: bash, zsh, fish, powershell, sh, pwsh)\n  --log-level <all|trace|debug|info|warn|warning|error|fatal|none>    Sets the minimum log level (choices: all, trace, debug, info, warn, warning, error, fatal, none)\n",
+      "err": "",
+      "exit": 0,
+      "changed": []
+    },
+    {
+      "name": "invalid",
+      "args": [],
+      "out": "",
+      "err": "error: a: missing frontmatter\n",
+      "exit": 2,
+      "changed": []
+    },
+    {
+      "name": "invalid",
+      "args": [
+        "--debug"
+      ],
+      "out": "",
+      "err": "error: a: missing frontmatter\n",
+      "exit": 2,
+      "changed": []
+    },
+    {
+      "name": "invalid",
+      "args": [
+        "--help"
+      ],
+      "out": "DESCRIPTION\n  Check every policy in .lint-anything/rules with a decision model (Cloudflare Clef by default)\n\nUSAGE\n  lint-anything [flags]\n\nFLAGS\n  --debug    Also print debugging details to stderr: each policy's requests, cached answers, input tokens, and cost\n\nGLOBAL FLAGS\n  --help, -h                                                          Show help information\n  --version, -v                                                       Show version information\n  --wizard                                                            Start wizard mode for a command\n  --completions <bash|zsh|fish|powershell|sh|pwsh>                    Print shell completion script (choices: bash, zsh, fish, powershell, sh, pwsh)\n  --log-level <all|trace|debug|info|warn|warning|error|fatal|none>    Sets the minimum log level (choices: all, trace, debug, info, warn, warning, error, fatal, none)\n",
+      "err": "",
+      "exit": 0,
+      "changed": []
+    },
+    {
+      "name": "session",
+      "args": [],
+      "out": "",
+      "err": "error: cannot read policies in .lint-anything/rules\n",
+      "exit": 2,
+      "changed": []
+    },
+    {
+      "name": "session",
+      "args": [
+        "--debug"
+      ],
+      "out": "",
+      "err": "error: cannot read policies in .lint-anything/rules\n",
+      "exit": 2,
+      "changed": []
+    },
+    {
+      "name": "session",
+      "args": [
+        "--help"
+      ],
+      "out": "DESCRIPTION\n  Check every policy in .lint-anything/rules with a decision model (Cloudflare Clef by default)\n\nUSAGE\n  lint-anything [flags]\n\nFLAGS\n  --debug    Also print debugging details to stderr: each policy's requests, cached answers, input tokens, and cost\n\nGLOBAL FLAGS\n  --help, -h                                                          Show help information\n  --version, -v                                                       Show version information\n  --wizard                                                            Start wizard mode for a command\n  --completions <bash|zsh|fish|powershell|sh|pwsh>                    Print shell completion script (choices: bash, zsh, fish, powershell, sh, pwsh)\n  --log-level <all|trace|debug|info|warn|warning|error|fatal|none>    Sets the minimum log level (choices: all, trace, debug, info, warn, warning, error, fatal, none)\n",
+      "err": "",
+      "exit": 0,
+      "changed": []
+    },
+    {
+      "name": "mixed",
+      "args": [],
+      "out": "violation     0.98   item  a  bad\n1 checks: 1 violation, 0 review, 0 inconclusive, 0 pass\n",
+      "err": "",
+      "exit": 1,
+      "changed": [
+        ".lint-anything/cache/answers.sqlite",
+        ".lint-anything/cache/answers.sqlite-shm",
+        ".lint-anything/cache/answers.sqlite-wal"
+      ]
+    },
+    {
+      "name": "mixed",
+      "args": [
+        "--debug"
+      ],
+      "out": "violation     0.98   item  a  bad\n1 checks: 1 violation, 0 review, 0 inconclusive, 0 pass\n",
+      "err": "policy  requests  cached  input tokens  cost (USD)\na              1       0             0           -\ntotal          1       0             0           -\n1 requests reported no token count; their cost is not included\n",
+      "exit": 1,
+      "changed": [
+        ".lint-anything/cache/answers.sqlite",
+        ".lint-anything/cache/answers.sqlite-shm",
+        ".lint-anything/cache/answers.sqlite-wal"
+      ]
+    },
+    {
+      "name": "mixed",
+      "args": [
+        "--help"
+      ],
+      "out": "DESCRIPTION\n  Check every policy in .lint-anything/rules with a decision model (Cloudflare Clef by default)\n\nUSAGE\n  lint-anything [flags]\n\nFLAGS\n  --debug    Also print debugging details to stderr: each policy's requests, cached answers, input tokens, and cost\n\nGLOBAL FLAGS\n  --help, -h                                                          Show help information\n  --version, -v                                                       Show version information\n  --wizard                                                            Start wizard mode for a command\n  --completions <bash|zsh|fish|powershell|sh|pwsh>                    Print shell completion script (choices: bash, zsh, fish, powershell, sh, pwsh)\n  --log-level <all|trace|debug|info|warn|warning|error|fatal|none>    Sets the minimum log level (choices: all, trace, debug, info, warn, warning, error, fatal, none)\n",
+      "err": "",
+      "exit": 0,
+      "changed": []
+    }
+  ]
+}

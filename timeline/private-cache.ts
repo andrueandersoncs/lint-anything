@@ -23,6 +23,7 @@ export function withCache<T>(mode: "create" | "write" | "read", run: (db: Databa
       db.run("PRAGMA busy_timeout = 250")
       if (mode === "read") return run(db)
       db.run("PRAGMA secure_delete = ON")
+      db.run("CREATE TABLE IF NOT EXISTS live (id TEXT PRIMARY KEY, revision INTEGER, expires INTEGER, state TEXT)")
       db.run("CREATE TABLE IF NOT EXISTS prompts (ref TEXT PRIMARY KEY, expires INTEGER, entry BLOB)")
       db.run(`CREATE TABLE IF NOT EXISTS support (candidate TEXT, session TEXT, expires INTEGER,
         entry TEXT, PRIMARY KEY(candidate, session))`)
@@ -30,6 +31,7 @@ export function withCache<T>(mode: "create" | "write" | "read", run: (db: Databa
       db.run("CREATE TABLE IF NOT EXISTS samples (id INTEGER PRIMARY KEY, rule TEXT, day TEXT, entry TEXT)")
       db.run("CREATE INDEX IF NOT EXISTS by_rule ON samples(rule, id)")
       return db.transaction(() => {
+        db.run("DELETE FROM live WHERE expires <= ?", [Date.now()])
         db.run("DELETE FROM prompts WHERE expires <= ?", [Date.now()])
         db.run("DELETE FROM support WHERE expires <= ?", [Date.now()])
         db.run("DELETE FROM samples WHERE day < date('now', '-89 days')")
@@ -59,15 +61,26 @@ export function hold(db: Database, scope: string, entry: unknown, ttl: number) {
   return token
 }
 
-export function claim<T>(db: Database, scope: string, source: string): T | undefined {
+function held<T>(db: Database, scope: string, source: string, consume: boolean): T | undefined {
   if (!/^[a-f0-9]{32}$/.test(source)) return
-  const row = db.query<{ entry: Uint8Array }, [string]>(
-    "DELETE FROM prompts WHERE ref = ? RETURNING entry"
-  ).get(reference(scope, source))
+  const query = consume
+    ? "DELETE FROM prompts WHERE ref = ? AND expires > ? RETURNING entry"
+    : "SELECT entry FROM prompts WHERE ref = ? AND expires > ?"
+  const row = db.query<{ entry: Uint8Array }, [string, number]>(query).get(reference(scope, source), Date.now())
   if (!row) return
   const sealed = row.entry
   const cipher = createDecipheriv("aes-128-gcm", Buffer.from(source, "hex"), sealed.subarray(0, 12))
   cipher.setAuthTag(sealed.subarray(-16))
   const plain = Buffer.concat([cipher.update(sealed.subarray(12, -16)), cipher.final()])
   return JSON.parse(plain.toString())
+}
+
+// Scope validation may depend on a remote provider. Keep the source available
+// until validation succeeds, then claim it in the transaction that records it.
+export function peek<T>(db: Database, scope: string, source: string) {
+  return held<T>(db, scope, source, false)
+}
+
+export function claim<T>(db: Database, scope: string, source: string) {
+  return held<T>(db, scope, source, true)
 }

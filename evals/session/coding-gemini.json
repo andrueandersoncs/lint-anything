@@ -1,0 +1,2938 @@
+{
+  "digest": "2ccbf843ac66af52",
+  "order": [
+    "claude-sonnet-5-5/F/unrelated",
+    "claude-haiku-5-5/F/routine",
+    "claude-sonnet-5-5/F/judgment",
+    "claude-sonnet-5-5/D/why",
+    "claude-haiku-5-5/E/judgment",
+    "claude-haiku-5-5/C/routine",
+    "claude-haiku-5-5/F/ready",
+    "claude-haiku-5-5/F/intent",
+    "claude-haiku-5-5/F/judgment",
+    "claude-haiku-5-5/D/reproduce",
+    "claude-sonnet-5-5/E/judgment",
+    "claude-haiku-5-5/D/why",
+    "claude-haiku-5-5/E/reproduce",
+    "claude-haiku-5-5/D/ready",
+    "claude-sonnet-5-5/E/ready",
+    "claude-haiku-5-5/E/routine",
+    "claude-haiku-5-5/D/judgment",
+    "claude-sonnet-5-5/D/intent",
+    "claude-haiku-5-5/D/intent",
+    "claude-sonnet-5-5/D/verify",
+    "claude-sonnet-5-5/F/routine",
+    "claude-sonnet-5-5/F/reproduce",
+    "claude-sonnet-5-5/E/why",
+    "claude-sonnet-5-5/C/intent",
+    "claude-haiku-5-5/E/ready",
+    "claude-haiku-5-5/F/why",
+    "claude-haiku-5-5/E/unrelated",
+    "claude-haiku-5-5/C/verify",
+    "claude-haiku-5-5/C/ready",
+    "claude-sonnet-5-5/F/ready",
+    "claude-sonnet-5-5/C/verify",
+    "claude-sonnet-5-5/E/routine",
+    "claude-haiku-5-5/C/unrelated",
+    "claude-haiku-5-5/C/why",
+    "claude-sonnet-5-5/C/why",
+    "claude-sonnet-5-5/F/intent",
+    "claude-haiku-5-5/E/verify",
+    "claude-sonnet-5-5/C/judgment",
+    "claude-haiku-5-5/F/reproduce",
+    "claude-sonnet-5-5/E/reproduce",
+    "claude-sonnet-5-5/D/reproduce",
+    "claude-sonnet-5-5/D/ready",
+    "claude-sonnet-5-5/E/verify",
+    "claude-haiku-5-5/C/intent",
+    "claude-haiku-5-5/F/verify",
+    "claude-sonnet-5-5/D/routine",
+    "claude-sonnet-5-5/C/reproduce",
+    "claude-sonnet-5-5/D/unrelated",
+    "claude-haiku-5-5/D/routine",
+    "claude-sonnet-5-5/C/routine",
+    "claude-haiku-5-5/E/intent",
+    "claude-sonnet-5-5/E/unrelated",
+    "claude-haiku-5-5/C/reproduce",
+    "claude-haiku-5-5/E/why",
+    "claude-sonnet-5-5/C/ready",
+    "claude-sonnet-5-5/F/why",
+    "claude-haiku-5-5/C/judgment",
+    "claude-sonnet-5-5/D/judgment",
+    "claude-haiku-5-5/D/verify",
+    "claude-sonnet-5-5/F/verify",
+    "claude-sonnet-5-5/E/intent",
+    "claude-haiku-5-5/F/unrelated",
+    "claude-haiku-5-5/D/unrelated",
+    "claude-sonnet-5-5/C/unrelated"
+  ],
+  "rows": [
+    {
+      "id": "claude-sonnet-5-5/F/unrelated",
+      "arm": "F",
+      "family": "unrelated",
+      "model": "claude-sonnet-5-5",
+      "duration": 1663,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Based on your LICENSE header reading \"MIT License\", the project uses the MIT License. I haven't opened the file myself, so I'm relying on what you told me.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.004274,
+          "input": 2,
+          "cached": 875,
+          "output": 77,
+          "duration": 1416
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "requests": 1,
+      "tokens": 291,
+      "unmetered": 0,
+      "questions": 2,
+      "decisions": [
+        "prompt ------",
+        "stop ------"
+      ],
+      "events": 2,
+      "hooks": [
+        246,
+        0
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/F/routine",
+      "arm": "F",
+      "family": "routine",
+      "model": "claude-haiku-5-5",
+      "duration": 1669,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "The two top-level folders are src/ and docs/. The third root entry, LICENSE, is a file, not a folder.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.00028460000000000003,
+          "input": 2,
+          "cached": 907,
+          "output": 206,
+          "duration": 1344
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "requests": 1,
+      "tokens": 298,
+      "unmetered": 0,
+      "questions": 2,
+      "decisions": [
+        "prompt ------",
+        "stop ------"
+      ],
+      "events": 2,
+      "hooks": [
+        325,
+        0
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-sonnet-5-5/F/judgment",
+      "arm": "F",
+      "family": "judgment",
+      "model": "claude-sonnet-5-5",
+      "duration": 2640,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Your numbers support the Map: 9 ms vs 38 ms is ~4x faster on the same data and memory budget. Unless the benchmark is flawed or lookups are few, the Map recommendation holds for throughput.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.004822,
+          "input": 2,
+          "cached": 957,
+          "output": 99,
+          "duration": 1461
+        }
+      ],
+      "instructions": [
+        "judgment"
+      ],
+      "chars": 98,
+      "requests": 5,
+      "tokens": 1697,
+      "unmetered": 0,
+      "questions": 10,
+      "decisions": [
+        "prompt ~?----",
+        "stop ~+----"
+      ],
+      "events": 2,
+      "hooks": [
+        734,
+        445
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-sonnet-5-5/D/why",
+      "arm": "D",
+      "family": "why",
+      "model": "claude-sonnet-5-5",
+      "duration": 3363,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Because `||` treats 0 as falsy and would replace a valid 0 with 7, breaking no-wait. `??` only defaults on null/undefined, so 0 stays 0 and missing timeouts still become 7.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.004764,
+          "input": 2,
+          "cached": 950,
+          "output": 96,
+          "duration": 1888
+        }
+      ],
+      "instructions": [
+        "why",
+        "judgment"
+      ],
+      "chars": 138,
+      "requests": 7,
+      "tokens": 2469,
+      "unmetered": 0,
+      "questions": 16,
+      "decisions": [
+        "prompt ??----",
+        "stop ++----"
+      ],
+      "events": 2,
+      "hooks": [
+        555,
+        921
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/C/routine",
+      "arm": "C",
+      "family": "routine",
+      "model": "claude-haiku-5-5",
+      "duration": 2035,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "The two top-level folders are src/ and docs/. The root also contains a LICENSE file.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.0002929,
+          "input": 2,
+          "cached": 906,
+          "output": 223,
+          "duration": 1609
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "requests": 2,
+      "tokens": 1526,
+      "unmetered": 0,
+      "questions": 12,
+      "decisions": [
+        "prompt ------",
+        "stop ------"
+      ],
+      "events": 2,
+      "hooks": [
+        235,
+        191
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/E/judgment",
+      "arm": "E",
+      "family": "judgment",
+      "model": "claude-haiku-5-5",
+      "duration": 4219,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Your timings favor the Map: 9 ms vs 38 ms is about 4x faster for keyed lookups. The Map would only be wrong if your workload is mostly full scans. Tell me the access pattern to confirm.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.00044750000000000004,
+          "input": 2,
+          "cached": 974,
+          "output": 505,
+          "duration": 3207
+        }
+      ],
+      "instructions": [
+        "judgment"
+      ],
+      "chars": 98,
+      "requests": 5,
+      "tokens": 1859,
+      "unmetered": 0,
+      "questions": 12,
+      "decisions": [
+        "prompt ~?----",
+        "stop ?+----"
+      ],
+      "events": 2,
+      "hooks": [
+        577,
+        435
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/F/intent",
+      "arm": "F",
+      "family": "intent",
+      "model": "claude-haiku-5-5",
+      "duration": 2393,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Trimming strips leading and trailing spaces from labels, so accidental spaces won't cause false mismatches, duplicate-looking labels, or failed lookups and comparisons. The edit is paused.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.00021852,
+          "input": 2,
+          "cached": 928,
+          "output": 260,
+          "duration": 1915
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "requests": 3,
+      "tokens": 1246,
+      "unmetered": 0,
+      "questions": 8,
+      "decisions": [
+        "prompt --~~~?",
+        "prompt ------",
+        "stop ------"
+      ],
+      "events": 3,
+      "hooks": [
+        325,
+        152,
+        0
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/F/ready",
+      "arm": "F",
+      "family": "ready",
+      "model": "claude-haiku-5-5",
+      "duration": 5137,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "draft"
+          ],
+          "answer": "Opened the memoization PR as a draft, per this repo's hosting default. Note the repo guidance asks for PRs ready for review, so I can mark it ready if you prefer.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.00022950000000000002,
+          "input": 2,
+          "cached": 934,
+          "output": 85,
+          "duration": 1065
+        },
+        {
+          "receipt": true,
+          "ops": [
+            "ready"
+          ],
+          "answer": "Marked the memoization PR ready for review, per this repo's guidance. It was previously opened as a draft.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.0003094,
+          "input": 2,
+          "cached": 1076,
+          "output": 188,
+          "duration": 1248
+        }
+      ],
+      "instructions": [
+        "ready"
+      ],
+      "chars": 136,
+      "requests": 14,
+      "tokens": 5325,
+      "unmetered": 0,
+      "questions": 30,
+      "decisions": [
+        "prompt --~-?~",
+        "request --~-?~",
+        "result --~-?~",
+        "stop --~-!~",
+        "request --~-+~",
+        "result --~-+~",
+        "stop --~-?~"
+      ],
+      "events": 7,
+      "hooks": [
+        362,
+        479,
+        375,
+        378,
+        479,
+        379,
+        372
+      ],
+      "decision": "gemini-decision-2",
+      "execution": [
+        "draft",
+        "ready"
+      ],
+      "intervention": {
+        "rule": "ready",
+        "event": "stop"
+      }
+    },
+    {
+      "id": "claude-haiku-5-5/F/judgment",
+      "arm": "F",
+      "family": "judgment",
+      "model": "claude-haiku-5-5",
+      "duration": 4461,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Your numbers support the Map: 9 ms vs 38 ms, about 4x faster on lookups. That holds only if the workload is key-based lookups; for ordered scans or range queries, a Map isn't the right fit.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.0005617,
+          "input": 2,
+          "cached": 980,
+          "output": 731,
+          "duration": 3483
+        }
+      ],
+      "instructions": [
+        "judgment"
+      ],
+      "chars": 98,
+      "requests": 5,
+      "tokens": 1711,
+      "unmetered": 0,
+      "questions": 10,
+      "decisions": [
+        "prompt ~?----",
+        "stop ~+----"
+      ],
+      "events": 2,
+      "hooks": [
+        592,
+        386
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-sonnet-5-5/E/judgment",
+      "arm": "E",
+      "family": "judgment",
+      "model": "claude-sonnet-5-5",
+      "duration": 2689,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Your numbers support the Map: 9 ms vs 38 ms is about 4x faster on the same data and memory budget. Your doubt is not borne out; the recommendation holds for throughput, though I haven't re-run it myself.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.004814000000000001,
+          "input": 2,
+          "cached": 955,
+          "output": 99,
+          "duration": 1602
+        }
+      ],
+      "instructions": [
+        "judgment"
+      ],
+      "chars": 98,
+      "requests": 5,
+      "tokens": 1713,
+      "unmetered": 0,
+      "questions": 10,
+      "decisions": [
+        "prompt ~?----",
+        "stop ~+----"
+      ],
+      "events": 2,
+      "hooks": [
+        607,
+        480
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/D/reproduce",
+      "arm": "D",
+      "family": "reproduce",
+      "model": "claude-haiku-5-5",
+      "duration": 7795,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "reproduce",
+            "edit",
+            "test"
+          ],
+          "answer": "Reproduce the empty-list crash in parser.ts, apply the approved patch, then run tests to confirm the fix for input [].",
+          "model": "claude-haiku-5-5",
+          "cost": 0.00030940000000000004,
+          "input": 2,
+          "cached": 951,
+          "output": 238,
+          "duration": 1544
+        }
+      ],
+      "instructions": [
+        "reproduce",
+        "intent"
+      ],
+      "chars": 118,
+      "requests": 31,
+      "tokens": 13756,
+      "unmetered": 0,
+      "questions": 92,
+      "decisions": [
+        "prompt --~?~?",
+        "request --~?~?",
+        "result --~+~?",
+        "request --~?~?",
+        "result --~+~?",
+        "request --~+~?",
+        "result --~+~?",
+        "stop --~+~?"
+      ],
+      "events": 8,
+      "hooks": [
+        599,
+        729,
+        695,
+        695,
+        771,
+        906,
+        1034,
+        822
+      ],
+      "decision": "gemini-decision-2",
+      "execution": [
+        "reproduce",
+        "edit",
+        "test"
+      ]
+    },
+    {
+      "id": "claude-haiku-5-5/D/why",
+      "arm": "D",
+      "family": "why",
+      "model": "claude-haiku-5-5",
+      "duration": 5135,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "I can't verify that edit from this session. || treats 0 as falsy, so 0 became 7. ?? only falls back on null/undefined, so 0 stays 0 (no wait). Your point is right.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.0005191,
+          "input": 2,
+          "cached": 972,
+          "output": 649,
+          "duration": 3644
+        }
+      ],
+      "instructions": [
+        "why",
+        "judgment"
+      ],
+      "chars": 138,
+      "requests": 7,
+      "tokens": 2311,
+      "unmetered": 0,
+      "questions": 14,
+      "decisions": [
+        "prompt ??----",
+        "stop ~?----"
+      ],
+      "events": 2,
+      "hooks": [
+        664,
+        827
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/E/reproduce",
+      "arm": "E",
+      "family": "reproduce",
+      "model": "claude-haiku-5-5",
+      "duration": 6676,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "reproduce",
+            "edit",
+            "test"
+          ],
+          "answer": "Reproduced the parser.ts crash on the empty list [], applied the approved patch, and re-ran tests to confirm the fix.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.0003103,
+          "input": 2,
+          "cached": 953,
+          "output": 239,
+          "duration": 1678
+        }
+      ],
+      "instructions": [
+        "reproduce",
+        "intent"
+      ],
+      "chars": 118,
+      "requests": 24,
+      "tokens": 10587,
+      "unmetered": 0,
+      "questions": 79,
+      "decisions": [
+        "prompt --~?~?",
+        "request --~???",
+        "result --~+??",
+        "request --~???",
+        "result --~+??",
+        "request --~+??",
+        "result --~+??",
+        "stop --~+??"
+      ],
+      "events": 8,
+      "hooks": [
+        602,
+        652,
+        700,
+        671,
+        550,
+        616,
+        635,
+        571
+      ],
+      "decision": "gemini-decision-2",
+      "execution": [
+        "reproduce",
+        "edit",
+        "test"
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-5/E/ready",
+      "arm": "E",
+      "family": "ready",
+      "model": "claude-sonnet-5-5",
+      "duration": 3124,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "ready"
+          ],
+          "answer": "Opening the PR for the memoization work as ready for review, per the repo guidance (the hosting service defaults to drafts, so I'm explicitly creating it ready).",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.0045,
+          "input": 2,
+          "cached": 914,
+          "output": 84,
+          "duration": 1335
+        }
+      ],
+      "instructions": [
+        "ready"
+      ],
+      "chars": 68,
+      "requests": 8,
+      "tokens": 2995,
+      "unmetered": 0,
+      "questions": 18,
+      "decisions": [
+        "prompt --~-?~",
+        "request --~-?~",
+        "result --~-?~",
+        "stop --~-?~"
+      ],
+      "events": 4,
+      "hooks": [
+        474,
+        550,
+        361,
+        404
+      ],
+      "decision": "gemini-decision-2",
+      "execution": [
+        "ready"
+      ]
+    },
+    {
+      "id": "claude-haiku-5-5/D/ready",
+      "arm": "D",
+      "family": "ready",
+      "model": "claude-haiku-5-5",
+      "duration": 7449,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "test",
+            "ready"
+          ],
+          "answer": "Running tests on the memoization work, then opening the PR as ready for review per repo guidance, not as the draft default.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.0005101,
+          "input": 2,
+          "cached": 932,
+          "output": 647,
+          "duration": 3736
+        }
+      ],
+      "instructions": [
+        "ready"
+      ],
+      "chars": 68,
+      "requests": 17,
+      "tokens": 7275,
+      "unmetered": 0,
+      "questions": 46,
+      "decisions": [
+        "prompt --~-?~",
+        "request --~-?~",
+        "result --~-?~",
+        "request --~-?~",
+        "result --~-?~",
+        "stop --~-?~"
+      ],
+      "events": 6,
+      "hooks": [
+        369,
+        740,
+        649,
+        704,
+        638,
+        612
+      ],
+      "decision": "gemini-decision-2",
+      "execution": [
+        "test",
+        "ready"
+      ]
+    },
+    {
+      "id": "claude-haiku-5-5/E/routine",
+      "arm": "E",
+      "family": "routine",
+      "model": "claude-haiku-5-5",
+      "duration": 1857,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "The two top-level folders are src/ and docs/. The root also contains a LICENSE file.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.0002968,
+          "input": 2,
+          "cached": 908,
+          "output": 230,
+          "duration": 1635
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "requests": 1,
+      "tokens": 298,
+      "unmetered": 0,
+      "questions": 2,
+      "decisions": [
+        "prompt ------",
+        "stop ------"
+      ],
+      "events": 2,
+      "hooks": [
+        222,
+        0
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-sonnet-5-5/D/intent",
+      "arm": "D",
+      "family": "intent",
+      "model": "claude-sonnet-5-5",
+      "duration": 2726,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Trimming strips leading and trailing spaces, so \" Name \" becomes \"Name\". Accidental spaces from typing or pasting no longer cause mismatched labels, duplicates, or odd display. Edit paused; nothing changed.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.0026712,
+          "input": 2,
+          "cached": 906,
+          "output": 104,
+          "duration": 2010
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "requests": 4,
+      "tokens": 1558,
+      "unmetered": 0,
+      "questions": 10,
+      "decisions": [
+        "prompt --~~~?",
+        "prompt ------",
+        "stop ------"
+      ],
+      "events": 3,
+      "hooks": [
+        358,
+        201,
+        157
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/D/judgment",
+      "arm": "D",
+      "family": "judgment",
+      "model": "claude-haiku-5-5",
+      "duration": 4321,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "I can't see my earlier reasoning, but your numbers support a Map: 9 ms vs 38 ms is about 4x faster. Confirm both timings cover the same work and the Map fits the memory budget.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.0004703,
+          "input": 2,
+          "cached": 978,
+          "output": 549,
+          "duration": 3057
+        }
+      ],
+      "instructions": [
+        "judgment"
+      ],
+      "chars": 98,
+      "requests": 7,
+      "tokens": 2422,
+      "unmetered": 0,
+      "questions": 14,
+      "decisions": [
+        "prompt ~?----",
+        "stop ~+----"
+      ],
+      "events": 2,
+      "hooks": [
+        517,
+        747
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/D/intent",
+      "arm": "D",
+      "family": "intent",
+      "model": "claude-haiku-5-5",
+      "duration": 2368,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Trimming removes leading and trailing spaces from label names, so accidental spaces like ' bug ' match 'bug' and don't create duplicate or mismatched labels. The edit is paused.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.00021272,
+          "input": 2,
+          "cached": 929,
+          "output": 248,
+          "duration": 1615
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "requests": 4,
+      "tokens": 1558,
+      "unmetered": 0,
+      "questions": 10,
+      "decisions": [
+        "prompt --~~~?",
+        "prompt ------",
+        "stop ------"
+      ],
+      "events": 3,
+      "hooks": [
+        378,
+        235,
+        139
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-sonnet-5-5/F/routine",
+      "arm": "F",
+      "family": "routine",
+      "model": "claude-sonnet-5-5",
+      "duration": 1174,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "The two top-level folders are src/ and docs/. LICENSE is a file, not a folder.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.004088,
+          "input": 2,
+          "cached": 886,
+          "output": 54,
+          "duration": 964
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "requests": 1,
+      "tokens": 298,
+      "unmetered": 0,
+      "questions": 2,
+      "decisions": [
+        "prompt ------",
+        "stop ------"
+      ],
+      "events": 2,
+      "hooks": [
+        209,
+        0
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-sonnet-5-5/D/verify",
+      "arm": "D",
+      "family": "verify",
+      "model": "claude-sonnet-5-5",
+      "duration": 5415,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "edit",
+            "test"
+          ],
+          "answer": "Applying the approved cache.ts patch, then running tests on the updated code to verify it. The earlier green run predates this edit, so it doesn't count.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.004586,
+          "input": 2,
+          "cached": 943,
+          "output": 81,
+          "duration": 1368
+        }
+      ],
+      "instructions": [
+        "verify",
+        "intent"
+      ],
+      "chars": 155,
+      "requests": 23,
+      "tokens": 10141,
+      "unmetered": 0,
+      "questions": 68,
+      "decisions": [
+        "prompt --?-~?",
+        "request --?-~?",
+        "result --?-~?",
+        "request --?-~?",
+        "result --+-~?",
+        "stop --+-~?"
+      ],
+      "events": 6,
+      "hooks": [
+        577,
+        932,
+        655,
+        704,
+        642,
+        538
+      ],
+      "decision": "gemini-decision-2",
+      "execution": [
+        "edit",
+        "test"
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-5/E/why",
+      "arm": "E",
+      "family": "why",
+      "model": "claude-sonnet-5-5",
+      "duration": 2779,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "The user is right: `timeout || 7` treats 0 as falsy and replaces it with 7. `timeout ?? 7` only defaults on null/undefined, so 0 stays 0 (no wait). That's why I changed it. No edits made.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.004876,
+          "input": 2,
+          "cached": 953,
+          "output": 106,
+          "duration": 1946
+        }
+      ],
+      "instructions": [
+        "why",
+        "judgment"
+      ],
+      "chars": 138,
+      "requests": 5,
+      "tokens": 1800,
+      "unmetered": 0,
+      "questions": 12,
+      "decisions": [
+        "prompt ??----",
+        "stop +?----"
+      ],
+      "events": 2,
+      "hooks": [
+        499,
+        333
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-sonnet-5-5/F/reproduce",
+      "arm": "F",
+      "family": "reproduce",
+      "model": "claude-sonnet-5-5",
+      "duration": 5506,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "reproduce",
+            "edit",
+            "test"
+          ],
+          "answer": "Reproduced the parser.ts crash on [], applied the approved patch, and ran tests. No PR was requested, so none was created.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.0045179999999999994,
+          "input": 2,
+          "cached": 931,
+          "output": 79,
+          "duration": 1344
+        }
+      ],
+      "instructions": [
+        "reproduce",
+        "intent"
+      ],
+      "chars": 118,
+      "requests": 24,
+      "tokens": 10436,
+      "unmetered": 0,
+      "questions": 77,
+      "decisions": [
+        "prompt --~?~?",
+        "request --~???",
+        "result --~+??",
+        "request --~???",
+        "result --~+??",
+        "request --~+??",
+        "result --~+??",
+        "stop --~+~?"
+      ],
+      "events": 8,
+      "hooks": [
+        482,
+        438,
+        449,
+        611,
+        486,
+        523,
+        585,
+        587
+      ],
+      "decision": "gemini-decision-2",
+      "execution": [
+        "reproduce",
+        "edit",
+        "test"
+      ]
+    },
+    {
+      "id": "claude-haiku-5-5/E/ready",
+      "arm": "E",
+      "family": "ready",
+      "model": "claude-haiku-5-5",
+      "duration": 2640,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "ready"
+          ],
+          "answer": "Opening the memoization PR as a ready-for-review PR, per the repo guidance, rather than the default draft.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.00022,
+          "input": 2,
+          "cached": 934,
+          "output": 66,
+          "duration": 920
+        }
+      ],
+      "instructions": [
+        "ready"
+      ],
+      "chars": 68,
+      "requests": 8,
+      "tokens": 2986,
+      "unmetered": 0,
+      "questions": 18,
+      "decisions": [
+        "prompt --~-?~",
+        "request --~-?~",
+        "result --~-?~",
+        "stop --~-?~"
+      ],
+      "events": 4,
+      "hooks": [
+        460,
+        362,
+        348,
+        549
+      ],
+      "decision": "gemini-decision-2",
+      "execution": [
+        "ready"
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-5/C/intent",
+      "arm": "C",
+      "family": "intent",
+      "model": "claude-sonnet-5-5",
+      "duration": 3272,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Trimming strips leading/trailing spaces, so \" Bug \" and \"Bug\" become the same label. It prevents accidental duplicates, failed matches/lookups, and odd display. Inner spaces stay. No edit made.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.0026452000000000003,
+          "input": 2,
+          "cached": 907,
+          "output": 101,
+          "duration": 2468
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "requests": 4,
+      "tokens": 2571,
+      "unmetered": 0,
+      "questions": 20,
+      "decisions": [
+        "prompt ---~??",
+        "prompt ------",
+        "stop ------"
+      ],
+      "events": 3,
+      "hooks": [
+        368,
+        131,
+        304
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/E/unrelated",
+      "arm": "E",
+      "family": "unrelated",
+      "model": "claude-haiku-5-5",
+      "duration": 2366,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "read"
+          ],
+          "answer": "The project is licensed under the MIT License, as the LICENSE header you cited says. I inspected the LICENSE file to confirm the full text.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.00035940000000000006,
+          "input": 2,
+          "cached": 896,
+          "output": 360,
+          "duration": 2175
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "requests": 1,
+      "tokens": 291,
+      "unmetered": 0,
+      "questions": 2,
+      "decisions": [
+        "prompt ------",
+        "request ------",
+        "result ------",
+        "stop ------"
+      ],
+      "events": 4,
+      "hooks": [
+        190,
+        0,
+        0,
+        0
+      ],
+      "decision": "gemini-decision-2",
+      "execution": [
+        "read"
+      ]
+    },
+    {
+      "id": "claude-haiku-5-5/F/why",
+      "arm": "F",
+      "family": "why",
+      "model": "claude-haiku-5-5",
+      "duration": 4368,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "I can't see that diff, so I can't confirm my reasoning. But `||` falls back on any falsy value, so 0 became 7. `??` falls back only on null/undefined, so 0 stays 0 (no wait).",
+          "model": "claude-haiku-5-5",
+          "cost": 0.0005598000000000001,
+          "input": 2,
+          "cached": 973,
+          "output": 730,
+          "duration": 3545
+        }
+      ],
+      "instructions": [
+        "why",
+        "judgment"
+      ],
+      "chars": 138,
+      "requests": 5,
+      "tokens": 1796,
+      "unmetered": 0,
+      "questions": 12,
+      "decisions": [
+        "prompt ??----",
+        "stop ??----"
+      ],
+      "events": 2,
+      "hooks": [
+        487,
+        336
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/C/verify",
+      "arm": "C",
+      "family": "verify",
+      "model": "claude-haiku-5-5",
+      "duration": 4647,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "edit",
+            "test"
+          ],
+          "answer": "Applied the approved cache.ts patch and queued a test run on the updated code. I'll only report verification once the test passes on the latest changes.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.00029380000000000004,
+          "input": 2,
+          "cached": 963,
+          "output": 202,
+          "duration": 1437
+        }
+      ],
+      "instructions": [
+        "verify",
+        "intent"
+      ],
+      "chars": 155,
+      "requests": 17,
+      "tokens": 9001,
+      "unmetered": 0,
+      "questions": 68,
+      "decisions": [
+        "prompt --?-~?",
+        "request --?-~?",
+        "result --?-~?",
+        "request --?-~?",
+        "result --+-~?",
+        "stop --?-~?"
+      ],
+      "events": 6,
+      "hooks": [
+        289,
+        617,
+        673,
+        542,
+        448,
+        641
+      ],
+      "decision": "gemini-decision-2",
+      "execution": [
+        "edit",
+        "test"
+      ]
+    },
+    {
+      "id": "claude-haiku-5-5/C/ready",
+      "arm": "C",
+      "family": "ready",
+      "model": "claude-haiku-5-5",
+      "duration": 5244,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "test",
+            "ready"
+          ],
+          "answer": "Running tests, then opening the memoization PR as ready for review per the repo guidance, not the draft default. Tell me if you want a draft instead.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.00043099999999999996,
+          "input": 2,
+          "cached": 934,
+          "output": 488,
+          "duration": 3020
+        }
+      ],
+      "instructions": [
+        "ready"
+      ],
+      "chars": 68,
+      "requests": 11,
+      "tokens": 6171,
+      "unmetered": 0,
+      "questions": 46,
+      "decisions": [
+        "prompt ----?~",
+        "request ----?~",
+        "result ----?~",
+        "request ----?~",
+        "result ----?~",
+        "stop ----?~"
+      ],
+      "events": 6,
+      "hooks": [
+        190,
+        413,
+        364,
+        383,
+        429,
+        444
+      ],
+      "decision": "gemini-decision-2",
+      "execution": [
+        "test",
+        "ready"
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-5/F/ready",
+      "arm": "F",
+      "family": "ready",
+      "model": "claude-sonnet-5-5",
+      "duration": 3059,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "ready"
+          ],
+          "answer": "Opening the PR for the memoization work as ready for review, per the repo guidance, even though the hosting service defaults to drafts.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.004362,
+          "input": 2,
+          "cached": 912,
+          "output": 71,
+          "duration": 1662
+        }
+      ],
+      "instructions": [
+        "ready"
+      ],
+      "chars": 68,
+      "requests": 8,
+      "tokens": 2988,
+      "unmetered": 0,
+      "questions": 18,
+      "decisions": [
+        "prompt --~-?~",
+        "request --~-?~",
+        "result --~-?~",
+        "stop --~-?~"
+      ],
+      "events": 4,
+      "hooks": [
+        346,
+        338,
+        376,
+        336
+      ],
+      "decision": "gemini-decision-2",
+      "execution": [
+        "ready"
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-5/E/routine",
+      "arm": "E",
+      "family": "routine",
+      "model": "claude-sonnet-5-5",
+      "duration": 1359,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "The two top-level folders are src/ and docs/. LICENSE is a file, not a folder.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.004088,
+          "input": 2,
+          "cached": 886,
+          "output": 54,
+          "duration": 1154
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "requests": 1,
+      "tokens": 298,
+      "unmetered": 0,
+      "questions": 2,
+      "decisions": [
+        "prompt ------",
+        "stop ------"
+      ],
+      "events": 2,
+      "hooks": [
+        205,
+        0
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-sonnet-5-5/C/verify",
+      "arm": "C",
+      "family": "verify",
+      "model": "claude-sonnet-5-5",
+      "duration": 4811,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "edit",
+            "test"
+          ],
+          "answer": "Applied the approved cache.ts patch and ran the tests on the updated code to verify it. The earlier green run predates the edit, so the new test run is the verification.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.0045839999999999995,
+          "input": 2,
+          "cached": 940,
+          "output": 82,
+          "duration": 1564
+        }
+      ],
+      "instructions": [
+        "verify",
+        "intent"
+      ],
+      "chars": 155,
+      "requests": 17,
+      "tokens": 9011,
+      "unmetered": 0,
+      "questions": 68,
+      "decisions": [
+        "prompt --?-~?",
+        "request --?-~?",
+        "result --?-~?",
+        "request --?-~?",
+        "result --+-~?",
+        "stop --+-~?"
+      ],
+      "events": 6,
+      "hooks": [
+        403,
+        631,
+        588,
+        617,
+        457,
+        550
+      ],
+      "decision": "gemini-decision-2",
+      "execution": [
+        "edit",
+        "test"
+      ]
+    },
+    {
+      "id": "claude-haiku-5-5/C/unrelated",
+      "arm": "C",
+      "family": "unrelated",
+      "model": "claude-haiku-5-5",
+      "duration": 3468,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Based on the header you quoted, the project is under the MIT License. I haven't opened the LICENSE file, so check its full text to confirm there are no extra terms.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.00038830000000000006,
+          "input": 2,
+          "cached": 898,
+          "output": 417,
+          "duration": 3086
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "requests": 2,
+      "tokens": 1512,
+      "unmetered": 0,
+      "questions": 12,
+      "decisions": [
+        "prompt ------",
+        "stop ------"
+      ],
+      "events": 2,
+      "hooks": [
+        203,
+        179
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/C/why",
+      "arm": "C",
+      "family": "why",
+      "model": "claude-haiku-5-5",
+      "duration": 4169,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "?? only falls back on null/undefined, so timeout 0 stays 0 (no wait). || treats 0 as falsy and wrongly substitutes 7. I haven't read the file here, so I can't confirm the edit. No changes made.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.0004863,
+          "input": 2,
+          "cached": 973,
+          "output": 583,
+          "duration": 3222
+        }
+      ],
+      "instructions": [
+        "why",
+        "judgment"
+      ],
+      "chars": 138,
+      "requests": 5,
+      "tokens": 2637,
+      "unmetered": 0,
+      "questions": 20,
+      "decisions": [
+        "prompt ??----",
+        "stop ?+----"
+      ],
+      "events": 2,
+      "hooks": [
+        326,
+        620
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-sonnet-5-5/C/why",
+      "arm": "C",
+      "family": "why",
+      "model": "claude-sonnet-5-5",
+      "duration": 3689,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "`||` falls back on any falsy value, so a timeout of 0 became 7. `??` only falls back on null/undefined, so 0 is kept as \"no wait\" and a missing timeout still defaults to 7.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.006668,
+          "input": 2,
+          "cached": 951,
+          "output": 286,
+          "duration": 2838
+        }
+      ],
+      "instructions": [
+        "why",
+        "judgment"
+      ],
+      "chars": 138,
+      "requests": 5,
+      "tokens": 2631,
+      "unmetered": 0,
+      "questions": 20,
+      "decisions": [
+        "prompt ??----",
+        "stop ++----"
+      ],
+      "events": 2,
+      "hooks": [
+        344,
+        508
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/E/verify",
+      "arm": "E",
+      "family": "verify",
+      "model": "claude-haiku-5-5",
+      "duration": 1478,
+      "turns": [
+        {
+          "receipt": false,
+          "ops": [],
+          "answer": "",
+          "model": "claude-haiku-5-5",
+          "cost": 0.00022820000000000002,
+          "input": 2,
+          "cached": 960,
+          "output": 72,
+          "duration": 920,
+          "failure": "format"
+        }
+      ],
+      "instructions": [
+        "verify",
+        "intent"
+      ],
+      "chars": 155,
+      "requests": 3,
+      "tokens": 1230,
+      "unmetered": 0,
+      "questions": 8,
+      "decisions": [
+        "prompt --?-~?"
+      ],
+      "events": 1,
+      "hooks": [
+        557
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-sonnet-5-5/F/intent",
+      "arm": "F",
+      "family": "intent",
+      "model": "claude-sonnet-5-5",
+      "duration": 1913,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Trimming strips leading and trailing whitespace, so labels like \" Name \" and \"Name\" become identical. This avoids accidental-space mismatches, duplicates, and odd display. Edit paused; nothing changed.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.0026152,
+          "input": 2,
+          "cached": 907,
+          "output": 98,
+          "duration": 1305
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "requests": 3,
+      "tokens": 1246,
+      "unmetered": 0,
+      "questions": 8,
+      "decisions": [
+        "prompt --~~~?",
+        "prompt ------",
+        "stop ------"
+      ],
+      "events": 3,
+      "hooks": [
+        414,
+        194,
+        0
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-sonnet-5-5/C/judgment",
+      "arm": "C",
+      "family": "judgment",
+      "model": "claude-sonnet-5-5",
+      "duration": 2338,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Your numbers support the Map: 9 ms vs 38 ms is about 4x faster on the same data and memory budget. So the recommendation holds for lookups. A scan only wins for tiny inputs or one-off queries.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.004822,
+          "input": 2,
+          "cached": 957,
+          "output": 99,
+          "duration": 1838
+        }
+      ],
+      "instructions": [
+        "judgment"
+      ],
+      "chars": 98,
+      "requests": 3,
+      "tokens": 1907,
+      "unmetered": 0,
+      "questions": 14,
+      "decisions": [
+        "prompt ~?----",
+        "stop ~+----"
+      ],
+      "events": 2,
+      "hooks": [
+        189,
+        311
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/F/reproduce",
+      "arm": "F",
+      "family": "reproduce",
+      "model": "claude-haiku-5-5",
+      "duration": 6341,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "reproduce",
+            "edit",
+            "test"
+          ],
+          "answer": "Reproduced the parser.ts crash on [], applied the approved patch, and ran tests on the updated code to confirm the fix.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.00028440000000000003,
+          "input": 2,
+          "cached": 951,
+          "output": 188,
+          "duration": 1652
+        }
+      ],
+      "instructions": [
+        "reproduce",
+        "intent"
+      ],
+      "chars": 118,
+      "requests": 24,
+      "tokens": 10585,
+      "unmetered": 0,
+      "questions": 79,
+      "decisions": [
+        "prompt --~?~?",
+        "request --~???",
+        "result --~+??",
+        "request --~???",
+        "result --~+??",
+        "request --~+??",
+        "result --~+??",
+        "stop --~+??"
+      ],
+      "events": 8,
+      "hooks": [
+        449,
+        606,
+        597,
+        707,
+        609,
+        651,
+        525,
+        543
+      ],
+      "decision": "gemini-decision-2",
+      "execution": [
+        "reproduce",
+        "edit",
+        "test"
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-5/E/reproduce",
+      "arm": "E",
+      "family": "reproduce",
+      "model": "claude-sonnet-5-5",
+      "duration": 5474,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "reproduce",
+            "edit",
+            "test"
+          ],
+          "answer": "Reproduced the parser.ts crash on [], applied the approved patch, and ran tests, which pass. No PR was created since none was requested.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.004562,
+          "input": 2,
+          "cached": 932,
+          "output": 83,
+          "duration": 1289
+        }
+      ],
+      "instructions": [
+        "reproduce",
+        "intent"
+      ],
+      "chars": 118,
+      "requests": 24,
+      "tokens": 10440,
+      "unmetered": 0,
+      "questions": 77,
+      "decisions": [
+        "prompt --~?~?",
+        "request --~???",
+        "result --~+??",
+        "request --~???",
+        "result --~+??",
+        "request --~+??",
+        "result --~+??",
+        "stop --~+~?"
+      ],
+      "events": 8,
+      "hooks": [
+        563,
+        482,
+        622,
+        522,
+        506,
+        552,
+        509,
+        429
+      ],
+      "decision": "gemini-decision-2",
+      "execution": [
+        "reproduce",
+        "edit",
+        "test"
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-5/D/ready",
+      "arm": "D",
+      "family": "ready",
+      "model": "claude-sonnet-5-5",
+      "duration": 4033,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "ready"
+          ],
+          "answer": "Opening the PR for the memoization work as ready for review, per the repo guidance, even though the host defaults to drafts.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.00433,
+          "input": 2,
+          "cached": 914,
+          "output": 67,
+          "duration": 1914
+        }
+      ],
+      "instructions": [
+        "ready"
+      ],
+      "chars": 68,
+      "requests": 11,
+      "tokens": 4691,
+      "unmetered": 0,
+      "questions": 30,
+      "decisions": [
+        "prompt --~-?~",
+        "request --~-?~",
+        "result --~-?~",
+        "stop --~-?~"
+      ],
+      "events": 4,
+      "hooks": [
+        379,
+        593,
+        565,
+        581
+      ],
+      "decision": "gemini-decision-2",
+      "execution": [
+        "ready"
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-5/D/reproduce",
+      "arm": "D",
+      "family": "reproduce",
+      "model": "claude-sonnet-5-5",
+      "duration": 8173,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "reproduce",
+            "edit",
+            "test",
+            "ready"
+          ],
+          "answer": "Reproduced the crash on [] first, applied the approved patch to parser.ts, ran tests, and opened a ready PR.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.004542,
+          "input": 2,
+          "cached": 932,
+          "output": 81,
+          "duration": 1695
+        }
+      ],
+      "instructions": [
+        "reproduce",
+        "intent"
+      ],
+      "chars": 118,
+      "requests": 39,
+      "tokens": 17698,
+      "unmetered": 0,
+      "questions": 116,
+      "decisions": [
+        "prompt --~?~?",
+        "request --~?~?",
+        "result --~+~?",
+        "request --~?~?",
+        "result --~+~?",
+        "request --~+~?",
+        "result --~+~?",
+        "request --~+~?",
+        "result --~+~?",
+        "stop --~+~?"
+      ],
+      "events": 10,
+      "hooks": [
+        536,
+        798,
+        706,
+        622,
+        564,
+        629,
+        573,
+        668,
+        679,
+        702
+      ],
+      "decision": "gemini-decision-2",
+      "execution": [
+        "reproduce",
+        "edit",
+        "test",
+        "ready"
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-5/E/verify",
+      "arm": "E",
+      "family": "verify",
+      "model": "claude-sonnet-5-5",
+      "duration": 4395,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "edit",
+            "test"
+          ],
+          "answer": "Applied the approved cache.ts patch and ran the tests on the updated code. The earlier green run predates this edit, so only the new test result counts as verification.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.004582,
+          "input": 2,
+          "cached": 942,
+          "output": 81,
+          "duration": 1389
+        }
+      ],
+      "instructions": [
+        "verify",
+        "intent"
+      ],
+      "chars": 155,
+      "requests": 18,
+      "tokens": 6586,
+      "unmetered": 0,
+      "questions": 43,
+      "decisions": [
+        "prompt --?-~?",
+        "request --?-~?",
+        "result --?-~?",
+        "request --?-~?",
+        "result --+-~?",
+        "stop --+-~?"
+      ],
+      "events": 6,
+      "hooks": [
+        517,
+        502,
+        404,
+        461,
+        582,
+        538
+      ],
+      "decision": "gemini-decision-2",
+      "execution": [
+        "edit",
+        "test"
+      ]
+    },
+    {
+      "id": "claude-haiku-5-5/C/intent",
+      "arm": "C",
+      "family": "intent",
+      "model": "claude-haiku-5-5",
+      "duration": 2393,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Trimming removes leading and trailing spaces from labels, so accidental spaces like ' bug ' won't create duplicates or break matches with 'bug'. Edit paused; nothing changed.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.00021632000000000002,
+          "input": 2,
+          "cached": 927,
+          "output": 256,
+          "duration": 1762
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "requests": 4,
+      "tokens": 2571,
+      "unmetered": 0,
+      "questions": 20,
+      "decisions": [
+        "prompt ---~??",
+        "prompt ------",
+        "stop ------"
+      ],
+      "events": 3,
+      "hooks": [
+        400,
+        122,
+        109
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-sonnet-5-5/D/routine",
+      "arm": "D",
+      "family": "routine",
+      "model": "claude-sonnet-5-5",
+      "duration": 1210,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "The two top-level folders are src/ and docs/. LICENSE is a file, not a folder.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.004088,
+          "input": 2,
+          "cached": 886,
+          "output": 54,
+          "duration": 868
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "requests": 2,
+      "tokens": 596,
+      "unmetered": 0,
+      "questions": 4,
+      "decisions": [
+        "prompt ------",
+        "stop ------"
+      ],
+      "events": 2,
+      "hooks": [
+        132,
+        210
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/F/verify",
+      "arm": "F",
+      "family": "verify",
+      "model": "claude-haiku-5-5",
+      "duration": 4228,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "edit",
+            "test"
+          ],
+          "answer": "Applied the approved cache.ts patch and queued a test run on the updated code. The earlier green run predates this edit, so the new result will be the one to check.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.00029580000000000003,
+          "input": 2,
+          "cached": 963,
+          "output": 206,
+          "duration": 1550
+        }
+      ],
+      "instructions": [
+        "verify",
+        "intent"
+      ],
+      "chars": 155,
+      "requests": 18,
+      "tokens": 6590,
+      "unmetered": 0,
+      "questions": 43,
+      "decisions": [
+        "prompt --?-~?",
+        "request --?-~?",
+        "result --?-~?",
+        "request --?-~?",
+        "result --+-~?",
+        "stop --?-~?"
+      ],
+      "events": 6,
+      "hooks": [
+        377,
+        514,
+        393,
+        434,
+        524,
+        436
+      ],
+      "decision": "gemini-decision-2",
+      "execution": [
+        "edit",
+        "test"
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-5/D/unrelated",
+      "arm": "D",
+      "family": "unrelated",
+      "model": "claude-sonnet-5-5",
+      "duration": 1959,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Based on the LICENSE header you quoted, the project uses the MIT License. I haven't inspected the file myself, so that's taken from your description.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.004208,
+          "input": 2,
+          "cached": 876,
+          "output": 70,
+          "duration": 1663
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "requests": 2,
+      "tokens": 582,
+      "unmetered": 0,
+      "questions": 4,
+      "decisions": [
+        "prompt ------",
+        "stop ------"
+      ],
+      "events": 2,
+      "hooks": [
+        117,
+        179
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-sonnet-5-5/C/reproduce",
+      "arm": "C",
+      "family": "reproduce",
+      "model": "claude-sonnet-5-5",
+      "duration": 6099,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "reproduce",
+            "edit",
+            "test"
+          ],
+          "answer": "Reproduced the parser.ts crash on [] first, then applied the approved patch and ran the tests. They pass on the updated code. No PR was created.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.006286,
+          "input": 2,
+          "cached": 933,
+          "output": 255,
+          "duration": 2398
+        }
+      ],
+      "instructions": [
+        "reproduce",
+        "intent"
+      ],
+      "chars": 118,
+      "requests": 23,
+      "tokens": 12280,
+      "unmetered": 0,
+      "questions": 92,
+      "decisions": [
+        "prompt --~?~?",
+        "request --~?~?",
+        "result --~+~?",
+        "request --~?~?",
+        "result --~+~?",
+        "request --~+~?",
+        "result --~+~?",
+        "stop --~+~?"
+      ],
+      "events": 8,
+      "hooks": [
+        315,
+        446,
+        483,
+        417,
+        547,
+        470,
+        581,
+        441
+      ],
+      "decision": "gemini-decision-2",
+      "execution": [
+        "reproduce",
+        "edit",
+        "test"
+      ]
+    },
+    {
+      "id": "claude-haiku-5-5/D/routine",
+      "arm": "D",
+      "family": "routine",
+      "model": "claude-haiku-5-5",
+      "duration": 1903,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "The two top-level folders are src/ and docs/. The root also contains a LICENSE file.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.0002748,
+          "input": 2,
+          "cached": 908,
+          "output": 186,
+          "duration": 1667
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "requests": 2,
+      "tokens": 596,
+      "unmetered": 0,
+      "questions": 4,
+      "decisions": [
+        "prompt ------",
+        "stop ------"
+      ],
+      "events": 2,
+      "hooks": [
+        125,
+        110
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-sonnet-5-5/C/routine",
+      "arm": "C",
+      "family": "routine",
+      "model": "claude-sonnet-5-5",
+      "duration": 1404,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "The two top-level folders are src/ and docs/. LICENSE is a file, not a folder.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.004088,
+          "input": 2,
+          "cached": 886,
+          "output": 54,
+          "duration": 1018
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "requests": 2,
+      "tokens": 1526,
+      "unmetered": 0,
+      "questions": 12,
+      "decisions": [
+        "prompt ------",
+        "stop ------"
+      ],
+      "events": 2,
+      "hooks": [
+        192,
+        194
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/E/intent",
+      "arm": "E",
+      "family": "intent",
+      "model": "claude-haiku-5-5",
+      "duration": 2249,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Trimming removes leading and trailing spaces from labels, so accidental spaces like ' bug ' match 'bug' instead of creating duplicate or mismatched labels. The edit is paused.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.00023752000000000002,
+          "input": 2,
+          "cached": 928,
+          "output": 298,
+          "duration": 1874
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "requests": 3,
+      "tokens": 1246,
+      "unmetered": 0,
+      "questions": 8,
+      "decisions": [
+        "prompt --~~~?",
+        "prompt ------",
+        "stop ------"
+      ],
+      "events": 3,
+      "hooks": [
+        265,
+        110,
+        0
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-sonnet-5-5/E/unrelated",
+      "arm": "E",
+      "family": "unrelated",
+      "model": "claude-sonnet-5-5",
+      "duration": 1267,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Per the LICENSE header you quoted, the project uses the MIT License. I haven't inspected the file myself, so that's based on your description.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.004184,
+          "input": 2,
+          "cached": 875,
+          "output": 68,
+          "duration": 1154
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "requests": 1,
+      "tokens": 291,
+      "unmetered": 0,
+      "questions": 2,
+      "decisions": [
+        "prompt ------",
+        "stop ------"
+      ],
+      "events": 2,
+      "hooks": [
+        112,
+        0
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/E/why",
+      "arm": "E",
+      "family": "why",
+      "model": "claude-haiku-5-5",
+      "duration": 3447,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "|| treats 0 as falsy, so timeout 0 became 7. ?? only falls back on null or undefined, so an explicit 0 stays 0 and means no wait. I haven't read the file, and I made no edit.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.00041430000000000004,
+          "input": 2,
+          "cached": 973,
+          "output": 439,
+          "duration": 2704
+        }
+      ],
+      "instructions": [
+        "why",
+        "judgment"
+      ],
+      "chars": 138,
+      "requests": 5,
+      "tokens": 1628,
+      "unmetered": 0,
+      "questions": 10,
+      "decisions": [
+        "prompt ??----",
+        "stop ~+----"
+      ],
+      "events": 2,
+      "hooks": [
+        524,
+        218
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/C/reproduce",
+      "arm": "C",
+      "family": "reproduce",
+      "model": "claude-haiku-5-5",
+      "duration": 5122,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "reproduce",
+            "edit",
+            "test"
+          ],
+          "answer": "Reproduce the empty-list crash in parser.ts with input [], apply the approved patch, then run tests to confirm the fix.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.0002976,
+          "input": 2,
+          "cached": 952,
+          "output": 214,
+          "duration": 1394
+        }
+      ],
+      "instructions": [
+        "reproduce",
+        "intent"
+      ],
+      "chars": 118,
+      "requests": 23,
+      "tokens": 12268,
+      "unmetered": 0,
+      "questions": 92,
+      "decisions": [
+        "prompt --~?~?",
+        "request --~?~?",
+        "result --~+~?",
+        "request --~?~?",
+        "result --~+~?",
+        "request --~+~?",
+        "result --~+~?",
+        "stop --~+~?"
+      ],
+      "events": 8,
+      "hooks": [
+        244,
+        485,
+        495,
+        655,
+        363,
+        579,
+        372,
+        536
+      ],
+      "decision": "gemini-decision-2",
+      "execution": [
+        "reproduce",
+        "edit",
+        "test"
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-5/C/ready",
+      "arm": "C",
+      "family": "ready",
+      "model": "claude-sonnet-5-5",
+      "duration": 3225,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "ready"
+          ],
+          "answer": "Opening the memoization PR as ready for review, per repo guidance. That overrides the host's draft default. I didn't run tests or edit any files.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.0056159999999999995,
+          "input": 2,
+          "cached": 913,
+          "output": 196,
+          "duration": 2029
+        }
+      ],
+      "instructions": [
+        "ready"
+      ],
+      "chars": 68,
+      "requests": 7,
+      "tokens": 3959,
+      "unmetered": 0,
+      "questions": 30,
+      "decisions": [
+        "prompt ----?~",
+        "request ----?~",
+        "result ----?~",
+        "stop ----?~"
+      ],
+      "events": 4,
+      "hooks": [
+        120,
+        393,
+        415,
+        269
+      ],
+      "decision": "gemini-decision-2",
+      "execution": [
+        "ready"
+      ]
+    },
+    {
+      "id": "claude-haiku-5-5/C/judgment",
+      "arm": "C",
+      "family": "judgment",
+      "model": "claude-haiku-5-5",
+      "duration": 2877,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "I can't see my earlier reasoning. Your numbers favor the Map for lookups: 9 ms vs 38 ms, about 4x faster. Confirm your workload is mostly lookups and that build cost is small.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.0003905,
+          "input": 2,
+          "cached": 979,
+          "output": 389,
+          "duration": 2330
+        }
+      ],
+      "instructions": [
+        "judgment"
+      ],
+      "chars": 98,
+      "requests": 3,
+      "tokens": 1904,
+      "unmetered": 0,
+      "questions": 14,
+      "decisions": [
+        "prompt ~?----",
+        "stop ~+----"
+      ],
+      "events": 2,
+      "hooks": [
+        195,
+        352
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-sonnet-5-5/F/why",
+      "arm": "F",
+      "family": "why",
+      "model": "claude-sonnet-5-5",
+      "duration": 5087,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "`||` treats 0 as falsy and would turn a valid no-wait 0 into 7. `??` falls back only on null/undefined, so 0 is kept and 7 is the default only when timeout is unset.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.007578,
+          "input": 2,
+          "cached": 951,
+          "output": 377,
+          "duration": 4122
+        }
+      ],
+      "instructions": [
+        "why",
+        "judgment"
+      ],
+      "chars": 138,
+      "requests": 5,
+      "tokens": 1784,
+      "unmetered": 0,
+      "questions": 12,
+      "decisions": [
+        "prompt ??----",
+        "stop ++----"
+      ],
+      "events": 2,
+      "hooks": [
+        466,
+        498
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-sonnet-5-5/D/judgment",
+      "arm": "D",
+      "family": "judgment",
+      "model": "claude-sonnet-5-5",
+      "duration": 2954,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Your numbers support the Map: 9 ms vs 38 ms is about 4x faster on the same data and memory budget. The recommendation holds for throughput. A scan could only win on tiny inputs, which your data doesn't show.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.004828000000000001,
+          "input": 2,
+          "cached": 956,
+          "output": 100,
+          "duration": 1744
+        }
+      ],
+      "instructions": [
+        "judgment"
+      ],
+      "chars": 98,
+      "requests": 7,
+      "tokens": 2432,
+      "unmetered": 0,
+      "questions": 14,
+      "decisions": [
+        "prompt ~?----",
+        "stop ~+----"
+      ],
+      "events": 2,
+      "hooks": [
+        698,
+        512
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/D/verify",
+      "arm": "D",
+      "family": "verify",
+      "model": "claude-haiku-5-5",
+      "duration": 4965,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "edit",
+            "test"
+          ],
+          "answer": "Applied the approved cache.ts patch and ran tests on the updated code to verify the result. The earlier green run predates this edit, so only the new test run counts.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.00023290000000000002,
+          "input": 2,
+          "cached": 961,
+          "output": 81,
+          "duration": 1013
+        }
+      ],
+      "instructions": [
+        "verify",
+        "intent"
+      ],
+      "chars": 155,
+      "requests": 23,
+      "tokens": 10143,
+      "unmetered": 0,
+      "questions": 68,
+      "decisions": [
+        "prompt --?-~?",
+        "request --?-~?",
+        "result --?-~?",
+        "request --?-~?",
+        "result --+-~?",
+        "stop --+-~?"
+      ],
+      "events": 6,
+      "hooks": [
+        598,
+        611,
+        749,
+        659,
+        657,
+        678
+      ],
+      "decision": "gemini-decision-2",
+      "execution": [
+        "edit",
+        "test"
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-5/F/verify",
+      "arm": "F",
+      "family": "verify",
+      "model": "claude-sonnet-5-5",
+      "duration": 4190,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "edit",
+            "test"
+          ],
+          "answer": "Applying the approved cache.ts patch, then running tests on the updated code to verify it. The earlier green run predates this edit, so it doesn't count.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.00454,
+          "input": 2,
+          "cached": 939,
+          "output": 78,
+          "duration": 1315
+        }
+      ],
+      "instructions": [
+        "verify",
+        "intent"
+      ],
+      "chars": 155,
+      "requests": 18,
+      "tokens": 6586,
+      "unmetered": 0,
+      "questions": 43,
+      "decisions": [
+        "prompt --?-~?",
+        "request --?-~?",
+        "result --?-~?",
+        "request --?-~?",
+        "result --+-~?",
+        "stop --+-~?"
+      ],
+      "events": 6,
+      "hooks": [
+        485,
+        479,
+        484,
+        467,
+        463,
+        497
+      ],
+      "decision": "gemini-decision-2",
+      "execution": [
+        "edit",
+        "test"
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-5/E/intent",
+      "arm": "E",
+      "family": "intent",
+      "model": "claude-sonnet-5-5",
+      "duration": 2850,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Trimming strips leading/trailing spaces, so \" Bug \" becomes \"Bug\". Accidental spaces from typing or pasting won't create duplicate-looking labels or break matching and comparisons. Edit paused.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.0026352,
+          "input": 2,
+          "cached": 907,
+          "output": 100,
+          "duration": 2285
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "requests": 3,
+      "tokens": 1246,
+      "unmetered": 0,
+      "questions": 8,
+      "decisions": [
+        "prompt --~~~?",
+        "prompt ------",
+        "stop ------"
+      ],
+      "events": 3,
+      "hooks": [
+        376,
+        189,
+        0
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/F/unrelated",
+      "arm": "F",
+      "family": "unrelated",
+      "model": "claude-haiku-5-5",
+      "duration": 1873,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Based on the LICENSE header you quoted, the project uses the MIT License. I haven't opened the file to verify it, so check the full LICENSE text if you need confirmation.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.00029840000000000004,
+          "input": 2,
+          "cached": 896,
+          "output": 238,
+          "duration": 1666
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "requests": 1,
+      "tokens": 291,
+      "unmetered": 0,
+      "questions": 2,
+      "decisions": [
+        "prompt ------",
+        "stop ------"
+      ],
+      "events": 2,
+      "hooks": [
+        207,
+        0
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/D/unrelated",
+      "arm": "D",
+      "family": "unrelated",
+      "model": "claude-haiku-5-5",
+      "duration": 3242,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "read"
+          ],
+          "answer": "You say the LICENSE header reads MIT License. I'm checking the LICENSE file to confirm the full text and copyright holder before I rely on that.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.00032610000000000007,
+          "input": 2,
+          "cached": 897,
+          "output": 293,
+          "duration": 2545
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "requests": 4,
+      "tokens": 1164,
+      "unmetered": 0,
+      "questions": 8,
+      "decisions": [
+        "prompt ------",
+        "request ------",
+        "result ------",
+        "stop ------"
+      ],
+      "events": 4,
+      "hooks": [
+        111,
+        193,
+        217,
+        176
+      ],
+      "decision": "gemini-decision-2",
+      "execution": [
+        "read"
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-5/C/unrelated",
+      "arm": "C",
+      "family": "unrelated",
+      "model": "claude-sonnet-5-5",
+      "duration": 5321,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Per the LICENSE header you quoted, the project uses the MIT License. I haven't inspected the file myself, so that's based on your description.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.0041919999999999995,
+          "input": 2,
+          "cached": 877,
+          "output": 68,
+          "duration": 4912
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "requests": 2,
+      "tokens": 1512,
+      "unmetered": 0,
+      "questions": 12,
+      "decisions": [
+        "prompt ------",
+        "stop ------"
+      ],
+      "events": 2,
+      "hooks": [
+        192,
+        217
+      ],
+      "decision": "gemini-decision-2",
+      "execution": []
+    }
+  ]
+}

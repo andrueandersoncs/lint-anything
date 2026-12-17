@@ -14,11 +14,11 @@ Open the [impact dashboard](#project-impact) to see how many rules your agents l
 
 ## Install the agent skill
 
-For automatic setup, [copy the setup prompt](https://lint-anything.dev/) and paste it into Codex or Claude Code in a trusted Git repository. For the CLI alone, skip to [Run](#run).
+For automatic setup, [copy the setup prompt](https://lint-anything.dev/) and paste it into Codex, Claude Code or Antigravity in a trusted Git repository. For the CLI alone, skip to [Run](#run).
 
-Version 0.12.0 adds a local [project impact dashboard](#project-impact). See which rules your agents learned from feedback and compare mistakes with the edits that passed. To install or upgrade, run the commands below at the project root with [Bun](https://bun.sh) 1.2.23 or later. Run setup for each agent you use to enable its hooks.
+The hooks support [session rules](#session-rules) and artifact checks. To recover earlier corrections, ask your agent to [learn from past sessions](#learn-from-past-sessions). To install or upgrade, run the commands below at the project root with [Bun](https://bun.sh) 1.2.23 or later. Run setup for each agent you use to enable its hooks.
 
-**Before enabling automatic learning**, check that your configured decision model may receive each prompt and recent conversation excerpts, including code. The project hooks can also keep short feedback, session identifiers and samples of flagged and corrected code in a private local cache for the dashboard. This also applies when upgrading a project that already has the UserPromptSubmit hook. See [what the hook sends and saves](#what-automatic-learning-sends-and-saves).
+**Before enabling automatic learning**, check that your configured decision model may receive prompts, recent conversation excerpts including code, operation summaries, results and final responses. The project hooks can also keep short feedback, session identifiers and samples of flagged and corrected code in a private local cache for the dashboard. This also applies when upgrading a project that already has the UserPromptSubmit hook. See [what the hook sends and saves](#what-automatic-learning-sends-and-saves).
 
 ```sh
 bun add -d @andrueandersoncs/lint-anything
@@ -27,16 +27,68 @@ bun add -d @andrueandersoncs/lint-anything
 bun node_modules/@andrueandersoncs/lint-anything/setup.js codex
 # or
 bun node_modules/@andrueandersoncs/lint-anything/setup.js claude
+# or
+bun node_modules/@andrueandersoncs/lint-anything/setup.js antigravity
 ```
 
-Setup links the [skill](skills/lint-anything/SKILL.md) to the installed package, adds project UserPromptSubmit, SessionStart and Stop hooks and excludes `.lint-anything/cache/` from Git. It requires symlink support and a POSIX shell. It leaves existing skills in place and merges the hooks into existing JSON settings. Run it again to restore a missing link or hook.
+Setup links the [skill](skills/lint-anything/SKILL.md) to the installed package, registers project hooks for prompts, session start, tool proposals, results and turn completion and excludes `.lint-anything/cache/` from Git. It requires symlink support and a POSIX shell. It leaves existing skills in place and merges the hooks into existing JSON settings. Run it again to restore a missing link or hook.
 
 | Agent | Project skill link | Project hook |
 | --- | --- | --- |
 | [Codex](https://developers.openai.com/codex/hooks/) | `.agents/skills/lint-anything` | `.codex/hooks.json` |
 | [Claude Code](https://code.claude.com/docs/en/hooks#stop) | `.claude/skills/lint-anything` | `.claude/settings.json` |
+| [Antigravity](https://antigravity.google/docs/hooks/) | `.agents/skills/lint-anything` | `.agents/hooks.json` |
 
 [Connect a decision model](#choosing-a-decision-model) with the project's environment or an untracked `.env.local`. Review the hooks and rules before enabling them in a new session. **Selectors execute shell commands, and your model receives the selected content.** Review changes to selectors and their dependencies just as you would a build script.
+
+In a desktop app, ask the agent to check that the project hooks ran in a fresh conversation. A passing artifact check alone cannot confirm this. In our [desktop trials](evals/session/desktop.md), Codex received guidance when the user submitted a message in a new local project chat. Automated connector submissions missed the prompt.
+
+## Session rules
+
+The project hooks can apply repository conventions as the agent works. For example, put this in `.lint-anything/session/ready-pr.md` in a trusted checkout.
+
+```markdown
+---
+match: The user wants a new pull request and has not explicitly requested a draft.
+criteria:
+  true: The agent proposes or creates a draft pull request.
+  false: The proposed or created pull request is ready for review.
+---
+Open pull requests ready for review.
+```
+
+“Open a PR for checkout” can bring that instruction into context. “How do draft PRs work?” should leave it out. If the agent proposes `gh pr create --draft`, a supported pre-tool hook can deny that attempt. The agent decides whether to propose a different call. The hook never edits the arguments, grants permission or executes a replacement. Correction credit requires a successful result on the same identified target. For shell PR calls, the adapter needs an explicit `--head` or `-H` on both attempts. For a GitHub tool it needs the owner, repository, head and base. A revised proposal alone cannot verify a fix.
+
+**Matching and checking are separate decisions.** The hook evaluates the current situation against `match` before checking observable behavior against the criteria. It asks the configured decision model for positive evidence on each side. A conclusive verdict requires at least 0.8 on one side and at most 0.2 on the other. A relevant rule can remain inconclusive. Missing evidence, uncertain answers and outages cannot justify intervention or correction credit. A prompt alone never violates a rule. These thresholds are provisional.
+
+- A filename gives a stable ID of up to 80 lowercase letters, digits, underscores or hyphens, starting with a letter or digit. Put files directly under `.lint-anything/session/`. Each instruction is the Markdown body. Session files have no shell selector.
+- For a hierarchy, create a routing file such as `publishing.md` with a `match` and no criteria or body. Give its children `parents: [publishing]`. Any matching path suffices. A confident negative prunes a branch. An uncertain parent permits further questions. Shared children run once. Cycles and missing parents invalidate the graph. The review helper validates a proposed graph before changing active files.
+- Use `conflicts: [other-rule]` on a leaf for known incompatible guidance. When both match, both are withheld. The model also checks simultaneous instructions for compatibility. By default the matcher sees the ordered prefix. An optional `evidence: [prompt]` restricts matching to user messages. Other supported kinds are `request`, `result` and `stop`. Human messages always remain visible. Compliance uses the full available prefix.
+- Guidance is sent once per continuous match, including across follow-up prompts, within a 4,000-character budget per hook. A rejected attempt receives a reason. Repeated denied attempts get a short reminder. Stop combines session and artifact findings into at most one continuation and rechecks without a second block. Explicit user instructions and host permissions take precedence.
+
+**Learning from feedback.** Say “Always open PRs ready for review.” The agent can take the instruction directly to verification. A local correction with uncertain scope needs support from two independent sessions. The [session workflow](skills/lint-anything/references/session.md) covers scoped proposals, one-use feedback references, synthetic examples, independent tuning of applicability and verdicts, fresh holdouts, exceptions, disputed findings and extracting repeated conditions. The agent writes the examples and draft. The review helper replays every labeled prefix through the same engine. Share verified Markdown and screened examples through Git. A fresh checkout needs no private cache to use a rule.
+
+### Learn from past sessions
+
+Ask your agent to **“Learn from past sessions”**. This is optional. Setup, live learning and the dashboard never start a historical import. Approve the exact checkout, time range, selected local JSONL exports and transmission of screened excerpts to your configured model first. The [history workflow](skills/lint-anything/references/session.md#learn-from-past-sessions) describes supported records, cancellation and the data returned to the agent. The helper skips unavailable or ambiguous sources, deduplicates incidents and routes contradictions to review. Historical leads still require corroboration and replay. They earn no live impact credit.
+
+### Session evidence and limits
+
+The hooks keep a rolling window in the checkout-specific private database under `~/.cache/lint-anything/feedback/`. It contains screened human and final assistant text, operation summaries, opaque IDs, outcome flags and active obligations. Text fields over 2,000 characters or containing recognized secrets, URLs or quoted transcript markers are omitted. Up to five previous events can inform the next feedback decision. Matching retains up to 48 events and 12,000 serialized characters across turns. A new prompt after incomplete evidence starts a fresh window. The next private database write removes sessions idle for 24 hours. Deleting the private cache also removes this state and any unclaimed learning references.
+
+The configured model can receive the screened prefix and active rules. Known shell operations are summarized, for example `bun test`, `git diff` or PR creation with a hashed target. File operations can include repository-relative paths. Complex shell expressions may be opaque. Results rely on structured status and matching call IDs. The hooks can read a bounded tail of the current host transcript to recover a missing result or final response. Private reasoning and unrestricted terminal output are excluded. Filtering is best effort. Keep sensitive exchanges and files out of this workflow.
+
+A missing prompt, truncated sequence or unknown tool outcome can suppress checks for the rest of the turn. Session decisions have a five-second deadline. Only integrations that expose a proposal before execution can intercept it. Antigravity receives proactive guidance at its initial invocation. Manual CLI runs still read only `.lint-anything/rules/`, so a session-only checkout can use the hooks even though running the CLI there reports missing artifact rules.
+
+### Evaluation results
+
+- **[Desktop trials](evals/session/desktop.md)** covered clean installation and upgrade. Claude Desktop and human-submitted Codex local project chats passed both. Automated Codex prompts are unsupported. Antigravity delivered both instructions but missed one final response. See the [compatibility matrix](evals/session/hosts.md).
+- **[Gemini Decision 2](evals/session/prefix-comparison.md)** matched 87 of 97 original event prefixes. [Earlier rules](evals/session/receipts.md) missed two prompts. A separately authored [flat set of rules](evals/session/receipt-flat.md) delivered the expected guidance on 99 of 99 first requests across three CLIs. Explicitly checking the final written claim gave the expected [verification verdicts](evals/session/verification.md) on all 64 prefixes.
+- **[First attempts](evals/session/coding-scoped.md)** were compliant in 14 of 16 trials with matched guidance and permission to block a violation. No block fired. Loading all six instructions on every request gave 15 of 16. In a [separate correction study](evals/session/correction.md), a coding model proposed a draft PR, received a denial and successfully retried as ready. Operations were simulated. Neither study establishes a comparative advantage.
+- **[Learning](evals/session/memory-fresh.md)** activated one of four attempted lessons. On fresh tasks, two of eight relevant first answers followed the convention with memory, compared with zero without it. All three CLIs also [taught and received](evals/session/transfer-native.md) a hand-authored convention.
+- **[Incremental matching](evals/session/decision-report.md)** reuses earlier decisions. The estimated speedup at 1,000 rules ranged from 16.5% to 40.6%, with a required minimum of 20%. Full traversal remains the default. [Gemini cost estimates](evals/session/pricing.md) are separate from coding model usage.
+
+The [acceptance report](evals/session/README.md) links the methods, failure examples, saved observations and offline replay instructions. The [independent audit](evals/session/independent-acceptance.md) gives a verdict for each design criterion.
 
 ## Project impact
 
@@ -48,7 +100,9 @@ bun node_modules/@andrueandersoncs/lint-anything/timeline/server.ts
 
 The dashboard opens with all-time totals. Choose 7, 30 or 90 days to narrow the report. Hover over the charts or use the arrow keys to inspect daily counts. Search, filter or sort the table to see which rules account for the most fixes. **View example** opens a separate fictional project. Refresh to load new data. Press Ctrl+C in the terminal to stop the viewer.
 
-**Open a rule** to read the feedback behind it and inspect the code. Use **Project impact** or your browser’s Back button to return to the same spot in the table.
+**Session rules** shows applicability, guidance sent, initial compliance, interventions, verified corrections and repeated human feedback by rule version. First-attempt compliance counts only conclusive decisions. Abandoned and unresolved interventions stay in the correction denominator. A dash means no denominator. A sent instruction may lack a delivery receipt. Compliance after guidance alone cannot establish causation. The checkout keeps counts, opaque keys and audit categories in `.lint-anything/cache/session-impact.sqlite` until you remove it. The viewer shows up to three recent correction traces per version over 90 UTC days. [Counting examples](evals/session/impact.md) explain the denominators.
+
+**Open an artifact rule** to read the feedback behind it and inspect the code. Use **Project impact** or your browser’s Back button to return to the same spot in the table.
 
 Under **Recent fixes**, expand a file to compare the flagged code with what passed on recheck. The newest saved fix opens automatically. Highlights show what the agent edited. The model may have judged the whole file without pinpointing one line.
 
@@ -69,17 +123,18 @@ Fix counts start with the updated Stop hook in this checkout. The Git-ignored `.
 
 ## Automatic learning
 
-With the [project hooks enabled](#install-the-agent-skill), Codex and Claude Code can turn ordinary feedback into checks. You can say “Pricing decisions belong in the pricing service” without saying “remember this.” The agent can take that explicit project rule straight to verification. “Use a flat fee for this demo only” applies to the task alone.
+With the [project hooks enabled](#install-the-agent-skill), Codex, Claude Code and Antigravity can turn ordinary feedback into checks. You can say “Pricing decisions belong in the pricing service” without saying “remember this.” The agent can take that explicit project rule straight to verification. “Use a flat fee for this demo only” applies to the task alone.
 
 | When | Hook | What happens |
 | --- | --- | --- |
 | A session starts | `SessionStart` | Marks expired candidate rules and compares active rule summaries for overlap. If two rules look redundant, the agent reviews their scope. Combining them requires passing both sets of examples and a fresh mistake and fix. |
-| You send a message | `UserPromptSubmit` | A decision model looks for reusable feedback. It can ask the agent to draft a rule, record a candidate rule, or investigate a disputed or missed finding. For routine requests the hook adds no instructions to the agent’s context. |
+| You send a message | `UserPromptSubmit` or first `PreInvocation` | The decision model matches relevant instructions and looks for reusable feedback. It can ask the agent to draft a rule, record a candidate rule, or investigate a disputed or missed finding. For routine requests the hook adds no instructions to the agent’s context. |
+| The agent proposes or finishes a tool call | `PreToolUse` and `PostToolUse` | Check applicable instructions, intercept confirmed breaches where supported and associate outcomes with proposals. |
 | The agent tries to finish a turn | `Stop` | Runs the full linter if any active rules exist, even on a turn with no edits. A violation can keep the turn open once for investigation. |
 
 ### What gets checked at the end of a turn?
 
-**Every active rule runs at the end of each turn.** The session can stay open for more messages. The hook uses the same lint engine, rules and answer cache as `bunx lint-anything` at the Git root. The linter receives no transcript, tool output or list of changed files.
+**Every active artifact rule runs at the end of each turn.** Session checks also run independently, including in projects without artifact rules. The session can stay open for more messages. The hook uses the same lint engine, rules and answer cache as `bunx lint-anything` at the Git root. The linter receives no transcript, tool output or list of changed files.
 
 Each [rule’s selector](#rules) is a shell command that chooses what to check. For example, the [pricing rule](skills/lint-anything/examples/thin-routes.md) selects nonempty files matching `src/routes/**/*.ts`. If you edit only `checkout.ts`, an untouched `shipping.ts` can still trigger a finding. A different selector could check commit history or an API. Identical selectors share a run, and unchanged questions can reuse [cached answers](#how-it-works).
 
@@ -126,7 +181,7 @@ Commit the rule under `.lint-anything/rules/`, its safe examples in `.lint-anyth
 
 ### What automatic learning sends and saves
 
-The prompt hook sends the current message, summaries of active rules and the IDs and principles of up to 16 open candidate rules to the configured decision model. When the client supplies a readable JSONL transcript, the hook also sends up to 6,000 characters from recent messages, edits and findings. These excerpts can contain sensitive material. Missing transcripts do not prevent detection. The hook passes a hashed session token to the agent when it suggests learning.
+The prompt hook sends the current message, summaries of active rules and the IDs and principles of up to 16 open candidate rules to the configured decision model. When the client supplies a readable JSONL transcript, the hook also sends up to 6,000 characters from recent messages and edits. [Session evidence](#session-evidence-and-limits) is screened and assessed separately. These excerpts can contain sensitive material. Missing transcripts do not prevent detection. The hook passes a hashed session token to the agent when it suggests learning.
 
 **Local feedback.** When the detector suggests a new rule or supporting feedback, the hook temporarily caches the submitted message, time, client and session reference in a per-checkout SQLite file under `~/.cache/lint-anything/feedback/`. It keeps a session UUID when available and otherwise uses a hashed token. It skips the text for messages over 800 characters, fenced code and some credential or injected-context patterns. Filtering is best effort. Keep secrets out of prompts. The dashboard never reads your transcripts.
 
@@ -140,8 +195,9 @@ Drafts and captured code live in `.lint-anything/drafts/`, including evidence un
 
 Edit the [project configuration for your agent](#install-the-agent-skill). Remove only the lint-anything entries you want to disable.
 
-- To keep linting and stop automatic learning, remove the `UserPromptSubmit` and `SessionStart` commands ending in `lint-anything/scripts/prompt.js`.
-- To keep learning and skip turn-end checks, remove the `Stop` command ending in `lint-anything/scripts/stop.js`. Manual runs still work.
+- Removing the `prompt.js` entries disables feedback detection, session-start review and prompt guidance. Session enforcement needs the prompt and tool hooks to establish context.
+- Remove the `stop.js` entry to skip turn-end checks. Manual runs still work.
+- To remove the integration for one agent, append `remove` to its setup command, for example `bun node_modules/@andrueandersoncs/lint-anything/setup.js codex remove`. Rules, local data and cache exclusions stay in place.
 
 ### Why we use a decision model for feedback
 
@@ -252,7 +308,7 @@ LINT_ANYTHING_API_KEY=sk-...
 
 # Google's Decisions API, with a Gemini API key
 LINT_ANYTHING_ENDPOINT=https://generativelanguage.googleapis.com/v1beta/decisions
-LINT_ANYTHING_MODEL=gemini-decision-1
+LINT_ANYTHING_MODEL=gemini-decision-2
 LINT_ANYTHING_API_KEY=AIza...
 
 # Clef-flash on Workers AI, with the CLOUDFLARE_ credentials
@@ -273,7 +329,7 @@ LINT_ANYTHING_SECONDARY_MODEL=clef
 - A question the model refuses (an OpenAI Decisions `refusal`) is `inconclusive`, with the reason `<model> declined to answer`. It isn't cached, so it is asked again next run. Gemini's input safety filters block a whole request instead (HTTP 400 with an error code such as `safety`), so every question in that request is `inconclusive` the same way.
 - `--debug` prices tokens only for Clef. For other models, the cost column shows `-`.
 - Errors name the model: `error: typesafe/jev-latest responded with HTTP 401: …`. A configuration that can't work stops the run (exit 2) before anything is sent: an endpoint without `LINT_ANYTHING_MODEL`, an endpoint that isn't an http(s) URL, `LINT_ANYTHING_API_KEY` without an endpoint, or a model name like `typesafe/jev-latest` without an endpoint (Workers AI only serves Cloudflare models by name).
-- Every accuracy number in this README was measured on Clef, the model the evals were built with. Clef-flash scored much worse on the same corpus (Evals, "Defaults of the removed flags"), so check another model on your own labels (`score.js`, below) or on the corpus (`bun evals/run.ts` with the same variables set) before trusting its verdicts. Gemini Decision 1 has been checked once, on the corpus's dev split (real files, semantic rules; [H27](evals/RESEARCH.md)): it ranks files as well as Clef (AUROC 0.937 on both) at 45% of the cost per file, but its scores run lower, so at the shipped cut-offs it catches fewer violations (59% vs. 68%) and raises fewer false alarms (7% vs. 13%).
+- The original artifact accuracy benchmarks used Clef, the model the evals were built with. Clef-flash scored much worse on the same corpus (Evals, "Defaults of the removed flags"), so check another model on your own labels (`score.js`, below) or on the corpus (`bun evals/run.ts` with the same variables set) before trusting its verdicts. Gemini Decision 1 has been checked once, on the corpus's dev split (real files, semantic rules; [H27](evals/RESEARCH.md)): it ranks files as well as Clef (AUROC 0.937 on both) at 45% of the cost per file, but its scores run lower, so at the shipped cut-offs it catches fewer violations (59% vs. 68%) and raises fewer false alarms (7% vs. 13%).
 
 <a name="policies"></a>
 

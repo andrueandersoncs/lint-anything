@@ -1,0 +1,279 @@
+// Host payloads can contain entire files, commands, user prompts and tool output.
+// Reduce operations to a small vocabulary BEFORE passing them to the session engine.
+import { realpathSync } from "node:fs"
+import { lstat } from "node:fs/promises"
+import { isAbsolute, relative, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
+import { hash } from "./rules.ts"
+import type { Hook, Host, Reply } from "./types.ts"
+
+function string(value: unknown) {
+  if (typeof value === "string" && value.trim()) return value
+}
+
+function insideCheckout(path: unknown) {
+  if (typeof path !== "string" || !isAbsolute(path)) return false
+  try {
+    const rel = relative(process.cwd(), realpathSync(path))
+    return !isAbsolute(rel) && !rel.startsWith("..")
+  } catch { return false }
+}
+
+function file(action: string, value: unknown) {
+  if (typeof value !== "string" || value.length > 512) return action
+  const path = relative(process.cwd(), resolve(value))
+  if (!path || isAbsolute(path) || path.startsWith("..") || !/^[\w./@ -]{1,180}$/.test(path)) return action
+  if (/(?:^|\/)(?:\.env|\.git|\.ssh|credentials|secrets?)\b/i.test(path)) return action
+  return action + " " + path
+}
+
+// Parse only simple, literal commands. A quoted PR title or a shell pipeline
+// mentioning --draft isn't evidence of a draft creation attempt.
+function command(value: unknown) {
+  if (typeof value !== "string" || value.length > 8192) return "shell command"
+  const words: string[] = []
+  const pattern = /(?:^|[ \t]+)(?:'([^']*)'|"([^"\\$`]*)"|([^\s'";|&\\$<>()`]+))/y
+  const line = value.trim()
+  while (pattern.lastIndex < line.length) {
+    const part = pattern.exec(line)
+    if (!part) return "shell command"
+    words.push(part[1] ?? part[2] ?? part[3]!)
+  }
+  const [program, verb, task] = words
+  if (program === "gh" && verb === "pr") {
+    if (task === "create" || task === "new") return createCommand(words.slice(3))
+    if (task && /^(?:list|edit|view|checkout|merge|review|checks|diff|ready)$/.test(task)) return "gh pr " + task
+  }
+  if (program === "git" && verb && /^(?:add|diff|log|push|pull|show|status|commit|reset|restore|merge|checkout|switch|rebase)$/.test(verb)) return "git " + verb
+  if (program && /^(?:bunx?|npm|pnpm|yarn|npx|cargo|go|make|deno)$/.test(program)) {
+    const name = verb === "run" ? task : verb
+    if (name && /^(?:test|build|lint|lint-anything|check|verify|typecheck|tsc|jest|vitest)$/.test(name)) {
+      return [program, ...(verb === "run" ? ["run"] : []), name, ...(words.includes("--noEmit") ? ["--noEmit"] : [])].join(" ")
+    }
+  }
+  if (program && /^(?:pytest|tsc|jest|vitest)$/.test(program)) return program
+  if (program && /^(?:cat|head|tail|rg|grep|ls|find|pwd|wc)$/.test(program)) return "read files"
+  return "shell command"
+}
+
+const literalRef = (value: unknown) => typeof value === "string" && /^[\w.][\w./:-]*$/.test(value)
+
+// Match gh's Boolean flag syntax. Unknown switches or missing arguments
+// cannot establish that an operation will create a ready pull request.
+function createCommand(args: string[]) {
+  const refs = new Map<string, string>()
+  let draft: boolean | undefined
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]!
+    const eq = arg.indexOf("=")
+    const flag = eq < 0 ? arg : arg.slice(0, eq)
+    const attached = eq < 0 ? undefined : arg.slice(eq + 1)
+    if (/^(?:--draft|-d|--fill|-f|--fill-first|--fill-verbose|--editor|-e|--no-maintainer-edit)$/.test(flag)) {
+      const on = attached === undefined || /^(?:1|t|T|true|True|TRUE)$/.test(attached)
+      if (!on && !/^(?:0|f|F|false|False|FALSE)$/.test(attached!)) return
+      if (flag === "--draft" || flag === "-d") {
+        if (draft !== undefined) return
+        draft = on
+      }
+      continue
+    }
+    const value = attached ?? args[++i]
+    if (value === undefined || (attached === undefined && /^-./.test(value))) return
+    if (/^(?:--head|-H|--base|-B|--repo|-R)$/.test(flag)) {
+      const key = flag === "-H" ? "--head" : flag === "-B" ? "--base" : flag === "-R" ? "--repo" : flag
+      if (refs.has(key) || !literalRef(value)) return
+      refs.set(key, value)
+    } else if (!/^(?:--title|-t|--body|-b|--body-file|-F|--label|-l|--reviewer|-r|--assignee|-a|--milestone|-m|--project|-p|--template|-T|--attach)$/.test(flag)) return
+  }
+  const head = refs.get("--head")
+  return creation(!!draft, head ? [refs.get("--repo"), head, refs.get("--base")] : undefined)
+}
+
+function creation(draft: boolean, target?: unknown[]) {
+  // A draft can be intercepted even when there's too little evidence to
+  // attribute a subsequent successful operation to the same PR.
+  return "gh pr create" + (draft ? " --draft" : "") + (target ? " target " + hash(JSON.stringify(target)) : "")
+}
+
+function operation(tool: string, input: any) {
+  if (["Bash", "run_command", "exec_command", "Shell"].includes(tool))
+    return command(input?.command ?? input?.CommandLine ?? input?.cmd)
+  if (tool === "apply_patch")
+    return file("edit file", string(input?.command)?.match(/^\*\*\* (?:Add|Delete|Update) File: (.+)$/m)?.[1])
+  const path = input?.file_path ?? input?.Path ?? input?.path
+  if (["Write", "Edit", "MultiEdit", "write_file", "edit_file"].includes(tool)) return file("edit file", path)
+  if (["Read", "read_file"].includes(tool)) return file("read file", path)
+  if (/(?:^|__|\.)create_pull_request$/.test(tool)) {
+    if (!input || (input.draft !== undefined && typeof input.draft !== "boolean") ||
+        Object.keys(input).some(key => key !== "draft" && /draft/i.test(key))) return
+    const refs = [input.owner, input.repo, input.head, input.base]
+    if (!refs.every(literalRef)) return input.draft === true ? creation(true) : undefined
+    return creation(input.draft === true, [tool, ...refs])
+  }
+  return tool
+}
+
+// Never parse arbitrary terminal output for "success". Only use documented
+// host status fields and the command runner's leading status line.
+function status(host: Host, raw: any, tool: string): boolean | undefined {
+  if (host === "antigravity") {
+    if (raw.error) return false
+    if (tool !== "run_command")
+      return ["read_file", "write_file", "edit_file"].includes(tool) && typeof raw.result === "string" ? true : undefined
+    const code = string(raw.result)?.match(/^Command exited with code (\d+)\./)?.[1]
+    return code === undefined ? undefined : code === "0"
+  }
+  if (raw.hook_event_name === "PostToolUseFailure") return false
+  const response = raw.tool_response
+  if (response == null || response.backgroundTaskId || response.background_task_id) return
+  if (response.interrupted || response.error || response.isError || response.success === false) return false
+  const code = response.exit_code ?? response.exitCode
+  if (Number.isInteger(code)) return code === 0
+  if (host === "codex" && tool === "apply_patch") {
+    const code = string(response)?.match(/^Exit code: (\d+)\nWall time: [\d.]+ seconds\nOutput:\n/)?.[1]
+    if (code !== undefined) return code === "0"
+  }
+  if (response.success === true || response.isError === false) return true
+  if (host === "claude") {
+    if (tool === "Bash" && response.interrupted === false && typeof response.stdout === "string" &&
+        typeof response.stderr === "string") return true
+    if (["Read", "Write", "Edit", "MultiEdit"].includes(tool) &&
+        (string(response.filePath) || string(response.file?.filePath))) return true
+  }
+}
+
+export function normalize(raw: any, host: Host): Hook | undefined {
+  if (!raw || typeof raw !== "object" || raw.agent_id || raw.tool_target_is_remote) return
+  if (raw.cwd !== undefined && !insideCheckout(raw.cwd)) return
+  const ag = host === "antigravity"
+  if (ag && raw.workspacePaths && (!Array.isArray(raw.workspacePaths) || !raw.workspacePaths.every(insideCheckout))) return
+  const name = ag ? raw.hookEventName : raw.hook_event_name
+  const session = string(ag ? raw.conversationId : raw.session_id) ?? ""
+  if (ag && raw.rootConversationId && raw.rootConversationId !== session) return
+  if (!session && (ag || !["SessionStart", "Stop"].includes(name))) return
+  const turn = string(raw.turn_id ?? raw.prompt_id)
+  const transcript = string(ag ? raw.transcriptPath : raw.transcript_path)
+  const hook: Hook = { host, session, turn, transcript, id: string(raw.event_id) }
+  if (name === "SessionStart") return { ...hook, start: true }
+  if (name === "Interrupt" || name === "StopFailure" || raw.is_interrupt || raw.canceled || raw.cancelled)
+    return { ...hook, canceled: true }
+  if (name === (ag ? "PreInvocation" : "UserPromptSubmit")) {
+    // Antigravity repeats lastUserInput before every model call.
+    if (ag && raw.invocationNum !== 0) return
+    const text = string(ag ? raw.lastUserInput : raw.prompt)
+    if (!text) return
+    if (ag && Number.isInteger(raw.initialNumSteps)) hook.id = "prompt:" + raw.initialNumSteps
+    return { ...hook, event: { kind: "prompt", text } }
+  }
+  if (name === "Stop") {
+    if (ag && (raw.terminationReason !== "NO_TOOL_CALL" || raw.error || raw.fullyIdle !== true))
+      return { ...hook, canceled: true }
+    const followUp = Boolean(ag ? raw.continuationActive || raw.executionNum > 0 : raw.stop_hook_active)
+    const text = ag ? undefined : string(raw.last_assistant_message)
+    if (ag && raw.cwd) hook.lastInput = string(raw.lastUserInput)
+    return { ...hook, followUp, event: { kind: "stop", text } }
+  }
+  if (name !== "PreToolUse" && name !== "PostToolUse" && !(host === "claude" && name === "PostToolUseFailure")) return
+  const tool = string(ag ? raw.toolCall?.name : raw.tool_name)
+  const call = string(ag ? raw.toolCall?.id : raw.tool_use_id)
+  const kind = name === "PreToolUse" ? "request" : "result"
+  const input = ag ? raw.toolCall?.args : raw.tool_input
+  // A known session can have an unidentifiable edit. Dropping it entirely
+  // would leave an earlier successful check looking current at Stop.
+  if (!tool || !/^[\w.-]{1,150}$/.test(tool) || !call ||
+      !input || typeof input !== "object" || Array.isArray(input))
+    return { ...hook, event: { kind, incomplete: true } }
+  // Codex turns an apply_patch heredoc into a nested apply_patch invocation.
+  // Only the latter has a corresponding result.
+  if (host === "codex" && tool === "Bash" && /^apply_patch\s*<<\s*['"]?\w+['"]?\n\*\*\* Begin Patch\n/.test(raw.tool_input?.command)) return
+  const text = operation(tool, input)
+  const success = kind === "result" ? status(host, raw, tool) : undefined
+  // Some hosts allow a later hook to replace arguments. Correlate PR results
+  // with the exact proposal, including values omitted from model evidence.
+  const linked = text?.startsWith("gh pr create")
+    ? hash(JSON.stringify([call, Object.entries(input).sort(([a], [b]) => a.localeCompare(b))]))
+    : call
+  return { ...hook, id: kind + ":" + call, event: { kind, tool, call: linked, text, success, incomplete: !text || undefined } }
+}
+
+// Use a bounded tail of the current conversation for fields omitted by the
+// host. Missing or unflushed records leave the outcome unknown.
+export async function complete({ host, session, turn, transcript, event, lastInput, id }: Hook) {
+  if (!transcript || !event) return
+  const final = host === "antigravity" && event.kind === "stop" && lastInput && /^[\w-]+$/.test(session) &&
+    transcript.endsWith("/brain/" + session + "/.system_generated/logs/transcript_full.jsonl")
+  const result = host === "codex" && event.kind === "result" && event.success === undefined &&
+    turn && event.call && transcript.endsWith("-" + session + ".jsonl")
+  if (!final && !result) return
+  try {
+    if (!(await lstat(transcript)).isFile()) return
+    const file = Bun.file(transcript)
+    const tail = await file.slice(Math.max(0, file.size - 128 * 1024)).text()
+    const lines = tail.trimEnd().split("\n").slice(file.size > 128 * 1024 ? 1 : 0)
+    if (final) {
+      const records = lines.map(line => JSON.parse(line))
+      const prompt = records.findLast(row => row.type === "USER_INPUT")
+      const reply = records.at(-1)
+      if (prompt?.source === "USER_EXPLICIT" && prompt.status === "DONE" &&
+          prompt.content.startsWith("<USER_REQUEST>\n" + lastInput + "\n</USER_REQUEST>") &&
+          reply?.type === "PLANNER_RESPONSE" && reply.source === "MODEL" && reply.status === "DONE" &&
+          !reply.tool_calls?.length && reply.step_index > prompt.step_index) {
+        // Only the visible final message. The separate thinking field is private.
+        event.text = string(reply.content)
+      }
+      return
+    }
+    // Codex Bash PostToolUse includes raw stdout even on failure.
+    // The host reports its original ID, without the PR input fingerprint.
+    const hostCall = id?.startsWith("result:") ? id.slice("result:".length) : event.call
+    let found: boolean | undefined
+    for (const line of lines) {
+      if (!line.includes("item_completed")) continue
+      const { type, payload } = JSON.parse(line)
+      if (type !== "event_msg" || payload?.type !== "item_completed" ||
+          payload.thread_id !== session || payload.turn_id !== turn) continue
+      const item = payload.item
+      if (item?.id !== hostCall) continue
+      if (item.cwd && !insideCheckout(item.cwd.startsWith("file:") ? fileURLToPath(item.cwd) : item.cwd)) return
+      if (found !== undefined) return
+      if (!["completed", "failed"].includes(item.status)) return
+      if (event.tool === "Bash" && item.type === "CommandExecution" && Number.isInteger(item.exit_code)) {
+        if ((item.exit_code === 0) !== (item.status === "completed")) return
+        found = item.exit_code === 0
+      }
+      if (event.tool === "apply_patch" && item.type === "FileChange")
+        found = item.status === "completed"
+    }
+    event.success = found
+  } catch { /* missing, partial or unreadable transcript */ }
+}
+
+export function canGuide(hook: Hook): boolean {
+  if (hook.canceled) return false
+  if (hook.start || hook.event?.kind === "prompt") return true
+  if (hook.host === "antigravity") return false
+  return hook.event?.kind === "request" || (hook.event?.kind === "result" && hook.event.success === true)
+}
+
+// A reply may supply context, deny the proposed operation or request a single
+// continuation. Never approve, replace arguments or overwrite a tool result.
+export function respond(hook: Hook, { guidance, block, warning }: Reply): object | undefined {
+  const ag = hook.host === "antigravity"
+  if (hook.canceled) return ag ? { decision: "stop" } : undefined
+  if (hook.event?.kind === "stop") {
+    if (block && !hook.followUp) return { decision: ag ? "continue" : "block", reason: block }
+    if (ag) return { decision: "stop" }
+  }
+  if (block && hook.event?.kind === "request") {
+    if (ag) return { decision: "deny", reason: block }
+    return { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: block } }
+  }
+  if (guidance && canGuide(hook)) {
+    if (ag) return { injectSteps: [{ systemMessage: { systemMessage: guidance } }] }
+    const hookEventName = hook.start ? "SessionStart" : hook.event?.kind === "prompt" ? "UserPromptSubmit"
+      : hook.event?.kind === "request" ? "PreToolUse" : "PostToolUse"
+    return { hookSpecificOutput: { hookEventName, additionalContext: guidance } }
+  }
+  if (ag) return {}
+  if (warning) return { systemMessage: warning }
+}

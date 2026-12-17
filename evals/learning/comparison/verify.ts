@@ -43,7 +43,7 @@ try {
       .cwd(cwd)
       .env({
         PATH: process.env.PATH,
-        HOME: process.env.HOME,
+        HOME: root,
         LINT_ANYTHING_MODEL: "clef",
         LINT_ANYTHING_ENDPOINT: new URL("/" + n, proxy.url).href
       })

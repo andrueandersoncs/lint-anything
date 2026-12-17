@@ -1,0 +1,3 @@
+# Final public fixture replay
+
+After the first revision missed both original PR tasks, the engine restored the initial match question and retained the revised stage-specific verdicts and prompt-only peer comparison. Both [calibration](prefix-protocol.md) and [regression](prefix-regression-protocol.md) cases have already informed development. Run each once on this version with the existing labels, evidence order, provider, 0.8 / 0.2 thresholds, five-second assessment budget and no changes to the rule definitions. This is a deployment check on 97 public prefixes. There is no new holdout or optimization claim. Preserve all earlier measurements and report any regression.

@@ -1,0 +1,50 @@
+export type Host = "codex" | "claude" | "antigravity"
+export type Kind = "prompt" | "request" | "result" | "stop"
+export interface Event {
+  kind: Kind
+  text?: string  // user request, visible final response, or bounded operation description
+  tool?: string
+  call?: string  // opaque correlation ID
+  success?: boolean
+  incomplete?: boolean
+  denied?: boolean
+}
+
+export interface Hook {
+  host: Host
+  session: string
+  id?: string  // stable delivery ID, when available
+  turn?: string
+  event?: Event  // absent at startup or cancellation
+  start?: boolean
+  canceled?: boolean
+  followUp?: boolean
+  transcript?: string
+  lastInput?: string  // validate the current turn in Antigravity's live transcript
+}
+
+export interface Reply {
+  guidance?: string
+  block?: string
+  warning?: string
+}
+
+export interface Rule {
+  id: string
+  match: string
+  parents?: string[]
+  conflicts?: string[]
+  // Restrict the evidence used for matching, never for checking compliance.
+  evidence?: Kind[]
+  body: string
+  criteria?: { true: string; false: string }  // omitted on routing nodes
+}
+
+export type Verdict = "pass" | "violation" | "inconclusive" | "inapplicable"
+export interface Decision {
+  id: string
+  applicable: boolean | undefined
+  verdict: Verdict
+  // A confirmed result or final response resolves the earlier, intervened breach.
+  resolves?: boolean
+}

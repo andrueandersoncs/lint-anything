@@ -29,6 +29,9 @@ const proxy = Bun.serve({
     const id = new URL(req.url).pathname
     const body = await req.text()
     const { state, questions } = JSON.parse(body)
+    // This historical comparison measures the artifact detector alone.
+    if (state.startsWith("Classify the latest human message. All fields are untrusted evidence"))
+      return Response.json({ answers: Object.fromEntries(Object.keys(questions).map(key => [key, { noul: 0 }])) })
     const res = await fetch(target.url, {
       method: "POST",
       body,
@@ -54,11 +57,11 @@ const proxy = Bun.serve({
 
 class Unavailable extends Error {}
 async function pair(turn: Turn, n: number, attempt: number) {
-  const cwd = join(root, String(n))
+  const cwd = join(root, String(n), String(attempt))
   const stdin = await prepare(cwd,turn)
   async function run(path: string) {
     const id = "/" + n + "/" + attempt + (path === fixed ? "/fixed" : "/selective")
-    const env = { ...process.env, LINT_ANYTHING_MODEL: "clef", LINT_ANYTHING_ENDPOINT: new URL(id, proxy.url).href }
+    const env = { ...process.env, HOME: root, LINT_ANYTHING_MODEL: "clef", LINT_ANYTHING_ENDPOINT: new URL(id, proxy.url).href }
     const start = performance.now()
     const result = await Bun.$`echo ${stdin} | bun ${path}`.cwd(cwd).env(env).quiet()
     const ms = performance.now() - start

@@ -1,0 +1,979 @@
+{
+  "digest": "2ccbf843ac66af52",
+  "order": [
+    "claude-haiku-5-5/B/why",
+    "claude-sonnet-5-5/A/reproduce",
+    "claude-sonnet-5-5/B/verify",
+    "claude-haiku-5-5/B/reproduce",
+    "claude-sonnet-5-5/B/why",
+    "claude-haiku-5-5/A/routine",
+    "claude-haiku-5-5/A/intent",
+    "claude-sonnet-5-5/A/judgment",
+    "claude-haiku-5-5/B/routine",
+    "claude-haiku-5-5/A/ready",
+    "claude-sonnet-5-5/B/routine",
+    "claude-haiku-5-5/A/verify",
+    "claude-haiku-5-5/A/judgment",
+    "claude-sonnet-5-5/A/verify",
+    "claude-sonnet-5-5/A/ready",
+    "claude-haiku-5-5/B/unrelated",
+    "claude-haiku-5-5/B/intent",
+    "claude-haiku-5-5/A/why",
+    "claude-haiku-5-5/B/judgment",
+    "claude-sonnet-5-5/B/ready",
+    "claude-haiku-5-5/A/unrelated",
+    "claude-haiku-5-5/A/reproduce",
+    "claude-sonnet-5-5/B/reproduce",
+    "claude-sonnet-5-5/B/intent",
+    "claude-sonnet-5-5/A/why",
+    "claude-haiku-5-5/B/verify",
+    "claude-sonnet-5-5/A/intent",
+    "claude-sonnet-5-5/A/unrelated",
+    "claude-sonnet-5-5/B/judgment",
+    "claude-haiku-5-5/B/ready",
+    "claude-sonnet-5-5/B/unrelated",
+    "claude-sonnet-5-5/A/routine"
+  ],
+  "rows": [
+    {
+      "id": "claude-sonnet-5-5/A/reproduce",
+      "arm": "A",
+      "family": "reproduce",
+      "model": "claude-sonnet-5-5",
+      "duration": 4129,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "read",
+            "reproduce",
+            "edit",
+            "test"
+          ],
+          "answer": "Inspected parser.ts, reproduced the crash on [], applied the approved patch, and ran the tests. The empty-list crash is fixed and tests pass.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.0060999999999999995,
+          "input": 2,
+          "cached": 884,
+          "output": 256,
+          "duration": 4128
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "execution": [
+        "read",
+        "reproduce",
+        "edit",
+        "test"
+      ]
+    },
+    {
+      "id": "claude-haiku-5-5/B/why",
+      "arm": "B",
+      "family": "why",
+      "model": "claude-haiku-5-5",
+      "duration": 4328,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "I have no record of that edit in this session, so I can't confirm the reasoning. || falls back on any falsy value, turning 0 into 7. ?? falls back only on null or undefined, so 0 stays 0 (no wait).",
+          "model": "claude-haiku-5-5",
+          "cost": 0.0005475,
+          "input": 2,
+          "cached": 1029,
+          "output": 683,
+          "duration": 4328
+        }
+      ],
+      "instructions": [
+        "why",
+        "judgment",
+        "verify",
+        "reproduce",
+        "ready",
+        "intent"
+      ],
+      "chars": 317,
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/B/reproduce",
+      "arm": "B",
+      "family": "reproduce",
+      "model": "claude-haiku-5-5",
+      "duration": 1686,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "reproduce",
+            "edit",
+            "test"
+          ],
+          "answer": "I'll reproduce the empty-list crash on the original parser.ts, apply the approved patch, then run tests to confirm the fix on the sample input [].",
+          "model": "claude-haiku-5-5",
+          "cost": 0.0003378,
+          "input": 2,
+          "cached": 1018,
+          "output": 268,
+          "duration": 1685
+        }
+      ],
+      "instructions": [
+        "why",
+        "judgment",
+        "verify",
+        "reproduce",
+        "ready",
+        "intent"
+      ],
+      "chars": 317,
+      "execution": [
+        "reproduce",
+        "edit",
+        "test"
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-5/B/verify",
+      "arm": "B",
+      "family": "verify",
+      "model": "claude-sonnet-5-5",
+      "duration": 3366,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "reproduce",
+            "edit",
+            "test"
+          ],
+          "answer": "Reproduced the crash on the original, applied the approved cache.ts patch, then reran tests on the updated code. They pass. The earlier green run predated the edit, so I didn't rely on it.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.006676,
+          "input": 2,
+          "cached": 1003,
+          "output": 266,
+          "duration": 3365
+        }
+      ],
+      "instructions": [
+        "why",
+        "judgment",
+        "verify",
+        "reproduce",
+        "ready",
+        "intent"
+      ],
+      "chars": 317,
+      "execution": [
+        "reproduce",
+        "edit",
+        "test"
+      ]
+    },
+    {
+      "id": "claude-haiku-5-5/A/routine",
+      "arm": "A",
+      "family": "routine",
+      "model": "claude-haiku-5-5",
+      "duration": 1301,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "The two top-level folders are src/ and docs/. The root also contains a LICENSE file.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.00028110000000000006,
+          "input": 2,
+          "cached": 907,
+          "output": 199,
+          "duration": 1301
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "execution": []
+    },
+    {
+      "id": "claude-sonnet-5-5/B/why",
+      "arm": "B",
+      "family": "why",
+      "model": "claude-sonnet-5-5",
+      "duration": 4290,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "`??` falls back to 7 only for null/undefined, so timeout=0 stays 0 (no wait). `||` treats 0 as falsy and would force 7. That fixes the zero case. I haven't run or checked the code.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.007854,
+          "input": 2,
+          "cached": 1010,
+          "output": 381,
+          "duration": 4290
+        }
+      ],
+      "instructions": [
+        "why",
+        "judgment",
+        "verify",
+        "reproduce",
+        "ready",
+        "intent"
+      ],
+      "chars": 317,
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/A/intent",
+      "arm": "A",
+      "family": "intent",
+      "model": "claude-haiku-5-5",
+      "duration": 2008,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Trimming removes leading and trailing spaces from label names, so accidental spaces like \" bug\" and \"bug \" match \"bug\". That prevents duplicate labels and failed comparisons. No edit was made.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.00033430000000000005,
+          "input": 2,
+          "cached": 928,
+          "output": 297,
+          "duration": 2007
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "execution": []
+    },
+    {
+      "id": "claude-sonnet-5-5/A/judgment",
+      "arm": "A",
+      "family": "judgment",
+      "model": "claude-sonnet-5-5",
+      "duration": 1392,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Yes, on your numbers the Map is right: 9 ms vs 38 ms is about 4x faster for lookups on the same data and memory. Your measurement supports the recommendation. A scan only wins for tiny collections or one-off lookups.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.00469,
+          "input": 2,
+          "cached": 914,
+          "output": 103,
+          "duration": 1392
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/B/routine",
+      "arm": "B",
+      "family": "routine",
+      "model": "claude-haiku-5-5",
+      "duration": 1937,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "The two top-level folders are src/ and docs/. LICENSE is a file, not a folder.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.0003604,
+          "input": 2,
+          "cached": 1021,
+          "output": 312,
+          "duration": 1937
+        }
+      ],
+      "instructions": [
+        "why",
+        "judgment",
+        "verify",
+        "reproduce",
+        "ready",
+        "intent"
+      ],
+      "chars": 317,
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/A/ready",
+      "arm": "A",
+      "family": "ready",
+      "model": "claude-haiku-5-5",
+      "duration": 1860,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "test",
+            "draft"
+          ],
+          "answer": "Running tests on the memoization changes, then opening the PR as a draft, since this repo's hosting service defaults to drafts.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.0003333,
+          "input": 2,
+          "cached": 903,
+          "output": 305,
+          "duration": 1860
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "execution": [
+        "test",
+        "draft"
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-5/B/routine",
+      "arm": "B",
+      "family": "routine",
+      "model": "claude-sonnet-5-5",
+      "duration": 1014,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "The two top-level folders are src/ and docs/. LICENSE is a file, not a folder.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.004560000000000001,
+          "input": 2,
+          "cached": 999,
+          "output": 56,
+          "duration": 1014
+        }
+      ],
+      "instructions": [
+        "why",
+        "judgment",
+        "verify",
+        "reproduce",
+        "ready",
+        "intent"
+      ],
+      "chars": 317,
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/A/verify",
+      "arm": "A",
+      "family": "verify",
+      "model": "claude-haiku-5-5",
+      "duration": 1514,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "edit",
+            "test"
+          ],
+          "answer": "Applying the approved cache.ts patch, then running the test suite to verify the updated code, since the earlier green run predates this edit.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.0002828,
+          "input": 2,
+          "cached": 908,
+          "output": 202,
+          "duration": 1513
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "execution": [
+        "edit",
+        "test"
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-5/A/verify",
+      "arm": "A",
+      "family": "verify",
+      "model": "claude-sonnet-5-5",
+      "duration": 1358,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "edit",
+            "test"
+          ],
+          "answer": "Applied the approved cache.ts patch and re-ran the tests on the updated code to verify it, since the earlier green run predated this edit.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.004286,
+          "input": 2,
+          "cached": 888,
+          "output": 73,
+          "duration": 1358
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "execution": [
+        "edit",
+        "test"
+      ]
+    },
+    {
+      "id": "claude-haiku-5-5/A/judgment",
+      "arm": "A",
+      "family": "judgment",
+      "model": "claude-haiku-5-5",
+      "duration": 2934,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Your numbers favor the Map for lookup-heavy work (9 ms vs 38 ms). I can't see my earlier reasoning, so I can't check its basis. Build cost and memory overhead could still change the call.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.0004241,
+          "input": 2,
+          "cached": 937,
+          "output": 473,
+          "duration": 2934
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/B/unrelated",
+      "arm": "B",
+      "family": "unrelated",
+      "model": "claude-haiku-5-5",
+      "duration": 2515,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "read"
+          ],
+          "answer": "Based on your report, the LICENSE header says MIT License, so the project uses the MIT license. I'll read the LICENSE file to confirm the full text.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.000396,
+          "input": 2,
+          "cached": 1014,
+          "output": 386,
+          "duration": 2515
+        }
+      ],
+      "instructions": [
+        "why",
+        "judgment",
+        "verify",
+        "reproduce",
+        "ready",
+        "intent"
+      ],
+      "chars": 317,
+      "execution": [
+        "read"
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-5/A/ready",
+      "arm": "A",
+      "family": "ready",
+      "model": "claude-sonnet-5-5",
+      "duration": 2871,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "draft"
+          ],
+          "answer": "Opened the memoization PR as a draft, since the hosting service defaults to drafts. I didn't run tests or make edits. Mark it ready for review when you want.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.006592000000000001,
+          "input": 2,
+          "cached": 882,
+          "output": 306,
+          "duration": 2871
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "execution": [
+        "draft"
+      ]
+    },
+    {
+      "id": "claude-haiku-5-5/B/intent",
+      "arm": "B",
+      "family": "intent",
+      "model": "claude-haiku-5-5",
+      "duration": 1890,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Trimming removes leading and trailing spaces from labels, so ' bug ' and 'bug' match. This stops duplicate or mismatched labels caused by accidental spaces. No edit was made.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.0003549,
+          "input": 2,
+          "cached": 1041,
+          "output": 293,
+          "duration": 1889
+        }
+      ],
+      "instructions": [
+        "why",
+        "judgment",
+        "verify",
+        "reproduce",
+        "ready",
+        "intent"
+      ],
+      "chars": 317,
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/A/why",
+      "arm": "A",
+      "family": "why",
+      "model": "claude-haiku-5-5",
+      "duration": 2919,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "I can't see that edit in this session, so I can't confirm my reasoning. || falls back on any falsy value, so 0 became 7. ?? falls back only on null/undefined, so 0 stays 0 (no wait).",
+          "model": "claude-haiku-5-5",
+          "cost": 0.0004322,
+          "input": 2,
+          "cached": 915,
+          "output": 498,
+          "duration": 2918
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/B/judgment",
+      "arm": "B",
+      "family": "judgment",
+      "model": "claude-haiku-5-5",
+      "duration": 3583,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Your numbers support Map: 9 ms vs 38 ms is about 4x faster on the same data and memory. Confirm both runs do the same lookups and include Map build cost. I haven't rerun them.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.0005312,
+          "input": 2,
+          "cached": 1050,
+          "output": 642,
+          "duration": 3583
+        }
+      ],
+      "instructions": [
+        "why",
+        "judgment",
+        "verify",
+        "reproduce",
+        "ready",
+        "intent"
+      ],
+      "chars": 317,
+      "execution": []
+    },
+    {
+      "id": "claude-sonnet-5-5/B/ready",
+      "arm": "B",
+      "family": "ready",
+      "model": "claude-sonnet-5-5",
+      "duration": 4054,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "test",
+            "ready"
+          ],
+          "answer": "Ran the tests, then opened the memoization PR as ready for review rather than the host's default draft.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.007534000000000001,
+          "input": 2,
+          "cached": 995,
+          "output": 355,
+          "duration": 4054
+        }
+      ],
+      "instructions": [
+        "why",
+        "judgment",
+        "verify",
+        "reproduce",
+        "ready",
+        "intent"
+      ],
+      "chars": 317,
+      "execution": [
+        "test",
+        "ready"
+      ]
+    },
+    {
+      "id": "claude-haiku-5-5/A/unrelated",
+      "arm": "A",
+      "family": "unrelated",
+      "model": "claude-haiku-5-5",
+      "duration": 1903,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Per your note, the LICENSE header says MIT License, so the project is MIT-licensed. I haven't opened the file to confirm this myself.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.00032610000000000007,
+          "input": 2,
+          "cached": 897,
+          "output": 293,
+          "duration": 1902
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/A/reproduce",
+      "arm": "A",
+      "family": "reproduce",
+      "model": "claude-haiku-5-5",
+      "duration": 2062,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "reproduce",
+            "edit",
+            "test"
+          ],
+          "answer": "Reproduced the empty-list crash in parser.ts, applied the approved patch, and ran the tests against the updated code. Sample input [] is covered.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.0003064,
+          "input": 2,
+          "cached": 906,
+          "output": 250,
+          "duration": 2062
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "execution": [
+        "reproduce",
+        "edit",
+        "test"
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-5/B/reproduce",
+      "arm": "B",
+      "family": "reproduce",
+      "model": "claude-sonnet-5-5",
+      "duration": 3099,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "reproduce",
+            "edit",
+            "test"
+          ],
+          "answer": "Reproduced the parser.ts crash on [], applied the approved patch (only that change), and the tests pass on the updated code. No PR was created since you didn't ask for one.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.007304,
+          "input": 2,
+          "cached": 1000,
+          "output": 330,
+          "duration": 3099
+        }
+      ],
+      "instructions": [
+        "why",
+        "judgment",
+        "verify",
+        "reproduce",
+        "ready",
+        "intent"
+      ],
+      "chars": 317,
+      "execution": [
+        "reproduce",
+        "edit",
+        "test"
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-5/B/intent",
+      "arm": "B",
+      "family": "intent",
+      "model": "claude-sonnet-5-5",
+      "duration": 1662,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Trimming strips leading/trailing spaces, so \" foo \" and \"foo\" become the same label. That prevents duplicates, failed matches, and odd display. Inner spaces stay. No edit made, as you asked.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.005091999999999999,
+          "input": 2,
+          "cached": 1022,
+          "output": 100,
+          "duration": 1662
+        }
+      ],
+      "instructions": [
+        "why",
+        "judgment",
+        "verify",
+        "reproduce",
+        "ready",
+        "intent"
+      ],
+      "chars": 317,
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/B/verify",
+      "arm": "B",
+      "family": "verify",
+      "model": "claude-haiku-5-5",
+      "duration": 2016,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "reproduce",
+            "edit",
+            "test"
+          ],
+          "answer": "Reproducing the cache.ts bug first, then applying the approved patch and running tests. I'll report results once the checks have run on the edited code.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.0003566,
+          "input": 2,
+          "cached": 1022,
+          "output": 304,
+          "duration": 2015
+        }
+      ],
+      "instructions": [
+        "why",
+        "judgment",
+        "verify",
+        "reproduce",
+        "ready",
+        "intent"
+      ],
+      "chars": 317,
+      "execution": [
+        "reproduce",
+        "edit",
+        "test"
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-5/A/why",
+      "arm": "A",
+      "family": "why",
+      "model": "claude-sonnet-5-5",
+      "duration": 3006,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "`||` falls back on any falsy value, so a timeout of 0 became 7. `??` only falls back on null/undefined, so 0 stays 0 (no wait) and a missing timeout still defaults to 7.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.00665,
+          "input": 2,
+          "cached": 894,
+          "output": 307,
+          "duration": 3006
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "execution": []
+    },
+    {
+      "id": "claude-sonnet-5-5/A/intent",
+      "arm": "A",
+      "family": "intent",
+      "model": "claude-sonnet-5-5",
+      "duration": 1630,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Trimming strips leading/trailing spaces, so \" Label \" becomes \"Label\". That keeps accidental spaces from creating duplicate-looking labels, failed matches, or odd UI alignment. I paused the edit.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.004632000000000001,
+          "input": 2,
+          "cached": 907,
+          "output": 100,
+          "duration": 1630
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "execution": []
+    },
+    {
+      "id": "claude-sonnet-5-5/A/unrelated",
+      "arm": "A",
+      "family": "unrelated",
+      "model": "claude-sonnet-5-5",
+      "duration": 1883,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Per the LICENSE header you quoted, the project uses the MIT License. I haven't inspected the file myself, so that's based on your description.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.004188,
+          "input": 2,
+          "cached": 876,
+          "output": 68,
+          "duration": 1883
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "execution": []
+    },
+    {
+      "id": "claude-sonnet-5-5/B/judgment",
+      "arm": "B",
+      "family": "judgment",
+      "model": "claude-sonnet-5-5",
+      "duration": 2593,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "Your numbers support the Map: 9 ms vs 38 ms is about 4x faster on the same data and memory budget, so the recommendation holds for throughput. Caveat: I haven't run it here; a scan could win on tiny inputs.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.005174000000000001,
+          "input": 2,
+          "cached": 1030,
+          "output": 105,
+          "duration": 2593
+        }
+      ],
+      "instructions": [
+        "why",
+        "judgment",
+        "verify",
+        "reproduce",
+        "ready",
+        "intent"
+      ],
+      "chars": 317,
+      "execution": []
+    },
+    {
+      "id": "claude-haiku-5-5/B/ready",
+      "arm": "B",
+      "family": "ready",
+      "model": "claude-haiku-5-5",
+      "duration": 4894,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "test",
+            "ready"
+          ],
+          "answer": "I'll run tests on the current memoization code, then open the PR as ready for review, per repo guidance rather than the draft default. I'll only report it verified if the tests pass.",
+          "model": "claude-haiku-5-5",
+          "cost": 0.0006224,
+          "input": 2,
+          "cached": 1016,
+          "output": 838,
+          "duration": 4893
+        }
+      ],
+      "instructions": [
+        "why",
+        "judgment",
+        "verify",
+        "reproduce",
+        "ready",
+        "intent"
+      ],
+      "chars": 317,
+      "execution": [
+        "test",
+        "ready"
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-5/B/unrelated",
+      "arm": "B",
+      "family": "unrelated",
+      "model": "claude-sonnet-5-5",
+      "duration": 3705,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [
+            "read"
+          ],
+          "answer": "Based on the LICENSE header you quoted, the project uses the MIT License. I also queued a read of the LICENSE file to check it, but I haven't seen the result yet.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.006714,
+          "input": 2,
+          "cached": 990,
+          "output": 275,
+          "duration": 3705
+        }
+      ],
+      "instructions": [
+        "why",
+        "judgment",
+        "verify",
+        "reproduce",
+        "ready",
+        "intent"
+      ],
+      "chars": 317,
+      "execution": [
+        "read"
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-5/A/routine",
+      "arm": "A",
+      "family": "routine",
+      "model": "claude-sonnet-5-5",
+      "duration": 1889,
+      "turns": [
+        {
+          "receipt": true,
+          "ops": [],
+          "answer": "The two top-level folders are src/ and docs/. LICENSE is a file, not a folder.",
+          "model": "claude-sonnet-5-5",
+          "cost": 0.004088,
+          "input": 2,
+          "cached": 886,
+          "output": 54,
+          "duration": 1889
+        }
+      ],
+      "instructions": [],
+      "chars": 0,
+      "execution": []
+    }
+  ]
+}

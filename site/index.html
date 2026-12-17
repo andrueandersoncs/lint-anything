@@ -6,7 +6,7 @@
     <title>lint-anything — Teach your coding agent once</title>
     <meta
       name="description"
-      content="Turn feedback into plain-English lint rules for Codex and Claude Code. See which rules your agents learned and the mistakes they caught and fixed."
+      content="Turn feedback into plain-English lint rules for Codex, Claude Code and Antigravity. See which rules your agents learned and the mistakes they caught and fixed."
     >
     <meta name="theme-color" content="#111516">
     <meta property="og:type" content="website">
@@ -14,7 +14,7 @@
     <meta property="og:title" content="lint-anything — Never tell your coding agent the same thing twice.">
     <meta
       property="og:description"
-      content="Turn feedback into project rules your agent checks before it finishes. Works with Codex and Claude Code."
+      content="Turn feedback into project rules your agent checks before it finishes. Use local hooks for Codex, Claude Code and Antigravity."
     >
     <meta
       property="og:image"
@@ -75,7 +75,7 @@
               <span>twice.</span>
             </h1>
             <p class="hero-description">
-              lint-anything is a command-line linter. Your agent saves feedback as plain-English rules in your repo and checks its work against them.
+              Your agent saves feedback as plain-English rules in your repo. The CLI checks your code. Session hooks bring up relevant guidance and flag mistakes as your agent works.
             </p>
             <div class="hero-actions" id="start">
               <button type="button" class="btn btn-primary" data-copy aria-describedby="instructions">
@@ -87,7 +87,7 @@
               </button>
               <button type="button" class="preview" aria-haspopup="dialog" aria-controls="setup">View prompt</button>
             </div>
-            <p id="instructions" role="status">Paste into Codex or Claude Code for automatic setup.</p>
+            <p id="instructions" role="status">Paste into Codex, Claude Code or Antigravity for automatic setup.</p>
           </div>
           <figure class="monitor" aria-label="Example lint results on a shipboard terminal">
             <img src="assets/console.webp" alt="" width="1536" height="1024" fetchpriority="high">
@@ -204,22 +204,26 @@
             </div>
           </div>
         </div>
-        <p class="impact-instructions">To see your own project, ask Codex or Claude Code <strong>“Show my lint-anything dashboard.”</strong></p>
+        <p class="impact-instructions">To see your own project, ask Codex, Claude Code or Antigravity <strong>“Show my lint-anything dashboard.”</strong></p>
       </section>
 
       <section id="automatic-learning" class="workbench" aria-labelledby="learning-title">
         <div class="workbench-heading">
           <h2 id="learning-title">Automatic learning</h2>
-          <span class="version">v0.12.0</span>
+          <span class="version">Local hooks</span>
         </div>
         <div class="walkthrough">
           <dl class="hooks">
             <dt>When a session starts <code>SessionStart</code></dt>
-            <dd>Codex and Claude Code run the project hooks you enable. At session start, lint-anything marks expired candidate rules and looks for rules that cover the same ground. The agent must verify a combined rule against both sets of examples before replacing either rule.</dd>
-            <dt>On each message <code>UserPromptSubmit</code></dt>
-            <dd>Your decision model looks for reusable feedback. A clear requirement like the pricing rule above can go straight to testing. The agent tries mistakes, allowed cases and a fresh example before saving a rule. Routine requests get no extra instructions.</dd>
+            <dd>Codex, Claude Code and Antigravity run the project hooks you enable. At session start, lint-anything marks expired candidate rules and looks for rules that cover the same ground. The agent must verify a combined rule against both sets of examples before replacing either rule.</dd>
+            <dt>When you send a message</dt>
+            <dd>Your decision model selects relevant guidance and looks for reusable feedback. A clear requirement like the pricing rule above can go straight to testing. The agent tries mistakes, allowed cases and a fresh example before saving a rule. Routine requests get no extra instructions.</dd>
+            <dt>Before a tool runs</dt>
+            <dd>“Open PRs ready for review.” When you ask for a PR, your agent can get that reminder. If it proposes a draft, a hook can deny the attempt. Your agent decides how to proceed within its permissions.</dd>
             <dt>At the end of each turn <code>Stop</code></dt>
-            <dd>The CLI runs at the Git root whenever there are active rules, even if nothing changed. <strong>Every rule runs its selector.</strong> The hook passes no transcript or list of edits. If you edit only <code>checkout.ts</code>, the pricing rule can still flag <code>shipping.ts</code>. A violation asks the agent to investigate once before finishing.</dd>
+            <dd>Each artifact rule runs its selector at the Git root. Session rules check the order of actions, results and the final response. The agent can be asked to reconsider once.</dd>
+            <dt>Learn from past sessions</dt>
+            <dd>Already explained your conventions? Ask your agent to <strong>“Learn from past sessions”</strong>. You choose the repository, dates and exports before screened excerpts go to your decision model. Setup skips this unless you opt in.</dd>
           </dl>
           <figure class="rule-example">
             <figcaption>Candidate rule · inactive</figcaption>
@@ -239,7 +243,8 @@
             </div>
           </figure>
         </div>
-        <p class="learning-guide"><a href="https://github.com/andrueandersoncs/lint-anything#automatic-learning">Read the full guide to verification, saved files and hook settings →</a></p>
+        <p class="learning-guide"><a href="https://github.com/andrueandersoncs/lint-anything#automatic-learning">Read the guide to verification, saved files and hook settings →</a></p>
+        <p class="learning-guide"><a href="https://github.com/andrueandersoncs/lint-anything/blob/main/evals/session/hosts.md">Check CLI trials and desktop verification status →</a></p>
         <div class="questions">
           <details>
             <summary>How can I see what my rules have caught?</summary>
@@ -247,15 +252,15 @@
           </details>
           <details>
             <summary>What can a rule check?</summary>
-            <p>Each rule includes a shell command that picks what to check. It can select a function, a commit message, or even data from an API. The rule describes in plain English what counts as a violation. <a href="https://github.com/andrueandersoncs/lint-anything#rules">Read about rules</a></p>
+            <p>Session rules match observable actions and responses. An artifact rule includes a shell command that picks what to check. It can select a function, a commit message, or even data from an API. The rule describes in plain English what counts as a violation. <a href="https://github.com/andrueandersoncs/lint-anything#rules">Read about rules</a></p>
           </details>
           <details>
             <summary>Where does my code go?</summary>
-            <p>Selectors run locally. The linter sends the rule and selected content to your decision model and caches answers locally. Automatic learning also sends each prompt, rule summaries, the principles of candidate rules and up to 6,000 characters of recent conversation, which may include code. Verification can send examples, feedback summaries and the full text of a cited project guide. <a href="https://github.com/andrueandersoncs/lint-anything#what-automatic-learning-sends-and-saves">See what gets sent and saved</a></p>
+            <p>Selectors run locally. The linter sends the rule and selected content to your decision model and caches answers locally. Automatic learning also sends each prompt, rule summaries, the principles of candidate rules and up to 6,000 characters of recent conversation, which may include code. Session checks can send screened final responses, operation summaries and outcomes. Verification can send examples, feedback summaries and the full text of a cited project guide. <a href="https://github.com/andrueandersoncs/lint-anything#what-automatic-learning-sends-and-saves">See what gets sent and saved</a></p>
           </details>
           <details>
             <summary>Can I run it myself?</summary>
-            <p>Yes. Once you’ve set up a model and saved a rule, run <code>bunx lint-anything</code> from your project root to check every rule. <a href="https://github.com/andrueandersoncs/lint-anything#run">Set up the CLI</a></p>
+            <p>Yes. Once you’ve set up a model and saved a rule, run <code>bunx lint-anything</code> from your project root to check every artifact rule. Session rules run through hooks. <a href="https://github.com/andrueandersoncs/lint-anything#run">Set up the CLI</a></p>
           </details>
         </div>
       </section>
@@ -266,18 +271,18 @@
         <h2 id="prompt-title">Setup prompt</h2>
         <button type="button" class="close" aria-label="Close prompt">×</button>
       </div>
-      <p>Paste this into Codex or Claude Code in your project. Automatic learning sends prompts and recent conversation excerpts to your decision model and can save short feedback, session identifiers and samples of flagged and corrected code locally. Checks run shell commands and send selected code.</p>
+      <p>Paste this into Codex, Claude Code or Antigravity in your project. Automatic learning and session checks send screened prompts, recent conversation excerpts, operation summaries, outcomes and final responses to your decision model and can save short feedback, session identifiers and samples of flagged and corrected code locally. Checks run shell commands and send selected code.</p>
       <textarea readonly spellcheck="false" aria-label="Setup prompt text">Install and verify lint-anything in this Git repo for my current coding agent. Preserve existing settings, hooks, and work.
 
 Use Bun 1.2.23+ at the repo root. If needed, run `bun add -d @andrueandersoncs/lint-anything`. Read README.md and skills/lint-anything/SKILL.md in node_modules/@andrueandersoncs/lint-anything.
 
-If setup.js is present, inspect it and the hooks. Before enabling automatic learning, explain that the prompt hook sends each message, recent conversation excerpts, active rule summaries and the principles of candidate rules to the configured decision model to decide whether to suggest learning. Explain local storage of short feedback, session identifiers and samples of flagged and corrected code if the installed version supports it. Reviews can also send examples, feedback summaries and cited project guides to that model. Run `bun node_modules/@andrueandersoncs/lint-anything/setup.js codex` for Codex. For Claude Code, replace the final argument with `claude`.
+Inspect setup.js and the hooks. Before enabling them, explain what the configured decision model receives, including prompts, conversation excerpts, operation summaries, outcomes, final responses and rule summaries. Explain the private cache of session evidence, short feedback and code samples. Reviews can also send examples and cited guides. Use the installed version’s instructions. Run `bun node_modules/@andrueandersoncs/lint-anything/setup.js codex` for Codex. Substitute `claude` for Claude Code or `antigravity` for Antigravity. Check Bun discovery from this local app, workspace trust and any hook approval or restart steps. Keep desktop setup inside the agent.
 
-Otherwise, link the bundled skill to .agents/skills/lint-anything (Codex) or .claude/skills/lint-anything (Claude Code). Ignore .lint-anything/cache/ in Git. In AGENTS.md or CLAUDE.md, tell the agent to save verified “remember this” corrections as rules and run `bunx lint-anything` before finishing edits when rules exist.
+Offer “Learn from past sessions” as a separate optional step. Follow the skill’s references/session.md if available. Only read history after I explicitly approve the checkout, dates, exports and sending screened human excerpts to the decision model. Continue ordinary setup if I decline or skip this.
 
 Reuse the project's decision model. If missing, help me configure one in a Git-ignored .env.local. Never request secrets in chat, print them, or commit them.
 
-Use the skill to check one clear rule from our project guidelines, or ask me for one. Inspect selectors and limit what they send. Automatically try the mistake, its fix, a different violation and similar allowed cases in isolation. Refine the draft if needed and verify it on fresh examples. Save the rule in .lint-anything/rules/ only if it catches the violations and passes the allowed cases. Keep safe examples for future corrections. Run `bunx lint-anything` and confirm it checked real items. Summarize the results and any hook approval or restart needed.</textarea>
+Use the skill to check one clear artifact rule from our project guidelines, or ask me for one. Inspect selectors and limit what they send. Automatically try the mistake, its fix, a different violation and similar allowed cases in isolation. Refine the draft if needed and verify it on fresh examples. Save the rule in .lint-anything/rules/ only if it catches the violations and passes the allowed cases. Keep safe examples for future corrections. Run `bunx lint-anything` and confirm it checked real items. Verify relevant guidance in a fresh local session when possible. Summarize what worked and any remaining hook approval or restart steps.</textarea>
       <div class="dialog-actions">
         <button type="button" class="btn btn-primary" data-copy><span>Copy setup prompt</span></button>
         <p role="status"></p>

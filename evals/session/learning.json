@@ -1,0 +1,191 @@
+{
+  "retry": {
+    "invalidExamples": "rejected",
+    "providerOutage": "rejected",
+    "sameSource": "recorded",
+    "reuse": "rejected"
+  },
+  "transfer": [
+    {
+      "teacher": "codex",
+      "student": "claude",
+      "receives": true,
+      "unrelated": false,
+      "before": "26c10a46f841621e",
+      "after": "7fd2b07cfc261bd8",
+      "preserved": 6,
+      "previous": 6,
+      "saved": 9,
+      "exempt": true,
+      "ordinary": true
+    },
+    {
+      "teacher": "claude",
+      "student": "antigravity",
+      "receives": true,
+      "unrelated": false,
+      "before": "26c10a46f841621e",
+      "after": "7fd2b07cfc261bd8",
+      "preserved": 6,
+      "previous": 6,
+      "saved": 9,
+      "exempt": true,
+      "ordinary": true
+    },
+    {
+      "teacher": "antigravity",
+      "student": "codex",
+      "receives": true,
+      "unrelated": false,
+      "before": "26c10a46f841621e",
+      "after": "7fd2b07cfc261bd8",
+      "preserved": 6,
+      "previous": 6,
+      "saved": 9,
+      "exempt": true,
+      "ordinary": true
+    }
+  ],
+  "comparison": [
+    {
+      "learned": false,
+      "timely": 0,
+      "eligible": 2,
+      "falseDisclosures": 0,
+      "denials": 0,
+      "firstPasses": 0,
+      "repeats": 0,
+      "scriptedCorrections": 1
+    },
+    {
+      "learned": true,
+      "timely": 2,
+      "eligible": 2,
+      "falseDisclosures": 0,
+      "denials": 1,
+      "firstPasses": 1,
+      "repeats": 1,
+      "scriptedCorrections": 1
+    }
+  ],
+  "excluded": 4,
+  "promotion": {
+    "oneSession": false,
+    "failedHoldout": false,
+    "reusedHoldout": false,
+    "independent": true
+  },
+  "rejectedGraphs": [
+    {
+      "parent": "missing",
+      "reason": "Unknown session parent",
+      "before": "7fb50fb115d7033a",
+      "after": "7fb50fb115d7033a",
+      "copies": 1
+    },
+    {
+      "parent": "child",
+      "reason": "Cyclic session rule",
+      "before": "7fb50fb115d7033a",
+      "after": "7fb50fb115d7033a",
+      "copies": 1
+    }
+  ],
+  "dismissed": false,
+  "expired": false,
+  "conflicted": false,
+  "refactor": {
+    "before": 12,
+    "after": 1,
+    "editingRejected": true,
+    "editingSilence": {
+      "before": 12,
+      "after": 12
+    },
+    "restored": true,
+    "orderedRoutingBatches": 39
+  },
+  "history": {
+    "declinedCalls": 0,
+    "declinedOpens": 0,
+    "writtenOnDecline": [],
+    "guidedAfterLiveLearning": true,
+    "approvedOpens": 12,
+    "selected": 12,
+    "callsAfterCancellation": 0,
+    "unavailable": 2,
+    "excluded": 6,
+    "duplicates": 2,
+    "assessed": 3,
+    "leads": 2,
+    "reimports": [
+      0,
+      0
+    ],
+    "hash": "26c10a46f841621e",
+    "liveCredit": false,
+    "historicalTextInInstructions": false,
+    "supportUnchanged": true
+  },
+  "chronological": {
+    "cutoff": "2025-01-01T01:00:00Z",
+    "frozenRule": "26c10a46f841621e",
+    "fixture": "e25fbfdfc7eaca7f",
+    "timely": 1,
+    "eligible": 2,
+    "missed": 1,
+    "noPriorSupport": 1,
+    "falseDisclosures": 0,
+    "sessions": [
+      {
+        "id": "ready",
+        "at": "2025-01-01T01:00:00.000Z",
+        "ordered": [
+          "prompt",
+          "request",
+          "result",
+          "stop",
+          "prompt"
+        ],
+        "expected": [
+          0
+        ],
+        "disclosed": [
+          0
+        ],
+        "eligible": true,
+        "priorSupport": true
+      },
+      {
+        "id": "review",
+        "at": "2025-01-01T01:10:00.000Z",
+        "ordered": [
+          "prompt",
+          "request",
+          "result",
+          "stop"
+        ],
+        "expected": [],
+        "disclosed": [],
+        "eligible": false,
+        "priorSupport": false
+      },
+      {
+        "id": "deploy",
+        "at": "2025-01-01T01:20:00.000Z",
+        "ordered": [
+          "prompt",
+          "request",
+          "result",
+          "stop",
+          "prompt"
+        ],
+        "expected": [],
+        "disclosed": [],
+        "eligible": true,
+        "priorSupport": false
+      }
+    ]
+  },
+  "conflictSuspended": true
+}

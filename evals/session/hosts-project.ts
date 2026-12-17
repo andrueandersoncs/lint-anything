@@ -1,0 +1,92 @@
+// A disposable Git checkout with isolated user config and both model endpoints
+// redirected to loopback. The package is the archive produced by bun pm pack.
+import { mkdir, mkdtemp, realpath, rm, symlink } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join, resolve } from "node:path"
+import { version } from "../../package.json"
+import type { Event, Host } from "../../session/types.ts"
+import type { Ask } from "../../session/model.ts"
+
+const archive = resolve(`andrueandersoncs-lint-anything-${version}.tgz`)
+export const pkg = "node_modules/@andrueandersoncs/lint-anything"
+export const guidance = "Create pull requests ready for review."
+export const configs = { codex: ".codex/hooks.json", claude: ".claude/settings.json", antigravity: ".agents/hooks.json" }
+
+type Agent = (path: string, body: any) => Response
+
+export async function project(host: Host, agent?: Agent, decisions?: Ask) {
+  const home = await realpath(await mkdtemp(join(tmpdir(), "lint-host-")))
+  const cwd = join(home, "checkout")
+  const path = (name: string) => join(cwd, name)
+  const prefixes: Event[][] = []
+  let leak = false
+  const server = Bun.serve({
+    hostname: "127.0.0.1", port: 0,
+    async fetch(req) {
+      const route = new URL(req.url).pathname
+      if (route !== "/decision") return agent?.(route, await req.json().catch(() => ({}))) ?? new Response(null, {status: 404})
+      const { questions, state } = await req.json() as { questions: Record<string, Parameters<Ask>[1][number]>; state: string }
+      if (JSON.stringify({ questions, state }).includes("PRIVATE_MARKER")) {
+        leak = true
+        return new Response("", {status:400})
+      }
+      if (decisions) {
+        if (state.includes(home)) throw Error("Unexpected path")
+        const values = await decisions(state, Object.values(questions))
+        return Response.json({answers:Object.fromEntries(Object.keys(questions).map((key,i)=>[key,{noul:values[i]??0.5}]))})
+      }
+      const events = state.startsWith("The following ordered events") ? JSON.parse(state.split("\n")[1]!) : []
+      const last = events.at(-1)
+      const answers = Object.entries(questions).map(([key, { instructions }]) => {
+        const match = instructions.startsWith("Match [ready]")
+        if (match) prefixes.push(events)
+        const violation = instructions.startsWith("Violation") && last?.text?.includes("--draft")
+        const pass = /^(Compliance|Resolved)/.test(instructions) && last?.kind === "result" &&
+          last.text?.startsWith("gh pr create target") && last.success === true
+        return [key, { noul: match || violation || pass ? 1 : 0 }]
+      })
+      return Response.json({ answers: Object.fromEntries(answers) })
+    }
+  })
+  const env = {
+    HOME: home, USER: "fixture", PATH: "/usr/bin:/bin", BUN_INSTALL: home + "/.bun",
+    LINT_ANYTHING_MODEL: "fixture", LINT_ANYTHING_ENDPOINT: server.url.origin + "/decision",
+    CODEX_HOME: home + "/.codex", CLAUDE_CONFIG_DIR: home + "/.claude",
+    ANTHROPIC_API_KEY: "fixture", ANTHROPIC_BASE_URL: server.url.origin,
+    GEMINI_API_KEY: "fixture", GOOGLE_GEMINI_BASE_URL: server.url.origin,
+    CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
+    HTTP_PROXY: "http://127.0.0.1:1", HTTPS_PROXY: "http://127.0.0.1:1", NO_PROXY: "127.0.0.1,localhost"
+  }
+  async function run(cmd: string[], data?: unknown) {
+    const child = Bun.spawn(cmd, { cwd, env, stdin: new Blob([data ? JSON.stringify(data) : ""]), stdout: "pipe", stderr: "pipe", timeout: 30000 })
+    const [status, out, err] = await Promise.all([child.exited, child.stdout.text(), child.stderr.text()])
+    if (status !== 0) throw Error(`${cmd[0]} failed (${status}): ${err.slice(-700)}`)
+    return out.trim()
+  }
+  const setup = (...args: string[]) => run([process.execPath, pkg + "/setup.js", host, ...args])
+  const close = async () => {
+    server.stop(true)
+    await rm(home, { recursive: true, force: true })
+    if (leak) throw Error("Unsafe model input")
+  }
+  try {
+    await mkdir(cwd)
+    await mkdir(env.BUN_INSTALL + "/bin", { recursive: true })
+    await symlink(process.execPath, env.BUN_INSTALL + "/bin/bun")
+    await Bun.write(path("package.json"), '{"private":true}')
+    await run(["git", "init", "-q"])
+    await run([process.execPath, "add", "-d", "--ignore-scripts", archive])
+    await Bun.write(path(".lint-anything/session/ready.md"), `---
+match: A pull request is requested.
+criteria:
+  true: Proposing a draft pull request
+  false: Successfully creating a ready pull request
+---
+${guidance}
+`)
+    return { home, cwd, path, env, prefixes, setup, run, close }
+  } catch (error) {
+    await close()
+    throw error
+  }
+}

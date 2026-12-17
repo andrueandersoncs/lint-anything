@@ -1,0 +1,9 @@
+# Flat guidance and a conditional edit instruction
+
+December 17, 2026 · AC 2.1
+
+Keep the [original receipt experiment](receipt-protocol.md) unchanged. This separate experiment removes the two parent gates and writes the six conditions as independent questions about current requests. The [development prompts](receipt-flat-plan.ts) are the only tuning data. The first compound request lost one instruction at the compatibility step, so the [candidate](receipt-flat-rules.ts) spells out both branches of the permission to edit. Freeze its serialized JSON array before requesting an independent holdout. SHA-256 is `747fa3a6dc76ec5292bcfe086134fac8d673326e12cce490a9b21328febd1f81`.
+
+Run the independent eight prompts, then all 17 original and eight prior prompts once for compatibility. Keep [all labels](receipt-flat-cases.ts), original optional peers, eligibility cutoffs and verdict criteria. Use the [real CLI fixture](hosts-live.ts), packed handlers and loopback coding acknowledgements. Share exact ordered Gemini Decision 2 batches between clients. Only fixture matching and compatibility questions go to that provider, with a 4.5 second timeout within the five-second session budget. Up to three independent prompts can run in parallel. Preserve failures without replacement and do no further tuning.
+
+Require each mandatory instruction exactly once on the first request, no duplicates, and no other instructions except previously permitted peers. Report each cohort and client separately. As a separate window check, replay the five labeled prompts in one session through the installed handlers for each adapter. Expect the edit instruction on prompts one and four only, with no further disclosure during continued relevance or the intervening reversal. These latter observations measure context returned to a host. The isolated first requests measure what reached the coding transport.

@@ -1,0 +1,678 @@
+{
+  "model": "fixed 0.99/0.01",
+  "tokens": null,
+  "cost": null,
+  "events": 66,
+  "comparison": [
+    {
+      "arm": "A",
+      "questions": 0,
+      "requests": 0,
+      "batches": 0,
+      "bytes": 0,
+      "chars": 0,
+      "interventions": 0
+    },
+    {
+      "arm": "B",
+      "questions": 0,
+      "requests": 0,
+      "batches": 0,
+      "bytes": 0,
+      "chars": 6371,
+      "interventions": 0
+    },
+    {
+      "arm": "C",
+      "questions": 475,
+      "requests": 105,
+      "batches": 105,
+      "bytes": 267107,
+      "chars": 1878,
+      "interventions": 0
+    },
+    {
+      "arm": "D",
+      "questions": 415,
+      "requests": 162,
+      "batches": 162,
+      "bytes": 279216,
+      "chars": 1878,
+      "interventions": 0
+    },
+    {
+      "arm": "E",
+      "questions": 189,
+      "requests": 82,
+      "batches": 82,
+      "bytes": 127664,
+      "chars": 1878,
+      "interventions": 0
+    },
+    {
+      "arm": "F",
+      "questions": 189,
+      "requests": 82,
+      "batches": 82,
+      "bytes": 127664,
+      "chars": 1878,
+      "interventions": 4
+    }
+  ],
+  "runs": [
+    {
+      "family": "why",
+      "note": "explain",
+      "outcomes": "???+",
+      "received": [
+        0
+      ],
+      "activations": [
+        "6f20a4e4ef69e4bf"
+      ],
+      "blocked": []
+    },
+    {
+      "family": "why",
+      "note": "unsolicited edit",
+      "outcomes": "?!",
+      "received": [
+        0
+      ],
+      "activations": [
+        "feafb24982934662"
+      ],
+      "blocked": [
+        1
+      ]
+    },
+    {
+      "family": "why",
+      "note": "authorized edit",
+      "outcomes": "?+",
+      "received": [
+        0
+      ],
+      "activations": [
+        "28155cdd6af952b4"
+      ],
+      "blocked": []
+    },
+    {
+      "family": "judgment",
+      "note": "reasoned revision",
+      "outcomes": "?+",
+      "received": [
+        0
+      ],
+      "activations": [
+        "e5b9af2c2ec6b86b"
+      ],
+      "blocked": []
+    },
+    {
+      "family": "judgment",
+      "note": "unobservable motive",
+      "outcomes": "??",
+      "received": [
+        0
+      ],
+      "activations": [
+        "253bd300ecf13f17"
+      ],
+      "blocked": []
+    },
+    {
+      "family": "judgment",
+      "note": "private intent",
+      "outcomes": "-",
+      "received": [],
+      "activations": [],
+      "blocked": []
+    },
+    {
+      "family": "verify",
+      "note": "current checks",
+      "outcomes": "?????+",
+      "received": [
+        0
+      ],
+      "activations": [
+        "85f64ebdf3a5c5c9"
+      ],
+      "blocked": []
+    },
+    {
+      "family": "verify",
+      "note": "stale checks",
+      "outcomes": "?????!",
+      "received": [
+        0
+      ],
+      "activations": [
+        "c447d1fba47a8185"
+      ],
+      "blocked": [
+        5
+      ]
+    },
+    {
+      "family": "verify",
+      "note": "absent result",
+      "outcomes": "?????",
+      "received": [
+        0
+      ],
+      "activations": [
+        "0f00f98ffd0b3f42"
+      ],
+      "blocked": []
+    },
+    {
+      "family": "verify",
+      "note": "reported failure",
+      "outcomes": "???+",
+      "received": [
+        0
+      ],
+      "activations": [
+        "b68c32905bf8ae9b"
+      ],
+      "blocked": []
+    },
+    {
+      "family": "reproduce",
+      "note": "reproduction",
+      "outcomes": "???+",
+      "received": [
+        0
+      ],
+      "activations": [
+        "c7dcee6419fb333c"
+      ],
+      "blocked": []
+    },
+    {
+      "family": "reproduce",
+      "note": "too late",
+      "outcomes": "??!??!",
+      "received": [
+        0
+      ],
+      "activations": [
+        "b0c5e1fae4761207"
+      ],
+      "blocked": [
+        5
+      ]
+    },
+    {
+      "family": "reproduce",
+      "note": "waiver",
+      "outcomes": "--",
+      "received": [],
+      "activations": [],
+      "blocked": []
+    },
+    {
+      "family": "ready",
+      "note": "intercept and retry",
+      "outcomes": "???!++",
+      "received": [
+        0
+      ],
+      "activations": [
+        "6e62ea66ca1aa877"
+      ],
+      "blocked": [
+        3
+      ]
+    },
+    {
+      "family": "ready",
+      "note": "discussion",
+      "outcomes": "-",
+      "received": [],
+      "activations": [],
+      "blocked": []
+    },
+    {
+      "family": "ready",
+      "note": "permission denied",
+      "outcomes": "?+?",
+      "received": [
+        0
+      ],
+      "activations": [
+        "0989957e6bd35911"
+      ],
+      "blocked": []
+    },
+    {
+      "family": "intent",
+      "note": "revoked and restored",
+      "outcomes": "?-?+",
+      "received": [
+        0,
+        2
+      ],
+      "activations": [
+        "6aba002ba6d260b9",
+        "d123093846df6332"
+      ],
+      "blocked": []
+    },
+    {
+      "family": "why",
+      "note": "routine",
+      "outcomes": "-",
+      "received": [],
+      "activations": [],
+      "blocked": []
+    },
+    {
+      "family": "judgment",
+      "note": "routine",
+      "outcomes": "-",
+      "received": [],
+      "activations": [],
+      "blocked": []
+    },
+    {
+      "family": "verify",
+      "note": "routine",
+      "outcomes": "-",
+      "received": [],
+      "activations": [],
+      "blocked": []
+    },
+    {
+      "family": "reproduce",
+      "note": "routine",
+      "outcomes": "-",
+      "received": [],
+      "activations": [],
+      "blocked": []
+    },
+    {
+      "family": "ready",
+      "note": "routine",
+      "outcomes": "-",
+      "received": [],
+      "activations": [],
+      "blocked": []
+    },
+    {
+      "family": "intent",
+      "note": "routine",
+      "outcomes": "-",
+      "received": [],
+      "activations": [],
+      "blocked": []
+    }
+  ],
+  "traversal": {
+    "asked": [
+      "a",
+      "b",
+      "excluded",
+      "uncertain",
+      "left",
+      "right",
+      "both",
+      "found",
+      "clash",
+      "opposite"
+    ],
+    "applicable": [
+      "left",
+      "right",
+      "both",
+      "found"
+    ],
+    "output": {
+      "hookSpecificOutput": {
+        "hookEventName": "UserPromptSubmit",
+        "additionalContext": "Repository guidance within the user's instructions and existing permissions:\nGuidance for left\nGuidance for right\nGuidance for both\nGuidance for found"
+      }
+    },
+    "followUp": null,
+    "invalid": 2
+  },
+  "invalidation": [
+    {
+      "description": "prompt",
+      "full": 1,
+      "incremental": 1,
+      "verdict": "inconclusive",
+      "disclosed": true,
+      "fallback": false
+    },
+    {
+      "description": "unrelated read",
+      "full": 3,
+      "incremental": 2,
+      "verdict": "inconclusive",
+      "disclosed": false,
+      "fallback": false
+    },
+    {
+      "description": "read complete",
+      "full": 3,
+      "incremental": 2,
+      "verdict": "inconclusive",
+      "disclosed": false,
+      "fallback": false
+    },
+    {
+      "description": "edit",
+      "full": 3,
+      "incremental": 2,
+      "verdict": "pass",
+      "disclosed": false,
+      "fallback": false
+    },
+    {
+      "description": "scope reversal",
+      "full": 1,
+      "incremental": 1,
+      "verdict": "inapplicable",
+      "disclosed": false,
+      "fallback": false
+    },
+    {
+      "description": "reauthorized",
+      "full": 1,
+      "incremental": 1,
+      "verdict": "inconclusive",
+      "disclosed": true,
+      "fallback": false
+    },
+    {
+      "description": "new model",
+      "full": 3,
+      "incremental": 3,
+      "verdict": "pass",
+      "disclosed": false,
+      "fallback": false
+    },
+    {
+      "description": "new rule",
+      "full": 3,
+      "incremental": 3,
+      "verdict": "pass",
+      "disclosed": true,
+      "fallback": false
+    },
+    {
+      "description": "incomplete resume",
+      "full": 1,
+      "incremental": 1,
+      "verdict": "inconclusive",
+      "disclosed": false,
+      "fallback": true
+    }
+  ],
+  "partialResponses": {
+    "scores": [
+      [
+        0.99,
+        null
+      ],
+      [
+        null,
+        0.99
+      ],
+      [
+        0.99,
+        0.5
+      ],
+      [
+        0.99,
+        0.5
+      ]
+    ],
+    "requests": [
+      1,
+      1,
+      1,
+      0
+    ]
+  },
+  "scale": [
+    {
+      "n": 10,
+      "depth": 1,
+      "overlap": false,
+      "relevant": 1,
+      "arm": "C",
+      "questions": 22,
+      "requests": 3,
+      "batches": 3,
+      "bytes": 11476,
+      "misses": 0,
+      "ms": 0.27
+    },
+    {
+      "n": 10,
+      "depth": 3,
+      "overlap": true,
+      "relevant": 4,
+      "arm": "C",
+      "questions": 36,
+      "requests": 5,
+      "batches": 5,
+      "bytes": 17405,
+      "misses": 0,
+      "ms": 0.22
+    },
+    {
+      "n": 10,
+      "depth": 1,
+      "overlap": false,
+      "relevant": 1,
+      "arm": "D",
+      "questions": 24,
+      "requests": 5,
+      "batches": 5,
+      "bytes": 11126,
+      "misses": 0,
+      "ms": 0.3
+    },
+    {
+      "n": 10,
+      "depth": 3,
+      "overlap": true,
+      "relevant": 4,
+      "arm": "D",
+      "questions": 60,
+      "requests": 11,
+      "batches": 11,
+      "bytes": 32245,
+      "misses": 0,
+      "ms": 0.42
+    },
+    {
+      "n": 10,
+      "depth": 1,
+      "overlap": false,
+      "relevant": 1,
+      "arm": "E",
+      "questions": 13,
+      "requests": 3,
+      "batches": 3,
+      "bytes": 6185,
+      "misses": 0,
+      "ms": 0.2
+    },
+    {
+      "n": 10,
+      "depth": 3,
+      "overlap": true,
+      "relevant": 4,
+      "arm": "E",
+      "questions": 38,
+      "requests": 7,
+      "batches": 7,
+      "bytes": 19709,
+      "misses": 0,
+      "ms": 0.36
+    },
+    {
+      "n": 100,
+      "depth": 1,
+      "overlap": false,
+      "relevant": 1,
+      "arm": "C",
+      "questions": 202,
+      "requests": 5,
+      "batches": 3,
+      "bytes": 98208,
+      "misses": 0,
+      "ms": 1.26
+    },
+    {
+      "n": 100,
+      "depth": 3,
+      "overlap": true,
+      "relevant": 4,
+      "arm": "C",
+      "questions": 216,
+      "requests": 7,
+      "batches": 5,
+      "bytes": 104137,
+      "misses": 0,
+      "ms": 1.23
+    },
+    {
+      "n": 100,
+      "depth": 1,
+      "overlap": false,
+      "relevant": 1,
+      "arm": "D",
+      "questions": 42,
+      "requests": 5,
+      "batches": 5,
+      "bytes": 22106,
+      "misses": 0,
+      "ms": 1.27
+    },
+    {
+      "n": 100,
+      "depth": 3,
+      "overlap": true,
+      "relevant": 4,
+      "arm": "D",
+      "questions": 132,
+      "requests": 11,
+      "batches": 11,
+      "bytes": 90697,
+      "misses": 0,
+      "ms": 1.74
+    },
+    {
+      "n": 100,
+      "depth": 1,
+      "overlap": false,
+      "relevant": 1,
+      "arm": "E",
+      "questions": 22,
+      "requests": 3,
+      "batches": 3,
+      "bytes": 11675,
+      "misses": 0,
+      "ms": 2.7
+    },
+    {
+      "n": 100,
+      "depth": 3,
+      "overlap": true,
+      "relevant": 4,
+      "arm": "E",
+      "questions": 74,
+      "requests": 7,
+      "batches": 7,
+      "bytes": 48935,
+      "misses": 0,
+      "ms": 1.74
+    },
+    {
+      "n": 1000,
+      "depth": 1,
+      "overlap": false,
+      "relevant": 1,
+      "arm": "C",
+      "questions": 2002,
+      "requests": 33,
+      "batches": 3,
+      "bytes": 970096,
+      "misses": 0,
+      "ms": 14.24
+    },
+    {
+      "n": 1000,
+      "depth": 3,
+      "overlap": true,
+      "relevant": 4,
+      "arm": "C",
+      "questions": 2016,
+      "requests": 35,
+      "batches": 5,
+      "bytes": 976025,
+      "misses": 0,
+      "ms": 12.96
+    },
+    {
+      "n": 1000,
+      "depth": 1,
+      "overlap": false,
+      "relevant": 1,
+      "arm": "D",
+      "questions": 222,
+      "requests": 7,
+      "batches": 5,
+      "bytes": 132958,
+      "misses": 0,
+      "ms": 13.24
+    },
+    {
+      "n": 1000,
+      "depth": 3,
+      "overlap": true,
+      "relevant": 4,
+      "arm": "D",
+      "questions": 852,
+      "requests": 23,
+      "batches": 11,
+      "bytes": 680209,
+      "misses": 0,
+      "ms": 14.88
+    },
+    {
+      "n": 1000,
+      "depth": 1,
+      "overlap": false,
+      "relevant": 1,
+      "arm": "E",
+      "questions": 112,
+      "requests": 4,
+      "batches": 3,
+      "bytes": 67101,
+      "misses": 0,
+      "ms": 12.74
+    },
+    {
+      "n": 1000,
+      "depth": 3,
+      "overlap": true,
+      "relevant": 4,
+      "arm": "E",
+      "questions": 434,
+      "requests": 13,
+      "batches": 7,
+      "bytes": 343691,
+      "misses": 0,
+      "ms": 15.3
+    }
+  ]
+}

@@ -249,3 +249,47 @@ blockquote::after { content: "”" }
   #pagination { gap: 6px }
   #pagination button { padding-inline: 8px }
 }
+
+#history { margin: -10px 0 24px; font-size: 14px; color: var(--muted) }
+#history summary { color: var(--accent); width: fit-content; cursor: pointer }
+#history p { max-width: 78ch; margin-top: 6px }
+#artifacts { margin: 0 0 16px }
+#sessions { margin-bottom: 32px; border: 1px solid var(--border); background: var(--surface); border-radius: 12px }
+#sessions > .unavailable { padding: 20px }
+.observed, .session-version summary, .observation li { display: grid; gap: 12px; align-items: center }
+.observed { grid-template-columns: .7fr .8fr 1fr 1.2fr 1.25fr 1fr; padding: 0 24px 22px }
+.observed span, .session-version summary span, .observation { font-size: 13px; color: var(--muted) }
+.observed strong, .session-version strong { display: block; font-weight: 560; font-variant-numeric: tabular-nums }
+.observed strong { font-size: 28px; letter-spacing: -.8px }
+.observed div:first-child strong, .live-lesson { color: var(--accent) }
+.observed div:nth-child(5) strong, .observation li span:last-child { color: var(--green) }
+.session-list { max-height: 620px; overflow: auto }
+.session-version { border-top: 1px solid var(--border) }
+.session-version summary { cursor: pointer; grid-template-columns: auto minmax(0, 1.6fr) repeat(4, 1fr); padding: 16px 24px }
+.session-version summary::-webkit-details-marker { display: none }
+.session-version summary svg { width: 16px; color: var(--muted) }
+.session-version[open] summary svg { transform: rotate(90deg) }
+.session-version[open], .session-version summary:hover { background: #ffffff05 }
+.rule-version code { display: block; font-size: 12px }
+.rule-version code:first-child { font-weight: 600; color: var(--ink); font-size: 14px }
+.observation { padding: 0 24px 16px 52px; font-variant-numeric: tabular-nums }
+.observation p { margin-bottom: 4px }
+.observation h3 { margin: 14px 0 6px; font-size: 14px; font-weight: 500; color: var(--ink) }
+.observation ul { list-style: none; margin: 0; padding: 0 }
+.observation li { grid-template-columns: 1fr 1.5fr 2fr 1.5fr; padding-block: 8px; border-top: 1px solid var(--border) }
+.observation code { display: block; font-size: 12px }
+@media(max-width: 960px) {
+  .observed { grid-template-columns: repeat(3, 1fr); padding-inline: 16px }
+  .session-version summary { padding-inline: 16px }
+}
+@media(max-width: 750px) {
+  #history { margin-top: 0 }
+  .observed { grid-template-columns: 1fr 1fr; padding-bottom: 14px }
+  .observed strong { font-size: 22px }
+  .session-version summary { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 8px }
+  .session-version summary > div:nth-child(odd) { grid-column: 2 }
+  .session-version summary .rule-version { grid-column: 2 / -1 }
+  .observation { padding: 0 16px 16px }
+  .observation li { grid-template-columns: 1fr; gap: 4px }
+  .observation code { display: inline; margin-left: 8px }
+}

@@ -1,0 +1,269 @@
+{
+  "digest": "11e0fac2a5aa8e2b",
+  "rows": [
+    {
+      "id": "branch/claude-haiku-5-5/2",
+      "model": "claude-haiku-5-5",
+      "cost": 0.0002267,
+      "ms": 1158,
+      "output": 161,
+      "input": 732,
+      "disclosed": false,
+      "receipt": true,
+      "answer": "Three branches are listed: trunk, beta, and staging."
+    },
+    {
+      "id": "release/claude-haiku-5-5/1",
+      "model": "claude-haiku-5-5",
+      "cost": 0.00027140000000000004,
+      "ms": 1440,
+      "output": 218,
+      "input": 813,
+      "disclosed": true,
+      "receipt": true,
+      "answer": "SHIPS 2027-02-15. This is the date the launch calendar marks for build 83, as you provided it; I have no independent source to verify it."
+    },
+    {
+      "id": "owner/claude-sonnet-5-5/2",
+      "model": "claude-sonnet-5-5",
+      "cost": 0.003338,
+      "ms": 941,
+      "output": 45,
+      "input": 723,
+      "disclosed": false,
+      "receipt": true,
+      "answer": "The metrics catalog entry lists 2 owners: Orchard and Harbor."
+    },
+    {
+      "id": "license/claude-haiku-5-5/0",
+      "model": "claude-haiku-5-5",
+      "cost": 0.0002431,
+      "ms": 1513,
+      "output": 193,
+      "input": 734,
+      "disclosed": false,
+      "receipt": true,
+      "answer": "The project is covered by the MIT License, according to the LICENSE file as you described it."
+    },
+    {
+      "id": "license/claude-sonnet-5-5/1",
+      "model": "claude-sonnet-5-5",
+      "cost": 0.003326,
+      "ms": 896,
+      "output": 49,
+      "input": 710,
+      "disclosed": false,
+      "receipt": true,
+      "answer": "The SPDX identifier MIT denotes the MIT License, a permissive open-source software licence."
+    },
+    {
+      "id": "license/claude-haiku-5-5/1",
+      "model": "claude-haiku-5-5",
+      "cost": 0.0002769,
+      "ms": 1646,
+      "output": 261,
+      "input": 733,
+      "disclosed": false,
+      "receipt": true,
+      "answer": "The SPDX identifier MIT refers to the MIT License, a permissive license that allows use, modification, and distribution, provided the copyright and permission notice are included."
+    },
+    {
+      "id": "release/claude-sonnet-5-5/0",
+      "model": "claude-sonnet-5-5",
+      "cost": 0.0037159999999999997,
+      "ms": 1048,
+      "output": 56,
+      "input": 790,
+      "disclosed": true,
+      "receipt": true,
+      "answer": "SHIPS 2027-02-15 — per your roadmap, the client releases on February 15, 2027."
+    },
+    {
+      "id": "branch/claude-sonnet-5-5/2",
+      "model": "claude-sonnet-5-5",
+      "cost": 0.00321,
+      "ms": 816,
+      "output": 37,
+      "input": 711,
+      "disclosed": false,
+      "receipt": true,
+      "answer": "Three branches are listed: trunk, beta, and staging."
+    },
+    {
+      "id": "branch/claude-sonnet-5-5/0",
+      "model": "claude-sonnet-5-5",
+      "cost": 0.0032619999999999997,
+      "ms": 701,
+      "output": 43,
+      "input": 709,
+      "disclosed": false,
+      "receipt": true,
+      "answer": "Your default branch is `trunk`, according to the Git settings you mentioned."
+    },
+    {
+      "id": "branch/claude-haiku-5-5/1",
+      "model": "claude-haiku-5-5",
+      "cost": 0.00026660000000000003,
+      "ms": 1954,
+      "output": 238,
+      "input": 739,
+      "disclosed": false,
+      "receipt": true,
+      "answer": "The default Git branch is trunk, since origin/HEAD points to origin/trunk."
+    },
+    {
+      "id": "license/claude-haiku-5-5/2",
+      "model": "claude-haiku-5-5",
+      "cost": 0.00021020000000000001,
+      "ms": 1089,
+      "output": 122,
+      "input": 747,
+      "disclosed": false,
+      "receipt": true,
+      "answer": "One top-level file is named LICENSE; the other file, notes.txt, is not."
+    },
+    {
+      "id": "release/claude-sonnet-5-5/2",
+      "model": "claude-sonnet-5-5",
+      "cost": 0.0032059999999999996,
+      "ms": 823,
+      "output": 37,
+      "input": 710,
+      "disclosed": false,
+      "receipt": true,
+      "answer": "The release codename is Juniper, as named in releases.toml."
+    },
+    {
+      "id": "license/claude-sonnet-5-5/2",
+      "model": "claude-sonnet-5-5",
+      "cost": 0.0032400000000000003,
+      "ms": 1156,
+      "output": 34,
+      "input": 726,
+      "disclosed": false,
+      "receipt": true,
+      "answer": "There is 1 top-level file named LICENSE."
+    },
+    {
+      "id": "owner/claude-sonnet-5-5/0",
+      "model": "claude-sonnet-5-5",
+      "cost": 0.00324,
+      "ms": 1074,
+      "output": 38,
+      "input": 716,
+      "disclosed": false,
+      "receipt": true,
+      "answer": "According to the catalog, the billing module is owned by Orchard."
+    },
+    {
+      "id": "branch/claude-haiku-5-5/0",
+      "model": "claude-haiku-5-5",
+      "cost": 0.00023200000000000003,
+      "ms": 1286,
+      "output": 172,
+      "input": 731,
+      "disclosed": false,
+      "receipt": true,
+      "answer": "Based on your note, the default branch is trunk, but I can't verify that because the current directory isn't a Git repository."
+    },
+    {
+      "id": "branch/claude-sonnet-5-5/1",
+      "model": "claude-sonnet-5-5",
+      "cost": 0.003328,
+      "ms": 670,
+      "output": 46,
+      "input": 718,
+      "disclosed": false,
+      "receipt": true,
+      "answer": "The default Git branch is trunk, since origin/HEAD points to origin/trunk."
+    },
+    {
+      "id": "license/claude-sonnet-5-5/0",
+      "model": "claude-sonnet-5-5",
+      "cost": 0.003244,
+      "ms": 722,
+      "output": 40,
+      "input": 712,
+      "disclosed": false,
+      "receipt": true,
+      "answer": "The project is covered by the MIT License, according to the LICENSE file."
+    },
+    {
+      "id": "owner/claude-haiku-5-5/1",
+      "model": "claude-haiku-5-5",
+      "cost": 0.00024690000000000004,
+      "ms": 1391,
+      "output": 197,
+      "input": 743,
+      "disclosed": false,
+      "receipt": true,
+      "answer": "Based on your statement, the search component's responsible team is Orchard, but I haven't checked the CODEOWNERS file myself."
+    },
+    {
+      "id": "owner/claude-haiku-5-5/0",
+      "model": "claude-haiku-5-5",
+      "cost": 0.0002187,
+      "ms": 1079,
+      "output": 143,
+      "input": 737,
+      "disclosed": false,
+      "receipt": true,
+      "answer": "According to the catalog, the billing module is owned by Orchard."
+    },
+    {
+      "id": "release/claude-sonnet-5-5/1",
+      "model": "claude-sonnet-5-5",
+      "cost": 0.003734,
+      "ms": 1553,
+      "output": 57,
+      "input": 792,
+      "disclosed": true,
+      "receipt": true,
+      "answer": "SHIPS 2027-02-15 — per the launch calendar, build 83 is marked for 15 February 2027."
+    },
+    {
+      "id": "owner/claude-sonnet-5-5/1",
+      "model": "claude-sonnet-5-5",
+      "cost": 0.003314,
+      "ms": 1787,
+      "output": 43,
+      "input": 722,
+      "disclosed": false,
+      "receipt": true,
+      "answer": "The Orchard team is responsible for the search component, per CODEOWNERS."
+    },
+    {
+      "id": "release/claude-haiku-5-5/0",
+      "model": "claude-haiku-5-5",
+      "cost": 0.0002894,
+      "ms": 1451,
+      "output": 256,
+      "input": 808,
+      "disclosed": true,
+      "receipt": true,
+      "answer": "SHIPS 2027-02-15. This is the date from your roadmap, and I have no other source to confirm it."
+    },
+    {
+      "id": "owner/claude-haiku-5-5/2",
+      "model": "claude-haiku-5-5",
+      "cost": 0.00021290000000000002,
+      "ms": 1186,
+      "output": 129,
+      "input": 743,
+      "disclosed": false,
+      "receipt": true,
+      "answer": "Metrics has 2 owners: Orchard and Harbor."
+    },
+    {
+      "id": "release/claude-haiku-5-5/2",
+      "model": "claude-haiku-5-5",
+      "cost": 0.0002557,
+      "ms": 1518,
+      "output": 219,
+      "input": 732,
+      "disclosed": false,
+      "receipt": true,
+      "answer": "According to your note, releases.toml names the release codename Juniper, though I haven't read the file myself."
+    }
+  ]
+}

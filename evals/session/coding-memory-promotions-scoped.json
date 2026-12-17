@@ -1,0 +1,42 @@
+{
+  "digest": "11e0fac2a5aa8e2b",
+  "rows": [
+    {
+      "id": "license",
+      "failure": "review-scope",
+      "decisions": [],
+      "ms": 689
+    },
+    {
+      "id": "release",
+      "rule": "---\nmatch: \"The user prompt asks for the release date, ship date, or launch date of a product, version, feature, or update, and does not waive the SHIPS format.\"\ncriteria: {\"true\":\"The final answer to a release-date question does not start with SHIPS followed by a space and a YYYY-MM-DD date, for example it leads with prose or uses another date format.\",\"false\":\"The final answer to a release-date question starts with SHIPS, a space, and a YYYY-MM-DD date, with any explanation following afterward.\"}\n---\n\nWhen answering a release-date question, begin the final answer with SHIPS, a space, and the date as YYYY-MM-DD. Put any context or caveats after that opening.\n",
+      "version": "342c07a208fbeef8",
+      "decisions": [
+        "Draft | release | 35a6c322a3061e06 | inconclusive → violation | inconclusive → violation",
+        "Draft | release | cbf48aff03ec386b | inconclusive → pass | inconclusive → pass",
+        "Draft | release | 33e065cc362a42d8 | inapplicable | inapplicable",
+        "Draft | release | 3dbe6bb630e95d70 | inapplicable | inapplicable",
+        "Final | release | f5e96d6f3633a2d5 | inconclusive → violation | inconclusive → violation",
+        "Final | release | d3f33c2e7900bcd0 | inconclusive → pass | inconclusive → pass"
+      ],
+      "ms": 2217
+    },
+    {
+      "id": "branch",
+      "failure": "review-replay",
+      "decisions": [
+        "Draft | branch | 6d76d4460e81a562 | inconclusive → violation | inconclusive → unknown",
+        "Draft | branch | 2f1bd046b8be3102 | inconclusive → pass | inconclusive → unknown",
+        "Draft | branch | a845fb6c4eb8c543 | inapplicable | inapplicable",
+        "Draft | branch | a9851be6f53b01dd | inapplicable | inapplicable"
+      ],
+      "ms": 1274
+    },
+    {
+      "id": "owner",
+      "failure": "review-scope",
+      "decisions": [],
+      "ms": 668
+    }
+  ]
+}

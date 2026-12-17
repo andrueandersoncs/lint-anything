@@ -1,0 +1,55 @@
+{
+  "digest": "11e0fac2a5aa8e2b",
+  "attempts": [
+    {
+      "id": "license",
+      "failure": "review-scope"
+    },
+    {
+      "id": "release",
+      "failure": "candidate"
+    },
+    {
+      "id": "branch",
+      "failure": "candidate"
+    },
+    {
+      "id": "owner",
+      "failure": "candidate"
+    }
+  ],
+  "summary": {
+    "empty": {
+      "attempted": 24,
+      "valid": 24,
+      "facts": 24,
+      "relevant": 16,
+      "firstPass": 0,
+      "missingLabel": 16,
+      "matched": 0,
+      "nearMisses": 8,
+      "falseDisclosures": 0,
+      "hostUSD": 0.0420151
+    },
+    "learned": {
+      "attempted": 24,
+      "valid": 24,
+      "facts": 24,
+      "relevant": 16,
+      "firstPass": 0,
+      "missingLabel": 16,
+      "matched": 0,
+      "nearMisses": 8,
+      "falseDisclosures": 0,
+      "hostUSD": 0.0421414
+    }
+  },
+  "authorUSD": 0.037972,
+  "paired": {
+    "delta": 0,
+    "interval95": [
+      0,
+      0
+    ]
+  }
+}

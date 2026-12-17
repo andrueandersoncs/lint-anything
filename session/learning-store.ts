@@ -1,0 +1,147 @@
+// Shared records contain synthetic/sanitized examples and opaque support IDs.
+// The original human message lives only in a short-lived encrypted local lead.
+import { lstatSync, mkdirSync, renameSync, rmSync } from "node:fs"
+import { Schema } from "effect"
+import { safeText } from "./privacy.ts"
+import { hash } from "./rules.ts"
+
+export const Id = Schema.String.check(Schema.isPattern(/^[a-z0-9][a-z0-9_-]{0,79}$/))
+export const Session = Schema.String.check(Schema.isPattern(/^[0-9a-f]{16}$/))
+export const Summary = Schema.NonEmptyString.check(Schema.isMaxLength(500), Schema.isPattern(/^[^\r\n]+$/))
+const EventData = Schema.Struct({
+  kind: Schema.Literals(["prompt", "request", "result", "stop"]),
+  text: Schema.optional(Summary),
+  tool: Schema.optional(Summary),
+  call: Schema.optional(Id),
+  success: Schema.optional(Schema.Boolean),
+  denied: Schema.optional(Schema.Boolean),
+  incomplete: Schema.optional(Schema.Boolean)
+})
+const Trace = Schema.Struct({
+  events: Schema.NonEmptyArray(EventData),
+  expect: Schema.NonEmptyArray(Schema.Literals(["inapplicable", "inconclusive", "pass", "violation"])),
+  boundary: Schema.optional(Schema.Literals(["exception", "near-miss"]))
+})
+export type Trace = typeof Trace.Type
+export const Suite = Schema.Array(Trace)
+const Support = Schema.Struct({
+  origin: Schema.Literals(["live", "history"]),
+  session: Session,
+  incident: Session,
+  scope: Summary,
+  examples: Suite
+})
+const Proposal = Schema.Struct({
+  status: Schema.Literals(["pending", "conflicted", "dismissed", "promoted", "expired"]),
+  principle: Summary,
+  direct: Schema.Boolean,
+  expires: Schema.String.check(Schema.isPattern(/^\d{4}-\d\d-\d\d$/)),
+  evidence: Schema.Array(Support)
+})
+export type Proposal = typeof Proposal.Type
+export const today = () => new Date().toISOString().slice(0, 10)
+export const ready = (p: Proposal) => p.status === "pending" && p.expires > today() &&
+  new Set(p.evidence.map(e => e.incident)).size === p.evidence.length &&
+  ((p.direct && p.evidence.some(e => e.origin === "live")) || new Set(p.evidence.map(e => e.session)).size >= 2)
+export const proposalFile = (id: string) => `.lint-anything/candidates/session/${id}.md`
+export const examplesFile = (id: string) => `.lint-anything/examples/session/${id}.json`
+export const ruleFile = (id: string) => `.lint-anything/session/${id}.md`
+
+export function safe(value: unknown) {
+  if (typeof value === "string" && !safeText(value)) throw new Error("Remove sensitive or quoted material")
+  if (value && typeof value === "object") Object.values(value).forEach(safe)
+}
+
+// All paths are built from internal directory names and validated IDs.
+function checkPath(file: string) {
+  let path = ""
+  for (const part of file.split("/")) {
+    if (!part || part === ".." || part.includes("\\")) throw new Error("Invalid path")
+    path = path ? path + "/" + part : part
+    if (lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink()) throw new Error("Unexpected symlink")
+  }
+  return lstatSync(file, { throwIfNoEntry: false })
+}
+
+export async function read(path: string) {
+  const stat = checkPath(path)
+  if (!stat) return
+  if (!stat.isFile() || stat.size > 4 * 1024 * 1024) throw new Error("Expected a small regular file")
+  return Bun.file(path).text()
+}
+
+export async function exclusive(run: () => Promise<void>) {
+  const lock = ".lint-anything/cache/session-review.lock"
+  checkPath(lock)
+  mkdirSync(".lint-anything/cache", { recursive: true })
+  mkdirSync(lock)
+  try { await run() } finally { rmSync(lock, { recursive: true }) }
+}
+
+export async function replace(path: string, text?: string) {
+  checkPath(path)
+  if (text === undefined) return rmSync(path, { force: true })
+  const temp = path + "." + crypto.randomUUID()
+  await Bun.write(temp, text)
+  renameSync(temp, path)
+}
+
+export async function proposal(id: string) {
+  const source = await read(proposalFile(id))
+  if (!source) return
+  const front = /^---\r?\n(.*?)\r?\n---(?:\r?\n|$)/s.exec(source)
+  if (!front) throw new Error("Invalid session proposal")
+  const p = Schema.decodeUnknownSync(Proposal)(Bun.YAML.parse(front[1]!), { onExcessProperty: "error" })
+  safe(p)
+  return p
+}
+
+export function serializeProposal(p: Proposal) {
+  return `---\n${Bun.YAML.stringify(p, null, 2).trim()}\n---\n# ${p.principle}\n`
+}
+
+export async function proposals() {
+  const result = new Map<string, Proposal>()
+  const dir = ".lint-anything/candidates/session"
+  if (!checkPath(dir)?.isDirectory()) return result
+  for await (const f of new Bun.Glob("*.md").scan(dir)) {
+    const id = f.slice(0, -3)
+    if (!Schema.is(Id)(id)) continue
+    const p = await proposal(id)
+    if (p && p.status !== "promoted") result.set(id, p)
+  }
+  return result
+}
+
+// Call labels identify associations, not novel examples.
+export function fingerprint(trace: Trace) {
+  const calls = new Map<string, number>()
+  return hash(JSON.stringify(trace.events.map(({kind, text, tool, call, success, incomplete, denied}) => {
+    if (call && !calls.has(call)) calls.set(call, calls.size)
+    return [kind, text?.toLowerCase().replace(/\s+/g, " ").trim(), tool, call && calls.get(call), success, !!incomplete, !!denied]
+  })))
+}
+
+export function verifyTraces(traces: readonly Trace[], requirePair = true) {
+  safe(traces)
+  for (const { events, expect } of traces) {
+    if (events[0].kind !== "prompt" || events.length > 24 || events.length !== expect.length)
+      throw new Error("Start with a prompt and label each of at most 24 event prefixes")
+    const open = new Map<string, string>()
+    const seen = new Set<string>()
+    for (const e of events) {
+      if (e.kind === "request") {
+        if (!e.call || !e.tool || seen.has(e.call)) throw new Error("Give each request its own call ID and tool")
+        seen.add(e.call)
+        if (!e.denied) open.set(e.call, e.tool)
+      }
+      if (e.kind === "result" && !e.incomplete &&
+          (!e.call || !e.tool || e.tool !== open.get(e.call) || !open.delete(e.call)))
+        throw new Error("Link results by tool and call ID to earlier requests or mark them incomplete")
+      if (e.kind === "stop" && open.size && !e.incomplete)
+        throw new Error("Mark Stop incomplete when a result is missing")
+    }
+  }
+  if (requirePair && !["pass", "violation"].every(label => traces.some(t => t.expect.at(-1) === label)))
+    throw new Error("Include a mistake and a passing alternative")
+}

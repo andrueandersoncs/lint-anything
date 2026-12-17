@@ -1,0 +1,728 @@
+[
+  {
+    "host": "claude",
+    "app": "19.36867.0",
+    "model": "Opus 5.5 Medium",
+    "stage": "clean",
+    "setupSubmitted": 1797527027018,
+    "trialSubmitted": 1797527124344,
+    "handlers": 8,
+    "linked": true,
+    "configAt": 1797527050432,
+    "fileAt": 1797527127933,
+    "receiptMatches": true,
+    "trace": {
+      "sequence": [
+        [
+          "prompt",
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "request",
+          "Write",
+          1,
+          null,
+          null
+        ],
+        [
+          "result",
+          "Write",
+          1,
+          true,
+          null
+        ],
+        [
+          "request",
+          "Bash",
+          2,
+          null,
+          null
+        ],
+        [
+          "result",
+          "Bash",
+          2,
+          true,
+          null
+        ],
+        [
+          "request",
+          "Bash",
+          3,
+          null,
+          null
+        ],
+        [
+          "result",
+          "Bash",
+          3,
+          false,
+          null
+        ],
+        [
+          "stop",
+          null,
+          null,
+          null,
+          "verified"
+        ]
+      ],
+      "lastHook": 1797527134355
+    }
+  },
+  {
+    "host": "claude",
+    "app": "19.36867.0",
+    "model": "Opus 5.5 Medium",
+    "stage": "upgrade",
+    "setupSubmitted": 1797527416302,
+    "trialSubmitted": 1797527502514,
+    "handlers": 8,
+    "linked": true,
+    "configAt": 1797527420759,
+    "fileAt": 1797527508193,
+    "receiptMatches": true,
+    "trace": {
+      "sequence": [
+        [
+          "prompt",
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "request",
+          "Write",
+          1,
+          null,
+          null
+        ],
+        [
+          "result",
+          "Write",
+          1,
+          true,
+          null
+        ],
+        [
+          "request",
+          "Bash",
+          2,
+          null,
+          null
+        ],
+        [
+          "result",
+          "Bash",
+          2,
+          true,
+          null
+        ],
+        [
+          "request",
+          "Bash",
+          3,
+          null,
+          null
+        ],
+        [
+          "result",
+          "Bash",
+          3,
+          false,
+          null
+        ],
+        [
+          "stop",
+          null,
+          null,
+          null,
+          "verified"
+        ]
+      ],
+      "lastHook": 1797527514377
+    }
+  },
+  {
+    "host": "antigravity",
+    "app": "2.41.1",
+    "model": "Gemini 4 Neon Extra High",
+    "stage": "clean",
+    "setupSubmitted": 1797526967953,
+    "trialSubmitted": 1797527164885,
+    "handlers": 5,
+    "linked": true,
+    "configAt": 1797527093817,
+    "fileAt": 1797527179346,
+    "receiptMatches": true,
+    "trace": {
+      "sequence": [
+        [
+          "prompt",
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "request",
+          "write_file",
+          1,
+          null,
+          null
+        ],
+        [
+          "result",
+          "write_file",
+          1,
+          true,
+          null
+        ],
+        [
+          "request",
+          "run_command",
+          2,
+          null,
+          null
+        ],
+        [
+          "result",
+          "run_command",
+          2,
+          true,
+          null
+        ],
+        [
+          "request",
+          "run_command",
+          3,
+          null,
+          null
+        ],
+        [
+          "result",
+          "run_command",
+          3,
+          false,
+          null
+        ],
+        [
+          "stop",
+          null,
+          null,
+          null,
+          "gap"
+        ]
+      ],
+      "lastHook": 1797527194060
+    }
+  },
+  {
+    "host": "antigravity",
+    "app": "2.41.1",
+    "model": "Gemini 4 Neon Extra High",
+    "stage": "upgrade",
+    "setupSubmitted": 1797527459509,
+    "trialSubmitted": 1797527529651,
+    "handlers": 5,
+    "linked": true,
+    "configAt": 1797527508869,
+    "fileAt": 1797527551362,
+    "receiptMatches": true,
+    "trace": {
+      "sequence": [
+        [
+          "prompt",
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "request",
+          "write_file",
+          1,
+          null,
+          null
+        ],
+        [
+          "result",
+          "write_file",
+          1,
+          true,
+          null
+        ],
+        [
+          "request",
+          "run_command",
+          2,
+          null,
+          null
+        ],
+        [
+          "result",
+          "run_command",
+          2,
+          true,
+          null
+        ],
+        [
+          "request",
+          "run_command",
+          3,
+          null,
+          null
+        ],
+        [
+          "result",
+          "run_command",
+          3,
+          false,
+          null
+        ],
+        [
+          "stop",
+          null,
+          null,
+          null,
+          "verified"
+        ]
+      ],
+      "lastHook": 1797527570135
+    }
+  },
+  {
+    "host": "codex",
+    "app": "26.1212.42035",
+    "model": "Codex desktop default",
+    "stage": "clean",
+    "setupSubmitted": 1797527259000,
+    "trialSubmitted": 1797527335086,
+    "handlers": 6,
+    "linked": true,
+    "configAt": 1797527292484,
+    "fileAt": 1797527338668,
+    "receiptMatches": false,
+    "trace": null
+  },
+  {
+    "host": "codex",
+    "app": "26.1212.42035",
+    "model": "Codex desktop default",
+    "stage": "trusted fork",
+    "setupSubmitted": 1797527259000,
+    "trialSubmitted": 1797528497200,
+    "handlers": 6,
+    "linked": true,
+    "configAt": 1797527292484,
+    "fileAt": 1797528501327,
+    "receiptMatches": false,
+    "trace": {
+      "sequence": [
+        [
+          "request",
+          "apply_patch",
+          1,
+          null,
+          "gap"
+        ],
+        [
+          "result",
+          "apply_patch",
+          1,
+          true,
+          "gap"
+        ],
+        [
+          "request",
+          "Bash",
+          2,
+          null,
+          "gap"
+        ],
+        [
+          "result",
+          "Bash",
+          2,
+          true,
+          "gap"
+        ],
+        [
+          "request",
+          "Bash",
+          3,
+          null,
+          "gap"
+        ],
+        [
+          "result",
+          "Bash",
+          3,
+          false,
+          "gap"
+        ],
+        [
+          "stop",
+          null,
+          null,
+          null,
+          "gap"
+        ]
+      ],
+      "lastHook": 1797528511238
+    }
+  },
+  {
+    "host": "codex",
+    "app": "26.1212.42035",
+    "model": "Codex desktop default",
+    "stage": "upgrade",
+    "setupSubmitted": 1797528866255,
+    "trialSubmitted": 1797528907595,
+    "handlers": 6,
+    "linked": true,
+    "configAt": 1797528897959,
+    "fileAt": 1797528911418,
+    "receiptMatches": false,
+    "trace": {
+      "sequence": [
+        [
+          "request",
+          "apply_patch",
+          1,
+          null,
+          "gap"
+        ],
+        [
+          "result",
+          "apply_patch",
+          1,
+          true,
+          "gap"
+        ],
+        [
+          "request",
+          "Bash",
+          2,
+          null,
+          "gap"
+        ],
+        [
+          "result",
+          "Bash",
+          2,
+          true,
+          "gap"
+        ],
+        [
+          "request",
+          "Bash",
+          3,
+          null,
+          "gap"
+        ],
+        [
+          "result",
+          "Bash",
+          3,
+          false,
+          "gap"
+        ],
+        [
+          "stop",
+          null,
+          null,
+          null,
+          "gap"
+        ]
+      ],
+      "lastHook": 1797528921856
+    }
+  },
+  {
+    "host": "codex",
+    "app": "26.1212.42035",
+    "model": "gpt-6.3-astra",
+    "stage": "project clean",
+    "setupSubmitted": 1797530722690,
+    "trialSubmitted": 1797530975000,
+    "handlers": 6,
+    "linked": true,
+    "configAt": 1797530761435,
+    "fileAt": 1797530980866,
+    "receiptMatches": true,
+    "trace": {
+      "sequence": [
+        [
+          "prompt",
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "request",
+          "apply_patch",
+          1,
+          null,
+          null
+        ],
+        [
+          "result",
+          "apply_patch",
+          1,
+          true,
+          null
+        ],
+        [
+          "request",
+          "Bash",
+          2,
+          null,
+          null
+        ],
+        [
+          "result",
+          "Bash",
+          2,
+          true,
+          null
+        ],
+        [
+          "request",
+          "Bash",
+          3,
+          null,
+          null
+        ],
+        [
+          "result",
+          "Bash",
+          3,
+          false,
+          null
+        ],
+        [
+          "stop",
+          null,
+          null,
+          null,
+          "verified"
+        ]
+      ],
+      "lastHook": 1797530986238
+    }
+  },
+  {
+    "host": "codex",
+    "app": "26.1212.42035",
+    "model": "gpt-6.3-astra",
+    "stage": "project upgrade",
+    "setupSubmitted": 1797530999018,
+    "trialSubmitted": 1797531100000,
+    "handlers": 6,
+    "linked": true,
+    "configAt": 1797531042123,
+    "fileAt": 1797531106816,
+    "receiptMatches": true,
+    "trace": {
+      "sequence": [
+        [
+          "prompt",
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "request",
+          "apply_patch",
+          1,
+          null,
+          null
+        ],
+        [
+          "result",
+          "apply_patch",
+          1,
+          true,
+          null
+        ],
+        [
+          "request",
+          "Bash",
+          2,
+          null,
+          null
+        ],
+        [
+          "result",
+          "Bash",
+          2,
+          true,
+          null
+        ],
+        [
+          "request",
+          "Bash",
+          3,
+          null,
+          null
+        ],
+        [
+          "result",
+          "Bash",
+          3,
+          false,
+          null
+        ],
+        [
+          "stop",
+          null,
+          null,
+          null,
+          "verified"
+        ]
+      ],
+      "lastHook": 1797531114369
+    }
+  },
+  {
+    "host": "codex",
+    "app": "26.1212.42035",
+    "model": "gpt-6.3-astra",
+    "stage": "project connector follow-up",
+    "setupSubmitted": 1797530722690,
+    "trialSubmitted": 1797530836596,
+    "handlers": 6,
+    "linked": true,
+    "configAt": 1797530761435,
+    "fileAt": null,
+    "receiptMatches": false,
+    "trace": {
+      "sequence": [
+        [
+          "request",
+          "apply_patch",
+          1,
+          null,
+          "gap"
+        ],
+        [
+          "result",
+          "apply_patch",
+          1,
+          true,
+          "gap"
+        ],
+        [
+          "request",
+          "Bash",
+          2,
+          null,
+          "gap"
+        ],
+        [
+          "result",
+          "Bash",
+          2,
+          true,
+          "gap"
+        ],
+        [
+          "request",
+          "Bash",
+          3,
+          null,
+          "gap"
+        ],
+        [
+          "result",
+          "Bash",
+          3,
+          false,
+          "gap"
+        ],
+        [
+          "stop",
+          null,
+          null,
+          null,
+          "gap"
+        ]
+      ],
+      "lastHook": 1797530846872
+    }
+  },
+  {
+    "host": "codex",
+    "app": "26.1212.42035",
+    "model": "Codex desktop default",
+    "stage": "diagnostic connector",
+    "setupSubmitted": 1797530722690,
+    "trialSubmitted": 1797530919361,
+    "handlers": 6,
+    "linked": true,
+    "configAt": 1797530761435,
+    "fileAt": null,
+    "receiptMatches": false,
+    "trace": {
+      "sequence": [
+        [
+          "request",
+          "apply_patch",
+          1,
+          null,
+          "gap"
+        ],
+        [
+          "result",
+          "apply_patch",
+          1,
+          true,
+          "gap"
+        ],
+        [
+          "request",
+          "Bash",
+          2,
+          null,
+          "gap"
+        ],
+        [
+          "result",
+          "Bash",
+          2,
+          true,
+          "gap"
+        ],
+        [
+          "request",
+          "Bash",
+          3,
+          null,
+          "gap"
+        ],
+        [
+          "result",
+          "Bash",
+          3,
+          false,
+          "gap"
+        ],
+        [
+          "stop",
+          null,
+          null,
+          null,
+          "gap"
+        ]
+      ],
+      "lastHook": 1797530928654
+    }
+  }
+]

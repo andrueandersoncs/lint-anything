@@ -5,6 +5,7 @@ import { readImpact } from "./activity.ts"
 import { readLessons, readReview, readSupport } from "./lessons.ts"
 import { readFeedback } from "./feedback.ts"
 import { readSamples } from "./samples.ts"
+import { readSessions } from "./sessions.ts"
 
 // A loopback listener can also receive requests from other local users.
 // The launch link unlocks this project's data for this server's lifetime.
@@ -45,7 +46,7 @@ const server = Bun.serve({
           const project = basename(process.cwd())
           const lessons = await readLessons()
           const today = new Date().toISOString().slice(0, 10)
-          return Response.json({ project, lessons, today, ...readImpact() }, options)
+          return Response.json({ project, lessons, today, ...readImpact(), sessions: readSessions() }, options)
         } catch {
           return new Response("Could not read local history.", { status: 500 })
         }

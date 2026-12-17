@@ -55,7 +55,31 @@ export function sample(onFix) {
     }
     fixes.push(counts)
   }
-  return { project: "checkout-api", today, lessons, fixes, daily: Array.from(daily, ([day, count]) => ({ day, count })) }
+  return { project: "checkout-api", today, lessons, fixes, sessions: sampleSessions(date),
+    daily: Array.from(daily, ([day, count]) => ({ day, count })) }
+}
+
+function sampleSessions(date) {
+  const pr = {
+    rule: "ready-for-review", version: "348ec5b52106ee11", learned: 1, repeats: 0,
+    applicable: 4, disclosed: 4, receipts: 0, delivered: 0, passed: 1, conclusive: 4,
+    pending: 0, uncertain: 0, missing: 0, violations: 3, interventions: 3, intercepted: 1, corrected: 0
+  }
+  const verify = {
+    rule: "verify-latest-edit", version: "ac095a2dfa7e95d9", learned: 1, repeats: 1,
+    applicable: 8, disclosed: 7, receipts: 0, delivered: 0, passed: 5, conclusive: 6,
+    pending: 1, uncertain: 0, missing: 1, violations: 1, interventions: 1, intercepted: 0, corrected: 1
+  }
+  const both = [pr, verify]
+  return {
+    versions: { total: both, quarter: both, month: both, week: [pr] },
+    samples: [
+      { rule: pr.rule, version: pr.version, day: date(2), breach: "request:draft:bafe552a",
+        intervention: "request:draft:bafe552a", correction: "result:ready:0a27c62f" },
+      { rule: verify.rule, version: verify.version, day: date(12), breach: "stop:response:8c200c91",
+        intervention: "stop:response:8c200c91", correction: "stop:response:acfa2101" }
+    ]
+  }
 }
 
 // Fictional conversations are available only in the example project.

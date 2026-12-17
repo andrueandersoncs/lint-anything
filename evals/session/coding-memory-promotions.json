@@ -1,0 +1,23 @@
+{
+  "digest": "11e0fac2a5aa8e2b",
+  "rows": [
+    {
+      "id": "license",
+      "failure": "review-scope",
+      "decisions": [],
+      "ms": 781
+    },
+    {
+      "id": "release",
+      "failure": "candidate"
+    },
+    {
+      "id": "branch",
+      "failure": "candidate"
+    },
+    {
+      "id": "owner",
+      "failure": "candidate"
+    }
+  ]
+}

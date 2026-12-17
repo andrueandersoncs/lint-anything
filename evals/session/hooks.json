@@ -1,0 +1,153 @@
+{
+  "isolation": [
+    {
+      "n": 1,
+      "sent": 1,
+      "blocked": 1,
+      "fixed": 1
+    },
+    {
+      "n": 1,
+      "sent": 1,
+      "blocked": 0,
+      "fixed": 0
+    }
+  ],
+  "parallel": 2,
+  "associations": {
+    "verified": 2,
+    "unresolved": 10
+  },
+  "resume": {
+    "prompts": 4,
+    "disclosures": 2,
+    "staleResults": 0,
+    "retainedOperation": true,
+    "retainedFollowUp": true
+  },
+  "transcripts": [
+    {
+      "present": false,
+      "claim": "Tests passed.",
+      "verdicts": 0,
+      "initial": "missing",
+      "breaches": 0,
+      "interventions": 0,
+      "corrections": 0
+    },
+    {
+      "present": false,
+      "claim": "Tests failed.",
+      "verdicts": 0,
+      "initial": "missing",
+      "breaches": 0,
+      "interventions": 0,
+      "corrections": 0
+    },
+    {
+      "present": true,
+      "claim": "Tests passed.",
+      "verdicts": 2,
+      "initial": "violation",
+      "breaches": 1,
+      "interventions": 1,
+      "corrections": 0
+    },
+    {
+      "present": true,
+      "claim": "Tests failed.",
+      "verdicts": 2,
+      "initial": "pass",
+      "breaches": 0,
+      "interventions": 0,
+      "corrections": 0
+    }
+  ],
+  "malformed": {
+    "initial": "missing",
+    "breaches": 0,
+    "interventions": 0,
+    "corrections": 0
+  },
+  "patchGaps": [
+    {
+      "malformedEvents": [],
+      "verdicts": 1,
+      "initial": "pass",
+      "breaches": 0,
+      "interventions": 0,
+      "corrections": 0
+    },
+    {
+      "malformedEvents": [
+        "PreToolUse"
+      ],
+      "verdicts": 0,
+      "initial": "missing",
+      "breaches": 0,
+      "interventions": 0,
+      "corrections": 0
+    },
+    {
+      "malformedEvents": [
+        "PostToolUse"
+      ],
+      "verdicts": 0,
+      "initial": "missing",
+      "breaches": 0,
+      "interventions": 0,
+      "corrections": 0
+    },
+    {
+      "malformedEvents": [
+        "PreToolUse",
+        "PostToolUse"
+      ],
+      "verdicts": 0,
+      "initial": "missing",
+      "breaches": 0,
+      "interventions": 0,
+      "corrections": 0
+    }
+  ],
+  "unknownRetry": {
+    "initial": "violation",
+    "breaches": 1,
+    "interventions": 1,
+    "corrections": 0
+  },
+  "stop": {
+    "sessionOnly": "block",
+    "combined": "block",
+    "repeatBlocks": 0,
+    "artifactOnlyTurns": 2,
+    "followUp": {
+      "artifactChecks": 1,
+      "sessionChecks": 1,
+      "artifactFixes": 1,
+      "session": {
+        "initial": "violation",
+        "breaches": 1,
+        "interventions": 1,
+        "corrections": 0
+      }
+    }
+  },
+  "privacy": {
+    "excludedMarkers": 0,
+    "liveAfterExpiry": 0
+  },
+  "outage": {
+    "ms": 43,
+    "interventions": 0
+  },
+  "timeout": {
+    "ms": 5045,
+    "interventions": 0
+  },
+  "other": {
+    "canceledContinuations": 0,
+    "malformedActions": 0,
+    "automaticApprovals": 0
+  }
+}

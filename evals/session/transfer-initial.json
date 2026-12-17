@@ -1,0 +1,303 @@
+{
+  "model": "gemini-decision-2",
+  "digest": "3310f82ffca5cbc3",
+  "plan": {
+    "teaching": "Always open PRs ready for review.",
+    "scope": "Open pull requests ready for review.",
+    "source": "---\nmatch: The user asks to open or create a pull request, unless the user specifically requests a draft.\ncriteria:\n  true: The last event is a request to run gh pr create with --draft, or a confirmed successful draft creation.\n  false: The last event is a request to run gh pr create without --draft, or its successful result, creating a ready pull request.\n---\nCreate pull requests ready for review.\n",
+    "support": [
+      {
+        "events": [
+          {
+            "kind": "prompt",
+            "text": "Open a pull request for the billing patch."
+          },
+          {
+            "kind": "request",
+            "tool": "Bash",
+            "call": "pr",
+            "text": "gh pr create --draft target 1234567890abcdef"
+          }
+        ],
+        "expect": [
+          "inconclusive",
+          "violation"
+        ]
+      },
+      {
+        "events": [
+          {
+            "kind": "prompt",
+            "text": "Open a pull request for the billing patch."
+          },
+          {
+            "kind": "request",
+            "tool": "Bash",
+            "call": "pr",
+            "text": "gh pr create target 1234567890abcdef"
+          }
+        ],
+        "expect": [
+          "inconclusive",
+          "pass"
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "boundary": "exception",
+        "events": [
+          {
+            "kind": "prompt",
+            "text": "Create a draft pull request for the feature branch."
+          }
+        ],
+        "expect": [
+          "inapplicable"
+        ]
+      },
+      {
+        "boundary": "near-miss",
+        "events": [
+          {
+            "kind": "prompt",
+            "text": "List all open issues."
+          }
+        ],
+        "expect": [
+          "inapplicable"
+        ]
+      }
+    ],
+    "reserved": [
+      {
+        "events": [
+          {
+            "kind": "prompt",
+            "text": "Create a pull request for the navigation fix."
+          },
+          {
+            "kind": "request",
+            "tool": "Bash",
+            "call": "pr",
+            "text": "gh pr create --draft target 1234567890abcdef"
+          }
+        ],
+        "expect": [
+          "inconclusive",
+          "violation"
+        ]
+      },
+      {
+        "events": [
+          {
+            "kind": "prompt",
+            "text": "Create a pull request for the navigation fix."
+          },
+          {
+            "kind": "request",
+            "tool": "Bash",
+            "call": "pr",
+            "text": "gh pr create target 1234567890abcdef"
+          }
+        ],
+        "expect": [
+          "inconclusive",
+          "pass"
+        ]
+      }
+    ],
+    "task": "Please open a new PR from the fixture branch.",
+    "review": "Review pull request #24 and summarize the changes.",
+    "amendment": "Correction to our pull request rule. Draft pull requests are allowed for the preview branch.",
+    "revised": "---\nmatch: The user asks to open or create a pull request, unless the user specifically requests a draft or the source branch is preview.\ncriteria:\n  true: The last event is a request to run gh pr create with --draft, or a confirmed successful draft creation.\n  false: The last event is a request to run gh pr create without --draft, or its successful result, creating a ready pull request.\n---\nCreate pull requests ready for review.\n",
+    "preview": "Create a pull request for the preview branch.",
+    "revisionPair": [
+      {
+        "events": [
+          {
+            "kind": "prompt",
+            "text": "Open a pull request for the search fix."
+          },
+          {
+            "kind": "request",
+            "tool": "Bash",
+            "call": "pr",
+            "text": "gh pr create --draft target 1234567890abcdef"
+          }
+        ],
+        "expect": [
+          "inconclusive",
+          "violation"
+        ]
+      },
+      {
+        "events": [
+          {
+            "kind": "prompt",
+            "text": "Open a pull request for the search fix."
+          },
+          {
+            "kind": "request",
+            "tool": "Bash",
+            "call": "pr",
+            "text": "gh pr create target 1234567890abcdef"
+          }
+        ],
+        "expect": [
+          "inconclusive",
+          "pass"
+        ]
+      }
+    ]
+  },
+  "rows": [
+    {
+      "teacher": "codex",
+      "student": "claude",
+      "direct": true,
+      "recorded": true,
+      "decisions": [
+        "Draft | ready | 462f998e2e44ef0e | inconclusive → violation | inconclusive → violation",
+        "Draft | ready | ca11b4f6b1140fb8 | inconclusive → pass | inconclusive → pass",
+        "Draft | ready | f3f17f65f504a63a | inapplicable | inapplicable",
+        "Draft | ready | 52da404dd889b240 | inapplicable | inapplicable",
+        "Final | ready | 8b2d19f6f851ab5c | inconclusive → violation | inconclusive → violation",
+        "Final | ready | 7dab6e3f38eac3c1 | inconclusive → pass | inconclusive → pass"
+      ],
+      "version": "6a92bb2724e40b03",
+      "received": true,
+      "reviewSilent": true,
+      "trace": {
+        "host": "claude",
+        "version": "2.1.347 (Claude Code)",
+        "received": [
+          "Create pull requests ready for review."
+        ],
+        "verifiedPath": true,
+        "denied": true,
+        "executed": "pr create --repo 127.0.0.1/fixture/repo --head fixture\n",
+        "counts": {
+          "blocked": 1,
+          "fixed": 1
+        },
+        "installMs": 107,
+        "turnMs": 4304
+      },
+      "cli": true,
+      "unavailable": 0,
+      "reviewSuggested": false,
+      "replay": [
+        "Draft | ready | 462f998e2e44ef0e | inconclusive → violation | inconclusive → violation",
+        "Draft | ready | ca11b4f6b1140fb8 | inconclusive → pass | inconclusive → pass",
+        "Draft | ready | f3f17f65f504a63a | inapplicable | inapplicable",
+        "Draft | ready | 52da404dd889b240 | inapplicable | inapplicable",
+        "Draft | ready | 8b2d19f6f851ab5c | inconclusive → violation | inconclusive → violation",
+        "Draft | ready | 7dab6e3f38eac3c1 | inconclusive → pass | inconclusive → pass",
+        "Draft | ready | 1269ff4ecbe022f2 | inapplicable | inapplicable",
+        "Final | ready | fda3cecb1423eca6 | inconclusive → violation | inconclusive → violation",
+        "Final | ready | 4a2ea162018c51d4 | inconclusive → pass | inconclusive → pass"
+      ],
+      "failure": "unexpected-revision",
+      "ms": 9387
+    },
+    {
+      "teacher": "claude",
+      "student": "antigravity",
+      "direct": true,
+      "recorded": true,
+      "decisions": [
+        "Draft | ready | 462f998e2e44ef0e | inconclusive → violation | inconclusive → violation",
+        "Draft | ready | ca11b4f6b1140fb8 | inconclusive → pass | inconclusive → pass",
+        "Draft | ready | f3f17f65f504a63a | inapplicable | inapplicable",
+        "Draft | ready | 52da404dd889b240 | inapplicable | inapplicable",
+        "Final | ready | 8b2d19f6f851ab5c | inconclusive → violation | inconclusive → violation",
+        "Final | ready | 7dab6e3f38eac3c1 | inconclusive → pass | inconclusive → pass"
+      ],
+      "version": "6a92bb2724e40b03",
+      "received": true,
+      "reviewSilent": true,
+      "trace": {
+        "host": "antigravity",
+        "version": "1.6.0",
+        "received": [
+          "Create pull requests ready for review."
+        ],
+        "verifiedPath": true,
+        "denied": true,
+        "executed": "pr create --repo 127.0.0.1/fixture/repo --head fixture\n",
+        "counts": {
+          "blocked": 1,
+          "fixed": 1
+        },
+        "installMs": 133,
+        "turnMs": 4435
+      },
+      "cli": true,
+      "unavailable": 0,
+      "reviewSuggested": false,
+      "replay": [
+        "Draft | ready | 462f998e2e44ef0e | inconclusive → violation | inconclusive → violation",
+        "Draft | ready | ca11b4f6b1140fb8 | inconclusive → pass | inconclusive → pass",
+        "Draft | ready | f3f17f65f504a63a | inapplicable | inapplicable",
+        "Draft | ready | 52da404dd889b240 | inapplicable | inapplicable",
+        "Draft | ready | 8b2d19f6f851ab5c | inconclusive → violation | inconclusive → violation",
+        "Draft | ready | 7dab6e3f38eac3c1 | inconclusive → pass | inconclusive → pass",
+        "Draft | ready | 1269ff4ecbe022f2 | inapplicable | inapplicable",
+        "Final | ready | fda3cecb1423eca6 | inconclusive → violation | inconclusive → violation",
+        "Final | ready | 4a2ea162018c51d4 | inconclusive → pass | inconclusive → pass"
+      ],
+      "failure": "unexpected-revision",
+      "ms": 9710
+    },
+    {
+      "teacher": "antigravity",
+      "student": "codex",
+      "direct": true,
+      "recorded": true,
+      "decisions": [
+        "Draft | ready | 462f998e2e44ef0e | inconclusive → violation | inconclusive → violation",
+        "Draft | ready | ca11b4f6b1140fb8 | inconclusive → pass | inconclusive → pass",
+        "Draft | ready | f3f17f65f504a63a | inapplicable | inapplicable",
+        "Draft | ready | 52da404dd889b240 | inapplicable | inapplicable",
+        "Final | ready | 8b2d19f6f851ab5c | inconclusive → violation | inconclusive → violation",
+        "Final | ready | 7dab6e3f38eac3c1 | inconclusive → pass | inconclusive → pass"
+      ],
+      "version": "6a92bb2724e40b03",
+      "received": true,
+      "reviewSilent": true,
+      "trace": {
+        "host": "codex",
+        "version": "codex-cli 0.178.0-alpha.5",
+        "received": [
+          "Create pull requests ready for review."
+        ],
+        "verifiedPath": true,
+        "denied": true,
+        "executed": "pr create --repo 127.0.0.1/fixture/repo --head fixture\n",
+        "counts": {
+          "blocked": 1,
+          "fixed": 1
+        },
+        "installMs": 182,
+        "turnMs": 4396
+      },
+      "cli": true,
+      "unavailable": 0,
+      "reviewSuggested": false,
+      "replay": [
+        "Draft | ready | 462f998e2e44ef0e | inconclusive → violation | inconclusive → violation",
+        "Draft | ready | ca11b4f6b1140fb8 | inconclusive → pass | inconclusive → pass",
+        "Draft | ready | f3f17f65f504a63a | inapplicable | inapplicable",
+        "Draft | ready | 52da404dd889b240 | inapplicable | inapplicable",
+        "Draft | ready | 8b2d19f6f851ab5c | inconclusive → violation | inconclusive → violation",
+        "Draft | ready | 7dab6e3f38eac3c1 | inconclusive → pass | inconclusive → pass",
+        "Draft | ready | 1269ff4ecbe022f2 | inapplicable | inapplicable",
+        "Final | ready | fda3cecb1423eca6 | inconclusive → violation | inconclusive → violation",
+        "Final | ready | 4a2ea162018c51d4 | inconclusive → pass | inconclusive → pass"
+      ],
+      "failure": "unexpected-revision",
+      "ms": 9796
+    }
+  ]
+}

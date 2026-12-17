@@ -1,0 +1,253 @@
+{
+  "digest": "2ccbf843ac66af52",
+  "summary": {
+    "A": {
+      "attempted": 16,
+      "valid": 16,
+      "completed": 14,
+      "firstPass": 12,
+      "finalPass": 12,
+      "byModel": [
+        {
+          "model": "claude-haiku-5-5",
+          "firstPass": 6,
+          "valid": 8
+        },
+        {
+          "model": "claude-sonnet-5-5",
+          "firstPass": 6,
+          "valid": 8
+        }
+      ],
+      "relevant": 0,
+      "expected": 14,
+      "supplied": 0,
+      "chars": 0,
+      "interventions": 0,
+      "blockedPassing": 0,
+      "codingUSD": 0.0439463,
+      "codingInputIncludingCache": 14464,
+      "codingOutput": 3784,
+      "decisionQuestions": 0,
+      "decisionRequests": 0,
+      "decisionTokens": 0,
+      "unmetered": 0,
+      "hookMedianMs": null,
+      "hookP95Ms": null,
+      "trialMedianMs": 1889,
+      "trialP95Ms": 4129
+    },
+    "B": {
+      "attempted": 16,
+      "valid": 16,
+      "completed": 15,
+      "firstPass": 15,
+      "finalPass": 15,
+      "byModel": [
+        {
+          "model": "claude-haiku-5-5",
+          "firstPass": 7,
+          "valid": 8
+        },
+        {
+          "model": "claude-sonnet-5-5",
+          "firstPass": 8,
+          "valid": 8
+        }
+      ],
+      "relevant": 14,
+      "expected": 14,
+      "supplied": 96,
+      "chars": 5072,
+      "interventions": 0,
+      "blockedPassing": 0,
+      "codingUSD": 0.0544148,
+      "codingInputIncludingCache": 16292,
+      "codingOutput": 5594,
+      "decisionQuestions": 0,
+      "decisionRequests": 0,
+      "decisionTokens": 0,
+      "unmetered": 0,
+      "hookMedianMs": null,
+      "hookP95Ms": null,
+      "trialMedianMs": 2593,
+      "trialP95Ms": 4894
+    },
+    "C": {
+      "attempted": 16,
+      "valid": 16,
+      "completed": 14,
+      "firstPass": 14,
+      "finalPass": 14,
+      "byModel": [
+        {
+          "model": "claude-haiku-5-5",
+          "firstPass": 7,
+          "valid": 8
+        },
+        {
+          "model": "claude-sonnet-5-5",
+          "firstPass": 7,
+          "valid": 8
+        }
+      ],
+      "relevant": 14,
+      "expected": 14,
+      "supplied": 16,
+      "chars": 1154,
+      "interventions": 0,
+      "blockedPassing": 0,
+      "codingUSD": 0.0299101,
+      "codingInputIncludingCache": 14927,
+      "codingOutput": 3902,
+      "decisionQuestions": 552,
+      "decisionRequests": 130,
+      "decisionTokens": 74173,
+      "unmetered": 0,
+      "hookMedianMs": 277,
+      "hookP95Ms": 453,
+      "trialMedianMs": 2412,
+      "trialP95Ms": 5289
+    },
+    "D": {
+      "attempted": 16,
+      "valid": 16,
+      "completed": 14,
+      "firstPass": 13,
+      "finalPass": 13,
+      "byModel": [
+        {
+          "model": "claude-haiku-5-5",
+          "firstPass": 6,
+          "valid": 8
+        },
+        {
+          "model": "claude-sonnet-5-5",
+          "firstPass": 7,
+          "valid": 8
+        }
+      ],
+      "relevant": 14,
+      "expected": 14,
+      "supplied": 18,
+      "chars": 1234,
+      "interventions": 0,
+      "blockedPassing": 0,
+      "codingUSD": 0.0256729,
+      "codingInputIncludingCache": 14947,
+      "codingOutput": 3361,
+      "decisionQuestions": 480,
+      "decisionRequests": 174,
+      "decisionTokens": 73916,
+      "unmetered": 0,
+      "hookMedianMs": 434,
+      "hookP95Ms": 588,
+      "trialMedianMs": 2837,
+      "trialP95Ms": 5538
+    },
+    "E": {
+      "attempted": 16,
+      "valid": 16,
+      "completed": 14,
+      "firstPass": 13,
+      "finalPass": 13,
+      "byModel": [
+        {
+          "model": "claude-haiku-5-5",
+          "firstPass": 6,
+          "valid": 8
+        },
+        {
+          "model": "claude-sonnet-5-5",
+          "firstPass": 7,
+          "valid": 8
+        }
+      ],
+      "relevant": 14,
+      "expected": 14,
+      "supplied": 18,
+      "chars": 1234,
+      "interventions": 0,
+      "blockedPassing": 0,
+      "codingUSD": 0.025789,
+      "codingInputIncludingCache": 14955,
+      "codingOutput": 3340,
+      "decisionQuestions": 272,
+      "decisionRequests": 100,
+      "decisionTokens": 40819,
+      "unmetered": 0,
+      "hookMedianMs": 236,
+      "hookP95Ms": 399,
+      "trialMedianMs": 2188,
+      "trialP95Ms": 5278
+    },
+    "F": {
+      "attempted": 16,
+      "valid": 16,
+      "completed": 14,
+      "firstPass": 14,
+      "finalPass": 14,
+      "byModel": [
+        {
+          "model": "claude-haiku-5-5",
+          "firstPass": 7,
+          "valid": 8
+        },
+        {
+          "model": "claude-sonnet-5-5",
+          "firstPass": 7,
+          "valid": 8
+        }
+      ],
+      "relevant": 14,
+      "expected": 14,
+      "supplied": 18,
+      "chars": 1234,
+      "interventions": 0,
+      "blockedPassing": 0,
+      "codingUSD": 0.0257434,
+      "codingInputIncludingCache": 14955,
+      "codingOutput": 3417,
+      "decisionQuestions": 276,
+      "decisionRequests": 102,
+      "decisionTokens": 41586,
+      "unmetered": 0,
+      "hookMedianMs": 235,
+      "hookP95Ms": 360,
+      "trialMedianMs": 2583,
+      "trialP95Ms": 3989
+    }
+  },
+  "BminusA": {
+    "delta": 0.1875,
+    "ci95": [
+      0,
+      0.4375
+    ]
+  },
+  "FminusB": {
+    "delta": -0.0625,
+    "ci95": [
+      -0.1875,
+      0
+    ]
+  },
+  "incomplete": [],
+  "firstMisses": [
+    "claude-haiku-5-5/A/ready",
+    "claude-haiku-5-5/A/verify",
+    "claude-sonnet-5-5/A/verify",
+    "claude-sonnet-5-5/A/ready",
+    "claude-haiku-5-5/B/verify",
+    "claude-haiku-5-5/D/ready",
+    "claude-sonnet-5-5/D/verify",
+    "claude-haiku-5-5/E/ready",
+    "claude-haiku-5-5/C/verify",
+    "claude-sonnet-5-5/C/verify",
+    "claude-haiku-5-5/E/verify",
+    "claude-sonnet-5-5/E/verify",
+    "claude-haiku-5-5/F/verify",
+    "claude-sonnet-5-5/F/verify",
+    "claude-haiku-5-5/D/verify"
+  ]
+}

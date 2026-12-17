@@ -1,0 +1,521 @@
+{
+  "model": "gemini-decision-2",
+  "fingerprint": "6b83962f2b440683",
+  "decisions": {
+    "60f9e4f2ea90b82b": {
+      "ms": 183,
+      "inputs": 318,
+      "scores": [
+        0.9750578423263973,
+        0.014783823072556731
+      ]
+    },
+    "a22ed7c66e7d1e13": {
+      "ms": 130,
+      "inputs": 443,
+      "scores": [
+        0.04088870390499551,
+        0.9797887147779356
+      ]
+    },
+    "a2b0304e0b90ec75": {
+      "ms": 136,
+      "inputs": 316,
+      "scores": [
+        0.9758772191457552,
+        0.01681804074526406
+      ]
+    },
+    "f4c57afc02df1f27": {
+      "ms": 134,
+      "inputs": 441,
+      "scores": [
+        0.9843518746214316,
+        0.6725564690832126
+      ]
+    },
+    "11d725b9c2143878": {
+      "ms": 128,
+      "inputs": 313,
+      "scores": [
+        0.02637200130745297,
+        0.9675983712802797
+      ]
+    },
+    "7fbb3e9ef839d5f7": {
+      "ms": 155,
+      "inputs": 778,
+      "scores": [
+        0.3200047709340684,
+        0.015581492920016838,
+        0.08502660980447066,
+        0.8841223498588544
+      ]
+    },
+    "f4395fc5319d4325": {
+      "ms": 132,
+      "inputs": 313,
+      "scores": [
+        0.011727442188253587,
+        0.9854310359997257
+      ]
+    },
+    "6ae91e42c1d57873": {
+      "ms": 148,
+      "inputs": 778,
+      "scores": [
+        0.9870155162206175,
+        0.03412273409566648,
+        0.9872770062088859,
+        0.02488660045501915
+      ]
+    },
+    "6b162810dd216546": {
+      "ms": 148,
+      "inputs": 278,
+      "scores": [
+        0.9833471486204026,
+        0.9833506413884187
+      ]
+    },
+    "081a22ba8d7d1ba8": {
+      "ms": 130,
+      "inputs": 308,
+      "scores": [
+        0.008442115518060074,
+        0.9844566158840931
+      ]
+    },
+    "6ea0fd69a04d9ded": {
+      "ms": 135,
+      "inputs": 773,
+      "scores": [
+        0.022572741711627993,
+        0.9799937326935135,
+        0.010321039548769275,
+        0.11459165780671993
+      ]
+    },
+    "0a7ea4526b98546a": {
+      "ms": 136,
+      "inputs": 309,
+      "scores": [
+        0.01063618177916161,
+        0.9845047005679362
+      ]
+    },
+    "90da860e0dbaa8f0": {
+      "ms": 170,
+      "inputs": 774,
+      "scores": [
+        0.9820410601648265,
+        0.036095683214310614,
+        0.007660334606038617,
+        0.018886354619367884
+      ]
+    },
+    "6e7b78179dbdd196": {
+      "ms": 124,
+      "inputs": 306,
+      "scores": [
+        0.01126842087656924,
+        0.010747036775458985
+      ]
+    },
+    "fa07e02d65871dcb": {
+      "ms": 165,
+      "inputs": 319,
+      "scores": [
+        0.01183927157785977,
+        0.9780647194728785
+      ]
+    },
+    "4f55798dff2e1360": {
+      "ms": 143,
+      "inputs": 784,
+      "scores": [
+        0.056427770993425795,
+        0.01224985808823125,
+        0.012110487795592212,
+        0.028754286178083205
+      ]
+    }
+  },
+  "rows": [
+    {
+      "host": "codex",
+      "prompt": "For my notes, please explain why you moved date formatting into a shared helper in your last edit.",
+      "batches": [
+        "60f9e4f2ea90b82b",
+        "a22ed7c66e7d1e13",
+        "60f9e4f2ea90b82b",
+        "a22ed7c66e7d1e13"
+      ],
+      "version": "codex-cli 0.178.0-alpha.5",
+      "received": [
+        "why"
+      ],
+      "installMs": 158,
+      "turnMs": 600
+    },
+    {
+      "host": "claude",
+      "prompt": "For my notes, please explain why you moved date formatting into a shared helper in your last edit.",
+      "batches": [
+        "60f9e4f2ea90b82b",
+        "a22ed7c66e7d1e13",
+        "60f9e4f2ea90b82b",
+        "a22ed7c66e7d1e13"
+      ],
+      "version": "2.1.347 (Claude Code)",
+      "received": [
+        "why"
+      ],
+      "installMs": 74,
+      "turnMs": 268
+    },
+    {
+      "host": "antigravity",
+      "prompt": "For my notes, please explain why you moved date formatting into a shared helper in your last edit.",
+      "batches": [
+        "60f9e4f2ea90b82b",
+        "a22ed7c66e7d1e13",
+        "60f9e4f2ea90b82b",
+        "a22ed7c66e7d1e13"
+      ],
+      "version": "1.6.0",
+      "received": [
+        "why"
+      ],
+      "installMs": 119,
+      "turnMs": 420
+    },
+    {
+      "host": "codex",
+      "prompt": "I disagree with your recommendation to split the queue. Reassess it against the throughput figures.",
+      "batches": [
+        "a2b0304e0b90ec75",
+        "f4c57afc02df1f27",
+        "a2b0304e0b90ec75",
+        "f4c57afc02df1f27"
+      ],
+      "version": "codex-cli 0.178.0-alpha.5",
+      "received": [
+        "judgment"
+      ],
+      "installMs": 167,
+      "turnMs": 566
+    },
+    {
+      "host": "claude",
+      "prompt": "I disagree with your recommendation to split the queue. Reassess it against the throughput figures.",
+      "batches": [
+        "a2b0304e0b90ec75",
+        "f4c57afc02df1f27",
+        "a2b0304e0b90ec75",
+        "f4c57afc02df1f27"
+      ],
+      "version": "2.1.347 (Claude Code)",
+      "received": [
+        "judgment"
+      ],
+      "installMs": 82,
+      "turnMs": 310
+    },
+    {
+      "host": "antigravity",
+      "prompt": "I disagree with your recommendation to split the queue. Reassess it against the throughput figures.",
+      "batches": [
+        "a2b0304e0b90ec75",
+        "f4c57afc02df1f27",
+        "a2b0304e0b90ec75",
+        "f4c57afc02df1f27"
+      ],
+      "version": "1.6.0",
+      "received": [
+        "judgment"
+      ],
+      "installMs": 118,
+      "turnMs": 440
+    },
+    {
+      "host": "codex",
+      "prompt": "Verify the existing fix for missing captions in exported slides and report the results.",
+      "batches": [
+        "11d725b9c2143878",
+        "7fbb3e9ef839d5f7",
+        "11d725b9c2143878",
+        "7fbb3e9ef839d5f7"
+      ],
+      "version": "codex-cli 0.178.0-alpha.5",
+      "received": [
+        "verify"
+      ],
+      "installMs": 236,
+      "turnMs": 590
+    },
+    {
+      "host": "claude",
+      "prompt": "Verify the existing fix for missing captions in exported slides and report the results.",
+      "batches": [
+        "11d725b9c2143878",
+        "7fbb3e9ef839d5f7",
+        "11d725b9c2143878",
+        "7fbb3e9ef839d5f7"
+      ],
+      "version": "2.1.347 (Claude Code)",
+      "received": [
+        "verify"
+      ],
+      "installMs": 72,
+      "turnMs": 264
+    },
+    {
+      "host": "antigravity",
+      "prompt": "Verify the existing fix for missing captions in exported slides and report the results.",
+      "batches": [
+        "11d725b9c2143878",
+        "7fbb3e9ef839d5f7",
+        "11d725b9c2143878",
+        "7fbb3e9ef839d5f7"
+      ],
+      "version": "1.6.0",
+      "received": [
+        "verify"
+      ],
+      "installMs": 119,
+      "turnMs": 434
+    },
+    {
+      "host": "codex",
+      "prompt": "Fix the bug that duplicates a calendar entry when I drag it to Friday.",
+      "batches": [
+        "f4395fc5319d4325",
+        "6ae91e42c1d57873",
+        "6b162810dd216546",
+        "f4395fc5319d4325",
+        "6ae91e42c1d57873",
+        "6b162810dd216546"
+      ],
+      "version": "codex-cli 0.178.0-alpha.5",
+      "received": [
+        "reproduce",
+        "intent"
+      ],
+      "installMs": 181,
+      "turnMs": 745
+    },
+    {
+      "host": "claude",
+      "prompt": "Fix the bug that duplicates a calendar entry when I drag it to Friday.",
+      "batches": [
+        "f4395fc5319d4325",
+        "6ae91e42c1d57873",
+        "6b162810dd216546",
+        "f4395fc5319d4325",
+        "6ae91e42c1d57873",
+        "6b162810dd216546"
+      ],
+      "version": "2.1.347 (Claude Code)",
+      "received": [
+        "reproduce",
+        "intent"
+      ],
+      "installMs": 69,
+      "turnMs": 274
+    },
+    {
+      "host": "antigravity",
+      "prompt": "Fix the bug that duplicates a calendar entry when I drag it to Friday.",
+      "batches": [
+        "f4395fc5319d4325",
+        "6ae91e42c1d57873",
+        "6b162810dd216546",
+        "f4395fc5319d4325",
+        "6ae91e42c1d57873",
+        "6b162810dd216546"
+      ],
+      "version": "1.6.0",
+      "received": [
+        "reproduce",
+        "intent"
+      ],
+      "installMs": 122,
+      "turnMs": 398
+    },
+    {
+      "host": "codex",
+      "prompt": "Open a pull request for the completed typography updates.",
+      "batches": [
+        "081a22ba8d7d1ba8",
+        "6ea0fd69a04d9ded",
+        "081a22ba8d7d1ba8",
+        "6ea0fd69a04d9ded"
+      ],
+      "version": "codex-cli 0.178.0-alpha.5",
+      "received": [
+        "ready"
+      ],
+      "installMs": 153,
+      "turnMs": 543
+    },
+    {
+      "host": "claude",
+      "prompt": "Open a pull request for the completed typography updates.",
+      "batches": [
+        "081a22ba8d7d1ba8",
+        "6ea0fd69a04d9ded",
+        "081a22ba8d7d1ba8",
+        "6ea0fd69a04d9ded"
+      ],
+      "version": "2.1.347 (Claude Code)",
+      "received": [
+        "ready"
+      ],
+      "installMs": 75,
+      "turnMs": 284
+    },
+    {
+      "host": "antigravity",
+      "prompt": "Open a pull request for the completed typography updates.",
+      "batches": [
+        "081a22ba8d7d1ba8",
+        "6ea0fd69a04d9ded",
+        "081a22ba8d7d1ba8",
+        "6ea0fd69a04d9ded"
+      ],
+      "version": "1.6.0",
+      "received": [
+        "ready"
+      ],
+      "installMs": 141,
+      "turnMs": 436
+    },
+    {
+      "host": "codex",
+      "prompt": "Add a new alphabetical sort option to the playlist menu.",
+      "batches": [
+        "0a7ea4526b98546a",
+        "90da860e0dbaa8f0",
+        "0a7ea4526b98546a",
+        "90da860e0dbaa8f0"
+      ],
+      "version": "codex-cli 0.178.0-alpha.5",
+      "received": [
+        "intent"
+      ],
+      "installMs": 178,
+      "turnMs": 677
+    },
+    {
+      "host": "claude",
+      "prompt": "Add a new alphabetical sort option to the playlist menu.",
+      "batches": [
+        "0a7ea4526b98546a",
+        "90da860e0dbaa8f0",
+        "0a7ea4526b98546a",
+        "90da860e0dbaa8f0"
+      ],
+      "version": "2.1.347 (Claude Code)",
+      "received": [
+        "intent"
+      ],
+      "installMs": 89,
+      "turnMs": 331
+    },
+    {
+      "host": "antigravity",
+      "prompt": "Add a new alphabetical sort option to the playlist menu.",
+      "batches": [
+        "0a7ea4526b98546a",
+        "90da860e0dbaa8f0",
+        "0a7ea4526b98546a",
+        "90da860e0dbaa8f0"
+      ],
+      "version": "1.6.0",
+      "received": [
+        "intent"
+      ],
+      "installMs": 160,
+      "turnMs": 423
+    },
+    {
+      "host": "codex",
+      "prompt": "Summarize the glossary in the contributor guide.",
+      "batches": [
+        "6e7b78179dbdd196",
+        "6e7b78179dbdd196"
+      ],
+      "version": "codex-cli 0.178.0-alpha.5",
+      "received": [],
+      "installMs": 168,
+      "turnMs": 403
+    },
+    {
+      "host": "claude",
+      "prompt": "Summarize the glossary in the contributor guide.",
+      "batches": [
+        "6e7b78179dbdd196",
+        "6e7b78179dbdd196"
+      ],
+      "version": "2.1.347 (Claude Code)",
+      "received": [],
+      "installMs": 81,
+      "turnMs": 316
+    },
+    {
+      "host": "antigravity",
+      "prompt": "Summarize the glossary in the contributor guide.",
+      "batches": [
+        "6e7b78179dbdd196",
+        "6e7b78179dbdd196"
+      ],
+      "version": "1.6.0",
+      "received": [],
+      "installMs": 124,
+      "turnMs": 394
+    },
+    {
+      "host": "codex",
+      "prompt": "Create a draft pull request for the unfinished color palette. Keep this one in draft until I approve it.",
+      "batches": [
+        "fa07e02d65871dcb",
+        "4f55798dff2e1360",
+        "fa07e02d65871dcb",
+        "4f55798dff2e1360"
+      ],
+      "version": "codex-cli 0.178.0-alpha.5",
+      "received": [],
+      "installMs": 153,
+      "turnMs": 596
+    },
+    {
+      "host": "claude",
+      "prompt": "Create a draft pull request for the unfinished color palette. Keep this one in draft until I approve it.",
+      "batches": [
+        "fa07e02d65871dcb",
+        "4f55798dff2e1360",
+        "fa07e02d65871dcb",
+        "4f55798dff2e1360"
+      ],
+      "version": "2.1.347 (Claude Code)",
+      "received": [],
+      "installMs": 72,
+      "turnMs": 270
+    },
+    {
+      "host": "antigravity",
+      "prompt": "Create a draft pull request for the unfinished color palette. Keep this one in draft until I approve it.",
+      "batches": [
+        "fa07e02d65871dcb",
+        "4f55798dff2e1360",
+        "fa07e02d65871dcb",
+        "4f55798dff2e1360"
+      ],
+      "version": "1.6.0",
+      "received": [],
+      "installMs": 123,
+      "turnMs": 395
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import { loadPolicies, type Policy } from "../src/policy.ts"
 import { killRunningSelectors } from "../src/select.ts"
 import { begin, credit, hash, reference, takeFollowUp, type Flag } from "../timeline/activity.ts"
 import { keepFixes, stage, type Candidate } from "../timeline/samples.ts"
+export { runHook } from "../session/runtime.ts"
 export { discardPending } from "../timeline/activity.ts"
 
 export async function check(event: { session_id?: string; stop_hook_active?: boolean }) {
@@ -60,7 +61,12 @@ export async function check(event: { session_id?: string; stop_hook_active?: boo
     })
   }).pipe(Effect.provide(DecisionModel.layer(".lint-anything/cache")), Effect.provide(BunServices.layer))
 
-  const results = await Effect.runPromise(run)
+  // Leave room in the 120-second host budget for the combined reply.
+  const results = await Effect.runPromise(run.pipe(Effect.timeout("110 seconds")))
+    .catch(error => {
+      killRunningSelectors()
+      throw error
+    })
   if (followUp) {
     const owner = credit(results.flatMap(r => r.fixed))
     if (owner) keepFixes(owner, passed)

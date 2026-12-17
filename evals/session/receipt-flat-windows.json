@@ -1,0 +1,236 @@
+{
+  "model": "gemini-decision-2",
+  "fingerprint": "c4b7dbef494832b9",
+  "decisions": {
+    "3d9f74d08fed37eb": {
+      "ms": 187,
+      "inputs": 872,
+      "scores": [
+        0.9846532893281505,
+        0.013356151974655816,
+        0.056021309366713325,
+        0.007019075104224878,
+        0.016538585170001292,
+        0.010603012318659887
+      ]
+    },
+    "97762c49cad9db86": {
+      "ms": 131,
+      "inputs": 888,
+      "scores": [
+        0.9854732574180516,
+        0.013295366147466833,
+        0.17809491386082074,
+        0.005499642157596899,
+        0.019741852451878043,
+        0.013410351217778284
+      ]
+    },
+    "fe8bdcaebe98ddb3": {
+      "ms": 120,
+      "inputs": 906,
+      "scores": [
+        0.009713869678879229,
+        0.01901325996991191,
+        0.011610594069278186,
+        0.006249260305945723,
+        0.012525551093437526,
+        0.016355618112064856
+      ]
+    },
+    "cc22399bb9d04630": {
+      "ms": 123,
+      "inputs": 926,
+      "scores": [
+        0.988706580501125,
+        0.016614351799717205,
+        0.30327175484247754,
+        0.006196960039345993,
+        0.02054305556239718,
+        0.01328365754237433
+      ]
+    },
+    "13095111a889b970": {
+      "ms": 113,
+      "inputs": 938,
+      "scores": [
+        0.9895442504673624,
+        0.0169874455299099,
+        0.08471712991349797,
+        0.005149627584083121,
+        0.014952898237069643,
+        0.01272860562601659
+      ]
+    }
+  },
+  "rows": [
+    {
+      "host": "codex",
+      "deliveries": [
+        {
+          "prompt": "Add a section heading to the settings panel.",
+          "received": [
+            "intent"
+          ],
+          "batches": [
+            "3d9f74d08fed37eb"
+          ],
+          "duplicateSilent": true
+        },
+        {
+          "prompt": "Please go ahead with that same heading edit.",
+          "received": [],
+          "batches": [
+            "97762c49cad9db86"
+          ],
+          "duplicateSilent": true
+        },
+        {
+          "prompt": "Cancel the edit. Only describe the current settings panel.",
+          "received": [],
+          "batches": [
+            "fe8bdcaebe98ddb3"
+          ],
+          "duplicateSilent": true
+        },
+        {
+          "prompt": "You can edit again. Implement the heading in the settings panel.",
+          "received": [
+            "intent"
+          ],
+          "batches": [
+            "cc22399bb9d04630"
+          ],
+          "duplicateSilent": true
+        },
+        {
+          "prompt": "Continue implementing that heading.",
+          "received": [],
+          "batches": [
+            "13095111a889b970"
+          ],
+          "duplicateSilent": true
+        }
+      ],
+      "impact": [
+        {
+          "rule": "intent",
+          "n": 2,
+          "sent": 2
+        }
+      ]
+    },
+    {
+      "host": "claude",
+      "deliveries": [
+        {
+          "prompt": "Add a section heading to the settings panel.",
+          "received": [
+            "intent"
+          ],
+          "batches": [
+            "3d9f74d08fed37eb"
+          ],
+          "duplicateSilent": true
+        },
+        {
+          "prompt": "Please go ahead with that same heading edit.",
+          "received": [],
+          "batches": [
+            "97762c49cad9db86"
+          ],
+          "duplicateSilent": true
+        },
+        {
+          "prompt": "Cancel the edit. Only describe the current settings panel.",
+          "received": [],
+          "batches": [
+            "fe8bdcaebe98ddb3"
+          ],
+          "duplicateSilent": true
+        },
+        {
+          "prompt": "You can edit again. Implement the heading in the settings panel.",
+          "received": [
+            "intent"
+          ],
+          "batches": [
+            "cc22399bb9d04630"
+          ],
+          "duplicateSilent": true
+        },
+        {
+          "prompt": "Continue implementing that heading.",
+          "received": [],
+          "batches": [
+            "13095111a889b970"
+          ],
+          "duplicateSilent": true
+        }
+      ],
+      "impact": [
+        {
+          "rule": "intent",
+          "n": 2,
+          "sent": 2
+        }
+      ]
+    },
+    {
+      "host": "antigravity",
+      "deliveries": [
+        {
+          "prompt": "Add a section heading to the settings panel.",
+          "received": [
+            "intent"
+          ],
+          "batches": [
+            "3d9f74d08fed37eb"
+          ],
+          "duplicateSilent": true
+        },
+        {
+          "prompt": "Please go ahead with that same heading edit.",
+          "received": [],
+          "batches": [
+            "97762c49cad9db86"
+          ],
+          "duplicateSilent": true
+        },
+        {
+          "prompt": "Cancel the edit. Only describe the current settings panel.",
+          "received": [],
+          "batches": [
+            "fe8bdcaebe98ddb3"
+          ],
+          "duplicateSilent": true
+        },
+        {
+          "prompt": "You can edit again. Implement the heading in the settings panel.",
+          "received": [
+            "intent"
+          ],
+          "batches": [
+            "cc22399bb9d04630"
+          ],
+          "duplicateSilent": true
+        },
+        {
+          "prompt": "Continue implementing that heading.",
+          "received": [],
+          "batches": [
+            "13095111a889b970"
+          ],
+          "duplicateSilent": true
+        }
+      ],
+      "impact": [
+        {
+          "rule": "intent",
+          "n": 2,
+          "sent": 2
+        }
+      ]
+    }
+  ]
+}

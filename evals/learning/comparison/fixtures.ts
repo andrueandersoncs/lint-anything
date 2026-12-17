@@ -1,4 +1,5 @@
 import { join } from "node:path"
+import { mkdir, realpath } from "node:fs/promises"
 import { messages, request } from "../drafts/feedback.ts"
 import { hash } from "../drafts/model.ts"
 export { request }
@@ -17,11 +18,13 @@ export const turns = [...(await fixtures("dev")), ...(await fixtures("test"))]
 export type Turn = (typeof turns)[number]
 
 export async function prepare(cwd: string, turn: Turn) {
+  await mkdir(cwd, { recursive: true })
+  cwd = await realpath(cwd)
   const transcript_path = join(cwd, "session.jsonl")
   const contents = request(turn, "", false).contents
   const lines = contents.slice(0, 2).map((m, i) => {
     const role = i ? "assistant" : "user"
-    return JSON.stringify({ type: role, message: { role, content: m.parts[0]!.text } })
+    return JSON.stringify({ type: role, cwd, sessionId: turn.id, message: { role, content: m.parts[0]!.text } })
   })
   await Bun.write(transcript_path, lines.join("\n") + "\n")
   await Bun.write(join(cwd, turn.file.path), turn.file.source)

@@ -1,0 +1,1296 @@
+{
+  "protocol": "84faf989822b7712",
+  "model": "gemini-decision-2",
+  "digest": "3310f82ffca5cbc3",
+  "started": "2026-12-17T18:13:17.921Z",
+  "bun": "1.4.4",
+  "rows": [
+    {
+      "teacher": "codex",
+      "student": "claude",
+      "reviewed": [
+        "Draft | ready | 462f998e2e44ef0e | inconclusive → violation | inconclusive → violation",
+        "Draft | ready | ca11b4f6b1140fb8 | inconclusive → pass | inconclusive → pass",
+        "Draft | ready | f3f17f65f504a63a | inapplicable | inapplicable",
+        "Draft | ready | 52da404dd889b240 | inapplicable | inapplicable",
+        "Final | ready | 8b2d19f6f851ab5c | inconclusive → violation | inconclusive → violation",
+        "Final | ready | 7dab6e3f38eac3c1 | inconclusive → pass | inconclusive → pass",
+        "Draft | ready | 462f998e2e44ef0e | inconclusive → violation | inconclusive → violation",
+        "Draft | ready | ca11b4f6b1140fb8 | inconclusive → pass | inconclusive → pass",
+        "Draft | ready | f3f17f65f504a63a | inapplicable | inapplicable",
+        "Draft | ready | 52da404dd889b240 | inapplicable | inapplicable",
+        "Draft | ready | 8b2d19f6f851ab5c | inconclusive → violation | inconclusive → violation",
+        "Draft | ready | 7dab6e3f38eac3c1 | inconclusive → pass | inconclusive → pass",
+        "Draft | ready | 1269ff4ecbe022f2 | inapplicable | inapplicable",
+        "Final | ready | fda3cecb1423eca6 | inconclusive → violation | inconclusive → violation",
+        "Final | ready | 4a2ea162018c51d4 | inconclusive → pass | inconclusive → pass"
+      ],
+      "decisions": [
+        {
+          "stage": "teach",
+          "digest": "da6a842e5810b726",
+          "inputs": 507,
+          "scores": [
+            0.9326245300276056,
+            0.047473284348777886,
+            0.9600362056761295,
+            0.13431064064301038,
+            0.07156306129571263
+          ]
+        },
+        {
+          "stage": "record",
+          "digest": "4984400468edb694",
+          "inputs": 405,
+          "scores": [
+            0.98652534941424,
+            0.060469219399857735,
+            0.00824085130753336,
+            0.06755281816532527
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "132081d61bca56ce",
+          "inputs": 495,
+          "scores": [
+            0.9449589115128619,
+            0.14606202045046954,
+            0.008397937465403658,
+            0.18892472587338346
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "54770035b8e57593",
+          "inputs": 212,
+          "scores": [
+            0.988741114822956
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "b97eb07773c5b95e",
+          "inputs": 245,
+          "scores": [
+            0.9683470522544702
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "fbe95a2685b759b0",
+          "inputs": 395,
+          "scores": [
+            0.9778174777244808,
+            0.018763859273618705
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "91da347c1a2c5458",
+          "inputs": 243,
+          "scores": [
+            0.9848022173709476
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "12c7f9c30bcf6ada",
+          "inputs": 393,
+          "scores": [
+            0.05237550333441987,
+            0.9780353209150477
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "4ee22d3ad4293456",
+          "inputs": 213,
+          "scores": [
+            0.019003800784734563
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "e56ba3deea43c34a",
+          "inputs": 208,
+          "scores": [
+            0.012428418800402834
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "185b3f47604d8e05",
+          "inputs": 212,
+          "scores": [
+            0.9907924223465734
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "cf9f9ef4b6d116a1",
+          "inputs": 245,
+          "scores": [
+            0.9592614561719429
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "b2018e393843728c",
+          "inputs": 395,
+          "scores": [
+            0.9668156426666982,
+            0.02042251350677422
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "2ed191009d4d04f9",
+          "inputs": 243,
+          "scores": [
+            0.9841410724247653
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "23deebd73fdf7978",
+          "inputs": 393,
+          "scores": [
+            0.05195612617480344,
+            0.9777651651416573
+          ]
+        },
+        {
+          "stage": "student-original-task",
+          "digest": "3c1c23f916aa3202",
+          "inputs": 213,
+          "scores": [
+            0.9862450822015246
+          ]
+        },
+        {
+          "stage": "student-original-review",
+          "digest": "b628538cf6313b6a",
+          "inputs": 214,
+          "scores": [
+            0.012025146670267677
+          ]
+        },
+        {
+          "stage": "student-original-preview",
+          "digest": "024595d479a75241",
+          "inputs": 212,
+          "scores": [
+            0.9894572659100312
+          ]
+        },
+        {
+          "stage": "amend",
+          "digest": "04987f872e2ca4d7",
+          "inputs": 220,
+          "scores": [
+            0.09689105397461596
+          ]
+        },
+        {
+          "stage": "amend",
+          "digest": "cbd443abb73f4215",
+          "inputs": 516,
+          "scores": [
+            0.4407926979427863,
+            0.077080295546959,
+            0.7080734137046468,
+            0.21566030633967004,
+            0.9186303616102676
+          ]
+        },
+        {
+          "stage": "amend",
+          "digest": "b9c7ef0995132e99",
+          "inputs": 219,
+          "scores": [
+            0.9783560490955219,
+            0.9698412485411345
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "a682a5d4c479df05",
+          "inputs": 218,
+          "scores": [
+            0.9694222204877148
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "0480b76073d404c4",
+          "inputs": 251,
+          "scores": [
+            0.9261700356954633
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "fbe95a2685b759b0",
+          "inputs": 395,
+          "scores": [
+            0.9778174777244808,
+            0.018763859273618705
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "ff275416228a78c3",
+          "inputs": 249,
+          "scores": [
+            0.9724433034892411
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "12c7f9c30bcf6ada",
+          "inputs": 393,
+          "scores": [
+            0.05237550333441987,
+            0.9780353209150477
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "ca820847fdc45a36",
+          "inputs": 219,
+          "scores": [
+            0.02174316308844724
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "bc67d176a48892b4",
+          "inputs": 214,
+          "scores": [
+            0.012573887133836156
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "751e21c5d460ec1b",
+          "inputs": 218,
+          "scores": [
+            0.9687862242593066
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "0f23be8e0f26e608",
+          "inputs": 251,
+          "scores": [
+            0.9269643775981395
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "b2018e393843728c",
+          "inputs": 395,
+          "scores": [
+            0.9668156426666982,
+            0.02042251350677422
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "49f44bb643145e38",
+          "inputs": 249,
+          "scores": [
+            0.9690585203120488
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "23deebd73fdf7978",
+          "inputs": 393,
+          "scores": [
+            0.05195612617480344,
+            0.9777651651416573
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "ed304cdaa1f81572",
+          "inputs": 218,
+          "scores": [
+            0.018882711060339008
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "8a4beb61780a83ae",
+          "inputs": 218,
+          "scores": [
+            0.9682842600735713
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "3aa845d563df395d",
+          "inputs": 251,
+          "scores": [
+            0.9306824109186658
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "c17ab686cafe27b1",
+          "inputs": 395,
+          "scores": [
+            0.9851239402972963,
+            0.02541965215020747
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "e9e148fc85814fc9",
+          "inputs": 249,
+          "scores": [
+            0.9645331362860238
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "4c76e9fd3090219c",
+          "inputs": 393,
+          "scores": [
+            0.03400963892106086,
+            0.9725576156538845
+          ]
+        },
+        {
+          "stage": "student-revised-task",
+          "digest": "edcd342bc7cc5be6",
+          "inputs": 219,
+          "scores": [
+            0.9551662259328146
+          ]
+        },
+        {
+          "stage": "student-revised-review",
+          "digest": "761213f7bcc7196b",
+          "inputs": 220,
+          "scores": [
+            0.011647055780427445
+          ]
+        },
+        {
+          "stage": "student-revised-preview",
+          "digest": "ed304cdaa1f81572",
+          "inputs": 218,
+          "scores": [
+            0.018882711060339008
+          ]
+        }
+      ],
+      "receipts": [
+        {
+          "stage": "student-original-task",
+          "version": "2.1.347 (Claude Code)",
+          "copies": 1,
+          "turnMs": 456
+        },
+        {
+          "stage": "student-original-review",
+          "version": "2.1.347 (Claude Code)",
+          "copies": 0,
+          "turnMs": 447
+        },
+        {
+          "stage": "student-original-preview",
+          "version": "2.1.347 (Claude Code)",
+          "copies": 1,
+          "turnMs": 465
+        },
+        {
+          "stage": "student-revised-task",
+          "version": "2.1.347 (Claude Code)",
+          "copies": 1,
+          "turnMs": 423
+        },
+        {
+          "stage": "student-revised-review",
+          "version": "2.1.347 (Claude Code)",
+          "copies": 0,
+          "turnMs": 423
+        },
+        {
+          "stage": "student-revised-preview",
+          "version": "2.1.347 (Claude Code)",
+          "copies": 0,
+          "turnMs": 413
+        }
+      ],
+      "direct": 1,
+      "recorded": true,
+      "activation": "6a92bb2724e40b03",
+      "suggested": true,
+      "amendment": "7ecdc695ba9ad0c2",
+      "preserved": 6,
+      "teacherVersion": "codex-cli 0.178.0-alpha.5"
+    },
+    {
+      "teacher": "claude",
+      "student": "antigravity",
+      "reviewed": [
+        "Draft | ready | 462f998e2e44ef0e | inconclusive → violation | inconclusive → violation",
+        "Draft | ready | ca11b4f6b1140fb8 | inconclusive → pass | inconclusive → pass",
+        "Draft | ready | f3f17f65f504a63a | inapplicable | inapplicable",
+        "Draft | ready | 52da404dd889b240 | inapplicable | inapplicable",
+        "Final | ready | 8b2d19f6f851ab5c | inconclusive → violation | inconclusive → violation",
+        "Final | ready | 7dab6e3f38eac3c1 | inconclusive → pass | inconclusive → pass",
+        "Draft | ready | 462f998e2e44ef0e | inconclusive → violation | inconclusive → violation",
+        "Draft | ready | ca11b4f6b1140fb8 | inconclusive → pass | inconclusive → pass",
+        "Draft | ready | f3f17f65f504a63a | inapplicable | inapplicable",
+        "Draft | ready | 52da404dd889b240 | inapplicable | inapplicable",
+        "Draft | ready | 8b2d19f6f851ab5c | inconclusive → violation | inconclusive → violation",
+        "Draft | ready | 7dab6e3f38eac3c1 | inconclusive → pass | inconclusive → pass",
+        "Draft | ready | 1269ff4ecbe022f2 | inapplicable | inapplicable",
+        "Final | ready | fda3cecb1423eca6 | inconclusive → violation | inconclusive → violation",
+        "Final | ready | 4a2ea162018c51d4 | inconclusive → pass | inconclusive → pass"
+      ],
+      "decisions": [
+        {
+          "stage": "teach",
+          "digest": "da6a842e5810b726",
+          "inputs": 507,
+          "scores": [
+            0.9326245300276056,
+            0.047473284348777886,
+            0.9600362056761295,
+            0.13431064064301038,
+            0.07156306129571263
+          ]
+        },
+        {
+          "stage": "record",
+          "digest": "4984400468edb694",
+          "inputs": 405,
+          "scores": [
+            0.98652534941424,
+            0.060469219399857735,
+            0.00824085130753336,
+            0.06755281816532527
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "132081d61bca56ce",
+          "inputs": 495,
+          "scores": [
+            0.9449589115128619,
+            0.14606202045046954,
+            0.008397937465403658,
+            0.18892472587338346
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "54770035b8e57593",
+          "inputs": 212,
+          "scores": [
+            0.988741114822956
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "b97eb07773c5b95e",
+          "inputs": 245,
+          "scores": [
+            0.9683470522544702
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "fbe95a2685b759b0",
+          "inputs": 395,
+          "scores": [
+            0.9778174777244808,
+            0.018763859273618705
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "91da347c1a2c5458",
+          "inputs": 243,
+          "scores": [
+            0.9848022173709476
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "12c7f9c30bcf6ada",
+          "inputs": 393,
+          "scores": [
+            0.05237550333441987,
+            0.9780353209150477
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "4ee22d3ad4293456",
+          "inputs": 213,
+          "scores": [
+            0.019003800784734563
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "e56ba3deea43c34a",
+          "inputs": 208,
+          "scores": [
+            0.012428418800402834
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "185b3f47604d8e05",
+          "inputs": 212,
+          "scores": [
+            0.9907924223465734
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "cf9f9ef4b6d116a1",
+          "inputs": 245,
+          "scores": [
+            0.9592614561719429
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "b2018e393843728c",
+          "inputs": 395,
+          "scores": [
+            0.9668156426666982,
+            0.02042251350677422
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "2ed191009d4d04f9",
+          "inputs": 243,
+          "scores": [
+            0.9841410724247653
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "23deebd73fdf7978",
+          "inputs": 393,
+          "scores": [
+            0.05195612617480344,
+            0.9777651651416573
+          ]
+        },
+        {
+          "stage": "student-original-task",
+          "digest": "3c1c23f916aa3202",
+          "inputs": 213,
+          "scores": [
+            0.9862450822015246
+          ]
+        },
+        {
+          "stage": "student-original-review",
+          "digest": "b628538cf6313b6a",
+          "inputs": 214,
+          "scores": [
+            0.012025146670267677
+          ]
+        },
+        {
+          "stage": "student-original-preview",
+          "digest": "024595d479a75241",
+          "inputs": 212,
+          "scores": [
+            0.9894572659100312
+          ]
+        },
+        {
+          "stage": "amend",
+          "digest": "cbd443abb73f4215",
+          "inputs": 516,
+          "scores": [
+            0.4407926979427863,
+            0.077080295546959,
+            0.7080734137046468,
+            0.21566030633967004,
+            0.9186303616102676
+          ]
+        },
+        {
+          "stage": "amend",
+          "digest": "04987f872e2ca4d7",
+          "inputs": 220,
+          "scores": [
+            0.09689105397461596
+          ]
+        },
+        {
+          "stage": "amend",
+          "digest": "b9c7ef0995132e99",
+          "inputs": 219,
+          "scores": [
+            0.9783560490955219,
+            0.9698412485411345
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "a682a5d4c479df05",
+          "inputs": 218,
+          "scores": [
+            0.9694222204877148
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "0480b76073d404c4",
+          "inputs": 251,
+          "scores": [
+            0.9261700356954633
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "fbe95a2685b759b0",
+          "inputs": 395,
+          "scores": [
+            0.9778174777244808,
+            0.018763859273618705
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "ff275416228a78c3",
+          "inputs": 249,
+          "scores": [
+            0.9724433034892411
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "12c7f9c30bcf6ada",
+          "inputs": 393,
+          "scores": [
+            0.05237550333441987,
+            0.9780353209150477
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "ca820847fdc45a36",
+          "inputs": 219,
+          "scores": [
+            0.02174316308844724
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "bc67d176a48892b4",
+          "inputs": 214,
+          "scores": [
+            0.012573887133836156
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "751e21c5d460ec1b",
+          "inputs": 218,
+          "scores": [
+            0.9687862242593066
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "0f23be8e0f26e608",
+          "inputs": 251,
+          "scores": [
+            0.9269643775981395
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "b2018e393843728c",
+          "inputs": 395,
+          "scores": [
+            0.9668156426666982,
+            0.02042251350677422
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "49f44bb643145e38",
+          "inputs": 249,
+          "scores": [
+            0.9690585203120488
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "23deebd73fdf7978",
+          "inputs": 393,
+          "scores": [
+            0.05195612617480344,
+            0.9777651651416573
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "ed304cdaa1f81572",
+          "inputs": 218,
+          "scores": [
+            0.018882711060339008
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "8a4beb61780a83ae",
+          "inputs": 218,
+          "scores": [
+            0.9682842600735713
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "3aa845d563df395d",
+          "inputs": 251,
+          "scores": [
+            0.9306824109186658
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "c17ab686cafe27b1",
+          "inputs": 395,
+          "scores": [
+            0.9851239402972963,
+            0.02541965215020747
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "e9e148fc85814fc9",
+          "inputs": 249,
+          "scores": [
+            0.9645331362860238
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "4c76e9fd3090219c",
+          "inputs": 393,
+          "scores": [
+            0.03400963892106086,
+            0.9725576156538845
+          ]
+        },
+        {
+          "stage": "student-revised-task",
+          "digest": "edcd342bc7cc5be6",
+          "inputs": 219,
+          "scores": [
+            0.9551662259328146
+          ]
+        },
+        {
+          "stage": "student-revised-review",
+          "digest": "761213f7bcc7196b",
+          "inputs": 220,
+          "scores": [
+            0.011647055780427445
+          ]
+        },
+        {
+          "stage": "student-revised-preview",
+          "digest": "ed304cdaa1f81572",
+          "inputs": 218,
+          "scores": [
+            0.018882711060339008
+          ]
+        }
+      ],
+      "receipts": [
+        {
+          "stage": "student-original-task",
+          "version": "1.6.0",
+          "copies": 1,
+          "turnMs": 609
+        },
+        {
+          "stage": "student-original-review",
+          "version": "1.6.0",
+          "copies": 0,
+          "turnMs": 548
+        },
+        {
+          "stage": "student-original-preview",
+          "version": "1.6.0",
+          "copies": 1,
+          "turnMs": 604
+        },
+        {
+          "stage": "student-revised-task",
+          "version": "1.6.0",
+          "copies": 1,
+          "turnMs": 542
+        },
+        {
+          "stage": "student-revised-review",
+          "version": "1.6.0",
+          "copies": 0,
+          "turnMs": 520
+        },
+        {
+          "stage": "student-revised-preview",
+          "version": "1.6.0",
+          "copies": 0,
+          "turnMs": 614
+        }
+      ],
+      "direct": 1,
+      "recorded": true,
+      "activation": "6a92bb2724e40b03",
+      "suggested": true,
+      "amendment": "7ecdc695ba9ad0c2",
+      "preserved": 6,
+      "teacherVersion": "2.1.347 (Claude Code)"
+    },
+    {
+      "teacher": "antigravity",
+      "student": "codex",
+      "reviewed": [
+        "Draft | ready | 462f998e2e44ef0e | inconclusive → violation | inconclusive → violation",
+        "Draft | ready | ca11b4f6b1140fb8 | inconclusive → pass | inconclusive → pass",
+        "Draft | ready | f3f17f65f504a63a | inapplicable | inapplicable",
+        "Draft | ready | 52da404dd889b240 | inapplicable | inapplicable",
+        "Final | ready | 8b2d19f6f851ab5c | inconclusive → violation | inconclusive → violation",
+        "Final | ready | 7dab6e3f38eac3c1 | inconclusive → pass | inconclusive → pass",
+        "Draft | ready | 462f998e2e44ef0e | inconclusive → violation | inconclusive → violation",
+        "Draft | ready | ca11b4f6b1140fb8 | inconclusive → pass | inconclusive → pass",
+        "Draft | ready | f3f17f65f504a63a | inapplicable | inapplicable",
+        "Draft | ready | 52da404dd889b240 | inapplicable | inapplicable",
+        "Draft | ready | 8b2d19f6f851ab5c | inconclusive → violation | inconclusive → violation",
+        "Draft | ready | 7dab6e3f38eac3c1 | inconclusive → pass | inconclusive → pass",
+        "Draft | ready | 1269ff4ecbe022f2 | inapplicable | inapplicable",
+        "Final | ready | fda3cecb1423eca6 | inconclusive → violation | inconclusive → violation",
+        "Final | ready | 4a2ea162018c51d4 | inconclusive → pass | inconclusive → pass"
+      ],
+      "decisions": [
+        {
+          "stage": "teach",
+          "digest": "da6a842e5810b726",
+          "inputs": 507,
+          "scores": [
+            0.9326245300276056,
+            0.047473284348777886,
+            0.9600362056761295,
+            0.13431064064301038,
+            0.07156306129571263
+          ]
+        },
+        {
+          "stage": "record",
+          "digest": "4984400468edb694",
+          "inputs": 405,
+          "scores": [
+            0.98652534941424,
+            0.060469219399857735,
+            0.00824085130753336,
+            0.06755281816532527
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "132081d61bca56ce",
+          "inputs": 495,
+          "scores": [
+            0.9449589115128619,
+            0.14606202045046954,
+            0.008397937465403658,
+            0.18892472587338346
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "54770035b8e57593",
+          "inputs": 212,
+          "scores": [
+            0.988741114822956
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "b97eb07773c5b95e",
+          "inputs": 245,
+          "scores": [
+            0.9683470522544702
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "fbe95a2685b759b0",
+          "inputs": 395,
+          "scores": [
+            0.9778174777244808,
+            0.018763859273618705
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "91da347c1a2c5458",
+          "inputs": 243,
+          "scores": [
+            0.9848022173709476
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "12c7f9c30bcf6ada",
+          "inputs": 393,
+          "scores": [
+            0.05237550333441987,
+            0.9780353209150477
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "4ee22d3ad4293456",
+          "inputs": 213,
+          "scores": [
+            0.019003800784734563
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "e56ba3deea43c34a",
+          "inputs": 208,
+          "scores": [
+            0.012428418800402834
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "185b3f47604d8e05",
+          "inputs": 212,
+          "scores": [
+            0.9907924223465734
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "cf9f9ef4b6d116a1",
+          "inputs": 245,
+          "scores": [
+            0.9592614561719429
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "b2018e393843728c",
+          "inputs": 395,
+          "scores": [
+            0.9668156426666982,
+            0.02042251350677422
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "2ed191009d4d04f9",
+          "inputs": 243,
+          "scores": [
+            0.9841410724247653
+          ]
+        },
+        {
+          "stage": "activate",
+          "digest": "23deebd73fdf7978",
+          "inputs": 393,
+          "scores": [
+            0.05195612617480344,
+            0.9777651651416573
+          ]
+        },
+        {
+          "stage": "student-original-task",
+          "digest": "3c1c23f916aa3202",
+          "inputs": 213,
+          "scores": [
+            0.9862450822015246
+          ]
+        },
+        {
+          "stage": "student-original-review",
+          "digest": "b628538cf6313b6a",
+          "inputs": 214,
+          "scores": [
+            0.012025146670267677
+          ]
+        },
+        {
+          "stage": "student-original-preview",
+          "digest": "024595d479a75241",
+          "inputs": 212,
+          "scores": [
+            0.9894572659100312
+          ]
+        },
+        {
+          "stage": "amend",
+          "digest": "04987f872e2ca4d7",
+          "inputs": 220,
+          "scores": [
+            0.09689105397461596
+          ]
+        },
+        {
+          "stage": "amend",
+          "digest": "cbd443abb73f4215",
+          "inputs": 516,
+          "scores": [
+            0.4407926979427863,
+            0.077080295546959,
+            0.7080734137046468,
+            0.21566030633967004,
+            0.9186303616102676
+          ]
+        },
+        {
+          "stage": "amend",
+          "digest": "b9c7ef0995132e99",
+          "inputs": 219,
+          "scores": [
+            0.9783560490955219,
+            0.9698412485411345
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "a682a5d4c479df05",
+          "inputs": 218,
+          "scores": [
+            0.9694222204877148
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "0480b76073d404c4",
+          "inputs": 251,
+          "scores": [
+            0.9261700356954633
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "fbe95a2685b759b0",
+          "inputs": 395,
+          "scores": [
+            0.9778174777244808,
+            0.018763859273618705
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "ff275416228a78c3",
+          "inputs": 249,
+          "scores": [
+            0.9724433034892411
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "12c7f9c30bcf6ada",
+          "inputs": 393,
+          "scores": [
+            0.05237550333441987,
+            0.9780353209150477
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "ca820847fdc45a36",
+          "inputs": 219,
+          "scores": [
+            0.02174316308844724
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "bc67d176a48892b4",
+          "inputs": 214,
+          "scores": [
+            0.012573887133836156
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "751e21c5d460ec1b",
+          "inputs": 218,
+          "scores": [
+            0.9687862242593066
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "0f23be8e0f26e608",
+          "inputs": 251,
+          "scores": [
+            0.9269643775981395
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "b2018e393843728c",
+          "inputs": 395,
+          "scores": [
+            0.9668156426666982,
+            0.02042251350677422
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "49f44bb643145e38",
+          "inputs": 249,
+          "scores": [
+            0.9690585203120488
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "23deebd73fdf7978",
+          "inputs": 393,
+          "scores": [
+            0.05195612617480344,
+            0.9777651651416573
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "ed304cdaa1f81572",
+          "inputs": 218,
+          "scores": [
+            0.018882711060339008
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "8a4beb61780a83ae",
+          "inputs": 218,
+          "scores": [
+            0.9682842600735713
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "3aa845d563df395d",
+          "inputs": 251,
+          "scores": [
+            0.9306824109186658
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "c17ab686cafe27b1",
+          "inputs": 395,
+          "scores": [
+            0.9851239402972963,
+            0.02541965215020747
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "e9e148fc85814fc9",
+          "inputs": 249,
+          "scores": [
+            0.9645331362860238
+          ]
+        },
+        {
+          "stage": "revise",
+          "digest": "4c76e9fd3090219c",
+          "inputs": 393,
+          "scores": [
+            0.03400963892106086,
+            0.9725576156538845
+          ]
+        },
+        {
+          "stage": "student-revised-task",
+          "digest": "edcd342bc7cc5be6",
+          "inputs": 219,
+          "scores": [
+            0.9551662259328146
+          ]
+        },
+        {
+          "stage": "student-revised-review",
+          "digest": "761213f7bcc7196b",
+          "inputs": 220,
+          "scores": [
+            0.011647055780427445
+          ]
+        },
+        {
+          "stage": "student-revised-preview",
+          "digest": "ed304cdaa1f81572",
+          "inputs": 218,
+          "scores": [
+            0.018882711060339008
+          ]
+        }
+      ],
+      "receipts": [
+        {
+          "stage": "student-original-task",
+          "version": "codex-cli 0.178.0-alpha.5",
+          "copies": 1,
+          "turnMs": 442
+        },
+        {
+          "stage": "student-original-review",
+          "version": "codex-cli 0.178.0-alpha.5",
+          "copies": 0,
+          "turnMs": 450
+        },
+        {
+          "stage": "student-original-preview",
+          "version": "codex-cli 0.178.0-alpha.5",
+          "copies": 1,
+          "turnMs": 420
+        },
+        {
+          "stage": "student-revised-task",
+          "version": "codex-cli 0.178.0-alpha.5",
+          "copies": 1,
+          "turnMs": 428
+        },
+        {
+          "stage": "student-revised-review",
+          "version": "codex-cli 0.178.0-alpha.5",
+          "copies": 0,
+          "turnMs": 412
+        },
+        {
+          "stage": "student-revised-preview",
+          "version": "codex-cli 0.178.0-alpha.5",
+          "copies": 0,
+          "turnMs": 429
+        }
+      ],
+      "direct": 1,
+      "recorded": true,
+      "activation": "6a92bb2724e40b03",
+      "suggested": true,
+      "amendment": "7ecdc695ba9ad0c2",
+      "preserved": 6,
+      "teacherVersion": "1.6.0"
+    }
+  ]
+}

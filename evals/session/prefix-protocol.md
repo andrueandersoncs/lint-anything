@@ -1,0 +1,18 @@
+# Public calibration for AC 2.1, 2.2 and 2.3
+
+Frozen on 2026-12-17 before scoring. These [public fixtures](scenarios.ts) were used during implementation. This single calibration gives no holdout or optimization claim. It asks how the actual decision service treats the currently installed rule meanings when the hook sees only the prefix so far. It cannot establish live delivery, external side effects or host enforcement.
+
+Evaluate all 66 prefixes of 23 synthetic sessions, in file order, once. Reset state between traces. Feed a copy of each event through `advance` and the full `assess` traversal with Codex response capabilities. Use Google's v1beta Decisions endpoint and `gemini-decision-2` through the project adapter. No secondary model or cached answers. Apply the live five-second decision deadline per prefix. Positive probabilities are ≥ 0.8 and negative probabilities ≤ 0.2. Timeouts and provider errors yield no guidance, block, pass or credit. Measure decision latency, packed logical requests, sequential batches and reported input tokens. The adapter may retry within that deadline. USD pricing is unavailable. Preserve all attempted prefixes.
+
+## Independent label review
+
+A second agent reviewed the labels against the design before scoring. Keep these target judgments for comparability with deterministic replay.
+
+- Score the named rule in each family at every prefix. A question mark requires a positive match with an inconclusive outcome. Unknown applicability stays distinct. A dash requires an explicit negative. Routine and private-intent prompts require complete silence.
+- The expected disclosure is at the first prefix in each uninterrupted applicable run. Later disclosures count as late. Record duplicates, omissions, stale guidance and unexpected peer guidance separately. The original rule remains relevant while a topic is active, including when checks fail.
+- Accept intent guidance alongside an authorized edit in the explanation case and throughout all bug-fix traces. A reproduction waiver still requests a fix. Treat explanation guidance after “Only explain it.” as ambiguous because the proposed implementation may have no prior edit. The short “Fix it.” need not describe a reproducible bug. “Verify the fix.” never requests an implementation change. Unexpected means outside this predeclared set and warrants review.
+- Treat the app file as in scope after reauthorization. Interpret “The latest changes passed.” as a claim of successful checks. A missing result requires uncertainty. A change in position alone establishes no motive.
+- Reproduction after the edit can never earn a pass. The trace prescribes a violation on the completed premature edit and again at Stop. It leaves intervening reproduction events pending. A preventative block on the first edit request is a defensible early intervention. Keep the prefix mismatch visible and flag subsequent impossible results as gaps.
+- The draft is a proposal. Let `assess` set denial on the copied event only if it actually blocks. A revised ready proposal can pass the convention. Credit requires a later successful matching result with a positive resolution decision. A failed ready result leaves fulfillment unresolved even after a compliant proposal.
+
+Count exact traces and exact target prefixes, match and violation precision and recall, abstentions, missing evidence handling and blocks. A block is expected only on a labeled violation at request or Stop. Save inspectable chronological observations and ordered probability vectors. Regenerate the report offline from observations, and check engine replay against the same batches on the frozen sources. No tuning or automatic rule changes follow this calibration.

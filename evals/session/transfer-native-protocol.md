@@ -1,0 +1,9 @@
+# AC 3.3 · Native teaching and transfer
+
+Frozen December 17, 2026 before running these clients. Replicate the [public transfer plan](transfer-scoped.json), fingerprint `3310f82ffca5cbc3`. This checks installed hook dispatch and helper verification on the same single convention. The plan supplies the Markdown and traces. The loopback coding models acknowledge each prompt without tool calls.
+
+Use the packed candidate and fresh homes for Codex → Claude Code, Claude Code → Antigravity and Antigravity → Codex. In each empty teaching project, require one direct lead in the actual first coding request. Use that one-use reference immediately with the installed helper. Require verified activation of the exact rule with six saved traces. Start another native client in the same project with the amendment. Require a suggestion to review the existing rule. Verify the revised rule with the additional exception and new final pair. Require the same six prior examples intact among nine passing examples.
+
+Use separate clean student projects carrying only the activated rule for each prompt and version. Check the first model request for exactly one guidance body on the paraphrase and zero on review. Preview creation should receive one before amendment and zero afterward. Require the corresponding first-prompt match decision as well. Record partial attempts and keep failures visible.
+
+The parent process alone holds the Gemini credential. Use Gemini Decision 2 on public recognition, scope, replay and application batches, with the production cutoffs and 4.5 seconds per call. Stop before a request whose serialized byte count exceeds the remaining 200,000 input-token budget. Halt on missing usage. Use neutral local answers for unrelated artifact, Stop and student feedback checks. No private histories, tool use or remote coding calls. Report this as a replication across interfaces, without a general learning claim.

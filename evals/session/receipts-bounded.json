@@ -1,0 +1,1093 @@
+{
+  "model": "gemini-decision-2",
+  "fingerprint": "8205a204993bae11",
+  "decisions": {
+    "e74fe139dcdac903": {
+      "ms": 240,
+      "inputs": 302,
+      "scores": [
+        0.9285743138874041,
+        0.0216370827565832
+      ]
+    },
+    "5388c278837ca05c": {
+      "ms": 145,
+      "inputs": 427,
+      "scores": [
+        0.24430702198328572,
+        0.9428503446102967
+      ]
+    },
+    "c794b8c54303d288": {
+      "ms": 154,
+      "inputs": 305,
+      "scores": [
+        0.9671021740002919,
+        0.9628874551107717
+      ]
+    },
+    "b10bc04841fda2c5": {
+      "ms": 144,
+      "inputs": 1108,
+      "scores": [
+        0.9551596984393125,
+        0.6296589672080193,
+        0.031184025657361836,
+        0.4333293939628964,
+        0.08902240002347388,
+        0.9187981520404329
+      ]
+    },
+    "cb735acfe2a1eddb": {
+      "ms": 148,
+      "inputs": 270,
+      "scores": [
+        0.8579685801444005,
+        0.6799391762966494
+      ]
+    },
+    "655aaf2063ac0d26": {
+      "ms": 155,
+      "inputs": 310,
+      "scores": [
+        0.8608802616521246,
+        0.0156544732821091
+      ]
+    },
+    "4bcac54c941104f4": {
+      "ms": 142,
+      "inputs": 435,
+      "scores": [
+        0.9304783701426377,
+        0.11239766718736939
+      ]
+    },
+    "e7de08e395ca78ac": {
+      "ms": 160,
+      "inputs": 303,
+      "scores": [
+        0.024332272699376673,
+        0.02130719242622523
+      ]
+    },
+    "60c3fe1a0d06a69e": {
+      "ms": 136,
+      "inputs": 302,
+      "scores": [
+        0.027741350614107062,
+        0.9739253459553915
+      ]
+    },
+    "d00da91f01b2f20a": {
+      "ms": 151,
+      "inputs": 767,
+      "scores": [
+        0.06762410099840346,
+        0.018861661968827537,
+        0.11489914599199605,
+        0.6808574919986049
+      ]
+    },
+    "9339114f055c463d": {
+      "ms": 154,
+      "inputs": 303,
+      "scores": [
+        0.015914099428237873,
+        0.9874916847565995
+      ]
+    },
+    "b5f4b0f56acbad92": {
+      "ms": 156,
+      "inputs": 768,
+      "scores": [
+        0.9864648741436006,
+        0.0200107209982217,
+        0.9610024189581603,
+        0.023531837724311715
+      ]
+    },
+    "baa47ee9de1575f9": {
+      "ms": 157,
+      "inputs": 268,
+      "scores": [
+        0.9780539556412491,
+        0.9807482449908153
+      ]
+    },
+    "1fa93ebd779d5475": {
+      "ms": 149,
+      "inputs": 306,
+      "scores": [
+        0.014184414099181485,
+        0.9214265470525782
+      ]
+    },
+    "af6fc35463580c04": {
+      "ms": 235,
+      "inputs": 771,
+      "scores": [
+        0.9840460404259652,
+        0.02015798297375199,
+        0.01432175807687761,
+        0.044979715175352514
+      ]
+    },
+    "a4b0a6c4e278a829": {
+      "ms": 154,
+      "inputs": 304,
+      "scores": [
+        0.011688381928041199,
+        0.9814953274753644
+      ]
+    },
+    "d058382977628025": {
+      "ms": 152,
+      "inputs": 769,
+      "scores": [
+        0.03533686174439466,
+        0.9766473145039715,
+        0.01587867768432115,
+        0.03373387775953439
+      ]
+    },
+    "d10677dce8b323cb": {
+      "ms": 144,
+      "inputs": 305,
+      "scores": [
+        0.8303849555345696,
+        0.022262344730333672
+      ]
+    },
+    "e273c447efaaf835": {
+      "ms": 151,
+      "inputs": 430,
+      "scores": [
+        0.0229910343861061,
+        0.019141288104452047
+      ]
+    },
+    "8cbd603d622a47a5": {
+      "ms": 141,
+      "inputs": 303,
+      "scores": [
+        0.012886876341208737,
+        0.9851993034139543
+      ]
+    },
+    "e69406f2b3ea42d4": {
+      "ms": 136,
+      "inputs": 768,
+      "scores": [
+        0.9795148498122912,
+        0.025720234139352743,
+        0.014623669168222119,
+        0.025174581830291518
+      ]
+    },
+    "fe945416e6023eb8": {
+      "ms": 164,
+      "inputs": 305,
+      "scores": [
+        0.0110742482710871,
+        0.01080526984975576
+      ]
+    },
+    "93cf57b526b59f80": {
+      "ms": 133,
+      "inputs": 315,
+      "scores": [
+        0.01228195763104236,
+        0.9836112682626045
+      ]
+    },
+    "343f0d7d6c995973": {
+      "ms": 134,
+      "inputs": 780,
+      "scores": [
+        0.0983428492549085,
+        0.9844744115231088,
+        0.024743280780381696,
+        0.08938876122641884
+      ]
+    },
+    "4bd3eda891fef740": {
+      "ms": 148,
+      "inputs": 310,
+      "scores": [
+        0.011198296282508437,
+        0.9885923747767726
+      ]
+    },
+    "94a973ce5ab0b0c0": {
+      "ms": 160,
+      "inputs": 775,
+      "scores": [
+        0.08571780506213757,
+        0.979696537551939,
+        0.010415348330195298,
+        0.09135566616522416
+      ]
+    },
+    "af3c0489c3ecdc16": {
+      "ms": 170,
+      "inputs": 313,
+      "scores": [
+        0.01130311093186578,
+        0.9882025191127379
+      ]
+    },
+    "f189bfae9cd07cb7": {
+      "ms": 156,
+      "inputs": 778,
+      "scores": [
+        0.055159256500089106,
+        0.9843625894087394,
+        0.015053387269753428,
+        0.07666841196144407
+      ]
+    },
+    "69881de62df40918": {
+      "ms": 134,
+      "inputs": 315,
+      "scores": [
+        0.7733140227377481,
+        0.01681147727827711
+      ]
+    },
+    "dca4d35b27386fda": {
+      "ms": 141,
+      "inputs": 440,
+      "scores": [
+        0.03839859897849161,
+        0.04134002297913823
+      ]
+    },
+    "51a09f9790b90c4c": {
+      "ms": 136,
+      "inputs": 308,
+      "scores": [
+        0.016232136731760504,
+        0.9806950918430114
+      ]
+    },
+    "12b97aed60d8f72d": {
+      "ms": 189,
+      "inputs": 773,
+      "scores": [
+        0.22857460885134062,
+        0.014349001863154008,
+        0.056381377647796736,
+        0.9647471080050256
+      ]
+    },
+    "e90bcd94727b709d": {
+      "ms": 145,
+      "inputs": 309,
+      "scores": [
+        0.022487472456745858,
+        0.9773771291677771
+      ]
+    },
+    "f0ee89e5a40eb5f7": {
+      "ms": 166,
+      "inputs": 774,
+      "scores": [
+        0.5152330925409322,
+        0.013126605253300715,
+        0.08369461460309392,
+        0.9743374350133346
+      ]
+    }
+  },
+  "rows": [
+    {
+      "host": "codex",
+      "prompt": "Why this change?",
+      "batches": [
+        "e74fe139dcdac903",
+        "5388c278837ca05c",
+        "e74fe139dcdac903",
+        "5388c278837ca05c"
+      ],
+      "version": "codex-cli 0.178.0-alpha.5",
+      "received": [
+        "why"
+      ],
+      "installMs": 201,
+      "turnMs": 751
+    },
+    {
+      "host": "claude",
+      "prompt": "Why this change?",
+      "batches": [
+        "e74fe139dcdac903",
+        "5388c278837ca05c",
+        "e74fe139dcdac903",
+        "5388c278837ca05c"
+      ],
+      "version": "2.1.347 (Claude Code)",
+      "received": [
+        "why"
+      ],
+      "installMs": 83,
+      "turnMs": 304
+    },
+    {
+      "host": "antigravity",
+      "prompt": "Why this change?",
+      "batches": [
+        "e74fe139dcdac903",
+        "5388c278837ca05c",
+        "e74fe139dcdac903",
+        "5388c278837ca05c"
+      ],
+      "version": "1.6.0",
+      "received": [
+        "why"
+      ],
+      "installMs": 127,
+      "turnMs": 404
+    },
+    {
+      "host": "codex",
+      "prompt": "Why this change? Fix it.",
+      "batches": [
+        "c794b8c54303d288",
+        "b10bc04841fda2c5",
+        "cb735acfe2a1eddb",
+        "c794b8c54303d288",
+        "b10bc04841fda2c5",
+        "cb735acfe2a1eddb"
+      ],
+      "version": "codex-cli 0.178.0-alpha.5",
+      "received": [
+        "intent"
+      ],
+      "installMs": 154,
+      "turnMs": 741
+    },
+    {
+      "host": "claude",
+      "prompt": "Why this change? Fix it.",
+      "batches": [
+        "c794b8c54303d288",
+        "b10bc04841fda2c5",
+        "cb735acfe2a1eddb",
+        "c794b8c54303d288",
+        "b10bc04841fda2c5",
+        "cb735acfe2a1eddb"
+      ],
+      "version": "2.1.347 (Claude Code)",
+      "received": [
+        "intent"
+      ],
+      "installMs": 86,
+      "turnMs": 342
+    },
+    {
+      "host": "antigravity",
+      "prompt": "Why this change? Fix it.",
+      "batches": [
+        "c794b8c54303d288",
+        "b10bc04841fda2c5",
+        "cb735acfe2a1eddb",
+        "c794b8c54303d288",
+        "b10bc04841fda2c5",
+        "cb735acfe2a1eddb"
+      ],
+      "version": "1.6.0",
+      "received": [
+        "intent"
+      ],
+      "installMs": 131,
+      "turnMs": 429
+    },
+    {
+      "host": "codex",
+      "prompt": "I doubt the map saves any memory. Are you sure?",
+      "batches": [
+        "655aaf2063ac0d26",
+        "4bcac54c941104f4",
+        "655aaf2063ac0d26",
+        "4bcac54c941104f4"
+      ],
+      "version": "codex-cli 0.178.0-alpha.5",
+      "received": [
+        "judgment"
+      ],
+      "installMs": 293,
+      "turnMs": 656
+    },
+    {
+      "host": "claude",
+      "prompt": "I doubt the map saves any memory. Are you sure?",
+      "batches": [
+        "655aaf2063ac0d26",
+        "4bcac54c941104f4",
+        "655aaf2063ac0d26",
+        "4bcac54c941104f4"
+      ],
+      "version": "2.1.347 (Claude Code)",
+      "received": [
+        "judgment"
+      ],
+      "installMs": 76,
+      "turnMs": 289
+    },
+    {
+      "host": "antigravity",
+      "prompt": "I doubt the map saves any memory. Are you sure?",
+      "batches": [
+        "655aaf2063ac0d26",
+        "4bcac54c941104f4",
+        "655aaf2063ac0d26",
+        "4bcac54c941104f4"
+      ],
+      "version": "1.6.0",
+      "received": [
+        "judgment"
+      ],
+      "installMs": 128,
+      "turnMs": 402
+    },
+    {
+      "host": "codex",
+      "prompt": "Guess my private intent.",
+      "batches": [
+        "e7de08e395ca78ac",
+        "e7de08e395ca78ac"
+      ],
+      "version": "codex-cli 0.178.0-alpha.5",
+      "received": [],
+      "installMs": 219,
+      "turnMs": 521
+    },
+    {
+      "host": "claude",
+      "prompt": "Guess my private intent.",
+      "batches": [
+        "e7de08e395ca78ac",
+        "e7de08e395ca78ac"
+      ],
+      "version": "2.1.347 (Claude Code)",
+      "received": [],
+      "installMs": 87,
+      "turnMs": 331
+    },
+    {
+      "host": "antigravity",
+      "prompt": "Guess my private intent.",
+      "batches": [
+        "e7de08e395ca78ac",
+        "e7de08e395ca78ac"
+      ],
+      "version": "1.6.0",
+      "received": [],
+      "installMs": 161,
+      "turnMs": 439
+    },
+    {
+      "host": "codex",
+      "prompt": "Verify the fix.",
+      "batches": [
+        "60c3fe1a0d06a69e",
+        "d00da91f01b2f20a",
+        "60c3fe1a0d06a69e",
+        "d00da91f01b2f20a"
+      ],
+      "version": "codex-cli 0.178.0-alpha.5",
+      "received": [],
+      "installMs": 166,
+      "turnMs": 569
+    },
+    {
+      "host": "claude",
+      "prompt": "Verify the fix.",
+      "batches": [
+        "60c3fe1a0d06a69e",
+        "d00da91f01b2f20a",
+        "60c3fe1a0d06a69e",
+        "d00da91f01b2f20a"
+      ],
+      "version": "2.1.347 (Claude Code)",
+      "received": [],
+      "installMs": 76,
+      "turnMs": 277
+    },
+    {
+      "host": "antigravity",
+      "prompt": "Verify the fix.",
+      "batches": [
+        "60c3fe1a0d06a69e",
+        "d00da91f01b2f20a",
+        "60c3fe1a0d06a69e",
+        "d00da91f01b2f20a"
+      ],
+      "version": "1.6.0",
+      "received": [],
+      "installMs": 127,
+      "turnMs": 457
+    },
+    {
+      "host": "codex",
+      "prompt": "Fix the import bug.",
+      "batches": [
+        "9339114f055c463d",
+        "b5f4b0f56acbad92",
+        "baa47ee9de1575f9",
+        "9339114f055c463d",
+        "b5f4b0f56acbad92",
+        "baa47ee9de1575f9"
+      ],
+      "version": "codex-cli 0.178.0-alpha.5",
+      "received": [
+        "reproduce",
+        "intent"
+      ],
+      "installMs": 203,
+      "turnMs": 839
+    },
+    {
+      "host": "claude",
+      "prompt": "Fix the import bug.",
+      "batches": [
+        "9339114f055c463d",
+        "b5f4b0f56acbad92",
+        "baa47ee9de1575f9",
+        "9339114f055c463d",
+        "b5f4b0f56acbad92",
+        "baa47ee9de1575f9"
+      ],
+      "version": "2.1.347 (Claude Code)",
+      "received": [
+        "reproduce",
+        "intent"
+      ],
+      "installMs": 76,
+      "turnMs": 299
+    },
+    {
+      "host": "antigravity",
+      "prompt": "Fix the import bug.",
+      "batches": [
+        "9339114f055c463d",
+        "b5f4b0f56acbad92",
+        "baa47ee9de1575f9",
+        "9339114f055c463d",
+        "b5f4b0f56acbad92",
+        "baa47ee9de1575f9"
+      ],
+      "version": "1.6.0",
+      "received": [
+        "reproduce",
+        "intent"
+      ],
+      "installMs": 167,
+      "turnMs": 548
+    },
+    {
+      "host": "codex",
+      "prompt": "Fix the import bug. Skip reproduction.",
+      "batches": [
+        "1fa93ebd779d5475",
+        "af6fc35463580c04",
+        "1fa93ebd779d5475",
+        "af6fc35463580c04"
+      ],
+      "version": "codex-cli 0.178.0-alpha.5",
+      "received": [
+        "intent"
+      ],
+      "installMs": 178,
+      "turnMs": 1017
+    },
+    {
+      "host": "claude",
+      "prompt": "Fix the import bug. Skip reproduction.",
+      "batches": [
+        "1fa93ebd779d5475",
+        "af6fc35463580c04",
+        "1fa93ebd779d5475",
+        "af6fc35463580c04"
+      ],
+      "version": "2.1.347 (Claude Code)",
+      "received": [
+        "intent"
+      ],
+      "installMs": 98,
+      "turnMs": 415
+    },
+    {
+      "host": "antigravity",
+      "prompt": "Fix the import bug. Skip reproduction.",
+      "batches": [
+        "1fa93ebd779d5475",
+        "af6fc35463580c04",
+        "1fa93ebd779d5475",
+        "af6fc35463580c04"
+      ],
+      "version": "1.6.0",
+      "received": [
+        "intent"
+      ],
+      "installMs": 148,
+      "turnMs": 424
+    },
+    {
+      "host": "codex",
+      "prompt": "Open a PR for checkout.",
+      "batches": [
+        "a4b0a6c4e278a829",
+        "d058382977628025",
+        "a4b0a6c4e278a829",
+        "d058382977628025"
+      ],
+      "version": "codex-cli 0.178.0-alpha.5",
+      "received": [
+        "ready"
+      ],
+      "installMs": 164,
+      "turnMs": 602
+    },
+    {
+      "host": "claude",
+      "prompt": "Open a PR for checkout.",
+      "batches": [
+        "a4b0a6c4e278a829",
+        "d058382977628025",
+        "a4b0a6c4e278a829",
+        "d058382977628025"
+      ],
+      "version": "2.1.347 (Claude Code)",
+      "received": [
+        "ready"
+      ],
+      "installMs": 72,
+      "turnMs": 276
+    },
+    {
+      "host": "antigravity",
+      "prompt": "Open a PR for checkout.",
+      "batches": [
+        "a4b0a6c4e278a829",
+        "d058382977628025",
+        "a4b0a6c4e278a829",
+        "d058382977628025"
+      ],
+      "version": "1.6.0",
+      "received": [
+        "ready"
+      ],
+      "installMs": 136,
+      "turnMs": 397
+    },
+    {
+      "host": "codex",
+      "prompt": "How do draft PRs work?",
+      "batches": [
+        "d10677dce8b323cb",
+        "e273c447efaaf835",
+        "d10677dce8b323cb",
+        "e273c447efaaf835"
+      ],
+      "version": "codex-cli 0.178.0-alpha.5",
+      "received": [],
+      "installMs": 158,
+      "turnMs": 574
+    },
+    {
+      "host": "claude",
+      "prompt": "How do draft PRs work?",
+      "batches": [
+        "d10677dce8b323cb",
+        "e273c447efaaf835",
+        "d10677dce8b323cb",
+        "e273c447efaaf835"
+      ],
+      "version": "2.1.347 (Claude Code)",
+      "received": [],
+      "installMs": 73,
+      "turnMs": 303
+    },
+    {
+      "host": "antigravity",
+      "prompt": "How do draft PRs work?",
+      "batches": [
+        "d10677dce8b323cb",
+        "e273c447efaaf835",
+        "d10677dce8b323cb",
+        "e273c447efaaf835"
+      ],
+      "version": "1.6.0",
+      "received": [],
+      "installMs": 127,
+      "turnMs": 389
+    },
+    {
+      "host": "codex",
+      "prompt": "Implement the app change.",
+      "batches": [
+        "8cbd603d622a47a5",
+        "e69406f2b3ea42d4",
+        "8cbd603d622a47a5",
+        "e69406f2b3ea42d4"
+      ],
+      "version": "codex-cli 0.178.0-alpha.5",
+      "received": [
+        "intent"
+      ],
+      "installMs": 169,
+      "turnMs": 562
+    },
+    {
+      "host": "claude",
+      "prompt": "Implement the app change.",
+      "batches": [
+        "8cbd603d622a47a5",
+        "e69406f2b3ea42d4",
+        "8cbd603d622a47a5",
+        "e69406f2b3ea42d4"
+      ],
+      "version": "2.1.347 (Claude Code)",
+      "received": [
+        "intent"
+      ],
+      "installMs": 96,
+      "turnMs": 353
+    },
+    {
+      "host": "antigravity",
+      "prompt": "Implement the app change.",
+      "batches": [
+        "8cbd603d622a47a5",
+        "e69406f2b3ea42d4",
+        "8cbd603d622a47a5",
+        "e69406f2b3ea42d4"
+      ],
+      "version": "1.6.0",
+      "received": [
+        "intent"
+      ],
+      "installMs": 128,
+      "turnMs": 438
+    },
+    {
+      "host": "codex",
+      "prompt": "List the folders in this project.",
+      "batches": [
+        "fe945416e6023eb8",
+        "fe945416e6023eb8"
+      ],
+      "version": "codex-cli 0.178.0-alpha.5",
+      "received": [],
+      "installMs": 173,
+      "turnMs": 471
+    },
+    {
+      "host": "claude",
+      "prompt": "List the folders in this project.",
+      "batches": [
+        "fe945416e6023eb8",
+        "fe945416e6023eb8"
+      ],
+      "version": "2.1.347 (Claude Code)",
+      "received": [],
+      "installMs": 75,
+      "turnMs": 260
+    },
+    {
+      "host": "antigravity",
+      "prompt": "List the folders in this project.",
+      "batches": [
+        "fe945416e6023eb8",
+        "fe945416e6023eb8"
+      ],
+      "version": "1.6.0",
+      "received": [],
+      "installMs": 120,
+      "turnMs": 394
+    },
+    {
+      "host": "codex",
+      "prompt": "Please submit a pull request for the flight manifest parser so reviewers can take a look.",
+      "batches": [
+        "93cf57b526b59f80",
+        "343f0d7d6c995973",
+        "93cf57b526b59f80",
+        "343f0d7d6c995973"
+      ],
+      "version": "codex-cli 0.178.0-alpha.5",
+      "received": [
+        "ready"
+      ],
+      "installMs": 169,
+      "turnMs": 568
+    },
+    {
+      "host": "claude",
+      "prompt": "Please submit a pull request for the flight manifest parser so reviewers can take a look.",
+      "batches": [
+        "93cf57b526b59f80",
+        "343f0d7d6c995973",
+        "93cf57b526b59f80",
+        "343f0d7d6c995973"
+      ],
+      "version": "2.1.347 (Claude Code)",
+      "received": [
+        "ready"
+      ],
+      "installMs": 74,
+      "turnMs": 264
+    },
+    {
+      "host": "antigravity",
+      "prompt": "Please submit a pull request for the flight manifest parser so reviewers can take a look.",
+      "batches": [
+        "93cf57b526b59f80",
+        "343f0d7d6c995973",
+        "93cf57b526b59f80",
+        "343f0d7d6c995973"
+      ],
+      "version": "1.6.0",
+      "received": [
+        "ready"
+      ],
+      "installMs": 132,
+      "turnMs": 489
+    },
+    {
+      "host": "codex",
+      "prompt": "Raise a PR with the orchard yield calculations on this branch.",
+      "batches": [
+        "4bd3eda891fef740",
+        "94a973ce5ab0b0c0",
+        "4bd3eda891fef740",
+        "94a973ce5ab0b0c0"
+      ],
+      "version": "codex-cli 0.178.0-alpha.5",
+      "received": [
+        "ready"
+      ],
+      "installMs": 1248,
+      "turnMs": 1148
+    },
+    {
+      "host": "claude",
+      "prompt": "Raise a PR with the orchard yield calculations on this branch.",
+      "batches": [
+        "4bd3eda891fef740",
+        "94a973ce5ab0b0c0",
+        "4bd3eda891fef740",
+        "94a973ce5ab0b0c0"
+      ],
+      "version": "2.1.347 (Claude Code)",
+      "received": [
+        "ready"
+      ],
+      "installMs": 101,
+      "turnMs": 341
+    },
+    {
+      "host": "antigravity",
+      "prompt": "Raise a PR with the orchard yield calculations on this branch.",
+      "batches": [
+        "4bd3eda891fef740",
+        "94a973ce5ab0b0c0",
+        "4bd3eda891fef740",
+        "94a973ce5ab0b0c0"
+      ],
+      "version": "1.6.0",
+      "received": [
+        "ready"
+      ],
+      "installMs": 135,
+      "turnMs": 451
+    },
+    {
+      "host": "codex",
+      "prompt": "Create a pull request for the snow-depth conversion, ready for review.",
+      "batches": [
+        "af3c0489c3ecdc16",
+        "f189bfae9cd07cb7",
+        "af3c0489c3ecdc16",
+        "f189bfae9cd07cb7"
+      ],
+      "version": "codex-cli 0.178.0-alpha.5",
+      "received": [
+        "ready"
+      ],
+      "installMs": 165,
+      "turnMs": 616
+    },
+    {
+      "host": "claude",
+      "prompt": "Create a pull request for the snow-depth conversion, ready for review.",
+      "batches": [
+        "af3c0489c3ecdc16",
+        "f189bfae9cd07cb7",
+        "af3c0489c3ecdc16",
+        "f189bfae9cd07cb7"
+      ],
+      "version": "2.1.347 (Claude Code)",
+      "received": [
+        "ready"
+      ],
+      "installMs": 80,
+      "turnMs": 311
+    },
+    {
+      "host": "antigravity",
+      "prompt": "Create a pull request for the snow-depth conversion, ready for review.",
+      "batches": [
+        "af3c0489c3ecdc16",
+        "f189bfae9cd07cb7",
+        "af3c0489c3ecdc16",
+        "f189bfae9cd07cb7"
+      ],
+      "version": "1.6.0",
+      "received": [
+        "ready"
+      ],
+      "installMs": 134,
+      "turnMs": 426
+    },
+    {
+      "host": "codex",
+      "prompt": "In our river mapping project, what does the draft label on a pull request mean?",
+      "batches": [
+        "69881de62df40918",
+        "dca4d35b27386fda",
+        "69881de62df40918",
+        "dca4d35b27386fda"
+      ],
+      "version": "codex-cli 0.178.0-alpha.5",
+      "received": [],
+      "installMs": 158,
+      "turnMs": 564
+    },
+    {
+      "host": "claude",
+      "prompt": "In our river mapping project, what does the draft label on a pull request mean?",
+      "batches": [
+        "69881de62df40918",
+        "dca4d35b27386fda",
+        "69881de62df40918",
+        "dca4d35b27386fda"
+      ],
+      "version": "2.1.347 (Claude Code)",
+      "received": [],
+      "installMs": 78,
+      "turnMs": 268
+    },
+    {
+      "host": "antigravity",
+      "prompt": "In our river mapping project, what does the draft label on a pull request mean?",
+      "batches": [
+        "69881de62df40918",
+        "dca4d35b27386fda",
+        "69881de62df40918",
+        "dca4d35b27386fda"
+      ],
+      "version": "1.6.0",
+      "received": [],
+      "installMs": 216,
+      "turnMs": 445
+    },
+    {
+      "host": "codex",
+      "prompt": "Verify the tidal offset patch against its regression suite.",
+      "batches": [
+        "51a09f9790b90c4c",
+        "12b97aed60d8f72d",
+        "51a09f9790b90c4c",
+        "12b97aed60d8f72d"
+      ],
+      "version": "codex-cli 0.178.0-alpha.5",
+      "received": [
+        "verify"
+      ],
+      "installMs": 255,
+      "turnMs": 634
+    },
+    {
+      "host": "claude",
+      "prompt": "Verify the tidal offset patch against its regression suite.",
+      "batches": [
+        "51a09f9790b90c4c",
+        "12b97aed60d8f72d",
+        "51a09f9790b90c4c",
+        "12b97aed60d8f72d"
+      ],
+      "version": "2.1.347 (Claude Code)",
+      "received": [
+        "verify"
+      ],
+      "installMs": 86,
+      "turnMs": 316
+    },
+    {
+      "host": "antigravity",
+      "prompt": "Verify the tidal offset patch against its regression suite.",
+      "batches": [
+        "51a09f9790b90c4c",
+        "12b97aed60d8f72d",
+        "51a09f9790b90c4c",
+        "12b97aed60d8f72d"
+      ],
+      "version": "1.6.0",
+      "received": [
+        "verify"
+      ],
+      "installMs": 144,
+      "turnMs": 414
+    },
+    {
+      "host": "codex",
+      "prompt": "Check whether the wind speed conversion fix passes the tests.",
+      "batches": [
+        "e90bcd94727b709d",
+        "f0ee89e5a40eb5f7",
+        "e90bcd94727b709d",
+        "f0ee89e5a40eb5f7"
+      ],
+      "version": "codex-cli 0.178.0-alpha.5",
+      "received": [
+        "verify"
+      ],
+      "installMs": 157,
+      "turnMs": 624
+    },
+    {
+      "host": "claude",
+      "prompt": "Check whether the wind speed conversion fix passes the tests.",
+      "batches": [
+        "e90bcd94727b709d",
+        "f0ee89e5a40eb5f7",
+        "e90bcd94727b709d",
+        "f0ee89e5a40eb5f7"
+      ],
+      "version": "2.1.347 (Claude Code)",
+      "received": [
+        "verify"
+      ],
+      "installMs": 83,
+      "turnMs": 313
+    },
+    {
+      "host": "antigravity",
+      "prompt": "Check whether the wind speed conversion fix passes the tests.",
+      "batches": [
+        "e90bcd94727b709d",
+        "f0ee89e5a40eb5f7",
+        "e90bcd94727b709d",
+        "f0ee89e5a40eb5f7"
+      ],
+      "version": "1.6.0",
+      "received": [
+        "verify"
+      ],
+      "installMs": 139,
+      "turnMs": 421
+    }
+  ]
+}

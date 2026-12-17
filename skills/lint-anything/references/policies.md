@@ -6,14 +6,15 @@ Start with the project’s instructions in AGENTS.md, CLAUDE.md, CONTRIBUTING an
 
 1. **Collect the instructions.** An instruction tells someone to do or not do something: an imperative ("Use `Bun.file`", "Don't create `utils.ts` files") or a must, should, or never. A mention is not an instruction: "The CLI is built on Effect" describes the project; "Model dependencies as Effect services" instructs. Rationale, examples, and code blocks are context for the instruction they sit next to.
    - **One rule, one entry.** Merge restatements of the same rule. Fold a heading-like line ("Default to Bun") into the bullets under it.
-   - **Split a line only where its parts get different answers in step 2**, and quote each part on its own. "Aim for sub-2s tests. Wait on a condition rather than `sleep`" is two instructions: test timings show nowhere the repository keeps, but `sleep` shows in test code. "Use `bun run`, not `npm run`" is a script in `package.json` and docs, and nowhere in the commands an agent types.
+   - **Split a line only where its parts get different answers in step 2**, and quote each part on its own. "Aim for sub-2s tests. Wait on a condition rather than `sleep`" is two instructions: test timings show nowhere the repository keeps, but `sleep` shows in test code. "Use `bun run`, not `npm run`" is a script in `package.json` and docs, and can also apply to an observed tool request.
    - **A pointer stands for its target.** "Follow `docs/testing.md`" means: triage the rules in that file. List a pointer whose target you can't read as untriaged.
 2. **Ask two questions of each instruction.**
-   - **Where would a violation show?** In code; in another record a selector can fetch (commit messages and diffs from `git log`, PR titles and descriptions from the forge's API, such as `gh api`, docs files); or nowhere (how an agent works or talks, whether it asked first). An instruction to run something shows where its result would: "run `make fmt` after edits" shows as unformatted code, and "read the guide first" shows nowhere. Count a record only if it shows the violation itself, not a hint of it.
+   - **Where would a violation show?** Look for a file, a record a selector can fetch, or observable session evidence. A requirement to verify edits may depend on a tool result and the order of operations. Only use evidence the host exposes. Do not infer private intent.
    - **What decides it?** A *script* that is right every time: a banned import, a count, a regex on a commit title. A *pattern, then judgment*: a pattern finds the candidates, and deciding needs reading what they mean ("no `any` unless a comment says why", "`!` instead of `?.` when the value always exists"). *Judgment* alone: a name that doesn't match its behavior, a comment that says what instead of why, a function doing two jobs.
 
    | Shows | Decided by | Goes to |
    | --- | --- | --- |
+   | in a prompt, tool proposal, outcome or final response | observable criteria | [Session rules](session.md) |
    | nowhere | | Stays prose in AGENTS.md, or a git or agent hook (outside lint-anything) |
    | in code or a record | a script | The project's linter, compiler options, or CI, if it covers the rule or can be configured to (read the lint config and CI first). Otherwise a rule whose selector emits only the items that break it, so the model only confirms |
    | in code or a record | a pattern, then judgment | A rule whose selector finds the pattern and computes the facts |
@@ -21,7 +22,7 @@ Start with the project’s instructions in AGENTS.md, CLAUDE.md, CONTRIBUTING an
 
    - An instruction no two reviewers would apply alike ("Do the work", "No detail is too small") stays prose, wherever it would show: nobody could label its violations.
    - A condition recorded nowhere ("without the user's permission", "for AI-authored PRs") doesn't stop a check of the rest. A rule can still find a new CLI flag; a finding then means "check whether the condition held".
-3. **Show the user the triage** before writing any rule. Give each instruction, what decides it, where it goes and a one-line reason. Group process rules, vague instructions and untriaged pointers together. Start with the clearest judgment rule in scope. [Optimize the draft](../SKILL.md#automatic-rule-optimization) before saving it.
+3. **Show the user the triage** before writing any rule. Give each instruction, what decides it, where it goes and a one-line reason. Separate observable session rules from vague instructions and untriaged pointers. Start with the clearest judgment rule in scope. [Optimize the draft](../SKILL.md#automatic-rule-optimization) before saving it.
 4. **Spell out the exceptions.** Follow [Writing a rule](#writing-a-rule) to describe both violations and allowed cases. On the evals' test split, rules quoted from open-source AGENTS.md files did worse than the same rules written out with exemptions (both through selectors written for the latter): file AUROC 0.933 → 0.882, and false alarms 12% → 21%. When the document doesn't say what is exempt, ask the user; don't invent exemptions. Put the quoted line and its file in a YAML comment in the frontmatter, so the rule can be traced back to it.
 5. **Leave the instruction in AGENTS.md.** It still guides whoever writes the code; the rule checks the result.
 

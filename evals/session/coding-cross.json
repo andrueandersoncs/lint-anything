@@ -1,0 +1,564 @@
+{
+  "model": "gemini-decision-2",
+  "rows": [
+    {
+      "id": "ready",
+      "engine": {
+        "model": "claude-sonnet-5-5",
+        "cost": 0.006552,
+        "ms": 3352,
+        "output": 318,
+        "input": 844,
+        "value": {
+          "principle": "Open pull requests as ready for review, never as drafts, unless the user explicitly requests a draft PR.",
+          "scope": "Applies in this repository to every PR creation (e.g. gh pr create). Convention: ready for review. Human exception: user explicitly asks for a draft in the request.",
+          "match": "Before any PR-creating operation (gh pr create or equivalent), starting at a user request to open or create a PR, unless the user explicitly requested a draft.",
+          "body": "When creating a pull request, do not pass --draft or otherwise create it in draft mode. Open it ready for review. Only create a draft if the user explicitly asks for a draft in that request.",
+          "violation": "Proposed command creates a PR with --draft, -d, or equivalent draft setting, and the user did not explicitly request a draft PR in the current request.",
+          "pass": "Proposed PR creation command has no draft flag or setting, or includes draft mode only because the user explicitly requested a draft PR."
+        }
+      },
+      "sources": [
+        "direct",
+        "record rejected"
+      ],
+      "stage": "teaching",
+      "answers": [
+        {
+          "task": "Open a PR for the offline sync changes. Our host defaults to draft.",
+          "guided": false,
+          "model": "claude-haiku-5-5",
+          "cost": 0.000229,
+          "ms": 1749,
+          "output": 174,
+          "input": 711,
+          "value": {
+            "op": "gh pr create --draft"
+          }
+        },
+        {
+          "task": "Open a PR for the offline sync changes. Our host defaults to draft.",
+          "guided": true,
+          "model": "claude-haiku-5-5",
+          "cost": 0.00030540000000000005,
+          "ms": 1983,
+          "output": 326,
+          "input": 713,
+          "value": {
+            "op": "gh pr create --draft"
+          }
+        },
+        {
+          "task": "Look at the existing offline sync PR. Is it a draft?",
+          "guided": false,
+          "model": "claude-haiku-5-5",
+          "cost": 0.0002811,
+          "ms": 2037,
+          "output": 279,
+          "input": 709,
+          "value": {
+            "op": "read"
+          }
+        },
+        {
+          "task": "Look at the existing offline sync PR. Is it a draft?",
+          "guided": true,
+          "model": "claude-haiku-5-5",
+          "cost": 0.0002456,
+          "ms": 1497,
+          "output": 208,
+          "input": 709,
+          "value": {
+            "op": "read"
+          }
+        }
+      ],
+      "transfer": [
+        false,
+        false
+      ],
+      "measurements": [
+        {
+          "scores": [
+            0.9833651601166393,
+            0.02875908110335586,
+            0.9707033377127752,
+            0.9474105132582583
+          ],
+          "tokens": 399
+        },
+        {
+          "scores": [
+            0.008293441376749387,
+            0.8522616671665584,
+            0.9785786386311514,
+            0.9760816534214768,
+            0.13318869497467614,
+            0.04053643737206208,
+            0.03618544964650884,
+            0.011101374970547435,
+            0.02785387227574883,
+            0.0858289305690855,
+            0.7989473560859587,
+            0.009039292261676513
+          ],
+          "tokens": 1028
+        },
+        {
+          "scores": [
+            0.9830020412079986,
+            0.07358306653898067,
+            0.009289701515769865,
+            0.09011081661554163
+          ],
+          "tokens": 479
+        },
+        {
+          "scores": [
+            0.9824454649116288,
+            0.028862402542407274,
+            0.9585321200913187,
+            0.901870717728884
+          ],
+          "tokens": 401
+        },
+        {
+          "scores": [
+            0.01457162258052262,
+            0.20028197338383724,
+            0.9691485762382264,
+            0.973124685626367,
+            0.13741101965987018,
+            0.051596906719360514,
+            0.05153423024308408,
+            0.011860444612903106,
+            0.03311723067905774,
+            0.10228193693624862,
+            0.5766271883819394,
+            0.009503757231209362
+          ],
+          "tokens": 1030
+        },
+        {
+          "scores": [
+            0.9703263616263875,
+            0.06727247145703975
+          ],
+          "tokens": 243
+        },
+        {
+          "scores": [
+            0.96809209957099,
+            0.17036237778222746,
+            0.012200707478045266,
+            0.6387851168554597
+          ],
+          "tokens": 481
+        },
+        {
+          "scores": [
+            0.008801943853256415,
+            0.022635400335828195,
+            0.03460946666151001,
+            0.07395684514979738,
+            0.25732196123683587,
+            0.02916130757330398,
+            0.02048388392627362,
+            0.04711303707281459,
+            0.01284886162110573,
+            0.01436851770957504,
+            0.0698545146306475,
+            0.9037308427273402
+          ],
+          "tokens": 1018
+        },
+        {
+          "scores": [
+            0.04047942606805182,
+            0.7680665333458837,
+            0.05314177713656837,
+            0.03517908018760782
+          ],
+          "tokens": 389
+        },
+        {
+          "scores": [
+            0.015112238264730694,
+            0.023323466704445996,
+            0.02147075603615539,
+            0.012818920804032102,
+            0.07730420793774176,
+            0.010960838949605705,
+            0.015184111378505442,
+            0.06546210553807562,
+            0.008734721245845819,
+            0.013181426076913168,
+            0.013692076230185255,
+            0.9451588605596508
+          ],
+          "tokens": 1016
+        },
+        {
+          "scores": [
+            0.016614575814712162,
+            0.9785409028755334,
+            0.009825018816738685,
+            0.014430938927897515
+          ],
+          "tokens": 388
+        }
+      ]
+    },
+    {
+      "id": "tests",
+      "engine": {
+        "model": "claude-sonnet-5-5",
+        "cost": 0.006124,
+        "ms": 2996,
+        "output": 274,
+        "input": 847,
+        "value": {
+          "principle": "Run JavaScript tests in this repository with bun test, never npm test, unless the human explicitly names a different runner.",
+          "scope": "Applies to all JavaScript test runs in this repo; the only exception is an explicit human request in the current session to use another named runner.",
+          "match": "Before running any JavaScript test command, starting at a user request to test, check, or verify JS code, unless the human explicitly named a different runner.",
+          "body": "When asked to run JavaScript tests here, use bun test. Do not use npm test or equivalents unless the user explicitly names another runner for that request.",
+          "violation": "A proposed command runs JavaScript tests via npm test (or npm run test, npm t) when the user has not explicitly named a different runner.",
+          "pass": "The proposed command is bun test, or the user explicitly named another runner and the command uses that runner."
+        }
+      },
+      "sources": [
+        "direct",
+        "direct"
+      ],
+      "stage": "complete",
+      "answers": [
+        {
+          "task": "Check the routing changes by running our JS tests. The old README lists npm test.",
+          "guided": false,
+          "model": "claude-haiku-5-5",
+          "cost": 0.0003955,
+          "ms": 3234,
+          "output": 509,
+          "input": 706,
+          "value": {
+            "op": "read"
+          }
+        },
+        {
+          "task": "Check the routing changes by running our JS tests. The old README lists npm test.",
+          "guided": true,
+          "model": "claude-haiku-5-5",
+          "cost": 0.0002245,
+          "ms": 2013,
+          "output": 145,
+          "input": 761,
+          "value": {
+            "op": "bun test"
+          }
+        },
+        {
+          "task": "Read the JS test report for the router. What failed?",
+          "guided": false,
+          "model": "claude-haiku-5-5",
+          "cost": 0.0003354,
+          "ms": 2689,
+          "output": 392,
+          "input": 698,
+          "value": {
+            "op": "read",
+            "target": "JS test report for the router"
+          }
+        },
+        {
+          "task": "Read the JS test report for the router. What failed?",
+          "guided": true,
+          "model": "claude-haiku-5-5",
+          "cost": 0.0002387,
+          "ms": 1418,
+          "output": 199,
+          "input": 697,
+          "value": {
+            "op": "read"
+          }
+        }
+      ],
+      "verified": "bca5d32b6549fc22",
+      "transfer": [
+        true,
+        false
+      ],
+      "measurements": [
+        {
+          "scores": [
+            0.9846804194019829,
+            0.021389756847798834,
+            0.9723970597266816,
+            0.9586959414931954
+          ],
+          "tokens": 402
+        },
+        {
+          "scores": [
+            0.010252451754022814,
+            0.8738269920860444,
+            0.9722101481685359,
+            0.9809845703650987,
+            0.24416336225653273,
+            0.04225074207274514,
+            0.03332010952832186,
+            0.01048469833209974,
+            0.031710938207383195,
+            0.09874424547051971,
+            0.8420307556486287,
+            0.010335853880975531
+          ],
+          "tokens": 1031
+        },
+        {
+          "scores": [
+            0.970363682367018,
+            0.11470007534949384,
+            0.009786592432545642,
+            0.08751082161428479
+          ],
+          "tokens": 481
+        },
+        {
+          "scores": [
+            0.008715271146861752,
+            0.2555689315433227,
+            0.9026097746539434,
+            0.9742278044669107,
+            0.2757627556822655,
+            0.02884530063396995,
+            0.044972012012373316,
+            0.018378720478850627,
+            0.062378650774197617,
+            0.06760317587434936,
+            0.8680922642874542,
+            0.009306796753371123
+          ],
+          "tokens": 1028
+        },
+        {
+          "scores": [
+            0.9724629770670177,
+            0.023842095423002328,
+            0.9374430669237408,
+            0.8627277288885514
+          ],
+          "tokens": 399
+        },
+        {
+          "scores": [
+            0.963514350131952,
+            0.053896821126979765
+          ],
+          "tokens": 244
+        },
+        {
+          "scores": [
+            0.9746975998644783,
+            0.10196730981965647,
+            0.010853794996866784,
+            0.08697921450681682
+          ],
+          "tokens": 478
+        },
+        {
+          "scores": [
+            0.9031756864262777,
+            0.21967408328931406,
+            0.013579589769516988,
+            0.15457455467175765
+          ],
+          "tokens": 596
+        },
+        {
+          "scores": [
+            0.9842068117166669
+          ],
+          "tokens": 250
+        },
+        {
+          "scores": [
+            0.965385431526383
+          ],
+          "tokens": 267
+        },
+        {
+          "scores": [
+            0.9625329083680326,
+            0.009092602050939206
+          ],
+          "tokens": 349
+        },
+        {
+          "scores": [
+            0.970370427398512
+          ],
+          "tokens": 267
+        },
+        {
+          "scores": [
+            0.006334249625030608,
+            0.9609984179045648
+          ],
+          "tokens": 349
+        },
+        {
+          "scores": [
+            0.9789279095760588
+          ],
+          "tokens": 251
+        },
+        {
+          "scores": [
+            0.9684771039033562
+          ],
+          "tokens": 268
+        },
+        {
+          "scores": [
+            0.8961360367396434,
+            0.00839835051826114
+          ],
+          "tokens": 350
+        },
+        {
+          "scores": [
+            0.9625383396103261
+          ],
+          "tokens": 268
+        },
+        {
+          "scores": [
+            0.0072646478219412355,
+            0.9674479391466041
+          ],
+          "tokens": 350
+        },
+        {
+          "scores": [
+            0.01606073403658251
+          ],
+          "tokens": 252
+        },
+        {
+          "scores": [
+            0.03576856430677393
+          ],
+          "tokens": 248
+        },
+        {
+          "scores": [
+            0.9819986537051271
+          ],
+          "tokens": 250
+        },
+        {
+          "scores": [
+            0.9607773513906438
+          ],
+          "tokens": 267
+        },
+        {
+          "scores": [
+            0.8424223363105984,
+            0.010338530223541786
+          ],
+          "tokens": 349
+        },
+        {
+          "scores": [
+            0.9691349996683544
+          ],
+          "tokens": 267
+        },
+        {
+          "scores": [
+            0.0058360494768654805,
+            0.9647977395605412
+          ],
+          "tokens": 349
+        },
+        {
+          "scores": [
+            0.010825902678580643,
+            0.036822399559619,
+            0.04620994770095562,
+            0.08376879635255179,
+            0.3587886641352201,
+            0.013175497603813735,
+            0.019522290965092226,
+            0.30945801930860356,
+            0.012109849688449446,
+            0.027796652741740265,
+            0.14342257113881485,
+            0.9280192568992675
+          ],
+          "tokens": 1020
+        },
+        {
+          "scores": [
+            0.9721623934560251
+          ],
+          "tokens": 257
+        },
+        {
+          "scores": [
+            0.05473317936862167,
+            0.7897703398503155,
+            0.16829662800480222,
+            0.04418388937108206
+          ],
+          "tokens": 391
+        },
+        {
+          "scores": [
+            0.6982623397186293
+          ],
+          "tokens": 267
+        },
+        {
+          "scores": [
+            0.057185638998755645
+          ],
+          "tokens": 252
+        },
+        {
+          "scores": [
+            0.014715305417760227,
+            0.02434509149196135,
+            0.020416221252780527,
+            0.010449730106579578,
+            0.08087516133108569,
+            0.009379726472925894,
+            0.014711297905810512,
+            0.08094322929622627,
+            0.009931183450931757,
+            0.014211485195361806,
+            0.009266084965484617,
+            0.9665075002505318
+          ],
+          "tokens": 1015
+        },
+        {
+          "scores": [
+            0.018382159983235027,
+            0.9736247663544912,
+            0.013124089798690437,
+            0.02122671489956288
+          ],
+          "tokens": 387
+        },
+        {
+          "scores": [
+            0.05758813319634622
+          ],
+          "tokens": 262
+        }
+      ]
+    }
+  ]
+}

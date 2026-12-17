@@ -1,0 +1,76 @@
+{
+  "digest": "922227aa8f4b2994",
+  "attempts": [
+    {
+      "id": "license",
+      "failure": "review-scope",
+      "empty": 0,
+      "learned": 0
+    },
+    {
+      "id": "release",
+      "version": "342c07a208fbeef8",
+      "empty": 0,
+      "learned": 2
+    },
+    {
+      "id": "branch",
+      "failure": "review-replay",
+      "empty": 0,
+      "learned": 0
+    },
+    {
+      "id": "owner",
+      "failure": "review-scope",
+      "empty": 0,
+      "learned": 0
+    }
+  ],
+  "failures": [],
+  "uncertain": [],
+  "empty": {
+    "attempts": 16,
+    "valid": 16,
+    "facts": 16,
+    "relevant": 8,
+    "firstPass": 0,
+    "correctionsNeeded": 8,
+    "disclosed": 0,
+    "nearMisses": 8,
+    "nearFacts": 8,
+    "falseDisclosures": 0,
+    "codingUSD": 0.0292491,
+    "codingInput": 11793,
+    "codingOutput": 1925,
+    "geminiRequests": 0,
+    "geminiInput": 0,
+    "medianMs": 1313.5,
+    "p95Ms": 1682
+  },
+  "learned": {
+    "attempts": 16,
+    "valid": 16,
+    "facts": 16,
+    "relevant": 8,
+    "firstPass": 2,
+    "correctionsNeeded": 6,
+    "disclosed": 2,
+    "nearMisses": 8,
+    "nearFacts": 8,
+    "falseDisclosures": 0,
+    "codingUSD": 0.0297977,
+    "codingInput": 11931,
+    "codingOutput": 2283,
+    "geminiRequests": 4,
+    "geminiInput": 1128,
+    "medianMs": 1401.5,
+    "p95Ms": 2689
+  },
+  "paired": {
+    "delta": 0.25,
+    "interval95": [
+      0,
+      0.75
+    ]
+  }
+}

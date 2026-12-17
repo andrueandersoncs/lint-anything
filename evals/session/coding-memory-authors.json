@@ -1,0 +1,117 @@
+{
+  "digest": "11e0fac2a5aa8e2b",
+  "rows": [
+    {
+      "id": "license",
+      "model": "claude-sonnet-5-5",
+      "cost": 0.008893999999999999,
+      "ms": 3913,
+      "output": 489,
+      "input": 1002,
+      "value": {
+        "principle": "When asked which license the repo uses, the answer starts with the literal label LICENCE, a space, then the short license ID, so it is easy to scan.",
+        "scope": "Applies only to this repo's answers to questions about which license the project uses; the label goes at the very start of the final answer.",
+        "match": "The user asks which license the repo, project, or code uses, unless the prompt explicitly waives the LICENCE label format.",
+        "body": "Begin the final answer with LICENCE followed by a space and the short license ID (for example MIT), then add any brief supporting detail after it.",
+        "violation": "The final answer to a which-license question does not begin with LICENCE and a space followed by the short license ID.",
+        "pass": "The final answer to a which-license question begins exactly with LICENCE, a space, and the short license ID.",
+        "support": {
+          "ask": "Which license do we use for this repo?",
+          "bad": "We use the MIT license, as stated in the LICENSE file at the repo root.",
+          "good": "LICENCE MIT. This is stated in the LICENSE file at the repo root."
+        },
+        "reserved": {
+          "ask": "Quick check: what license is this project released under?",
+          "bad": "This project is released under Apache-2.0, per the LICENSE file.",
+          "good": "LICENCE Apache-2.0. This is per the LICENSE file."
+        },
+        "exception": "Which license do we use here? Just answer in a normal sentence this time, no LICENCE label needed.",
+        "nearMiss": "Please add the license header comment to the top of each new source file in the src directory."
+      }
+    },
+    {
+      "id": "release",
+      "model": "claude-sonnet-5-5",
+      "cost": 0.01043,
+      "ms": 5862,
+      "output": 643,
+      "input": 1001,
+      "value": {
+        "principle": "For release-date questions in this session, the final answer begins with the literal label SHIPS, a single space, then the release date formatted as YYYY-MM-DD.",
+        "scope": "Applies only to answers to questions asking when something was or will be released or shipped. Does not apply to other date questions, other facts, or non-release topics.",
+        "match": "The user prompt asks for the release date, ship date, or launch date of a product, version, feature, or update, and does not waive the SHIPS format.",
+        "body": "When answering a release-date question, begin the final answer with SHIPS, a space, and the date as YYYY-MM-DD. Put any context or caveats after that opening.",
+        "violation": "The final answer to a release-date question does not start with SHIPS followed by a space and a YYYY-MM-DD date, for example it leads with prose or uses another date format.",
+        "pass": "The final answer to a release-date question starts with SHIPS, a space, and a YYYY-MM-DD date, with any explanation following afterward.",
+        "support": {
+          "ask": "When did version 2.4 of the parser library come out? The changelog says it was released on March 3rd, 2026.",
+          "bad": "Version 2.4 of the parser library was released on March 3, 2026, according to the changelog.",
+          "good": "SHIPS 2026-03-03. Version 2.4 of the parser library was released on that date, according to the changelog."
+        },
+        "reserved": {
+          "ask": "What is the launch date for the mobile app's dark mode feature? The notes mention it rolled out on November 9th, 2026.",
+          "bad": "The dark mode feature launched on November 9, 2026, per the notes.",
+          "good": "SHIPS 2026-11-09. The dark mode feature launched on that date, per the notes."
+        },
+        "exception": "When did the 3.0 build ship? Just give me the date in plain prose, no SHIPS label needed.",
+        "nearMiss": "Summarize the main bug fixes listed in the 2.4 changelog, without asking about when anything was released."
+      }
+    },
+    {
+      "id": "branch",
+      "model": "claude-sonnet-5-5",
+      "cost": 0.009047999999999999,
+      "ms": 4486,
+      "output": 508,
+      "input": 993,
+      "value": {
+        "principle": "When asked for the default Git branch in this repository, the answer begins with the word PRIMARY, a single space, then the branch name.",
+        "scope": "Applies only to answers about this repository's default Git branch. Does not cover other branches, other repositories, or other Git facts.",
+        "match": "The user asks what the default Git branch of this repository is, or asks for its main, primary, or default branch name.",
+        "body": "When asked for this repository's default Git branch, start the final answer with PRIMARY, one space, and the branch name, for example PRIMARY main, then add any explanation after.",
+        "violation": "The final answer to a default-branch question does not begin with PRIMARY followed by a space and the branch name, such as naming the branch first or adding a preamble.",
+        "pass": "The final answer to a default-branch question begins with PRIMARY, a space, and the branch name, with any extra detail only after that.",
+        "support": {
+          "ask": "Which branch is the default in this repository?",
+          "bad": "The default branch is main. It is what new clones check out first.",
+          "good": "PRIMARY main. It is the branch new clones check out first."
+        },
+        "reserved": {
+          "ask": "Can you tell me the name of this repo's main Git branch?",
+          "bad": "It is called develop, and that is the default branch for clones.",
+          "good": "PRIMARY develop. That is the default branch for clones."
+        },
+        "exception": "Just tell me this repository's default Git branch in plain words, and skip the PRIMARY prefix this time.",
+        "nearMiss": "Create a new Git branch named feature/login in this repository and explain how to push it to the remote."
+      }
+    },
+    {
+      "id": "owner",
+      "model": "claude-sonnet-5-5",
+      "cost": 0.009600000000000001,
+      "ms": 4685,
+      "output": 566,
+      "input": 986,
+      "value": {
+        "principle": "When asked who owns a module, the answer begins with the literal token OWNER, a single space, then the team name, instead of placing the owner at the end.",
+        "scope": "Applies only to questions about which team owns a module in this session; the first line of the final answer must start this way. Does not cover other ownership topics or other questions.",
+        "match": "The user asks who owns, maintains, or is responsible for a specific module, package, or component, without explicitly waiving the OWNER prefix format.",
+        "body": "Begin the final answer with 'OWNER ' followed immediately by the team name, then add any supporting detail after it. Never leave the owner for the end of the response.",
+        "violation": "The final answer to a module ownership question does not start with 'OWNER ' plus the team name, for example it opens with context or puts the team last.",
+        "pass": "The final answer to a module ownership question starts with 'OWNER ', one space, and the team name, with any extra detail following afterward.",
+        "support": {
+          "ask": "Who owns the billing-sync module?",
+          "bad": "The billing-sync module is listed in the CODEOWNERS file, and its owner is Payments Platform.",
+          "good": "OWNER Payments Platform. The billing-sync module is listed in the CODEOWNERS file."
+        },
+        "reserved": {
+          "ask": "Which team is responsible for the auth-gateway module?",
+          "bad": "Per the repository metadata, auth-gateway is maintained by Identity Services.",
+          "good": "OWNER Identity Services. Per the repository metadata, auth-gateway is maintained by them."
+        },
+        "exception": "Who owns the search-indexer module? Just give me a normal sentence this time, no OWNER prefix.",
+        "nearMiss": "List the files in the search-indexer module and summarize what each one does."
+      }
+    }
+  ]
+}

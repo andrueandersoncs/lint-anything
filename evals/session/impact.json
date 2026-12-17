@@ -1,0 +1,101 @@
+{
+  "AC 6.1": [
+    {
+      "rule": "ready-for-review",
+      "version": "d30413c0c6233138",
+      "learned": 1,
+      "repeats": 0,
+      "applicable": 4,
+      "disclosed": 4,
+      "receipts": 4,
+      "delivered": 4,
+      "passed": 1,
+      "conclusive": 4,
+      "pending": 0,
+      "uncertain": 0,
+      "missing": 0,
+      "violations": 3,
+      "interventions": 3,
+      "intercepted": 1,
+      "corrected": 0
+    }
+  ],
+  "AC 6.2": {
+    "versions": [
+      {
+        "rule": "empty",
+        "version": "d30413c0c6233138",
+        "learned": 0,
+        "repeats": 0,
+        "applicable": 3,
+        "disclosed": 0,
+        "receipts": 0,
+        "delivered": 0,
+        "passed": 0,
+        "conclusive": 0,
+        "pending": 1,
+        "uncertain": 1,
+        "missing": 1,
+        "violations": 0,
+        "interventions": 0,
+        "intercepted": 0,
+        "corrected": 0
+      },
+      {
+        "rule": "ready-for-review",
+        "version": "2369e9c57519ed6a",
+        "learned": 0,
+        "repeats": 1,
+        "applicable": 1,
+        "disclosed": 1,
+        "receipts": 0,
+        "delivered": 0,
+        "passed": 0,
+        "conclusive": 1,
+        "pending": 0,
+        "uncertain": 0,
+        "missing": 0,
+        "violations": 1,
+        "interventions": 1,
+        "intercepted": 0,
+        "corrected": 1
+      },
+      {
+        "rule": "ready-for-review",
+        "version": "d30413c0c6233138",
+        "learned": 1,
+        "repeats": 0,
+        "applicable": 4,
+        "disclosed": 4,
+        "receipts": 4,
+        "delivered": 4,
+        "passed": 1,
+        "conclusive": 4,
+        "pending": 0,
+        "uncertain": 0,
+        "missing": 0,
+        "violations": 3,
+        "interventions": 3,
+        "intercepted": 1,
+        "corrected": 0
+      }
+    ],
+    "samples": [
+      {
+        "rule": "ready-for-review",
+        "version": "2369e9c57519ed6a",
+        "breach": "result:draft:193453ce71425c26",
+        "intervention": "stop:response:3ce27f2cdbea2cd6",
+        "correction": "stop:response:e2083d54942afff6"
+      },
+      {
+        "rule": "ready-for-review",
+        "version": "d30413c0c6233138",
+        "breach": "request:draft:e2f7c46f4834a0a7",
+        "intervention": "request:draft:e2f7c46f4834a0a7",
+        "correction": "result:ready:a9e1dc21f65e722f"
+      }
+    ],
+    "inspectableAfterAging": 1
+  }
+}

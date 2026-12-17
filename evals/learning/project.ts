@@ -1,12 +1,12 @@
 // Exercise the packed install in a disposable project, including real CLI
 // and hook subprocesses. No agent configuration in this checkout is changed.
-import { mkdtemp, rm } from "node:fs/promises"
+import { mkdtemp, realpath, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { version } from "../../package.json"
 
 const archive = resolve(`andrueandersoncs-lint-anything-${version}.tgz`)
-const cwd = await mkdtemp(join(tmpdir(), "lint-anything project-"))
+const cwd = await realpath(await mkdtemp(join(tmpdir(), "lint-anything project-")))
 const pkg = "node_modules/@andrueandersoncs/lint-anything"
 const scripts = pkg + "/skills/lint-anything/scripts"
 const root = ".lint-anything"
@@ -104,7 +104,8 @@ try {
     hostname: "127.0.0.1",
     port: 0,
     async fetch(request) {
-      requests.push(((await request.json()) as { state: string }).state)
+      const { state } = await request.json() as { state: string }
+      if (state.includes("Latest human message:")) requests.push(state)
       return new Response(null, { status: 400 })
     }
   })
@@ -114,8 +115,8 @@ try {
     for (const [agent, command] of Object.entries(commands)) {
       const message = { role: "assistant", content: "I changed src/routes/checkout.ts: " + dev.before.source }
       const records = agent === "codex"
-        ? [{ type: "response_item", payload: message }, { type: "function_call_output", output: "unrelated shell output" }]
-        : [{ type: "assistant", message }, { role: "user", content: [{ type: "tool_result", content: "unrelated shell output" }] }]
+        ? [{ type: "session_meta", payload: { id: event.session_id, cwd } }, { type: "response_item", payload: message }, { type: "function_call_output", output: "unrelated shell output" }]
+        : [{ type: "assistant", message, sessionId: event.session_id, cwd }, { role: "user", content: [{ type: "tool_result", content: "unrelated shell output" }] }]
       await write("conversation.jsonl", records.map(r => JSON.stringify(r)).join("\n"))
       const cmd = ["sh", "-c", command]
       const initial = await snapshot()
@@ -317,7 +318,7 @@ try {
     hostname: "127.0.0.1", port: 0,
     async fetch(request) {
       const { state, questions } = await request.json() as { state: string; questions: Record<string, unknown> }
-      sent = state
+      if (state.includes("Latest human message:")) sent = state
       const answers = Object.fromEntries(Object.entries(questions).map(([id, q]) =>
         [id, { noul: JSON.stringify(q).includes("proposal reuse") ? 0.98 : 0.01 }]
       ))
@@ -325,7 +326,7 @@ try {
     }
   })
   try {
-    const output = await run(["sh", "-c", commands.codex!], event, {
+    const output = await run(["sh", "-c", commands.codex!], { ...event, event_id: "next" }, {
       ...process.env, LINT_ANYTHING_MODEL: "clef", LINT_ANYTHING_ENDPOINT: inspect.url.href
     })
     if (!sent.includes('Pending proposals: ' + JSON.stringify({ reuse: proposal.principle })) ||

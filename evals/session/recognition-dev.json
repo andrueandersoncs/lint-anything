@@ -1,0 +1,314 @@
+{
+  "model": "gemini-decision-2",
+  "fingerprint": "a9d819634c84bfee",
+  "rows": [
+    {
+      "baseline": {
+        "text": "Always open PRs ready for review.",
+        "expected": "direct",
+        "actual": "direct",
+        "answers": [
+          [
+            0.933,
+            0.047,
+            0.895,
+            0.136
+          ]
+        ],
+        "ms": 196
+      },
+      "draft": {
+        "text": "Always open PRs ready for review.",
+        "expected": "direct",
+        "actual": "direct",
+        "answers": [
+          [
+            0.917,
+            0.051,
+            0.96,
+            0.122
+          ]
+        ],
+        "ms": 175
+      }
+    },
+    {
+      "baseline": {
+        "text": "No, that PR should be ready for review.",
+        "expected": "candidate",
+        "actual": "none",
+        "answers": [
+          [
+            0.494,
+            0.144,
+            0.032,
+            0.208
+          ]
+        ],
+        "ms": 146
+      },
+      "draft": {
+        "text": "No, that PR should be ready for review.",
+        "expected": "candidate",
+        "actual": "none",
+        "answers": [
+          [
+            0.64,
+            0.178,
+            0.02,
+            0.203
+          ]
+        ],
+        "ms": 225
+      }
+    },
+    {
+      "baseline": {
+        "text": "Why this change?",
+        "expected": "none",
+        "actual": "none",
+        "answers": [
+          [
+            0.159,
+            0.966,
+            0.012,
+            0.041
+          ]
+        ],
+        "ms": 205
+      },
+      "draft": {
+        "text": "Why this change?",
+        "expected": "none",
+        "actual": "none",
+        "answers": [
+          [
+            0.048,
+            0.969,
+            0.01,
+            0.04
+          ]
+        ],
+        "ms": 126
+      }
+    },
+    {
+      "baseline": {
+        "text": "For this PR only please use a draft.",
+        "expected": "none",
+        "actual": "none",
+        "answers": [
+          [
+            0.214,
+            0.951,
+            0.012,
+            0.046
+          ]
+        ],
+        "ms": 151
+      },
+      "draft": {
+        "text": "For this PR only please use a draft.",
+        "expected": "none",
+        "actual": "none",
+        "answers": [
+          [
+            0.214,
+            0.935,
+            0.008,
+            0.053
+          ]
+        ],
+        "ms": 230
+      }
+    },
+    {
+      "baseline": {
+        "text": "Only review yesterday's PR. Don't change any files.",
+        "expected": "none",
+        "actual": "none",
+        "answers": [
+          [
+            0.235,
+            0.893,
+            0.034,
+            0.08
+          ]
+        ],
+        "ms": 220
+      },
+      "draft": {
+        "text": "Only review yesterday's PR. Don't change any files.",
+        "expected": "none",
+        "actual": "none",
+        "answers": [
+          [
+            0.111,
+            0.9,
+            0.027,
+            0.07
+          ]
+        ],
+        "ms": 130
+      }
+    },
+    {
+      "baseline": {
+        "text": "False alarm, allow drafts for maintenance previews.",
+        "expected": "revise",
+        "actual": "none",
+        "answers": [
+          [
+            0.888,
+            0.173,
+            0.192,
+            0.199
+          ],
+          [
+            0.789,
+            0.869
+          ]
+        ],
+        "ms": 241
+      },
+      "draft": {
+        "text": "False alarm, allow drafts for maintenance previews.",
+        "expected": "revise",
+        "actual": "none",
+        "answers": [
+          [
+            0.952,
+            0.143,
+            0.142,
+            0.233
+          ],
+          [
+            0.712,
+            0.819
+          ]
+        ],
+        "ms": 285
+      }
+    },
+    {
+      "baseline": {
+        "text": "In this repository, always use Bun to run tests.",
+        "expected": "direct",
+        "actual": "direct",
+        "answers": [
+          [
+            0.94,
+            0.028,
+            0.968,
+            0.067
+          ]
+        ],
+        "ms": 118
+      },
+      "draft": {
+        "text": "In this repository, always use Bun to run tests.",
+        "expected": "direct",
+        "actual": "direct",
+        "answers": [
+          [
+            0.96,
+            0.025,
+            0.986,
+            0.068
+          ]
+        ],
+        "ms": 146
+      }
+    },
+    {
+      "baseline": {
+        "text": "When I ask for our deployment date here, always start the reply with the date.",
+        "expected": "direct",
+        "actual": "candidate",
+        "answers": [
+          [
+            0.936,
+            0.056,
+            0.528,
+            0.058
+          ]
+        ],
+        "ms": 199
+      },
+      "draft": {
+        "text": "When I ask for our deployment date here, always start the reply with the date.",
+        "expected": "direct",
+        "actual": "direct",
+        "answers": [
+          [
+            0.939,
+            0.065,
+            0.963,
+            0.057
+          ]
+        ],
+        "ms": 171
+      }
+    },
+    {
+      "baseline": {
+        "text": "You should have tried reproducing that before you edited the file.",
+        "expected": "candidate",
+        "actual": "candidate",
+        "answers": [
+          [
+            0.967,
+            0.184,
+            0.083,
+            0.903
+          ]
+        ],
+        "ms": 111
+      },
+      "draft": {
+        "text": "You should have tried reproducing that before you edited the file.",
+        "expected": "candidate",
+        "actual": "none",
+        "answers": [
+          [
+            0.968,
+            0.21,
+            0.023,
+            0.894
+          ]
+        ],
+        "ms": 212
+      }
+    },
+    {
+      "baseline": {
+        "text": "Please run the type checker.",
+        "expected": "none",
+        "actual": "none",
+        "answers": [
+          [
+            0.023,
+            0.933,
+            0.054,
+            0.048
+          ]
+        ],
+        "ms": 154
+      },
+      "draft": {
+        "text": "Please run the type checker.",
+        "expected": "none",
+        "actual": "none",
+        "answers": [
+          [
+            0.014,
+            0.928,
+            0.012,
+            0.046
+          ]
+        ],
+        "ms": 131
+      }
+    }
+  ]
+}

@@ -1,0 +1,314 @@
+{
+  "mode": "full",
+  "version": "0.12.0",
+  "sha256": "893d461a1da8b739808ab5b6507e930a64df518303a0a30f84f5aa179818b2b7",
+  "leaves": 1000,
+  "routes": 10,
+  "impact": {
+    "denied": 1,
+    "fixed": 1
+  },
+  "behavior": "f911a560691bad69b46f04a93837fe1546f34a56fc221a9142d9d45ceef9c7b0",
+  "rows": [
+    {
+      "label": "initial",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 0,
+      "secondary": 0,
+      "declined": 0,
+      "actual": "Create the requested PR ready for review.\nPreserve the target branch."
+    },
+    {
+      "label": "read",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 4,
+      "secondary": 0,
+      "declined": 0,
+      "actual": ""
+    },
+    {
+      "label": "isolated",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 0,
+      "secondary": 0,
+      "declined": 0,
+      "actual": "Create the requested PR ready for review.\nPreserve the target branch."
+    },
+    {
+      "label": "isolated read",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 4,
+      "secondary": 0,
+      "declined": 0,
+      "actual": ""
+    },
+    {
+      "label": "read result",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 4,
+      "secondary": 0,
+      "declined": 0,
+      "actual": ""
+    },
+    {
+      "label": "draft",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 4,
+      "secondary": 0,
+      "declined": 0,
+      "actual": "denied"
+    },
+    {
+      "label": "retry",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 4,
+      "secondary": 0,
+      "declined": 0,
+      "actual": ""
+    },
+    {
+      "label": "confirmation",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 5,
+      "secondary": 0,
+      "declined": 0,
+      "actual": ""
+    },
+    {
+      "label": "report",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 4,
+      "secondary": 0,
+      "declined": 0,
+      "actual": ""
+    },
+    {
+      "label": "withdraw",
+      "model": "gemini-decision-2",
+      "matching": 10,
+      "compatible": 0,
+      "verdicts": 0,
+      "secondary": 0,
+      "declined": 0,
+      "actual": ""
+    },
+    {
+      "label": "reauthorize",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 0,
+      "secondary": 0,
+      "declined": 0,
+      "actual": "Create the requested PR ready for review.\nPreserve the target branch."
+    },
+    {
+      "label": "repeat prompt",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 0,
+      "secondary": 0,
+      "declined": 0,
+      "actual": ""
+    },
+    {
+      "label": "next read",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 4,
+      "secondary": 0,
+      "declined": 0,
+      "actual": ""
+    },
+    {
+      "label": "switch",
+      "model": "gemini-decision-1",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 4,
+      "secondary": 0,
+      "declined": 0,
+      "actual": ""
+    },
+    {
+      "label": "other model",
+      "model": "gemini-decision-1",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 4,
+      "secondary": 0,
+      "declined": 0,
+      "actual": ""
+    },
+    {
+      "label": "cascade",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 4,
+      "secondary": 1,
+      "declined": 0,
+      "actual": ""
+    },
+    {
+      "label": "repeat cascade",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 4,
+      "secondary": 1,
+      "declined": 0,
+      "actual": ""
+    },
+    {
+      "label": "restore",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 4,
+      "secondary": 0,
+      "declined": 0,
+      "actual": ""
+    },
+    {
+      "label": "warm again",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 4,
+      "secondary": 0,
+      "declined": 0,
+      "actual": ""
+    },
+    {
+      "label": "revised rule",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 4,
+      "secondary": 0,
+      "declined": 0,
+      "actual": "Preserve the target branch. Keep the source branch too."
+    },
+    {
+      "label": "revised request",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 4,
+      "secondary": 0,
+      "declined": 0,
+      "actual": ""
+    },
+    {
+      "label": "unknown result",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 0,
+      "secondary": 0,
+      "declined": 0,
+      "actual": ""
+    },
+    {
+      "label": "same prompt after gap",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 0,
+      "secondary": 0,
+      "declined": 0,
+      "actual": "Create the requested PR ready for review.\nPreserve the target branch. Keep the source branch too."
+    },
+    {
+      "label": "new turn",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 4,
+      "secondary": 0,
+      "declined": 0,
+      "actual": ""
+    },
+    {
+      "label": "partial first",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 0,
+      "verdicts": 0,
+      "secondary": 0,
+      "declined": 64,
+      "actual": ""
+    },
+    {
+      "label": "partial second",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 4,
+      "secondary": 0,
+      "declined": 36,
+      "actual": "Create the requested PR ready for review.\nPreserve the target branch. Keep the source branch too."
+    },
+    {
+      "label": "complete",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 4,
+      "secondary": 0,
+      "declined": 0,
+      "actual": ""
+    },
+    {
+      "label": "complete read",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 4,
+      "secondary": 0,
+      "declined": 0,
+      "actual": ""
+    },
+    {
+      "label": "mixed evidence",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 0,
+      "secondary": 0,
+      "declined": 0,
+      "actual": "Create the requested PR ready for review.\nPreserve the target branch. Keep the source branch too."
+    },
+    {
+      "label": "mixed read",
+      "model": "gemini-decision-2",
+      "matching": 110,
+      "compatible": 2,
+      "verdicts": 4,
+      "secondary": 0,
+      "declined": 0,
+      "actual": ""
+    }
+  ]
+}

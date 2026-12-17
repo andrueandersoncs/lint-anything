@@ -1,0 +1,90 @@
+diff --git a/session/runtime.ts b/session/runtime.ts
+index 53ef750..8ca73d1 100644
+--- a/session/runtime.ts
++++ b/session/runtime.ts
+@@ -1,3 +1,4 @@
++import { version as packageVersion } from "../package.json"
+ import { discardPending } from "../timeline/activity.ts"
+ import { recordSessions, type Observation } from "../timeline/sessions.ts"
+ import { evaluate, incomplete, type Options } from "./engine.ts"
+@@ -111,11 +112,23 @@ async function handle(hook: Hook, artifact?: Action): Promise<Reply> {
+   const rules = await loadRules().catch(() => undefined)
+   const prompt = event.kind === "prompt"
+   const start = delivery.state.events[0]
++  // A snapshot belongs to one host session, checkout and prompt. Discard
++  // it on failure. Only a successfully committed assessment can replace it.
++  const state = delivery.state
++  const prior = state.promptMatches
++  delete state.promptMatches
+   // Independent deadlines keep a slow feedback detector from suppressing
+   // timely matching, or an unavailable artifact check from hiding a breach.
+   const [session, lesson, other] = await Promise.all([
+-    rules?.length && start?.kind === "prompt" && start.text ? withModel((ask, key) =>
+-      assess(hook, delivery, rules, ask, hash(key))).catch(() => undefined) : undefined,
++    rules?.length && start?.kind === "prompt" && start.text ? withModel(async (ask, key) => {
++      const model = hash(key)
++      const cache = promptCache(rules, key, state, prior)
++      const result = await assess(hook, delivery, rules, ask, model, cache && { model, matches: cache.matches })
++      if (cache && cache.matches.size && cache.matches.size <= rules.length) {
++        state.promptMatches = { format: cache.format, graph: cache.graph, scores: Object.fromEntries(cache.matches) }
++      }
++      return result
++    }).catch(() => undefined) : undefined,
+     prompt && rules ? withModel(ask =>
+       learn([...delivery.prior, event], delivery.session, rules, ask)).catch(() => undefined) : undefined,
+     result
+@@ -129,6 +142,34 @@ async function handle(hook: Hook, artifact?: Action): Promise<Reply> {
+   }
+ }
+
++// Bound storage in the existing private live row. Only complete ordered
++// match batches are cached by the engine. Compatibility and verdicts are
++// always fresh. A cascade or a different evidence projection falls back.
++function promptCache(rules: Rule[], key: string, state: State, prior: State["promptMatches"]) {
++  if (key !== "https://generativelanguage.googleapis.com/v1beta/decisions gemini-decision-2" ||
++      !state.prompt || rules.length > 1012 || incomplete(state.events) ||
++      !rules.every(r => r.evidence?.length === 1 && r.evidence[0] === "prompt")) return
++  const routes = new Map(rules.filter(r => !r.criteria).map(r => [r.id, r]))
++  const leaves = rules.length - routes.size
++  if (leaves < 10 || leaves > 1000 || routes.size > 12) return
++  // Require one or two routing levels. A parent of a route must be a root.
++  for (const rule of rules) {
++    if (rule.criteria && !rule.parents?.length) return
++    for (const id of rule.parents ?? []) {
++      const parent = routes.get(id)
++      if (!parent || (!rule.criteria && parent.parents?.length)) return
++    }
++  }
++  // Bump this revision when changing wire encoding or request packing.
++  const format = packageVersion + "/gemini-1"
++  const graph = hash(JSON.stringify([state.prompt, rules]))
++  const entries = prior?.format === format && prior.graph === graph && prior.scores && typeof prior.scores === "object"
++    ? Object.entries(prior.scores) : []
++  const valid = entries.length <= rules.length && entries.every(([id, score]) =>
++    /^[a-f0-9]{16}:\d{1,4}$/.test(id) && Number.isFinite(score) && score >= 0 && score <= 1)
++  return { format, graph, matches: new Map(valid ? entries : []) }
++}
++
+ // Keep handlers separate so disabling one registration also disables its work.
+ export async function runHook(channel: "prompt" | "tool" | "stop", artifact?: Action) {
+   const host = Bun.argv[2] ?? "codex"
+diff --git a/session/state.ts b/session/state.ts
+index a5d5293..e7acc12 100644
+--- a/session/state.ts
++++ b/session/state.ts
+@@ -15,6 +15,7 @@ interface Opportunity {
+ export interface State {
+   turn?: string
+   prompt?: string
++  promptMatches?: { format: string; graph: string; scores: Record<string, number> }
+   events: Event[]
+   seen: string[]
+   active: Opportunity[]
+@@ -48,6 +49,7 @@ export function advance(state: State, event: Event) {
+       state.events = []
+       state.active = []
+     }
++    delete state.promptMatches
+     state.canceled = state.stopped = state.continued = false
+   }
+   const { events } = state

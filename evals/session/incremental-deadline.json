@@ -1,0 +1,84 @@
+{
+  "base": "3344cd8c26199265937849955ca7927409235b5b",
+  "bun": "1.4.4",
+  "deadline": [
+    {
+      "mode": "full",
+      "sha256": "dd27dff5d85de9f6b5449304edd6bd83675afa6bcc7f86acaeba26c05f6fef21",
+      "events": [
+        {
+          "label": "before stall",
+          "model": "gemini-decision-2",
+          "matching": 110,
+          "compatible": 2,
+          "verdicts": 0,
+          "secondary": 0,
+          "declined": 0,
+          "actual": "Create the requested PR ready for review.\nPreserve the target branch.",
+          "elapsed": 97
+        },
+        {
+          "label": "stalled read",
+          "model": "gemini-decision-2",
+          "matching": 10,
+          "compatible": 0,
+          "verdicts": 0,
+          "secondary": 0,
+          "declined": 0,
+          "actual": "",
+          "elapsed": 5098
+        },
+        {
+          "label": "stalled proposal",
+          "model": "gemini-decision-2",
+          "matching": 10,
+          "compatible": 0,
+          "verdicts": 0,
+          "secondary": 0,
+          "declined": 0,
+          "actual": "",
+          "elapsed": 5097
+        }
+      ]
+    },
+    {
+      "mode": "incremental",
+      "sha256": "5d6ee8b733d5679090d1d79312e5b68c5b8cf42616b0bba2b6039a8f24b7d7ca",
+      "events": [
+        {
+          "label": "before stall",
+          "model": "gemini-decision-2",
+          "matching": 110,
+          "compatible": 2,
+          "verdicts": 0,
+          "secondary": 0,
+          "declined": 0,
+          "actual": "Create the requested PR ready for review.\nPreserve the target branch.",
+          "elapsed": 125
+        },
+        {
+          "label": "stalled read",
+          "model": "gemini-decision-2",
+          "matching": 0,
+          "compatible": 2,
+          "verdicts": 4,
+          "secondary": 0,
+          "declined": 0,
+          "actual": "",
+          "elapsed": 102
+        },
+        {
+          "label": "stalled proposal",
+          "model": "gemini-decision-2",
+          "matching": 0,
+          "compatible": 2,
+          "verdicts": 4,
+          "secondary": 0,
+          "declined": 0,
+          "actual": "denied",
+          "elapsed": 111
+        }
+      ]
+    }
+  ]
+}

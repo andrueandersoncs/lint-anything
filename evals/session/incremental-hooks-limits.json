@@ -1,0 +1,187 @@
+{
+  "version": "0.12.0",
+  "sha256": "5d6ee8b733d5679090d1d79312e5b68c5b8cf42616b0bba2b6039a8f24b7d7ca",
+  "rows": [
+    {
+      "routes": 0,
+      "leaves": 1000,
+      "chain": false,
+      "label": "prompt",
+      "matches": 1000,
+      "keys": 0,
+      "bytes": 0
+    },
+    {
+      "routes": 0,
+      "leaves": 1000,
+      "chain": false,
+      "label": "read",
+      "matches": 1000,
+      "keys": 0,
+      "bytes": 0
+    },
+    {
+      "routes": 1,
+      "leaves": 9,
+      "chain": false,
+      "label": "prompt",
+      "matches": 10,
+      "keys": 0,
+      "bytes": 0
+    },
+    {
+      "routes": 1,
+      "leaves": 9,
+      "chain": false,
+      "label": "read",
+      "matches": 10,
+      "keys": 0,
+      "bytes": 0
+    },
+    {
+      "routes": 1,
+      "leaves": 10,
+      "chain": false,
+      "label": "prompt",
+      "matches": 11,
+      "keys": 11,
+      "bytes": 352
+    },
+    {
+      "routes": 1,
+      "leaves": 10,
+      "chain": false,
+      "label": "read",
+      "matches": 0,
+      "keys": 11,
+      "bytes": 352
+    },
+    {
+      "routes": 1,
+      "leaves": 1001,
+      "chain": false,
+      "label": "prompt",
+      "matches": 1002,
+      "keys": 0,
+      "bytes": 0
+    },
+    {
+      "routes": 1,
+      "leaves": 1001,
+      "chain": false,
+      "label": "read",
+      "matches": 1002,
+      "keys": 0,
+      "bytes": 0
+    },
+    {
+      "routes": 3,
+      "leaves": 10,
+      "chain": true,
+      "label": "prompt",
+      "matches": 12,
+      "keys": 0,
+      "bytes": 0
+    },
+    {
+      "routes": 3,
+      "leaves": 10,
+      "chain": true,
+      "label": "read",
+      "matches": 12,
+      "keys": 0,
+      "bytes": 0
+    },
+    {
+      "routes": 13,
+      "leaves": 100,
+      "chain": false,
+      "label": "prompt",
+      "matches": 113,
+      "keys": 0,
+      "bytes": 0
+    },
+    {
+      "routes": 13,
+      "leaves": 100,
+      "chain": false,
+      "label": "read",
+      "matches": 113,
+      "keys": 0,
+      "bytes": 0
+    },
+    {
+      "routes": 12,
+      "leaves": 1000,
+      "chain": false,
+      "label": "prompt",
+      "matches": 1012,
+      "keys": 1012,
+      "bytes": 28270
+    },
+    {
+      "routes": 12,
+      "leaves": 1000,
+      "chain": false,
+      "label": "read",
+      "matches": 0,
+      "keys": 1012,
+      "bytes": 28270
+    },
+    {
+      "routes": 12,
+      "leaves": 1000,
+      "chain": false,
+      "label": "timeout",
+      "matches": 0,
+      "keys": 0,
+      "bytes": 0,
+      "timeoutMs": 5082
+    },
+    {
+      "routes": 12,
+      "leaves": 1000,
+      "chain": false,
+      "label": "after timeout",
+      "matches": 1012,
+      "keys": 1012,
+      "bytes": 28270
+    },
+    {
+      "routes": 12,
+      "leaves": 1000,
+      "chain": false,
+      "label": "interrupt",
+      "matches": 0,
+      "keys": 0,
+      "bytes": 0
+    },
+    {
+      "routes": 12,
+      "leaves": 1000,
+      "chain": false,
+      "label": "after interrupt",
+      "matches": 1012,
+      "keys": 1012,
+      "bytes": 28270
+    },
+    {
+      "routes": 12,
+      "leaves": 1000,
+      "chain": false,
+      "label": "obsolete format",
+      "matches": 1012,
+      "keys": 1012,
+      "bytes": 28270
+    },
+    {
+      "routes": 12,
+      "leaves": 1000,
+      "chain": false,
+      "label": "screened",
+      "matches": 0,
+      "keys": 0,
+      "bytes": 0
+    }
+  ]
+}

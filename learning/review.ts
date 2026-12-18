@@ -11,6 +11,7 @@ import { checkFeedbackScope, corroborate } from "./maintenance.ts"
 import { candidateFile, inactive, readCandidate, saveCandidate, supportingFeedback } from "./catalog.ts"
 import { readCases, targets, type ReplayCase } from "./examples.ts"
 import { rememberReview } from "../timeline/feedback.ts"
+import { capture, eventFields, trace } from "../timeline/trace.ts"
 
 const Name = Schema.String.check(Schema.isPattern(/^[\w-]+(?:\/[\w-]+)*$/))
 const Review = Schema.Struct({
@@ -71,6 +72,8 @@ async function review() {
     guide
   } = Schema.decodeUnknownSync(Review)(await Bun.stdin.json(), { onExcessProperty: "error" })
   const draft = ".lint-anything/drafts/" + name
+  eventFields({ family:"artifact", title: "Artifact review · " + name })
+  trace("lifecycle", { family:"artifact", action:"review", rule:name, candidate, correction, merge })
   const at = new Date().toISOString()
   const history = `.lint-anything/history/${name}/${at.replaceAll(":", "-")}.md`
   const directory = await mkdtemp(join(tmpdir(), "lint-anything-review-"))
@@ -189,11 +192,14 @@ async function review() {
     }
     report.push("", "Verified and activated " + name)
     await Bun.write(history, report.join("\n") + "\n")
+    trace("lifecycle", { family:"artifact", action:"activated", rule:name, history })
+    if (!previous.length && (origin === "automatic" || candidate)) eventFields({ learned:[name] })
     if (!previous.length && !merge.length) {
       rememberReview(name, at, { source: feedbackSource, session, candidate, sessions: proposal?.sessions })
     }
   } catch (error) {
     for (const path of changed.reverse()) await replace(path, originals.get(path))
+    trace("lifecycle", { family:"artifact", action:"rejected", rule:name, history })
     report.push(
       "",
       "Failed draft. Active policies retained: " + (previous.map((p) => p.name).join(", ") || "none"),
@@ -208,7 +214,7 @@ async function review() {
   }
 }
 
-review().catch((error) => {
+await capture("review", review).catch((error) => {
   console.error(error.message)
   process.exitCode = 1
 })

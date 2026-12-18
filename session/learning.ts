@@ -1,4 +1,5 @@
 import { hold, withCache } from "../timeline/private-cache.ts"
+import { trace, eventFields } from "../timeline/trace.ts"
 import type { Database } from "bun:sqlite"
 import { sessionRecurrence } from "../timeline/sessions.ts"
 import type { Question } from "../src/decision-model.ts"
@@ -371,6 +372,9 @@ async function offer(result: Classification, session: string, choices: Subject[]
 
 export async function learn(events: Event[], session: string, rules: Rule[], ask: Ask, prompt?: string) {
   const result = await classify(events, ask, true)
+  trace("learning", { family: "session", action: !result ? "No confirmed lesson" :
+    (result.restriction ?? 1) > .2 ? "Learning restricted or uncertain" : "Evaluate feedback",
+    adjudicated: result?.adjudicated, thresholds: { yes: .8, no: .2 } })
   if (!result) return
   if ((result.restriction ?? 1) > .2) return { restricted: (result.restriction ?? 0) >= .8 }
   return { guidance: await handoff(result, session, rules, ask, prompt) }
@@ -384,6 +388,8 @@ async function handoff(result: Classification, session: string, rules: Rule[], a
   })
   const objections: Subject[] = []
   const found = await resolveFeedback(result, choices, ask, objections)
+  trace("learning", { family: "session", rule: found?.id, action: found?.action ?? "Check for a distinct practice",
+    objections: objections.map(s => s.id) })
   const multi = (result.multiple ?? 1) > .2
   // A standing instruction in one clause cannot authorize a second
   // practice. Also route support for procedural proposals back through
@@ -398,8 +404,10 @@ async function handoff(result: Classification, session: string, rules: Rule[], a
   if (correction && found?.id && !active.includes(found.id)) active.push(found.id)
   if (found?.action === "repeat" && found.id) {
     const p = await proposal(found.id)
-    if (p?.status === "promoted" && p.evidence.every(e => e.session !== session))
+    if (p?.status === "promoted" && p.evidence.every(e => e.session !== session)) {
       sessionRecurrence(found.id, validate(rules).get(found.id)!, session)
+      eventFields({ repeats: [found.id] })
+    }
   }
   const review = active.length
     ? `Review existing session rule ${active.slice(0, 8).join(", ")} against this feedback, preserve unaffected examples and avoid duplicates.`

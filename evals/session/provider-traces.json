@@ -1,0 +1,42 @@
+{
+  "bun": "1.4.4",
+  "asks": 8,
+  "requests": 9,
+  "attempts": 10,
+  "splitBatches": [
+    64,
+    3
+  ],
+  "deduplicated": [
+    [
+      67,
+      3
+    ]
+  ],
+  "escalated": [
+    3,
+    67
+  ],
+  "combined": [
+    0.69,
+    0.69
+  ],
+  "oversized": "RequestTooLarge",
+  "cacheHits": 6,
+  "warmPadding": 4,
+  "allCached": true,
+  "retries": [
+    503,
+    200
+  ],
+  "refusal": "Declined",
+  "denied": "failed",
+  "absentAnswer": "missing",
+  "cancellation": "interrupted",
+  "attemptsMatchServer": true,
+  "privateMarkers": 0,
+  "selectors": [
+    "ok",
+    "error"
+  ]
+}

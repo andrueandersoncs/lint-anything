@@ -157,7 +157,7 @@ export function receive(hook: Hook) {
 
 // Consume only guidance that survived the latest completed assessment. Check
 // prompt, graph and turn again inside the same transaction as deduplication.
-export function resume(hook: Hook, rules: Rule[]) {
+export function resume(hook: Hook, rules: Rule[], onChannel?: () => void) {
   if (!hook.resume || hook.host !== "antigravity" || !hook.lastInput || !rules.length) return
   const session = hash(hook.host + ":" + hook.session)
   const versions = validate(rules)
@@ -166,31 +166,40 @@ export function resume(hook: Hook, rules: Rule[]) {
     if (!row) return
     const state: State = JSON.parse(row.state)
     if (!state.prompt || state.canceled || state.stopped || incomplete(state.events) ||
-        state.pendingGraph !== hash(JSON.stringify([...versions])) ||
         (hook.turn && state.turn !== hash(hook.turn)) ||
         state.events.findLast(e => e.kind === "prompt")?.text !== hook.lastInput) return
-    const guidance: string[] = []
-    const observations: Observation[] = []
-    const event = hash(session + ":resume:" + row.revision)
-    const waiting = new Map<string,Opportunity>()
-    for (const rule of rules) {
-      const group = state.active.filter(o => o.id === rule.id && o.version === versions.get(rule.id))
-      const op = group.find(o => o.pending)
-      if (op && !group.some(o => o.disclosed)) waiting.set(rule.id, op)
-    }
-    const selected = selectGuidance(rules, new Set(waiting.keys()))
-    for (const rule of rules) {
-      if (!selected.has(rule.id)) continue
-      const op = waiting.get(rule.id)!
-      delete op.pending
-      op.disclosed = true
-      guidance.push(rule.body)
-      observations.push({ rule: op.id, version: op.version, session, opportunity: op.key, event,
-        stage: state.events.at(-1)!.kind, verdict: "inconclusive", disclosed: true, intervened: false, resolves: false })
-    }
-    if (guidance.length) db.run("UPDATE live SET state=? WHERE id=?", [JSON.stringify(state), session])
-    return { guidance, observations }
+    // Record that the host offered a valid delivery channel even when the
+    // original rules had nothing pending. An edited rule may need this slot.
+    onChannel?.()
+    if (state.pendingGraph !== hash(JSON.stringify([...versions]))) return
+    const result = consumePending(state, rules, versions, session, hash(session + ":resume:" + row.revision))
+    if (result.guidance.length) db.run("UPDATE live SET state=? WHERE id=?", [JSON.stringify(state), session])
+    return result
   })
+}
+
+// Both the host and the dashboard consume pending instructions on their own
+// state. Only the host may persist the result or credit a delivery.
+export function consumePending(state: State, rules: Rule[], versions: Map<string, string>, session: string, event: string) {
+  const guidance: string[] = []
+  const observations: Observation[] = []
+  const waiting = new Map<string, Opportunity>()
+  for (const rule of rules) {
+    const group = state.active.filter(o => o.id === rule.id && o.version === versions.get(rule.id))
+    const op = group.find(o => o.pending)
+    if (op && !group.some(o => o.disclosed)) waiting.set(rule.id, op)
+  }
+  const selected = selectGuidance(rules, new Set(waiting.keys()))
+  for (const rule of rules) {
+    if (!selected.has(rule.id)) continue
+    const op = waiting.get(rule.id)!
+    delete op.pending
+    op.disclosed = true
+    guidance.push(rule.body)
+    observations.push({ rule: op.id, version: op.version, session, opportunity: op.key, event,
+      stage: state.events.at(-1)!.kind, verdict: "inconclusive", disclosed: true, intervened: false, resolves: false })
+  }
+  return { guidance, observations }
 }
 
 // A parallel proposal can arrive before the first decision returns. Merge

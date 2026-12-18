@@ -7,6 +7,7 @@ import { overlap, policySummaries } from "./maintenance.ts"
 import { expireFeedback, rememberPrompt } from "../timeline/feedback.ts"
 import { runHook } from "../session/runtime.ts"
 import { safeText } from "../session/privacy.ts"
+import { trace } from "../timeline/trace.ts"
 import type { Hook } from "../session/types.ts"
 
 const guidance = {
@@ -54,6 +55,8 @@ async function prompt({ event, session, transcript, start }: Hook) {
     const result = await Effect.runPromise(
       detect(context).pipe(Effect.provide(DecisionModel.layer()), Effect.timeout("5 seconds"))
     )
+    trace("learning", { family: "artifact", action: result?.action ?? "unavailable",
+      rule: result?.candidate, probabilities: result?.probabilities })
     if (result) return {
       // Mint the private reference only if the combined hook uses it.
       get guidance() { return instruction(result, session, context.prompt, transcript) },

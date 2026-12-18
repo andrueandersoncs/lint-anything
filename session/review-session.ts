@@ -4,6 +4,7 @@ import { Schema } from "effect"
 import { checkFeedbackScope } from "../learning/maintenance.ts"
 import { claim, peek, withCache } from "../timeline/private-cache.ts"
 import { sessionLearned } from "../timeline/sessions.ts"
+import { capture, eventFields, trace } from "../timeline/trace.ts"
 import { checkCurrent, feedbackEvidence, passageKeys, recordedPassages, rememberPassages, verifyParaphrase, type Lead } from "./learning.ts"
 import { Extract, extract, verifyObservation } from "./live-practices.ts"
 import {
@@ -58,6 +59,7 @@ async function record(input: typeof Record.Type) {
   })
   if (lead.action === "conflict" && old) {
     await save({ ...old, status: "conflicted" })
+    trace("lifecycle", { family: "session", rule: id, action: "conflict", status: "conflicted", support: old.evidence.length })
     return console.log("Conflicted. Do not promote.")
   }
   if (lead.action !== "candidate" && lead.action !== "direct") throw new Error("Not supporting feedback")
@@ -65,6 +67,7 @@ async function record(input: typeof Record.Type) {
   if (old?.evidence.some(e => e.incident === lead.incident || (lead.principle && e.session === session)) ||
       copies && passageKeys(lead.text).some(k => copies.has(k))) {
     await save()
+    trace("lifecycle", { family: "session", rule: id, action: "duplicate", support: old?.evidence.length ?? 0 })
     return console.log("Already recorded")
   }
   verifyTraces(examples)
@@ -85,6 +88,7 @@ async function record(input: typeof Record.Type) {
     evidence: [...old?.evidence ?? [], { session, incident: lead.incident, origin: lead.origin, scope, examples }]
   }
   await save(p)
+  trace("lifecycle", { family:"session", rule:id, action:"recorded", status:p.status, ready:ready(p), support:p.evidence.length })
   console.log(proposalFile(id), ready(p) ? "Ready for verification." : "Inactive. Needs independent support.")
 }
 
@@ -161,6 +165,7 @@ async function verify(request: Verification) {
     await assess(request, report, history)
   } catch (error) {
     await replace(history, [...report, "", "Rejected. Previous version retained.", ""].join("\n"))
+    trace("lifecycle", { family:"session", rule:id, action:"rejected", history })
     throw error
   }
 }
@@ -276,14 +281,22 @@ async function assess(request: Verification, report: string[], history: string) 
     }
     changes.set(examplesFile(id), JSON.stringify(all, null, 2) + "\n")
   }, 120_000)
-  if (action === "replay") return
+  if (action === "replay") {
+    trace("lifecycle", { family: "session", rule: id, action: "replay passed", activated: false })
+    return
+  }
   if (!Bun.deepEquals(before, await loadRules())) throw new Error("Active rules changed during replay")
   if (action === "optimize") report.push("", "## Selected draft", "", "~~~~", changes.get(draft + "/rule.md")!, "~~~~")
   changes.set(history, [...report, "", action === "optimize" ? "Draft only. Final verification required." :
     "Verified and activated " + id, ""].join("\n"))
   await commit(originals, changes)
-  if (action === "review" && !original && p && p.evidence.every(e => e.origin === "live"))
+  if (action === "review" && !original && p && p.evidence.every(e => e.origin === "live")) {
     sessionLearned(id, versions.get(id)!, p.evidence.map(e => e.session))
+    eventFields({ learned: [id], versions: { [id]: versions.get(id)! } })
+  }
+  for (const rule of updates) trace("lifecycle", { family: "session", rule: rule.id,
+    action: action === "optimize" ? "optimized" : "activated", history })
+  for (const rule of remove) trace("lifecycle", { family: "session", rule, action: "retired", history })
   console.log(history)
 }
 
@@ -301,9 +314,18 @@ async function readRequest() {
 }
 
 try {
-  const request = await readRequest()
-  await exclusive(() => request.action === "extract" ? extract(request) :
-    request.action === "record" ? record(request) : verify(request))
+  await capture("review", async () => {
+    const request = await readRequest().catch(error => {
+      trace("lifecycle", { family: "session", action: "invalid request", phase: "decode" })
+      throw error
+    })
+    eventFields({ title: request.action + ("id" in request ? " · " + request.id : ""),
+      ...("session" in request ? { session: request.session } : {}) })
+    if (request.action !== "extract")
+      trace("lifecycle", { family: "session", rule: request.id, action: request.action })
+    return exclusive(() => request.action === "extract" ? extract(request) :
+      request.action === "record" ? record(request) : verify(request))
+  }, { family: "session" })
 } catch (error) {
   console.error(error instanceof Error && error.name === "Error" && safeMessage(error.message)
     ? error.message : "Invalid or unavailable session review. Check the request, evidence and decision model.")

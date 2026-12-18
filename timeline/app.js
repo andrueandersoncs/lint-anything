@@ -2,6 +2,7 @@ import { el, icon, format, shortDate, date } from "./dom.js"
 import { recentFixes } from "./inspection.js"
 import { sample, sampleReview, sampleFixes } from "./example.js"
 import { showSessions } from "./session-view.js"
+import { traceExplorer } from "./trace-view.js"
 
 const $ = selector => document.querySelector(selector)
 const isExample = new URLSearchParams(location.search).has("example")
@@ -9,13 +10,32 @@ const viewerKey = () => new URLSearchParams(location.hash.slice(1)).get("view")
 const viewer = viewerKey()
 const home = location.pathname + location.search + (viewer ? "#view=" + encodeURIComponent(viewer) : "")
 const ruleURL = name => home + (viewer ? "&rule=" : "#") + encodeURIComponent(name)
+const traceURL = home + "&traces=1"
+const traces = traceExplorer($("#traces"), request, () => {
+  if (history.state?.fromImpact) history.back()
+  else {
+    history.replaceState(null, "", home)
+    navigate()
+  }
+})
+// Keep the session selection, filters and any feedback text out of URLs.
+function openTrace(filter) {
+  history.replaceState({ ...history.state, y: scrollY }, "")
+  history.pushState({ fromImpact: true, filter }, "", traceURL)
+  navigate()
+}
+function inspectMetric(label, filter, className = "trace-inspect") {
+  const button = el("button", className, label, icon("right"))
+  button.onclick = () => openTrace(filter)
+  return button
+}
 const pageSize = 10
 let data, rows = [], page = 0
 let period = "total", sort = "fixes", direction = -1
 
 // Daily totals and a single keyboard stop for each chart. Arrow keys inspect
 // individual days, including days with no activity.
-function metric(kind, label, value, days, counts, description) {
+function metric(kind, label, value, days, counts, description, since) {
   const values = days.map(day => counts.get(day) ?? 0)
   const max = Math.max(1, ...values)
   const total = values.reduce((n, c) => n + c, 0)
@@ -57,7 +77,8 @@ function metric(kind, label, value, days, counts, description) {
   }
   inspect(index)
   const legend = el("div", "legend", shortDate(Date.parse(days[0])), caption, shortDate(Date.parse(days.at(-1))))
-  return el("section", "metric " + kind, el("h2", "", icon(kind), label),
+  const title = isExample ? label : inspectMetric(label, { metric: kind, since, scope: "artifact" })
+  return el("section", "metric " + kind, el("h2", "", icon(kind), title),
     el("strong", "", format(value)), el("p", "", description), plot, legend)
 }
 
@@ -80,7 +101,9 @@ function overview(requested = 0) {
     catalogue.set(entry.rule, entry)
   }
   rows = Array.from(catalogue.values())
-  showSessions($("#sessions"), data.sessions, period, days[0])
+  const since = period === "total" ? undefined : days[0]
+  showSessions($("#sessions"), data.sessions, period, days[0], isExample ? undefined :
+    filter => openTrace({ scope: "session", since, ...filter }))
   const withSessions = !$("#sessions").hidden
   $("#artifacts").hidden = !withSessions || !rows.length
   $("#metrics").hidden = withSessions && !rows.length
@@ -88,9 +111,9 @@ function overview(requested = 0) {
   const fixed = rows.reduce((sum, r) => sum + r.fixes, 0)
   $("#metrics").replaceChildren(
     metric("learned", "Rules discovered and verified", found, days, discoveries,
-      "Learned automatically from your feedback."),
+      "Learned automatically from your feedback.", since),
     metric("fixed", "Agent mistakes caught and fixed", fixed, days, new Map(daily.map(r => [r.day, r.count])),
-      "Flagged by lint-anything, fixed by your agents and rechecked."))
+      "Flagged by lint-anything, fixed by your agents and rechecked.", since))
   for (const button of $("#ranges").children) button.setAttribute("aria-pressed", String(button.dataset.range === period))
   $("#message").hidden = Boolean(rows.length) || withSessions
   $("#workspace").hidden = !rows.length
@@ -118,7 +141,7 @@ function showRules(requested) {
     const by = sort === "fixes" ? a.fixes - b.fixes : (a[sort] ?? "").localeCompare(b[sort] ?? "")
     return direction * by || a.rule.localeCompare(b.rule)
   })
-  for (const button of document.querySelectorAll("thead button")) {
+  for (const button of document.querySelectorAll("#workspace thead button")) {
     const on = button.dataset.sort === sort
     button.parentElement.setAttribute("aria-sort", on ? (direction > 0 ? "ascending" : "descending") : "none")
     button.querySelector("svg")?.remove()
@@ -233,6 +256,9 @@ async function showReview(rule) {
   $("#rule-status").textContent = rule.active ? "Active" : "Inactive"
   $("#rule-status").className = rule.active ? "active" : ""
   $("#rule-summary").textContent = rule.summary || rule.rule
+  $("#rule-trace").replaceChildren()
+  if (!isExample) $("#rule-trace").append(inspectMetric("Inspect decision traces",
+    { rule: rule.rule, scope: "artifact" }))
   ruleImpact(rule.rule)
   const loading = el("p", "", "Reading the initial review…")
   $("#evidence").replaceChildren(el("h2", "", rule.discoveredAt ? "How this rule was learned" : "Rule origin"), loading)
@@ -257,11 +283,21 @@ function navigate() {
   const url = location.pathname + location.search + location.hash
   const selected = url === home ? null : rows.find(row => ruleURL(row.rule) === url)
   const state = history.state
+  const tracing = !isExample && url === traceURL
+  $("#trace-link").hidden = isExample || tracing
+  $("#traces").hidden = !tracing
   $("#detail").hidden = !selected
-  $("#dashboard").hidden = Boolean(selected)
+  $("#dashboard").hidden = Boolean(selected) || tracing
   $("#evidence").replaceChildren()
   $("#recent-fixes").replaceChildren()
   $("#recent-fixes").hidden = true
+  if (tracing) {
+    document.title = "Decision traces · " + data.project
+    window.scrollTo(0, 0)
+    traces.open(state?.filter)
+    return
+  }
+  traces.close()
   if (selected) {
     showReview(selected)
     $("#rule-summary").focus({ preventScroll: true })
@@ -297,6 +333,9 @@ $("#back").onclick = event => {
 const locked = new Error("Dashboard link missing or expired")
 function showLocked() {
   data = null
+  traces.close()
+  $("#traces").hidden = true
+  $("#trace-link").hidden = true
   $("#detail").hidden = true
   $("#dashboard").hidden = false
   $("#workspace").hidden = true
@@ -311,18 +350,25 @@ function showLocked() {
     el("p", "", "Use the link printed when you started this server. Each restart creates a new link."))
 }
 
-async function request(url) {
+async function request(url, payload) {
   const headers = { "X-Lint-Anything": "timeline" }
   if (viewer) headers["X-Lint-Anything-View"] = viewer
-  const response = await fetch(url, { headers })
+  const options = { headers }
+  if (payload) {
+    options.method = "POST"
+    headers["Content-Type"] = "application/json"
+    options.body = JSON.stringify(payload)
+  }
+  const response = await fetch(url, options)
   if (response.status === 403) throw locked
-  if (!response.ok) throw new Error()
+  if (!response.ok) throw new Error((await response.json().catch(() => null))?.error || "Could not read the project.")
   return response.json()
 }
 
 async function load() {
   $("#refresh").disabled = true
   try {
+    if (!$("#traces").hidden) return await traces.refresh()
     const refreshingTable = data && !$("#dashboard").hidden
     data = isExample ? sample() : await request("/timeline")
     $("#project").replaceChildren(icon("repo"), el("span", "", data.project))
@@ -342,6 +388,13 @@ async function load() {
 $(".search").prepend(icon("search"))
 $("#search").oninput = $("#filter").onchange = () => showRules(0)
 $("#refresh").append(icon("refresh"))
+$("#trace-link").prepend(icon("trace"))
+$("#trace-link").href = traceURL
+$("#trace-link").onclick = event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  openTrace()
+}
 $("#refresh").onclick = load
 $("#help").prepend(icon("help"))
 $("#help").onclick = () => $("#guide").showModal()
@@ -349,7 +402,7 @@ for (const close of document.querySelectorAll("dialog form button")) close.appen
 for (const button of $("#ranges").children) {
   button.onclick = () => { if (data) { period = button.dataset.range; overview() } }
 }
-for (const button of document.querySelectorAll("thead button")) {
+for (const button of document.querySelectorAll("#workspace thead button")) {
   button.onclick = () => {
     const field = button.dataset.sort
     direction = sort === field ? -direction : field === "rule" ? 1 : -1

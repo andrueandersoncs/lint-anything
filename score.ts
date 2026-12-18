@@ -1,4 +1,5 @@
 #!/usr/bin/env bun
+import { capture, trace } from "./timeline/trace.ts"
 // The lint-anything skill's score script, bundled to skills/lint-anything/scripts/score.js. Scores a policy
 // against the code labeled for it in .lint-anything/labels/<policy>.jsonl, from the project root:
 //   bun score.js <policy>                  the policy in .lint-anything/rules/<policy>.md
@@ -125,6 +126,7 @@ const program = Effect.gen(function*() {
   if (name === undefined || name.startsWith("-") || extra.length > 0) return yield* new UsageError({ message: usage })
   const fs = yield* FileSystem.FileSystem
   const read = (path: string) => fs.readFileString(path).pipe(Effect.mapError(() => new UsageError({ message: `cannot read ${path}` })))
+  trace("lifecycle", { family:"artifact", action:"score", rule:name })
   const activePath = `${rulesDirectory}/${name}.md`
   const draftOnly = candidatePath !== undefined && !(yield* fs.exists(activePath))
   const basePath = draftOnly ? candidatePath : activePath
@@ -154,10 +156,10 @@ const program = Effect.gen(function*() {
     (price === undefined ? `price unknown for ${model.target.name}` : `$${(spent.inputTokens * price).toFixed(4)}`))
 })
 
-program.pipe(
+await capture("score", () => program.pipe(
   Effect.provide(Layer.mergeAll(DecisionModel.layer(cacheDirectory), BunServices.layer)),
   Effect.catch((error) =>
     Console.error(`error: ${"message" in error ? error.message : String(error)}`).pipe(Effect.andThen(Effect.sync(() => (process.exitCode = 2))))
   ),
   Effect.runPromise
-)
+))

@@ -73,7 +73,7 @@ export async function trial(mode: Mode, study: Study = "initial") {
   const saved: Ledger | undefined = mode === "replay" ? await file.json() : undefined
   const pin = archived[study]
   const allowed = pin && pin.replay.includes(source) && saved?.source === pin.source
-  if (saved && (source !== saved.source && !allowed || saved.model !== model)) throw Error("Unexpected source or model")
+  if (saved && (source !== saved.source && !allowed || saved.model !== model)) throw Error("Unexpected source or model " + source)
   const send = live ? await provider() : undefined
   const data: Ledger = {model, source, bun: Bun.version, started: new Date().toISOString(), rows: []}
   const save = async () => { if (live) await Bun.write(file, JSON.stringify(data) + "\n") }

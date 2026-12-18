@@ -4,6 +4,7 @@ import { join } from "node:path"
 import { Cause, Config, Context, Effect, flow, Layer, Option, Redacted, Ref, Result, Runtime, Schedule, Schema, Semaphore } from "effect"
 import { FetchHttpClient, HttpClient, HttpClientError, HttpClientRequest } from "effect/http"
 import { maxImageBytes, maxMediaBytes, mediaBase64, type MediaKind, mediaKinds, mediaNoun, type Medium, readMedium } from "./media.ts"
+import { answered, batch, observe, provider, trackAttempt, type ModelTrace, type ProviderTrace, type RequestTrace } from "./model-trace.ts"
 
 /**
  * One yes/no question: `instructions` is what the decision model judges, and `criteria` say what a yes
@@ -773,6 +774,14 @@ export class DecisionModel extends Context.Service<DecisionModel, {
     )
 }
 
+const make = Effect.fnUntraced(function*(target: Target, cacheDirectory: string | undefined) {
+  const model = yield* makeProvider(target, cacheDirectory)
+  return DecisionModel.of({
+    ...model,
+    ask: observe((source, state, questions, trace) => model.ask(source, state, questions, provider(trace, target)))
+  })
+})
+
 const makeCascade = Effect.fnUntraced(function*(
   primaryTarget: Target,
   secondaryTarget: Target,
@@ -782,8 +791,8 @@ const makeCascade = Effect.fnUntraced(function*(
   const low = options?.low ?? 0.10
   const high = options?.high ?? 0.90
   const combine = options?.combine ?? ((a: number, b: number) => (a + b) / 2)
-  const primary = yield* make(primaryTarget, cacheDirectory)
-  const secondary = yield* make(secondaryTarget, cacheDirectory)
+  const primary = yield* makeProvider(primaryTarget, cacheDirectory)
+  const secondary = yield* makeProvider(secondaryTarget, cacheDirectory)
   return DecisionModel.of({
     target: {
       ...primary.target,
@@ -791,8 +800,10 @@ const makeCascade = Effect.fnUntraced(function*(
       cacheKey: `${primary.target.cacheKey}+${secondary.target.cacheKey}`,
       inputTokenPrice: undefined
     },
-    ask: Effect.fn("DecisionModel.cascade.ask")(function*(source, state, questions) {
-      const first = [...(yield* primary.ask(source, state, questions))]
+    ask: observe(Effect.fn("DecisionModel.cascade.ask")(function*(
+      source: string, state: string, questions: readonly Question[], trace?: ModelTrace
+    ) {
+      const first = [...(yield* primary.ask(source, state, questions, provider(trace, primaryTarget)))]
       const escalate: Array<number> = []
       first.forEach((result, index) => {
         if (Result.isSuccess(result) && result.success >= low && result.success <= high) {
@@ -800,7 +811,8 @@ const makeCascade = Effect.fnUntraced(function*(
         }
       })
       if (escalate.length === 0) return first
-      const second = yield* secondary.ask(source, state, escalate.map((index) => questions[index]!))
+      const second = yield* secondary.ask(source, state, escalate.map((index) => questions[index]!),
+        provider(trace, secondaryTarget, escalate))
       escalate.forEach((origIndex, subIndex) => {
         const a = first[origIndex]!
         const b = second[subIndex]!
@@ -809,7 +821,7 @@ const makeCascade = Effect.fnUntraced(function*(
         }
       })
       return first
-    }),
+    }), { low, high, combine: options?.combine ? "custom" : "mean" }),
     stats: Effect.map(Effect.all([primary.stats, secondary.stats]), ([a, b]) => {
       const merged = new Map<string, Usage>(a)
       for (const [source, usage] of b) {
@@ -820,21 +832,24 @@ const makeCascade = Effect.fnUntraced(function*(
   })
 })
 
-const make = Effect.fnUntraced(function*(target: Target, cacheDirectory: string | undefined) {
+const makeProvider = Effect.fnUntraced(function*(target: Target, cacheDirectory: string | undefined) {
   const wire = wires[target.format]
   const { token } = target
-  const client = (yield* HttpClient.HttpClient).pipe(
+  const base = (yield* HttpClient.HttpClient).pipe(
     HttpClient.mapRequest(flow(
       token === undefined ? (request) => request : HttpClientRequest.setHeader(...wire.keyHeader(Redacted.value(token))),
       HttpClientRequest.acceptJson
     )),
-    HttpClient.filterStatusOk,
+    HttpClient.filterStatusOk
+  )
+  const clientFor = (request?: RequestTrace) => base.pipe(
     // The body is read within the attempt (the response keeps it for decoding), so a stalled body
     // times out, and is retried, like a stalled response. When a 429 carries Google's JSON `retryDelay`
     // without a `Retry-After` header, wait it out so the next attempt respects the quota window.
     HttpClient.transformResponse(flow(
       Effect.tap((response) => response.text),
       Effect.timeout(attemptTimeout),
+      work => request ? trackAttempt(request, work) : work,
       Effect.tapError((error) => {
         if (!HttpClientError.isHttpClientError(error) || error.reason._tag !== "StatusCodeError") return Effect.void
         const { response } = error.reason
@@ -851,6 +866,7 @@ const make = Effect.fnUntraced(function*(target: Target, cacheDirectory: string 
     )),
     HttpClient.retryTransient({ schedule: Schedule.exponential(500), times: attemptRetries })
   )
+  const client = clientFor()
 
   const cache = cacheDirectory === undefined ? undefined : yield* Effect.acquireRelease(
     Effect.try({
@@ -943,12 +959,15 @@ const make = Effect.fnUntraced(function*(target: Target, cacheDirectory: string 
     source: string,
     state: string,
     request: Planned<A>,
-    media: ReadonlyMap<string, Medium>
+    media: ReadonlyMap<string, Medium>,
+    capture?: (body: string) => RequestTrace
   ) {
-    const post = (body: string) =>
-      HttpClientRequest.post(target.url).pipe(
+    let sent: RequestTrace | undefined
+    const post = (body: string) => {
+      sent = capture?.(body)
+      return HttpClientRequest.post(target.url).pipe(
         HttpClientRequest.bodyText(body, "application/json"),
-        client.execute,
+        (sent ? clientFor(sent) : client).execute,
         Effect.flatMap((response) => response.json),
         Effect.flatMap(wire.decode),
         Effect.catch((error) =>
@@ -958,12 +977,21 @@ const make = Effect.fnUntraced(function*(target: Target, cacheDirectory: string 
               : Effect.flatMap(failureMessage(target.name, error), (message) => Effect.fail(new DecisionModelError({ message }))))
         )
       )
+    }
     const reply: Reply = yield* record(source, { requests: 1 }).pipe(
       Effect.andThen(bodyOf(state, request, media)),
       Effect.flatMap(post),
       permits.withPermit
     )
     yield* record(source, reply.inputTokens === undefined ? { unmetered: 1 } : { inputTokens: reply.inputTokens })
+    if (sent) {
+      sent.tokens = reply.inputTokens ?? null
+      request.questions.forEach(({ id }, i) => {
+        const answer = reply.answers.get(id)
+        sent!.scores[i] = typeof answer === "number" ? answer : null
+        sent!.errors[i] = answer === undefined ? "missing" : answer === "declined" ? "Declined" : null
+      })
+    }
     const answers: Array<{ readonly value: A; readonly answer: number | "declined" }> = []
     for (const { id, value } of request.questions) {
       const answer = reply.answers.get(id)
@@ -979,17 +1007,26 @@ const make = Effect.fnUntraced(function*(target: Target, cacheDirectory: string 
    * Answers each question for `source`: from the cache when it has one, otherwise by sending the misses and
    * caching their answers. Results follow `questions` order.
    */
-  const ask = Effect.fn("DecisionModel.ask")(function*(source: string, state: string, questions: ReadonlyArray<Question>) {
+  const ask = Effect.fn("DecisionModel.ask")(function*(
+    source: string, state: string, questions: ReadonlyArray<Question>, trace?: ProviderTrace
+  ) {
     const media = yield* readMedia(questions)
     const mediaOf = (question: Question) => (question.media ?? []).map((path) => media.get(path)!)
     const prints = questions.map((question) => mediaPrint(mediaOf(question)))
     const results: Array<Result.Result<number, Unanswered>> = []
+    const save = (index: number, answer: Result.Result<number, Unanswered>) => {
+      results[index] = answer
+      if (trace) answered(trace, index, answer)
+    }
     const misses: Array<number> = []
     const cached = cache === undefined ? [] : yield* cache.get(state, questions, prints)
     questions.forEach((_, index) => {
       const answer = cached[index]
       if (answer === undefined) misses.push(index)
-      else results[index] = Result.succeed(answer)
+      else {
+        save(index, Result.succeed(answer))
+        if (trace) trace.cached.push(trace.indices[index]!)
+      }
     })
     if (misses.length < questions.length) yield* record(source, { cached: questions.length - misses.length })
     // Media the model can't take stop the run before anything is sent; media too large to send leave
@@ -1001,7 +1038,7 @@ const make = Effect.fnUntraced(function*(target: Target, cacheDirectory: string 
       if (untaken !== undefined) return yield* notTaken(untaken)
       const tooMuch = mediaTooLarge(shown)
       if (tooMuch === undefined) sendable.push(index)
-      else results[index] = Result.fail(tooMuch)
+      else save(index, Result.fail(tooMuch))
     }
     // Deduplicate identical misses within this call so repeated items aren't asked twice in one batch.
     const uniqueSendable: Array<number> = []
@@ -1017,6 +1054,7 @@ const make = Effect.fnUntraced(function*(target: Target, cacheDirectory: string 
         duplicates.set(slot, [index])
       } else {
         duplicates.get(leader)!.push(index)
+        if (trace) trace.duplicates.push([trace.indices[index]!, trace.indices[uniqueSendable[leader]!]!])
       }
     }
     // Joint-attention System One models (such as Clef) lose substantial accuracy on 1-item warm-cache
@@ -1060,13 +1098,19 @@ const make = Effect.fnUntraced(function*(target: Target, cacheDirectory: string 
     for (const { value, bytes } of oversized) {
       if (value < paddingOffset) continue
       const failure = Result.fail(tooLarge(bytes))
-      for (const index of duplicates.get(value - paddingOffset)!) results[index] = failure
+      for (const index of duplicates.get(value - paddingOffset)!) save(index, failure)
     }
+    // The provider's wire ids i0, i1, … are local to a request. Project them
+    // back through cache misses, duplicate leaders and cascade selection.
+    const originals = trace && [...paddingIndices.slice(0, paddingOffset), ...uniqueSendable].map(i => trace.indices[i]!)
     // `permits` bounds requests in flight across the run. Each request's answers are cached as it
     // returns, so a run that fails later keeps every answer it received. A declined question isn't
     // cached: it is asked again next run.
     yield* Effect.forEach(requests, (request) =>
-      send(source, state, request, media).pipe(Effect.tap((received) => {
+      send(source, state, request, media, trace && originals ? body => batch(trace, body,
+        request.questions.map(q => originals[q.value]!),
+        request.questions.filter(q => q.value < paddingOffset).map(q => originals[q.value]!)) : undefined
+      ).pipe(Effect.tap((received) => {
         const answered: Array<Answered> = []
         for (const { value, answer } of received) {
           if (value < paddingOffset) continue
@@ -1074,10 +1118,10 @@ const make = Effect.fnUntraced(function*(target: Target, cacheDirectory: string 
           const leader = targets[0]!
           if (answer === "declined") {
             const failure = Result.fail(declined)
-            for (const index of targets) results[index] = failure
+            for (const index of targets) save(index, failure)
           } else {
             const success = Result.succeed(answer)
-            for (const index of targets) results[index] = success
+            for (const index of targets) save(index, success)
             answered.push({ question: questions[leader]!, print: prints[leader]!, noul: answer })
           }
         }
@@ -1086,5 +1130,5 @@ const make = Effect.fnUntraced(function*(target: Target, cacheDirectory: string 
     return results
   })
 
-  return DecisionModel.of({ target, ask, stats: Ref.get(usage) })
+  return { target, ask, stats: Ref.get(usage) }
 })

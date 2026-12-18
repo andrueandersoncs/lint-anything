@@ -12,11 +12,12 @@ const base = import.meta.dir + "/"
 const raw = await Bun.file(base + "correction.json").text()
 const ledger: { digest:string; source:string; model:string; order:string[]; rows:Trial[] } = JSON.parse(raw)
 const source = hash((await Promise.all(inputs.map(name=>Bun.file(base+name).text()))).join("\0"))
-// The latest hook binds learning to the prompt and handles withdrawals.
-// Replay calls assess() directly and checks all its original batches.
-if (ledger.source !== "729dd5c9dfb8bda5" || !["729dd5c9dfb8bda5", "242f8f6b6e66f7d8", "cf3ff1b81f82e884"].includes(source) ||
+// Include the trace revision with its normal thresholds. Replay calls
+// assess() directly and checks all its original batches and interventions.
+if (ledger.source !== "729dd5c9dfb8bda5" ||
+    !["729dd5c9dfb8bda5", "242f8f6b6e66f7d8", "cf3ff1b81f82e884", "f0eded94747723b4"].includes(source) ||
     digest !== "65b609ccec9b34c3" || digest !== ledger.digest || ledger.model !== "gemini-decision-2")
-  throw Error("Frozen sources, plan or decision model changed")
+  throw Error("Frozen sources, plan or decision model changed " + source)
 const rows = new Map(ledger.rows.map(r=>[r.id,r]))
 if (jobs.length!==30 || rows.size!==jobs.length || ledger.rows.length!==jobs.length ||
     !Bun.deepEquals(ledger.order,jobs.map(j=>j.id))) throw Error("Incomplete schedule")

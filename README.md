@@ -84,7 +84,7 @@ Ask your agent to **“Learn from past sessions”**. Setup, live learning and t
 
 The [history workflow](skills/lint-anything/references/session.md#learn-from-past-sessions) looks for how you ask agents to work, including instructions inside ordinary tasks. A request to compare approaches, explain tradeoffs and get an independent review can suggest several rules. Your agent drafts each practice separately. The decision model checks it against the approved collection, including messages that never triggered discovery. It looks for support from independent sessions, temporary exceptions and changes of policy. Each explicitly approved worktree must belong to the same Git repository.
 
-The history helper keeps an encrypted snapshot of the screened fields locally for up to 24 hours for this search. A search can require one model decision request per field per practice, plus discovery and scope checks. The live prompt hook never scans your history. Historical lessons earn no live impact credit.
+The history helper keeps an encrypted snapshot of the screened fields locally for up to 24 hours for this search. If [decision trace capture](#decision-traces) is on, the journal can also retain every field sent to the decision model in plain text for the selected 1–30 days. Pause capture before importing to avoid making this separate copy. A search can require one model decision request per field per practice, plus discovery and scope checks. The live prompt hook never scans your history. Historical lessons earn no live impact credit.
 
 ### Session evidence and limits
 
@@ -122,7 +122,7 @@ The dashboard opens with all-time totals. Choose 7, 30 or 90 days to narrow the 
 
 Under **Recent fixes**, expand a file to compare the flagged code with what passed on recheck. The newest saved fix opens automatically. Highlights show what the agent edited. The model may have judged the whole file without pinpointing one line.
 
-The agent reports which session ran the review. Older rules may have only the agent’s summary, or no review at all. Use the full local URL printed at launch and keep it private. The link includes a temporary access token after `#view=`. Anyone on this machine with the link can read this project’s dashboard, including saved messages and code, until the viewer stops. The example works without the token.
+The agent reports which session ran the review. Older rules may have only the agent’s summary, or no review at all. Use the full local URL printed at launch and keep it private. The link includes a temporary access token after `#view=`. Until the viewer stops, anyone on this machine with the link can read saved messages and code, change capture settings, manage annotations, clear traces and request fresh scoring using the configured provider. The example works without the token.
 
 | Metric | What counts |
 | --- | --- |
@@ -131,11 +131,27 @@ The agent reports which session ran the review. Older rules may have only the ag
 
 Each verified finding counts once. Two rules can flag one edit. The agent reports authorship, so missing or incorrect reports affect the total. Manual CLI runs, example replays and later unrelated passes add nothing. Selectors need stable item IDs and unambiguous locations. A missing item, unchanged text, an uncertain verdict or a new rule version cannot verify a fix.
 
-**What stays local.** The viewer listens on `127.0.0.1` and reads local data without running selectors or asking a model. Discovery dates come from review records in `.lint-anything/history/`. Earlier candidate promotions can count. Older direct reviews without an origin stay unclassified.
+**What stays local.** The viewer listens on `127.0.0.1`. Browsing and offline replay stay local. Only an explicitly confirmed fresh replay asks a decision model for new scores. Discovery dates come from review records in `.lint-anything/history/`. Earlier candidate promotions can count. Older direct reviews without an origin stay unclassified.
 
 Fix counts start with the updated Stop hook in this checkout. The Git-ignored `.lint-anything/cache/impact.sqlite` keeps daily counts per rule for 90 UTC days. On the next credited fix, older counts roll into one total per rule. Pending checks hold hashes and one-use keys for encrypted samples. Unused checks expire after 30 minutes and the next write removes them. This database keeps no source text, file locations, raw session IDs or event log. Removing it resets fix counts and disconnects the samples.
 
 **Local code samples.** The Stop hook can temporarily cache up to 12 encrypted selector inputs per run in `~/.cache/lint-anything/feedback/`. It samples text with file locations up to 32,768 characters and skips media, common sensitive paths and likely credentials. Filtering is best effort. After a confirmed, passing recheck it keeps up to three recent examples per rule for 90 UTC days in this private cache. Each contains the location, date, rule criterion and up to 12 lines of plain text per side. Large edits and earlier fixes may have counts only. Session start or the next private cache write removes expired data. Remove this directory to clear both samples and cached feedback for all checkouts.
+
+### Decision traces
+
+Open **Project impact → Decision traces → Capture settings**. Turn on **Capture future events** in the checkout where the hooks run. Run a task, then refresh the dashboard. Capture starts off. Existing impact totals cannot reconstruct past decisions. For development, launch the viewer with `bun timeline/server.ts` from the checkout root.
+
+- **Sessions** includes silent events. Select an event to see the evidence available then, the matching graph, the decision-model requests and the host response. Follow a shared child through all its parents. Check which scores were requested or reused, which paths were pruned and whether a reminder actually left the hook. A host response alone cannot prove the agent read it.
+- **Model requests** lets you inspect shared inputs, individual questions, yes and no criteria, scores, cache hits, provider batches, retries, timing and reported usage. Missing usage stays unknown. Estimates cover the decision model only. The Gemini Decision 2 estimate assumes $0.10 per million input tokens. Agent usage and account billing are separate.
+- **Rule lifecycle** links saved candidates, drafts, examples, review results and active rules to recorded decisions. Project files show their current contents and modification times. The viewer leaves unused final examples sealed.
+- **Rule spam** shows messages, repeated or overlapping guidance, learning offers, interventions and character counts. Select a turn and judge relevance in context. **Annotations** links a judgment to the original event, rule or question. Saving an evaluation example exports a private JSON file. Labels and replay edits never modify rules.
+- **Replay session** compares the captured session with proposed changes to rule text, matching conditions, parents, conflicts, evidence, thresholds or traversal. Offline replay uses recorded answers only when the questions and evidence match. Missing scores stay visible. For new answers, select a configured provider or supported model version and confirm sending the retained session evidence and proposed rules. Fresh scoring can incur charges and stops at 512 planned requests or two minutes. If the session changes, refresh and review the new events first.
+
+Replay holds the observed agent actions fixed. It recomputes session decisions, including late guidance and interventions. It never executes tools or artifact selectors, reruns learning, predicts an alternate agent response or changes impact totals. See the [installed dashboard checks](evals/session/decision-traces.md).
+
+**Local retention.** Capture records future hook and supported helper runs, including learning and history checks. Manual CLI runs are outside its scope. Traces contain plain-text model inputs, potentially including code, prompts, replies and authorized historical excerpts. The recorder uses the existing evidence without another content-screening pass. It omits authorization headers, private handoff keys and attachment contents. Keep exported files private.
+
+The checkout has a private SQLite journal under `~/.cache/lint-anything/traces/`. It retains up to 2,000 events or 64 MiB of event and annotation data, whichever limit comes first. Oversized events show gaps. Retention defaults to seven days, adjustable from one to 30. Expired entries disappear from view and are removed on the next write or dashboard index load. Pause capture to stop future recording. **Clear trace history** removes retained events and annotations for this checkout and leaves the capture setting, project files and impact totals intact.
 
 ## Automatic learning
 

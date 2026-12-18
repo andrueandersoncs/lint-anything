@@ -1,0 +1,173 @@
+/* Decision traces share the impact page's typography and color tokens. */
+.trace-link, .trace-inspect { display: inline-flex; align-items: center; gap: 6px }
+.trace-link { color: var(--accent) }
+.trace-link svg, .trace-inspect svg { width: 16px; height: 16px }
+.trace-inspect { text-align: left; font-weight: inherit; letter-spacing: inherit }
+.trace-inspect svg { color: var(--muted) }
+#rule-trace .trace-inspect, .observation .trace-inspect { margin-top: 12px; color: var(--accent) }
+.observed button, .observation li button { display: block; text-align: left; min-width: 0 }
+.observed button:first-child strong { color: var(--accent) }
+.observed button:nth-child(5) strong, .observation li.resolved button:last-child { color: var(--green) }
+.observed button:hover span { color: var(--ink); text-decoration: underline; text-underline-offset: 3px }
+.observation li button { color: var(--ink) }
+.observation li button:hover { color: var(--accent) }
+#traces {
+  --soft: #17191b;
+  --raised: #222629;
+  --edge: #43494b;
+  --warm: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  --positive: color-mix(in srgb, var(--green) 7%, var(--surface));
+  color: var(--ink);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  margin-top: 30px;
+  margin-bottom: 64px;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0,1fr);
+}
+#traces h1 { margin-bottom: 6px; font-size: clamp(26px, 3.3vw, 35px) }
+#traces h3 { font-size: 15px; font-weight: 585; line-height: 1.4; letter-spacing: -.2px }
+#traces h3 > code { color: var(--accent) }
+#traces :is(.tr-stack, .tr-record, .tr-panel, .tr-list, .tr-detail) {
+  display: grid; grid-template-columns: minmax(0,1fr); min-width: 0; gap: 12px; align-content: start;
+}
+#traces :is(.tr-row,.tr-pair,.tr-stats,.tr-tabs,.tr-link,.tr-btn,.tr-action,.tr-checkbox,.tr-status) {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; min-width: 0;
+}
+#traces .tr-pair { justify-content: space-between }
+#traces .tr-pair > :is(h3, .tr-muted) { flex: 1 1 auto; min-width: 0 }
+#traces .tr-pair > h3 { flex-basis: min(180px, 75%) }
+#traces .tr-row > * { min-width: 0; max-width: 100% }
+#traces .tr-row > .search { width: 260px; max-width: 100% }
+#traces .tr-row > .tr-field { flex: 1 1 145px }
+#traces .tr-row:has(> .tr-field) { align-items: end }
+#traces .tr-muted { color: var(--muted); font-size: 12.5px; font-weight: 400; line-height: 1.5 }
+#traces .tr-muted code { font-size: 12px }
+#traces .tr-text { white-space: pre-wrap; overflow-wrap: anywhere }
+#traces .tr-preview { color: #d7ddde; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical }
+#traces .tr-status { display: inline-flex; border-radius: 15px; background: #303537; color: #cbd1d2; padding: 3px 9px; line-height: 1.4; font-size: 12px; font-weight: 530; width: fit-content }
+#traces .tr-status.green { background: #213b2d; color: var(--green) }
+#traces .tr-status.accent { background: #422e23; color: #ffa272 }
+#traces :is(.tr-link,.tr-btn,.tr-action) { gap: 6px; width: fit-content; font-weight: 530; font-size: 13px; text-align: left; max-width: 100%; border-radius: 7px }
+#traces :is(.tr-link,.tr-btn,.tr-action) svg { width: 16px; height: 16px }
+#traces .tr-link { color: var(--accent); padding: 3px 0 }
+#traces > .tr-link { color: var(--muted); font-weight: 450; font-size: 14px }
+#traces .tr-link:enabled:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px }
+#traces .tr-btn { background: var(--soft); border: 1px solid var(--edge); padding: 8px 12px }
+#traces .tr-btn:enabled:hover, #traces .tr-btn[aria-pressed=true] { border-color: var(--accent); color: var(--accent) }
+#traces .tr-action { background: var(--accent); color: #181918; padding: 9px 16px; font-weight: 640 }
+#traces .tr-action:enabled:hover { background: #ffa274; color: #161616 }
+#traces .tr-tabs { border-bottom: 1px solid var(--border); gap: 2px 24px }
+#traces .tr-tabs button { font-weight: 510; padding: 9px 0; color: var(--muted); border-bottom: 2px solid transparent }
+#traces .tr-tabs button[aria-pressed=true] { color: var(--ink); border-color: var(--accent) }
+#traces .tr-tabs button:hover { color: var(--accent) }
+#traces .tr-stats { color: var(--muted); gap: 4px 18px; font-size: 13px; line-height: 1.4 }
+#traces .tr-stats b { color: var(--ink); font-weight: 580 }
+#traces .tr-detail > .tr-stack { gap: 16px }
+#traces .tr-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px }
+#traces .tr-record { padding-block: 10px; border-top: 1px solid var(--border) }
+#traces .tr-record:last-child { padding-bottom: 0 }
+#traces .tr-split { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); align-items: start; gap: 20px }
+#traces .tr-split > * { min-width: 0 }
+#traces .tr-scroll { overflow: auto; max-height: 68vh; padding: 2px 4px 2px 2px; display: grid; gap: 7px; grid-template-columns: minmax(0,1fr) }
+#traces .tr-input, #traces .tr-field { min-width: 0 }
+#traces .tr-field { color: var(--muted); font-size: 13px; display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr) }
+#traces :is(textarea, select, input:not([type=checkbox])) {
+  color: var(--ink); font: inherit; border-radius: 7px; min-width: 0; max-width: 100%;
+}
+#traces :is(textarea, select, .tr-field input) {
+  border: 1px solid var(--edge); padding: 8px 10px; background: var(--soft); font-size: 13px;
+}
+#traces select { text-overflow: ellipsis; white-space: nowrap }
+#traces :is(.tr-stack,.tr-panel) > select { width: 100%; font-size: 13px }
+#traces .tr-pair > select { max-width: min(100%, 400px) }
+#traces input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--accent); margin: 0 }
+#traces .tr-checkbox { font-size: 13px; cursor: pointer; flex-wrap: nowrap; align-items: start; gap: 8px }
+#traces .tr-checkbox input { margin-top: 2px; flex: none }
+#traces .tr-field input:focus { outline: 2px solid var(--accent) !important; outline-offset: 1px }
+#traces textarea { width: 100%; resize: vertical; font-size: 14px; line-height: 1.45; min-height: 40px }
+#traces fieldset { border: 0; margin: 0; padding: 0; min-inline-size: 0 }
+#traces .tr-pre {
+  color: #d3d9db; background: #111314; border: 1px solid var(--border); border-radius: 8px;
+  font: 12.5px/1.6 var(--mono); margin: 0; white-space: pre-wrap; overflow-wrap: anywhere;
+  padding: 12px; max-height: 450px; overflow: auto; tab-size: 2;
+}
+#traces .tr-more { min-width: 0; font-size: 13px }
+#traces .tr-more > summary { list-style: none; display: flex; gap: 8px; align-items: center; color: #d7dcdc; padding: 5px 0; cursor: pointer }
+#traces .tr-more > summary::-webkit-details-marker { display: none }
+#traces .tr-more > summary:hover, #traces .tr-more[open] > summary { color: var(--accent) }
+#traces .tr-more > summary > :is(.tr-pair,.tr-stack) { flex: 1; min-width: 0 }
+#traces .tr-more > summary svg { color: var(--muted); width: 15px; height: 15px }
+#traces .tr-more[open] > summary > svg { transform: rotate(90deg) }
+#traces .tr-more[open] > summary { margin-bottom: 7px }
+#traces .tr-current > summary { color: var(--accent) }
+#traces .tr-more > details { padding-left: 8px }
+#traces .tr-hint, #traces .tr-instruction, #traces .tr-answer {
+  border-left: 3px solid var(--accent); padding: 11px 14px; border-radius: 0 8px 8px 0;
+  background: var(--warm); display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; font-size: 13px;
+}
+#traces .tr-instruction, #traces .tr-answer { border-color: var(--green); background: var(--positive); font-size: 14px }
+#traces .tr-instruction { white-space: pre-wrap }
+#traces .tr-answer b { font-size: 12px; color: var(--green); font-weight: 580 }
+#traces .tr-answer.tr-alert { border-color: var(--accent); background: var(--warm) }
+#traces .tr-answer.tr-alert b { color: var(--accent) }
+#traces .tr-answer.tr-quiet { border-color: var(--edge); background: var(--surface) }
+#traces .tr-answer.tr-quiet b { color: var(--muted) }
+#traces .tr-empty {
+  border-radius: 12px; padding: 38px 20px; border: 1px dashed var(--edge); color: var(--muted);
+  display: grid; justify-items: center; text-align: center; gap: 12px;
+}
+#traces .tr-empty h3 { font-size: 18px; color: var(--ink) }
+#traces .tr-empty p { max-width: 60ch }
+#traces .tr-card, #traces .tr-event, #traces .tr-node {
+  border-radius: 9px; border: 1px solid var(--border); padding: 14px 16px;
+  background: var(--surface); width: 100%; text-align: left; display: grid;
+  grid-template-columns: minmax(0,1fr); gap: 5px; align-content: start;
+}
+#traces .tr-card:hover, #traces .tr-event:hover, #traces .tr-node:hover { background: var(--raised); border-color: var(--edge) }
+#traces :is(.tr-card,.tr-event,.tr-node)[aria-pressed=true] { background: var(--warm); border-color: var(--accent); box-shadow: inset 0 -2px var(--accent) }
+#traces .tr-events { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 3px 7px; position: relative }
+#traces .tr-event { flex: 1 0 165px; min-width: 0; font-size: 13px; padding: 12px; scroll-snap-align: start }
+#traces .tr-event code { color: var(--muted); margin-right: 5px }
+#traces .tr-graph { display: grid; gap: 34px; position: relative; padding: 4px 3px; width: 100%; overflow: auto; max-height: 540px }
+#traces .tr-level { display: flex; justify-content: center; gap: 7px }
+#traces .tr-node { position: relative; width: auto; flex: 1 0 100px; max-width: 180px; gap: 2px; text-align: center; align-content: center; padding: 9px 5px; font-size: 12px }
+#traces .tr-node code { font-size: 13px; font-weight: 590 }
+#traces .tr-node .tr-muted { font-size: 11.5px }
+#traces .tr-node small { color: var(--accent); font-size: 11px }
+#traces .tr-node[data-state=Sent] span, #traces .tr-node[data-state=Matched] span { color: var(--green) }
+#traces .tr-node[data-state=Suppressed] span, #traces .tr-node[data-state=Uncertain] span, #traces .tr-node[data-state=Withheld] span { color: var(--accent) }
+#traces .tr-node[data-state=Pruned] { border-style: dashed }
+#traces .tr-node[data-state=Pruned] code, #traces .tr-node[data-state=Rejected] span { color: var(--muted) }
+#traces .tr-graph > svg { position: absolute; inset: 0; overflow: visible; pointer-events: none; width: 100%; height: 100%; stroke: #646c6f; stroke-width: 1.2 }
+#traces .tr-path { stroke: var(--accent); stroke-width: 1.65 }
+#traces .tr-checks { display: grid; gap: 0 }
+#traces .tr-check { display: grid; grid-template-columns: 1.2fr 1fr auto; gap: 10px; font-size: 13px; padding: 8px 0; border-top: 1px solid var(--border); text-align: left; width: 100% }
+#traces .tr-check span:last-child { display: inline-flex; align-items: center; gap: 4px; color: var(--accent) }
+#traces .tr-check svg { width: 14px; height: 14px }
+#traces .tr-criteria { display: grid; grid-template-columns: auto 1fr; gap: 10px; margin: 0; font-size: 13px }
+#traces .tr-criteria dt { color: var(--muted) }
+#traces .tr-criteria dd { margin: 0 }
+#traces .tr-probability { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden }
+#traces .tr-probability span { display: block; height: 100%; background: var(--accent) }
+#traces :empty:is([role=alert], .tr-detail > div, .tr-stack, .tr-muted) { display: none }
+@media(max-width: 900px) {
+  #traces .tr-split { grid-template-columns: minmax(0, 1fr) }
+  #traces .tr-panel { padding: 14px }
+  #traces .tr-scroll { max-height: 300px }
+}
+@media(max-width: 750px) {
+  .actions { flex-wrap: wrap; font-size: 12px }
+  .trace-link svg { display: none }
+  #traces { margin-top: 20px; gap: 14px }
+  #traces .tr-tabs { gap: 0 14px }
+  #traces .tr-tabs button { font-size: 13px }
+  #traces .tr-row > .search { width: 100%; flex-basis: 100% }
+  #traces .tr-pair > select { max-width: 100%; width: 100% }
+  #traces .tr-card { padding: 12px }
+}
+@media(pointer: coarse) {
+  #traces button, #traces summary, #traces select { min-height: 44px }
+}

@@ -2,7 +2,7 @@
 // Neither the provider configuration nor exception bodies enter that ledger.
 import { Config, Effect, Result } from "effect"
 import { DecisionModel, endpointTarget, noUsage, planRequests } from "../../src/decision-model.ts"
-import { evaluate, frozenSource } from "./decision-source.ts"
+import { evaluate, frozenSource, compatibleDecision } from "./decision-source.ts"
 import type { Ask } from "../../session/model.ts"
 import { hash } from "../../session/rules.ts"
 import type { Event, Verdict } from "../../session/types.ts"
@@ -60,7 +60,8 @@ export async function trial(mode:Mode) {
   const data:Ledger = mode==="replay" ? await Bun.file(ledger).json() : {
     fingerprint, model, bun:Bun.version, started:new Date().toISOString(), batches:[], timings:[]
   }
-  if(data.fingerprint!==fingerprint || data.model!==model) throw Error("Decision protocol or sources changed")
+  if(!compatibleDecision(data.fingerprint, fingerprint) || data.model!==model)
+    throw Error("Decision protocol or sources changed " + fingerprint)
   const send = mode==="live" ? await provider() : undefined
   const save = async () => {
     if(mode==="live") {

@@ -43,7 +43,7 @@ async function trial(live:boolean) {
   if(live&&archived) throw Error("The initial runs are archived. Choose scoped or scoped-fresh.")
   if(live&&await Bun.file(ledger).exists()) throw Error("Preserve calibration data")
   const loaded:Run|undefined=live?undefined:await Bun.file(ledger).json()
-  if(loaded&&!compatibleReplay(loaded.fingerprint,fingerprint)) throw Error("Use recorded code for engine replay")
+  if(loaded&&!compatibleReplay(loaded.fingerprint,fingerprint)) throw Error("Unrecognized engine replay source " + fingerprint)
   const layer=live?await connection():undefined
   const run:Run={model,fingerprint,started:new Date().toISOString(),bun:Bun.version,rows:[]}
   for(const [index,trace] of traces.entries()) {

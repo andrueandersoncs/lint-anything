@@ -3,12 +3,12 @@
 import { frozenSource } from "./decision-source.ts"
 import { hash } from "../../session/rules.ts"
 
-// The scoped ledger uses normalized inputs and full traversal. The last
-// two revisions pin privacy.ts and then add prompt-bound live learning.
+// The scoped ledger uses normalized inputs and full traversal. Reviewed
+// revisions include privacy.ts, prompt-bound learning and trace capture.
 // Replay calls assess() directly and checks every outcome and ordered batch.
 export function compatibleReplay(recorded:string,current:string) {
   return recorded === current || recorded === "c8946ac05549e399" &&
-    ["ad9011d95779685c", "0d6c1a62ba1e86b2", "5c9d1fed2ecda0bb", "fa54bf0ddc8d2e26"].includes(current)
+    ["ad9011d95779685c", "0d6c1a62ba1e86b2", "5c9d1fed2ecda0bb", "fa54bf0ddc8d2e26", "d5a9f49cfc14a577"].includes(current)
 }
 
 const archives={

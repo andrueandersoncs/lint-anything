@@ -1,6 +1,7 @@
 // Manual, scoped import only. Neither installation nor any hook imports this
 // module. No directory scans, shell, selector execution or transcript storage.
 import { lstat, realpath } from "node:fs/promises"
+import { capture, trace, tracing } from "../timeline/trace.ts"
 import { basename, dirname, isAbsolute, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { Schema } from "effect"
@@ -390,12 +391,37 @@ async function recover(input: unknown, signal: AbortSignal) {
   return { counts, leads, conflicts: [...conflicts], review: [...reviews] }
 }
 
+// A history result contains one-use handles and excerpts. Project the
+// outcome of each stage explicitly, never the raw result or input paths.
+function traceHistory(result: Awaited<ReturnType<typeof recover>>) {
+  if ("seeds" in result) {
+    trace("import", { action: "discovery", counts: result.counts, seeds: result.seeds.length })
+    return
+  }
+  if ("assessed" in result) {
+    const { assessed, uncertain, duplicates, copied } = result
+    trace("import", { action: "corroboration", assessed, uncertain, duplicates, copied, leads: result.leads.length })
+    for (const rule of result.unresolved)
+      trace("lifecycle", { family: "session", rule, action: "unresolved objection" })
+    for (const { id: rule, incident } of result.exceptions)
+      trace("lifecycle", { family: "session", rule, action: "exception", incident })
+  } else trace("import", { action: "recognition", counts: result.counts, leads: result.leads.length })
+  for (const rule of result.review ?? []) trace("lifecycle", { family: "session", rule, action: "needs review" })
+  for (const rule of result.conflicts ?? []) trace("lifecycle", { family: "session", rule, action: "conflict" })
+  for (const { group: rule, session } of result.leads)
+    trace("lifecycle", { family: "session", rule, action: "lead issued", evidence: session })
+}
+
 if (import.meta.main) {
   const controller = new AbortController()
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const)
     process.once(signal, () => controller.abort())
   try {
-    console.log(JSON.stringify(await recover(await Bun.stdin.json(), controller.signal)))
+    console.log(JSON.stringify(await capture("history", async () => {
+      const result = await recover(await Bun.stdin.json(), controller.signal)
+      if (tracing()) traceHistory(result)
+      return result
+    }, { family: "session" })))
   } catch {
     console.error(controller.signal.aborted ? "History import canceled." :
       "History unavailable. Check explicit consent, exact repository and date range, export size, private cache and model.")

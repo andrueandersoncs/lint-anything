@@ -1,5 +1,7 @@
 # Session linting evaluation
 
+**[Decision traces and replay](decision-traces.md)** follows a decision from the impact dashboard through the matching graph, the [request inspector](provider-traces.md) and a [comparison on the same events](trace-replay.md). The installed exercise includes live Gemini Decision 2 scoring, native CLI dispatch with recorded scores and a separate browser check.
+
 **Live practice learning** recovered the four misses from the [original comparison](live-discovery.md). The [first revision](mixed-known.md) lost two methods on [new examples](feature-holdout.md). The [second revision](mixed-actor-known.md) recovered both. On a [separate 96-prompt sample](actor-holdout.md), recognition improved from 16/32 to 24/32 methods with zero unwanted reviews on 60 controls. It missed the 29/32 target and the upper cost bound.
 
 The [desktop authoring trials](desktop-author.md) use real coding agents and Gemini Decision 2 for extraction, recording, drafting, verification and transfer. The [two-practice study](live-practice-transfer.md) checked recording and independence. A [debugging practice](live-activation.md) passed 24 activation labels and appeared on exactly four of eleven later prompts. [Installed package checks](live-flow.md) exercise withdrawal, conflicts and multi-branch delivery. The [native CLI check](live-native.md) replays recorded scores through Codex, Claude Code and Antigravity.

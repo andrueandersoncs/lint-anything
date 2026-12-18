@@ -6,6 +6,7 @@ import { loadPolicies, type Policy } from "../src/policy.ts"
 import { killRunningSelectors } from "../src/select.ts"
 import { begin, credit, hash, reference, takeFollowUp, type Flag } from "../timeline/activity.ts"
 import { keepFixes, stage, type Candidate } from "../timeline/samples.ts"
+import { trace, tracing, eventFields } from "../timeline/trace.ts"
 export { runHook } from "../session/runtime.ts"
 export { discardPending } from "../timeline/activity.ts"
 
@@ -25,6 +26,8 @@ export async function check(event: { session_id?: string; stop_hook_active?: boo
     const versionOf = (policy: Policy) => hash(JSON.stringify([policy, model.target.cacheKey]))
     const rules = followUp ? policies.filter(p => versions.has(versionOf(p))) : policies
     return yield* lintWith(rules, defaultThreshold, (policy, items, findings) => {
+      if (tracing()) trace("artifact", { rule: policy.name, version: versionOf(policy), selector: policy.select,
+        threshold: defaultThreshold, findings, followUp })
       const violation = findings.some(f => f.verdict === "violation")
       const review = findings.some(f => f.verdict === "review" || f.verdict === "inconclusive")
       const flags: Flag[] = []
@@ -69,7 +72,10 @@ export async function check(event: { session_id?: string; stop_hook_active?: boo
     })
   if (followUp) {
     const owner = credit(results.flatMap(r => r.fixed))
-    if (owner) keepFixes(owner, passed)
+    if (owner) {
+      eventFields({ fixes: results.flatMap(r => r.fixed) })
+      keepFixes(owner, passed)
+    }
     return
   }
   let token

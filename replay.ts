@@ -2,6 +2,7 @@
 // Skill helper. Exercise a draft on the correction and its boundary cases.
 // Each revision gets an isolated checkout of one file, even when paths repeat.
 import { readCases, targets, type ReplayCase } from "./learning/examples.ts"
+import { capture, trace } from "./timeline/trace.ts"
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -15,6 +16,7 @@ async function replay() {
   const [candidate, ...files] = Bun.argv.slice(2)
   if (!candidate || !files.length) throw new Error("usage: bun replay.js <candidate.md> <example.json> [more.json ...]")
   const policy = await Effect.runPromise(parsePolicy(candidate, await Bun.file(candidate).text()))
+  trace("lifecycle", { family:"artifact", action:"replay", rule:policy.name })
   const suites = await Promise.all(files.map(readCases))
   const directory = await mkdtemp(join(tmpdir(), "lint-anything-"))
   try {
@@ -54,7 +56,7 @@ async function replay() {
   }
 }
 
-replay().catch((error) => {
+await capture("replay", replay).catch((error) => {
   console.error("error:", error.message)
   process.exitCode = 2
 })

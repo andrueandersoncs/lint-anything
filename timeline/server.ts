@@ -6,24 +6,35 @@ import { readLessons, readReview, readSupport } from "./lessons.ts"
 import { readFeedback } from "./feedback.ts"
 import { readSamples } from "./samples.ts"
 import { readSessions } from "./sessions.ts"
+import { traces } from "./trace-api.ts"
 
 // A loopback listener can also receive requests from other local users.
 // The launch link unlocks this project's data for this server's lifetime.
 const viewer = "la-view-" + crypto.randomUUID()
+function authorized(request: Request, url: URL) {
+  const headers = request.headers
+  return headers.get("x-lint-anything-view") === viewer &&
+    headers.get("host") === url.host && headers.get("x-lint-anything") === "timeline" &&
+    (!headers.has("origin") || headers.get("origin") === url.origin) &&
+    (!headers.has("sec-fetch-site") || headers.get("sec-fetch-site") === "same-origin")
+}
+function inspect(request: Request, listener: { url: URL }) {
+  if (!authorized(request, listener.url)) return new Response(null, { status: 403 })
+  return traces(request)
+}
 const server = Bun.serve({
   hostname: "127.0.0.1",
   port: 0,
   development: false,
+  maxRequestBodySize: 2 * 1024 * 1024,
+  idleTimeout: 180,
   routes: {
     "/": page,
+    "/traces": { GET: inspect, POST: inspect },
     "/timeline": {
       async GET(request) {
         // Require a same-origin fetch, including on browsers without Fetch Metadata.
-        const headers = request.headers
-        if (headers.get("x-lint-anything-view") !== viewer ||
-            headers.get("host") !== server.url.host || headers.get("x-lint-anything") !== "timeline" ||
-            (headers.has("origin") && headers.get("origin") !== server.url.origin) ||
-            (headers.has("sec-fetch-site") && headers.get("sec-fetch-site") !== "same-origin")) {
+        if (!authorized(request, server.url)) {
           return new Response(null, { status: 403 })
         }
         try {

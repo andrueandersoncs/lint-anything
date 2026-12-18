@@ -8,6 +8,7 @@
   <title>Project impact · lint-anything</title>
   <link rel="icon" href="../site/assets/mark.svg">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./traces.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
@@ -16,6 +17,7 @@
       <div class="brand"><img src="../site/assets/mark.svg" alt="" width="31" height="29">lint-anything</div>
       <span class="project" id="project"></span>
       <div class="actions">
+      <a id="trace-link" class="trace-link" hidden>Decision traces</a>
         <a id="example" href="?example">View example</a>
         <button class="icon-button" id="refresh" aria-label="Refresh project" title="Refresh project"></button>
         <button id="help" aria-label="How we count">How we count</button>
@@ -35,6 +37,7 @@
     <details id="history">
       <summary>Learn from past sessions</summary>
       <p>Ask your agent to “Learn from past sessions” with the lint-anything skill. Choose this repository, a date range and specific local JSONL exports before sharing screened human messages with your agent and decision model. Including final replies, operation summaries and outcomes requires separate approval. The dashboard never starts an import.</p>
+      <p>If trace capture is on, model inputs from the import can also remain in the local journal in plain text for 1–30 days. Pause capture first to avoid this separate copy.</p>
     </details>
     <section id="sessions" hidden aria-label="Session rules"></section>
     <h2 id="artifacts" hidden>Artifact rules</h2>
@@ -71,6 +74,7 @@
       </div>
     </section>
   </main>
+  <main class="wrap" id="traces" hidden></main>
   <main class="wrap" id="detail" hidden>
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a id="back">Project impact</a>
@@ -79,6 +83,7 @@
       <span id="rule-status"></span>
     </nav>
     <h1 id="rule-summary" tabindex="-1"></h1>
+    <nav id="rule-trace" aria-label="Rule activity"></nav>
     <div class="rule-body">
       <section id="evidence" aria-live="polite"></section>
       <section id="rule-impact" class="metric fixed"></section>
@@ -99,6 +104,7 @@
     <p>The Stop hook flags a violation. The agent reports that it introduced and corrected it in that turn. The follow-up must then pass the changed item under the same rule and model. Each verified finding counts once. Two rules can flag the same edit.</p>
     <p>Fixes can come from any rule. Missing reports, missed rechecks and manual CLI runs earn no credit. The count depends on the agent reporting its own work accurately.</p>
     <h3>Scope and storage</h3>
+    <p>Decision traces are optional and local to this checkout. They cover only captured events. Counts here can include earlier history, events that expired, or events that couldn’t be recorded. Opening a trace never asks a model. Live replay requires a separate confirmation.</p>
     <p>Discoveries come from saved project reviews. Fixes come from this checkout since tracking began. Dates use UTC. The charts show daily counts in the selected period, or the last 30 days for all-time totals.</p>
     <p>The fix counter keeps daily totals for 90 days and rolls older days into each rule’s lifetime total.</p>
     <h3>Rule details</h3>

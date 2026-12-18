@@ -3,9 +3,16 @@ import { el, format, date, icon } from "./dom.js"
 const fraction = (n, d) => d ? format(n) + " / " + format(d) : "—"
 const count = (n, noun) => format(n) + " " + noun + (n === 1 ? "" : "s")
 const successes = row => row.intercepted + row.corrected
-const stat = (label, value) => el("div", "", el("span", "", label), el("strong", "", value))
+function stat(label, value, open, metric) {
+  const item = el(open ? "button" : "div", "", el("span", "", label), el("strong", "", value))
+  if (open) {
+    item.title = "Browse retained decisions"
+    item.onclick = () => open({ metric })
+  }
+  return item
+}
 
-function trace(sample) {
+function trace(sample, open) {
   const labels = {
     request: { draft: "Draft PR proposed", ready: "Ready PR proposed", publish: "Mark PR ready",
       edit: "Edit proposed", read: "Read proposed", operation: "Tool request" },
@@ -13,22 +20,24 @@ function trace(sample) {
       edit: "File edited", read: "File read", operation: "Tool result" },
     stop: { response: "Turn end" }
   }
-  function event(label, reference) {
+  function event(label, reference, metric) {
     const [stage, fact, id] = reference.split(":")
     const description = labels[stage]?.[fact]
     if (!id || typeof description !== "string") return el("span", "", label + " · Detail unavailable")
-    return el("span", "", label + " · " + description, el("code", "", id.slice(0, 8)))
+    const content = el(open ? "button" : "span", "", label + " · " + description, el("code", "", id.slice(0, 8)))
+    if (open) content.onclick = () => open({ metric, delivery: id, rule: sample.rule, version: sample.version })
+    return content
   }
   const row = el("li", sample.correction ? "resolved" : "", el("time", "", date(Date.parse(sample.day))),
-    event("Breach", sample.breach))
+    event("Breach", sample.breach, "violations"))
   if (sample.intervention) {
-    row.append(event(sample.intervention.startsWith("request:") ? "Intercepted" : "Correction requested", sample.intervention),
-      sample.correction ? event("Pass", sample.correction) : el("span", "", "No verified correction"))
+    row.append(event(sample.intervention.startsWith("request:") ? "Intercepted" : "Correction requested", sample.intervention, "interventions"),
+      sample.correction ? event("Pass", sample.correction, "corrections") : el("span", "", "No verified correction"))
   } else row.append(el("span", "", "No intervention recorded"))
   return row
 }
 
-function version(row, samples) {
+function version(row, samples, open) {
   const heading = el("summary", "", icon("right"),
     el("span", "rule-version", el("code", "", row.rule), el("code", "", row.version)),
     stat("Guidance sent", fraction(row.disclosed, row.applicable)),
@@ -48,7 +57,7 @@ function version(row, samples) {
     if (!total) return
     const examples = samples.filter(matches)
     details.append(el("h3", "", title))
-    if (examples.length) details.append(el("ul", "", ...examples.map(trace)))
+    if (examples.length) details.append(el("ul", "", ...examples.map(sample => trace(sample, open))))
     if (total > examples.length)
       details.append(el("p", "", "Detail unavailable for " + count(total - examples.length, noun) + "."))
   }
@@ -57,10 +66,15 @@ function version(row, samples) {
     item => item.intervention && !item.correction)
   evidence("Violations without intervention", "violation", row.violations - row.interventions, item => !item.intervention)
   if (!row.violations) details.append(el("p", "", "No violations to inspect."))
+  if (open) {
+    const link = el("button", "trace-inspect", "Inspect decision traces", icon("right"))
+    link.onclick = () => open({ rule: row.rule, version: row.version })
+    details.append(link)
+  }
   return el("details", "session-version", heading, details)
 }
 
-export function showSessions(container, sessions, period, start) {
+export function showSessions(container, sessions, period, start, open) {
   container.hidden = sessions?.versions.total.length === 0
   container.replaceChildren()
   if (container.hidden) return
@@ -78,12 +92,12 @@ export function showSessions(container, sessions, period, start) {
     return
   }
   container.append(el("div", "observed",
-    stat("Learned", format(sum("learned"))),
-    stat("Applicable", format(sum("applicable"))),
-    stat("Guidance sent", format(sum("disclosed"))),
-    stat("Initial compliance", fraction(sum("passed"), sum("conclusive"))),
-    stat("Verified corrections", fraction(sum("intercepted") + sum("corrected"), sum("interventions"))),
-    stat("Repeated feedback", format(sum("repeats")))))
+    stat("Learned", format(sum("learned")), open, "learned"),
+    stat("Applicable", format(sum("applicable")), open, "matched"),
+    stat("Guidance sent", format(sum("disclosed")), open, "sent"),
+    stat("Initial compliance", fraction(sum("passed"), sum("conclusive")), open, "conclusive"),
+    stat("Verified corrections", fraction(sum("intercepted") + sum("corrected"), sum("interventions")), open, "corrections"),
+    stat("Repeated feedback", format(sum("repeats")), open, "repeats")))
   const list = el("div", "session-list")
   const samples = new Map()
   for (const sample of sessions.samples) {
@@ -94,7 +108,7 @@ export function showSessions(container, sessions, period, start) {
   }
   function show(query) {
     const visible = rows.filter(row => (row.rule + " " + row.version).toLowerCase().includes(query))
-    list.replaceChildren(...visible.map(row => version(row, samples.get(row.rule + ":" + row.version) ?? [])))
+    list.replaceChildren(...visible.map(row => version(row, samples.get(row.rule + ":" + row.version) ?? [], open)))
     if (!visible.length) list.append(el("p", "empty", "No matching session rules."))
   }
   if (rows.length > 5) {

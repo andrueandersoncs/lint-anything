@@ -53,6 +53,7 @@ const transfer: [string, boolean][][] = [
 const sha = (s: string) => new Bun.CryptoHasher("sha256").update(s).digest("hex")
 const signature = sha(JSON.stringify({ model, url, practice, draft, training, development, final, transfer }))
 const live = Bun.argv[2] === "live"
+const inspect = Bun.argv[2] === "trace"
 const file = Bun.file(import.meta.dir + "/live-activation.json")
 if (live && await file.exists()) throw Error("Keep prior attempts")
 for (const attempt of ["initial","withdrawal"]) {
@@ -102,6 +103,8 @@ const check = (ok: unknown) => { if (!ok || failed) throw Error("Failed at " + s
 try {
   await rm(p.path(".lint-anything/session/ready.md"))
   await p.setup()
+  if (inspect) await p.run([process.execPath,"--no-env-file","-e",
+    'import {changeTrace} from "./'+pkg+'/timeline/trace-store.ts";changeTrace({action:"capture",days:1,enabled:true})'])
   const [entry] = (await Bun.file(p.path(configs.codex)).json()).hooks.UserPromptSubmit
   const command = (entry.hooks ?? [entry])[0].command
   const submit = async (session_id:string, prompt:string) => {
@@ -147,6 +150,31 @@ try {
   }
   check(outcomes.every(row => !("sent" in row && "wanted" in row && "review" in row && "extra" in row) ||
     row.sent === Number(row.wanted) && !row.review && !row.extra))
+  if (inspect) {
+    stage = "journal"
+    const summary = JSON.parse(await p.run([process.execPath,"--no-env-file","-e",`
+      import {readTraces,traceIndex} from "./${pkg}/timeline/trace-store.ts"
+      import {lifecycle} from "./${pkg}/timeline/trace-lifecycle.ts"
+      const {events}=traceIndex()
+      const entries=[...new Set(events.map(r=>r.session))].flatMap(readTraces)
+      const life=(await lifecycle()).filter(r=>r.rule==="reproduction")
+      const steps=entries.flatMap(r=>r.steps)
+      const actions=steps.filter(s=>s.kind==="lifecycle").map(s=>s.action)
+      console.log(JSON.stringify({
+        events:events.length, actions, stages:life.map(r=>r.stage).sort(),
+        activations:events.filter(r=>r.learned?.includes("reproduction")).length,
+        disclosures:events.filter(r=>r.sent.includes("reproduction")).length,
+        models:steps.filter(s=>s.kind==="model").length,
+        sources:events.filter(r=>r.kind==="prompt" && r.offers &&
+          entries.some(e=>e.session===r.session && e.kind==="review")).length,
+        privateHandle:/source [a-f0-9]{32}/i.test(JSON.stringify(entries))
+      }))
+    `]))
+    console.log(JSON.stringify(summary))
+    check(summary.events===18 && summary.sources===2 && summary.activations===1 &&
+      summary.disclosures===4 && summary.models===run.batches.length && !summary.privateHandle &&
+      ["candidate","examples","draft","attempts","review","active"].every(k=>summary.stages.includes(k)))
+  }
 } catch (e) {
   rejected = stage
   if (live) console.log(stage, e instanceof Error ? e.message.slice(-300) : "rejected")

@@ -2,6 +2,7 @@ import { existsSync } from "node:fs"
 import { mkdir, rename, rm } from "node:fs/promises"
 import { Schema } from "effect"
 import { rememberSupport } from "../timeline/feedback.ts"
+import { eventFields, trace } from "../timeline/trace.ts"
 
 const directory = ".lint-anything/candidates"
 const slug = Schema.String.check(Schema.isPattern(/^[a-z0-9][a-z0-9-]{0,79}$/))
@@ -85,12 +86,15 @@ export async function expireCandidates() {
     if (!c || (c.status !== "pending" && c.status !== "conflicted")) continue
     if (c.expires <= today()) {
       await saveCandidate(id, { ...c, status: "expired" })
+      trace("lifecycle", { family: "artifact", rule: id, action: "expired" })
     }
   }
 }
 
 export async function record() {
   const e = Schema.decodeUnknownSync(Evidence)(await Bun.stdin.json(), { onExcessProperty: "error" })
+  eventFields({ family:"artifact", title: "Artifact evidence · " + e.id })
+  trace("lifecycle", { family: "artifact", rule: e.id, action: "record" })
   await mkdir(directory, { recursive: true })
   const lock = candidateFile(e.id) + ".lock"
   await mkdir(lock)
@@ -105,7 +109,8 @@ export async function record() {
     const count = `Inactive · ${sessions.size} supporting session${sessions.size === 1 ? "" : "s"}. Scope unresolved until verified.`
     // Preserve any human annotations alongside the evidence.
     let body = old ? old.body.replace(/^Inactive · .*$/m, count) : `# ${e.principle}\n\n${count}\n\n`
-    if (!body.split("\n").includes(entry)) body = body.trimEnd() + (old ? "\n" : "\n\n") + entry + "\n"
+    const duplicate = body.split("\n").includes(entry)
+    if (!duplicate) body = body.trimEnd() + (old ? "\n" : "\n\n") + entry + "\n"
     await saveCandidate(e.id, {
       status,
       sessions: [...sessions],
@@ -113,6 +118,10 @@ export async function record() {
       lastSupported: e.conflict ? old!.lastSupported : today(),
       expires: e.conflict ? old!.expires : new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10)
     })
+    trace("lifecycle", { family: "artifact", rule: e.id,
+      action: duplicate ? "duplicate" : e.conflict ? "conflict" : "support",
+      status, support: sessions.size, newSupportingSession: !e.conflict && !old?.sessions.includes(e.session),
+      principle: e.principle, rationale: e.rationale, scope: e.scope, example: e.example, evidence: e.session })
     if (!e.conflict && e.source) rememberSupport(e.id, e.session, e.source)
     console.log(candidateFile(e.id), status, sessions.size, "supporting session(s)")
     if (sessions.size >= 2 && status === "pending")

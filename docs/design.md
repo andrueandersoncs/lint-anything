@@ -672,6 +672,48 @@ The [live discovery comparison](../evals/session/live-discovery.md) measures whi
 
 The [discovery comparison](../evals/session/procedural-discovery.md), [blind authoring follow-up](../evals/session/procedural-discovery-authored.md) and [situational checks](../evals/session/situational.md) measure separate stages. The fixtures, thresholds and individual example rules are engineering choices.
 
+## Decision traces and replay · December 18, 2026
+
+**User · dashboard request**
+
+> I think I need more traces/visibility - for example a debugging view integrated into the "metrics dashboard" that shows me *everything* : all of the decision model requests we made, the matching hierarchy, the questions and answers we got from each step, etc. Basically everything I would need to debug and verify that the system is working as intended. What do you suggest?
+
+**User · annotation `5e201f77-1fab-4f52-82dc-2e0fc87cc099` clarifying rule spam**
+
+> probably, but what I was trying to say was "don't add unique one-off instructions without consulting me first and having a good reason being ready to defend your justification"
+
+**Codex · replay proposal**
+
+> Imagine selecting a session, editing a rule's matching condition and replaying the entire session against the proposed revision. You could immediately compare which rules would have appeared, disappeared or intervened differently.
+>
+> We could also compare model versions, hierarchy changes, matching strategies and confidence thresholds against the same evidence.
+
+**User · annotation `13967ddc-b037-4e2e-a844-c07de33ba2b3`**
+
+> oh I love this idea
+
+**User · annotations `f50c0360-4401-4823-9ffb-3c92f34235f6` and `5889837c-054d-46b2-8581-a775871876c8` accepting the incremental cost and uncertainty in the [live discovery comparison](../evals/session/actor-holdout.md)**
+
+> ah okay that's fine
+
+> that's fine
+
+**User · annotation `609231f8-8f0a-4ac4-8419-0e6fb5b91515` on additional sensitive-content screening**
+
+> i don't think we need to worry about this, it's unnecessary overhead
+
+**User · annotation `e9981c36-a4e9-4d6d-820c-04305e4a1071` on building the session explorer, matching graph, decision-model inspector, lifecycle and replay**
+
+> I love everything you detailed above, let's build all of it immediately
+
+**User · implementation request**
+
+> yes, I love it. commit everything we have right now and then proceed building exactly what you specified above verbatim
+
+### Implementation and verification
+
+The [dashboard](../README.md#decision-traces) connects impact counts to captured events, matching paths, model traffic, rule history, annotations and rule spam. Trace capture uses the inputs available to existing checks, without a second content classifier. Replay holds observed actions fixed and compares the system's decisions. It cannot establish what an agent would have done under different instructions. Checkout storage limits and replay budgets are engineering choices. The [installed checks](../evals/session/decision-traces.md) distinguish observations from simulated events. The original discovery study retains its predeclared bounds and measured outcome.
+
 ## Local agents and onboarding
 
 **[Message 6 User](design-session.md#message-6-user)**

@@ -1,8 +1,9 @@
-import { Array as Arr, Effect, Result } from "effect"
+import { Array as Arr, Effect, Exit, Result } from "effect"
 import { DecisionModel, type Question, type Unanswered } from "./decision-model.ts"
 import type { Item } from "./item.ts"
 import type { Policy } from "./policy.ts"
 import { runSelector, type SelectorRuns } from "./select.ts"
+import { trace, tracing } from "./trace-scope.ts"
 
 export type Verdict = "pass" | "review" | "violation" | "inconclusive"
 
@@ -76,7 +77,16 @@ export const select = Effect.fn("select")(function*(
 ) {
   // Answers depend on how items are packed into requests, and tools like rg emit matches in varying
   // order; sorting makes the packing, and so the verdicts, repeatable.
-  return (yield* runSelector(policy, cwd, runs)).toSorted(byLocation)
+  const run = runSelector(policy, cwd, runs)
+  if (!tracing()) return (yield* run).toSorted(byLocation)
+  const started = Date.now()
+  const start = performance.now()
+  const items = yield* run.pipe(Effect.onExit(exit => Effect.sync(() => trace("selector", {
+    rule: policy.name, selector: policy.select, started, ms: Math.round((performance.now() - start) * 100) / 100,
+    count: Exit.isSuccess(exit) ? exit.value.length : null,
+    status: Exit.isSuccess(exit) ? "ok" : Exit.hasInterrupts(exit) ? "interrupted" : "error"
+  }))))
+  return items.toSorted(byLocation)
 })
 
 /**

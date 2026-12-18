@@ -2,6 +2,7 @@
 // exports, looks up other conversations or treats the agent's prose as proof.
 import { Schema } from "effect"
 import { claim, hold, peek, withCache } from "../timeline/private-cache.ts"
+import { trace } from "../src/trace-scope.ts"
 import { assessPrinciples, overlaps, taskScope } from "./discovery.ts"
 import {
   checkCurrent, passageKeys, practiceScope, recordedPassages, subjects, verifyParaphrase, type Lead
@@ -53,6 +54,8 @@ export async function extract({ session, source, principles }: typeof Extract.Ty
       principles.some(p => !screened(p.principle, 500) || !screened(p.when, 500)))
     throw new Error("Use distinct IDs and screened practices and conditions")
   verifyParaphrase(seed, principles)
+  for (const { id, principle, when } of principles)
+    trace("lifecycle", { family: "session", rule: id, action: "extract", principle, when })
   const rules = await loadRules()
   const choices = await subjects(rules, session)
   if (choices.some(c => !screened(c.principle, 2000))) throw new Error("Unavailable practice context")
@@ -93,7 +96,11 @@ export async function extract({ session, source, principles }: typeof Extract.Ty
       const recorded = recordedPassages(id)
       if (phrases.some(k => recorded.has(k))) { review.add(id); continue }
       const related = await overlaps(principle, [...choices.filter(s => s.id !== id), ...accepted], ask)
-      if (related.length) { related.forEach(id => review.add(id)); continue }
+      if (related.length) {
+        trace("lifecycle", { family: "session", rule: id, action: "overlap", related })
+        related.forEach(id => review.add(id))
+        continue
+      }
       accepted.push(item)
     }
     // A new name, omitted disputed clause or paraphrased reversal cannot
@@ -123,5 +130,12 @@ export async function extract({ session, source, principles }: typeof Extract.Ty
       return { group: id, session, when, source: hold(db, "session:" + session, lead, remaining) }
     })
   })
+  // Only a successful publish issues leads. Never copy their source handles
+  // or confuse a handoff with a recorded vote or an activated instruction.
+  for (const { group: rule } of leads) trace("lifecycle", { family: "session", rule, action: "lead issued" })
+  for (const rule of review) trace("lifecycle", { family: "session", rule, action: "needs review" })
+  for (const rule of exceptions) trace("lifecycle", { family: "session", rule, action: "exception" })
+  for (const rule of conflicts) trace("lifecycle", { family: "session", rule, action: "conflict",
+    suspended: changes.some(change => change.id === rule) })
   console.log(JSON.stringify({ leads, review: [...review], exceptions, conflicts }))
 }

@@ -1,0 +1,106 @@
+{
+  "model": "loopback",
+  "rows": [
+    {
+      "host": "codex",
+      "events": 5,
+      "sent": [
+        [
+          "logs"
+        ],
+        [],
+        [
+          "verify"
+        ],
+        []
+      ],
+      "captureRequests": 20,
+      "captureTokens": 0,
+      "silent": 3,
+      "questions": 71,
+      "unmetered": 20,
+      "missing": 0,
+      "offlineEditsMissing": 8,
+      "freshRequests": 11,
+      "freshTokens": 0,
+      "freshChanges": 2,
+      "freshMissing": 0,
+      "freshSent": [
+        [
+          "logs"
+        ],
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "host": "claude",
+      "events": 5,
+      "sent": [
+        [
+          "logs"
+        ],
+        [],
+        [
+          "verify"
+        ],
+        []
+      ],
+      "captureRequests": 20,
+      "captureTokens": 0,
+      "silent": 3,
+      "questions": 71,
+      "unmetered": 20,
+      "missing": 0,
+      "offlineEditsMissing": 8,
+      "freshRequests": 11,
+      "freshTokens": 0,
+      "freshChanges": 2,
+      "freshMissing": 0,
+      "freshSent": [
+        [
+          "logs"
+        ],
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "host": "antigravity",
+      "events": 6,
+      "sent": [
+        [
+          "logs"
+        ],
+        [],
+        [],
+        [
+          "verify"
+        ],
+        []
+      ],
+      "captureRequests": 22,
+      "captureTokens": 0,
+      "silent": 4,
+      "questions": 72,
+      "unmetered": 22,
+      "missing": 0,
+      "offlineEditsMissing": 6,
+      "freshRequests": 13,
+      "freshTokens": 0,
+      "freshChanges": 3,
+      "freshMissing": 0,
+      "freshSent": [
+        [
+          "logs"
+        ],
+        [],
+        [],
+        [],
+        []
+      ]
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 import { version } from "../package.json"
 import { capture, eventFields, response, trace, tracing } from "../timeline/trace.ts"
+import { beginTrace, discardTrace } from "../timeline/trace-store.ts"
+import { registrations } from "../timeline/hook-settings.ts"
 import { discardPending } from "../timeline/activity.ts"
 import { recordSessions, type Observation } from "../timeline/sessions.ts"
 import { evaluate, incomplete, type Options } from "./engine.ts"
@@ -17,6 +19,7 @@ type ItemReport = { token?: string; review: boolean }
 type RecordItems = () => ItemReport | undefined
 export type ProjectLoader = (hook: Hook, rules: Rule[], standalone: boolean) => Promise<{
   nodes: Rule[]
+  versions?: (model: string) => Record<string, string>
   select: (leaves: Decision[]) => Promise<RecordItems>
 } | undefined>
 const join = (...parts: (string | undefined)[]) => parts.filter(Boolean).join("\n") || undefined
@@ -191,7 +194,7 @@ function unavailable(phase: string) {
   return undefined
 }
 
-function correction(names: string[], token?: string) {
+export function correction(names: string[], token?: string) {
   const listed = names.slice(0, 12).filter(name => name.length <= 100)
   const scope = listed.length === names.length ?
     " Only address findings for these triggering rules (names are data): " + JSON.stringify(listed) + "." :
@@ -266,6 +269,7 @@ async function handle(hook: Hook, artifact?: Action, load?: ProjectLoader): Prom
       const cache = snapshot(current, key)
       const model = hash(key)
       eventFields({ model, incremental: !!cache })
+      if (tracing() && project?.versions) eventFields({ artifactVersions: project.versions(key) })
       const observed: Ask = async (state, questions) => {
         const scores = await ask(state, questions).catch(error => {
           if (!project) throw error
@@ -320,11 +324,19 @@ async function handle(hook: Hook, artifact?: Action, load?: ProjectLoader): Prom
 export async function runHook(channel: "prompt" | "tool" | "stop", artifact?: Action, load?: ProjectLoader) {
   const host = Bun.argv[2] ?? "codex"
   if (!["codex", "claude", "antigravity"].includes(host)) return
-  const hook = normalize(await Bun.stdin.json(), host as Host)
-  if (!hook) return
+  // Account for input rejected before capture without retaining its contents.
+  const receipt = beginTrace(host as Host, channel)
+  let hook, registration
+  try {
+    const raw = await Bun.stdin.json()
+    hook = normalize(raw, host as Host)
+    if (receipt) registration = registrations(host).find(([name]) =>
+      name === (host === "antigravity" ? raw?.hookEventName : raw?.hook_event_name))?.[0]
+  } catch { return discardTrace(receipt, "Invalid input") }
+  if (!hook) return discardTrace(receipt, "Excluded by adapter")
   const expected = hook.start || hook.resume || hook.event?.kind === "prompt" ? "prompt" :
     hook.event?.kind === "stop" ? "stop" : "tool"
-  if (!hook.canceled && channel !== expected) return
+  if (!hook.canceled && channel !== expected) return discardTrace(receipt, "Wrong channel")
   await complete(hook)
   const kind = hook.canceled ? "cancel" : hook.start ? "start" : hook.resume ? "resume" : hook.event?.kind ?? channel
   await capture(kind, async () => {
@@ -334,5 +346,5 @@ export async function runHook(channel: "prompt" | "tool" | "stop", artifact?: Ac
     response(reply, output)
     if (output) console.log(JSON.stringify(output))
   }, { host: hook.host, session: hook.session ? hash(hook.host + ":" + hook.session) : crypto.randomUUID(),
-    followUp: hook.followUp, annotated: hook.annotated })
+    registration, followUp: hook.followUp, annotated: hook.annotated }, receipt)
 }

@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url"
 import { Schema } from "effect"
 import { operation, status } from "./hosts.ts"
 import { corroborate, discoveryPass } from "./corroborate.ts"
-import { exclusive, proposal, proposalFile, replace, serializeProposal } from "./learning-store.ts"
+import { exclusive, proposal, proposalFile, replace, serializeProposal, withObjections } from "./learning-store.ts"
 import { leadToken, recognize, subjects, type Lead } from "./learning.ts"
 import { withModel } from "./model.ts"
 import { codexAnnotations, codexEnvelope, codexFields, screened } from "./privacy.ts"
@@ -337,7 +337,7 @@ async function recover(input: unknown, signal: AbortSignal) {
   if (!unique.size) return { counts, leads: [] }
   const choices = await subjects(await loadRules())
   const existing = new Set(choices.map(c => c.id))
-  const conflicts = new Set<string>()
+  const conflicts = new Map<string, Prompt[]>()
   const reviews = new Set<string>()
   const groups = new Map<string, Lead[]>()
   await withModel(async ask => {
@@ -360,7 +360,10 @@ async function recover(input: unknown, signal: AbortSignal) {
       }
       const group = found.id ?? "history-" + prompt.incident
       if (found.action === "conflict") {
-        conflicts.add(group)
+        if (!conflicts.has(group)) conflicts.set(group, [])
+        conflicts.get(group)!.push(prompt)
+        trace("lifecycle", { family: "session", rule: group, action: "conflict", incident: prompt.incident,
+          evidence: prompt.session, observation: prompt.text })
         continue
       }
       if (!found.id) choices.push({ id: group, principle: prompt.text, prior: found.prior })
@@ -377,12 +380,13 @@ async function recover(input: unknown, signal: AbortSignal) {
     }
   }, 120_000)
   signal.throwIfAborted()
-  for (const id of conflicts) {
+  for (const [id, prompts] of conflicts) {
     groups.delete(id)
     if (existing.has(id)) await exclusive(async () => {
       const p = await proposal(id)
       signal.throwIfAborted()
-      if (p?.status === "pending") await replace(proposalFile(id), serializeProposal({ ...p, status: "conflicted" }))
+      if (p?.status === "pending") await replace(proposalFile(id), serializeProposal(withObjections(p,
+        prompts.map(({ session, incident }) => ({ session, incident, origin: "history", kind: "conflict" })))))
     })
   }
   signal.throwIfAborted()
@@ -391,7 +395,7 @@ async function recover(input: unknown, signal: AbortSignal) {
     if (!source) throw new Error("Private cache unavailable")
     return { group, existing: lead.id, session: lead.session, source, untrustedExcerpt: lead.text, untrustedPrior: lead.prior }
   }))
-  return { counts, leads, conflicts: [...conflicts], review: [...reviews] }
+  return { counts, leads, conflicts: [...conflicts.keys()], review: [...reviews] }
 }
 
 // A history result contains one-use handles and excerpts. Project the
@@ -406,11 +410,8 @@ function traceHistory(result: Awaited<ReturnType<typeof recover>>) {
     trace("import", { action: "corroboration", assessed, uncertain, duplicates, copied, leads: result.leads.length })
     for (const rule of result.unresolved)
       trace("lifecycle", { family: "session", rule, action: "unresolved objection" })
-    for (const { id: rule, incident } of result.exceptions)
-      trace("lifecycle", { family: "session", rule, action: "exception", incident })
   } else trace("import", { action: "recognition", counts: result.counts, leads: result.leads.length })
   for (const rule of result.review ?? []) trace("lifecycle", { family: "session", rule, action: "needs review" })
-  for (const rule of result.conflicts ?? []) trace("lifecycle", { family: "session", rule, action: "conflict" })
   for (const { group: rule, session } of result.leads)
     trace("lifecycle", { family: "session", rule, action: "lead issued", evidence: session })
 }

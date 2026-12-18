@@ -7,6 +7,7 @@ import {
 } from "./trace-dom.js"
 import { graphView, inspector } from "./trace-inspector.js"
 import { task } from "./trace-conversations.js"
+import { proposedGraph, projectBatch, evaluateLabels } from "./trace-experiment.js"
 
 // Compare definitions independently of the field order in rule frontmatter.
 function definition(rule) {
@@ -16,8 +17,16 @@ function definition(rule) {
 
 function ruleEditor(records, selected) {
   const rules = new Map()
+  const policies = new Map()
   for (const record of records) for (const rule of record.rules ?? []) rules.set(rule.id, rule)
+  for (const record of records) for (const d of record.decisions ?? []) {
+    if (!d.project) continue
+    const batch = projectBatch(record, d.project)
+    if (batch) policies.set(d.project, { project: d.project, body:batch.state, criteria:batch.questions[0].criteria })
+  }
   const edits = new Map()
+  const projects = new Map()
+  const routes = new Map()
   const picker = choice("Rule to edit", [...rules.keys()].sort((a,b) =>
     Number(a.startsWith("@")) - Number(b.startsWith("@")) || a.localeCompare(b)).map(id => [id, id === "@project" ? "Project work" :
     rules.get(id).project ? rules.get(id).project + " · Selector" : id]), rules.has(selected) ? selected : null, draw)
@@ -25,23 +34,33 @@ function ruleEditor(records, selected) {
   const badge = muted()
   function draw() {
     const id = picker.value
-    const original = rules.get(id)
+    const original = rules.get(id) ?? routes.get(id)
     const rule = edits.get(id) ?? original
+    const policy = policies.get(rule.project)
+    const instruction = projects.get(rule.project) ?? policy ?? rule
     const text = (value, rows) => Object.assign(el("textarea", ""), { value: value ?? "", rows })
     const match = text(rule.match, 3)
-    const body = text(rule.body, 2)
-    const yes = text(rule.criteria?.true ?? "", 2)
-    const no = text(rule.criteria?.false ?? "", 2)
+    const body = text(instruction.body, 2)
+    const yes = text(instruction.criteria?.true, 2)
+    const no = text(instruction.criteria?.false, 2)
     const inheritsProject = original.project && original.parents?.includes("@project")
     const parents = text((rule.parents ?? []).filter(p => !inheritsProject || p !== "@project").join(", "), 1)
     const scope = muted()
     const conflicts = text((rule.conflicts ?? []).join(", "), 1)
     const evidence = text((rule.evidence ?? []).join(", "), 1)
     const list = node => node.value.split(",").map(v => v.trim()).filter(Boolean)
-    const reset = button("Reset this rule", () => { edits.delete(id); draw() }, "tr-link")
+    const reset = button("Reset this rule", () => { edits.delete(id); projects.delete(rule.project); draw() }, "tr-link")
     function update() {
-      const candidate = { ...original, match: match.value, body: body.value }
-      if (rule.criteria) candidate.criteria = { true: yes.value, false: no.value }
+      const candidate = { ...original, match: match.value }
+      if (policy || rule.criteria) {
+        const target = policy ? { project:rule.project } : candidate
+        target.body = body.value
+        target.criteria = { true: yes.value, false: no.value }
+        if (policy) {
+          if (definition(policy) === definition(target)) projects.delete(rule.project)
+          else projects.set(rule.project, target)
+        }
+      }
       for (const [key, node] of [["parents", parents], ["conflicts", conflicts], ["evidence", evidence]]) {
         const values = list(node)
         if (values.length || original[key]?.length === 0) candidate[key] = values
@@ -67,10 +86,13 @@ function ruleEditor(records, selected) {
             ? "Add a condition or a parent for this selector." : "This selector runs at the end of every turn."
         }
       }
-      if (definition(original) === definition(candidate)) edits.delete(id)
+      if (routes.has(id)) routes.set(id, candidate)
+      else if (definition(original) === definition(candidate)) edits.delete(id)
       else edits.set(id, candidate)
-      badge.textContent = edits.size ? count(edits.size, "edited rule") : ""
-      reset.hidden = !edits.has(id)
+      const changed = new Set([...edits.keys(), ...routes.keys(),
+        ...[...rules.values()].filter(r => projects.has(r.project)).map(r => r.id)])
+      badge.textContent = changed.size ? count(changed.size, "edited rule") : ""
+      reset.hidden = routes.has(id) || !changed.has(id)
     }
     editor.oninput = update
     editor.replaceChildren(field("Match condition", match))
@@ -78,16 +100,53 @@ function ruleEditor(records, selected) {
       match.placeholder = "Leave blank to inherit the parent condition"
       editor.append(scope)
     }
-    if (rule.criteria) editor.append(expand("Instruction and verdicts", () => el("div", "tr-stack",
+    if (rule.project && !policy) editor.append(muted("No item questions were retained for editing this check’s verdicts."))
+    if (policy || rule.criteria) editor.append(expand("Instruction and verdicts", () => el("div", "tr-stack",
       field("Instruction", body), field("Violation", yes), field("Compliance", no))))
     editor.append(expand(id === "@project" ? "Evidence" : "Hierarchy and evidence", () => {
       const fields = el("div", "tr-stack")
       if (id !== "@project") fields.append(field("Parent IDs · comma separated", parents))
       if (rule.project) fields.append(muted("Use one or more rule IDs. Leave the condition blank to inherit any matching parent."))
-      if (!rule.project && id !== "@project") fields.append(field("Conflicting IDs · comma separated", conflicts))
+      if (rule.criteria) fields.append(field("Conflicting IDs · comma separated", conflicts))
       fields.append(field("Evidence · prompt, request, result, stop or leave blank for all", evidence))
+      if (id !== "@project") fields.append(expand("Insert a parent condition", () => {
+        const name = Object.assign(el("input", ""), { placeholder:"investigation", maxLength:80 })
+        const condition = text("", 2)
+        const error = muted()
+        return el("div","tr-stack", field("New parent ID",name), field("Condition",condition),
+          button("Insert above " + (rule.project ?? id), () => {
+            const key = name.value.trim()
+            if (!/^[a-z0-9][a-z0-9_-]{0,79}$/.test(key) || rules.has(key) || routes.has(key) || !condition.value.trim()) {
+              error.textContent = "Enter an unused lowercase ID and a condition."
+              return
+            }
+            const parent = { id:key, body:"", match:condition.value }
+            if (list(parents).length) parent.parents = list(parents)
+            routes.set(key, parent)
+            picker.append(Object.assign(el("option","",key + " · New parent"), { value:key }))
+            parents.value = key
+            update()
+            draw()
+          }, "tr-link"), error)
+      }))
       return fields
     }), pair(badge, reset))
+    if (routes.has(id)) editor.append(button("Remove this parent", () => {
+      routes.delete(id)
+      picker.selectedOptions[0].remove()
+      for (const [key,child] of [...edits, ...routes]) {
+        if (!child.parents?.includes(id)) continue
+        const next = { ...child, parents:[...new Set(child.parents.flatMap(p => p === id ? list(parents) : [p]))] }
+        if (!next.parents.length) {
+          if (child.project && !child.match && rules.get(key)?.parents?.includes("@project")) next.parents = ["@project"]
+          else delete next.parents
+        }
+        if (routes.has(key)) routes.set(key, next)
+        else if (definition(next) === definition(rules.get(key))) edits.delete(key)
+        else edits.set(key,next)
+      }
+      draw()
+    }, "tr-link"))
     update()
   }
   draw()
@@ -96,10 +155,10 @@ function ruleEditor(records, selected) {
     picker.value = id
     draw()
   }
-  return { rules, edits, select, view: el("div", "tr-stack", field("Rule", picker), editor) }
+  return { rules, edits, routes, policies, projects, select, view: el("div", "tr-stack", field("Rule", picker), editor) }
 }
 
-function diff(original, candidate) {
+function diff(original, candidate, incomplete) {
   const content = el("div", "tr-stack")
   for (const [key, title] of [["matched", "Applicable"], ["sent", "Disclosed"]]) {
     const additions = candidate[key].filter(id => !original[key].includes(id))
@@ -114,14 +173,20 @@ function diff(original, candidate) {
       const reach = value => value === true ? "Selected" : value === false ? "Skipped" : "Uncertain"
       if (before?.applicable !== d.applicable) content.append(row(code(d.project), "Selector",
         reach(before?.applicable), "→", reach(d.applicable)))
-      continue
+      if (candidate.unknownProjects?.includes(d.project)) {
+        content.append(row(code(d.project), "Verdict unavailable"))
+        continue
+      }
     }
-    if (before?.verdict !== d.verdict || !!before?.resolves !== !!d.resolves) content.append(row(code(d.id),
+    if (before?.verdict !== d.verdict || !!before?.resolves !== !!d.resolves) content.append(row(code(d.project ?? d.id),
       (before?.verdict ?? "No check") + (before?.resolves ? " · resolved" : ""), "→", d.verdict + (d.resolves ? " · resolved" : "")))
   }
   function response(title, result) {
-    return el("div", "tr-stack", heading(title), muted("Guidance"), pre(result.guidance || "None"),
-      muted("Intervention"), pre(result.block || "None"),
+    return el("div", "tr-stack", heading(title), muted("Rule guidance"), pre(result.guidance || "None"),
+      muted("Intervention"), result.block ? pre(result.block) : "",
+      result === candidate && incomplete ? hint(result.unknownProjects?.length ?
+        "Unknown for " + result.unknownProjects.join(", ") : "Incomplete comparison") :
+        result.block ? "" : pre("None"),
       expand("All decisions", () => pre(result.decisions)))
   }
   const both = () => el("div", "tr-split", response("Recorded", original), response("Candidate", candidate))
@@ -161,26 +226,33 @@ function paths(records, candidates, index, selected) {
   return root
 }
 
-function comparison(result, records, payload) {
+function comparison(result, records, payload, jump, secondary = false) {
   const byId = new Map(records.map(e => [e.id, e]))
   const events = result.events.map((item, i) => ({ ...item, number: i + 1 }))
   const changed = events.filter(item => item.changed)
   const unknown = events.filter(item => item.changed === undefined)
   const same = events.filter(item => item.changed === false)
   const edits = new Map(payload.edits.map(rule => [rule.id, rule]))
+  const routes = new Map(payload.routes.map(rule => [rule.id, rule]))
   const candidates = events.map(item => {
     const record = byId.get(item.id)
     return { ...item.candidate, replay:true, kind:record.kind, id:item.id, at:record.at, graph:item.graph, versions:item.versions,
-      rules:record.rules?.map(rule => edits.get(rule.id) ?? rule), thresholds:result.thresholds,
-      steps:item.asks.map(batch => ({ ...batch, kind:"model" })) }
+      rules:proposedGraph(record.rules ?? [], edits, routes), thresholds:result.thresholds,
+      steps:[...item.asks.map(batch => ({ ...batch, kind:"model" })), ...item.artifacts] }
   })
   function itemCard(item) {
     const record = byId.get(item.id)
     const title = item.number + " · " + (labels[record?.kind] || record?.kind || "Event")
     const headingNode = heading(title)
     const box = el("div", "tr-stack", muted(record?.title ?? "No retained preview"), ...item.notes.map(text => hint(text)))
+    if (jump) box.append(button("Inspect recorded decision", () => jump(item.id), "tr-link"))
+    if (!item.candidate && item.original.block) box.append(heading("Recorded intervention"), pre(item.original.block))
     if (item.candidate) {
-      box.append(diff(item.original, item.candidate))
+      box.append(diff(item.original, item.candidate, item.changed === undefined))
+      if (item.itemChanges?.length) box.append(heading("Changed item verdicts"), listBox(item.itemChanges, change => {
+        const where = change.path ? change.path + (change.lines ? " · " + change.lines.join("–") : "") : change.item
+        return row(code(change.project), where, status(change.before), "→", status(change.after))
+      }))
       if (item.graph) box.append(expand("Compare matching graphs", () =>
         paths(records, candidates, item.number - 1, payload.edits[0]?.id)))
       const rules = candidates[item.number - 1].rules
@@ -189,123 +261,202 @@ function comparison(result, records, payload) {
     }
     return item.changed ? panel(headingNode, box) : expand(headingNode, () => box)
   }
-  const view = el("div", "tr-stack", heading(changed.length ? count(changed.length, "event") + " changed" :
+  const view = el("div", "tr-stack")
+  if (result.full) view.append(pairedTraversal(result,records,payload,jump), heading("Recorded vs. incremental traversal"))
+  view.append(heading(changed.length ? count(changed.length, "event") + " changed" :
     same.length ? "No changes in comparable events" : "No comparable events"))
+  const fallbacks = events.filter(item => item.fallback)
+  if (fallbacks.length) view.append(hint("Used full traversal for " + count(fallbacks.length,"event") + ". " +
+    [...new Set(fallbacks.map(item => item.fallback))].join(" ")))
   if (result.missing) view.append(hint(result.mode === "offline"
     ? "Some questions have no matching recorded answer. Fresh decisions require your confirmation."
     : "Some answers were unavailable. Affected events are inconclusive."))
   if (changed.length) view.append(listBox(changed, itemCard))
   if (unknown.length) view.append(expand("Unavailable comparisons (" + unknown.length + ")", () => listBox(unknown, itemCard)))
   if (same.length) view.append(expand("Unchanged events (" + same.length + ")", () => listBox(same, itemCard)))
-  view.append(expand("Settings and usage", () => panel(heading(result.model),
-    statStrip([[result.questions, "questions"], [result.missing, "missing answers"], [result.requests, "requests"],
+  if (!secondary) view.append(expand("Settings and usage", () => panel(heading(result.model),
+    statStrip([[result.questions + (result.full?.questions ?? 0), "questions"],
+      [result.missing + (result.full?.missing ?? 0), "missing answers"], [result.requests, "requests"],
       [result.inputTokens, result.unmetered ? "known input tokens" : "input tokens"], [format(result.ms), "ms"]]),
     pre(payload))))
   return view
 }
 
-function anotherConversation(summaries, payload, request, rules) {
-  if (payload.mode !== "offline") return ""
-  const groups = grouped(summaries.filter(e => e.host !== "helper" && e.session !== payload.session), e => e.session)
-  const eligible = [...groups.values()].filter(group =>
-    group.some(e => e.sessionRules?.length || e.artifactRules?.length) &&
-    payload.edits.every(rule => group.some(e => Object.hasOwn(e.versions ?? {}, rule.id) ||
-      (rule.project ? e.artifactRules?.includes(rule.project) : e.sessionRules?.includes(rule.id)))))
-  if (!eligible.length) return ""
-  return expand("Check another conversation", () => {
-    const output = el("div", "tr-stack")
-    const run = button("Compare offline", compare)
-    run.disabled = true
-    const titles = grouped(eligible, task)
-    const options = eligible.sort((a,b) => b.at(-1).at - a.at(-1).at).map(group => {
+function quality(labels) {
+  if (!labels.length) return muted("To score correctness, annotate a rule decision with its expected verdict before comparing.")
+  const paired = labels.filter(label => !label.conflict && label.recorded && label.proposed)
+  const before = paired.filter(label => label.recorded === label.expected)
+  const after = paired.filter(label => label.proposed === label.expected)
+  const regressions = before.filter(label => label.proposed !== label.expected)
+  const improvements = after.filter(label => label.recorded !== label.expected)
+  const title = paired.length
+    ? "Correct verdicts · " + before.length + " → " + after.length + " of " + count(paired.length, "reviewed decision")
+    : "No comparable verdicts with a clear expectation"
+  return el("div","tr-stack",heading(title),
+    row(status(count(improvements.length,"improvement"),improvements.length ? "green" : ""),
+      status(count(regressions.length,"regression"),regressions.length ? "accent" : ""),
+      labels.length > paired.length ? muted(count(labels.length - paired.length,"excluded label")) : ""),
+    expand("Review expected verdicts", () => listBox(labels,label => el("div","tr-stack",
+      row(code(label.rule), muted((label.title ? label.title + " · " : "") + "Event " + label.event)),
+      label.conflict ? hint("Conflicting expectations. Remove one to score this decision.") :
+        row("Expected " + label.expected, status(label.recorded ?? "Unavailable"),"→",
+          status(label.proposed ?? "Unavailable", !label.proposed ? "" : label.proposed === label.expected ? "green" : "accent"))))))
+}
+
+function pairedTraversal(result, records, payload, jump) {
+  const total = key => result.pairs.filter(status => status === key).length
+  const reused = result.events.reduce((n,event) => n + (event.graph?.filter(g => g.source === "reused").length ?? 0), 0)
+  const panel = el("div","tr-stack", heading("Incremental vs. full traversal"),
+    row(status(count(total("same"),"matching outcome")), status(count(total("different"),"difference"),total("different") ? "accent" : "")),
+    muted("Incremental reused " + count(reused,"match score") + " and asked " + count(result.questions,"question") +
+      ". Full traversal asked " + count(result.full.questions,"question") +
+      ". Both use the same answers for identical batches at each event."))
+  if (total("unknown")) panel.append(muted(count(total("unknown"),"event") + " could not be compared."))
+  if (total("fallback")) panel.append(hint("Excluded " + count(total("fallback"), "event") + " that fell back to full traversal."))
+  for (const [i, outcome] of result.pairs.entries()) {
+    if (outcome !== "different") continue
+    panel.append(expand("Event " + (i + 1) + " · Compare outcomes", () => el("div","tr-split",
+      el("div","tr-stack",heading("Incremental"),pre(result.events[i].candidate),pre(result.events[i].itemChanges ?? [])),
+      el("div","tr-stack",heading("Full traversal"),pre(result.full.events[i].candidate),pre(result.full.events[i].itemChanges ?? [])))))
+  }
+  panel.append(expand("Recorded vs. full traversal", () =>
+    comparison({...result, ...result.full, full:undefined, pairs:undefined},records,payload,jump,true)))
+  return panel
+}
+
+function conversations(summaries, session) {
+  const groups = grouped(summaries.filter(e => e.host !== "helper" && e.session !== session), e => e.session)
+  const eligible = [...groups.values()].filter(group => group.some(e => e.sessionRules?.length || e.artifactRules?.length))
+    .sort((a,b) => b.at(-1).at - a.at(-1).at)
+  const titles = grouped(eligible, task)
+  const included = new Set()
+  const summary = el("span","", "Compare other conversations")
+  const view = !eligible.length ? "" : expand(summary, () => el("div","tr-stack",
+    muted("Apply the same proposal to each selection. Conversations with incompatible definitions are skipped."),
+    listBox(eligible,group => {
       const title = task(group)
       const when = titles.get(title).length > 1 ? " · " + new Date(group.at(-1).at).toLocaleString() : ""
-      return [group[0].session, title + when]
-    })
-    const picker = choice("Another conversation", [["", "Choose a conversation"], ...options], "", session => {
-      run.disabled = !session
-      output.replaceChildren()
-    })
-    async function compare() {
-      const session = picker.value
-      if (!session) return
-      run.disabled = picker.disabled = true
-      output.replaceChildren(muted("Comparing decisions…"))
-      try {
-        const eventIds = groups.get(session).map(e => e.id)
-        const { events } = await request("/traces?session=" + encodeURIComponent(session))
-        const records = events.filter(e => e.host !== "helper")
-        if (records.length !== eventIds.length || records.some((e,i) => e.id !== eventIds[i] || e.session !== session))
-          throw Error("This conversation changed. Refresh and review it before replay.")
-        // Replay replaces the entire definition at every occurrence. Even an
-        // older revision in the target must match the editor's starting point.
-        for (const edit of payload.edits) {
-          const original = definition(rules.get(edit.id))
-          let assessed = false
-          for (const record of records) {
-            const rule = record.rules?.find(rule => rule.id === edit.id)
-            if (!rule) continue
-            if (definition(rule) !== original)
-              throw Error("This conversation uses a different version of “" + (edit.project || edit.id) +
-                "”. Open it and edit that version directly.")
-            if (record.event && record.decisions) assessed = true
-          }
-          if (!assessed) throw Error("This conversation lacks an assessment for an edited rule.")
-        }
-        const next = { ...payload, session, eventIds, mode: "offline" }
-        const result = await request("/traces", next)
-        output.replaceChildren(comparison(result, records, next))
-      } catch (error) {
-        output.replaceChildren(hint(error.message))
-      } finally {
-        run.disabled = picker.disabled = false
+      const checkbox = Object.assign(el("input",""), { type:"checkbox" })
+      checkbox.onchange = () => {
+        if (checkbox.checked) included.add(group)
+        else included.delete(group)
+        summary.textContent = "Compare other conversations" + (included.size ? " (" + included.size + ")" : "")
       }
+      return el("label","tr-checkbox", checkbox, title + when)
+    })))
+  return { view, included }
+}
+
+async function compatible(group, request, payload, editor) {
+  const session = group[0].session
+  const { events } = await request("/traces?session=" + encodeURIComponent(session))
+  const records = events.filter(e => e.host !== "helper")
+  if (records.length !== group.length || records.some((e,i) => e.id !== group[i].id || e.session !== session))
+    throw Error("This conversation changed. Refresh and review it before replay.")
+  // Replay replaces the entire definition at each occurrence. A different
+  // revision requires editing that conversation's version directly.
+  for (const edit of [...payload.edits, ...payload.projects]) {
+    const original = definition(edit.id ? editor.rules.get(edit.id) : editor.policies.get(edit.project))
+    let assessed = false
+    for (const record of records) {
+      const batch = !edit.id && projectBatch(record, edit.project)
+      const rule = edit.id ? record.rules?.find(rule => rule.id === edit.id) :
+        batch && { project:edit.project, body:batch.state, criteria:batch.questions[0].criteria }
+      if (!rule) continue
+      if (definition(rule) !== original)
+        throw Error("This conversation uses a different version of “" + (edit.project || edit.id) +
+          "”. Open it and edit that version directly.")
+      if (record.event && record.decisions) assessed = true
     }
-    return panel(muted("Reuse the last comparison’s edits and settings with recorded answers only."), picker, run, output)
-  })
+    if (!assessed) throw Error("This conversation lacks an assessment for an edited rule.")
+  }
+  return records
+}
+
+async function compareGroup(records, included, request, payload, editor, annotations, results, jump) {
+  const groups = [records, ...included]
+  const progress = muted()
+  const scores = el("div","tr-stack")
+  const judgments = []
+  let skipped = 0
+  results.replaceChildren(heading("Last comparison"), progress, scores)
+  for (const [i,group] of groups.entries()) {
+    progress.textContent = "Comparing conversation " + (i + 1) + " of " + groups.length + "…"
+    const title = task(group)
+    try {
+      const events = i ? await compatible(group, request, payload, editor) : records
+      const next = { ...payload, session: events[0].session, eventIds: events.map(e => e.id) }
+      const result = await request("/traces", next)
+      const labels = evaluateLabels(result.events, annotations)
+      judgments.push(...labels.map(label => ({ ...label, title })))
+      if (groups.length === 1) results.append(comparison(result, events, next, jump))
+      else {
+        const changed = result.events.filter(item => item.changed).length
+        const unknown = result.events.filter(item => item.changed === undefined || item.candidate?.unknownProjects).length
+        const regressions = labels.filter(l => !l.conflict && l.recorded === l.expected && l.proposed && l.proposed !== l.expected).length
+        results.append(expand(row(title, muted(count(changed,"change")),
+          unknown ? muted(unknown + " incomplete") : "",
+          regressions ? status(count(regressions,"regression"),"accent") : ""),
+          () => el("div","tr-stack",labels.length ? quality(labels) : "", comparison(result,events,next,jump))))
+      }
+    } catch (error) {
+      if (i === 0) throw error
+      skipped++
+      results.append(hint(title + " · Skipped. " + error.message))
+    }
+  }
+  progress.remove()
+  scores.replaceChildren(quality(judgments), skipped ? muted(count(skipped,"conversation") + " excluded from the results.") : "")
 }
 
 // Keep edits and the last comparison available when inspecting other events.
 // A refresh or a different session gives the viewer a new records array.
 const panels = new WeakMap()
-export function replay(records, models, request, selected, summaries = []) {
-  if (panels.has(records)) return panels.get(records)(selected)
+export function replay(records, models, request, selected, summaries = [], annotations = [], jump) {
+  if (panels.has(records)) return panels.get(records)(selected, annotations)
   const snapshot = records
   records = records.filter(e => e.host !== "helper")
   if (!records.some(e => e.event && e.rules?.length && e.decisions))
     return empty("Replay needs a captured session with rules and at least one matching assessment.")
   const mode = choice("Scoring", [["offline", "Use recorded answers"], ["live", "Request fresh decisions"]])
-  const traversal = choice("Traversal", [["incremental", "Incremental"], ["full", "Full traversal"]])
+  const traversal = choice("Traversal", [["incremental", "Incremental"], ["full", "Full traversal"], ["both","Compare both"]])
   const threshold = () => Object.assign(el("input", ""), { type: "number", value: "0.8", min: "0.500001", max: "1", step: "any", required: true })
-  const match = threshold(), verdict = threshold()
+  const match = threshold(), verdict = threshold(), project = threshold()
+  project.value = "0.65"
   const choices = ["configured", "primary", "secondary"].filter(k => models?.[k]).map(k => [k, k + " · " + models[k]])
   const model = choice("Model", choices)
   const version = Object.assign(el("input", ""), { placeholder: "Use configured version", maxLength: 128,
     pattern: "[A-Za-z0-9][A-Za-z0-9_.\\-]{0,127}" })
   const consent = Object.assign(el("input", ""), { type: "checkbox" })
+  const scope = el("span", "")
+  const others = conversations(summaries, records[0].session)
   const rate = muted("Gemini Decision 2 estimate assumes $0.10 per million input tokens. Your rate may vary.")
   const live = el("div", "tr-stack",
     choices.length ? field("Decision model", model) : hint(models?.unavailable ?? "No decision model configured."),
     field("Version override · HTTP endpoints only", version),
-    hint("Your decision model provider may charge for this run. Replay allows up to 512 planned requests or two minutes. The exact cost is unknown in advance."),
+    hint("Your provider may charge for this run. Each conversation allows up to 512 planned requests or two minutes."),
     rate,
-    el("label", "tr-checkbox", consent, "Send session evidence and rules from these " + count(records.length, "recorded event") +
-      " to the selected model for fresh decisions. They can include private prompts and replies."))
+    el("label", "tr-checkbox", consent, scope))
   const run = button([icon("compare"), "Compare decisions"], compare, "tr-action")
-  const { rules, edits, view, select } = ruleEditor(records, selected)
+  const editor = ruleEditor(records, selected)
+  const { edits, view, select } = editor
   const advanced = el("details", "tr-more", el("summary", "", icon("right"), "Traversal and thresholds"),
     el("div", "tr-stack", field("Traversal", traversal),
-      row(field("Match threshold", match), field("Verdict threshold", verdict)),
-      muted("Higher thresholds require stronger evidence. The rejection threshold is one minus the selected value.")))
+      row(field("Match threshold", match), field("Session verdict threshold", verdict)),
+      muted("Higher thresholds require stronger evidence. The rejection threshold is one minus the selected value."),
+      field("Project violation threshold", project), muted("Project scores up to 0.5 pass. Intermediate scores need review.")))
   const offline = muted("Edited questions may need fresh decisions. Offline replay marks missing answers as unavailable.")
   const settings = el("fieldset", "tr-stack", el("div", "tr-split", view,
-    el("section", "tr-stack", field("Scoring", mode), offline, live, advanced, run)))
+    el("section", "tr-stack", others.view, field("Scoring", mode), offline, advanced, live, run)))
   const results = el("div", "tr-stack")
   results.setAttribute("aria-live", "polite")
   function reset(e) {
     live.hidden = mode.value !== "live"
     offline.hidden = !live.hidden
     if (e?.target !== consent) consent.checked = false
+    const size = [...others.included].reduce((n, group) => n + group.length, records.length)
+    scope.textContent = "Send rules, private prompts, replies and captured project items from " +
+      count(size, "event") + " across " + count(1 + others.included.size,"conversation") + " to the selected model."
     version.disabled = live.hidden || model.value === "configured" && !!models?.secondary
     const target = (!version.disabled && version.value.trim()) || models?.[model.value] || ""
     rate.hidden = !target.split("+").includes("gemini-decision-2")
@@ -318,10 +469,11 @@ export function replay(records, models, request, selected, summaries = []) {
   }
   reset()
   async function compare() {
-    if (![match, verdict].every(item => item.checkValidity())) advanced.open = true
-    if (![match, verdict, version].every(item => item.reportValidity())) return
-    const payload = { action: "replay", session: records[0].session, eventIds: records.map(e => e.id), mode: mode.value,
-      traversal: traversal.value, match: match.valueAsNumber, verdict: verdict.valueAsNumber, edits: [...edits.values()] }
+    if (![match, verdict, project].every(item => item.checkValidity())) advanced.open = true
+    if (![match, verdict, project, version].every(item => item.reportValidity())) return
+    const payload = { action: "replay", mode: mode.value, traversal: traversal.value,
+      match: match.valueAsNumber, verdict: verdict.valueAsNumber, projectThreshold: project.valueAsNumber,
+      edits: [...edits.values()], projects:[...editor.projects.values()], routes:[...editor.routes.values()] }
     if (mode.value === "live") {
       if (!consent.checked) return
       payload.consent = true
@@ -330,21 +482,25 @@ export function replay(records, models, request, selected, summaries = []) {
     }
     settings.disabled = true
     results.replaceChildren(muted("Comparing decisions…"))
+    const reviewed = annotations
     try {
-      const result = await request("/traces", payload)
-      results.replaceChildren(heading("Last comparison"), comparison(result, records, payload),
-        anotherConversation(summaries, payload, request, rules))
+      await compareGroup(records, others.included, request, payload, editor, reviewed, results, jump)
     } catch (error) {
       results.replaceChildren(hint(error.message))
     } finally {
+      if (annotations !== reviewed) results.replaceChildren(muted("Annotations changed. Compare again to score the current labels."))
       settings.disabled = false
       reset()
       if (results.isConnected) results.scrollIntoView({ block: "nearest" })
     }
   }
   const page = el("div", "tr-stack", panel(settings,
-    expand("How replay works", () => muted("Replay applies each edited rule to all its appearances in this conversation, starting from its latest recorded definition. Agent actions and replies stay fixed. Replay shows which selectors would run without executing tools, saving rules or updating impact counts."))), results)
-  panels.set(snapshot, id => {
+    expand("How replay works", () => muted("Replay applies each edit to every appearance of the rule, starting from its latest recorded definition. Agent actions and replies stay fixed. Only retained item text can be scored. Replay never executes selectors, saves rules or updates impact counts. Expected verdicts come from your rule annotations."))), results)
+  panels.set(snapshot, (id, latest) => {
+    if (annotations !== latest) {
+      annotations = latest
+      results.replaceChildren()
+    }
     reset()
     select(id)
     return page

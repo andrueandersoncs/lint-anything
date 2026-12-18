@@ -1,5 +1,6 @@
-import { changeTrace, InvalidTraceAction, readTraces, traceIndex } from "./trace-store.ts"
+import { changeTrace, InvalidTraceAction, readTraces, searchTraces, traceIndex } from "./trace-store.ts"
 import { lifecycle } from "./trace-lifecycle.ts"
+import type { Life } from "./trace-types.ts"
 
 // In an installed package the replay module includes the engine and its
 // dependencies. The rest of the viewer stays a self-contained Bun app.
@@ -28,6 +29,37 @@ export async function traces(req: Request) {
         return error("Expected JSON.", 415)
       const input = await req.json().catch(() => null) as Record<string, unknown> | null
       if (!input || typeof input !== "object" || Array.isArray(input)) return error("Invalid request.")
+      if (input.action === "search") {
+        if (typeof input.query !== "string" || !input.query.trim() || input.query.length > 2000)
+          return error("Use 1 to 2,000 characters to search.")
+        return json({ ids: searchTraces(input.query) })
+      }
+      if (input.action === "validateExample") {
+        const { validateExample } = await engine()
+        const issue = validateExample(input.format, input.example)
+        return issue ? error(issue) : json({ valid:true })
+      }
+      if (input.action === "compareRules") {
+        const groups = input.groups
+        if (input.consent !== true || !Array.isArray(groups) || !groups.length || groups.length > 16 ||
+            groups.some(g => !Array.isArray(g) || !g.length || g.length > 8))
+          return error("Review and confirm up to 16 groups of 8 rule previews.")
+        if (scoring) return error("A comparison is in progress.", 409)
+        scoring = true
+        try {
+          const current = new Map((await lifecycle()).filter(f => f.preview).map(f => [f.family + "/" + f.rule, f.preview]))
+          for (const group of groups) for (const preview of group) {
+            if (!preview || typeof preview.rule !== "string" || typeof preview.family !== "string" ||
+                !Bun.deepEquals(current.get(preview.family + "/" + preview.rule), preview))
+              return error("Rule preview changed. Refresh and review it before comparing.", 409)
+          }
+          const replay = await engine()
+          const models = await replay.replayModels()
+          if (!models.configured || input.model !== models.configured)
+            return error("Model configuration changed. Refresh before comparing.", 409)
+          return json(await replay.compareLibrary(groups as NonNullable<Life["preview"]>[][], req.signal))
+        } finally { scoring = false }
+      }
       if (input.action === "replay") {
         if (typeof input.session !== "string") return error("Select a session.")
         if (scoring) return error("A session comparison is in progress.", 409)

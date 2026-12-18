@@ -2,31 +2,12 @@
 import { appendFile, lstat, mkdir, open, readlink, rename, symlink, unlink } from "node:fs/promises"
 import { dirname, relative } from "node:path"
 
-const skill = "node_modules/@andrueandersoncs/lint-anything/skills/lint-anything"
-const configs = { codex: ".codex/hooks.json", claude: ".claude/settings.json", antigravity: ".agents/hooks.json" }
-const oldCommand = script => `root=$(git rev-parse --show-toplevel) && cd "$root" && bun ${skill}/scripts/${script}.js`
-// GUI processes may not inherit an interactive shell's PATH. Keep tracked
-// commands portable across checkouts, without recording anyone's home path.
-const paths = 'export PATH="${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims"'
-const run = (agent, script) => `${paths}; ${oldCommand(script)} ${agent}`
+import { configs, oldCommand, registrations, run, skill } from "./timeline/hook-settings.ts"
+
 const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value)
 const existing = path => lstat(path).catch(error => {
   if (error.code !== "ENOENT") throw error
 })
-
-function registrations(agent) {
-  const ag = agent === "antigravity"
-  const events = [
-    ["Stop", "stop", 120],
-    [ag ? "PreInvocation" : "UserPromptSubmit", "prompt", 12],
-    ["SessionStart", "prompt", 12],
-    ["PreToolUse", "tool", 12],
-    ["PostToolUse", "tool", 12]
-  ]
-  if (!ag) events.push(["Interrupt", "tool", 3])
-  if (agent === "claude") events.push(["PostToolUseFailure", "tool", 12], ["StopFailure", "tool", 3])
-  return events
-}
 
 // Recognize only commands we installed. In particular a hand-written handler
 // invoking the package with extra options belongs to its author.

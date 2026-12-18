@@ -7,7 +7,8 @@ import { hold, peek, withCache } from "../timeline/private-cache.ts"
 import { assessPrinciples, discover, overlaps, taskScope } from "./discovery.ts"
 import type { Counts, Prompt } from "./history.ts"
 import { leadToken, passageKeys, preceding, recordedPassages, subjects, verifyParaphrase, type Lead, type Subject } from "./learning.ts"
-import { exclusive, Id, proposal, proposalFile, replace, serializeProposal, Session, Summary } from "./learning-store.ts"
+import { exclusive, Id, proposal, proposalFile, replace, serializeProposal, Session, Summary, withObjections } from "./learning-store.ts"
+import { trace } from "../src/trace-scope.ts"
 import { type Ask, withModel } from "./model.ts"
 import { screened } from "./privacy.ts"
 import { loadRules } from "./rules.ts"
@@ -140,6 +141,10 @@ export async function corroborate(input: unknown, signal: AbortSignal) {
     for (const [i, relation] of relations.entries()) {
       if (relation === "exception") exceptions.push({ id, incident: prompts[i]!.incident })
       if (relation === "conflict") conflicts.add(id)
+      if (relation === "exception" || relation === "conflict") {
+        const { incident, session, text } = prompts[i]!
+        trace("lifecycle", { family: "session", rule: id, action: relation, incident, evidence: session, observation: text })
+      }
       if (relation === "uncertain") uncertain++
     }
     if (conflicts.has(id)) continue
@@ -164,12 +169,17 @@ export async function corroborate(input: unknown, signal: AbortSignal) {
     }
   }
   signal.throwIfAborted()
-  if (conflicts.size) await exclusive(async () => {
-    for (const id of conflicts) {
+  const objections = new Set([...conflicts, ...exceptions.map(e => e.id)])
+  if (objections.size) await exclusive(async () => {
+    for (const id of objections) {
       const old = await proposal(id)
       if (old?.status === "pending" && old.principle === checks.find(p => p.id === id)?.principle) {
         signal.throwIfAborted()
-        await replace(proposalFile(id), serializeProposal({ ...old, status: "conflicted" }))
+        const evidence = prompts.flatMap(({ session, incident }, i) => {
+          const kind = rows[i]?.get(id)
+          return kind === "conflict" || kind === "exception" ? [{ session, incident, kind, origin: "history" } as const] : []
+        })
+        await replace(proposalFile(id), serializeProposal(withObjections(old, evidence)))
       }
     }
   })

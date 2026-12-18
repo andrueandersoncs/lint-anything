@@ -28,18 +28,40 @@ const modes = {
   missing: ["Missing evidence", e => e.incomplete || e.skipped]
 }
 
-export function conversations(index, state, open, { experiments, narrow, includes, clear }) {
+export function conversations(index, state, open, { experiments, narrow, includes, clear, findText }) {
   const page = el("div", "tr-stack tr-browser")
   const all = grouped(index.events.filter(e => narrow || e.host !== "helper"), e => e.session)
   const available = [...all.values()].filter(events => !experiments ||
     events.some(e => e.host !== "helper" && (e.sessionRules?.length || e.artifactRules?.length)))
   const results = el("div", "tr-days")
+  let timer, fullText, failed
+  function searchText() {
+    clearTimeout(timer)
+    fullText = failed = undefined
+    const query = state.query
+    if (!query) return
+    timer = setTimeout(async () => {
+      if (!page.isConnected) return
+      try {
+        const ids = await findText(query)
+        if (query !== state.query || !page.isConnected) return
+        fullText = new Set(ids)
+      } catch {
+        if (query !== state.query || !page.isConnected) return
+        failed = true
+      }
+      render()
+    }, 180)
+  }
   const find = search("Search conversations", value => {
     state.query = value
     state.limit = 40
+    searchText()
     render()
   })
   find.querySelector("input").value = state.query ?? ""
+  find.querySelector("input").maxLength = 2000
+  searchText()
   const filters = el("div", "tr-filters", find)
   const hostNames = [...new Set(available.map(events => events[0].host))]
   if (!hostNames.includes(state.host)) state.host = ""
@@ -63,10 +85,15 @@ export function conversations(index, state, open, { experiments, narrow, include
     const titles = new Map()
     const requested = state.query || state.mode && state.mode !== "all" || narrow
     for (const events of available) {
-      const selected = events.filter(e => (!state.host || state.host === e.host) && includes(e) &&
-        modes[state.mode ?? "all"][1](e) && (!state.query ||
-          [e.title, e.session, labels[e.kind], hosts[e.host], ...e.rulesTouched, ...e.sessionRules ?? []]
-            .join(" ").toLowerCase().includes(state.query)))
+      // A prompt can identify the task and a later tool call the intervention.
+      // Focus activity matches when filtering, otherwise visit the text hits.
+      const hits = state.query && events.filter(e => fullText?.has(e.id) ||
+        [e.title, e.session, labels[e.kind], hosts[e.host], ...e.rulesTouched, ...e.sessionRules ?? []]
+          .join(" ").toLowerCase().includes(state.query))
+      if (hits && !hits.length) continue
+      const scope = hits && !narrow && (!state.mode || state.mode === "all") ? hits : events
+      const selected = scope.filter(e => (!state.host || state.host === e.host) && includes(e) &&
+        modes[state.mode ?? "all"][1](e))
       if (!selected.length) continue
       const title = task(events)
       const at = events.at(-1).at
@@ -74,9 +101,17 @@ export function conversations(index, state, open, { experiments, narrow, include
       const key = JSON.stringify([group, title])
       const entry = requested ? selected[0] : events[0]
       titles.set(key, (titles.get(key) ?? 0) + 1)
-      matches.push({ title, key, at, group, entry, selected })
+      matches.push({ title, key, at, group, entry, selected, hit:hits?.[0] })
     }
     matches.sort((a,b) => b.at - a.at)
+    if (failed) {
+      results.replaceChildren(empty("Conversation search failed. Refresh to try again."))
+      return
+    }
+    if (!matches.length && state.query && !fullText) {
+      results.replaceChildren(muted("Searching conversations…"))
+      return
+    }
     if (!matches.length) {
       results.replaceChildren(empty(!available.length && experiments ? "No conversations with recorded rules to replay." :
         !available.length && !narrow ? "No conversations captured yet." : "No conversations match this search."))
@@ -87,11 +122,12 @@ export function conversations(index, state, open, { experiments, narrow, include
     results.replaceChildren()
     for (const [label, entries] of groups) {
       const section = el("section", "tr-day", heading(label))
-      for (const {title, key, at, entry, selected} of entries) {
+      for (const {title, key, at, entry, selected, hit} of entries) {
         const sub = titles.get(key) > 1 ? localTime.format(at) : ""
         const content = el("span", "tr-task", el("span", "tr-preview", title))
-        if (state.query && !title.toLowerCase().includes(state.query) && entry.title && entry.title !== title)
-          content.append(muted(entry.title))
+        if (state.mode === "blocked") content.append(muted(count(selected.length, "intervention")))
+        if (hit?.title && hit.title !== title && hit.title.toLowerCase().includes(state.query))
+          content.append(muted(hit.title))
         const link = button([icon(experiments ? "compare" : "feedback"), content, sub ? muted(sub) : "", icon("right")],
           () => open(entry, !!requested, selected), "tr-conversation")
         section.append(link)
@@ -115,6 +151,18 @@ export function delivered(e) {
   return [e.reply?.block, e.reply?.guidance, e.reply?.warning].find(t => t && wire.includes(JSON.stringify(t)))
 }
 
+// Connect an Antigravity delivery to the opportunity that queued it. The
+// resume event has no assessment of its own. A previous turn with the same
+// rule ID is insufficient to establish provenance.
+export function deferredSource(records, event, id) {
+  if (event.kind !== "resume") return
+  const receipt = event.observations?.find(o => o.disclosed && o.rule === id)
+  if (!receipt?.opportunity) return
+  return records.findLast(e => e.at <= event.at && e.graph?.some(g =>
+    g.id === id && g.reason === "Awaiting a context channel") &&
+    e.observations?.some(o => o.rule === id && o.opportunity === receipt.opportunity && o.version === receipt.version))
+}
+
 export function eventTitle(e) {
   if (e.host === "helper") return learningTitle(e)
   if (e.kind === "prompt") return e.annotated ? "Your feedback" : "You"
@@ -136,18 +184,20 @@ export function message(e) {
 
 export function gap(e) {
   if (e.skipped) return e.skipped
+  const errors = e.modelErrors ?? e.steps.filter(s => s.kind === "model").flatMap(s => s.errors?.filter(Boolean) ?? [])
+  if (errors.length) return "Model answer unavailable · " + [...new Set(errors)].join(", ")
   if (!e.incomplete) return
   if (e.steps.some(s => s.kind === "model" && s.status && s.status !== "ok")) return "Model request incomplete"
   return "Incomplete evidence"
 }
 
-function activity(e, inspect) {
+function activity(e, inspect, records) {
   const line = el("div", "tr-involvement")
   function action(label, text, name = "trace", rule, family, view) {
     const visible = text && text.length > 200 ? text.slice(0, 197) + "…" : text
     const answer = button([icon(name), el("span", "", el("strong", "", label),
       visible ? el("span", "tr-preview", visible) : ""), icon("right")],
-      () => inspect(e, rule, family, view), "tr-effect")
+      () => inspect(deferredSource(records, e, rule) ?? e, rule, family, view), "tr-effect")
     line.append(answer)
   }
   const output = delivered(e)
@@ -155,8 +205,8 @@ function activity(e, inspect) {
   if (e.guidance) {
     const label = e.blocked ? e.kind === "request" ? "Action blocked" : "Correction requested" :
       issue ? "Review requested" : "Guidance sent"
-    const project = e.artifactInterventions?.[0] ?? (issue && e.artifactReviews?.[0])
-    const rule = project || e.interventions?.[0] || e.sent?.[0]
+    const project = e.blocked ? e.artifactInterventions?.[0] : issue && e.artifactReviews?.[0]
+    const rule = project || (e.blocked ? e.interventions?.[0] : !issue && e.sent?.[0])
     // Agent handoff instructions and session identifiers belong in the
     // recorded response. Keep any actual rule wording visible alongside it.
     if (e.learning && !issue) {
@@ -202,7 +252,7 @@ export function transcript(records, notes, inspect, focus, matches = [], locate)
     if (text) content.append(el("div", "tr-text", text))
     else if (e.kind === "prompt" || e.kind === "stop") content.append(muted("Message unavailable"))
     const item = el("article", "tr-message tr-" + (compact ? "operation" : e.kind),
-      content, activity(e, inspect))
+      content, activity(e, inspect, records))
     if (annotated.has(e.id)) item.append(button([icon("flag"), "View annotations"], () =>
       inspect(e, undefined, undefined, "notes"), "tr-link"))
     if (focus === e.id) {

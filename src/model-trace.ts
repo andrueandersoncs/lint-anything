@@ -16,6 +16,11 @@ interface Attempt {
   status: number | null
   error?: string
 }
+export interface Attachment {
+  type: string
+  bytes: number
+  digest: string
+}
 export interface RequestTrace extends Answers {
   indices: number[]
   padding: number[]
@@ -23,6 +28,8 @@ export interface RequestTrace extends Answers {
   bytes: number
   tokens: number | null
   attempts: Attempt[]
+  payload?: object
+  media?: Attachment[]
 }
 export interface ProviderTrace extends Answers {
   role: "primary" | "secondary"
@@ -34,6 +41,8 @@ export interface ProviderTrace extends Answers {
   cached: number[]
   duplicates: [number, number][]
   requests: RequestTrace[]
+  // The cache's fingerprints remain useful even if nothing was sent.
+  media?: Record<number, Attachment[]>
 }
 export interface ModelTrace extends Answers {
   source: string
@@ -99,11 +108,48 @@ export function provider(record: ModelTrace | undefined, model: Model, secondary
   return entry
 }
 
+// Capture the provider's actual field names, wire ids and criterion encoding,
+// including padding. Replace binary fields with the SHA-256 of the *sent*
+// bytes. A file can change between the cache lookup and serialization.
+function describeBody(request: RequestTrace, body: string, format: Format) {
+  const payload = JSON.parse(body)
+  const media: Attachment[] = []
+  function replace(data: string, type?: string) {
+    if (!type) {
+      const header = /^data:([\w+./-]+);base64,/.exec(data)
+      if (!header) throw Error()
+      type = header[1]!
+      data = data.slice(header[0].length)
+    }
+    const bytes = Buffer.from(data, "base64")
+    const digest = new Bun.CryptoHasher("sha256").update(bytes).digest("hex")
+    media.push({ type, bytes: bytes.byteLength, digest })
+    return "[attachment " + media.length + "]"
+  }
+  if (format === "system-one") {
+    for (const key of ["images", "audio", "videos"])
+      if (payload[key]) payload[key] = payload[key].map((value: string) => replace(value))
+  } else if (Array.isArray(payload.input)) {
+    if (format === "gemini") {
+      for (const block of payload.input) {
+        if (block.type !== "text") block.data = replace(block.data, block.mime_type)
+      }
+    } else {
+      for (const message of payload.input) for (const block of message.content) {
+        if (block.type !== "input_text") block.image_url = replace(block.image_url)
+      }
+    }
+  }
+  if (media.length) request.media = media
+  request.payload = payload
+}
+
 export function batch(record: ProviderTrace, body: string, indices: number[], padding: number[]) {
   const request: RequestTrace = {
     digest: digest(body), bytes: Buffer.byteLength(body), tokens: null, attempts: [],
     indices, padding, ...pending(indices.length)
   }
+  try { describeBody(request, body, record.format) } catch { /* Never fall back to the raw body. */ }
   record.requests.push(request)
   return request
 }

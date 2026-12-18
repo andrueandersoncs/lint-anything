@@ -38,18 +38,23 @@ function* prefixes(trace: Trace) {
 // The candidate sees every peer's evidence, including a trace scored as
 // part of a longer sequence. Compare the final decision's observable input,
 // so a new call label or an as-yet unseen denial cannot make a case fresh.
-export function verifyFresh(suites: Suites, holdout: readonly Trace[]) {
+export function verifyFresh(suites: Suites, holdout: readonly Trace[],
+  selectors: Iterable<readonly Pick<Trace, "events">[]> = []) {
   const reserved = new Set<string>()
   for (const trace of holdout) {
     let key = ""
-    for (const prefix of prefixes(trace)) key = fingerprint(prefix)
+    for (const prefix of prefixes(trace)) key = fingerprint(prefix, "freshness")
     if (reserved.has(key)) throw new Error("Use a fresh final pair")
     reserved.add(key)
   }
   for (const traces of suites.values()) for (const trace of traces) {
     for (const prefix of prefixes(trace))
-      if (reserved.has(fingerprint(prefix))) throw new Error("Use a fresh final pair")
+      if (reserved.has(fingerprint(prefix, "freshness"))) throw new Error("Use a fresh final pair")
   }
+  // A selector replay feeds the entire Stop sequence to the same graph,
+  // including the proposed session rule, even for unrelated selectors.
+  for (const cases of selectors) for (const example of cases)
+    if (reserved.has(fingerprint(example, "freshness"))) throw new Error("Use a fresh final pair outside the selector examples")
 }
 
 function note(report: string[], line: string) {

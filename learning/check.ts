@@ -38,6 +38,7 @@ const bind: ProjectLoader = async (hook, rules, standalone) => {
   const byName = new Map(eligible.map(p => [p.name, p]))
   return {
     nodes: pending ? projectNodes(eligible, standalone) : nodes,
+    versions: model => Object.fromEntries(eligible.map(p => [p.name, versionOf(p, model)])),
     select: async leaves => {
       const bindings = leaves.map(d => byName.get(d.project!)!)
       return check(bindings, leaves, versionOf, session, pending)

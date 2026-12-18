@@ -5,14 +5,21 @@ import { redactViewer } from "./privacy.ts"
 // Read only recognized rule records in the same checkout. In particular,
 // never open an unused final pair, selectors' target files or a transcript.
 function identify(path: string) {
+  // loadPolicies accepts every Markdown filename recursively, including
+  // spaces and periods. These paths come from the directory walk only.
+  if (path.startsWith("rules/") && path.endsWith(".md"))
+    return { family:"artifact" as const, rule:path.slice(6, -3), stage:"active" }
   const match = /^(rules|session|examples|candidates|history|drafts)\/(.+)$/.exec(path)
   if (!match) return
   const [,area,suffix] = match
+  if (area === "drafts" && suffix!.endsWith("/final.json")) return
   // Selector eligibility cases belong to the project policy, even when
   // the policy itself is in a directory called "session".
   const matches = area === "examples" ? /^(.*)\.matches\.json$/.exec(suffix!) :
     area === "drafts" ? /^(.*)\/matches\.json$/.exec(suffix!) : null
-  const family = area === "session" || !matches && area !== "rules" && suffix!.startsWith("session/") ?
+  const sessionRecord = area === "drafts" ? /^session\/[a-z0-9_-]+\/(rule\.md|examples\.json|tried\.json)$/ :
+    area === "history" ? /^session\/[a-z0-9_-]+\/[^/]+\.md$/ : /^session\/[a-z0-9_-]+\.(json|md)$/
+  const family = area === "session" || !matches && area !== "rules" && sessionRecord.test(suffix!) ?
     "session" as const : "artifact" as const
   const tail = family === "session" && area !== "session" ? suffix!.slice(8) : suffix!
   const draft = family === "session"
@@ -30,27 +37,89 @@ function identify(path: string) {
   return { rule, family, stage }
 }
 
+const opaque = (id: unknown): id is string => typeof id === "string" && /^[a-f0-9]{16}$/.test(id)
+
+function evidence(file: Life, fields: Record<string, unknown>) {
+  if (typeof fields.status === "string" && /^(pending|dismissed|expired|conflicted|promoted)$/.test(fields.status))
+    file.status = fields.status
+  if (typeof fields.expires === "string" && /^\d{4}-\d\d-\d\d$/.test(fields.expires)) file.expires = fields.expires
+  const seen = new Set<string>()
+  file.evidence = []
+  if (file.family === "artifact") {
+    if (!Array.isArray(fields.sessions) || !fields.sessions.every(opaque)) return
+    for (const id of fields.sessions) seen.add(id)
+    for (const [, kind, session, context] of file.text.matchAll(/^- \d{4}-\d\d-\d\d · (Support|Conflict) · ([a-f0-9]{16}) · (.+)$/gm)) {
+      if (kind === "Support" && !seen.has(session!)) continue
+      file.evidence.push({ session:session!, kind:kind === "Support" ? "support" : "conflict", scope:context })
+    }
+  } else {
+    if (!Array.isArray(fields.evidence) || !fields.evidence.every(e => opaque(e?.session) && opaque(e?.incident))) return
+    file.direct = fields.direct === true
+    for (const e of fields.evidence) {
+      seen.add(e.session)
+      file.evidence.push({ kind:"support", session:e.session, incident:e.incident,
+        origin:e.origin === "live" ? "live" : "history", scope:typeof e.scope === "string" ? redactViewer(e.scope) : undefined })
+    }
+    if (Array.isArray(fields.objections)) for (const e of fields.objections) {
+      if (!opaque(e?.session) || !opaque(e?.incident) || !["exception","conflict"].includes(e.kind)) continue
+      file.evidence.push({ kind:e.kind, session:e.session, incident:e.incident,
+        origin:e.origin === "live" ? "live" : "history", scope:typeof e.scope === "string" ? redactViewer(e.scope) : undefined })
+    }
+  }
+  file.support = seen.size
+}
+
 // Use only the already permitted preview. A malformed or unusually large
 // record is still inspectable without inferring its scope or provenance.
 function describe(file: Life) {
-  if (!["active", "draft", "candidate"].includes(file.stage) || file.text.length > 128 * 1024) return
-  const header = /^---\r?\n(.*?)\r?\n---(?:\r?\n|$)/s.exec(file.text)?.[1]
+  // A policy named session/foo and the session rule foo share the
+  // examples and review directories. Their file formats distinguish them.
+  if (file.family === "session" && (
+    file.stage === "review" && file.text.split(/\r?\n/, 1)[0] === "# Review of session/" + file.rule ||
+    ["examples","draft examples"].includes(file.stage) && file.text.trimStart().startsWith("{")
+  )) {
+    file.family = "artifact"
+    file.rule = "session/" + file.rule
+  }
+  if (file.stage === "review") {
+    let report = file.text.replaceAll("\r\n", "\n")
+    // The correction is supplied by the author. Exclude it, as well as
+    // fenced definitions, when finding structural changes and earlier IDs.
+    if (file.family === "artifact") {
+      const opening = "# Review of " + file.rule + "\n\n"
+      const marker = "\n\nDraft in `.lint-anything/drafts/" + file.rule + "`\n"
+      const end = report.indexOf(marker)
+      if (report.startsWith(opening) && end > opening.length) {
+        file.correction = report.slice(opening.length, end)
+        report = report.slice(end + marker.length)
+      }
+    }
+    const outside = report.replace(/^~~~~\n.*?^~~~~$/gms, "")
+    file.candidate = /^Candidate rule ([a-z0-9][a-z0-9-]{0,79}) · /m.exec(outside)?.[1]
+    const pattern = file.family === "session" ? /^\.lint-anything\/session\/([\w-]+)\.md$/gm : /^## Original ([\w/-]+)$/gm
+    file.changed = [...outside.matchAll(pattern)].map(match => match[1]!).filter(id => id !== file.rule)
+    return
+  }
+  if (!["active", "draft", "candidate"].includes(file.stage)) return
+  const header = /^---\r?\n(.*?)\r?\n---(?:\r?\n|$)/s.exec(file.text)
   if (!header) return
   try {
-    const fields = Bun.YAML.parse(header) as Record<string, unknown>
-    if (file.stage === "candidate") {
-      if (typeof fields.status === "string" && /^(pending|dismissed|expired|conflicted|promoted)$/.test(fields.status))
-        file.status = fields.status
-      const sessions = file.family === "artifact" ? fields.sessions :
-        Array.isArray(fields.evidence) && fields.evidence.map(e => e?.session)
-      if (Array.isArray(sessions) && sessions.every(id => typeof id === "string" && /^[a-f0-9]{16}$/.test(id)))
-        file.support = new Set(sessions).size
-      return
-    }
+    const fields = Bun.YAML.parse(header[1]!) as Record<string, unknown>
+    if (file.stage === "candidate") return evidence(file, fields)
     if (typeof fields.match === "string" && fields.match.length <= 2000) file.condition = redactViewer(fields.match)
     if (Array.isArray(fields.parents) && fields.parents.length <= 100 &&
       fields.parents.every(id => typeof id === "string" && /^[a-z0-9][a-z0-9_-]{0,79}$/.test(id)))
       file.parents = fields.parents.map(id => redactViewer(id))
+    if (Array.isArray(fields.conflicts) && fields.conflicts.every(id => typeof id === "string" && /^[a-z0-9_-]+$/.test(id)))
+      file.conflicts = fields.conflicts.map(id => redactViewer(id))
+    if (file.stage !== "active") return
+    const criteria = fields.criteria as Record<string, unknown> | undefined
+    const body = file.text.slice(header[0].length).trim()
+    if (!body || !criteria || typeof criteria.true !== "string" || typeof criteria.false !== "string") return
+    const limit = (text: string, size: number) => text.length <= size ? text : text.slice(0, size - 1) + "…"
+    file.preview = { family:file.family, rule:file.rule, instruction:limit(body, 1000),
+      violation:limit(redactViewer(criteria.true), 400), compliance:limit(redactViewer(criteria.false), 400) }
+    if (body.length > 1000 || criteria.true.length > 400 || criteria.false.length > 400) file.preview.limited = true
   } catch { /* No inferred fields for unreadable frontmatter. */ }
 }
 
@@ -64,7 +133,7 @@ export async function lifecycle() {
     for (const child of children) {
       const path = prefix + "/" + child.name
       if (child.isDirectory()) {
-        if (/^[\w-]+$/.test(child.name)) await visit(path)
+        if (prefix === "rules" || prefix.startsWith("rules/") || /^[\w-]+$/.test(child.name)) await visit(path)
         continue
       }
       const identified = identify(path)
@@ -77,13 +146,27 @@ export async function lifecycle() {
         text = redactViewer(await Bun.file(full).text().catch(() => "Record unavailable."))
         budget -= stat.size
       }
-      const file = { ...identified, path:full, text, at:stat.mtimeMs }
+      const file: Life = { ...identified, path:full, text, at:stat.mtimeMs }
       describe(file)
       entries.push(file)
     }
   }
   for (const area of ["session","rules","candidates","history","examples","drafts"]) {
     if ((await lstat(root + "/" + area).catch(() => undefined))?.isDirectory()) await visit(area)
+  }
+  const nodes = new Map(entries.filter(f => f.stage === "active" && f.family === "session").map(f => [f.rule, f]))
+  for (const file of entries) if (file.preview) {
+    const context = [file.condition ?? (file.parents?.length ? "Any parent matches" : "Project work")]
+    const parents = new Set(file.parents)
+    for (const id of parents) {
+      if (context.length > 8) { file.preview.limited = true; break }
+      const node = nodes.get(id)
+      context.push(id + " · " + (node?.condition ?? "Unavailable"))
+      for (const parent of node?.parents ?? []) parents.add(parent)
+    }
+    const condition = context.join("\n")
+    file.preview.condition = condition.length <= 800 ? condition : condition.slice(0, 799) + "…"
+    if (condition.length > 800) file.preview.limited = true
   }
   return entries
 }

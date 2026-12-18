@@ -5,7 +5,7 @@ import { Effect, Option, Result } from "effect"
 import { incomplete, type Options } from "../session/engine.ts"
 import type { Ask } from "../session/model.ts"
 import { hash, projectRoot, validate } from "../session/rules.ts"
-import { assess, header } from "../session/runtime.ts"
+import { assess, correction, header } from "../session/runtime.ts"
 import { advance, consumePending, type State } from "../session/state.ts"
 import type { Decision, Reply, Rule } from "../session/types.ts"
 import {
@@ -13,8 +13,12 @@ import {
   planRequests, type Question, type Target
 } from "../src/decision-model.ts"
 import type { ModelTrace } from "../src/model-trace.ts"
+import { defaultThreshold, reviewFloor, verdictOf, type Finding } from "../src/lint.ts"
 import { withTrace } from "../src/trace-scope.ts"
 import type { TraceEvent } from "./trace-types.ts"
+import { projectBatch, proposedGraph } from "./trace-experiment.js"
+export { compareLibrary } from "./trace-library.ts"
+export { validateExample } from "./trace-validation.ts"
 
 export class ReplayError extends Error {}
 class RequestLimit extends Error {}
@@ -59,14 +63,22 @@ function confidence(value: unknown = 0.8) {
   return value
 }
 
+interface PolicyEdit {
+  project: string
+  body: string
+  criteria: Question["criteria"]
+}
+
 function prepare(records: TraceEvent[], input: unknown) {
   if (!input || typeof input !== "object") throw new ReplayError("Missing replay settings.")
-  const { mode, consent, model = "configured", traversal, match, verdict, edits = [], version = "" } =
+  const { mode, consent, model = "configured", traversal, match, verdict, edits = [], version = "",
+    routes = [], projects = [], projectThreshold = defaultThreshold } =
     input as Record<string, unknown>
   if (mode !== "offline" && mode !== "live" || mode === "live" && consent !== true)
     throw new ReplayError("Confirm before sending this session for new decisions.")
   if (model !== "configured" && model !== "primary" && model !== "secondary" ||
-      traversal !== "incremental" && traversal !== "full") throw new ReplayError("Invalid model or traversal.")
+      traversal !== "incremental" && traversal !== "full" && traversal !== "both")
+    throw new ReplayError("Invalid model or traversal.")
   if (typeof version !== "string" || version && (mode !== "live" || !/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(version)))
     throw new ReplayError("Choose a model name with letters, digits, periods, underscores and hyphens only.")
   const thresholds = { match: confidence(match), verdict: confidence(verdict) }
@@ -75,33 +87,63 @@ function prepare(records: TraceEvent[], input: unknown) {
       !records.some(r => r.event && r.rules?.length && r.decisions))
     throw new ReplayError("Replay needs a captured session with at least one rule assessment.")
   const ids = new Set(records.flatMap(r => r.rules?.map(v => v.id) ?? []))
-  if (!Array.isArray(edits)) throw new ReplayError("Invalid rule edits.")
+  if (!Array.isArray(edits) || !Array.isArray(routes) || !Array.isArray(projects))
+    throw new ReplayError("Invalid rule edits.")
   const replacements = new Map<string, Rule>()
+  const additions = new Map<string, Rule>()
+  const policies = new Map<string, PolicyEdit>()
   for (const rule of edits) {
-    if (!rule || !ids.has(rule.id) || replacements.has(rule.id) ||
+    if (!rule || !ids.has(rule.id) || replacements.has(rule.id) || !Array.isArray(rule.parents ?? []) ||
         Object.keys(rule).some(k => !["id","match","body","parents","conflicts","evidence","criteria","project"].includes(k)))
       throw new ReplayError("Edit each recorded rule at most once, keeping its original ID.")
     replacements.set(rule.id, rule)
   }
-  // Check *all* graph revisions before any live request. Editing a parent
-  // cannot silently insert a new node into an older version of the graph.
+  for (const route of routes) {
+    if (!route || typeof route.id !== "string" || route.id.startsWith("@") || ids.has(route.id) ||
+        additions.has(route.id) || !Array.isArray(route.parents ?? []) ||
+        Object.keys(route).some(k => !["id","match","parents","evidence","body"].includes(k)))
+      throw new ReplayError("Use a unique new ID for each routing condition.")
+    additions.set(route.id, route)
+  }
+  for (const policy of projects) {
+    if (!policy || policies.has(policy.project) || !records.some(record => record.rules?.some(r => r.project === policy.project)
+        && policy.project && projectBatch(record, policy.project)) ||
+        ![policy.body,policy.criteria?.true,policy.criteria?.false].every(v => typeof v === "string" && v.trim()) ||
+        Object.keys(policy).some(k => !["project","body","criteria"].includes(k)) ||
+        Object.keys(policy.criteria).some(k => !["true","false"].includes(k)))
+      throw new ReplayError("Choose a captured project check and provide its instruction and both verdicts.")
+    policies.set(policy.project, policy)
+  }
+  // Check every graph revision before any live request.
   const graphs = new Map<string, Rule[]>()
+  const used = new Set<string>()
   for (const record of records) {
     if (!record.rules) continue
-    const rules = record.rules.map(rule => {
+    for (const rule of record.rules) {
       const edit = replacements.get(rule.id)
       if (edit && edit.project !== rule.project) throw new ReplayError("Cannot change a selector binding in replay.")
       if (edit?.project && (rule.match || rule.parents?.length) && !edit.match && !edit.parents?.length)
         throw new ReplayError("Choose a match condition or a parent for this selector.")
       if (edit?.project && edit.parents?.includes(projectRoot) && (edit.match || edit.parents.length > 1))
         throw new ReplayError("Use the default project work condition alone or replace it with a custom path.")
-      return edit ?? rule
-    })
+    }
+    const rules: Rule[] = proposedGraph(record.rules, replacements, additions)
     try { validate(rules) }
     catch { throw new ReplayError("Invalid session rule, missing parent, conflict or cycle in a captured graph.") }
+    for (const rule of rules) {
+      if (additions.has(rule.id)) continue
+      used.add(rule.id)
+      for (const parent of rule.parents ?? []) used.add(parent)
+    }
     graphs.set(record.id, rules)
   }
-  return { live: mode === "live", model: model as ModelChoice, version, incremental: traversal === "incremental", thresholds, graphs }
+  // Follow the new ancestors from recorded nodes. An unattached chain of
+  // proposed conditions must never trigger model calls.
+  for (const id of used) for (const parent of additions.get(id)?.parents ?? []) used.add(parent)
+  if ([...additions.keys(), ...replacements.keys()].some(id => !used.has(id)))
+    throw new ReplayError("Attach every new routing condition as a parent and remove edits to unused conditions.")
+  return { live: mode === "live", model: model as ModelChoice, version, incremental: traversal !== "full",
+    both: traversal === "both", thresholds, graphs, policies, projectThreshold: confidence(projectThreshold) }
 }
 
 interface Outcome {
@@ -109,26 +151,105 @@ interface Outcome {
   sent: string[]
   guidance: string
   block: string
+  unknownProjects?: string[]
   decisions: Decision[]
 }
 
 function outcome(decisions: Decision[], sent: string[], reply?: Reply): Outcome {
-  // Selector results describe the actual checkout at that time. Compare
-  // reachability only. Never guess a file verdict or execute a command.
-  return { decisions: decisions.map(d => d.project && d.applicable ? { id:d.id, project:d.project,
-    applicable:true, verdict:"inconclusive" } : d),
+  return { decisions,
     matched: decisions.filter(d => d.applicable && !d.project).map(d => d.id),
     sent, guidance: reply?.guidance ?? "", block: reply?.block ?? "" }
 }
 
+// The combined hook response is the record of intervention. Learning offers
+// are outside this experiment, so compare instruction guidance separately.
+function recorded(record: TraceEvent) {
+  return outcome(record.decisions ?? [], record.sent, {
+    guidance: record.sessionReply?.guidance,
+    block: record.reply?.block ?? record.sessionReply?.block
+  })
+}
+
+const projectViolations = (decisions: Decision[]) =>
+  decisions.flatMap(d => d.project && d.verdict === "violation" ? [d.project] : [])
+
+// Hold the observed items fixed for selectors that still match. A new path
+// cannot tell us which items the selector would have returned at that time.
+type Score = (state: string, qs: readonly Question[], source?: string) => ReturnType<Ask>
+async function projectOutcome(record: TraceEvent, original: Outcome, candidate: Outcome, row: Comparison,
+  plan: ReturnType<typeof prepare>, ask: Score) {
+  const unknown: string[] = []
+  for (const decision of candidate.decisions) {
+    if (!decision.project || !decision.applicable) continue
+    const policy = plan.policies.get(decision.project)
+    const prior = original.decisions.find(d => d.id === decision.id)
+    if (!prior?.applicable) {
+      unknown.push(decision.project)
+      continue
+    }
+    const check = record.steps.find(s => s.kind === "artifact" && s.rule === decision.project)
+    const findings = check?.findings as Finding[] | undefined
+    if (!findings || !plan.live && findings.some(f => f.violates == null)) {
+      unknown.push(decision.project)
+      continue
+    }
+    if ((!policy && !plan.live && plan.projectThreshold === defaultThreshold) || !findings.length) {
+      // The observed verdict and confirmation are valid for this unchanged
+      // question and item. Never create new confirmation credit in a replay.
+      Object.assign(decision, prior)
+      if (findings) row.artifacts.push({ kind:"artifact", rule:decision.project, findings,
+        threshold:plan.projectThreshold, reused:true })
+      continue
+    }
+    const batch = projectBatch(record, decision.project) as ModelTrace | undefined
+    if (!batch || batch.questions.some(q => q.mediaCount)) {
+      unknown.push(decision.project)
+      continue
+    }
+    const questions = batch.questions.map(q => ({
+      instructions: q.instructions, criteria: policy?.criteria ?? q.criteria
+    }))
+    const scores = await ask(policy?.body ?? batch.state, questions, decision.project)
+    const verdicts = scores.map(p => p == null ? "inconclusive" : verdictOf(p, reviewFloor, plan.projectThreshold))
+    for (const [i, finding] of findings.entries()) {
+      if (finding.violates == null || scores[i] == null || finding.verdict === verdicts[i]) continue
+      const { item, path, lines, verdict } = finding
+      ;(row.itemChanges ??= []).push({ project:decision.project, index:i, item, path, lines,
+        before:verdict, after:verdicts[i]! })
+    }
+    row.artifacts.push({ kind:"artifact", rule:decision.project, threshold:plan.projectThreshold, reused:false,
+      findings:findings.map(({policy,item,path,lines},i) => ({
+        item, policy, path, lines, verdict:verdicts[i]!, violates:scores[i],
+        reason:scores[i] == null ? "No answer" : verdicts[i] === "pass" ? undefined : questions[i]!.criteria.true
+      })) })
+    decision.verdict = verdicts.includes("violation") ? "violation" :
+      verdicts.every(v => v === "pass") ? "pass" : "inconclusive"
+    // A retained confirmation still applies to an unchanged passing recheck.
+    // Rescoring alone can never establish a new confirmation.
+    if (prior.resolves && decision.verdict === "pass") decision.resolves = true
+    if (scores.includes(undefined)) unknown.push(decision.project)
+  }
+  if (unknown.length) {
+    candidate.unknownProjects = unknown
+    row.notes.push("Missing items, attachments or scores prevent a complete project verdict for " + unknown.join(", ") + ".")
+  }
+  if (record.followUp) return
+  const violations = projectViolations(candidate.decisions)
+  if (violations.length) {
+    if (Bun.deepEquals(violations, projectViolations(original.decisions)) &&
+        candidate.block === (record.sessionReply?.block ?? "")) candidate.block = original.block
+    else candidate.block = [correction(violations), candidate.block].filter(Boolean).join("\n")
+  }
+}
+
 type Thresholds = NonNullable<Options["thresholds"]>
 interface Batch {
-  source: "session"
+  source: string
   thresholds: Thresholds
   state: string
   questions: readonly Question[]
   scores: (number | null)[]
-  status: "recorded" | "live" | "missing" | "failed"
+  status: "recorded" | "live" | "missing" | "failed" | "shared"
   ms: number
 }
 interface Comparison {
@@ -136,11 +257,16 @@ interface Comparison {
   original: Outcome
   candidate?: Outcome
   changed?: boolean
+  fallback?: string
   missing: number
+  itemChanges?: Array<Pick<Finding,"item"|"path"|"lines"> & {
+    project: string; index: number; before: Finding["verdict"]; after: Finding["verdict"]
+  }>
   notes: string[]
   graph?: TraceEvent["graph"]
   versions?: TraceEvent["versions"]
   asks: Batch[]
+  artifacts: { kind:"artifact"; rule:string; findings:Finding[]; reused:boolean; threshold:number }[]
   models: (ModelTrace & { thresholds: Thresholds })[]
 }
 
@@ -173,34 +299,66 @@ function answers(record: TraceEvent, model: string, previous: Answers) {
 const elapsed = (start: number) => Math.round((performance.now() - start) * 100) / 100
 const blank = (): State => ({ events: [], seen: [], active: [] })
 
-async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, signal?: AbortSignal,
-  online?: { model: string; cascade: boolean; ask: Ask }) {
+type Run = { model: string; cascade: boolean; ask: Ask; shared?: Answers }
+
+async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, signal?: AbortSignal, online?: Run) {
   const events: Comparison[] = []
   let state = blank()
   let previous: Answers = new Map()
   let scores = new Map<string,number>()
   let gap = false
   let diverged = false
+  const uncertainRechecks = new Set<string>()
   let capped = false
   let questions = 0
   for (const record of records) {
     if (signal?.aborted) throw new ReplayError("Replay canceled.")
     const { id, session, host } = record
-    const rules = plan.graphs.get(id)
-    const original = outcome(record.decisions ?? [], record.sent, record.sessionReply)
-    const row: Comparison = { id, original, missing: 0, notes: [], asks: [], models: [] }
+    let rules = plan.graphs.get(id)
+    if (record.kind === "prompt" || record.kind === "cancel") uncertainRechecks.clear()
+    const withheld = record.followUp ? rules?.flatMap(r =>
+      r.project && uncertainRechecks.has(r.project) ? [r.project] : []) : undefined
+    if (withheld?.length && rules) {
+      // Live continuation checks require confirmed flags from the previous
+      // block. If those flags would differ, the observed acknowledgement
+      // cannot establish eligibility for this branch in the proposed run.
+      rules = rules.filter(r => !r.project || !withheld.includes(r.project))
+      if (!rules.some(r => r.project && r.parents?.includes(projectRoot)))
+        rules = rules.filter(r => r.id !== projectRoot)
+    }
+    const original = recorded(record)
+    const row: Comparison = { id, original, missing: 0, notes: [], asks: [], models: [], artifacts: [] }
     events.push(row)
     if (capped) {
       row.notes.push("Skipped after reaching the replay request limit.")
       continue
     }
     const finish = (candidate: Outcome) => {
+      if (withheld?.length) {
+        candidate.unknownProjects = [...candidate.unknownProjects ?? [], ...withheld]
+        row.notes.push("The earlier findings changed. The recorded confirmation cannot authorize a proposed recheck of " +
+          withheld.join(", ") + ".")
+      }
+      if (record.kind === "stop" && !record.followUp) {
+        uncertainRechecks.clear()
+        for (const name of projectViolations(original.decisions)) {
+          const oldItems = record.steps.find(s => s.kind === "artifact" && s.rule === name)?.findings as Finding[] | undefined
+          const nextItems = row.artifacts.find(s => s.rule === name)?.findings
+          if (candidate.unknownProjects?.includes(name) || !candidate.decisions.some(d =>
+            d.project === name && d.verdict === "violation") || oldItems?.some((item, i) =>
+            (item.verdict === "violation") !== (nextItems?.[i]?.verdict === "violation")))
+            uncertainRechecks.add(name)
+        }
+      }
       row.candidate = candidate
       if (gap) row.notes.push("An earlier gap prevents a complete comparison.")
       if (diverged) row.notes.push("Later actions are fixed to the recorded sequence after a different intervention.")
-      if (!gap && !row.missing) row.changed = JSON.stringify(candidate) !== JSON.stringify(original)
+      // A change in eligibility can be known while the new selector's
+      // verdict is unknowable. Keep such rows out of both outcome totals.
+      if (!gap && !row.missing && !candidate.unknownProjects?.length)
+        row.changed = !!row.itemChanges?.length || !Bun.deepEquals(candidate,original)
       if (row.missing) gap = true
-      if (!!candidate.block !== !!original.block) diverged = true
+      if (!candidate.unknownProjects && !!candidate.block !== !!original.block) diverged = true
     }
     if (record.kind === "cancel") {
       state = blank()
@@ -247,7 +405,12 @@ async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, 
       gap = state.events.length > 1 || state.events[0]?.kind !== "prompt"
       row.notes.push("Restored the recorded evidence window. Prior disclosures may be unavailable.")
     }
-    if (!rules || !record.decisions) {
+    // The hook skips assessment when there are no session rules. In a
+    // selector-only project that is a known empty result until Stop. New
+    // routing conditions still have to see the prompt and operations.
+    const emptyGraph = record.rules?.length === 0 && !record.incomplete &&
+      state.events[0]?.kind === "prompt" && !!state.events[0].text && !incomplete(state.events)
+    if (!rules || (!record.decisions && !emptyGraph)) {
       scores.clear()
       previous.clear()
       if (rules?.length) gap = true
@@ -257,13 +420,21 @@ async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, 
 
     const model = online?.model ?? record.model ?? "recorded"
     const current: Answers = online ? new Map() : answers(record, model, previous)
-    const ask: Ask = async (input, qs) => {
+    const ask: Score = async (input, qs, project) => {
       const start = performance.now()
       questions += qs.length
-      const batch: Batch = { source: "session", thresholds: plan.thresholds,
+      const batch: Batch = { source: project ?? "session", thresholds: plan.thresholds,
         state: input, questions: qs, status: "missing", scores: [], ms: 0 }
       row.asks.push(batch)
-      if (online && !capped) {
+      // Paired runs control model variability and cost by sharing a live
+      // answer only at the same event, for the same ordered batch.
+      const fingerprint = key(model, input, qs)
+      const address = online?.shared ? JSON.stringify([id, project, fingerprint]) : ""
+      const shared = online?.shared?.get(address)
+      if (shared) {
+        batch.scores = shared.scores
+        batch.status = "shared"
+      } else if (online && !capped) {
         try {
           const values = await online.ask(input, qs)
           batch.scores = values.map(p => p ?? null)
@@ -275,31 +446,45 @@ async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, 
           } else batch.status = "failed"
         }
       } else if (!online) {
-        const saved = current.get(key(model, input, qs))
+        const item = project && projectBatch(record, project)
+        const saved = !project ? current.get(fingerprint) :
+          item && fingerprint === key(model, item.state, item.questions) ? item : undefined
         if (saved) {
           batch.status = "recorded"
           batch.scores = saved.scores
         }
       }
       if (!batch.scores.length) batch.scores = qs.map(() => null)
+      if (!shared) online?.shared?.set(address, { scores: batch.scores })
       batch.ms = elapsed(start)
       row.missing += batch.scores.filter(p => p === null).length
       return batch.scores.map(p => p ?? undefined)
     }
     const cascade = online ? online.cascade :
       record.steps.some(s => s.kind === "model" && s.source === "session" && s.cascade)
-    const cache: Options["incremental"] = plan.incremental && !cascade && !incomplete(state.events) ?
+    if (plan.incremental) {
+      row.fallback = cascade ? "The configured model pair prevents safe reuse." :
+        incomplete(state.events) ? "The evidence window is incomplete." :
+        !state.events.some(e => e.kind === "prompt") ? "No prompt started this window." : undefined
+      if (row.fallback) row.notes.push("Used full traversal. " + row.fallback)
+    }
+    const cache: Options["incremental"] = plan.incremental && !row.fallback ?
       { model, matches: scores } : undefined
-    const result = await withTrace((kind, step) => {
+    const candidate = await withTrace((kind, step) => {
       if (kind === "model") row.models.push({ ...step as ModelTrace, thresholds: plan.thresholds })
       if (kind === "fields" && "graph" in step) {
         const snapshot = step as Partial<TraceEvent>
         row.graph = snapshot.graph
         row.versions = snapshot.versions
       }
-    }, () => assess({ host, session, event, followUp: record.followUp },
-      { session, revision: record.revision ?? 0, id: record.delivery ?? id, state, prior: [] },
-      rules, ask, model, cache, plan.thresholds))
+    }, async () => {
+      const result = await assess({ host, session, event, followUp: record.followUp },
+        { session, revision: record.revision ?? 0, id: record.delivery ?? id, state, prior: [] },
+        rules, ask, model, cache, plan.thresholds)
+      const candidate = outcome(result.decisions, result.observations.filter(o => o.disclosed).map(o => o.rule), result.reply)
+      await projectOutcome(record, original, candidate, row, plan, ask)
+      return candidate
+    })
     if (event.kind === "request") {
       const last = state.events.at(-1)!
       if (original.block) last.denied = true
@@ -307,7 +492,7 @@ async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, 
     }
     if (row.missing) row.notes.push(online ? "Some live answers were unavailable." :
       "No usable recorded answers for one or more batches. Fresh scoring requires confirmation.")
-    finish(outcome(result.decisions, result.observations.filter(o => o.disclosed).map(o => o.rule), result.reply))
+    finish(candidate)
     scores = cache && cache.matches.size <= 4096 ? cache.matches : new Map()
     previous = current
   }
@@ -315,11 +500,27 @@ async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, 
     missing: events.reduce((n, row) => n + row.missing, 0) }
 }
 
+async function experiment(records: TraceEvent[], plan: ReturnType<typeof prepare>, signal?: AbortSignal, online?: Run) {
+  if (plan.both && online) online.shared = new Map()
+  const result = await compare(records, plan, signal, online)
+  if (!plan.both) return result
+  const full = await compare(records, { ...plan, incremental:false }, signal, online)
+  const pairs = result.events.map((row,i) => {
+    const other = full.events[i]!
+    if (row.fallback) return "fallback"
+    if (row.changed === undefined || other.changed === undefined ||
+        row.candidate?.unknownProjects || other.candidate?.unknownProjects) return "unknown"
+    return Bun.deepEquals(row.candidate, other.candidate) && Bun.deepEquals(row.itemChanges, other.itemChanges)
+      ? "same" : "different"
+  })
+  return { ...result, full, pairs }
+}
+
 export async function replayTrace(records: TraceEvent[], input: unknown, signal?: AbortSignal) {
   const started = performance.now()
   const plan = prepare(records, input)
   if (!plan.live) return {
-    ...await compare(records, plan, signal), mode: "offline", model: "Recorded answers",
+    ...await experiment(records, plan, signal), mode: "offline", model: "Recorded answers",
     requests: 0, inputTokens: 0, unmetered: 0, ms: elapsed(started)
   }
 
@@ -332,7 +533,7 @@ export async function replayTrace(records: TraceEvent[], input: unknown, signal?
   const run = Effect.gen(function*(){
     const api = yield* DecisionModel
     const result = yield* Effect.tryPromise({
-      try: async (scope) => compare(records, plan, scope, {
+      try: async (scope) => experiment(records, plan, scope, {
         model: hash(api.target.cacheKey), cascade: !!secondary,
         ask: async (state, questions) => {
           scope.throwIfAborted()
@@ -347,7 +548,7 @@ export async function replayTrace(records: TraceEvent[], input: unknown, signal?
     })
     // A request may fail before the adapter can increment its usage counter,
     // and an earlier failed attempt can have unknown billing even on success.
-    const calls = result.events.flatMap(row =>
+    const calls = [...result.events, ...("full" in result ? result.full.events : [])].flatMap(row =>
       row.models.flatMap(ask => ask.providers.flatMap(provider => provider.requests)))
     return { ...result, mode: "live", model: api.target.name, requests: calls.length,
       inputTokens: calls.reduce((n, call) => n + (call.tokens ?? 0), 0),

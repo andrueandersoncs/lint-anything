@@ -22,12 +22,16 @@ const Example = Schema.Struct({
 })
 
 export const readCases = async (file: string): Promise<Array<typeof Case.Type>> => {
+  return validateCases(await Bun.file(file).json(), file)
+}
+
+export function validateCases(value: unknown, file: string): Array<typeof Case.Type> {
   const {
     path,
     before,
     after,
     cases = []
-  } = Schema.decodeUnknownSync(Example)(await Bun.file(file).json(), { onExcessProperty: "error" })
+  } = Schema.decodeUnknownSync(Example)(value, { onExcessProperty: "error" })
   if (before.source === after.source) throw new Error(`${file}: the two revisions must differ`)
   const all: Array<typeof Case.Type> = [
     { ...before, name: "before", path, expect: "violation" },

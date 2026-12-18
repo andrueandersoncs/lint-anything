@@ -17,6 +17,7 @@ export interface TraceSummary {
   guidance: number // total characters, including block, warning, learning etc.
   blocked: boolean
   learning: boolean
+  lifecycle?: {rule: string; family: "session" | "artifact"; action: string; incident?: string}[]
   requests: number
   questions: number
   tokens: number
@@ -24,6 +25,9 @@ export interface TraceSummary {
   cost: number | null // USD estimate, null if unavailable
   skipped?: string
   incomplete?: boolean
+  modelErrors?: string[]
+  modelRetries?: number
+  registration?: string
   revision?: number
   delivery?: string
   versions?: Record<string, string>
@@ -69,7 +73,9 @@ export interface Annotation {
   id: string
   rule?: string
   question?: string
-  tag: "irrelevant" | "duplicate" | "mistimed" | "missing" | "incorrect" | "useful" | "trivial" | "unrelated" | "overlap"
+  expected?: Decision["verdict"]
+  intervention?: "correct" | "incorrect"
+  tag: "unrated" | "irrelevant" | "duplicate" | "mistimed" | "missing" | "incorrect" | "useful" | "trivial" | "unrelated" | "overlap"
   note: string
 }
 export interface Life {
@@ -83,4 +89,15 @@ export interface Life {
   parents?: string[]
   status?: string
   support?: number // distinct sessions listed in this proposal
+  direct?: boolean
+  expires?: string
+  evidence?: { kind: "support" | "conflict" | "exception"; session: string; origin?: string; scope?: string; incident?: string }[]
+  candidate?: string
+  correction?: string
+  changed?: string[]
+  conflicts?: string[]
+  // Bounded preview for an explicitly authorized comparison. Never send a
+  // selector command, supporting record or review history to this endpoint.
+  preview?: { family: Life["family"]; rule: string; condition?: string; instruction: string;
+    violation?: string; compliance?: string; limited?: boolean }
 }

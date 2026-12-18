@@ -3,7 +3,8 @@
 import { trace, tracing, withTrace } from "../src/trace-scope.ts"
 import type { ModelTrace } from "../src/model-trace.ts"
 import type { Reply } from "../session/types.ts"
-import { recording, storeTrace } from "./trace-store.ts"
+import { beginTrace, discardTrace, storeTrace } from "./trace-store.ts"
+import { modelHealth } from "./trace-health.ts"
 import { redactViewer } from "./privacy.ts"
 import type { TraceEvent, TraceSummary } from "./trace-types.ts"
 
@@ -33,7 +34,7 @@ export function response(reply: Reply, output?: object) {
 
 function meter(event: TraceEvent, model: ModelTrace) {
   event.questions += model.questions.length
-  if (model.status !== "ok") event.incomplete = true
+  modelHealth(event, model)
   for (const p of model.providers) {
     const price = p.inputTokenPrice ?? (p.format === "gemini" && p.model === "gemini-decision-2" ? 1e-7 : undefined)
     for (const r of p.requests) {
@@ -47,6 +48,7 @@ function meter(event: TraceEvent, model: ModelTrace) {
 }
 
 function finish(event: TraceEvent, epoch: string) {
+  if (event.modelErrors?.length) event.incomplete = true
   const { graph, steps, decisions, observations = [], prefix, rules, sessionReply, reply,
     event: input, versions, ...metadata } = event
   const summary: TraceSummary = metadata
@@ -76,7 +78,13 @@ function finish(event: TraceEvent, epoch: string) {
   summary.artifactReviews = []
   summary.artifactInterventions = []
   for (const step of steps) {
+    if (step.family === "artifact" && typeof step.candidate === "string") artifactRules.add(step.candidate)
     if (typeof step.rule === "string") {
+      if (step.kind === "lifecycle" && typeof step.action === "string" &&
+        (step.family === "session" || step.family === "artifact")) {
+        (summary.lifecycle ??= []).push({ rule: step.rule, family: step.family, action: step.action,
+          incident: typeof step.incident === "string" ? step.incident : undefined })
+      }
       touched.add(step.rule)
       if (step.kind === "artifact" || step.kind === "selector" || step.family === "artifact")
         artifactRules.add(step.rule)
@@ -93,7 +101,7 @@ function finish(event: TraceEvent, epoch: string) {
   }
   summary.artifacts = Array.from(artifacts.keys())
   summary.artifactRules = Array.from(artifactRules)
-  summary.artifactVersions = Object.fromEntries(artifacts)
+  summary.artifactVersions = { ...summary.artifactVersions, ...Object.fromEntries(artifacts) }
   summary.sessionRules = graph?.map(n => n.id).filter(id => !id.startsWith("@")) ?? summary.matched
   summary.rulesTouched = [...new Set([...touched,...summary.sessionRules,...artifactRules])]
   summary.versions = versions ?? Object.fromEntries(observations.map(o => [o.rule,o.version]))
@@ -108,10 +116,10 @@ function finish(event: TraceEvent, epoch: string) {
   } else storeTrace(brief,details,epoch)
 }
 
-export async function capture<T>(kind: string, run: () => Promise<T>, meta: Partial<TraceEvent> = {}) {
-  const epoch = recording()
-  if (!epoch) return run()
-  const id = crypto.randomUUID()
+export async function capture<T>(kind: string, run: () => Promise<T>, meta: Partial<TraceEvent> = {},
+  ticket = beginTrace("helper", kind)) {
+  if (!ticket) return run()
+  const { id, epoch } = ticket
   const event: TraceEvent = {
     id, kind, at: Date.now(), ms: 0, host: "helper", session: id,
     title: "", steps: [], matched: [], sent: [], rulesTouched: [], guidance: 0,
@@ -144,6 +152,6 @@ export async function capture<T>(kind: string, run: () => Promise<T>, meta: Part
     try {
       event.ms = Math.round((performance.now() - start)*100)/100
       finish(event, epoch)
-    } catch { /* An unavailable journal cannot suppress a result. */ }
+    } catch { discardTrace(ticket, "Write failed") }
   }
 }

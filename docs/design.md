@@ -771,7 +771,13 @@ The [discovery comparison](../evals/session/procedural-discovery.md), [blind aut
 
 > interesting ideas for sure
 
+**User · December 18, 2026 · follow-up to the independent review**
+
+> ok let's go ahead and fix the three correctness defects first, then address all 28 partials and have an independent reviewer verify that we've fully satisfied all 51 intents
+
 ### Implementation and verification
+
+The [review of all seven sections](../evals/session/trace-intents.md) preserves the original questions and separates the findings at `5af27f5` from verification after the fixes.
 
 The [dashboard](../README.md#decision-traces) connects impact counts to tasks. A recorded conversation shows where guidance appeared. An individual decision explains the matching paths and leads to the exact model questions and answers. Rule history connects learning evidence with enforcement and feedback about relevance. Diagnostics holds operational measurements. Trace capture uses the inputs available to existing checks, without a second content classifier. Replay holds observed actions fixed and compares the system's decisions. It cannot establish what an agent would have done under different instructions. Checkout storage limits and replay budgets are engineering choices. The [installed checks](../evals/session/decision-traces.md) distinguish observations from simulated events. The original discovery study retains its predeclared bounds and measured outcome.
 

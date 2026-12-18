@@ -70,27 +70,35 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
   // confirmed prompt or edit. Lost events, including a truncated prompt,
   // must never start a command based on a possibly superseded request.
   const gap = missing && incomplete(events, true)
+  // A host can omit reply text while still providing complete tool results.
+  // Restrict both the inherited matches and the question's parent paths to
+  // those with available evidence, including through shared routing nodes.
+  const unavailable = new Set<string>()
   const next = new Map<string, number>()
   const states = new Map<string, string>()
   // A rejected path cannot hide a second path. Uncertain ancestors never prune.
   while (matched.size < rules.length) {
     const level = rules.filter(rule => !matched.has(rule.id) && rule.parents?.every(p => matched.has(p)) !== false)
     const batches = new Map<string, Rule[]>()
-    for (const rule of level) {
-      const parents = rule.parents ?? []
+    for (const original of level) {
+      const parents = original.parents?.filter(id => !unavailable.has(id)) ?? []
+      const rule = parents.length === (original.parents?.length ?? 0) ? original : { ...original, parents }
+      if (rule !== original) byId.set(rule.id, rule)
       const ancestors = new Set<Rule>()
       for (const p of parents) {
         ancestors.add(byId.get(p)!)
         for (const ancestor of scopes.get(p)!) ancestors.add(ancestor)
       }
       scopes.set(rule.id, ancestors)
-      if ((rule.id === projectRoot || rule.project && (parents.length || rule.match)) &&
-        (gap || missing && [rule, ...ancestors].some(r => r.evidence?.includes("stop")))) {
+      const excluded = parents.every(p => matched.get(p) === false)
+      const lostPath = missing && !gap && (rule.evidence?.includes("stop") || rule !== original && excluded)
+      if (lostPath || gap && (rule.id === projectRoot || rule.project && (original.parents?.length || rule.match))) {
+        unavailable.add(rule.id)
         matched.set(rule.id, undefined)
         options.graph?.set(rule.id, { id:rule.id, source:"unavailable", reason:"Incomplete session evidence" })
         continue
       }
-      if (parents.length && parents.every(p => matched.get(p) === false)) {
+      if (parents.length && excluded) {
         matched.set(rule.id, false)
         options.graph?.set(rule.id, { id: rule.id, source: "pruned", reason: "All parent paths excluded" })
         continue

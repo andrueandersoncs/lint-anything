@@ -5,6 +5,7 @@ import { Config, Effect, Result } from "effect"
 import { DecisionModel, endpointTarget, planRequests } from "../../src/decision-model.ts"
 import type { Ask } from "../../session/model.ts"
 import { serialize } from "../../session/rules.ts"
+import { fingerprint, type Trace } from "../../session/learning-store.ts"
 import { project, pkg, configs } from "./hosts-project.ts"
 
 const model = "gemini-decision-2"
@@ -136,6 +137,21 @@ try {
   stage = "verification"
   const result = await call({action:"review",id:practice.id})
   const labels = result.split("\n").filter(l => /^(Draft|Final) \|/.test(l))
+  // The archived report identified cases by lowercased, whitespace-folded
+  // text. Translate only those IDs, requiring a one-to-one mapping to the
+  // activated examples. Request digests and all verdicts still match exactly.
+  if (!live) {
+    const saved: Trace[] = await Bun.file(p.path(".lint-anything/examples/session/" + practice.id + ".json")).json()
+    const ids = new Map(saved.map(t => [fingerprint(t), fingerprint(t, "freshness")]))
+    check(ids.size === saved.length && new Set(ids.values()).size === saved.length)
+    for (const [i, label] of labels.entries()) {
+      const fields = label.split(" | ")
+      const archived = ids.get(fields[2]!)
+      check(archived)
+      fields[2] = archived!
+      labels[i] = fields.join(" | ")
+    }
+  }
   const prefixes = labels.reduce((n, l) => n + l.split(" | ")[3]!.split(" → ").length, 0)
   outcomes.push({stage, labels, prefixes})
   check(await Bun.file(active).text() === draft && labels.length === 14 && prefixes === 24)

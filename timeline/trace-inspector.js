@@ -1,4 +1,6 @@
 import { el, format, icon } from "./dom.js"
+import { attachmentEvidence, requestPayload } from "./trace-diagnostics.js"
+import { deferredSource, delivered } from "./trace-conversations.js"
 import {
   button, choice, code, count, empty, expand, grouped, heading, hint, listBox, muted, pair, panel,
   pre, price, row, score, search, stamp, status, labels
@@ -65,6 +67,7 @@ function requests(provider, selected) {
         muted("Question numbers in this request"),
         code(r.indices.map(n => n + 1).join(", ")))
       if (r.padding.length) content.append(muted("Padding"), code(r.padding.map(n => n + 1).join(", ")))
+      content.append(requestPayload(r))
       for (const [j, attempt] of r.attempts.entries()) {
         content.append(el("div", "tr-record",
           pair(heading("Attempt " + (j + 1)), status(attempt.status == null ? "Unavailable" : "HTTP " + attempt.status)),
@@ -82,7 +85,8 @@ function requests(provider, selected) {
 
 function requestDetails(ask, q, ordinal) {
   const details = el("div", "tr-stack",
-    pair(heading("Batch " + ordinal + " · Question " + (q + 1)), status(ask.status)),
+    pair(heading("Batch " + ordinal + " · Question " + (q + 1)),
+      status(ask.status === "ok" && ask.errors?.some(Boolean) ? "Unanswered questions" : ask.status)),
     muted((ask.started ? stamp(ask.started, true) + " · " : "") + ms(ask.ms)),
     muted("Exact yes score · ", code(ask.scores[q] ?? "Unavailable")))
   if (ask.cascade) details.append(expand("How model scores combine", () => pre(ask.cascade)))
@@ -120,7 +124,7 @@ function questionDetails(ask, q, ordinal, annotate, rules) {
   const condition = type === "Match" && rule?.match && item.instructions.includes(rule.match) && rule.match
   const text = condition || (target ? item.instructions.slice(target[0].length).trimStart() : item.instructions)
   details.append(el("div", "tr-text", text))
-  if (item.mediaCount) details.append(muted(count(item.mediaCount, "attachment") + " · Content omitted"))
+  if (item.mediaCount) details.append(attachmentEvidence(ask, q))
   if (ask.errors?.[q]) details.append(hint(ask.errors[q]))
   else if (["failed", "interrupted", "missing"].includes(ask.status)) details.append(hint("This decision is " + ask.status + "."))
   const { match, verdict } = ask.thresholds ?? { match: .8, verdict: .8 }
@@ -299,12 +303,15 @@ function questionsFor(event, id, open) {
 }
 
 function selectorDetails(event, name, openQuestions) {
-  if (event.replay) return muted("Replay checks eligibility only. No selector was run.")
   const run = steps(event, "selector").find(step => step.rule === name)
   const result = steps(event, "artifact").find(step => step.rule === name)
+  if (event.replay && !result) return muted("No recorded items available for this comparison. No selector was run.")
   if (!result && !run) return muted(event.followUp ?
     "No recheck recorded. Only pending checks with the original version can run again." : "No selector execution recorded.")
   const box = el("div", "tr-stack")
+  if (event.replay) box.append(muted(result.reused ?
+    "Retained the original result on the same items. No selector was run." :
+    "Replayed on recorded items. No selector was run."))
   if (run && run.status !== "ok") box.append(hint("Selector " + run.status))
   if (result?.findings?.length) {
     const asks = models(event)
@@ -326,7 +333,7 @@ function selectorDetails(event, name, openQuestions) {
   return box
 }
 
-function explanation(g, rule, reason) {
+function explanation(g, rule, reason, event) {
   if (g.source === "unavailable") return "Missing session evidence prevented this check."
   if (g.source === "pruned") return "Every parent path was excluded, so the model skipped this question."
   if (reason === "Parent instruction suppressed") return "A parent instruction was withheld and no alternative path was confirmed."
@@ -336,7 +343,11 @@ function explanation(g, rule, reason) {
       "No parent match was confirmed, so the selector stayed idle."
   }
   switch (reason) {
-    case "Guidance included": return "The hook included this instruction in its response."
+    case "Guidance included":
+      if (event.replay) return "The proposed response would include this instruction."
+      if (event.skipped) return "Guidance was prepared but withheld. " + event.skipped + "."
+      if (!delivered(event)?.includes(rule?.body)) return "Guidance was prepared. The recorded response does not show it being sent."
+      return "The hook included this instruction in its response."
     case "Already sent": return "The hook already sent this instruction earlier in the conversation."
     case "Guidance budget": return "This instruction matched but did not fit the available context budget."
     case "Explicit rule conflict": return "Two conflicting rules matched. The hook withheld both."
@@ -353,18 +364,37 @@ function explanation(g, rule, reason) {
   }
 }
 
-export function graphView({ event, prior, node, onSelect, annotate, openQuestions, openRule, jump }) {
+function evidenceChange(older, event) {
+  const before = older.prefix ?? (older.event ? [older.event] : [])
+  const after = event.prefix ?? (event.event ? [event.event] : [])
+  let shared = 0
+  while (shared < Math.min(before.length, after.length) &&
+    JSON.stringify(before[shared]) === JSON.stringify(after[shared])) shared++
+  if (shared === before.length && shared === after.length) return ""
+  return el("div", "tr-stack",
+    shared < before.length ? el("div", "", heading("Previous evidence"), orderedEvents(before.slice(shared))) : "",
+    shared < after.length ? el("div", "", heading("New evidence"), orderedEvents(after.slice(shared))) : "")
+}
+
+export function graphView({ event, prior, records, node, onSelect, annotate, openQuestions, openRule, jump }) {
   const match = event.thresholds?.match ?? .8
   const graph = keyed(event.graph)
   const rules = keyed(event.rules)
   const decisions = keyed(event.decisions)
   if (!graph.size) return empty(event.skipped ?? "No matching graph captured for this event.")
-  const older = prior.findLast(e => e.graph?.length)
-  const previous = keyed(older?.graph)
-  const oldRules = keyed(older?.rules)
-  const oldDecisions = keyed(older?.decisions)
+  // Only the end of a turn includes selector checks. Tools and prompts in
+  // between do not imply that those rules were removed and added again.
+  const last = prior.findLast(e => e.graph?.length)
+  const lastStop = event.kind === "stop" ? prior.findLast(e => e.kind === "stop" && e.graph?.length) : undefined
+  const preceding = id => id.startsWith("@") ? lastStop : last
+  const sources = [...new Set([last, lastStop].filter(Boolean))]
+  const baseline = field => keyed(sources.flatMap(e => (e[field] ?? []).filter(r => preceding(r.id) === e)))
+  const previous = baseline("graph")
+  const oldRules = baseline("rules")
+  const oldDecisions = baseline("decisions")
   const reasons = new Map(steps(event, "disclosure").map(s => [s.rule, s.reason]))
   const changed = new Set()
+  const differences = new Map()
   const state = (id, current = event, g = graph.get(id)) => {
     if (g.source === "pruned") return "Pruned"
     if (g.source === "unavailable") return "Missing evidence"
@@ -373,25 +403,49 @@ export function graphView({ event, prior, node, onSelect, annotate, openQuestion
     if ((current === event ? rules : oldRules).get(id)?.project) {
       if (g.applicable === false) return "Rejected"
       if (!g.applicable) return "Uncertain"
-      if (current.replay) return current.kind === "stop" ? "Would check" : "Eligible"
+      if (current.replay && current.unknownProjects?.includes(decision?.project)) return "Verdict unknown"
       if (decision?.resolves) return "Corrected"
       if (decision?.verdict === "pass") return "Passed"
       if (decision?.verdict === "violation") return "Violation"
       return current.kind === "stop" ? "Inconclusive" : "Eligible"
     }
     if (id === "@project") return g.applicable == null ? "Uncertain" : g.applicable ? "Matched" : "Rejected"
-    if (current.sent.includes(id)) return "Sent"
+    if (current.sent.includes(id)) return current.replay ? "Would send" :
+      delivered(current)?.includes((current === event ? rules : oldRules).get(id)?.body) ? "Sent" : "Unconfirmed"
+    if (current.skipped && g.reason === "Guidance included") return "Withheld"
     if (current.matched.includes(id)) return g.reason === "Already sent" ? "Already sent" : "Withheld"
     if (g.reason === "Explicit rule conflict" || g.reason === "Compatibility unconfirmed") return "Suppressed"
     return ruleScore(g.score, current.thresholds?.match ?? .8)
   }
-  if (older) {
+  if (last) {
     for (const [id, g] of graph) {
+      const older = preceding(id)
+      if (!older) continue
       const old = previous.get(id)
       const project = rules.get(id)?.project
-      if (!old || g.score !== old.score || g.compatible !== old.compatible || g.reason !== old.reason ||
-          project && event.artifactVersions?.[project] !== older.artifactVersions?.[project] ||
-          event.versions?.[id] !== older.versions?.[id] || state(id) !== state(id, older, old)) changed.add(id)
+      const details = []
+      const diff = (label, a, b, format = value => value ?? "—") => {
+        if (a !== b) details.push(label + " " + format(a) + " → " + format(b))
+      }
+      if (!old) details.push("Absent from the previous assessment")
+      else {
+        diff("Status", state(id, older, old), state(id))
+        diff("Match", old.score, g.score)
+        diff("Compatibility", old.compatible, g.compatible)
+        diff("Reason", old.reason, g.reason)
+        const last = oldDecisions.get(id), now = decisions.get(id)
+        diff("Verdict", last?.verdict, now?.verdict)
+        diff("Correction verified", !!last?.resolves, !!now?.resolves, v => v ? "yes" : "no")
+        const blocked = e => (project ? e.artifactInterventions : e.interventions)?.includes(project ?? id) ?? false
+        diff("Intervention", blocked(older), blocked(event), v => v ? "yes" : "no")
+        if (project && event.artifactVersions?.[project] !== older.artifactVersions?.[project])
+          details.push("Project check revised")
+        if (event.versions?.[id] !== older.versions?.[id]) details.push("Rule or parent revised")
+      }
+      if (details.length) {
+        differences.set(id, details)
+        changed.add(id)
+      }
     }
   }
   const removed = Array.from(previous.keys()).filter(id => !graph.has(id))
@@ -425,9 +479,13 @@ export function graphView({ event, prior, node, onSelect, annotate, openQuestion
     const outcome = state(id)
     const summary = el("div", "tr-stack")
     const answers = el("div", "tr-stack")
-    const why = explanation(g, rule, g.reason ?? disclosure)
+    const later = g.reason === "Awaiting a context channel" && records?.find(e =>
+      e.kind === "resume" && e.sent.includes(id) && delivered(e)?.includes(rule.body) &&
+      deferredSource(records, e, id) === event)
+    const why = later ? "The hook sent this guidance when the agent resumed." : explanation(g, rule, g.reason ?? disclosure, event)
     if (rule?.match) summary.append(el("p", "tr-text", rule.match))
     if (why) summary.append(muted(why))
+    if (later) summary.append(button("View delivery", () => jump(later.id, id, undefined, "session", "response"), "tr-link"))
     if (rule?.parents?.length) summary.append(row(muted("Parent paths"), ...rule.parents.map(p =>
       graph.has(p) ? button(nodeName(rules, p) + " · " + state(p), () => choose(p), "tr-link") :
         muted(nodeName(rules, p) + " · unavailable"))))
@@ -476,11 +534,24 @@ export function graphView({ event, prior, node, onSelect, annotate, openQuestion
   choose([node, ...event.sent, preferred?.id, ...event.matched].find(id => graph.has(id)) ??
     ids.find(id => changed.has(id)) ?? ids[0], true)
   const content = el("div", "tr-stack tr-rule-graph", left, right)
-  if (changed.size || removed.length) content.append(expand("What changed since the previous decision?", () =>
-    el("div", "tr-stack", ...Array.from(changed, key => button([code(nodeLabel(rules, key)), muted((previous.has(key)
-      ? state(key, older, previous.get(key)) : "New") + " → " + state(key) + " · " +
-      score(previous.get(key)?.score) + " → " + score(graph.get(key).score))], () => choose(key), "tr-card")),
-    ...removed.map(key => muted(nodeLabel(oldRules, key) + " · removed")))))
+  if (changed.size || removed.length) content.append(expand("What changed since the previous decision?", () => {
+    const groups = el("div", "tr-stack")
+    for (const older of sources) {
+      const fromHere = id => preceding(id) === older
+      const changes = [...changed].filter(fromHere)
+      const absent = removed.filter(fromHere)
+      if (!changes.length && !absent.length) continue
+      if (sources.length > 1) groups.append(heading(older === lastStop ?
+        "Since the previous end-of-turn check" : "Since the previous decision"))
+      groups.append(evidenceChange(older, event), ...changes.map(key =>
+        el("div", "tr-record", button([code(nodeLabel(rules, key)), ...differences.get(key).map(text => muted(text))],
+          () => choose(key), "tr-card"),
+          previous.has(key) && records && !event.replay ?
+            button("Inspect previous decision", () => jump(older.id, key), "tr-link") : "")),
+        ...absent.map(key => muted(nodeLabel(oldRules, key) + " · absent from this assessment")))
+    }
+    return groups
+  }))
   return content
 }
 
@@ -505,6 +576,14 @@ function learningEvidence(steps, openRule) {
       if (proposal.when || proposal.scope) section.append(muted("Scope"), proposal.when || proposal.scope)
       if (proposal.rationale) section.append(el("p", "tr-text", proposal.rationale))
     }
+    for (const step of events) {
+      if (step.observation || step.scope && !step.principle) section.append(heading(learningOutcomes[step.action] ?? "Evidence"),
+        el("p", "tr-text", step.observation || step.scope))
+      if (step.reason) section.append(hint(step.reason))
+    }
+    if (last.direct != null) section.append(muted(last.direct ?
+      "A standing instruction from a live session can proceed to verification." :
+      "Requires independent support from at least two sessions."))
     if (last.support != null) section.append(muted(count(last.support, last.family === "artifact" ? "supporting session" : "evidence record")))
     if (last.ready) section.append("Ready for verification")
     section.append(expand("Recorded steps", () => pre(events)))
@@ -512,7 +591,7 @@ function learningEvidence(steps, openRule) {
   })
 }
 
-export function evidence(event, openQuestions, annotate, openRule) {
+export function evidence(event, openQuestions, annotate, openRule, records, jump) {
   const box = el("div", "tr-stack tr-rule-graph")
   const rules = keyed(event.rules)
   const lifecycle = steps(event, "lifecycle")
@@ -520,10 +599,14 @@ export function evidence(event, openQuestions, annotate, openRule) {
   if (event.observations?.length) box.append(panel(heading("Agent actions and replies"),
     listBox(event.observations, observation => {
       const name = observation.rule
-      const outcome = observation.missing ? "Missing evidence" : observation.resolves ? "Corrected" :
+      const source = deferredSource(records, event, name)
+      const outcome = event.kind === "resume" && observation.disclosed ? "Guidance sent" :
+        observation.missing ? "Missing evidence" : observation.resolves ? "Corrected" :
         observation.stage === "prompt" ? (observation.disclosed ? "Sent" : "Matched") : outcomes[observation.verdict]
       return expand(pair(heading(name), status(outcome, tone(outcome))), () => el("div", "tr-stack",
         el("p", "tr-text", rules.get(name)?.body ?? ""),
+        source ? button("Why this rule matched", () => jump(source.id, name), "tr-link") :
+          event.kind === "resume" ? muted("The originating decision is unavailable.") : "",
         el("div", "tr-checks", ...questionsFor(event, name, openQuestions)),
         row(button("View rule history", () => openRule(name, "session"), "tr-link"), annotate(name, undefined, "session"))))
     })))

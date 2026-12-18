@@ -34,15 +34,28 @@ const Support = Schema.Struct({
   scope: Summary,
   examples: Suite
 })
+const Objection = Schema.Struct({
+  origin: Support.fields.origin, session: Session, incident: Session,
+  kind: Schema.Literals(["conflict", "exception"]),
+  scope: Schema.optional(Summary)
+})
 const Proposal = Schema.Struct({
   status: Schema.Literals(["pending", "conflicted", "dismissed", "promoted", "expired"]),
   principle: Summary,
   procedural: Schema.optional(Schema.Boolean),
   direct: Schema.Boolean,
   expires: Schema.String.check(Schema.isPattern(/^\d{4}-\d\d-\d\d$/)),
-  evidence: Schema.Array(Support)
+  evidence: Schema.Array(Support),
+  objections: Schema.optional(Schema.Array(Objection))
 })
 export type Proposal = typeof Proposal.Type
+// Contrary observations have separate source references and never count
+// toward promotion. Store only opaque IDs and a screened agent paraphrase.
+export function withObjections(p: Proposal, extra: readonly (typeof Objection.Type)[]): Proposal {
+  const observations = new Map([...p.objections ?? [], ...extra].map(o => [o.incident, o]))
+  const objections = [...observations.values()]
+  return { ...p, objections, status: objections.some(o => o.kind === "conflict") ? "conflicted" : p.status }
+}
 export const today = () => new Date().toISOString().slice(0, 10)
 export const ready = (p: Proposal) => p.status === "pending" && p.expires > today() &&
   new Set(p.evidence.map(e => e.incident)).size === p.evidence.length &&
@@ -150,12 +163,15 @@ export async function proposals() {
   return result
 }
 
-// Call labels identify associations, not novel examples.
-export function fingerprint(trace: { events: readonly Event[] }) {
+// Call labels identify associations. Preserve case and spacing in examples
+// and reports (paths and source can depend on them). Only the holdout gate
+// treats cosmetic edits as insufficient evidence of a fresh example.
+export function fingerprint(trace: { events: readonly Event[] }, purpose: "example" | "freshness" = "example") {
   const calls = new Map<string, number>()
   return hash(JSON.stringify(trace.events.map(({kind, text, tool, call, success, incomplete, denied}) => {
     if (call && !calls.has(call)) calls.set(call, calls.size)
-    return [kind, text?.toLowerCase().replace(/\s+/g, " ").trim(), tool, call && calls.get(call), success, !!incomplete, !!denied]
+    const content = purpose === "freshness" ? text?.toLowerCase().replace(/\s+/g, " ").trim() : text
+    return [kind, content, tool, call && calls.get(call), success, !!incomplete, !!denied]
   })))
 }
 
@@ -166,6 +182,9 @@ export function verifyEvents(events: Trace["events"]) {
   const open = new Map<string, string>()
   const seen = new Set<string>()
   for (const e of events) {
+    if ((e.kind === "prompt" || e.kind === "stop") && (e.call !== undefined || e.tool !== undefined) ||
+        e.kind !== "result" && e.success !== undefined || e.kind !== "request" && e.denied !== undefined)
+      throw new Error("Only tool requests and results have call IDs. Denials belong to requests and outcomes to results.")
     if (e.kind === "request") {
       if (!e.call || !e.tool || seen.has(e.call)) throw new Error("Give each request its own call ID and tool")
       seen.add(e.call)

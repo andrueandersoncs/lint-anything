@@ -15,7 +15,7 @@ type Suites = Map<string, typeof Examples.Type>
 
 // A selector has one eligibility decision at Stop. Use the same event schema,
 // call associations and privacy checks as the prefix-labeled session suites.
-export function matchExamples(...sources: (string | undefined)[]) {
+export function selectorCases(...sources: (string | undefined)[]) {
   const distinct = new Map<string, typeof Example.Type>()
   for (const source of sources) {
     if (source === undefined) continue
@@ -41,7 +41,11 @@ export function matchExamples(...sources: (string | undefined)[]) {
       distinct.set(key, example)
     }
   }
-  const cases = [...distinct.values()]
+  return [...distinct.values()]
+}
+
+export function matchExamples(...sources: (string | undefined)[]) {
+  const cases = selectorCases(...sources)
   if (!cases.some(c => c.applicable) || !cases.some(c => !c.applicable))
     throw new Error("Include a matching and a nonmatching session in matches.json")
   return cases
@@ -74,7 +78,6 @@ export async function replayMatches(graph: Rule[], suites: Suites,
   if (!suites.size) return
   const versions = validate(graph)
   // Share one traversal across all labels on an identical visible sequence.
-  // The fingerprint normalizes case and whitespace, so only use it in reports.
   const groups = new Map<string, { example: typeof Example.Type, expected: Map<string, boolean> }>()
   for (const [name, cases] of suites) for (const example of cases) {
     const key = JSON.stringify(example.events)

@@ -1,6 +1,6 @@
 import { el, format, icon } from "./dom.js"
-import { button, choice, count, empty, expand, grouped, heading, hosts, labels, listBox, muted,
-  pair, price, stamp, sum } from "./trace-dom.js"
+import { button, choice, code, count, expand, grouped, heading, hosts, labels, listBox, muted,
+  pair, pre, price, stamp, sum } from "./trace-dom.js"
 
 const duration = ms => ms >= 1000 ? format(ms / 1000) + " s" : format(ms) + " ms"
 const local = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format
@@ -18,6 +18,59 @@ const section = (label, summary, build) => expand(pair(heading(label), muted(sum
 const link = (name, value, open) => button([el("span", "tr-preview", name),
   el("span", "dg-value", value), icon("right")], open, "dg-link")
 
+// A locally chosen file can be identified without retaining or uploading it.
+function attachments(media) {
+  const result = stack()
+  for (const [i, m] of media.entries()) {
+    const file = el("input", "")
+    file.type = "file"
+    file.hidden = true
+    const answer = muted()
+    answer.setAttribute("role", "status")
+    file.onchange = async () => {
+      const selected = file.files[0]
+      if (!selected) return
+      try {
+        let same = false
+        if (selected.size === m.bytes) {
+          const hash = await crypto.subtle.digest("SHA-256", await selected.arrayBuffer())
+          same = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, "0")).join("") === m.digest
+        }
+        answer.textContent = same ? "This file matches." : "Different file contents."
+      } catch { answer.textContent = "Could not compare the selected file." }
+      file.value = ""
+    }
+    result.append(el("div", "tr-record",
+      pair(heading("Attachment " + (i + 1) + " · " + m.type), muted(format(m.bytes) + " bytes")),
+      muted("SHA-256 · ", code(m.digest)), file,
+      pair(button("Check a local file", () => file.click(), "tr-link"), answer)))
+  }
+  result.append(muted("Files are compared in this browser. The journal stores fingerprints and omits attachment contents."))
+  return result
+}
+
+export function attachmentEvidence(ask, q) {
+  return expand(count(ask.questions[q].mediaCount, "attachment"), () => {
+    const result = stack()
+    for (const p of ask.providers ?? []) {
+      const index = p.duplicates.find(([id]) => id === q)?.[1] ?? q
+      const request = p.requests.find(r => r.indices.includes(index))
+      const media = request?.media ?? p.media?.[index]
+      if (!media?.length) continue
+      const source = request?.media ? "Request body" : p.cached.includes(index) ? "Cached answer" : "Local input"
+      result.append(heading(p.model + " · " + source), attachments(media))
+    }
+    return result.childElementCount ? result : muted("Attachment fingerprints unavailable for this recording.")
+  })
+}
+
+export function requestPayload(r) {
+  if (!r.payload) return muted("Request body unavailable for this recording.")
+  return expand("Request body", () => stack(
+    muted("Provider fields and values in wire order. Private handles are masked. The digest above covers the original bytes."),
+    pre(r.payload), r.media?.length ? attachments(r.media) : ""))
+}
+
 function usage(events) {
   const partial = sum(events, "unmetered") > 0
   const tokens = sum(events, "tokens")
@@ -30,22 +83,96 @@ function usage(events) {
     "Estimates use reported input tokens and the decision model’s recorded price, assuming $0.10 per million for Gemini Decision 2 when no rate is recorded. Missing usage, missing rates or retries can prevent an estimate. Agent costs and account billing are separate.")))
 }
 
-function activity(hooks, open) {
-  if (!hooks.length) return muted("Only helper runs were recorded. Run a task with the project hooks enabled to check for deliveries.")
-  const result = stack(heading("Last recorded delivery of each hook"))
-  for (const [host, events] of grouped(hooks, e => e.host)) {
-    const latest = [...grouped(events, e => e.kind).values()].map(group => group.at(-1))
-    result.append(el("section", "dg-list", muted(hosts[host] ?? host),
-      ...latest.sort((a, b) => b.at - a.at).map(e => link(eventName(e), local(e.at), () => open(e)))))
+function activity(hooks, open, index) {
+  const { installations = [], changes = [] } = index.health ?? {}
+  const result = stack(muted(index.enabled ?
+    "Run a task in a fresh session and refresh to confirm delivery. Project settings alone cannot confirm host trust or execution." :
+    "Capture is off. Enable it in settings to check new deliveries. Earlier deliveries are shown below."))
+  for (const { host, hooks: expected, path, unreadable } of installations) {
+    const available = expected.filter(h => h.available).length
+    const state = unreadable ? "Settings unreadable" : available + " of " + expected.length + " installed"
+    const events = hooks.filter(e => e.host === host)
+    const recent = events.at(-1)
+    result.append(expand(pair(heading(hosts[host]), muted(state)), () => {
+      const rows = stack(muted(path + " · Setup commands and scripts"))
+      for (const hook of expected) {
+        const last = events.findLast(e => e.registration === hook.name)
+        const reason = unreadable ? "Unknown" : !hook.configured ? "No setup command" :
+          !hook.available ? "Script missing" : "Configured"
+        rows.append(last ? link(hook.name + " · " + reason, local(last.at), () => open(last)) :
+          pair(hook.name, muted(reason + " · No identified delivery")))
+      }
+      return rows
+    }))
+    if (recent) result.append(link("Last recorded · " + eventName(recent), local(recent.at), () => open(recent)))
   }
-  result.append(muted("This history shows only retained deliveries. A missing entry can also mean the hook never ran or capture was paused."))
+  if (changes.length) result.append(expand("When was capture active?", () =>
+    listBox(changes, c => pair(c.enabled ? "Enabled" : "Paused", muted(stamp(c.at, true))), "", 10)))
   return result
+}
+
+// The live state keeps its own revision counter even when tracing cannot
+// start. Compare only bounded intervals. Cancellations can also advance the
+// counter and concurrent events can complete out of order.
+function revisionGaps(events) {
+  const gaps = []
+  for (const session of grouped(events, e => e.session).values()) {
+    let revisions = new Map()
+    function flush() {
+      const rows = [...revisions.values()].sort((a, b) => a.revision - b.revision)
+      for (let i = 1; i < rows.length; i++) {
+        const missing = rows[i].revision - rows[i - 1].revision - 1
+        if (missing > 0) gaps.push({ event: rows[i], missing })
+      }
+      revisions = new Map()
+    }
+    for (const event of session) {
+      if (event.kind === "cancel" || event.revision === 1 && revisions.has(1)) flush()
+      if (Number.isInteger(event.revision)) revisions.set(event.revision, event)
+    }
+    flush()
+  }
+  return gaps
+}
+
+function coverage(index, open) {
+  const receipts = index.health?.receipts ?? []
+  const recorded = new Set(receipts.filter(r => r.status === "saved").map(r => r.id))
+  const absent = index.events.filter(e => !recorded.has(e.id)).length
+  const pending = receipts.filter(r => r.status === "pending")
+  const lost = receipts.filter(r => !["saved", "pending", "Evicted"].includes(r.status))
+  const gaps = revisionGaps(index.events)
+  return section("Capture coverage", receipts.length ? format(recorded.size) + " of " + format(receipts.length) + " linked" :
+    "No receipts", () => {
+    const details = stack(values([
+      ["Hook and helper starts", format(receipts.length)],
+      ["Linked recordings", format(recorded.size)],
+      ["Unfinished", format(pending.length)],
+      ["Skipped or failed", format(lost.length)],
+      ["Removed by retention limits", format(receipts.filter(r => r.status === "Evicted").length)],
+      ["Recordings without receipts", format(absent)]
+    ]))
+    const omitted = receipts.filter(r => r.status !== "saved").reverse()
+    if (omitted.length) details.append(heading("Starts without a retained event"),
+      listBox(omitted, r => pair(
+        [hosts[r.host], r.channel, r.status === "pending" ? "In progress or interrupted" : r.status].join(" · "),
+        muted(stamp(r.at, true))), "", 10))
+    if (gaps.length) details.append(heading("Gaps in session history"),
+      muted("The hook’s session counter advanced between these recordings. A pause, eviction, in-flight delivery or unavailable journal can account for missing steps."),
+      listBox(gaps, ({event, missing}) => link(title(event), count(missing, "step") + " missing before this", () => open(event)), "", 10))
+    details.append(muted("Receipts precede input validation and event storage. A hook excluded by its adapter can include an unsupported or out-of-scope delivery. A pending receipt can also mean the journal became unavailable."),
+      muted("Counts cover the latest 4,000 starts within retention while capture was enabled. Earlier recordings may lack receipts. A host that never starts a hook or an unavailable journal can leave no record."))
+    return details
+  })
 }
 
 function modelUsage(events, open) {
   const result = usage(events)
   const active = events.filter(e => e.requests || e.questions)
   if (!active.length) return result
+  const retries = active.filter(e => e.modelRetries).reverse()
+  if (retries.length) result.append(expand("Retried requests", () => listBox(retries, e =>
+    link(title(e), format(e.modelRetries) + (e.modelRetries === 1 ? " retry" : " retries"), () => open(e)))))
   const rows = el("div", "dg-list")
   const modes = [["requests", "Requests"], ["questions", "Questions"], ["tokens", "Input tokens"], ["cost", "Estimated cost"]]
   function rank(field) {
@@ -81,21 +208,21 @@ function latency(hooks, helpers, open) {
 // evidence, model batches, failed attempts and matching decisions on demand.
 export function diagnostics(index, jump) {
   const events = index.events
-  if (!events.length) return empty(index.enabled ? "No recorded activity yet." : "Capture is off. Enable it in capture settings to diagnose future activity.")
   const hooks = events.filter(e => e.host !== "helper")
   const helpers = events.filter(e => e.host === "helper")
   const gaps = events.filter(e => e.incomplete || e.skipped).reverse()
   const open = e => jump(e.id, undefined, undefined, undefined, "diagnostics")
   return el("div", "dg-sections",
     section("Hook activity", index.enabled ? count(hooks.length, "event") : "Capture paused",
-      () => activity(hooks, open)),
+      () => activity(hooks, open, index)),
+    coverage(index, open),
     section("Skipped or incomplete events", gaps.length ? count(gaps.length, "event") : "None recorded", () =>
       gaps.length ? el("div", "dg-list", listBox(gaps, e =>
-        link(title(e), e.skipped || "Incomplete evidence", () => open(e)), "", 10)) :
+        link(title(e), e.modelErrors?.join(", ") || e.skipped || "Incomplete evidence", () => open(e)), "", 10)) :
         muted("No retained events were marked skipped or incomplete.")),
-    section("Decision model usage", count(sum(events, "requests"), "request"), () => modelUsage(events, open)),
-    section("Slowest events", duration(Math.max(...events.map(e => e.ms))),
-      () => latency(hooks, helpers, open)))
+    events.length ? section("Decision model usage", count(sum(events, "requests"), "request"), () => modelUsage(events, open)) : "",
+    events.length ? section("Slowest events", duration(Math.max(...events.map(e => e.ms))),
+      () => latency(hooks, helpers, open)) : "")
 }
 
 function batches(event, asks, jump) {
@@ -110,7 +237,7 @@ function batches(event, asks, jump) {
   if (!asks.length) return result
   result.append(heading("Decision batches"), el("div", "dg-list", listBox([...asks.entries()], ([i, ask]) => {
     const unanswered = ask.errors?.findIndex(Boolean) ?? -1
-    const problem = ask.status !== "ok" ? ask.status : unanswered >= 0 ? "Missing answer" : ""
+    const problem = ask.status !== "ok" ? ask.status : unanswered >= 0 ? ask.errors[unanswered] : ""
     const name = "Batch " + (i + 1) + " · " + ask.source
     const detail = [problem, duration(ask.ms)].filter(Boolean).join(" · ")
     return jump && ask.questions.length ?
@@ -124,11 +251,13 @@ export function eventDiagnostics(event, jump) {
   const asks = event.steps.filter(s => s.kind === "model")
   const notices = new Set()
   if (event.skipped) notices.add(event.skipped)
+  for (const reason of event.modelErrors ?? []) notices.add("Decision model · " + reason)
   for (const step of event.steps) {
     if (step.kind === "gap") notices.add(step.reason)
     if (step.kind === "unavailable") notices.add("Unavailable phase · " + step.phase)
     if (step.kind === "error") notices.add("Event processing failed")
-    if (step.kind === "model" && step.status !== "ok") notices.add("Model batch " + step.status)
+    if (step.kind === "model" && step.status !== "ok" && !event.modelErrors?.includes(step.status))
+      notices.add("Model batch " + step.status)
   }
   if (event.incomplete) notices.add("Incomplete evidence")
   const result = stack(notices.size ? el("div", "tr-hint", ...Array.from(notices, message => el("p", "", message))) : "",

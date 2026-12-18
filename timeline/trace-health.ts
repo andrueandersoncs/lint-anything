@@ -1,0 +1,64 @@
+import { lstatSync, readFileSync } from "node:fs"
+import { dirname } from "node:path"
+
+import { configs, registrations, run, skill } from "./hook-settings.ts"
+import type { ModelTrace } from "../src/model-trace.ts"
+import type { TraceSummary } from "./trace-types.ts"
+
+// Never evaluate project commands or return settings contents to the viewer.
+// Only report registrations whose command matches setup exactly.
+export function installedHooks() {
+  return Object.entries(configs).map(([host, path]) => {
+    let events: Record<string, unknown> = {}
+    let unreadable = false
+    try {
+      const dir = lstatSync(dirname(path), { throwIfNoEntry: false })
+      if (dir && !dir.isDirectory()) throw Error()
+      const file = dir && lstatSync(path, { throwIfNoEntry: false })
+      if (file) {
+        if (!file.isFile() || file.size > 2 * 1024 * 1024) throw Error()
+        const json = JSON.parse(readFileSync(path, "utf8"))
+        if (!json || typeof json !== "object" || Array.isArray(json)) throw Error()
+        events = json[host === "antigravity" ? "lint-anything" : "hooks"] ?? {}
+        if (typeof events !== "object" || Array.isArray(events)) throw Error()
+      }
+    } catch { unreadable = true }
+    const hooks = registrations(host).map(([name, script]) => {
+      const groups = events[name]
+      const handlers = Array.isArray(groups) ? groups.flatMap(g =>
+        host === "antigravity" && !name.endsWith("ToolUse") ? [g] : Array.isArray(g?.hooks) ? g.hooks : []) : []
+      const configured = handlers.some(h => h?.type === "command" && h.command === run(host, script))
+      let available = false
+      if (configured) try {
+        available = (script === "stop" ? ["stop", "check"] : [script]).every(s =>
+          lstatSync(`${skill}/scripts/${s}.js`, {throwIfNoEntry: false})?.isFile())
+      } catch { /* A broken installation cannot establish availability. */ }
+      return { name, configured, available }
+    })
+    return { host, path, unreadable, hooks }
+  })
+}
+
+// A successful transport or batch can still return unusable answers.
+// A recovered transport attempt is visible without invalidating the decision.
+export function modelHealth(event: TraceSummary, model: ModelTrace) {
+  const failures = new Set(event.modelErrors)
+  if (model.status !== "ok") failures.add(model.status)
+  for (const error of model.errors) if (error && error !== "unavailable") failures.add(error)
+  // An unusable escalation can fall back to a primary answer without
+  // producing an HTTP request (for example an oversized secondary batch).
+  for (const provider of model.providers)
+    for (const error of provider.errors) if (error && error !== "unavailable") failures.add(error)
+  event.modelRetries ??= 0
+  for (const provider of model.providers) for (const request of provider.requests) {
+    event.modelRetries += Math.max(0, request.attempts.length - 1)
+    const last = request.attempts.at(-1)
+    if (last?.error) failures.add(last.error)
+    for (const error of request.errors) if (error && error !== "unavailable") failures.add(error)
+  }
+  if (model.status === "ok" && model.errors.includes("unavailable")) failures.add("No answer")
+  if (failures.size) {
+    event.modelErrors = [...failures]
+    event.incomplete = true
+  }
+}

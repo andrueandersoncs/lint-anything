@@ -1012,6 +1012,10 @@ const makeProvider = Effect.fnUntraced(function*(target: Target, cacheDirectory:
   ) {
     const media = yield* readMedia(questions)
     const mediaOf = (question: Question) => (question.media ?? []).map((path) => media.get(path)!)
+    if (trace && media.size) questions.forEach((question, i) => {
+      if (question.media?.length) (trace.media ??= {})[trace.indices[i]!] =
+        mediaOf(question).map(({ type, bytes, digest }) => ({ type, bytes, digest }))
+    })
     const prints = questions.map((question) => mediaPrint(mediaOf(question)))
     const results: Array<Result.Result<number, Unanswered>> = []
     const save = (index: number, answer: Result.Result<number, Unanswered>) => {

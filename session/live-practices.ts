@@ -7,7 +7,7 @@ import { assessPrinciples, overlaps, taskScope } from "./discovery.ts"
 import {
   checkCurrent, passageKeys, practiceScope, recordedPassages, subjects, verifyParaphrase, type Lead
 } from "./learning.ts"
-import { Id, proposal, publish, Session, Summary, type ProposalChange } from "./learning-store.ts"
+import { Id, proposal, publish, Session, Summary, withObjections, type ProposalChange } from "./learning-store.ts"
 import { withModel, type Ask } from "./model.ts"
 import { screened } from "./privacy.ts"
 import { loadRules } from "./rules.ts"
@@ -115,10 +115,11 @@ export async function extract({ session, source, principles }: typeof Extract.Ty
 
   // Keep confirmed reversals out of the pool even when this message also
   // supplies an unrelated new practice. Never merge by a similar ID alone.
-  for (const id of conflicts) {
+  for (const id of new Set([...conflicts, ...exceptions])) {
     const old = await proposal(id)
     if (old?.status === "pending" && old.principle === choices.find(p => p.id === id)?.principle)
-      changes.push({ id, old, next: { ...old, status: "conflicted" } })
+      changes.push({ id, old, next: withObjections(old, [{ kind: conflicts.includes(id) ? "conflict" : "exception",
+        session, incident: seed.incident, origin: "live" }]) })
   }
   const leads = await publish(changes, db => {
     checkCurrent(db, seed)
@@ -134,8 +135,10 @@ export async function extract({ session, source, principles }: typeof Extract.Ty
   // or confuse a handoff with a recorded vote or an activated instruction.
   for (const { group: rule } of leads) trace("lifecycle", { family: "session", rule, action: "lead issued" })
   for (const rule of review) trace("lifecycle", { family: "session", rule, action: "needs review" })
-  for (const rule of exceptions) trace("lifecycle", { family: "session", rule, action: "exception" })
+  for (const rule of exceptions) trace("lifecycle", { family: "session", rule, action: "exception",
+    incident: seed.incident, evidence: session, observation: seed.text })
   for (const rule of conflicts) trace("lifecycle", { family: "session", rule, action: "conflict",
+    incident: seed.incident, evidence: session, observation: seed.text,
     suspended: changes.some(change => change.id === rule) })
   console.log(JSON.stringify({ leads, review: [...review], exceptions, conflicts }))
 }

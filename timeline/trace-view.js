@@ -1,6 +1,7 @@
+import { exportDialog } from "./trace-export.js"
 import { el, icon } from "./dom.js"
 import {
-  button, empty, expand, field, heading, hint, stamp, muted,
+  button, empty, expand, field, heading, hint, muted,
   pair, panel, pre, row, tabs
 } from "./trace-dom.js"
 import { conversations, delivered, eventTitle, gap, message, task, transcript } from "./trace-conversations.js"
@@ -49,7 +50,7 @@ function settings(index, save) {
     if (confirm("Delete all retained traces and their annotations for this checkout? Rules, impact metrics and capture settings will stay unchanged."))
       await save({ action: "clear" })
   }, "tr-link")
-  clear.disabled = !index.events.length
+  clear.disabled = !index.events.length && !index.health?.receipts.length && !index.health?.changes.length
   return el("div", "tr-stack",
     el("p", "", "Record prompts, visible replies, tool events and model decisions for this checkout."),
     hint("Model inputs can include code and authorized history excerpts. They stay in plain text on this machine until they expire or you clear the traces."),
@@ -137,31 +138,12 @@ export function traceExplorer(container, request) {
   }
   const remove = key => save({ action: "remove", key })
   async function download(annotation) {
-    if (!confirm("Save a local JSON evaluation example? It can contain private prompts, rule definitions, model inputs and source code. This does not train a model or activate a rule.")) return
     const summary = index.events.find(e => e.id === annotation.id)
     try {
       const result = await request("/traces?session=" + encodeURIComponent(summary.session))
       const event = result.events.find(e => e.id === annotation.id)
       if (!event) throw new Error("Trace unavailable.")
-      const [b, q] = annotation.question?.split(".").map(n => Number(n) - 1) ?? []
-      const batch = event.steps.filter(s => s.kind === "model")[b]
-      const annotated = annotation.rule && annotation.family === "artifact" ?
-        event.rules?.find(r => r.project === annotation.rule)?.id : annotation.rule
-      const selected = new Set(annotated ? [annotated] : event.matched)
-      const definitions = new Map(event.rules?.map(r => [r.id, r]))
-      for (const key of selected) for (const parent of definitions.get(key)?.parents ?? []) selected.add(parent)
-      const example = {
-        annotation, host: event.host, kind: event.kind, at: stamp(event.at), prefix: event.prefix, event: event.event,
-        rules: event.rules?.filter(r => selected.has(r.id)), graph:event.graph?.filter(n => selected.has(n.id)),
-        artifacts: annotation.family === "session" ? undefined : event.steps.filter(s =>
-          s.kind === "artifact" && (!annotation.rule || s.rule === annotation.rule)),
-        question: batch && { input: batch.state, question: batch.questions[q], score: batch.scores[q], error: batch.errors[q] },
-        observed: { decisions: event.decisions, sent: event.sent, reply: event.reply, incomplete: event.incomplete }
-      }
-      const url = URL.createObjectURL(new Blob([JSON.stringify(example, null, 2)], { type: "application/json" }))
-      const link = Object.assign(el("a", ""), { href: url, download: "trace-" + annotation.key + ".json" })
-      link.click()
-      setTimeout(() => URL.revokeObjectURL(url), 60000)
+      exportDialog(container, event, annotation, request)
     } catch (error) { fail(error) }
   }
 
@@ -177,6 +159,7 @@ export function traceExplorer(container, request) {
         matches:focus && selected.length > 1 ? selected.map(e => e.id) : undefined })
     }, {
       experiments, narrow: narrow && (label || "Selected impact metric"),
+      findText: async query => (await request("/traces", { action:"search", query })).ids,
       includes: e => include(e, narrow),
       clear() {
         filter = undefined
@@ -256,7 +239,7 @@ export function traceExplorer(container, request) {
         change({view:key, question:undefined})
         select(key)
       }, "Inspect decision"))
-      body.replaceChildren(view === "graph" ? graphView({ event, prior:records.slice(0, selected), node:inspected,
+      body.replaceChildren(view === "graph" ? graphView({ event, prior:records.slice(0, selected), records, node:inspected,
         annotate, openQuestions, openRule, jump,
         onSelect(key, initial) {
           inspected = key
@@ -265,7 +248,7 @@ export function traceExplorer(container, request) {
           (b, q) => change({ question:(b + 1) + "." + (q + 1) })) :
         view === "response" ? hookReply(event) : view === "diagnostics" ? eventDiagnostics(event, jump) :
         view === "notes" ? noteList(notes, records, jump, remove, download) :
-        evidence(event, openQuestions, annotate, openRule))
+        evidence(event, openQuestions, annotate, openRule, records, jump))
     }
     const text = helper ? "" : message(event)
     const output = delivered(event)
@@ -283,19 +266,22 @@ export function traceExplorer(container, request) {
 
   function render() {
     notice.replaceChildren()
+    settingsButton.classList.toggle("tr-recording", index.enabled)
+    settingsButton.title = "Capture settings · " + (index.enabled ? "Recording" : "Off")
+    settingsButton.setAttribute("aria-label", settingsButton.title)
     const bar = tabs(sections, route.tab, tab => go({ tab }), "Decision traces")
     bar.classList.add("tr-main-nav")
     bar.append(settingsButton)
     const page = el("div", "tr-detail")
     container.replaceChildren(el("h1", "tr-accessible", "Decision traces"), bar, notice, page)
     if (route.page === "decision") page.append(decision())
-    else if (route.tab === "rules") page.append(rulesView(index, route.target, jump, remove, download, target => change({target})))
+    else if (route.tab === "rules") page.append(rulesView(index, route.target, jump, remove, download, target => change({target}), request))
     else if (route.tab === "diagnostics") page.append(diagnostics(index, jump))
     else if (route.tab === "experiments") {
       if (route.id) page.append(pair(button([icon("back"), "Choose another conversation"],
         () => go({tab:"experiments"}), "tr-link"),
         button("View conversation", () => go({tab:"conversations", page:"thread", id:route.id}), "tr-link")),
-        heading(task(records)), replay(records, index.models, request, route.node, index.events))
+        heading(task(records)), replay(records, index.models, request, route.node, index.events, index.annotations, jump))
       else page.append(list(true))
     } else if (route.page === "thread") page.append(thread())
     else if (!index.events.length && !filter)

@@ -11,7 +11,7 @@ import { checkCurrent, feedbackEvidence, passageKeys, recordedPassages, remember
 import { Extract, extract, verifyObservation } from "./live-practices.ts"
 import {
   examplesFile, exclusive, fingerprint, Id, proposal, proposalFile, publish, read, ready, replace,
-  ruleFile, safe, serializeProposal, Session, Suite, Summary, today, verifyTraces,
+  ruleFile, safe, serializeProposal, Session, Suite, Summary, today, verifyTraces, withObjections,
   type Proposal, type Trace
 } from "./learning-store.ts"
 import { withModel } from "./model.ts"
@@ -60,8 +60,15 @@ async function record(input: typeof Record.Type) {
     if (next && lead.action !== "conflict" && (lead.principle || lead.procedural)) rememberPassages(db, id, lead)
   })
   if (lead.action === "conflict" && old) {
-    await save({ ...old, status: "conflicted" })
-    trace("lifecycle", { family: "session", rule: id, action: "conflict", status: "conflicted", support: old.evidence.length })
+    let context: string | undefined
+    try {
+      verifyParaphrase(lead, [principle, scope])
+      const summary = principle + " — " + scope
+      if (screened(summary, 500)) context = summary
+    } catch { /* A quoted passage must never prevent suspension. */ }
+    await save(withObjections(old, [{ kind: "conflict", session, incident: lead.incident, origin: lead.origin, scope: context }]))
+    trace("lifecycle", { family: "session", rule: id, action: "conflict", status: "conflicted", support: old.evidence.length,
+      incident: lead.incident, evidence: session, scope: context })
     return console.log("Conflicted. Do not promote.")
   }
   if (lead.action !== "candidate" && lead.action !== "direct") throw new Error("Not supporting feedback")
@@ -87,10 +94,12 @@ async function record(input: typeof Record.Type) {
     status: "pending",
     direct: !!old?.direct || (lead.origin === "live" && lead.action === "direct"),
     expires: new Date(Date.now() + 30 * 86400_000).toISOString().slice(0, 10),
+    objections: old?.objections,
     evidence: [...old?.evidence ?? [], { session, incident: lead.incident, origin: lead.origin, scope, examples }]
   }
   await save(p)
-  trace("lifecycle", { family:"session", rule:id, action:"recorded", status:p.status, ready:ready(p), support:p.evidence.length })
+  trace("lifecycle", { family:"session", rule:id, action:"recorded", status:p.status, ready:ready(p), support:p.evidence.length,
+    direct:p.direct, principle:p.principle, scope, evidence:session, incident:lead.incident })
   console.log(proposalFile(id), ready(p) ? "Ready for verification." : "Inactive. Needs independent support.")
 }
 
@@ -166,8 +175,10 @@ async function verify(request: Verification) {
   try {
     await assess(request, report, history)
   } catch (error) {
-    await replace(history, [...report, "", "Rejected. Previous version retained.", ""].join("\n"))
-    trace("lifecycle", { family:"session", rule:id, action:"rejected", history })
+    const reason = error instanceof Error && error.name === "Error" && safeMessage(error.message) && screened(error.message, 255)
+      ? error.message : "Review unavailable. Check the evidence, draft and model requests."
+    await replace(history, [...report, "", reason, "", "Rejected. Previous version retained.", ""].join("\n"))
+    trace("lifecycle", { family:"session", rule:id, action:"rejected", history, reason })
     throw error
   }
 }
@@ -272,7 +283,7 @@ async function assess(request: Verification, report: string[], history: string) 
     const path = draft + "/final.json"
     const holdout = suite(path, await snapshot(path))
     verifyTraces(holdout)
-    verifyFresh(suites, holdout)
+    verifyFresh(suites, holdout, checks.values())
     const dev = suites.get(id)!
     const all = combine([...dev, ...holdout])
     if (all.length !== dev.length + holdout.length) throw new Error("Use a fresh final pair")

@@ -170,6 +170,8 @@
 #traces .tr-main-nav button[aria-pressed=true] { color: var(--ink) }
 #traces .tr-main-nav .icon-button { margin-left: auto; border: none; padding: 0; flex: none }
 #traces .tr-main-nav .icon-button svg { width: 21px; height: 21px }
+#traces .tr-main-nav .tr-recording { position: relative }
+#traces .tr-recording::after { content: ""; position: absolute; top: 1px; right: 0; width: 7px; height: 7px; background: var(--green); border: 2px solid var(--soft); border-radius: 50% }
 #traces .tr-settings { padding: 22px }
 #traces .tr-settings h2 { font-size: 19px }
 #traces .tr-settings > .tr-stack { gap: 18px }
@@ -243,3 +245,7 @@
   #traces .tr-filters .search { flex-basis: 100% }
   #traces .tr-prompt .tr-utterance { max-width: 96% }
 }
+#traces .tr-export { width: min(680px, 94%); max-height: 88vh; overflow-y: auto }
+#traces .tr-export .tr-tabs { margin-top: 12px }
+#traces .tr-export .tr-record h3 { margin: 0; flex-basis: auto }
+#traces .tr-export textarea { font-family: var(--mono); font-size: 13px }

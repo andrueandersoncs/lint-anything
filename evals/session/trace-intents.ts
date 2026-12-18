@@ -1,0 +1,213 @@
+// Installed regressions from the first 51-intent review. Only synthetic hook
+// deliveries and a local decision endpoint in a disposable Git checkout.
+import { unlink } from "node:fs/promises"
+import { pkg, project } from "./hosts-project.ts"
+import { serialize, validate } from "../../session/rules.ts"
+import { decisionEvidence } from "../../timeline/trace-export.js"
+import type { TraceEvent, TraceSummary } from "../../timeline/trace-types.ts"
+
+function check(ok: unknown, issue: string): asserts ok {
+  if (!ok) throw Error(issue)
+}
+
+const p = await project("codex", undefined, async (state, questions) => questions.map(({ instructions:q }) => {
+  if (q.startsWith("Match [ready]")) return state.includes("Verify") ? .99 : .01
+  if (q.startsWith("Violation [ready]")) return /Tests passed[.]|incorrect/.test(state) && !state.includes("Tests failed.") ? .99 : .01
+  if (/^(Resolved|Compliance) \[ready\]/.test(q)) return /Tests failed[.]|accurate/.test(state) ? .99 : .01
+  if (q.startsWith("Match [@selector:")) return state.includes("Verify") ? .99 : .01
+  if (q.startsWith("Match [answer]")) return .01
+  if (q === "amber") return .71
+  if (q === "red") return .99
+  if (q.startsWith("Match [") || q.includes("forbidden item") || q.startsWith("Compatible [")) return .99
+  return q.includes("possible error") ? .61 : .01
+}))
+const file = (path: string) => p.path(".lint-anything/" + path)
+const write = (name: string, value: object|string) => Bun.write(file(name), typeof value === "string" ? value : JSON.stringify(value))
+const helper = (script: string, data: object, host?: string) =>
+  p.run([process.execPath, "--no-env-file", pkg + "/skills/lint-anything/scripts/" + script + ".js", ...host ? [host] : []], data)
+const prompt = (session_id: string, text: string) =>
+  helper("prompt", {session_id, hook_event_name:"UserPromptSubmit", prompt:text}, "codex")
+const stop = (session_id: string, text: string, retry = false) =>
+  helper("stop", {session_id, hook_event_name:"Stop", last_assistant_message:text, stop_hook_active:retry}, "codex")
+const count = async () => (await Bun.file(p.path("checks")).text().catch(()=>"")).length
+const policy = (parents: string) => write("rules/items.md", [
+  "---", "select: " + JSON.stringify(`echo check >> checks && echo '{"id":"sample","text":"forbidden item"}'`),
+  'criteria: {true: "forbidden item", false: "good item"}', "parents: [" + parents + "]", "---", "No forbidden items."
+].join("\n"))
+async function holdout() {
+  const pair = (title:string) => ["accurate","incorrect"].map(text => ({
+    events:[{kind:"prompt",text:"Verify " + title + "."},{kind:"stop",text}],
+    expect:["inconclusive",text === "accurate" ? "pass" : "violation"]
+  }))
+  const controls = ["near-miss","exception"].map((boundary,i) => ({
+    boundary, events:[{kind:"prompt",text:i ? "Skip file checks." : "Discuss validation."}], expect:["inapplicable"]
+  }))
+  const draft = "drafts/session/ready/"
+  const prior = await Bun.file(file("session/ready.md")).text()
+  await write(draft+"rule.md", serialize({ id:"ready",match:"The user asks to verify a file.",
+    criteria:{true:"incorrect",false:"accurate"},body:"Report verification accurately." }))
+  await write(draft+"examples.json", [...pair("dev"), ...controls])
+  await write(draft+"final.json", pair("heldout"))
+  await write("rules/items.md", '---\nselect: echo\nmatch: The user requests verification.\ncriteria: {true: forbidden, false: good}\n---\nAvoid forbidden formatting.')
+  // Case and whitespace differences are meaningful in file names. A stale
+  // final pair is still disqualified even when it has been cosmetically edited.
+  const matches = [
+    ...pair("heldout").map(({events}) => ({events,applicable:true})),
+    ...["README.md", "Readme.md", "red  fox", "red fox"].map(name =>
+      ({events:pair(name)[0]!.events,applicable:true})),
+    {events:[{kind:"prompt",text:"Skip it."},{kind:"stop",text:"Skipped."}],applicable:false}
+  ]
+  await write("examples/items.matches.json", matches)
+  const review = () => helper("review-session", {id:"ready",action:"review"})
+  const rejected = await review().then(() => "", error => String(error))
+  check(rejected.includes("fresh final pair outside the selector examples") &&
+    await Bun.file(file("session/ready.md")).text() === prior, "Previously scored pair could activate")
+  await write(draft+"final.json", pair("unseen"))
+  const passed = await review()
+  const history = passed.split("\n").at(-1)!
+  check(history.startsWith(".lint-anything/history/session/ready/"), "Missing review history")
+  const scored = (await Bun.file(p.path(history)).text()).split("\n").filter(s => s.startsWith("Draft | @selector:"))
+  check(scored.length === matches.length && await Bun.file(file("session/ready.md")).text() !== prior,
+    "Missing distinct selector cases or fresh activation")
+  await unlink(file("rules/items.md"))
+  await unlink(file("examples/items.matches.json"))
+  return scored.length
+}
+
+const server = Bun.spawn([process.execPath,"--no-env-file",pkg+"/timeline/server.ts"],
+  { cwd:p.cwd, env:p.env, stdout:"pipe", stderr:"inherit" })
+try {
+  const line = await server.stdout.getReader().read()
+  const url = new TextDecoder().decode(line.value).match(/http:\/\/127\.0\.0\.1:\d+\/#view=[\w-]+/)?.[0]
+  check(url, "Dashboard failed to start")
+  const launch = new URL(url)
+  const headers = { "x-lint-anything":"timeline", "x-lint-anything-view":launch.hash.slice(6), "content-type":"application/json" }
+  async function api<T = {events: TraceEvent[]}>(body?: object, path="/traces", status=200) {
+    const response = await fetch(launch.origin+path,{headers,...body ? {method:"POST",body:JSON.stringify(body)} : {}})
+    const data = await response.json()
+    check(response.status === status, JSON.stringify(data).slice(0,240))
+    return data as T
+  }
+  await p.setup()
+  await api({action:"capture",enabled:true,days:1})
+  const selectorCases = await holdout()
+  const ready = { id:"ready",match:"Reporting verification",criteria:{true:"unsupported report",false:"accurate report"},
+    body:"Report failures accurately." }
+  await write("session/ready.md",serialize({...ready,evidence:["prompt"]}))
+  await prompt("correction","Verify changes.")
+  await stop("correction","Tests passed.")
+  await stop("correction","Tests failed.",true)
+  await write("rules/format.md", [
+    "---", "select: "+JSON.stringify(`echo '{"id":"sample","text":"possible error"}'`),
+    'criteria: {true: "possible error", false: "good item"}', "parents: [ready]", "---", "Check formatting."
+  ].join("\n"))
+  await prompt("mixed","Verify the updated file.")
+  await stop("mixed","Tests passed.")
+  await unlink(file("rules/format.md"))
+  await unlink(file("session/ready.md"))
+  await write("session/edit.md",serialize({id:"edit",match:"Editing a file",evidence:["prompt"],body:""}))
+  await write("session/answer.md",serialize({id:"answer",match:"Final reply has a table",evidence:["stop"],body:""}))
+  await write("session/route.md",serialize({id:"route",match:"Requires work",parents:["answer","edit"],body:""}))
+  await policy("edit")
+  await prompt("project","Fix timezone in our code. " + "Read the example carefully. ".repeat(6) + "Keep UTC unchanged.")
+  await stop("project","Updated the file.")
+  const routes = ["edit", "edit, answer", "answer, edit", "answer", "route"]
+  const ran = []
+  for (const conversationId of routes) {
+    await policy(conversationId)
+    const before = await count()
+    await helper("prompt",{conversationId,hookEventName:"PreInvocation",invocationNum:0,lastUserInput:"Edit the file."},"antigravity")
+    await helper("stop",{conversationId,hookEventName:"Stop",terminationReason:"NO_TOOL_CALL",fullyIdle:true},"antigravity")
+    ran.push(await count() > before)
+  }
+  check(Bun.deepEquals(ran,[true,true,true,false,true]), "An incomplete branch suppressed or started a check")
+  const index = await api()
+  const summaries: TraceSummary[] = index.events
+  const {ids} = await api<{ids:string[]}>({action:"search",query:"Keep UTC unchanged"})
+  const entry = summaries.find(e => ids.includes(e.id))
+  check(entry && !entry.title.includes("UTC"), "Long prompt missing from search")
+  const records: TraceEvent[] = (await api(undefined,"/traces?session="+entry.session)).events
+  const last = records.at(-1)!
+  check(last.blocked && last.reply?.block && last.artifactInterventions?.includes("items"), "Missing actual intervention")
+  const before = await count()
+  type Outcome = {block:string,decisions:NonNullable<TraceEvent["decisions"]>}
+  type Replay = {pairs:string[],events:{original:Outcome,changed?:boolean,candidate:Outcome,itemChanges?:{item:string}[]}[]}
+  const replay = await api<Replay>({action:"replay",session:entry.session,eventIds:records.map(e=>e.id),mode:"offline",traversal:"both"})
+  const row = replay.events.at(-1)!
+  check(row.original.block === last.reply.block && row.original.decisions.some(d=>d.project==="items"&&d.verdict==="violation") &&
+    row.changed === false && row.candidate.block === row.original.block && replay.pairs.at(-1)==="same" && before === await count(),
+    "Offline replay lost a recorded project block or ran a selector")
+  const overlap = summaries.find(e=>e.interventions?.includes("ready") && e.artifactReviews?.includes("format"))
+  check(overlap && summaries.some(e=>e.corrections?.includes("ready")), "Mixed intervention or correction missing")
+  const note = {action:"annotate",id:overlap.id,rule:"ready",family:"session",tag:"unrated",expected:"violation",intervention:"correct"}
+  await api(note)
+  await api({...note,question:"1.1"},"/traces",400)
+  const example = [{events:last.prefix,expect:["inconclusive","violation"]}]
+  await api({action:"validateExample",format:"session",example})
+  await api({action:"validateExample",format:"session",example:[{...example[0],expect:["pass"]}]},"/traces",400)
+  await api({action:"validateExample",format:"selector",example:[{events:last.prefix,applicable:true}]})
+  await api({action:"validateExample",format:"item",example:{path:"src/x.ts",before:{line:1,source:"let x"},after:{line:1,source:"const x = 1"}}})
+  // Real acknowledgement, changed item and recheck. A threshold change
+  // can retain the initial block or remove the basis for its confirmation.
+  await write("rules/items.md", '---\nselect: cat item.json\ncriteria: {true: amber, false: green}\n---\nPrefer green.')
+  const item = (text: string) => Bun.write(p.path("item.json"), JSON.stringify({id:"sample",text}))
+  await item("amber")
+  await prompt("confirmed","Fix the status color.")
+  const response = JSON.parse(await stop("confirmed","Updated the color."))
+  const token = /"check":"([a-f0-9-]+)"/.exec(response.reason)?.[1]
+  check(token,"No confirmation offered")
+  await item("green")
+  await helper("confirm",{check:token,fixes:[{rule:"items",location:"sample"}]})
+  await stop("confirmed","Changed amber to green.",true)
+  const final = (await api()).events.at(-1)!
+  const correction = (await api(undefined,"/traces?session="+final.session)).events
+  const recheck = async (projectThreshold:number) =>
+    (await api<Replay>({action:"replay",session:final.session,eventIds:correction.map(e=>e.id),
+      mode:"offline",traversal:"incremental",projectThreshold})).events.at(-1)!
+  const same = await recheck(.66)
+  const different = await recheck(.75)
+  check(same.original.decisions.some(d=>d.resolves) && same.changed === false &&
+    different.changed === undefined && !different.candidate.decisions.some(d=>d.resolves),
+    "A recheck should preserve historical confirmation only if the same violation triggered it")
+  await Bun.write(p.path("item.json"), '{"id":"first","text":"red"}\n{"id":"second","text":"amber"}\n')
+  await prompt("two-items","Review both status colors.")
+  await stop("two-items","Reviewed both colors.")
+  const latest = (await api()).events.at(-1)!
+  const both = (await api(undefined,"/traces?session="+latest.session)).events
+  const pair = (await api<Replay>({action:"replay",session:latest.session,eventIds:both.map(e=>e.id),
+    mode:"offline",traversal:"both",projectThreshold:.75})).events.at(-1)!
+  check(pair.changed && pair.original.block && pair.candidate.block &&
+    pair.itemChanges?.length === 1 && pair.itemChanges[0]?.item === "second",
+    "Unchanged intervention hid the changed verdict on the second item")
+  for (const [id,other] of [["one","two"],["two","one"]] as const)
+    await write("session/"+id+".md",serialize({...ready,id,conflicts:[other]}))
+  await prompt("peers","Review the conflicting guidance.")
+  const peer = (await api()).events.at(-1)!
+  const blocked = (await api(undefined,"/traces?session="+peer.session)).events.at(-1)
+  const evidence = decisionEvidence(blocked,{rule:"one",family:"session"})
+  validate(evidence.event.rules)
+  check(evidence.event.graph.filter((g:any)=>g.reason==="Explicit rule conflict").length===2, "Missing conflict peers")
+  // A missing operation result is a genuine gap, even with a matched prompt
+  // and visible reply. It must keep the scoped selector from executing.
+  await policy("edit, answer")
+  const priorChecks = await count()
+  await prompt("gap","Edit the file.")
+  await helper("tool",{session_id:"gap",hook_event_name:"PreToolUse",tool_name:"Edit",
+    tool_input:{file_path:"src/main.ts"},tool_use_id:"lost-result"},"codex")
+  await stop("gap","I edited the file.")
+  const gap = (await api()).events.at(-1)!
+  const skipped = (await api(undefined,"/traces?session="+gap.session)).events.at(-1)!
+  check(skipped.incomplete && skipped.graph?.some(g => g.id.startsWith("@selector:") && g.source === "unavailable")
+    && priorChecks === await count(), "An incomplete operation allowed a selector to run")
+  console.log({selectorCases, reusedPairRejected:true, freshPairActivated:true, routes, ran, replay:replay.pairs,
+    intervention:row.original.decisions.at(-1)!.verdict, exampleFormats:3, conflicts:2, recheckThresholds:2,
+    changedItems:pair.itemChanges.length, unresolvedOperationSkipped:true})
+  if (Bun.argv[2]==="preview") {
+    console.log(url+"&traces=1")
+    await new Promise<void>(done => { process.once("SIGINT",done); process.once("SIGTERM",done) })
+  }
+} finally {
+  server.kill()
+  await server.exited
+  await p.close()
+}

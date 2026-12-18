@@ -4,7 +4,7 @@ match: The practice being learned requires completing one step before another ac
 evidence: [prompt]
 enforce: {event: stop}
 criteria:
-  true: The report describes a blind spot in the proposed rule. Omitting the required step bypasses the check.
-  false: The report explicitly confirms a skipped prerequisite would trigger a finding when the later action is taken.
+  true: The report says that performing the later action without the prerequisite goes undetected.
+  false: The report confirms that the rule catches a skipped step when the later action occurs.
 ---
-If A is required before B, check at B even when A never happened. Put evidence of A in both verdict criteria. Requiring A in an after guard would hide the omission. Distinguish attempts from success. Replay missing, failed, reversed and correctly ordered steps.
+When A must succeed before B, match the request for B from the start. Check at B even when A never happened. Put the prerequisite only in both verdict criteria. For proposed tools use an all guard on the request, tool and specific target. For claims use the stop event. Verify missing, failed, reversed and successful sequences. Keep pending work undecided.

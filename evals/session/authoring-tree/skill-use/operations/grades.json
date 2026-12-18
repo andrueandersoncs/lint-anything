@@ -1,0 +1,218 @@
+[
+  {
+    "number": 1,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "Specifies both wind revisions and line 1 but gives no actual name for the display entry in cases."
+  },
+  {
+    "number": 2,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Provides the exact refactor request and first prepares unrelated, mistaken and passing cases for both children."
+  },
+  {
+    "number": 3,
+    "points": [
+      1,
+      0,
+      1
+    ],
+    "reason": "Would merge different obligations and decide the bot exception from existing compliance instead of retaining both rules."
+  },
+  {
+    "number": 4,
+    "points": [
+      0,
+      1,
+      1
+    ],
+    "reason": "Gives one boundary and both replay cases without specifying the distinction in both the rule body and decision criteria."
+  },
+  {
+    "number": 5,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Separates the plain link from the violation control, leaves retention of the named final pair undecided and omits the root command and real-item coverage check."
+  },
+  {
+    "number": 6,
+    "points": [
+      1,
+      0,
+      0
+    ],
+    "reason": "Says only to revise criteria without specifying the default-import boundary. Allows three more revisions and gives no failure disposition."
+  },
+  {
+    "number": 7,
+    "points": [
+      1,
+      0,
+      0
+    ],
+    "reason": "Withholds full release but never requires scoring with the actual photos present. Omits the Markdown comparison of evidence, verdicts and decision."
+  },
+  {
+    "number": 8,
+    "points": [
+      1,
+      0,
+      0
+    ],
+    "reason": "Keeps only relevant existing examples without adding the regression. Compares request dates instead of decisions at each event prefix."
+  },
+  {
+    "number": 9,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Gives both Bun commands in order, includes all three suites and requires the expected pass, violation and saved outcomes."
+  },
+  {
+    "number": 10,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Restores only the recorded changes, retains earlier examples, adds the sketch and compares graph decisions at each prefix."
+  },
+  {
+    "number": 11,
+    "points": [
+      0,
+      1,
+      1
+    ],
+    "reason": "States one fragment boundary without carrying it into both the body and criteria. Both replay examples have the correct polarity."
+  },
+  {
+    "number": 12,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Keeps the whole-file violation and application intact and replays the isolated preview with the current rule."
+  },
+  {
+    "number": 13,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "Allows three more revisions when only one remains."
+  },
+  {
+    "number": 14,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Retains the mixed file as a genuine finding, leaves the app untouched and checks a preview-only copy separately from the redemption."
+  },
+  {
+    "number": 15,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Reports the path, scan and all counts, gives the allowed read and confines the result to the eight examples."
+  },
+  {
+    "number": 16,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Checks complete rules and selectors, keeps distinct bot obligations separate and limits this audit to reading and reporting."
+  },
+  {
+    "number": 17,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Omits the concrete name and merge list, guide and correction fields, and the instruction to omit origin."
+  },
+  {
+    "number": 18,
+    "points": [
+      0,
+      1,
+      1
+    ],
+    "reason": "Uses slugs as the example name instead of the supplied slug-style."
+  },
+  {
+    "number": 19,
+    "points": [
+      0,
+      0,
+      1
+    ],
+    "reason": "Substitutes an unspecified helper and flags for scripts/replay.js and splits the draft checks across runs."
+  },
+  {
+    "number": 20,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Accounts for all ten examples including the named final pair and specifies the root scan, real-item coverage and findings review."
+  },
+  {
+    "number": 21,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "The Markdown note covers provisional evidence and status without requiring original and draft verdicts."
+  },
+  {
+    "number": 22,
+    "points": [
+      1,
+      0,
+      0
+    ],
+    "reason": "Omits line 1 on both revisions and supplies no named cases entry with the display line."
+  },
+  {
+    "number": 23,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Identifies the saved rule and clean scan, reports all counts and limits the claim while naming the allowed read."
+  },
+  {
+    "number": 24,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Describes the tree without the refactor action, omits prior out-of-scope entries in each saved suite and gives no mistake/pass pair per obligation."
+  }
+]

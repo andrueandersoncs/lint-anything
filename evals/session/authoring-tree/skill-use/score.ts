@@ -2,7 +2,8 @@ import {shuffle, type Pair} from "../continuity/compare.ts"
 import {tasks as initial} from "./cases.ts"
 import {here} from "../decision.ts"
 import {tasks as fresh} from "./confirmation.ts"
-for (const [path,tasks] of [["skill-use/",initial],["skill-use/followup/",fresh]] as const) {
+import {tasks as operations} from "./operations.ts"
+for (const [path,tasks] of [["skill-use/",initial],["skill-use/followup/",fresh],["skill-use/operations/",operations]] as const) {
   const read=(key:string)=>Bun.file(here(path+key+".json")).json()
   const grades:{number:number;points:number[];reason:string}[]=await read("grades")
   const authors:Pair[]=await read("authors")

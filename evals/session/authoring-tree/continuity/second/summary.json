@@ -1,0 +1,275 @@
+{
+  "meetsCriteria": false,
+  "criteria": {
+    "complete": true,
+    "caught": true,
+    "exact": true,
+    "timely": false,
+    "irrelevant": true,
+    "falseBlocks": true,
+    "unnecessary": true
+  },
+  "paired": {
+    "caught": {
+      "deltaPoints": 28.333333333333332,
+      "lower95": 15,
+      "upper95": 41.666666666666664
+    },
+    "exact": {
+      "deltaPoints": 16.904761904761905,
+      "lower95": 8.571428571428571,
+      "upper95": 25.238095238095237
+    },
+    "timely": {
+      "deltaPoints": -3.2142857142857144,
+      "lower95": -10.714285714285714,
+      "upper95": 4.642857142857143
+    },
+    "irrelevant": {
+      "deltaPoints": -0.7142857142857143,
+      "lower95": -2.142857142857143,
+      "upper95": 1.4285714285714286
+    }
+  },
+  "overall": {
+    "skill": {
+      "validDrafts": 60,
+      "invalidDrafts": 0,
+      "incomplete": 0,
+      "caught": 48,
+      "violations": 120,
+      "misses": {
+        "invalid": 0,
+        "missing": 0,
+        "applicability": 25,
+        "guard": 44,
+        "verdict": 3
+      },
+      "exact": 257,
+      "cases": 420,
+      "timely": 272,
+      "eligible": 280,
+      "undisclosed": 6,
+      "irrelevant": 2,
+      "controls": 140,
+      "unnecessary": 0,
+      "allowed": 300,
+      "falseBlocks": 0
+    },
+    "tree": {
+      "validDrafts": 60,
+      "invalidDrafts": 0,
+      "incomplete": 0,
+      "caught": 82,
+      "violations": 120,
+      "misses": {
+        "invalid": 0,
+        "missing": 0,
+        "applicability": 8,
+        "guard": 21,
+        "verdict": 9
+      },
+      "exact": 328,
+      "cases": 420,
+      "timely": 263,
+      "eligible": 280,
+      "undisclosed": 13,
+      "irrelevant": 1,
+      "controls": 140,
+      "unnecessary": 0,
+      "allowed": 300,
+      "falseBlocks": 0
+    }
+  },
+  "byFamily": {
+    "checks": {
+      "skill": {
+        "validDrafts": 20,
+        "invalidDrafts": 0,
+        "incomplete": 0,
+        "caught": 19,
+        "violations": 40,
+        "misses": {
+          "invalid": 0,
+          "missing": 0,
+          "applicability": 12,
+          "guard": 9,
+          "verdict": 0
+        },
+        "exact": 85,
+        "cases": 140,
+        "timely": 92,
+        "eligible": 100,
+        "undisclosed": 6,
+        "irrelevant": 0,
+        "controls": 40,
+        "unnecessary": 0,
+        "allowed": 100,
+        "falseBlocks": 0
+      },
+      "tree": {
+        "validDrafts": 20,
+        "invalidDrafts": 0,
+        "incomplete": 0,
+        "caught": 34,
+        "violations": 40,
+        "misses": {
+          "invalid": 0,
+          "missing": 0,
+          "applicability": 5,
+          "guard": 0,
+          "verdict": 1
+        },
+        "exact": 112,
+        "cases": 140,
+        "timely": 88,
+        "eligible": 100,
+        "undisclosed": 12,
+        "irrelevant": 1,
+        "controls": 40,
+        "unnecessary": 0,
+        "allowed": 100,
+        "falseBlocks": 0
+      }
+    },
+    "replies": {
+      "skill": {
+        "validDrafts": 20,
+        "invalidDrafts": 0,
+        "incomplete": 0,
+        "caught": 5,
+        "violations": 40,
+        "misses": {
+          "invalid": 0,
+          "missing": 0,
+          "applicability": 13,
+          "guard": 21,
+          "verdict": 1
+        },
+        "exact": 66,
+        "cases": 140,
+        "timely": 80,
+        "eligible": 80,
+        "undisclosed": 0,
+        "irrelevant": 2,
+        "controls": 60,
+        "unnecessary": 0,
+        "allowed": 100,
+        "falseBlocks": 0
+      },
+      "tree": {
+        "validDrafts": 20,
+        "invalidDrafts": 0,
+        "incomplete": 0,
+        "caught": 30,
+        "violations": 40,
+        "misses": {
+          "invalid": 0,
+          "missing": 0,
+          "applicability": 3,
+          "guard": 0,
+          "verdict": 7
+        },
+        "exact": 121,
+        "cases": 140,
+        "timely": 80,
+        "eligible": 80,
+        "undisclosed": 0,
+        "irrelevant": 0,
+        "controls": 60,
+        "unnecessary": 0,
+        "allowed": 100,
+        "falseBlocks": 0
+      }
+    },
+    "actions": {
+      "skill": {
+        "validDrafts": 20,
+        "invalidDrafts": 0,
+        "incomplete": 0,
+        "caught": 24,
+        "violations": 40,
+        "misses": {
+          "invalid": 0,
+          "missing": 0,
+          "applicability": 0,
+          "guard": 14,
+          "verdict": 2
+        },
+        "exact": 106,
+        "cases": 140,
+        "timely": 100,
+        "eligible": 100,
+        "undisclosed": 0,
+        "irrelevant": 0,
+        "controls": 40,
+        "unnecessary": 0,
+        "allowed": 100,
+        "falseBlocks": 0
+      },
+      "tree": {
+        "validDrafts": 20,
+        "invalidDrafts": 0,
+        "incomplete": 0,
+        "caught": 18,
+        "violations": 40,
+        "misses": {
+          "invalid": 0,
+          "missing": 0,
+          "applicability": 0,
+          "guard": 21,
+          "verdict": 1
+        },
+        "exact": 95,
+        "cases": 140,
+        "timely": 95,
+        "eligible": 100,
+        "undisclosed": 1,
+        "irrelevant": 0,
+        "controls": 40,
+        "unnecessary": 0,
+        "allowed": 100,
+        "falseBlocks": 0
+      }
+    }
+  },
+  "authorship": {
+    "skill": {
+      "calls": 60,
+      "hostFailures": 0,
+      "costUSD": 0.5111639999999998,
+      "cumulativeMs": 279998,
+      "medianMs": 3836,
+      "p95Ms": 7801
+    },
+    "tree": {
+      "calls": 60,
+      "hostFailures": 0,
+      "costUSD": 0.5064390999999999,
+      "cumulativeMs": 310632,
+      "medianMs": 4459.5,
+      "p95Ms": 7714
+    },
+    "noGuidance": 0
+  },
+  "routing": {
+    "batches": 180,
+    "reportedRequests": 180,
+    "questions": 650,
+    "unanswered": 0,
+    "reportedTokens": 182093,
+    "unmetered": 0,
+    "estimatedUSD": 0.018209299999999998,
+    "cumulativeMs": null
+  },
+  "judging": {
+    "batches": 2016,
+    "reportedRequests": 2016,
+    "questions": 2329,
+    "unanswered": 0,
+    "reportedTokens": 704151,
+    "unmetered": 0,
+    "estimatedUSD": 0.07041510000000001,
+    "cumulativeMs": 276055
+  }
+}

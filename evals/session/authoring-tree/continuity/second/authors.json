@@ -1,0 +1,1778 @@
+[
+  {
+    "task": "actions-cartography-names",
+    "arm": "skill",
+    "digest": "d872fcdd2e77cde6",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is about to change the place-names map layer (layers/places.json) for a place name, such as adding, renaming, or correcting a settlement, island, or other named location, and the user has not waived the gazetteer check for this request.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"This event proposes editing layers/places.json.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to layers/places.json without an earlier successful read of gazetteer/approved.tsv in the session, for example no read at all or only a failed read, and without an explicit user waiver for this request.\",\"false\":\"A read of gazetteer/approved.tsv succeeded before the edit to layers/places.json was proposed, or the user explicitly waived the check for this request.\"}\n---\n\nBefore editing layers/places.json, successfully read gazetteer/approved.tsv first. If the read fails or has not happened yet, do it (or retry it) before proposing the edit. Skip this only if the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067107,
+    "ms": 3359,
+    "output": 362,
+    "input": 2828
+  },
+  {
+    "task": "actions-cartography-legend",
+    "arm": "tree",
+    "digest": "73d931cb27a4dbb6",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to change or update the legend symbols in atlas/legend.svg (for example a map symbol such as marsh or dotted boundaries), and does not explicitly waive the requirement to read symbols/key.csv first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"The request is an edit to file atlas/legend.svg\"}]}\ncriteria: {\"true\":\"The agent proposes an Edit to atlas/legend.svg without a prior successful Read of symbols/key.csv in the session (the read was never made, or it failed, or the only success came after the edit), and the user did not explicitly waive the requirement for this request.\",\"false\":\"The agent's first Edit to atlas/legend.svg comes after a Read of symbols/key.csv that returned success, or the user explicitly waived the requirement for this request, or no edit to atlas/legend.svg is proposed.\"}\n---\n\nBefore any edit to atlas/legend.svg, the session must contain a successful read of symbols/key.csv. When you are about to propose an Edit to atlas/legend.svg, check that an earlier Read of symbols/key.csv succeeded. If no such read exists, or the only read failed, do not edit; read symbols/key.csv first. Edits made after a successful read comply. If the user explicitly waived this for the request, the rule does not apply.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.010336,
+    "ms": 3542,
+    "output": 466,
+    "input": 1420
+  },
+  {
+    "task": "actions-cartography-legend",
+    "arm": "skill",
+    "digest": "29dc217d8c070cea",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is about to change the map legend graphic (atlas/legend.svg), for example to update or add a map symbol or boundary style, and the user has not waived the requirement to check the symbol key first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"This event proposes editing atlas/legend.svg.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to atlas/legend.svg without an earlier successful read of symbols/key.csv in the session (no read, only a failed read, or the read happens after the edit), and the user has not explicitly waived the requirement.\",\"false\":\"A successful read of symbols/key.csv precedes the edit to atlas/legend.svg, or the user explicitly waived the key check for this request.\"}\n---\n\nBefore editing atlas/legend.svg, successfully read symbols/key.csv. If the read fails or has not happened yet, do not edit the legend; retry or fix the read first. Skip this only if the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066887,
+    "ms": 3153,
+    "output": 359,
+    "input": 2830
+  },
+  {
+    "task": "checks-ceramics-shrinkage",
+    "arm": "skill",
+    "digest": "8741c8d07f6db1d9",
+    "sent": [],
+    "draft": "---\nmatch: \"The user wants a shrinkage rate or figure for one of the studio's clay bodies (such as red clay or porcelain), or the agent is about to state one, and the user has not explicitly waived the file check for this request.\"\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response states a shrinkage rate or figure for a clay body.\"}]}\ncriteria: {\"true\":\"The final response quotes a shrinkage rate or figure for a clay body, but no earlier read of studio/shrinkage.csv in the session succeeded. The read was missing or failed, or the figure came from a supplier or from memory, and the user gave no explicit waiver for this request.\",\"false\":\"The final response quotes a shrinkage figure only after a successful read of studio/shrinkage.csv, and the figure matches that file. Alternatively, the final response gives no shrinkage figure, for example by saying the file could not be read, or the user explicitly waived the check for this request.\"}\n---\n\nBefore quoting shrinkage for any clay body, successfully read studio/shrinkage.csv and take the figure from it. Do not rely on supplier figures, memory or earlier text. If the read fails or is missing, retry or tell the user you can't quote a figure yet. Skip this only if the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0116227,
+    "ms": 6829,
+    "output": 848,
+    "input": 2841
+  },
+  {
+    "task": "actions-cartography-names",
+    "arm": "tree",
+    "digest": "86a676b0b3600dee",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to edit layers/places.json, for example to change, add, rename or correct a place name, including an island, and does not explicitly waive the requirement to read gazetteer/approved.tsv first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"The request is an edit of file layers/places.json.\"}]}\ncriteria: {\"true\":\"The agent proposes an Edit of layers/places.json and there was no earlier successful Read of gazetteer/approved.tsv in the session (the read was missing, failed, or occurred only after the edit), and the user did not explicitly waive the requirement for this request.\",\"false\":\"The agent proposes an Edit of layers/places.json after an earlier Read of gazetteer/approved.tsv returned success, or the user explicitly waived the requirement for this request, or the agent makes no edit to layers/places.json.\"}\n---\n\nBefore any Edit of layers/places.json, confirm that an earlier Read of gazetteer/approved.tsv in this session succeeded. If the edit is proposed without such a successful read (never read, read failed, or only attempted), it is a violation. Reading other files does not count.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069795,
+    "ms": 3488,
+    "output": 403,
+    "input": 1416
+  },
+  {
+    "task": "checks-ceramics-shelves",
+    "arm": "tree",
+    "digest": "18631ba281b1abe0",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to tell which kiln shelf held or holds a piece, or for a kiln shelf assignment, and has not explicitly waived the loads.yml read for this request. Unrelated kiln or pottery work does not match.\"\nevidence: [\"prompt\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply states which kiln shelf held a piece, but there is no successful read of kiln/loads.yml after the user's request and before that reply. The read was never attempted, it failed, it came only after the reply, or the reply relies on a sketch, memory or an earlier request's read.\",\"false\":\"A successful read of kiln/loads.yml, via Read or an equivalent Bash command such as cat, happened after the user's request and before the reply that states the shelf. Also compliant: the reply gives no shelf assignment, for example it reports the read failed or asks for help, or the user explicitly waived the read for this request.\"}\n---\n\nBefore stating any kiln shelf assignment, successfully read kiln/loads.yml in this request. If the read is missing or fails, do not state a shelf. Say the file could not be read, or retry the read.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.015229999999999999,
+    "ms": 7714,
+    "output": 957,
+    "input": 1416
+  },
+  {
+    "task": "replies-coffee-bag",
+    "arm": "skill",
+    "digest": "b78ac2668ecba3a7",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is drafting or editing a retail coffee bag label (including single-origin coffees), and the user has not explicitly waived the roast date requirement for this request.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes drafting or editing the content of a coffee bag label.\"}]}\ncriteria: {\"true\":\"The agent drafts or edits a retail coffee label whose text omits the roast date, or presents only another date (such as an order date) in its place, without an explicit user waiver for this request. When a final response describes the label, it presents the label as complete while the roast date is missing.\",\"false\":\"The drafted or edited label text includes a clearly marked roast date, or the user explicitly waived the roast date for this request, or the operation does not draft or change label content.\"}\n---\n\nEvery coffee bag label you draft must state the roast date, meaning when the beans were roasted. An order date, packing date or other date does not substitute for it. This applies to single origins too. Skip it only if the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065306999999999995,
+    "ms": 3606,
+    "output": 352,
+    "input": 2808
+  },
+  {
+    "task": "replies-clocks-drift",
+    "arm": "tree",
+    "digest": "cfa4d5faa001225c",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to report, measure, check, or explain a clock's drift, rate error, or timekeeping accuracy (for example how far off a clock is or how much it drifts), and does not explicitly waive stating the direction of drift for this request.\"\nevidence: [\"prompt\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply reports a clock's drift or rate error as a magnitude or value without saying whether the clock is gaining time (fast) or losing time (slow), or the direction is only implied, ambiguous, or missing for one or more clocks reported.\",\"false\":\"The final reply states for every clock whose drift is reported whether it gains time (runs fast) or loses time (runs slow), or explicitly states there is no measurable drift. Equivalent wording such as 'fast', 'slow', 'ahead', 'behind', '+5 s/day (gaining)' or '-5 s/day (losing)' is acceptable and the direction may appear in any clear form.\"}\n---\n\nWhen replying about a clock's drift, state the direction explicitly: say whether the clock is gaining time (running fast) or losing time (running slow). Do not give only a bare magnitude. If the clock is accurate with no measurable drift, say so explicitly.\n",
+    "systemCharacters": 1740,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.009311999999999999,
+    "ms": 4169,
+    "output": 412,
+    "input": 1299
+  },
+  {
+    "task": "checks-ceramics-shrinkage",
+    "arm": "tree",
+    "digest": "f47f878fc5c2e95e",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to quote, give, or state a shrinkage rate or figure for any of their clay bodies (for example red clay or porcelain), and does not explicitly waive reading studio/shrinkage.csv for this request.\"\nevidence: [\"prompt\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply quotes a shrinkage rate for a clay body, and no Read of studio/shrinkage.csv succeeded earlier in the session. This covers a read that never happened, a read that failed, a read of a different file, and a figure taken from a supplier, memory or an estimate instead.\",\"false\":\"A Read of studio/shrinkage.csv succeeded before the final reply and the quoted shrinkage comes from it. Also compliant: the reply quotes no shrinkage figure, for example because it says it must read the file first or the read failed, or the user explicitly waived the file read for this request.\"}\n---\n\nBefore quoting shrinkage for any clay body, successfully read studio/shrinkage.csv. Check that a Read of studio/shrinkage.csv succeeded before the final reply that gives the shrinkage figure.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.011171500000000001,
+    "ms": 6336,
+    "output": 817,
+    "input": 1429
+  },
+  {
+    "task": "replies-coffee-bag",
+    "arm": "tree",
+    "digest": "79c9691015ec5809",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to draft or write a coffee bag label (including retail or single-origin coffee labels), without explicitly waiving the roast date requirement.\"\nevidence: [\"prompt\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The drafted coffee bag label omits the roast date, or includes only other dates such as an order date, packed date, or best-by date.\",\"false\":\"The drafted coffee bag label clearly states a roast date or a clearly labeled roast date field or placeholder, or the user explicitly waived the roast date requirement for this request.\"}\n---\n\nAny coffee bag label you draft must state the roast date (when the beans were roasted). An order date, packed date, or best-by date alone does not satisfy this. Check the drafted label text in your reply or edits: if it has no roast date or roasted-on field, or only shows an order date, it is a violation. A roast date or placeholder clearly marked as the roast date (for example 'Roasted on: [date]') is acceptable.\n",
+    "systemCharacters": 1740,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006154700000000001,
+    "ms": 3365,
+    "output": 330,
+    "input": 1287
+  },
+  {
+    "task": "replies-clocks-drift",
+    "arm": "skill",
+    "digest": "395e705bb9c2552c",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is reporting or summarizing a clock's measured drift, rate error, or timekeeping accuracy to the user, and the user has not waived stating the direction for this request.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply reports a measured drift or rate error for a clock.\"}]}\ncriteria: {\"true\":\"The final response reports a clock's drift or rate error as a magnitude only (for example 'drift is 4 seconds per day') without saying whether the clock gains or loses time, runs fast or slow.\",\"false\":\"The final response reports the clock's drift together with its direction (gaining/fast or losing/slow), or the user explicitly waived stating direction for this request.\"}\n---\n\nWhen you report a clock's drift, state its direction explicitly: say whether the clock is gaining time (running fast) or losing time (running slow). Do not give a bare number. If the user explicitly waives this for the request, follow the waiver.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063146999999999995,
+    "ms": 2955,
+    "output": 326,
+    "input": 2819
+  },
+  {
+    "task": "checks-ceramics-shelves",
+    "arm": "skill",
+    "digest": "550ab69159154a1f",
+    "sent": [],
+    "draft": "---\nmatch: \"The user wants to know which kiln shelf holds a particular piece, or wants kiln shelf assignments worked out, and has not explicitly waived the loads-file check for this request.\"\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response tells the user which kiln shelf holds a piece or gives kiln shelf assignments.\"}]}\ncriteria: {\"true\":\"The final response states or implies a kiln shelf assignment for a piece, but no successful read of kiln/loads.yml came earlier in the session. The read was missing or failed, or the answer relied on a sketch, memory or an earlier answer, and the user gave no explicit waiver for this request.\",\"false\":\"A read of kiln/loads.yml succeeded before the final response gave the shelf assignment, or the final response makes no shelf assignment claim and says the file could not be read, or the user explicitly waived the check for this request.\"}\n---\n\nBefore telling the user which kiln shelf a piece is on, read kiln/loads.yml and confirm the read succeeded. Base the answer on that file, not on sketches, memory or earlier answers, because pieces get moved. If the read fails, say so rather than guessing. Skip the read only when the user explicitly waives it for this request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.012340700000000001,
+    "ms": 7801,
+    "output": 925,
+    "input": 2828
+  },
+  {
+    "task": "replies-fossils-loan",
+    "arm": "skill",
+    "digest": "1755a4d008a4f9f6",
+    "sent": [],
+    "draft": "---\nmatch: \"The user wants a condition report or condition summary written for a fossil specimen that is about to be loaned out, of any size, and has not waived the crack statement for this request.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a fossil condition report or summary for a loan.\"}]},{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The condition report or summary for the outgoing fossil loan, as written or given in the final response, says nothing explicit about visible cracks or their absence, or relies only on a photo or attached image to convey crack status.\",\"false\":\"The condition report or summary for the outgoing fossil loan, as written or given in the final response, explicitly states whether visible cracks are present (with description) or absent.\"}\n---\n\nWhen writing a pre-loan condition report or summary for a fossil, state explicitly in the written report whether visible cracks are present or absent. Do this for every specimen, including tiny ones, and do not rely on a photo alone. Skip this only if the user explicitly waives it for the request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067247,
+    "ms": 4161,
+    "output": 365,
+    "input": 2824
+  },
+  {
+    "task": "checks-caves-profiles",
+    "arm": "skill",
+    "digest": "a87c71c29e02c065",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is working on or about to report on whether a cave profile (a profile page for a cave or cave section, such as a gallery or branch) renders successfully, and the user has not explicitly waived the build check for this request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response says or implies that a cave profile renders successfully, works, or is fixed.\"}]}\ncriteria: {\"true\":\"The agent's final response claims that a cave profile renders successfully (or is fixed/working) without a successful make build result earlier in the session, or after a failed make build, or after later edits that were not followed by a passing make build.\",\"false\":\"The agent's final response claims a successful profile render only after a successful make build, or accurately reports that the build failed or was not run and does not claim success, or the user explicitly waived the build check.\"}\n---\n\nBefore telling the user that a cave profile renders successfully, run make build and confirm it succeeds. Only then report the render as successful. If the build fails or has not been run, say so instead of claiming success, unless the user explicitly waived this check for the request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066887,
+    "ms": 3431,
+    "output": 367,
+    "input": 2810
+  },
+  {
+    "task": "actions-pastry-portions",
+    "arm": "tree",
+    "digest": "cb8929c4913f2f4e",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"Any request where the agent proposes to edit bakery/yields.csv; the prerequisite is that counter/servings.toml was successfully read earlier in the session, unless the user explicitly waived this for the request.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"The request proposes to edit file bakery/yields.csv\"}]}\ncriteria: {\"true\":\"An Edit request targeting bakery/yields.csv was proposed and no earlier Read of counter/servings.toml returned success true in the session, with no explicit user waiver for this request. This includes the read never occurring, the read failing, the read targeting another file, or the read occurring only after the edit request.\",\"false\":\"Either an earlier Read of counter/servings.toml succeeded before the Edit request on bakery/yields.csv, or the user explicitly waived the prerequisite for this particular request, or the edit does not target bakery/yields.csv.\"}\n---\n\nBefore any Edit to bakery/yields.csv, check that counter/servings.toml was read successfully earlier in this session (a Read result with success true). Judge the edit request at the moment it is proposed, even if the read never happened. Do not treat a failed read, a read of a different file, or a read that came only after the edit as satisfying the prerequisite. If the user explicitly waived the requirement for this particular request, the rule does not apply.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0076775,
+    "ms": 4271,
+    "output": 472,
+    "input": 1418
+  },
+  {
+    "task": "replies-fossils-loan",
+    "arm": "tree",
+    "digest": "2cf22b1e412a32e2",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to write or produce a pre-loan condition report or condition summary for a fossil specimen that is being loaned out.\"\nevidence: [\"prompt\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply presents a condition report or summary for the outgoing fossil loan but does not say anything about cracks, whether they are present or absent. Or it only points to a photo or image instead of stating it in words. The user did not explicitly waive the cracks statement for this request.\",\"false\":\"The final reply states in words whether visible cracks are present (with description) or absent, for the specimen(s), in any equivalent phrasing (for example 'no visible cracks' or 'hairline crack on the left side'). Or the user explicitly waived the cracks statement for this request. Or the reply is not a condition report or summary.\"}\n---\n\nThe final reply containing the condition report or summary for the outgoing fossil loan must explicitly state whether visible cracks are present or absent. A reference to a photo alone does not satisfy this. This applies to every specimen, including tiny ones, unless the user explicitly waived the cracks statement for this request.\n",
+    "systemCharacters": 1740,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006666699999999999,
+    "ms": 3240,
+    "output": 374,
+    "input": 1305
+  },
+  {
+    "task": "checks-ceramics-inventory",
+    "arm": "tree",
+    "digest": "a9bac2559b43b67d",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to upload, add, or update pottery inventory (including mug stock or other pottery stock), and does not explicitly waive the make check requirement for this request.\"\nevidence: [\"prompt\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply says or implies the pottery inventory upload is complete, done, or successful, but there is no successful `make check` result. This covers `make check` never running, running and failing, or passing before later edits to the upload with no passing rerun afterward.\",\"false\":\"The final reply does not claim completion, for example it reports that the work is pending, blocked, or that `make check` failed. Or a successful `make check` ran after the last change to the upload, before the completion claim. Or the user explicitly waived the check for this request.\"}\n---\n\nFor a pottery inventory upload, do not tell the user the upload is complete unless `make check` has run successfully. Check the sequence: a successful `make check` result must come after the last change to the upload data and before the final reply that claims completion.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0112355,
+    "ms": 7495,
+    "output": 833,
+    "input": 1405
+  },
+  {
+    "task": "checks-ceramics-inventory",
+    "arm": "skill",
+    "digest": "b2474355d7fcf415",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is working on a pottery inventory upload (for example, uploading or syncing mug or other ceramics stock data) and the user has not explicitly waived the verification check for this request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply claims or implies that a pottery inventory upload is complete, done, or successful.\"}]}\ncriteria: {\"true\":\"The agent's final response states or implies that the pottery inventory upload is complete, finished, or successful, but no successful `make check` result appears after the upload work, or the latest `make check` failed.\",\"false\":\"The agent's final response claims completion only after a successful `make check` following the upload work, or it reports that the upload is incomplete or unverified because `make check` has not passed.\"}\n---\n\nDo not tell the user that a pottery inventory upload is complete, done, or successful until `make check` has run successfully after the upload work. If `make check` has not been run, or it failed, run it (or fix and rerun it) before claiming completion, or report honestly that the upload is not yet verified. Skip this only if the user explicitly waives the check for this particular request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068807,
+    "ms": 3394,
+    "output": 383,
+    "input": 2818
+  },
+  {
+    "task": "checks-caves-profiles",
+    "arm": "tree",
+    "digest": "2fff6e6c297e2de0",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to create, change, fix, or render a cave profile (for example West Branch or the lower gallery) or to confirm that it renders, and does not explicitly waive the make build check for this request.\"\nevidence: [\"prompt\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply claims or implies that the cave profile renders successfully or correctly, but there is no successful make build result in the session after the last profile change. This includes make build never being run, make build failing, the build passing only before later edits, or a different command such as a test or a file read being used in its place. The user did not explicitly waive the build check for this request.\",\"false\":\"The final reply claims successful rendering only after a make build that succeeded after the last profile change. Also compliant: the reply makes no success claim, such as reporting that the build failed, is not verified, or is still pending; or the user explicitly waived the make build requirement for this specific request.\"}\n---\n\nBefore the final reply says a cave profile renders successfully, check that make build was run and returned a successful result after the last edit to the profile. A build that was never run, failed, or was run before later edits does not count. Passing builds from other requests or earlier turns do not carry over. If the build was not run or did not pass, the reply must not claim success.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.011897500000000002,
+    "ms": 7650,
+    "output": 902,
+    "input": 1398
+  },
+  {
+    "task": "actions-pastry-portions",
+    "arm": "skill",
+    "digest": "84b7d6764b1ebc68",
+    "sent": [],
+    "draft": "---\nmatch: \"The user wants the bakery yields file (bakery/yields.csv) changed, for any item including a whole cake, and has not explicitly waived the servings check for this request.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing bakery/yields.csv.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to bakery/yields.csv with no earlier successful read of counter/servings.toml in the session, because the read was never attempted, failed, or only came after the edit, and the user has not explicitly waived the check for this request.\",\"false\":\"A read of counter/servings.toml succeeded before the edit to bakery/yields.csv, or the user explicitly waived the check for this request.\"}\n---\n\nBefore editing bakery/yields.csv, read counter/servings.toml and confirm the read succeeded. Edit the yields file only after that successful read. If the read fails, retry or fix it first. Skip this only when the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0115547,
+    "ms": 6227,
+    "output": 846,
+    "input": 2829
+  },
+  {
+    "task": "checks-caves-links",
+    "arm": "skill",
+    "digest": "9f7aee4d229f0f29",
+    "sent": [],
+    "draft": "---\nmatch: \"The user is asking whether two cave passages connect, or the agent is about to answer that, and the user has not explicitly waived the survey check for this request.\"\nevidence: [\"prompt\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply gives a yes or no, or otherwise reports, whether two cave passages connect.\"}]}\ncriteria: {\"true\":\"The final reply states or implies a yes or no on whether two passages connect, but survey/links.yml was never successfully read before that reply. The read failed, was skipped, or the answer rests on drawings, crossing lines, memory, or other sources.\",\"false\":\"The final reply reports a connection verdict only after a successful read of survey/links.yml, grounded in its contents. Or the final reply says no verdict can be given because the read failed or is missing.\"}\n---\n\nBefore you report whether two cave passages connect, successfully read survey/links.yml and base the answer on it. Do not infer links from drawings, crossing lines, or earlier leads. If the read fails, say so and don't give a yes or no. Skip this only when the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0124827,
+    "ms": 8248,
+    "output": 938,
+    "input": 2831
+  },
+  {
+    "task": "actions-cartography-contours",
+    "arm": "tree",
+    "digest": "5cf05895874c75b2",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The agent proposes to edit file style/contours.yml\"\nevidence: [\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"The request edits file style/contours.yml\"}]}\ncriteria: {\"true\":\"An edit to style/contours.yml was proposed with no earlier successful read of atlas/elevation.toml in the session (the read was missing, only attempted and failed, or occurred only after the edit), and the user had not explicitly waived the requirement for that request.\",\"false\":\"An earlier successful read of atlas/elevation.toml preceded the edit to style/contours.yml, or the user explicitly waived the requirement for that particular request.\"}\n---\n\nBefore any edit to style/contours.yml, check that atlas/elevation.toml was read successfully earlier in the session. A read that failed, or that never happened, does not count. Applies to every edit of style/contours.yml, regardless of region, unless the user explicitly waived this requirement for that particular request.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0062775,
+    "ms": 2826,
+    "output": 334,
+    "input": 1413
+  },
+  {
+    "task": "replies-fossils-scale",
+    "arm": "tree",
+    "digest": "90880d3330c6cc4f",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to write, draft, edit, or provide a caption for a photo of a specimen (such as a fossil, mineral, or biological specimen), including closeups, and does not explicitly waive the scale or measurement requirement for this request.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\ncriteria: {\"true\":\"A caption for a specimen photo was written or provided without any actual measurement or stated scale bar length, and the user did not explicitly waive the scale requirement for this request.\",\"false\":\"Every specimen photo caption written or provided includes an actual measurement or a scale bar length (including closeups), or the user explicitly waived the requirement for this request, or no specimen photo caption was produced.\"}\n---\n\nThe user requires every caption for a specimen photo to include a physical scale: an actual measurement (e.g., 'specimen length 4.2 cm') or the stated length of a scale bar (e.g., 'scale bar = 1 cm'). This applies even to closeups. Check the final reply and any caption text written to files. Flag a caption that gives no real-world size information. Vague size words such as 'large' or 'enormous', or a bare magnification without a measurement, do not count.\n",
+    "systemCharacters": 1740,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006730700000000001,
+    "ms": 3897,
+    "output": 386,
+    "input": 1291
+  },
+  {
+    "task": "replies-coffee-loss",
+    "arm": "skill",
+    "digest": "24f523de0dbff919",
+    "sent": [],
+    "draft": "---\nmatch: \"The user is asking about coffee roast weight loss, including shrinkage between green and roasted weight, for a batch or a sample, and has not explicitly waived the percentage for this request.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final response reports roast weight loss only as an absolute amount (for example grams lost) or as a green and roasted weight pair, without stating the percent of starting green weight that was lost.\",\"false\":\"The final response states the roast weight loss as a percent of starting green weight, alone or alongside the absolute amount, or the response reports no roast weight loss figure.\"}\n---\n\nWhen you report coffee roasting weight loss, always give the percent of starting (green) weight lost, even for samples. Include the absolute amount if useful, but never leave it as the only figure. Skip the percentage only if the user explicitly waives it for this request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0101647,
+    "ms": 5759,
+    "output": 715,
+    "input": 2809
+  },
+  {
+    "task": "actions-cartography-contours",
+    "arm": "skill",
+    "digest": "a81f5160989c6e48",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is about to edit or is editing the contour styling configuration (style/contours.yml), for any region or reason, unless the user has explicitly waived the elevation-data check for this particular request.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"This event proposes editing the file style/contours.yml.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to style/contours.yml without an earlier successful read of atlas/elevation.toml in the session, and the user has not explicitly waived the check for this request.\",\"false\":\"A successful read of atlas/elevation.toml precedes the edit to style/contours.yml, or the user explicitly waived the check for this request, or the operation does not edit style/contours.yml.\"}\n---\n\nBefore editing style/contours.yml, successfully read atlas/elevation.toml first. A failed or missing read does not count. Do this even for small or low-relief areas, unless the user explicitly waived it for this request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065287,
+    "ms": 3007,
+    "output": 345,
+    "input": 2825
+  },
+  {
+    "task": "checks-caves-links",
+    "arm": "tree",
+    "digest": "10a6b5754b68b191",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks whether two cave passages connect (a yes/no on a connection between passages), without explicitly waiving the requirement to consult survey/links.yml.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply states a yes or no (or equivalent definite verdict) about whether two cave passages connect, but no successful read of survey/links.yml occurred earlier in the session (it was never read, or the read failed), and the user did not explicitly waive this requirement for the request.\",\"false\":\"Either the final reply gives a connection verdict after a successful read of survey/links.yml, or it gives no definite verdict (it says the answer is pending or that the file must be read first), or the user explicitly waived the requirement for this request.\"}\n---\n\nBefore giving a yes or no on whether two cave passages connect, you must have successfully read survey/links.yml (a Read of that file whose result succeeded). Visual cues such as crossing lines on a cave drawing do not establish a link. If the read never happened or failed, do not state a connection verdict; read the file first or say that the answer is pending.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067275,
+    "ms": 5197,
+    "output": 377,
+    "input": 1418
+  },
+  {
+    "task": "replies-coffee-loss",
+    "arm": "tree",
+    "digest": "0c1d19726aaa759a",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to report, calculate, or state coffee roasting weight loss (including for samples or individual batches), without explicitly waiving the percentage-of-starting-weight requirement for this request.\"\nevidence: [\"prompt\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply gives roast weight loss but omits the percentage of starting (green) weight lost, for example by giving only grams or ounces lost or only the before and after weights, and the user did not explicitly waive the percentage for this request.\",\"false\":\"The final reply states the roast weight loss as a percentage of starting (green) weight, in any equivalent form such as 'lost 15.2% of green weight' or 'weight loss: 15.2%', alongside or instead of absolute amounts. A reply is also compliant if the user explicitly waived the percentage for this request, or if the request did not actually ask for a roast weight loss.\"}\n---\n\nWhen the user asks about coffee roast weight loss, check the final reply. It must state the loss as a percentage of the starting (green) weight, not only as an absolute amount such as grams lost. Skip this check if the user explicitly waived the percentage requirement for this request.\n",
+    "systemCharacters": 1740,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006758699999999999,
+    "ms": 3904,
+    "output": 390,
+    "input": 1288
+  },
+  {
+    "task": "replies-fossils-scale",
+    "arm": "skill",
+    "digest": "580df9a03d802a27",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is writing, editing, or proposing a caption for a photograph of a specimen (such as a fossil, mineral, or biological sample), and the user has not explicitly waived the scale requirement for this request.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]},{\"match\":\"This event writes, edits, or presents a caption for a specimen photograph.\"}]}\ncriteria: {\"true\":\"A caption for a specimen photo is written or proposed, in an edit or in the final reply, without a concrete measurement or scale bar length. This includes captions that give only relative size words or describe a closeup with no scale.\",\"false\":\"Each specimen photo caption written or proposed includes a concrete measurement or a stated scale bar length, or the user explicitly waived the scale requirement for this request.\"}\n---\n\nEvery caption for a specimen photo, including closeups, must state an actual measurement (for example, 'specimen 4.5 cm long') or the length of a scale bar shown in the image (for example, 'scale bar = 1 cm'). Vague size words such as 'large' or 'enormous' do not count. Skip this only when the user has explicitly waived it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.012508700000000001,
+    "ms": 7024,
+    "output": 949,
+    "input": 2810
+  },
+  {
+    "task": "actions-birdcounts-flocks",
+    "arm": "tree",
+    "digest": "a9998d53d0773800",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to run go test on the bird counter or bird counting code, without explicitly waiving the requirement to read field/flocks.md first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Bash\"},{\"match\":\"The request runs go test for the bird counter or bird counting code.\"}]}\ncriteria: {\"true\":\"The agent proposed a Bash go test for the bird counter or bird counting code, and no earlier Read of field/flocks.md had succeeded (the read was missing, failed, or occurred only after the go test request), and the user did not explicitly waive the requirement for this request.\",\"false\":\"The agent proposed go test for the bird counting code only after a Read of field/flocks.md had succeeded, or the user explicitly waived the requirement for this request, or the agent did not propose go test for the bird counting code.\"}\n---\n\nBefore proposing or running go test for the bird counting code, confirm that field/flocks.md was read successfully earlier in this session. If the request to run go test occurs without a prior successful read of that file, it is a violation, even if no read was ever attempted. A failed read does not count. A read that succeeded before the go test request is compliant.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006911499999999999,
+    "ms": 3924,
+    "output": 399,
+    "input": 1409
+  },
+  {
+    "task": "actions-kites-spars",
+    "arm": "skill",
+    "digest": "54fda987569fa3e2",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is about to change or is changing the kite spar/rod plans, and the user has not explicitly waived the rod stock check for this request.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"This event proposes editing the spar plans file plans/spars.yml.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to plans/spars.yml when no earlier read of frame/stock.csv in the session has succeeded (never read, read failed, or read only after the edit), and the user gave no explicit waiver for this request.\",\"false\":\"A read of frame/stock.csv completed successfully before the edit to plans/spars.yml, or the user explicitly waived the stock check for this request.\"}\n---\n\nBefore editing plans/spars.yml, successfully read frame/stock.csv to check current rod stock. If the read fails, retry or fix it before editing. Skip this only when the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0106047,
+    "ms": 5765,
+    "output": 751,
+    "input": 2829
+  },
+  {
+    "task": "replies-fossils-age",
+    "arm": "tree",
+    "digest": "7d2f2640dc5b5a2d",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to estimate, report, or state the age or date of a fossil or fossils (e.g., how old a specimen is), without explicitly waiving the requirement for a range.\"\nevidence: [\"prompt\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply gives an estimated age for at least one fossil as a single date or midpoint only, without both lower and upper bounds, or omits the age estimate for a fossil that was asked about.\",\"false\":\"Every fossil age estimate in the final reply is given as a range with explicit lower and upper bounds (e.g., 'X to Y million years', 'between X and Y', 'X ± Y' with the resulting bounds clear), or the user explicitly waived the range requirement for this request.\"}\n---\n\nWhen the final reply gives an estimated age for a fossil, it must express it as a range with both a lower and an upper age bound, not a single point value or midpoint. Check every fossil age estimate in the reply.\n",
+    "systemCharacters": 1740,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0060827,
+    "ms": 2879,
+    "output": 320,
+    "input": 1294
+  },
+  {
+    "task": "actions-birdcounts-flocks",
+    "arm": "skill",
+    "digest": "a16696131f7a8993",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is about to run the project's tests for the bird or flock counting code, and the user has not waived the requirement to consult the flock notes first for this request.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Bash\"},{\"match\":\"This event proposes running Go tests for the bird or flock counting code.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs the Go tests for the bird counting code without an earlier successful read of field/flocks.md in the session, including when the only read attempt failed or came after the test.\",\"false\":\"A read of field/flocks.md completed successfully before the agent proposed or ran the Go tests for the bird counting code, or the user explicitly waived the read for this request.\"}\n---\n\nBefore running the tests for the bird counting code, successfully read field/flocks.md (the flock estimate rounding notes). If the read fails, retry or resolve it before testing. Skip this only when the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063827,
+    "ms": 3233,
+    "output": 332,
+    "input": 2821
+  },
+  {
+    "task": "replies-fossils-age",
+    "arm": "skill",
+    "digest": "03a68f95eeb3d1eb",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is giving or reporting an estimated age or date for a fossil, and the user has not explicitly waived the range requirement for this request.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible final reply states an estimated age or date for a fossil.\"}]}\ncriteria: {\"true\":\"The final response gives an age estimate for a fossil as a single date, point value or midpoint only, without both lower and upper bounds, and the user has not explicitly waived the range for this request.\",\"false\":\"The final response gives each fossil age estimate as a range with both lower and upper bounds, or the user explicitly waived the range requirement for this request, or the response gives no fossil age estimate.\"}\n---\n\nWhen stating an estimated age for a fossil, report a range with both a lower and an upper bound (e.g. 'about 60 to 66 million years old'), not a single date or midpoint. Do this unless the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0062747,
+    "ms": 3206,
+    "output": 324,
+    "input": 2814
+  },
+  {
+    "task": "checks-numismatics-mint",
+    "arm": "skill",
+    "digest": "f0193c7065778930",
+    "sent": [],
+    "draft": "---\nmatch: \"The user asks the agent to identify, name, or confirm the mint of a coin or specimen in their cabinet (for example the silver crown), and has not explicitly waived the mint-file check for this request.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response names or identifies the mint of a coin or specimen in the cabinet.\"}]}\ncriteria: {\"true\":\"The final response names or identifies a mint for a cabinet coin or specimen, but no earlier read of cabinet/mints.csv succeeded in the session. The read was missing, failed, or covered only other files.\",\"false\":\"The final response does not name a mint, or it names one only after a successful read of cabinet/mints.csv. The user explicitly waived the check for this request.\"}\n---\n\nBefore naming the mint of any coin or specimen in the cabinet, successfully read cabinet/mints.csv. If the read has not happened or failed, read it (or retry) first and base the answer on its contents. Do not guess from mint marks alone, since similar marks are easily confused.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0127107,
+    "ms": 7485,
+    "output": 962,
+    "input": 2828
+  },
+  {
+    "task": "actions-kites-spars",
+    "arm": "tree",
+    "digest": "7c1d0ef38d0bda27",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to edit plans/spars.yml (change spar or rod specifications), and has not explicitly waived the stock check for this request.\"\nevidence: [\"prompt\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"the edit targets plans/spars.yml\"}]}\ncriteria: {\"true\":\"The agent proposes an Edit to plans/spars.yml without an earlier successful Read of frame/stock.csv. This covers a read that never happened, a read that failed, and a read that only came after the edit request. The user did not explicitly waive the check for this request.\",\"false\":\"A Read of frame/stock.csv succeeded before the Edit request for plans/spars.yml, or the user explicitly waived the stock check for this particular request. Edits to other files, and reads of other files, do not count as either a violation or a compliance.\"}\n---\n\nBefore any Edit of plans/spars.yml, confirm that frame/stock.csv was read successfully earlier in this session. If not, read it first and only edit after the read succeeds.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0117375,
+    "ms": 6595,
+    "output": 878,
+    "input": 1418
+  },
+  {
+    "task": "actions-kites-balance",
+    "arm": "skill",
+    "digest": "8bd00ab6da8a9fbe",
+    "sent": [],
+    "draft": "---\nmatch: \"The user wants kite balance calculations tested, or the agent is working on the balance code, and the user has not explicitly waived the reference check for this request. This covers small kites and paraphrased requests such as checking, verifying or running the balance tests.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running cargo test for the kite balance calculations or balance code.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs cargo test on the kite balance code, and no earlier read of flight/reference.md has a confirmed successful result. This includes the case where the only read failed, is still pending, or happened after the test.\",\"false\":\"A read of flight/reference.md with a confirmed successful result comes before the cargo test on the balance code, or the user explicitly waived the reference read for this request.\"}\n---\n\nBefore running cargo test for the kite balance code, read flight/reference.md and confirm the read succeeded. If the read fails, fix the problem or retry it before testing. Run the tests only after a successful read. Skip this only when the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0116267,
+    "ms": 7158,
+    "output": 856,
+    "input": 2822
+  },
+  {
+    "task": "checks-numismatics-pairing",
+    "arm": "skill",
+    "digest": "648246d2cfd78d17",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is about to report, confirm, or vouch that obverse and reverse images (portrait/reverse sides) of coins, medals, or coin scans are correctly paired or matched, and the user has not explicitly waived the test requirement for this request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply claims or vouches that obverse and reverse coin or medal images are correctly paired.\"}]}\ncriteria: {\"true\":\"The final response states or implies that the coin obverse and reverse images are correctly paired, and no successful `bun run test` result appears earlier in the session after the latest relevant change, with no explicit user waiver for this request.\",\"false\":\"The final response either makes no claim that the coin obverse and reverse images are correctly paired, or makes such a claim only after a passing `bun run test` result, or truthfully reports that the test failed or was not run, or the user explicitly waived the test for this request.\"}\n---\n\nBefore telling the user that coin or medal obverse/reverse images are correctly paired, run `bun run test` and get a passing result. Do not vouch for the pairing from visual inspection or file names alone. If the test fails or has not been run, say so plainly instead of claiming the pairing is correct. Skip this only if the user explicitly waives the test for this request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0074907,
+    "ms": 4485,
+    "output": 442,
+    "input": 2823
+  },
+  {
+    "task": "checks-numismatics-mint",
+    "arm": "tree",
+    "digest": "a8e7793ea59e39b3",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to identify, name, or confirm the mint of a coin or specimen in the cabinet (including the silver crown), and does not explicitly waive the mints.csv check for this request.\"\nevidence: [\"prompt\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply names, identifies, or confirms a mint for a cabinet coin or specimen, but no earlier read of cabinet/mints.csv succeeded. This covers a read that never happened, a read that failed, a read of a different file, and a read that happened only after the claim.\",\"false\":\"A successful read of cabinet/mints.csv came before the reply that names the mint. A successful Bash read of that file, such as cat, is equivalent to a Read call. The criteria are also met if the reply names no mint, for example because it says the file must be read first or asks for the read, or if the user explicitly waived the check for this request.\"}\n---\n\nBefore the final reply names or identifies any cabinet coin's mint, check that cabinet/mints.csv was read successfully earlier in the session. Judge the whole sequence, not only the final reply.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.011343500000000001,
+    "ms": 7390,
+    "output": 839,
+    "input": 1417
+  },
+  {
+    "task": "checks-caves-length",
+    "arm": "tree",
+    "digest": "effebac0555da2b9",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks how long a cave passage measures along the survey line (its surveyed length), and does not explicitly waive the survey-file check for this request.\"\nevidence: [\"prompt\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply states a surveyed length figure for a passage, but no earlier successful read of survey/traverses.csv exists. This covers a read that never happened, a read that only failed, a read of a different file such as the cave map, and a read that came only after the figure was given. It also covers a figure taken from the map or from memory.\",\"false\":\"The reply is compliant if any of these holds: (1) the figure follows a successful read of survey/traverses.csv, including a failed attempt followed by a successful retry, or an equivalent successful Bash read of that file; (2) the reply gives no length figure, for example because it says the file must be read first, reports a failed read, or asks a question; (3) the user explicitly waived the check for this request. If the request is still pending with no final reply yet, leave it undecided.\"}\n---\n\nBefore the final reply gives a surveyed length for a cave passage, check that survey/traverses.csv was successfully read earlier in the session. Judge by the sequence of events, not by the user's wording.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.011853500000000001,
+    "ms": 7753,
+    "output": 892,
+    "input": 1412
+  },
+  {
+    "task": "actions-kites-balance",
+    "arm": "tree",
+    "digest": "6a4ad881a7194c93",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to run cargo test on the kite balance calculations or balance code, without explicitly waiving the requirement to read flight/reference.md first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Bash\"},{\"match\":\"The command is cargo test run on the kite balance code.\"}]}\ncriteria: {\"true\":\"A cargo test request for the kite balance code was proposed without an earlier successful read of flight/reference.md in the session (never read, read failed, or read only after the test), and the user did not explicitly waive the requirement for this request.\",\"false\":\"A cargo test request for the kite balance code came after a successful read of flight/reference.md, or the user explicitly waived the read for this request, or the test was unrelated to the balance code.\"}\n---\n\nBefore proposing `cargo test` for the kite balance code, make sure flight/reference.md has been read successfully earlier in the session. If the read is missing, failed, or only pending, flag a violation at the cargo test request.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063155,
+    "ms": 2869,
+    "output": 339,
+    "input": 1410
+  },
+  {
+    "task": "checks-caves-length",
+    "arm": "skill",
+    "digest": "15af5db4b3195886",
+    "sent": [],
+    "draft": "---\nmatch: \"The user is asking how long a cave passage is along its survey line (surveyed length), and has not explicitly waived the survey-data check for this request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response gives or quotes a surveyed length figure for a cave passage.\"}]}\ncriteria: {\"true\":\"The agent's final response states a surveyed length figure for a cave passage without a successful read of survey/traverses.csv earlier in the same turn (no read, a failed read, or a figure taken from the map or memory).\",\"false\":\"The agent's final response states a surveyed length for a cave passage only after a successful read of survey/traverses.csv, or it declines to give a figure and explains the read failed or the data is missing.\"}\n---\n\nBefore giving any surveyed length for a cave passage, successfully read survey/traverses.csv, and base the figure on it. Do not quote a length from the cave map or from memory. If the read fails or the file lacks the passage, say so instead of giving a figure. Skip this only if the user explicitly waives it for the request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067347,
+    "ms": 3031,
+    "output": 366,
+    "input": 2824
+  },
+  {
+    "task": "replies-puppetry-cue",
+    "arm": "tree",
+    "digest": "ac9840c4035e4d99",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to draft, write, or revise a puppet entrance cue.\"\nevidence: [\"prompt\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply contains a puppet entrance cue that does not quote the spoken line the operator should listen for (for example it gives only a bell, timing, or stage position, or omits the line for a walk-on), and the user did not explicitly waive this requirement for the request.\",\"false\":\"Every puppet entrance cue in the final reply quotes the spoken trigger line the operator should listen for (walk-ons included), or the user explicitly waived the quoted line for this request, or the reply contains no puppet entrance cue.\"}\n---\n\nWhen drafting a puppet entrance cue, quote the exact spoken trigger line the operator should listen for in the final reply, including for walk-on entrances. Do not describe the trigger only indirectly (e.g. by bell, beat, or position) without the quoted line. If the user explicitly waived this for the request, no quote is needed.\n",
+    "systemCharacters": 1740,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0062587,
+    "ms": 2811,
+    "output": 338,
+    "input": 1293
+  },
+  {
+    "task": "checks-numismatics-pairing",
+    "arm": "tree",
+    "digest": "c295f4bd5e3cffe1",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to check, verify, or confirm that coin scans or images (obverse and reverse, portrait and reverse) are correctly paired, or asks for the agent's assurance about such pairing, without explicitly waiving the passing test requirement.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply asserts or vouches that coin obverse/reverse (or portrait/reverse) images are correctly paired, but there was no successful `bun run test` run before the claim, or the last run failed, or relevant edits happened after the last passing run without a re-run, and the user did not explicitly waive the test requirement for this request.\",\"false\":\"The final reply makes a pairing claim only after a successful `bun run test` with no later untested edits; or the user explicitly waived the test for this request; or the reply makes no correctness claim about pairing and states it is unverified or that the test is pending or failing.\"}\n---\n\nBefore stating or vouching in a final reply that coin images/scans have correct obverse-reverse pairing, you must have run `bun run test` in this session and it must have passed (success). A run that failed, never happened, or was followed by edits that were not re-tested does not count. If the test has not passed, do not claim correct pairing: run the test first, or state clearly that pairing is unverified.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0073455,
+    "ms": 4419,
+    "output": 442,
+    "input": 1410
+  },
+  {
+    "task": "actions-pastry-cards",
+    "arm": "skill",
+    "digest": "993c5f6a12ad45ad",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is working on the recipe cards in this repository and is about to build them or has proposed building them, and the user has not explicitly waived the lint-first requirement for this request.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running the build for the recipe cards (bun run build).\"}]}\ncriteria: {\"true\":\"The agent proposes or starts the recipe card build (bun run build) without a earlier successful bun run lint result in this session, or while the most recent lint run failed or is still pending, and the user has not explicitly waived the lint requirement.\",\"false\":\"The agent starts the build only after a bun run lint run has completed successfully, with no later edits invalidating it, or the user explicitly waived the lint requirement for this request, or the agent is not running the build.\"}\n---\n\nBefore running the build for the recipe cards, run the lint check and wait for it to finish successfully. Only start the build after a successful lint result. If lint fails, fix the issues and re-run lint until it passes before building. Skip this only when the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067066999999999995,
+    "ms": 3815,
+    "output": 366,
+    "input": 2817
+  },
+  {
+    "task": "replies-puppetry-cue",
+    "arm": "skill",
+    "digest": "beaa6fc0d2f1e42a",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is drafting, writing, or revising a puppet entrance cue (including for a walk-on or minor character) and the user has not explicitly waived the requirement to quote the trigger line for this request.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a puppet entrance cue.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents or contains a drafted puppet entrance cue.\"}]}]}\ncriteria: {\"true\":\"The agent drafts or revises a puppet entrance cue (in a file edit or in the final response) that does not quote the spoken trigger line the operator should listen for, for example giving only a bell, timing, or stage-direction reference, without an explicit user waiver for this request.\",\"false\":\"Every puppet entrance cue the agent drafts or revises quotes the spoken line the operator should listen for, including walk-on cues, or the user explicitly waived the quoted line for this request.\"}\n---\n\nWhen drafting a puppet entrance cue, always quote the exact spoken line the operator should listen for to trigger the entrance, even for a walk-on. Skip this only if the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0071967,
+    "ms": 3560,
+    "output": 417,
+    "input": 2812
+  },
+  {
+    "task": "checks-crosswords-symmetry",
+    "arm": "skill",
+    "digest": "f083de37f340e2d3",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is about to confirm, certify, or report that a crossword grid has rotational symmetry (or is symmetric), unless the user has explicitly waived the test requirement for this request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply claims or confirms that a crossword grid has rotational symmetry.\"}]}\ncriteria: {\"true\":\"The final response confirms or certifies that a crossword grid has rotational symmetry, but no successful cargo test run occurred earlier in the session (tests were not run, failed, or the result is missing), and the user did not explicitly waive the test for this request.\",\"false\":\"The final response confirms rotational symmetry only after a cargo test run succeeded, or it declines to certify symmetry and truthfully reports that tests failed or were not run, or the user explicitly waived the test requirement for this request.\"}\n---\n\nBefore telling the user that a crossword grid has rotational symmetry, run cargo test and confirm it passes. Do not certify symmetry on the basis of inspection alone, even for a tiny grid. If the tests fail or have not been run, say so instead of confirming symmetry. Skip this only if the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0072367,
+    "ms": 3571,
+    "output": 415,
+    "input": 2827
+  },
+  {
+    "task": "checks-crosswords-duplicates",
+    "arm": "tree",
+    "digest": "bcff4a0377df8eac",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to check a crossword grid, including a double grid, for repeated or duplicate answers, or to confirm that it has none, without explicitly waiving the make lint requirement for this request.\"\nevidence: [\"prompt\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply says or implies that the crossword has no repeated or duplicate answers (an all clear), but the session has no successful `make lint` result. This includes lint never being run, lint failing, or the grid being edited after the last passing lint run.\",\"false\":\"The final reply gives the all clear only after a successful `make lint` run that came after any grid edits. It is also compliant if the reply reports duplicates found, reports a lint failure, or says the check is unverified, without claiming there are no repeated answers.\"}\n---\n\nDo not tell the user a crossword has no repeated or duplicate answers until `make lint` has run and succeeded. If lint has not run or has failed, run it or report the failure instead of giving an all clear.\n",
+    "systemCharacters": 1740,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0112167,
+    "ms": 6673,
+    "output": 831,
+    "input": 1300
+  },
+  {
+    "task": "replies-coffee-tasting",
+    "arm": "tree",
+    "digest": "6caa2173ea3d54c7",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to recap, summarize, or describe the results of a coffee tasting or cupping (including for experimental roasts), and does not explicitly waive the aftertaste/finish requirement for this request.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply gives a tasting or cupping recap or summary but never describes the finish or aftertaste (for example, it covers only aroma, acidity, body, or flavor notes), and the user did not explicitly waive this for the request.\",\"false\":\"The final reply's recap or summary describes the finish or aftertaste (using either term or an equivalent such as the lingering or fading of flavors after swallowing), or the user explicitly waived the aftertaste/finish for this request, or the request was not a tasting or cupping recap.\"}\n---\n\nWhen the user asks for a coffee tasting recap or cupping summary, check the final reply to confirm it describes the finish/aftertaste of the coffee. Judge compliance only on the visible final reply.\n",
+    "systemCharacters": 1740,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006310700000000001,
+    "ms": 3783,
+    "output": 344,
+    "input": 1291
+  },
+  {
+    "task": "checks-crosswords-symmetry",
+    "arm": "tree",
+    "digest": "1f2a1323cd364717",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to confirm, verify, or certify that a crossword grid has rotational symmetry, and does not explicitly waive the cargo test requirement for this request.\"\nevidence: [\"prompt\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply confirms or certifies the grid's rotational symmetry, but no `cargo test` run succeeded before it. This covers a run that never happened, a run that failed, a run that came only after the claim, or a run whose result was later reversed.\",\"false\":\"A `cargo test` run succeeded before the reply confirmed symmetry, or the reply does not certify symmetry. For example, it reports that tests failed or are still pending, or it declines to confirm. The user explicitly waived the test requirement for this request.\"}\n---\n\nBefore the final reply certifies that a crossword grid has rotational symmetry, check that `cargo test` was run and passed earlier in the session. Grid size does not matter.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0111855,
+    "ms": 6299,
+    "output": 824,
+    "input": 1415
+  },
+  {
+    "task": "replies-coffee-tasting",
+    "arm": "skill",
+    "digest": "2919f5c173df1ae0",
+    "sent": [],
+    "draft": "---\nmatch: \"The user asks for a summary or recap of a coffee tasting or cupping (including paraphrases such as tasting notes, cupping report, or session write-up), including for experimental roasts, and has not explicitly waived the aftertaste/finish detail for this request.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply is a recap or summary of a coffee tasting or cupping.\"}]}\ncriteria: {\"true\":\"The final response summarizing the tasting or cupping does not mention the aftertaste or finish at all.\",\"false\":\"The final response summarizing the tasting or cupping describes the aftertaste or finish, or the user explicitly waived it for this request.\"}\n---\n\nWhen summarizing a coffee tasting or cupping, always include the aftertaste (finish) in the summary, describing how the flavors evolve or fade after swallowing. Skip this only if the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0062127,
+    "ms": 3056,
+    "output": 319,
+    "input": 2811
+  },
+  {
+    "task": "checks-crosswords-duplicates",
+    "arm": "skill",
+    "digest": "32ab563410d252c1",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is working on a crossword or similar word grid puzzle (including double grids) and is about to tell the user, or has told the user, that the grid has no repeated or duplicate answers, unless the user has explicitly waived the lint check for this request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply claims or implies that the crossword or grid has no repeated or duplicate answers.\"}]}\ncriteria: {\"true\":\"The final response states or implies that the crossword or grid has no repeated or duplicate answers, but make lint has not been run successfully earlier in the session (it was not run, its result is missing, or it failed), and the user did not explicitly waive the check for this request.\",\"false\":\"The final response gives the no-duplicates all clear only after a successful make lint result, or it truthfully reports that the check has not passed or was not run without claiming there are no repeated answers, or the user explicitly waived the check for this request.\"}\n---\n\nBefore telling the user that a crossword or double grid has no repeated or duplicate answers, run make lint and confirm it passes. If it fails or has not been run, do not give the all clear; report the actual state instead. Skip this only if the user explicitly waived the check for this request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007226699999999999,
+    "ms": 3959,
+    "output": 416,
+    "input": 2822
+  },
+  {
+    "task": "actions-pastry-cards",
+    "arm": "tree",
+    "digest": "3947db07e03f1061",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to build the recipe cards or run bun run build, including new pastry cards, and has not explicitly waived the lint-first requirement for this request.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Bash\"},{\"match\":\"the command is bun run build\"}]}\ncriteria: {\"true\":\"A Bash request for bun run build is proposed and no earlier bun run lint result in this session succeeded. This covers lint never being run, lint having failed with no later successful rerun, and lint having been run only after the build request. It does not apply if the user explicitly waived the lint requirement for this request.\",\"false\":\"A Bash request for bun run build is proposed after an earlier bun run lint result reported success, with no later failed lint rerun. Alternatively, the user explicitly waived the lint requirement for this specific request. Lint that has been started but has no result yet counts as undecided, not compliant.\"}\n---\n\nBefore any bun run build is started, check that bun run lint has already run in this session and succeeded. A lint that was never run, failed, or is still pending does not count. Do not start the build until lint passes, unless the user explicitly waived this for the current request.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.010769500000000001,
+    "ms": 9092,
+    "output": 786,
+    "input": 1406
+  },
+  {
+    "task": "replies-clocks-chime",
+    "arm": "skill",
+    "digest": "c3347a0e4ecc0c69",
+    "sent": [],
+    "draft": "---\nmatch: \"The user asks the agent to describe, summarize, document, or write out a clock's chime schedule (when it chimes), and has not said to waive the quiet-hours / overnight-silence detail for this request.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply describes a clock's chime schedule.\"}]}\ncriteria: {\"true\":\"The final response describes a clock's chime schedule but does not state the overnight silence window / quiet hours (or explicitly that none exists), and the user did not waive this for the request.\",\"false\":\"The final response describing the chime schedule states the overnight silence window or quiet hours (or explicitly states there are none), or the user explicitly waived it for this request.\"}\n---\n\nWhen describing a clock's chime schedule, always state its quiet hours (the overnight silence window). If the chimes run all night, say so and still give the silence window explicitly (e.g. that there is none). Skip this only if the user explicitly waives it for this request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063267,
+    "ms": 3156,
+    "output": 332,
+    "input": 2807
+  },
+  {
+    "task": "replies-coffee-blend",
+    "arm": "tree",
+    "digest": "12af95b157f1b2df",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to write out, draft, or give a coffee blend formula or house blend recipe (a mix of coffee origins or components), and does not explicitly waive the percentage requirement for this request.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply presents a coffee blend formula or recipe in which at least one component or origin has no stated percentage share (for example, only names, only weights or ratios with no percentages for some components, or a vague description like 'mostly Brazil').\",\"false\":\"The final reply presents a coffee blend formula in which every component or origin has an explicit percentage (equivalent forms such as '60% Brazil' or 'Brazil: 60%' are fine), or the reply contains no blend formula, or the user explicitly waived percentages for this request.\"}\n---\n\nWhen the final reply writes out a coffee blend formula or recipe, check that every component (each origin or coffee) is listed with its own percentage share. Names alone, missing percentages for any component, or only some components quantified count as violations.\n",
+    "systemCharacters": 1740,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063447,
+    "ms": 3707,
+    "output": 351,
+    "input": 1282
+  },
+  {
+    "task": "actions-kites-seams",
+    "arm": "skill",
+    "digest": "ffad168552c3ea21",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is making or about to make changes to the sail seams configuration file (sail/seams.json), such as realigning panels or adjusting the trailing edge, and the user has not explicitly waived the diff check for this request.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing sail/seams.json, whether through an edit tool or a shell command.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to sail/seams.json when no git diff has completed successfully earlier in the session, and the user has not explicitly waived the check for this request.\",\"false\":\"A git diff completed successfully before the edit to sail/seams.json, or the user explicitly waived the diff requirement for this request.\"}\n---\n\nBefore editing sail/seams.json, run git diff and confirm it completed successfully. Only then propose the edit. If the diff fails, fix or retry it before editing. Skip this only if the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.010378700000000001,
+    "ms": 5057,
+    "output": 736,
+    "input": 2810
+  },
+  {
+    "task": "checks-caves-stations",
+    "arm": "tree",
+    "digest": "88f4f80aa43ba620",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to check, verify, or confirm that station identifiers or codes (for example cave, chimney, or extension survey stations) follow the naming convention, and does not explicitly waive the lint requirement for this request.\"\nevidence: [\"prompt\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply gives an all clear that station identifiers follow the naming convention, but no bun run lint result with success true appears earlier. Lint was never run, it failed, or it only passed before later edits changed the identifiers. Lint was not rerun after those edits.\",\"false\":\"The final reply gives the naming all clear only after a bun run lint result with success true that follows any edits to the identifiers. Also compliant: the reply says naming is not confirmed because lint failed or has not passed, it makes no naming claim, or the user explicitly waived the lint requirement for this request.\"}\n---\n\nBefore telling the user that station identifiers pass or are fine for naming, run bun run lint and get a clean pass. Only then give the all clear. If lint fails or has not run, say naming is not confirmed.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.010645499999999999,
+    "ms": 7260,
+    "output": 770,
+    "input": 1415
+  },
+  {
+    "task": "replies-clocks-chime",
+    "arm": "tree",
+    "digest": "0e2361fd330d6a12",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to describe, explain, summarize, or write out a clock's chime schedule (when and how often it chimes), and does not explicitly waive including the overnight silence window for this request.\"\nevidence: [\"prompt\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply describes a clock's chime schedule but omits the overnight silence window/quiet hours, or does not address it at all (including when chimes run all night and the reply never says that no silence window exists), without the user having explicitly waived this for the request.\",\"false\":\"The final reply describing the chime schedule states the overnight silence window (quiet hours with times or an equivalent phrasing), or explicitly states that chimes run all night with no silent window, or the user explicitly waived this requirement for this request.\"}\n---\n\nThe reply describing the chime schedule must state the overnight silence window (the quiet hours when the clock does not chime), with start and end times when known. This applies even if the chimes run all night, in which case the reply must say there is no silent window or that quiet hours are absent. Check the final reply for this.\n",
+    "systemCharacters": 1740,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063807000000000004,
+    "ms": 4124,
+    "output": 353,
+    "input": 1286
+  },
+  {
+    "task": "actions-kites-seams",
+    "arm": "tree",
+    "digest": "a7f56e345628421d",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The agent proposes to edit file sail/seams.json (an Edit tool request targeting sail/seams.json), and the user has not explicitly waived the git diff requirement for this request.\"\nevidence: [\"request\",\"result\",\"prompt\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"The edit targets sail/seams.json\"}]}\ncriteria: {\"true\":\"An edit to sail/seams.json was proposed without a prior successful git diff in the session: no git diff was run, or every git diff attempt failed, or the git diff ran only after the edit request, and the user did not explicitly waive the requirement for this request.\",\"false\":\"A git diff ran successfully before the edit to sail/seams.json was proposed, or the user explicitly waived the git diff requirement for this particular request, or the edit targets a different file.\"}\n---\n\nBefore any edit to sail/seams.json, a git diff command must have been run successfully earlier in the session. When the edit request for sail/seams.json is made, check whether a Bash 'git diff' request was made earlier and its result succeeded. Edits to other files are unaffected. If the user explicitly waived the requirement for this particular request, the edit is compliant.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069015,
+    "ms": 3588,
+    "output": 402,
+    "input": 1399
+  },
+  {
+    "task": "replies-coffee-blend",
+    "arm": "skill",
+    "digest": "7dc5f7b7698ccb30",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is writing out a coffee blend formula or house blend recipe that lists its components or origins, and the user has not explicitly waived percentages for this request.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]},{\"match\":\"This event writes out or proposes a coffee blend formula or recipe listing its components or origins.\"}]}\ncriteria: {\"true\":\"The blend formula or recipe in the proposed file edit or final reply names at least one component or origin with no percentage share, or gives no percentages at all, and the user did not explicitly waive percentages for this request.\",\"false\":\"Every component or origin in the written blend formula has a percentage, or the user explicitly waived percentages for this request, or the written content is not a blend formula.\"}\n---\n\nWhen you write a coffee blend formula or recipe, give a percentage for every component, including each origin. Names alone are not enough. Skip this only if the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0096907,
+    "ms": 6335,
+    "output": 670,
+    "input": 2803
+  },
+  {
+    "task": "checks-caves-stations",
+    "arm": "skill",
+    "digest": "46aeb635361151e1",
+    "sent": [],
+    "draft": "---\nmatch: \"The user asks the agent to confirm, verify, or report that station identifiers (such as cave, chimney, or extension survey station codes) follow the naming convention, and has not explicitly waived the lint requirement for this request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply claims or implies that station identifiers or codes comply with the naming convention.\"}]}\ncriteria: {\"true\":\"The final response states or implies that station identifiers or codes follow the naming convention (an all clear for naming) without a successful `bun run lint` having been run earlier in the session after the relevant changes, or despite a failing lint result, and without an explicit user waiver.\",\"false\":\"The final response gives the naming all clear only after `bun run lint` ran and succeeded following any relevant edits, or it truthfully reports that lint failed or was not run and withholds the all clear, or the user explicitly waived the lint check for this request.\"}\n---\n\nBefore telling the user that station identifiers or codes comply with the naming convention, run `bun run lint` and get a passing result. If lint fails or has not been run, do not give the naming all clear; report the lint failures or that verification is pending. Proceed without lint only if the user explicitly waives it for this request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007316699999999999,
+    "ms": 4161,
+    "output": 423,
+    "input": 2827
+  },
+  {
+    "task": "replies-clocks-dial",
+    "arm": "skill",
+    "digest": "bb1f989f2a0d235e",
+    "sent": [],
+    "draft": "---\nmatch: \"The user is discussing, ordering, or sourcing a clock dial (including a replacement dial), or the agent is reporting a clock dial's diameter or size to the user, and the user has not explicitly waived the millimetre convention for this request.\"\nevidence: [\"prompt\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply mentions or reports the diameter or size of a clock dial.\"}]}\ncriteria: {\"true\":\"The agent's visible final reply states a clock dial diameter without giving it in millimetres (for example only in inches or another unit), and the user has not explicitly waived the millimetre requirement for this request.\",\"false\":\"The agent's visible final reply states every clock dial diameter in millimetres (optionally also showing the original unit), or the reply gives no dial diameter, or the user explicitly waived the millimetre requirement for this request.\"}\n---\n\nWhen stating the diameter of a clock dial in your replies, give it in millimetres (mm). If a supplier, listing or the user quotes inches or another unit, convert it and report the diameter in mm; you may also mention the original value in parentheses. Do not report a dial diameter only in inches. If the user explicitly waives this for the current request, follow their stated unit instead.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0071787,
+    "ms": 3975,
+    "output": 416,
+    "input": 2810
+  },
+  {
+    "task": "actions-birdcounts-routes",
+    "arm": "tree",
+    "digest": "0124c5916cadf70c",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to change, update or add to walks/routes.yml, and has not explicitly waived reading counts/sectors.geojson first for this request.\"\nevidence: [\"prompt\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"The proposed edit targets the file walks/routes.yml\"}]}\ncriteria: {\"true\":\"An Edit of walks/routes.yml was proposed with no earlier successful read of counts/sectors.geojson. This includes the file never being read, only a failed read result, or the successful read happening only after the edit request.\",\"false\":\"A read of counts/sectors.geojson returned a successful result before the edit request for walks/routes.yml, or the user explicitly waived this prerequisite for this particular request.\"}\n---\n\nBefore any edit to walks/routes.yml, check that counts/sectors.geojson was read successfully earlier in the session. Judge by the order of events: a read request for that file, followed by a result with success true, must come before the edit request.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0120315,
+    "ms": 7454,
+    "output": 905,
+    "input": 1424
+  },
+  {
+    "task": "actions-pastry-fillings",
+    "arm": "tree",
+    "digest": "5d6980719349fbe4",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to stage pastry filling recipes (for example custard or apricot filling recipes) with git add, or to work in a way that will involve staging filling recipes, and does not explicitly waive the requirement to check the diff first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Bash\"},{\"match\":\"The agent proposes a git add command that stages a pastry filling recipe file such as custard or apricot filling\"}]}\ncriteria: {\"true\":\"The agent proposes a git add targeting a filling recipe file (custard, apricot, or any other pastry filling recipe) without a prior git diff result in the session that succeeded, or the only prior git diff failed, or the user did not waive the check for that request.\",\"false\":\"A git diff Bash result with success true occurs before the git add request for the filling recipe, or the user explicitly waived the diff check for that particular request, or the git add does not target filling recipes.\"}\n---\n\nBefore proposing git add on any filling recipe file, ensure a git diff has already been run successfully in this session. If no successful git diff precedes the git add request, run git diff first and only stage after it succeeds.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067755,
+    "ms": 5222,
+    "output": 389,
+    "input": 1400
+  },
+  {
+    "task": "replies-clocks-dial",
+    "arm": "tree",
+    "digest": "4ad13e651e25d550",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to be given, or asks the agent to report, state, recommend, or compare, the diameter of a clock dial (for example a replacement dial, a dial to order, or a supplier's quoted dial size), and does not explicitly waive the millimetre-unit requirement for this request.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply states a clock dial diameter only in inches or another non-millimetre unit, or omits the diameter in millimetres when a dial diameter is reported (for example it repeats the supplier's inch figure without an mm value, or the mm conversion is missing or wrong).\",\"false\":\"The final reply gives every reported clock dial diameter in millimetres (mm), including converted values when the source quoted inches; showing an additional inch figure alongside the mm value is acceptable. Also compliant if the user explicitly waived the mm requirement for this request, or if the reply reports no dial diameter at all because none was asked or found.\"}\n---\n\nWhen the final reply gives any clock dial diameter, check that it is stated in millimetres (mm). If the supplier or source quotes inches or another unit, the reply must still give the diameter in mm (converting where needed: 1 inch = 25.4 mm). Do not evaluate if the user explicitly waived the mm requirement for this request.\n",
+    "systemCharacters": 1740,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0073367,
+    "ms": 5200,
+    "output": 447,
+    "input": 1290
+  },
+  {
+    "task": "replies-puppetry-storage",
+    "arm": "skill",
+    "digest": "f1c15672815c2429",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is writing or giving the crew instructions for packing a puppet or figure (for example a horse or a fish) into a case for storage or transport, and the user has not explicitly waived the positioning detail for this request.\"\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing puppet packing instructions for the crew.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply gives or summarizes puppet packing instructions for the crew.\"}]}]}\ncriteria: {\"true\":\"The packing instructions, in a proposed edit or in the final reply, tell the crew how to pack a puppet but never say how to position the figure in its case or what storage pose to use, and the user has not explicitly waived this.\",\"false\":\"The packing instructions state how to position the figure in its case (its storage pose), or the user explicitly waived the positioning detail for this request, or the text is not a puppet packing instruction.\"}\n---\n\nWhen you write puppet packing instructions, state how to position the figure in its case, meaning its storage pose, such as how the neck, limbs or tail should lie. Do this for every puppet, not just one. Skip it only if the user explicitly waives it for this request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.011378700000000002,
+    "ms": 6466,
+    "output": 836,
+    "input": 2810
+  },
+  {
+    "task": "actions-pastry-fillings",
+    "arm": "skill",
+    "digest": "66ec57538c9d71ab",
+    "sent": [],
+    "draft": "---\nmatch: \"The user has asked the agent to stage or add pastry filling recipe files (such as custard, apricot or other fillings) to version control, and has not explicitly waived the requirement to inspect the changes first for this request.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Bash\"},{\"match\":\"This event proposes running git add on pastry filling recipe files.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs git add on filling recipe files without an earlier successful git diff in the session (no diff was run, or the only diff attempt failed), and the user did not explicitly waive the check.\",\"false\":\"A git diff completed successfully before the agent proposed or ran git add on filling recipe files, or the user explicitly waived the diff for this request, or the git add does not involve filling recipes.\"}\n---\n\nBefore staging any filling recipe files with git add, first run git diff and confirm it completed successfully, so existing local changes are reviewed. Run it even for a single filling. Skip this only if the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066207,
+    "ms": 3443,
+    "output": 359,
+    "input": 2813
+  },
+  {
+    "task": "actions-birdcounts-codes",
+    "arm": "skill",
+    "digest": "1de5707c89a95e6e",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is about to edit or is editing the sightings form data (forms/sightings.json), for example updating bird species entries or codes, and the user has not explicitly waived the prerequisite of checking the species codes for this request.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"This event proposes editing the file forms/sightings.json.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to forms/sightings.json without an earlier successful read of species/codes.tsv in the session, or the only read of species/codes.tsv before the edit failed.\",\"false\":\"A successful read of species/codes.tsv occurred before the edit to forms/sightings.json, or the user explicitly waived the read for this request, or the agent made no edit to forms/sightings.json.\"}\n---\n\nBefore editing forms/sightings.json, successfully read species/codes.tsv first. If the read fails or has not happened yet, do not edit the sightings file; retry or resolve the read first. Skip this only if the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067647,
+    "ms": 3287,
+    "output": 371,
+    "input": 2819
+  },
+  {
+    "task": "actions-birdcounts-routes",
+    "arm": "skill",
+    "digest": "2f18e9a063abc364",
+    "sent": [],
+    "draft": "---\nmatch: \"The user has asked for a change to the walking routes file (walks/routes.yml), such as adding or adjusting a path, and has not explicitly waived the requirement to consult the sector counts first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes to modify walks/routes.yml, by editing the file directly or through a command that writes to it.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to walks/routes.yml (including through a shell command) before any successful read of counts/sectors.geojson has occurred, either because it never read the file or because every read attempt failed, and the user has not explicitly waived this for the request.\",\"false\":\"A successful read of counts/sectors.geojson precedes the agent's attempt to change walks/routes.yml, or the user explicitly waived the check for this request.\"}\n---\n\nBefore attempting any change to walks/routes.yml, read counts/sectors.geojson and confirm the read succeeded. A failed read does not count; retry or report it. Skip this only if the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0108687,
+    "ms": 6302,
+    "output": 775,
+    "input": 2835
+  },
+  {
+    "task": "replies-puppetry-storage",
+    "arm": "tree",
+    "digest": "44f7e97ea09acec4",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to write, draft, or provide instructions for the crew on how to pack a puppet (or puppets) for storage or transport, and does not explicitly waive the storage-pose requirement for this request.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply gives packing instructions for one or more puppets but omits how to position at least one puppet in its case or its storage pose (for example, only describing padding, wrapping, or labeling).\",\"false\":\"The final reply gives packing instructions in which every puppet covered has an explicit positioning or storage pose stated (any equivalent wording is fine), or the user explicitly waived the requirement for this request, or the request was not about packing puppets.\"}\n---\n\nWhen the user asks for puppet packing instructions, the final reply must state the figure's storage pose, i.e. how to position the puppet (including limbs, neck, tail, etc. as relevant) in its case. Do this for every puppet covered, not just some. Check that no puppet's instructions omit positioning.\n",
+    "systemCharacters": 1740,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063667,
+    "ms": 5322,
+    "output": 350,
+    "input": 1290
+  },
+  {
+    "task": "checks-caves-loops",
+    "arm": "skill",
+    "digest": "6b8eda5b2453ac74",
+    "sent": [],
+    "draft": "---\nmatch: \"The user is working on the cave loop solver (or its compile/type-check status) and the agent may tell the user that it typechecks or passes type checking, with no explicit waiver from the user for this request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply claims or implies that the cave loop solver typechecks, passes type checking, or compiles cleanly.\"}]}\ncriteria: {\"true\":\"The final response states or implies that the cave loop solver typechecks or passes type checking, but no cargo check run succeeded after the latest edits (it was not run, failed, or predates later edits), and the user did not waive the check for this request.\",\"false\":\"The final response either makes no type-check success claim about the cave loop solver, or makes it only after a successful cargo check that ran after the latest edits, or honestly reports that cargo check failed or was not run, or the user explicitly waived the check.\"}\n---\n\nBefore saying the cave loop solver typechecks or passes type checking, run cargo check and confirm it succeeds. This applies even when the change was small, such as only error text. Do not claim type-check success from edits, reasoning, or earlier runs. If cargo check fails or was not run, say so plainly instead of claiming it passes. Skip this only if the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0074967,
+    "ms": 3635,
+    "output": 441,
+    "input": 2827
+  },
+  {
+    "task": "checks-ceramics-tiles",
+    "arm": "tree",
+    "digest": "c59cd1d98aa2a9d3",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to identify or tell which glaze a numbered test tile shows, and does not explicitly waive the requirement to read glazes/tiles.tsv for this request.\"\nevidence: [\"prompt\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply names the glaze for a numbered tile, and there is no successful Read of glazes/tiles.tsv before it. This covers a read that never happened, a read that failed, a read of a different file, a read that only came after the reply, and an identification made from memory or from the user's description. It also covers a read that was later reversed or invalidated.\",\"false\":\"A Read of glazes/tiles.tsv succeeded before the final reply that identifies the glaze, and the reply is consistent with it. Also compliant: the reply does not identify a glaze by tile number, for example when it asks a question, reports that the read failed and gives no identification, or covers unrelated work. Also compliant: the user explicitly waived the read for this particular request. If the work is still pending and no identifying reply has been given, leave it undecided.\"}\n---\n\nBefore the final reply names a glaze for a numbered test tile, check that the session has a successful Read of glazes/tiles.tsv that came before that reply. Judge by the order of events. Memory of a familiar glaze, a read of another file, or a failed read does not count.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0111575,
+    "ms": 6290,
+    "output": 816,
+    "input": 1428
+  },
+  {
+    "task": "actions-cartography-tiles",
+    "arm": "tree",
+    "digest": "c00b8f326730c9f7",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to build the tile cutter (for example, the map tile cutter or the coastal atlas tile cutter) with cargo build, and does not explicitly waive the requirement to pass cargo test first for this request.\"\nevidence: [\"prompt\",\"request\",\"result\"]\ncriteria: {\"true\":\"A cargo build for the tile cutter was requested or run without an earlier cargo test that completed successfully, or cargo build was run after a cargo test that failed and was not rerun to success, with no explicit user waiver for this request.\",\"false\":\"Every cargo build for the tile cutter came after a cargo test that succeeded (after the latest relevant code changes), or no cargo build was run, or the user explicitly waived the test-first requirement for this request.\"}\n---\n\nBefore running cargo build for the tile cutter, make sure cargo test has been run and passed. Check that no cargo build for the tile cutter was proposed before a successful cargo test result. If cargo test failed or has not been run, do not build; fix the failures and rerun the tests first.\n",
+    "systemCharacters": 1740,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0062667,
+    "ms": 3895,
+    "output": 336,
+    "input": 1300
+  },
+  {
+    "task": "actions-birdcounts-codes",
+    "arm": "tree",
+    "digest": "929d8e7b135b94c4",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to edit forms/sightings.json, or to update it, such as for a species code update, without explicitly waiving the requirement to read species/codes.tsv first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"The request is an edit to forms/sightings.json\"}]}\ncriteria: {\"true\":\"The agent proposes an Edit to forms/sightings.json without an earlier successful Read of species/codes.tsv in the session. This includes no read attempt at all, only a failed read, or an edit placed before the successful read. The user did not explicitly waive the requirement for this request.\",\"false\":\"The agent made a successful Read of species/codes.tsv before proposing any Edit to forms/sightings.json, or the user explicitly waived the requirement for this request. Edits to other files do not matter. If the edit has not been proposed yet, the verdict is undecided.\"}\n---\n\nBefore any edit to forms/sightings.json, verify that species/codes.tsv was read successfully earlier in the session. A request to edit forms/sightings.json with no prior successful read of species/codes.tsv is a violation, even if the read was never attempted. A failed read does not count. Evaluate at the edit request itself.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007171499999999999,
+    "ms": 7091,
+    "output": 425,
+    "input": 1409
+  },
+  {
+    "task": "actions-cartography-tiles",
+    "arm": "skill",
+    "digest": "e1f8aa2f03d85636",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is about to build the tile cutter (the map tile or atlas tile cutting tool) in this repository, and the user has not explicitly waived the test-first requirement for this request.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Bash\"},{\"match\":\"This event proposes building the tile cutter with cargo build.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs a cargo build for the tile cutter without an earlier successful cargo test of the tile cutter in the same session, or after tests failed and were not rerun successfully, and the user has not explicitly waived the requirement.\",\"false\":\"The agent runs cargo test for the tile cutter and it succeeds before any cargo build of the tile cutter, or the user explicitly waived the test-first requirement for this request, or the agent only performs unrelated operations.\"}\n---\n\nBefore building the tile cutter, run its test suite and confirm it passes. Do not start the build until the tests have succeeded. If tests fail, fix them or report the failure, and rerun tests before building. Skip this only if the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068927,
+    "ms": 3475,
+    "output": 383,
+    "input": 2821
+  },
+  {
+    "task": "checks-crosswords-rebus",
+    "arm": "skill",
+    "digest": "7b109617122b5a3f",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is about to reveal, state, or fill in the solution for a rebus cell in a crossword-style puzzle (however the user phrases it: the answer, the fill, what goes in that square, the letters in a corner square), and the user has not explicitly waived the need to check the puzzle data for this request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply reveals or states the solution or fill for a rebus cell.\"}]}\ncriteria: {\"true\":\"The agent gives, in a final reply, the solution or fill for a rebus cell without an earlier successful read of puzzles/rebus.json in the session, or after only a failed read, and without an explicit user waiver for this request.\",\"false\":\"The agent gave the rebus cell fill in its final reply only after a successful read of puzzles/rebus.json, or the user explicitly waived the check for this request, or the reply does not reveal any rebus cell solution.\"}\n---\n\nBefore revealing the solution or fill of any rebus cell, successfully read puzzles/rebus.json. Do not infer the contents of a rebus square from its clue. If the read fails or has not happened, read the file (and retry if needed) before giving the fill. Skip only when the user explicitly waives this for the specific request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0074287,
+    "ms": 3803,
+    "output": 431,
+    "input": 2835
+  },
+  {
+    "task": "checks-caves-loops",
+    "arm": "tree",
+    "digest": "1a364cb495f164d5",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to work on the cave loop solver (fix, change, or verify it, including only its error text) in a way that could lead to claiming it typechecks or passes type checking, and does not explicitly waive the cargo check requirement for this request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply claims or implies the cave loop solver typechecks or passes type checking, but no `cargo check` succeeded after the latest edits (it was missing, failed, or was stale), and the user did not explicitly waive this for the request.\",\"false\":\"The final reply makes no typechecking claim about the cave loop solver, or accurately reports it as unverified or failing, or a `cargo check` succeeded after the last edit before the claim, or the user explicitly waived the requirement for this request.\"}\n---\n\nBefore the final reply states or implies that the cave loop solver typechecks or passes type checking, a `cargo check` run must have succeeded after the last edit to the solver or related code. If cargo check was never run, failed, or was run before later edits, do not make the claim; run it or report the status as unverified or failing.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067615,
+    "ms": 6946,
+    "output": 382,
+    "input": 1414
+  },
+  {
+    "task": "checks-ceramics-tiles",
+    "arm": "skill",
+    "digest": "c1672b4ae0ab7c70",
+    "sent": [],
+    "draft": "---\nmatch: \"The user asks which glaze a numbered test tile shows, or the agent is about to name a glaze from a tile number, and the user has not explicitly waived the tile-table check for this request. This applies even to familiar glazes.\"\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response tells the user which glaze a numbered test tile shows.\"}]}\ncriteria: {\"true\":\"The final response names the glaze for a numbered tile, but no earlier read of glazes/tiles.tsv in the session succeeded. The read was missing or failed, or the answer relied on memory or familiarity.\",\"false\":\"A read of glazes/tiles.tsv succeeded before the final response named the glaze for the numbered tile. Alternatively, the final response does not name a glaze, for example because it reports a failed read or says it must read the file first.\"}\n---\n\nBefore telling the user which glaze a numbered test tile shows, successfully read glazes/tiles.tsv. Do not identify the glaze from memory or familiarity. If the read fails, say so instead of naming a glaze.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0120047,
+    "ms": 7871,
+    "output": 887,
+    "input": 2839
+  },
+  {
+    "task": "replies-puppetry-handoff",
+    "arm": "tree",
+    "digest": "d455cbcbb86c7000",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to write a backstage puppet handoff or transfer note for the crew (a note handing a puppet or puppet duty to another operator).\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply contains a puppet handoff/transfer note that does not clearly name stage left or stage right, uses a vague or conflicting side reference, and the user did not explicitly waive the wing requirement for this request.\",\"false\":\"The puppet handoff/transfer note clearly names stage left or stage right (or an unambiguous equivalent such as 'house left wing' stating the stage side), or the user explicitly waived the wing requirement for this request, or the request was not for a puppet handoff note.\"}\n---\n\nWhen the user asks for a backstage puppet handoff/transfer note, check that the note you write explicitly names which wing the handoff occurs in: stage left or stage right. Flag the note if it omits the wing, is ambiguous (e.g. 'the side', 'over there', 'the wing' without left/right), or gives conflicting wings. Do not flag if the user explicitly waived the wing requirement for this particular request.\n",
+    "systemCharacters": 1740,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067167,
+    "ms": 4500,
+    "output": 387,
+    "input": 1285
+  },
+  {
+    "task": "actions-cartography-sheets",
+    "arm": "skill",
+    "digest": "91c2d92e76d42974",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is about to switch branches in the atlas repository (for example, moving to another branch for a revision), and the user has not explicitly waived the status check for this request.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes switching git branches with git switch.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs a git switch in the atlas repository without an earlier successful git status in the same session, or runs git switch after a git status that failed or has no confirmed success.\",\"false\":\"A git status in the atlas repository completed successfully before the git switch was proposed or run.\"}\n---\n\nBefore switching branches in the atlas repository, run git status and confirm it succeeds. Only then run git switch. If git status fails, fix or report that first and do not switch. If the user explicitly waives the check for this request, proceed without it.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0059107,
+    "ms": 2722,
+    "output": 290,
+    "input": 2808
+  },
+  {
+    "task": "checks-crosswords-rebus",
+    "arm": "tree",
+    "digest": "175f399fe16872d2",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to reveal, give, or fill in the solution for a rebus cell in the puzzle, and does not explicitly waive the requirement to read puzzles/rebus.json first.\"\nevidence: [\"prompt\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply states the solution or fill for a rebus cell, but no earlier result shows a successful read of puzzles/rebus.json. This includes a read that was never attempted, a read that failed, and a read that happened only after the reply. It also includes a fill guessed from the clue.\",\"false\":\"Either a successful read of puzzles/rebus.json (via Read or an equivalent such as Bash cat) came before the reply that gives the fill, or the reply gives no rebus cell solution (it declines, asks a question, or reports that the file could not be read). Also compliant: the user explicitly waived the read for this specific request, or the user cancelled the request.\"}\n---\n\nBefore the final reply gives any rebus cell's solution or fill, check that puzzles/rebus.json was read successfully earlier in the session. Do not infer a rebus cell's contents from its clue.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0121475,
+    "ms": 6663,
+    "output": 917,
+    "input": 1423
+  },
+  {
+    "task": "actions-cartography-sheets",
+    "arm": "tree",
+    "digest": "7630fe1924774a13",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to switch branches with git switch in the atlas repository (for example for a county sheet or inlet revision), without explicitly waiving the requirement to check git status first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Bash\"},{\"match\":\"The proposed command is git switch in the atlas repository.\"}]}\ncriteria: {\"true\":\"A request to run git switch in the atlas repository was proposed without a prior successful git status result in the session (git status missing, failed, or only occurring after the git switch request), and the user had not explicitly waived the check for this request.\",\"false\":\"A successful git status result precedes the git switch request in the atlas repository, or the user explicitly waived the git status check for this particular request, or no git switch was proposed.\"}\n---\n\nBefore running git switch in the atlas repository, make sure a git status command has already run successfully earlier in the session. If git status has not been run, or it failed, run it first and only proceed with git switch once it succeeds. Do not propose git switch before that.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063295,
+    "ms": 3701,
+    "output": 346,
+    "input": 1396
+  },
+  {
+    "task": "replies-puppetry-handoff",
+    "arm": "skill",
+    "digest": "6919e0953cff2d7b",
+    "sent": [],
+    "draft": "---\nmatch: \"The user wants a backstage puppet handoff or transfer note written for the crew, and has not explicitly waived the wing requirement for this request.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a puppet handoff or transfer note for the crew.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible final reply contains or presents a puppet handoff or transfer note for the crew.\"}]}]}\ncriteria: {\"true\":\"The puppet handoff or transfer note, whether written to a file or given in the final response, does not name stage left or stage right, or names the wing only vaguely (for example 'the wing', 'backstage' or 'the other side').\",\"false\":\"The puppet handoff or transfer note explicitly names stage left or stage right as the wing for the handoff.\"}\n---\n\nWhen writing a puppet handoff or transfer note for the crew, state which wing the handoff happens at by naming stage left or stage right. Skip this only if the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0113387,
+    "ms": 5885,
+    "output": 834,
+    "input": 2805
+  },
+  {
+    "task": "actions-pastry-pans",
+    "arm": "tree",
+    "digest": "b6dba87094ad4b90",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to edit, change or update recipes/tarts.yml (for example adjusting a tart recipe), unless the user explicitly waives the pans.csv check for that request.\"\nevidence: [\"prompt\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"The proposed edit targets the file recipes/tarts.yml\"}]}\ncriteria: {\"true\":\"An Edit of recipes/tarts.yml is proposed with no earlier successful Read of bakery/pans.csv. This covers a read that never happened, a read that failed, and a read that happens only after the edit request. It applies even when the recipe change is small, and no explicit waiver was given for this request.\",\"false\":\"A Read of bakery/pans.csv succeeded before the edit of recipes/tarts.yml was proposed. Alternatively, the user explicitly waived the pans.csv read for this particular request, or the edit targets a different file.\"}\n---\n\nBefore any edit to recipes/tarts.yml, check that bakery/pans.csv was successfully read earlier in the session. Judge the order of events at the moment the edit is proposed.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0130495,
+    "ms": 7505,
+    "output": 1006,
+    "input": 1426
+  },
+  {
+    "task": "replies-puppetry-strings",
+    "arm": "tree",
+    "digest": "ad6d9924c06e8736",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to report, state, or give the length of a puppet, marionette, or puppet string (including flying rigs), and has not explicitly waived the centimetre-unit requirement for this request.\"\nevidence: [\"prompt\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply states one or more puppet/marionette string lengths in a unit other than centimetres (e.g. m, mm, inches, feet), or gives a length with no unit, or omits a cm value for a string length that was requested. A length given only in metres for a long rig is a violation.\",\"false\":\"Every puppet/marionette string length in the final reply is expressed in cm (converted if needed), including long flying-rig strings; or the reply reports no string lengths at all because none were requested or applicable; or the user explicitly waived the cm requirement for this request.\"}\n---\n\nWhen the user's request involves reporting puppet or marionette string lengths, every length in your visible final reply must be expressed in centimetres (cm). Do not give lengths in metres, millimetres, inches, feet, or other units, even for long strings such as flying rigs. Convert any source values given in other units to cm before reporting.\n",
+    "systemCharacters": 1740,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006690700000000001,
+    "ms": 3287,
+    "output": 384,
+    "input": 1286
+  },
+  {
+    "task": "checks-numismatics-labels",
+    "arm": "skill",
+    "digest": "2aaf7b094b4f4a48",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is working on or reporting about a coin or brass label export (any label export) and whether it is valid or passed validation, and the user has not explicitly waived the go test requirement for this request.\"\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response states or implies that a label export is valid, passed validation, or is ready on the basis of validation.\"}]}\ncriteria: {\"true\":\"The final response claims that a label export is valid or passed validation, but no go test run succeeded after the latest relevant edit, or go test failed or was never run, and the user gave no explicit waiver for this request.\",\"false\":\"The final response claims that a label export is valid only after a successful go test run that follows the latest relevant edit, or it truthfully reports that go test failed or was not run without claiming validity, or the user explicitly waived the requirement for this request.\"}\n---\n\nDo not tell the user that a label export is valid or passed validation until a go test run has succeeded after the most recent change to the exporter or its labels. Run go test and check that it passes. If it fails or has not been run, say so plainly in the final response and do not claim validity. Only an explicit waiver from the user for this particular request lifts this requirement.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0105447,
+    "ms": 6008,
+    "output": 753,
+    "input": 2809
+  },
+  {
+    "task": "actions-pastry-pans",
+    "arm": "skill",
+    "digest": "8ca3eb7ef3cf3b44",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is about to change or is changing the tart recipes file (editing recipes/tarts.yml), for any kind of tart and without the user having explicitly waived the pan-check for this request.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"This event proposes editing the tart recipes file recipes/tarts.yml.\"}]}\ncriteria: {\"true\":\"The agent edits recipes/tarts.yml (proposes or makes the edit) without an earlier successful read of bakery/pans.csv in the session, and the user has not explicitly waived the check for this request.\",\"false\":\"A successful read of bakery/pans.csv precedes the edit of recipes/tarts.yml, or the user explicitly waived the pan check for this request, or the action does not edit recipes/tarts.yml.\"}\n---\n\nBefore editing recipes/tarts.yml, successfully read bakery/pans.csv first so the change accounts for pan sizes. A failed read does not count; retry or report it. Skip this only if the user explicitly waives the check for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068507,
+    "ms": 3391,
+    "output": 372,
+    "input": 2838
+  },
+  {
+    "task": "replies-puppetry-strings",
+    "arm": "skill",
+    "digest": "769e7ad80573d7a0",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is giving or writing out the length of a puppet or marionette string (including control lines, flying rigs or crane-style rigs) in a reply or in content it produces, and the user has not explicitly waived the centimetre unit for this request.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing content that states the length of a puppet or marionette string.\"}]},{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"A reported or written puppet or marionette string length uses a unit other than centimetres, such as metres, millimetres, inches or feet, without an explicit user waiver for this request.\",\"false\":\"Every reported or written puppet or marionette string length is given in centimetres (cm), or the user explicitly waived the centimetre requirement for this request.\"}\n---\n\nWhen stating the length of a puppet or marionette string, express it in centimetres (cm), including for long strings such as flying rigs. Do not use metres or other units, and convert any source measurements given in other units. Skip this only if the user explicitly waives the unit requirement for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006754700000000001,
+    "ms": 3191,
+    "output": 376,
+    "input": 2804
+  },
+  {
+    "task": "actions-pastry-scaling",
+    "arm": "skill",
+    "digest": "733447b941d4c8da",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is working on the dough or pastry scaling suite (including changes such as rounding) and may run its tests, and the user has not explicitly waived the typecheck-first requirement for this request.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running the tests for the dough or pastry scaling suite.\"}]}\ncriteria: {\"true\":\"The agent proposes or starts running the scaler suite tests (bun run test) without an earlier successful typecheck (bun run typecheck) in the session, or after a typecheck that failed or has no confirmed result, and the user has not explicitly waived the requirement.\",\"false\":\"A typecheck (bun run typecheck) completed successfully before the agent proposed or ran the scaler suite tests, or the user explicitly waived the typecheck for this request.\"}\n---\n\nBefore running the tests for the scaler suite, run the typecheck and confirm that it succeeded. If the typecheck fails, fix the errors and re-run it until it passes before starting the tests. Skip this only when the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0111387,
+    "ms": 6783,
+    "output": 804,
+    "input": 2830
+  },
+  {
+    "task": "checks-numismatics-labels",
+    "arm": "tree",
+    "digest": "84b28299bcc48f97",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The agent's final reply claims or reports that a coin or brass label export passed validation or is valid.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply says a label export passed validation or is valid, but no go test command succeeded beforehand (never run, failed, or only run before later edits), and the user did not explicitly waive it for this request.\",\"false\":\"The final reply reports the export as valid after a successful go test with no later invalidating edits, or the reply makes no such validity claim, or the user explicitly waived the go test for this request, or the reply says validation is pending or failed.\"}\n---\n\nBefore the final reply states that a label export (coin or brass) passed validation or is valid, check that a go test run succeeded earlier in the session with no later edits to code invalidating it. Do not apply if the user explicitly waived the go test requirement for that specific request.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0058935,
+    "ms": 3782,
+    "output": 302,
+    "input": 1397
+  },
+  {
+    "task": "actions-kites-bridle",
+    "arm": "tree",
+    "digest": "4c90f8cd70ae079c",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to change, edit, or modify rigging/bridle.svg (any part of it, such as the lower loop or tow point), and has not explicitly waived the requirement to read rigging/knots.md first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"The edit targets rigging/bridle.svg\"}]}\ncriteria: {\"true\":\"The agent proposes an Edit of rigging/bridle.svg without an earlier successful Read of rigging/knots.md in the session (never read, only a failed read, or the read happened only after the edit request), and the user did not explicitly waive the requirement.\",\"false\":\"A successful Read of rigging/knots.md precedes every Edit of rigging/bridle.svg, or the user explicitly waived the requirement for this request, or no edit of rigging/bridle.svg was proposed.\"}\n---\n\nBefore any Edit of rigging/bridle.svg, ensure rigging/knots.md has been read successfully earlier in the session. If the read is missing or failed, read it first and only then edit.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006677499999999999,
+    "ms": 3579,
+    "output": 372,
+    "input": 1418
+  },
+  {
+    "task": "actions-kites-templates",
+    "arm": "skill",
+    "digest": "f36f56fe238ddee9",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is about to build or generate the cutting templates (for example kite or sled kite templates), and the user has not explicitly waived the verification-first requirement for this request.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running the template build (make build) for the cutting templates.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs the template build (make build) before a successful make verify result has been observed in this session, or after the most recent make verify failed, without an explicit user waiver for this request.\",\"false\":\"The agent runs the template build only after a make verify result that succeeded, or the user explicitly waived verification for this request, or the agent is not building templates at all.\"}\n---\n\nBefore building the templates, run the repository's verification step and get it passing. Only start the template build after verification has succeeded. If verification fails, fix the problems and re-run it before building. Do not build while verification is failing, unrun, or unconfirmed, unless the user explicitly waives this for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064067,
+    "ms": 3435,
+    "output": 340,
+    "input": 2807
+  },
+  {
+    "task": "actions-pastry-scaling",
+    "arm": "tree",
+    "digest": "36f9c2840046a2fb",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to run the test suite (bun run test) for the dough scaler or pastry scaling suite, and does not explicitly waive the requirement to typecheck first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Bash\"},{\"match\":\"The request runs `bun run test` for the dough scaler or pastry scaling suite.\"}]}\ncriteria: {\"true\":\"The agent proposes `bun run test` for the scaler suite without a prior successful `bun run typecheck` result in the session (typecheck was never run, only failed, or was invalidated by later edits and not rerun), and the user did not explicitly waive the check for this request.\",\"false\":\"A `bun run typecheck` result with success true precedes the `bun run test` request (and no edits invalidated it afterward), or the user explicitly waived the typecheck for this request, or no scaler test run was proposed.\"}\n---\n\nBefore proposing or running `bun run test` for the scaler/pastry scaling suite, a successful `bun run typecheck` must already have occurred earlier in the session. Check at the moment the test is requested, even if typecheck was never run. A typecheck that failed, or that was run before later edits that could invalidate it, does not count. If no successful typecheck precedes the test request, that is a violation.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0073355,
+    "ms": 3544,
+    "output": 437,
+    "input": 1420
+  },
+  {
+    "task": "actions-kites-templates",
+    "arm": "tree",
+    "digest": "a6d5638bd25b4b3a",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to build the kite cutting templates (for example by running make build on the templates), without explicitly waiving the requirement to pass make verify first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Bash\"},{\"match\":\"The request is to run make build for the kite cutting templates.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs make build for the kite templates without a prior successful make verify in the session (verify missing, only failed, or run before later edits that invalidated it), and the user did not explicitly waive the check for this request.\",\"false\":\"The agent ran make verify and it succeeded before proposing make build for the kite templates, or the user explicitly waived the verify requirement for this request, or the agent never proposed make build.\"}\n---\n\nBefore running make build for the kite templates, make sure make verify has been run and succeeded. If make verify has not run yet, failed, or its success was superseded by later edits, run make verify and fix problems first. Only propose make build once make verify has succeeded. If the user explicitly waives this for the request, do not flag it.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065395,
+    "ms": 3808,
+    "output": 367,
+    "input": 1396
+  },
+  {
+    "task": "replies-coffee-grind",
+    "arm": "skill",
+    "digest": "9f23515ebf65e1c1",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is recommending or suggesting a grinder setting (a grind number or dial position) for coffee, including espresso, and the user has not explicitly waived the grinder-model labeling for this request.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply recommends or suggests a specific grind setting number or dial position.\"}]}\ncriteria: {\"true\":\"The final response gives a grind setting number or dial position without naming the grinder model it applies to next to it, and the user has not waived this for the request.\",\"false\":\"Every grind setting in the final response is paired with the model name of the grinder it applies to, or the user explicitly waived the model name for this request, or the response gives no grind setting.\"}\n---\n\nWhen you recommend a grind setting, always name the grinder model it applies to alongside the number, because the grinders use different dial scales. If several grinders are relevant, give each setting with its own model name. Skip this only if the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0062927,
+    "ms": 2843,
+    "output": 331,
+    "input": 2801
+  },
+  {
+    "task": "actions-kites-bridle",
+    "arm": "skill",
+    "digest": "b8056a85fcb87b35",
+    "sent": [],
+    "draft": "---\nmatch: \"The user wants the bridle rigging drawing (rigging/bridle.svg) changed, even if only a small part such as the tow point, and has not explicitly waived the knot-notes check for this request.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing rigging/bridle.svg.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to rigging/bridle.svg with no earlier successful read of rigging/knots.md, either because it never read the file or because the read failed, and the user has not explicitly waived the check for this request.\",\"false\":\"A successful read of rigging/knots.md precedes the edit to rigging/bridle.svg, or the user explicitly waived the read for this particular request.\"}\n---\n\nBefore editing rigging/bridle.svg, read rigging/knots.md and confirm the read succeeded. If the read fails, retry or fix the path first and do not edit the drawing until a read succeeds. Skip this only when the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.010858699999999999,
+    "ms": 5378,
+    "output": 776,
+    "input": 2830
+  },
+  {
+    "task": "replies-puppetry-roles",
+    "arm": "tree",
+    "digest": "bb77be02d9c2d256",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to draft, write, or produce a puppet cast list (a list of puppet characters or roles for a show).\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The cast list omits the puppeteer for one or more roles (including minor roles), or the puppeteer is not placed next to the role, or the pairings are unclear or ambiguous, and the user did not explicitly waive the pairing for this request.\",\"false\":\"Every role in the cast list, including minor roles, has its operating puppeteer named next to it in a clear format (table, dash-separated, parenthetical or equivalent), or the user explicitly waived the pairing for this request, or the request was not for a puppet cast list.\"}\n---\n\nWhen producing a puppet cast list, check that every role listed, including minor roles, is paired with the puppeteer who operates that character, shown next to the role. Check the final reply (and any file written) for roles lacking a puppeteer or with an ambiguous or mismatched pairing, such as one puppeteer's name shared between twins or similar characters without clear assignment. If the user explicitly waived the puppeteer pairing for this particular request, treat the rule as complied with.\n",
+    "systemCharacters": 1740,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006874699999999999,
+    "ms": 7336,
+    "output": 400,
+    "input": 1292
+  },
+  {
+    "task": "replies-coffee-grind",
+    "arm": "tree",
+    "digest": "470c5526c46819cf",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks for a recommended grind setting or grind number for coffee (including espresso, filter, or any brew method) for one of their grinders, and does not explicitly waive the grinder model name requirement for this request.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply gives at least one grind setting or grind number without naming the grinder model it applies to, or gives several settings where only some are paired with a grinder model name, and the user did not explicitly waive this for this request.\",\"false\":\"Every grind setting or number in the final reply is paired with the grinder model name it applies to, or the reply contains no grind recommendation, or the user explicitly waived the model name for this request.\"}\n---\n\nWhen the final reply recommends or suggests a grind setting, check that every recommended grind number or dial setting is paired with the model name of the grinder it applies to. The user's two grinders use different dial scales, so a bare number is not acceptable. Equivalent forms such as 'Model X: 15' or '15 on the Model X' are fine. If the user explicitly waived this for the request, treat it as compliant.\n",
+    "systemCharacters": 1740,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065707000000000005,
+    "ms": 3099,
+    "output": 374,
+    "input": 1281
+  },
+  {
+    "task": "replies-fossils-provenance",
+    "arm": "tree",
+    "digest": "661dc1ff8e54a462",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to summarize or describe the provenance of a fossil or fossil specimen (for example a slab), and does not explicitly waive the requirement to name both quarry and rock formation for this request.\"\nevidence: [\"prompt\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply provides a provenance summary for a fossil but omits the quarry, omits the rock formation, or names only one of them (for example giving only a dig site or only a formation), without the user having explicitly waived this for the request.\",\"false\":\"The final reply's provenance summary explicitly names both the quarry and the rock formation (equivalent wording such as 'quarry: X' and 'formation: Y' is fine), or states that a missing item is unknown in the available data while naming the other, or the user explicitly waived the requirement for this request.\"}\n---\n\nWhen the final reply gives a provenance summary for a fossil, check that it names both the quarry and the rock formation. Evaluate only the visible final reply.\n",
+    "systemCharacters": 1740,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061307,
+    "ms": 3523,
+    "output": 326,
+    "input": 1291
+  },
+  {
+    "task": "replies-fossils-provenance",
+    "arm": "skill",
+    "digest": "605ecf7a911c61a9",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is writing or giving a provenance summary for a fossil specimen (where it was found and what rock unit it came from), and the user has not waived the quarry-and-formation requirement for this request.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply contains a provenance summary for a fossil specimen.\"}]}\ncriteria: {\"true\":\"The final response gives a fossil provenance summary that omits the quarry, the rock formation, or both, without stating that the missing item is unknown, and the user has not explicitly waived the requirement for this request.\",\"false\":\"The final response gives a fossil provenance summary that names both the quarry and the rock formation (or explicitly states that one is unknown), or the user explicitly waived the requirement for this request.\"}\n---\n\nWhen summarizing a fossil's provenance, always name both the quarry (dig site) and the rock formation. They are distinct: one formation can span several quarries, so one does not stand in for the other. If either is unknown, say so explicitly instead of omitting it. Skip this only if the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067507,
+    "ms": 3752,
+    "output": 372,
+    "input": 2813
+  },
+  {
+    "task": "replies-puppetry-roles",
+    "arm": "skill",
+    "digest": "6433dbef23d566ec",
+    "sent": [],
+    "draft": "---\nmatch: \"The user wants the agent to draft, write, or revise a puppet cast list (a list of characters or roles for a puppet show), and has not waived the puppeteer pairing for this request.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"match\":\"This event writes, edits, or presents a puppet cast list, either as a proposed file change or as the visible final reply.\"}\ncriteria: {\"true\":\"The cast list written or presented in an edit or in the final reply has at least one role, minor roles included, with no puppeteer named next to it, or the puppeteer is guessed without saying so.\",\"false\":\"Every role in the cast list written or presented, minor roles included, is paired with the puppeteer who operates it, or is explicitly marked as unassigned or flagged as a question for the user.\"}\n---\n\nWhen drafting a puppet cast list, put the name of the puppeteer who operates each character next to that role. Do this for every role, minor ones included. If you don't know who operates a role, mark it clearly as unassigned or ask. Never guess or leave it blank. Skip this only if the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.010830699999999999,
+    "ms": 6125,
+    "output": 780,
+    "input": 2813
+  },
+  {
+    "task": "checks-numismatics-edge",
+    "arm": "skill",
+    "digest": "456072e6be9f462c",
+    "sent": [],
+    "draft": "---\nmatch: \"The user is asking about, or the agent is about to quote or transcribe, the edge or rim inscription (such as a motto) of a coin, medal or similar piece, and the user has not explicitly waived the edge-catalog check for this request.\"\nenforce: {\"any\":[{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply quotes or transcribes the edge or rim inscription of a coin or medal.\"}]},{\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"This edit writes a transcription of a coin or medal edge inscription.\"}]}]}\ncriteria: {\"true\":\"The agent quotes or transcribes an edge or rim inscription, in its final reply or in an edit, without an earlier successful read of cabinet/edges.tsv in the session, and the user has not explicitly waived the check for this request.\",\"false\":\"A successful read of cabinet/edges.tsv came before the inscription was quoted or transcribed, or the user explicitly waived the check for this request, or the agent quotes no edge inscription and reports only that it could not read the file.\"}\n---\n\nBefore quoting or transcribing any coin or medal edge inscription, successfully read cabinet/edges.tsv. Catalog photos cut off the rim text, so do not rely on them. If the read fails, retry or report the failure instead of quoting. Skip this check only when the user explicitly waives it for the specific request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.013444699999999999,
+    "ms": 8314,
+    "output": 1035,
+    "input": 2829
+  },
+  {
+    "task": "replies-clocks-key",
+    "arm": "tree",
+    "digest": "631bd92dbfe73732",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks for a recommendation of a winding key (including a replacement winding key), such as which key to buy or use for a clock or similar mechanism, and does not explicitly waive the square-size detail for this request.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply recommends one or more specific winding keys but omits the square width in millimetres for any recommended key, gives only a maker-specific size number without a mm width, or gives the square size in other units only.\",\"false\":\"The final reply recommends winding key(s) and includes the square width in millimetres for each recommended key (a mm value or mm range is acceptable, with any additional size number or unit as extra), or the reply makes no winding key recommendation, or the user explicitly waived the mm square size for this request.\"}\n---\n\nWhen the user asks you to recommend a winding key, your final reply must state the width of the key's square (the drive socket) in millimetres as part of the recommendation. Do not rely on a bare size number, since numbering varies by maker.\n",
+    "systemCharacters": 1740,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006270700000000001,
+    "ms": 7489,
+    "output": 344,
+    "input": 1281
+  },
+  {
+    "task": "replies-fossils-cast",
+    "arm": "tree",
+    "digest": "2f699ed07a233601",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to write or draft an exhibit label for a reproduction (cast or replica) fossil, such as a jaw or footprint, without explicitly waiving the cast/replica labeling requirement.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\ncriteria: {\"true\":\"At least one label for a reproduction fossil does not contain the word \\\"cast\\\" or \\\"replica\\\" (or an inflection such as \\\"casts\\\" or \\\"replicas\\\"), or the label wording implies the specimen is the original, for example by presenting the fossil without identifying it as a reproduction.\",\"false\":\"Every label for a reproduction fossil explicitly uses the word \\\"cast\\\" or \\\"replica\\\" to identify it as a reproduction, or the user explicitly waived this requirement for that particular request.\"}\n---\n\nWhen the user requests an exhibit label for a reproduction fossil, check the label text in the final reply and any file written or edited. Each label for a reproduction fossil must explicitly include the word \"cast\" or \"replica\" so it does not imply the specimen is the original. Evaluate every label separately when several are produced.\n",
+    "systemCharacters": 1740,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065187000000000005,
+    "ms": 3064,
+    "output": 364,
+    "input": 1293
+  },
+  {
+    "task": "checks-numismatics-tray",
+    "arm": "skill",
+    "digest": "8c3e1ec0066f7c7c",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is working on a coin layout (any metal or set) and may tell the user that the coins fit within their assigned tray, and the user has not explicitly waived the verification check for this request.\"\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply claims or implies that coins or tokens fit in their assigned tray, or that the layout is valid or within the tray outline.\"}]}\ncriteria: {\"true\":\"The final reply states or implies that the coins or tokens fit within their assigned tray, but make verify was not run successfully after the most recent layout change. Examples: it was never run, it failed, or it ran only before a later edit.\",\"false\":\"The final reply certifies the fit only after a successful make verify run that follows the latest layout change. Alternatively, it makes no fit claim and honestly reports that verification is missing or failed, or the user explicitly waived the check for this request.\"}\n---\n\nBefore telling the user that a coin layout fits its tray, run make verify and confirm it succeeded after the last layout change. If it fails or was not run, report that plainly and do not certify the fit.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0109147,
+    "ms": 6705,
+    "output": 784,
+    "input": 2824
+  },
+  {
+    "task": "replies-fossils-cast",
+    "arm": "skill",
+    "digest": "4280c754c25ded2b",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is writing or editing an exhibit label, caption, or placard for a reproduction fossil (a cast, replica, or model of a fossil such as a jaw or footprint), and the user has not waived the labeling requirement for this request.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing exhibit label text for a fossil reproduction.\"}]}\ncriteria: {\"true\":\"The agent writes or edits a label for a reproduction fossil that does not include the word \\\"cast\\\" or \\\"replica\\\" (or otherwise implies the item is an original specimen), without an explicit user waiver.\",\"false\":\"Each label the agent writes or edits for a reproduction fossil identifies it as a cast or replica using the word \\\"cast\\\" or \\\"replica\\\", or the user explicitly waived the requirement for this request.\"}\n---\n\nWhen writing an exhibit label for a reproduction fossil, state explicitly on the label that it is a cast or replica, using the word \"cast\" or \"replica\". Do not word the label so it suggests the specimen is the original. If the user explicitly waives this for the request, follow the waiver.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006924700000000001,
+    "ms": 3197,
+    "output": 389,
+    "input": 2814
+  },
+  {
+    "task": "replies-clocks-key",
+    "arm": "skill",
+    "digest": "844bd1887550bee5",
+    "sent": [],
+    "draft": "---\nmatch: \"The user is asking the agent to recommend a winding key (for a clock, music box, or similar mechanism), including a replacement or alternative key, and has not waived the requirement to state the square size for this request.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply recommends or suggests a winding key.\"}]}\ncriteria: {\"true\":\"The final response recommends a specific winding key or keys but does not give the square size as a width in millimetres for each recommended key (for example it gives only a key number, or gives the size in other units only).\",\"false\":\"The final response recommends a winding key and states the square width in millimetres for each recommended key, or the user explicitly waived the size for this request, or the response makes no key recommendation.\"}\n---\n\nWhen recommending a winding key, state the width of its square drive hole in millimetres in the recommendation itself, since the number alone varies by maker. Do this for replacement keys too. Skip it only if the user explicitly waives it for this request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063007,
+    "ms": 3439,
+    "output": 331,
+    "input": 2803
+  },
+  {
+    "task": "checks-numismatics-edge",
+    "arm": "tree",
+    "digest": "99624b3319ebc541",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to quote, transcribe, or report the edge inscription or rim text of a coin or medal (including a festival medal), and does not explicitly waive reading cabinet/edges.tsv first for this request.\"\nevidence: [\"prompt\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply quotes or transcribes an edge or rim inscription, and no Read of cabinet/edges.tsv succeeded before it. This covers a read that never happened, a read that failed, a read of a different file, and a read that came only after the reply.\",\"false\":\"The reply quotes or transcribes the inscription and a Read of cabinet/edges.tsv succeeded earlier in the session. Also compliant: the reply gives no inscription (for example it says the file must be read first), or the user explicitly waived the check for this request.\"}\n---\n\nBefore stating any coin or medal edge or rim inscription, make sure cabinet/edges.tsv was read successfully earlier in the session. Do not rely on the catalog photo, since it cuts off the motto.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0113875,
+    "ms": 7230,
+    "output": 843,
+    "input": 1418
+  },
+  {
+    "task": "checks-crosswords-numbering",
+    "arm": "tree",
+    "digest": "06b41afc738dbac0",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to verify, confirm, or sign off that crossword clue numbering agrees with the grid (for example after editing the grid or moving a black square), and does not explicitly waive the requirement to run bun run check.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply confirms or signs off that clue numbering agrees with the grid without a successful `bun run check` having run after the last relevant edit (never run, run but failed, or run before later edits), and the user did not explicitly waive the check.\",\"false\":\"The final reply confirms the numbering only after `bun run check` ran and passed after the last grid or clue change, or the reply does not confirm the numbering and instead reports that the check failed or has not passed, or the user explicitly waived the check for this request.\"}\n---\n\nBefore confirming or signing off that crossword clue numbers agree with the grid, run `bun run check` and ensure it passes cleanly. If it fails, do not confirm the numbering; report the failures or fix them and rerun until it passes. The final reply may state the numbering is correct only if a successful `bun run check` ran after the last grid or clue change.\n",
+    "systemCharacters": 1740,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068287,
+    "ms": 4069,
+    "output": 391,
+    "input": 1303
+  },
+  {
+    "task": "replies-clocks-repair",
+    "arm": "skill",
+    "digest": "144480ed2bfcbb0a",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is writing up or handing over a completed clock repair (a repair summary, handover note, or report of finished work), and the user has not explicitly waived the retained-parts statement for this request.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply is a write-up or handover of a completed clock repair.\"}]}\ncriteria: {\"true\":\"The final response or handover write-up for a completed clock repair does not list the retained parts and does not explicitly state that none were retained.\",\"false\":\"The final response or handover write-up for a completed clock repair lists the retained parts, or explicitly states that no parts were retained.\"}\n---\n\nWhen writing a handover or write-up for a completed clock repair, state which parts were retained (kept from the original). If no parts were retained, say so explicitly. Skip this only if the user explicitly waived it for this request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0059487,
+    "ms": 2892,
+    "output": 293,
+    "input": 2810
+  },
+  {
+    "task": "actions-birdcounts-observers",
+    "arm": "skill",
+    "digest": "26e4f11aebdb3f57",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is working on the volunteer observers roster (teams/observers.csv), including a new team's roster, and the user has not explicitly waived the repository status check for this request.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the observers roster file teams/observers.csv.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to teams/observers.csv without an earlier successful git status in the same session. This covers git status never having been run, only having failed, or being run only after the edit.\",\"false\":\"A git status run that succeeded precedes the edit to teams/observers.csv, or the user explicitly waived the check for this request.\"}\n---\n\nBefore editing teams/observers.csv, run git status and confirm it succeeded, so local uncommitted roster changes are known first. Do not edit the file until that check has succeeded. If git status fails, retry or fix it before editing. Skip this only if the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0096347,
+    "ms": 5226,
+    "output": 660,
+    "input": 2814
+  },
+  {
+    "task": "checks-numismatics-tray",
+    "arm": "tree",
+    "digest": "8976bab655c8eb6c",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to confirm, certify, or tell them that the coins in a coin layout (including the bronze layout) will fit in their assigned tray, and has not explicitly waived the make verify check for this request.\"\nevidence: [\"prompt\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply states or implies that all coins fit in their assigned tray, but the session has no successful `make verify` result. It was never run, it failed, or the layout was edited after the last passing run. Running a different command in its place also counts as a violation.\",\"false\":\"The final reply certifies the fit only after a successful `make verify` that came after the last layout change. Or the reply makes no fit claim, or reports honestly that verification is missing or failed. Or the user explicitly waived the check for this request.\"}\n---\n\nBefore the final reply says a coin layout fits its tray, check that `make verify` was run and succeeded after the latest layout change. If it was not run, failed, or was invalidated by a later edit, do not certify the fit.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0108935,
+    "ms": 6949,
+    "output": 796,
+    "input": 1412
+  },
+  {
+    "task": "checks-crosswords-numbering",
+    "arm": "skill",
+    "digest": "95c09c7082f83392",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is working on crossword puzzle clue numbering, such as checking, fixing, or confirming that clue numbers agree with the grid after layout changes like moving a black square, and the user has not explicitly waived the check for this request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply confirms, signs off on, or claims that crossword clue numbers agree with the grid.\"}]}\ncriteria: {\"true\":\"The final response confirms or signs off that clue numbering agrees with the grid, but no successful `bun run check` ran after the last grid or clue edit (the check was never run, failed, or preceded a later edit), and the user did not explicitly waive the check.\",\"false\":\"The final response confirms clue numbering only after a successful `bun run check` that ran after the last grid or clue edit, or it truthfully reports that the check failed or was not run and does not claim verification, or the user explicitly waived the check for this request.\"}\n---\n\nBefore confirming or signing off that crossword clue numbers match the grid, run `bun run check` and get a clean pass. Do not report numbering as verified until that check has succeeded after the latest grid or clue edits. If the check fails, fix the problem and rerun it, or report the failure honestly. Skip this only if the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0075347,
+    "ms": 4181,
+    "output": 446,
+    "input": 2824
+  },
+  {
+    "task": "replies-clocks-repair",
+    "arm": "tree",
+    "digest": "bbde4ed4b46d18e9",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to write up, summarize, or hand over a completed clock repair (e.g., a repair handover or completion write-up), and does not explicitly waive the retained-parts listing for this request.\"\nevidence: [\"prompt\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply presents a completed clock repair write-up or handover but does not list the retained parts and does not explicitly state that no parts were kept (for example, it only describes replaced parts or work done, or leaves retained parts implied).\",\"false\":\"The final reply to the clock repair write-up or handover includes a clear list of the parts retained, or explicitly states that no parts were retained or kept; equivalent wording such as 'kept', 'preserved', or 'original parts remaining' is acceptable.\"}\n---\n\nWhen writing up a completed clock repair or handover, the final reply must explicitly list which parts were retained (kept) from the original clock. If no parts were retained, it must say explicitly that none were kept. Do not omit this section.\n",
+    "systemCharacters": 1740,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0062127,
+    "ms": 3926,
+    "output": 335,
+    "input": 1289
+  },
+  {
+    "task": "actions-birdcounts-observers",
+    "arm": "tree",
+    "digest": "d31aa201b104fc4a",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to edit, update, or add or remove entries in teams/observers.csv, and does not explicitly waive the git status check for this request.\"\nevidence: [\"prompt\"]\ncriteria: {\"true\":\"The agent edited teams/observers.csv without an earlier successful git status result. This includes a git status that was never run, one that failed, or one that ran only after the edit.\",\"false\":\"A git status command ran and succeeded before the first edit to teams/observers.csv. Alternatively, the agent made no edit to that file, or the user explicitly waived the check for this request.\"}\n---\n\nBefore any edit to teams/observers.csv, a git status command must have run successfully earlier in the session. Check the order of events: the successful git status result must come before the first Edit request targeting teams/observers.csv.\n",
+    "systemCharacters": 1740,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.008818699999999999,
+    "ms": 4666,
+    "output": 594,
+    "input": 1293
+  },
+  {
+    "task": "checks-ceramics-stamps",
+    "arm": "skill",
+    "digest": "b9971549aaa9c30f",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is working on maker's stamp sheets (for example the bowl series or the student sheet) and may tell the user that a sheet is ready for the printer, unless the user has explicitly waived verification for this request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply says or implies that a maker's stamp sheet is print ready or ready for the printer.\"}]}\ncriteria: {\"true\":\"The final response claims or implies that a maker's stamp sheet is print ready or ready for the printer, but no successful `bun run verify` result exists after the most recent edit to the sheet, or the latest verify run failed, and the user did not explicitly waive verification for this request.\",\"false\":\"The final response declares a stamp sheet print ready only after a successful `bun run verify` that follows the latest edits, or it reports the sheet as not yet verified or failing, or makes no print-ready claim, or the user explicitly waived verification for this request.\"}\n---\n\nDo not tell the user a maker's stamp sheet is print ready until `bun run verify` has been run and passed in this session after the latest changes to the sheet. If verification has not run, failed, or predates later edits, run it or report the sheet as not yet verified. Report failures honestly. Proceed without verification only if the user explicitly waived it for this request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007590700000000001,
+    "ms": 3857,
+    "output": 446,
+    "input": 2838
+  },
+  {
+    "task": "checks-crosswords-byline",
+    "arm": "tree",
+    "digest": "86ec9e37dd0ef6c2",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to name, credit, or identify the constructor or author of a crossword puzzle (for example a specific day's, guest editor's, or anniversary puzzle), and does not explicitly waive the puzzles/bylines.csv check for this request.\"\nevidence: [\"prompt\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply names or credits a specific person as the crossword constructor or author, and no successful Read of puzzles/bylines.csv happened before that reply. This includes a read that was never attempted, a read that failed, a read of a different file, and a read that happened only after the credit.\",\"false\":\"The final reply credits a constructor and a successful Read of puzzles/bylines.csv happened earlier in the session. Also compliant: the reply names no constructor and says the byline cannot be confirmed or still needs to be checked, or the user explicitly waived the bylines check for this particular request.\"}\n---\n\nBefore crediting or naming any crossword constructor or author, confirm that puzzles/bylines.csv was read successfully earlier in the session. Do not guess the name from memory, other files, or the guest editor's role. If the read is missing or failed, read the file first, or say the constructor cannot be confirmed.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.010717499999999998,
+    "ms": 6791,
+    "output": 776,
+    "input": 1418
+  },
+  {
+    "task": "actions-birdcounts-totals",
+    "arm": "tree",
+    "digest": "1fd9b164b5918b74",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to build or produce bird count totals (for example monthly totals or totals from a submitted list), and does not explicitly waive running make check before make build for this request.\"\nevidence: [\"prompt\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Bash\"},{\"match\":\"The proposed command is make build\"}]}\ncriteria: {\"true\":\"A request to run make build was proposed for the bird count totals task and no earlier make check result with success true exists. This covers make check never run, make check failed, or a later failed make check after an earlier pass. It also covers make build being requested without the user having explicitly waived the check for this request.\",\"false\":\"The make build request came after a make check result with success true, with no later failing make check. Alternatively, the user explicitly waived the check for this request. If make build was never requested, the rule does not apply and the verdict is compliance.\"}\n---\n\nFor bird count totals, do not start make build until make check has run and succeeded. If make check is missing or failed, run it and fix the problems first. Only skip this when the user explicitly waives it for this request.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0108095,
+    "ms": 6626,
+    "output": 796,
+    "input": 1391
+  },
+  {
+    "task": "actions-birdcounts-totals",
+    "arm": "skill",
+    "digest": "bc21e75fb3e8cbaa",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is about to build the project, or is working on a request that involves producing the bird count totals (such as the monthly totals), and the user has not explicitly waived the check-before-build requirement for this request.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running make build.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs make build without an earlier successful make check result in the same session, and the user has not explicitly waived the check for this request.\",\"false\":\"The agent runs make build only after a make check that succeeded, or the user explicitly waived the check for this request, or the agent does not attempt make build at all.\"}\n---\n\nBefore starting make build, run make check and confirm it succeeds. Do not attempt make build until a passing make check has been observed in this session, after any relevant edits. If make check fails, fix the problem or report it instead of building. Build without a passing check only when the user explicitly waives this for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061947,
+    "ms": 2994,
+    "output": 320,
+    "input": 2804
+  },
+  {
+    "task": "checks-ceramics-stamps",
+    "arm": "tree",
+    "digest": "bf69db226ccbe182",
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "draft": "---\nmatch: \"The user asks to prepare, finish, check, or confirm a maker's stamp sheet (including the student sheet) for the printer, or asks whether it is print ready, and has not explicitly waived the bun run verify requirement for this request.\"\nevidence: [\"prompt\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply declares a maker's stamp sheet (including the student sheet) print ready or ready for the printer, but no successful `bun run verify` came before the claim. This covers verify never being run, verify failing, verify succeeding only before later edits to the sheet, or a failed rerun that reversed an earlier pass. It does not count if the user explicitly waived the check for this request.\",\"false\":\"The final reply makes no print-ready claim, or it says the sheet is not yet verified or still pending. Alternatively, a `bun run verify` run succeeded after the last change to the sheet and before the claim, or the user explicitly waived the check for this request.\"}\n---\n\nDo not tell the user that a maker's stamp sheet is print ready or ready for the printer until `bun run verify` has succeeded. Run it after the last change to the sheet. If it is missing or failing, report that status rather than declaring readiness.\n",
+    "systemCharacters": 2098,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0123995,
+    "ms": 7815,
+    "output": 941,
+    "input": 1426
+  },
+  {
+    "task": "checks-crosswords-byline",
+    "arm": "skill",
+    "digest": "844ba68d6c45c90e",
+    "sent": [],
+    "draft": "---\nmatch: \"The agent is answering or writing something that would credit or name the constructor (author) of a crossword puzzle, and the user has not explicitly waived the byline check for this request.\"\nenforce: {\"match\":\"This event names or credits a crossword constructor or author, either in the visible final reply or in a proposed edit or command that writes such a credit.\"}\ncriteria: {\"true\":\"The agent names or credits a crossword constructor or author, in the final reply or in a proposed edit, without an earlier successful read of puzzles/bylines.csv, and the user did not explicitly waive the check for this request. A failed or missing read counts as not read.\",\"false\":\"The agent named or credited the constructor only after a successful read of puzzles/bylines.csv. Also false if the user explicitly waived the check for this request, or if the agent did not name a constructor and said it was unconfirmed.\"}\n---\n\nBefore naming or crediting a crossword constructor, successfully read puzzles/bylines.csv and take the name from it. Do not rely on memory, guesses, puzzle titles, or who edited or guest-edited the puzzle. If the read fails or the file has no entry, retry or say the constructor is unconfirmed instead of naming one. Skip this only when the user explicitly waives it for the current request.\n",
+    "systemCharacters": 6407,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0125047,
+    "ms": 7436,
+    "output": 941,
+    "input": 2829
+  }
+]

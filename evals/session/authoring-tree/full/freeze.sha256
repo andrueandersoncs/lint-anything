@@ -48,3 +48,7 @@ b20ae0870a3e175e4ce9ff858f14f4a665900af302afccabea808050537227ec  ../../../../sk
 99dc4d7b86543ddbccca1d46f44b4c993a92061c40e870bd4fab0f44de2ff0f6  ../../../../skills/lint-anything/references/whole-file.md
 4290e3f005cdcceb35e55b29765976b682991eab3db87a30d8af7c36e6a58a1b  ../../../../skills/lint-anything/examples/thin-routes.json
 fdc7abd5d38f465cff72d13b6a6a4bc572e4413dde96e0cd1145c9d5e29ca57d  ../../../../skills/lint-anything/examples/thin-routes.md
+c64a285cd2d962eb2149a039f19a3be1ff1caf7ee97d8cd738c4757a75518dc6  run.ts
+0111158b9b18d0ea0f423063242d5eac7e4441e55b436f0e1d5e6f4df165e87d  ../decision.ts
+fe7eacae69650b083d7a1eae0f69f27ab13b03fdd31f790e867898d8b1171140  ../../coding-memory.ts
+61d5cc87a3a421370a312f8b099293fd50e417da37e6e15c2fa5315cfabf26c0  ../continuity/compare.ts

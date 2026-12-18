@@ -19,6 +19,7 @@ export function save(path:string, data:unknown) {
 
 export async function recorded(name:string):Promise<import("../../../session/model.ts").Ask> {
   const file = Bun.file(here(name + ".json"))
+  const allowMissing = name === "routing" || name === "full/routing"
   type Batch = {scores:(number|null)[]; requests:number|null; tokens:number|null}
   const batches:Record<string,Batch> = await file.exists() ? await file.json() : {}
   const layer = live ? DecisionModel.layerFor(endpointTarget({model, url,
@@ -35,19 +36,19 @@ export async function recorded(name:string):Promise<import("../../../session/mod
       }).pipe(Effect.provide(layer), Effect.timeout(5000))).catch(error => {
         // Preserve unavailable guidance in authoring comparisons. An offline
         // rerun must use the same missing answer, even if service has recovered.
-        if (name !== "routing") throw error
+        if (!allowMissing) throw error
         return {scores:questions.map(()=>null), requests:null, tokens:null}
       })
       save(file.name!,batches)
     }
     const batch = batches[key]!
-    if (batch.scores.length !== questions.length || (name !== "routing" && batch.scores.includes(null)))
+    if (batch.scores.length !== questions.length || (!allowMissing && batch.scores.includes(null)))
       throw Error("Incomplete decision")
     return batch.scores.map(s => s ?? undefined)
   }
 }
 
-export async function provider(name:string) {
+export async function provider(name:string, host:import("../../../session/types.ts").Host = "codex") {
   const ask = await recorded(name)
   return async (rules:Rule[], events:Event[]) => {
     const session = hash(JSON.stringify(events))
@@ -58,7 +59,7 @@ export async function provider(name:string) {
       const event = {...step}
       advance(state,event)
       const checks:string[] = []
-      const {reply,decisions,observations} = await assess({host:"codex",session,event},
+      const {reply,decisions,observations} = await assess({host,session,event},
         {session,state,id:hash(session+i),prior:[],revision:i+1},rules,async (evidence,questions) => {
           checks.push(hash(JSON.stringify({model,url,evidence,questions})))
           return ask(evidence,questions)

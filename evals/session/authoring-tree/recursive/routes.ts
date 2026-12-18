@@ -1,4 +1,5 @@
 import { assess, header } from "../../../../session/assessment.ts"
+import { selectGuidance } from "../../../../session/guidance.ts"
 import { reviewCompatibility, withCompatibility } from "../../../../session/compatibility.ts"
 import { respond } from "../../../../session/hosts.ts"
 import { model } from "../../incremental-plan.ts"
@@ -13,6 +14,7 @@ const ask = withCompatibility(await recorded("recursive/route-scores"),model,new
 const approved = await reviewCompatibility(rules,ask)
 type Route = {sent:string[],matched:string[]}
 const result:Record<string,Route> = {}
+const delivered:Record<string,string[]> = {}
 const cases = [...tasks,...controls.map((prompt,i)=>({id:"control-"+(i+1),prompt})),...supplement]
 let cursor=0
 async function worker(){
@@ -28,7 +30,11 @@ async function worker(){
     const bodies=rules.filter(r=>sent.includes(r.id)).map(r=>r.body)
     if ((response?.hookSpecificOutput?.additionalContext??"")!==(sent.length?header+bodies.join("\n"):""))
       throw Error("Unexpected delivery "+id)
-    result[id]={sent,matched:decisions.filter(d=>d.applicable&&rules.some(r=>r.id===d.id&&r.body)).map(d=>d.id)}
+    const matched=decisions.filter(d=>d.applicable&&rules.some(r=>r.id===d.id&&r.body)).map(d=>d.id)
+    // Recover the pre-ranking study with the same eligible set. Retain the
+    // actual host selection separately for validating the allocation trial.
+    result[id]={sent:[...selectGuidance(rules,new Set(matched))],matched}
+    delivered[id]=sent
   }
 }
 await Promise.all(Array.from({length:3},worker))
@@ -61,3 +67,8 @@ console.log("Whole graph compatibility",approved)
 for (const cohort of [await Bun.file(file("../full/deliveries")).json(),result])
   console.table([2000,4000,6000,8000,Infinity].map(n=>budget(cohort,n)))
 console.log("Supplement",supplement.filter(t=>result[t.id]!.sent.includes(t.required)).length,"of",supplement.length)
+const { selections } = await import("./priority.ts")
+for (const {id} of tasks)
+  if (!Bun.deepEquals(delivered[id],selections[id]!.sent)) throw Error("Host selection differs from ranked plan "+id)
+console.log("Production supplement",supplement.filter(t=>delivered[t.id]!.includes(t.required)).length,"of",supplement.length)
+console.log("Production controls with guidance",Object.keys(delivered).filter(id=>id.startsWith("control-")&&delivered[id]!.length).length)

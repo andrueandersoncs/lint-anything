@@ -2,14 +2,15 @@ import { Schema } from "effect"
 import { Id, ruleFile } from "./learning-store.ts"
 import { rootCondition } from "./maintenance.ts"
 import type { Ask } from "./model.ts"
-import { validate } from "./rules.ts"
+import { isGuard, validate } from "./rules.ts"
 import type { Rule } from "./types.ts"
 
 export const Refactor = Schema.Struct({ action: Schema.Literal("refactor"), id: Id, children: Schema.NonEmptyArray(Id) })
 export const Restructure = Schema.Struct({
   action: Schema.Literal("restructure"), id: Id,
   routes: Schema.NonEmptyArray(Schema.Struct({
-    id: Id, match: Schema.NonEmptyString, parents: Schema.Array(Id),
+    id: Id, match: Schema.String, parents: Schema.Array(Id),
+    when: Schema.optional(Schema.declare(isGuard)),
     evidence: Schema.optional(Schema.NonEmptyArray(Schema.Literals(["prompt", "request", "result", "stop"])))
   })),
   remove: Schema.optional(Schema.Array(Id))
@@ -37,12 +38,12 @@ export function organize(before: Rule[], change: Change) {
   } else if (change.action === "restructure") {
     // Preserve every obligation. New nodes can only route. Never silently
     // remove a leaf, update its criteria, or erase a conflict or dependency.
-    for (const { id, match, parents, evidence } of change.routes) {
+    for (const { id, match, parents, evidence, when } of change.routes) {
       const current = old.get(id)
       if (current && evidence && !Bun.deepEquals(current.evidence?.toSorted(), evidence.toSorted()))
         throw new Error("Keep existing evidence dependencies unchanged")
       const node = current ?? { id, body: "", evidence: evidence && [...evidence] }
-      updates.push({ ...node, match, parents: parents.length ? [...parents] : undefined })
+      updates.push({ ...node, match, when: when ?? current?.when, parents: parents.length ? [...parents] : undefined })
     }
     for (const key of change.remove ?? []) {
       if (!old.has(key) || old.get(key)!.criteria) throw new Error("Only routing nodes can be removed")

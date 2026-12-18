@@ -3,6 +3,7 @@
 import { matches } from "../../../../session/engine.ts"
 import { reviewCompatibility, withCompatibility } from "../../../../session/compatibility.ts"
 import { assess } from "../../../../session/assessment.ts"
+import { selectGuidance } from "../../../../session/guidance.ts"
 import { hash } from "../../../../session/rules.ts"
 import type { Ask } from "../../../../session/model.ts"
 import type { Rule } from "../../../../session/types.ts"
@@ -42,9 +43,11 @@ for (const name of ["previous","first-use","review"] as const) {
   for (const {id,prompt} of cases) {
     const event = {kind:"prompt" as const, text:prompt}
     const state = {events:[event],seen:[],active:[]}
-    const { observations, decisions } = await assess({host:"claude",session:id,event},
+    const { decisions } = await assess({host:"claude",session:id,event},
       {session:id,state,id,prior:[],revision:1},rules,ask,model,{model,matches:new Map()})
-    const sent = observations.filter(o=>o.disclosed).map(o=>o.rule)
+    // Hold allocation constant at the original filename ordering to
+    // isolate compatibility from the subsequent ranking experiment.
+    const sent = [...selectGuidance(rules,new Set(decisions.filter(d=>d.applicable).map(d=>d.id)))]
     if (!Bun.deepEquals(sent,old[id]?.sent)) {
       if (name === "previous") throw Error("Changed baseline " + id)
       changes[id] = sent

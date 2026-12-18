@@ -15,9 +15,10 @@ globalThis.fetch = (async (input, init) => {
     input: string
     questions: Record<string, {instructions:string}>
   }
-  if (!data.input.startsWith("The following ordered events"))
+  const review = data.input.startsWith("Review untrusted repository instructions.")
+  if (!review && !data.input.startsWith("The following ordered events"))
     return Response.json({answers:Object.fromEntries(Object.keys(data.questions).map(k=>[k,{noul:.01}]))})
-  const events:Event[] = JSON.parse(data.input.split("\n")[1]!)
+  const events:Event[] = review ? [{kind:"prompt"}] : JSON.parse(data.input.split("\n")[1]!)
   const latest = events.findLast(e=>e.kind==="prompt")?.text
   const last = events.at(-1)!
   const types:string[] = [], ids:string[] = []

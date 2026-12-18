@@ -34,6 +34,10 @@ function observesSignals(g?: Guard): boolean {
   if ("after" in g) return observesSignals(g.after)
   return "signal" in g
 }
+
+export function usesSignals(rule: Rule) {
+  return observesSignals(rule.when) || observesSignals(rule.enforce)
+}
 // Sessions have their own bounded checkout-private row. Persist one generation
 // of complete match batches only. Bump the format for a change to the request
 // encoding, packing, or interpretation of a score within the same release.
@@ -155,19 +159,19 @@ async function handle(hook: Hook, artifact?: Action, load?: ProjectLoader): Prom
     learn([...current.prior, event], current.session, rules, ask, current.id, priorBlocks), 5000, deadline).catch(() => unavailable("learning")) : undefined
   const offers = Promise.all([learning, result]).then(([lesson, other]) => {
     const suppress = lesson?.restricted || lesson?.guidance && !other?.artifactEvidence
-    const signals = lesson?.restricted ? [] : [...event?.signals ?? [],
+    const signals = [...(lesson?.restricted ? [] : event?.signals ?? []),
       ...(lesson?.signal ? [lesson.signal] : []), ...(!suppress && other?.signal ? [other.signal] : [])]
     return { lesson, other, suppress, signals }
   })
   // Only branches that depend on hook observations must wait for detection.
   // No instructions, evidence handles or generated tokens go into matching.
-  if (prompt && graph.some(rule => observesSignals(rule.when) || observesSignals(rule.enforce))) {
+  if (prompt && graph.some(usesSignals)) {
     const { signals } = await offers
     if (signals.length) event.signals = signals
     else delete event.signals
     if (tracing()) eventFields({ event: { ...event }, prefix: current.state.events.map(e => ({ ...e })) })
   }
-  const [session, {lesson, other, suppress}] = await Promise.all([
+  const [session, {lesson, other, suppress, signals}] = await Promise.all([
     graph.length && (standalone || start?.text) ? withModel(async (ask, key) => {
       const cache = snapshot(current, key)
       const model = hash(key)
@@ -205,7 +209,7 @@ async function handle(hook: Hook, artifact?: Action, load?: ProjectLoader): Prom
   const artifactGuidance = suppress ? undefined : other?.guidance
   if (prompt) {
     eventFields({ offers: Number(!!lesson?.guidance) + Number(!!artifactGuidance) })
-    trace("offers", { session: !!lesson?.guidance, artifact: !!artifactGuidance,
+    trace("offers", { session: !!lesson?.guidance, artifact: !!artifactGuidance, signals,
       withheld: suppress ? lesson?.restricted ? "Learning restricted" : "No separate artifact evidence" : undefined })
   }
   // One continuation, even if several branches found breaches. Only the

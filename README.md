@@ -82,11 +82,25 @@ Shared children make the hierarchy a directed acyclic graph. The review helper r
 
 ### Incremental matching
 
-The first event starts with no saved scores. On later events the matcher can reuse a complete group of applicability scores when the model, ordered questions and evidence are unchanged in the same turn. A new prompt, incomplete history or model cascade prevents reuse. Compatibility and enforcement checks always use fresh evidence. In experiments, “full traversal” means running this matcher with score reuse disabled at every event. It still skips branches whose parent paths were ruled out.
+The first event starts with no saved scores. On later events the matcher can reuse a complete group of applicability scores when the model, ordered questions, available parent paths and evidence are unchanged in the same turn. A new prompt, incomplete history or model cascade prevents reuse. In experiments, “full traversal” means running this matcher with applicability score reuse disabled at every event. It still skips branches whose parent paths were ruled out.
+
+The [review helper](session/review-session.ts) checks whether instructions can be followed together before activation. When one request can cover the whole set, unanimous approval also covers subsets. If the graph is too large, manually installed or unresolved, the hook checks the combination that actually matches on first use. It keeps the scores in the private checkout cache, tied to the model and rule versions including parent paths. Explicit conflicts still suppress the affected instructions. A configured cascade still checks compatibility in context. The current human request and any waivers always matter, and the agent's behavior is checked afresh.
 
 Declare `evidence: [prompt]` when only the human request determines relevance. Use `request`, `result` and `stop` for proposed operations, outcomes and final answers. Human messages and the evidence required by every ancestor are always included. A read can leave the PR match unchanged while an edit result activates a new verification step. Omit `evidence` when unsure. That branch will use the entire available history.
 
+When eligible instructions exceed the 4,000-character allowance, the strongest matches get space first. The hook includes whole instructions and breaks ties in filename order. All applicable rules still participate in enforcement.
+
 ### Guidance and enforcement
+
+A branch can open as new evidence arrives. For example, the following routing node matches once the history helper has found candidate lessons. A rule under it can explain how to look for independent support. A proposal to run the helper, an empty result and a failed command all leave the branch closed.
+
+```markdown
+---
+when: {signal: history-seeds}
+---
+```
+
+`when` gates this path through the graph. A shared child can still qualify through another parent. If a rule also has a natural-language `match`, both conditions must hold on this path. An instruction with criteria always needs a `match`. A routing node can use just `when`. Review the [observations and example format](skills/lint-anything/references/session.md#draft-and-verify) and the [recursive delivery experiment](evals/session/authoring-tree/recursive/README.md).
 
 Use `match` to decide **when the agent needs the instruction**. Add an optional `enforce` condition to decide **when to judge the agent's behavior**. For example, an agent investigating a failed deployment can receive guidance immediately. The following rule checks the final report only after a deployment has actually failed.
 

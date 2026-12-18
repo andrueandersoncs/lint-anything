@@ -108,6 +108,11 @@ function describe(file: Life, guardPreview?: GuardPreview) {
     const fields = Bun.YAML.parse(header[1]!) as Record<string, unknown>
     if (file.stage === "candidate") return evidence(file, fields)
     if (typeof fields.match === "string" && fields.match.length <= 2000) file.condition = redactViewer(fields.match)
+    if (file.family === "session" && fields.when !== undefined) {
+      const guard = guardPreview?.(fields.when)
+      file.condition = [guard ? redactViewer(guard) : "Entry condition unavailable", file.condition]
+        .filter(Boolean).join(" and ")
+    }
     if (Array.isArray(fields.parents) && fields.parents.length <= 100 &&
       fields.parents.every(id => typeof id === "string" && /^[a-z0-9][a-z0-9_-]{0,79}$/.test(id)))
       file.parents = fields.parents.map(id => redactViewer(id))

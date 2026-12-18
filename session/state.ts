@@ -13,7 +13,8 @@ interface Opportunity {
   target?: string
   settled?: boolean
   disclosed?: boolean
-  pending?: boolean
+  // Older pending disclosures stored true without a match score.
+  pending?: true | number
   intervention?: { index: number; target?: string; model: string; stage: "request" | "stop" }
 }
 
@@ -222,7 +223,10 @@ export function consumePending(state: State, rules: Rule[], versions: Map<string
     const op = group.find(o => o.pending)
     if (op && !group.some(o => o.disclosed)) waiting.set(rule.id, op)
   }
-  const selected = selectGuidance(rules, new Set(waiting.keys()))
+  const selected = selectGuidance(rules, new Set(waiting.keys()), id => {
+    const pending = waiting.get(id)?.pending
+    return typeof pending === "number" ? pending : 0
+  })
   for (const rule of rules) {
     if (!selected.has(rule.id)) continue
     const op = waiting.get(rule.id)!

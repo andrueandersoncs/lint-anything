@@ -52,11 +52,13 @@ export function matchExamples(...sources: (string | undefined)[]) {
 }
 
 export function reviewEvidence(ask: Ask): Ask {
-  return async (state, questions) => {
+  const checked: Ask = async (state, questions) => {
     const answers = await ask(state, questions)
     if (answers.length !== questions.length || answers.includes(undefined)) throw new Error("Unavailable review evidence")
     return answers
   }
+  checked.model = ask.model
+  return checked
 }
 
 // A new sibling can change compatibility or a whole batch of questions,

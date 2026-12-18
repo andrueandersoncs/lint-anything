@@ -1,5 +1,6 @@
 // Exploratory allocation of exactly the same eligible bodies. These
-// rankings change neither match semantics nor the production selection.
+// rankings leave match semantics unchanged. routes.ts separately verifies
+// the production hook against the selected 0.8 ranked configuration.
 import { matches, type Match } from "../../../../session/engine.ts"
 import { reviewCompatibility, withCompatibility } from "../../../../session/compatibility.ts"
 import { selectGuidance } from "../../../../session/guidance.ts"

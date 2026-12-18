@@ -7,9 +7,9 @@ import { incomplete, type Options } from "../session/engine.ts"
 import type { Ask } from "../session/model.ts"
 import { hash, isGuard, projectRoot, validate } from "../session/rules.ts"
 import { describeGuard } from "../session/enforcement.ts"
-import { assess, correction, header } from "../session/runtime.ts"
+import { assess, correction, header, usesSignals } from "../session/runtime.ts"
 import { advance, consumePending, restoreIntervention, type State } from "../session/state.ts"
-import type { Decision, Reply, Rule } from "../session/types.ts"
+import type { Decision, Event, Reply, Rule } from "../session/types.ts"
 import {
   configuredModel, configuredSecondaryTarget, configuredTarget, DecisionModel, endpointTarget,
   planRequests, type Question, type Target
@@ -101,6 +101,8 @@ function prepare(records: TraceEvent[], input: unknown) {
       throw new ReplayError("Edit each recorded rule at most once, keeping its original ID.")
     if (rule.enforce !== undefined && (rule.project || !rule.criteria || !isGuard(rule.enforce)))
       throw new ReplayError("Use a single condition per node in the enforcement guard of a session rule. Check its operators, values and nesting.")
+    if (rule.when !== undefined && (rule.project || rule.id === projectRoot || !isGuard(rule.when)))
+      throw new ReplayError("Use a valid branch entry condition on a session rule or routing node.")
     replacements.set(rule.id, rule)
   }
   for (const route of routes) {
@@ -312,6 +314,7 @@ async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, 
   let previous: Answers = new Map()
   let scores = new Map<string,number>()
   const reviews = new Map<string, number[]>()
+  const observations = new WeakMap<Event, readonly string[]>()
   let gap = false
   let diverged = false
   const uncertainRechecks = new Set<string>()
@@ -411,6 +414,17 @@ async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, 
       gap = state.events.length > 1 || state.events[0]?.kind !== "prompt"
       row.notes.push("Restored the recorded evidence window. Prior disclosures may be unavailable.")
     }
+    // When no branch observed learning at capture time, detection ran in
+    // parallel with matching. Keep its observations separate from the
+    // recorded prefix so an unchanged replay uses the exact model input.
+    if (event.kind === "prompt") {
+      const signals = record.steps.find(s => s.kind === "offers")?.signals
+      if (Array.isArray(signals)) observations.set(state.events.at(-1)!, signals)
+      else if (rules?.some(usesSignals) && !record.rules?.some(usesSignals)) {
+        gap = true
+        row.notes.push("The original hook did not record learning observations for this prompt.")
+      }
+    }
     // The hook skips assessment when there are no session rules. In a
     // selector-only project that is a known empty result until Stop. New
     // routing conditions still have to see the prompt and operations.
@@ -493,9 +507,17 @@ async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, 
         row.versions = snapshot.versions
       }
     }, async () => {
+      const prefix = state.events
+      if (rules.some(usesSignals) && !record.rules?.some(usesSignals)) {
+        state.events = prefix.map(e => {
+          const signals = observations.get(e)
+          return signals?.length ? { ...e, signals } : e
+        })
+      }
       const result = await assess({ host, session, event, followUp: record.followUp },
         { session, revision: record.revision ?? 0, id: record.delivery ?? id, state, prior: [] },
         rules, reviewer ? withCompatibility(ask, model, reviews) : ask, model, cache, plan.thresholds)
+      state.events = prefix
       const candidate = outcome(result.decisions, result.observations.filter(o => o.disclosed).map(o => o.rule), result.reply)
       await projectOutcome(record, original, candidate, row, plan, ask)
       return candidate

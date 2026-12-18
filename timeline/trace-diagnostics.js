@@ -230,8 +230,8 @@ function groupName(ask, rules) {
   if (!targets.length) return ask.source === "session" ? "Session checks" : "Source “" + ask.source + "”"
   const ids = [...new Set(targets.map(t => t[2]))]
   const subjects = ids.slice(0, 2).map(id => checkSubject(rules, id))
-  const purpose = targets[0][1] === "Match" ? "" : targets[0][1] === "Compatible" ? "Compatibility · " :
-    targets[0][1] === "Guard" ? "Enforcement conditions · " : "Agent behavior · "
+  const purpose = targets[0][1] === "Match" ? "" : ["Compatible","Conflict"].includes(targets[0][1]) ? "Compatibility · " :
+    targets[0][1] === "Guard" ? "Conditions · " : "Agent behavior · "
   return purpose + subjects.join(" + ") + (ids.length > 2 ? " + " + (ids.length - 2) + " more" : "")
 }
 

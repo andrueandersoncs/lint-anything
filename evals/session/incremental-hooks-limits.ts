@@ -47,11 +47,15 @@ async function exercise(routes:number, leaves:number, eligible:boolean, chain=fa
     const privateDir = home+"/.cache/lint-anything/feedback"
     const file = new Bun.Glob("*.sqlite").scanSync(privateDir).next().value
     const obsolete = label==="after interrupt"
-    const db = new Database(privateDir+"/"+file,{readonly:!obsolete})
+    // A warm approval no longer asks the provider. Evict it only in this
+    // disposable database to force an actual stalled review on the next event.
+    const evict = production && total === 1012 && label === "read"
+    const db = new Database(privateDir+"/"+file,{readonly:!obsolete && !evict})
     const row = db.query<{state:string},[string]>("SELECT state FROM live WHERE id=?").get(hash("codex:"+session_id))
     // Simulate an upgrade with identical prompts, graph, provider and questions.
     if (obsolete) db.run("UPDATE live SET state=json_set(state,?,'previous') WHERE id=?",
       ["$."+field+".format",hash("codex:"+session_id)])
+    if (evict) db.run("DELETE FROM compatibility")
     db.close()
     if (!row) throw Error("Missing session")
     const cache = JSON.parse(row.state)[field]

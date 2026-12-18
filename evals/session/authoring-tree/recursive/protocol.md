@@ -9,7 +9,3 @@ Use the earlier plain-text contract for the new hierarchy. Generate one fresh Cl
 ## Second development pass
 
 Preserve the first run at Git commit `08a8adc`. Repeat the same comparisons after fixing closed parent paths, invalidating incremental scores on path changes and clarifying branch wording. Keep the same instruction bodies, relevance labels, controls, native tasks and target slots. We have seen all of these tasks. This measures progress on specific failure modes. It cannot establish generalization. Use a new blind grader, comparing all three arms together. Retain unchanged provider decisions keyed by exact inputs for the routing and helper comparisons. Generate new plans for all 24 tasks and start 12 new native conversations.
-
-## Allocation follow-up
-
-After inspecting [priority.ts](priority.ts), we selected the same 0.8 match threshold with highest matching scores first for a further exploratory comparison. Use the full existing 4,000 characters, skip bodies that do not fit and display selected bodies in the original rule order. Freeze the original and ranked selections before authoring. Obtain 24 fresh Claude Code plans with these contexts and independently grade them blind alongside the second recursive run's 24 plans. Compute paired task differences and separately show the subset for which the selected instructions changed. The examples are development data.

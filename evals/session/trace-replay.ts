@@ -207,7 +207,9 @@ try {
   const unavailable = await replayTrace(records.slice(0,1), { ...live, version: "fixture-unavailable" })
   check(unavailable.missing && unavailable.requests === unavailable.unmetered &&
     unavailable.events[0]?.changed === undefined, "Failed request counted as a verdict")
-  const repeated = Array.from({ length: 130 }, (_, i) => ({ ...records[0]!, id: hash("prompt-" + i) }))
+  // Three match requests per prompt and a single compatibility review.
+  // Keep enough events to cross the cap even after that review is reused.
+  const repeated = Array.from({ length: 180 }, (_, i) => ({ ...records[0]!, id: hash("prompt-" + i) }))
   const capped = await replayTrace(repeated, { ...live, version: "fixture" })
   check(capped.requests === 512 && capped.events[0]?.changed === false &&
     capped.events.at(-1)?.changed === undefined, "Live request cap lost earlier evidence")

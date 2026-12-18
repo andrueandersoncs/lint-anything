@@ -320,8 +320,12 @@ export async function novelPractice(human: string, known: string[], ask: Ask) {
         "Shares any requested step, check or reporting requirement. Count partial coverage and paraphrases.",
         "Clearly unrelated. No part of this instruction could cover the requested work method."))
     ])
-    state = evidence(unique.filter((_, i) => related[i]! > .2))
-    if (!fits(ask, state, followUp)) return false
+    const retained = unique.filter((_, i) => related[i]! > .2)
+    state = evidence(retained)
+    const joint = fits(ask, state, followUp)
+    trace("learning", { family:"session", action: joint ? "Compare possible overlaps together" :
+      "Withhold invitation because possible overlaps exceed the provider limit", subjects:unique.length, retained:retained.length })
+    if (!joint) return false
   }
   const scores = await ask(state, [question("Live novelty: Does the human require an independent practice beyond those already covered?",
     "At least one clearly distinct requirement about how to do the work.",
@@ -407,10 +411,8 @@ export async function learn(events: Event[], session: string, rules: Rule[], ask
 
 async function handoff(result: Classification, session: string, rules: Rule[], ask: Ask, prompt?: string): Promise<Lesson | undefined> {
   let memory: Promise<Subject[]> | undefined
-  const choices = () => memory ??= subjects(rules, session).then(items => {
-    if (items.some(s => !screened(s.principle, 2000))) throw new Error("Unavailable practice context")
-    return items
-  })
+  // Already parsed instructions and proposals aren't host message envelopes.
+  const choices = () => memory ??= subjects(rules, session)
   const objections: Subject[] = []
   const found = await resolveFeedback(result, choices, ask, objections)
   trace("learning", { family: "session", rule: found?.id, action: found?.action ?? "Check for a distinct practice",

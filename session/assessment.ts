@@ -58,9 +58,10 @@ export async function assess(hook: Hook, delivery: Delivery, rules: Rule[], ask:
     if (prior.result === "yes") interventions.set(rule, "event " + (earlier.index + 1) + " (1-based)")
   }
   const graph: Options["graph"] = !review && tracing() ? new Map() : undefined
+  const priorities = new Map<string,number>()
   const blocked = new Set<string>()
   const options = { interventions, recovery, followUp: hook.followUp, blocked, incremental, thresholds,
-    graph, select: review ? undefined : select }
+    graph, priorities, select: review ? undefined : select }
   // Isolate the verdict axis using the author's applicability labels.
   // The subsequent combined review must pass with actual matching enabled.
   const decisions = review === "criteria" ? await checkApplicable(rules, events, ask,
@@ -78,7 +79,8 @@ export async function assess(hook: Hook, delivery: Delivery, rules: Rule[], ask:
   const block = blocked.size > 0
   if (block && stage === "request" && !review) event.denied = true
   const sentRules = new Set([...active].filter(([,group]) => group.some(op => op.disclosed)).map(([id]) => id))
-  const send = !missing && !block && canGuide(hook) ? selectGuidance(rules, undisclosed(instructions, sentRules)) : undefined
+  const send = !missing && !block && canGuide(hook) ?
+    selectGuidance(rules, undisclosed(instructions, sentRules), id => priorities.get(id) ?? 0) : undefined
   for (const decision of instructions) {
     const rule = byId.get(decision.id)!
     const v = versions.get(rule.id)!
@@ -133,7 +135,7 @@ export async function assess(hook: Hook, delivery: Delivery, rules: Rule[], ask:
       guidance.push(rule.body)
       opportunity.disclosed = true
     } else if (hook.host === "antigravity" && !missing && !block && !sent && stage !== "stop") {
-      opportunity.pending = true
+      opportunity.pending = priorities.get(rule.id) ?? true
     }
     if (intervened && (stage === "stop" || stage === "request")) {
       if (!opportunity.intervention || stage === "stop") violations.push(rule.body)

@@ -581,6 +581,34 @@ The [delivery comparison](../evals/session/authoring-tree/delivery/README.md) us
 
 The [full skill comparison](../evals/session/authoring-tree/full/README.md) measures instruction coverage, automatic selection, native helper execution and the effect of installing the experimental rules on live learning. The comparison keeps the executable helpers available.
 
+### Learning during matching · December 18, 2026
+
+**User · annotation `2b766217-80d7-40a5-8453-00d07d488fa7`**
+
+> I agree. In fact, I think it makes more sense to establish compatibility once up front when a rule is created rather than asking the decision model to make that choice every time
+
+**User · annotation `70d6046b-8095-4b12-b14b-6febb31a1b64` on the privacy filter**
+
+> ok remove the privacy filter, that was always "iffy" but now I'm convinced. This is not something we want to care about. Our users are already consenting users, they know what they're getting into when they send their data to inference providers.
+
+**User · annotation `4cae518a-5a80-4413-bfa5-2139149fd2a7`**
+
+> yes, generalized solutions only in the production implementation.
+
+**Codex · proposed experiment**
+
+> Make relevant learning events and helper outcomes observable to matching.
+> Reorganize instructions around increasingly specific situations and evolving evidence.
+> Fix the learning suppression defects.
+> Reevaluate compatibility checking and guidance budgeting empirically.
+> Repeat the blind and native execution comparisons, including multi-turn workflows.
+
+**User · annotation `292e3c64-fc13-4b0c-8bdf-13f1b26151aa`**
+
+> yes
+
+The [experiment and implementation notes](../evals/session/authoring-tree/recursive/README.md) distinguish the runtime changes from the experimental rule library. The content-filter decision supersedes earlier heuristic screening of eligible session text. History access still requires consent for the selected sources and scope.
+
 ### Learning from feedback
 
 **[Codex](design-session.md#message-3-codex)**

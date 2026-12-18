@@ -12,22 +12,30 @@ function difference(changes: number[]) {
 type Grade = {number:number,points:number[],reason:string}
 import { answers } from "./plans.ts"
 import { tasks } from "../full/holdout.ts"
-const grades:Grade[] = await read("grades")
-if (grades.length !== answers.length) throw Error("Missing grades")
-const results = answers.map((r,i)=>{
-  const g = grades.find(g=>g.number===i+1)
-  if (!g || !g.reason || g.points.length!==3 || g.points.some(p=>p!==0 && p!==1) ||
-    (!!r.failure!==!r.draft) || (r.failure && sum(g.points))) throw Error("Invalid grade "+(i+1))
-  return {...r,score:sum(g.points)}
-})
-const arms = ["original","tree","recursive"]
-const scores = arms.map(arm=>{
-  const rows = tasks.map(({id})=>results.find(r=>r.arm===arm && r.task===id)!)
-  const points = rows.map(r=>r.score)
-  console.log(arm,{points:sum(points),complete:points.filter(x=>x===3).length,
-    failed:rows.filter(r=>r.failure).length,characters:sum(rows.map(r=>r.characters))})
-  return points
-})
-for (const [i,j] of [[1,0],[2,1],[2,0]] as const)
-  console.log(arms[i]+" minus "+arms[j], difference(scores[i]!.map((s,k)=>s-scores[j]![k]!)))
-for (const [k,{id}] of tasks.entries()) console.log(id,...scores.map(a=>a[k]))
+import { comparison } from "./rank.ts"
+async function evaluate(answers:typeof comparison, arms:string[], name:string) {
+  const grades:Grade[] = await read(name)
+  if (grades.length !== answers.length) throw Error("Missing grades")
+  const results = answers.map((r,i)=>{
+    const g = grades.find(g=>g.number===i+1)
+    if (!g || !g.reason || g.points.length!==3 || g.points.some(p=>p!==0 && p!==1) ||
+      (!!r.failure!==!r.draft) || (r.failure && sum(g.points))) throw Error("Invalid grade "+(i+1))
+    return {...r,score:sum(g.points)}
+  })
+  const scores = arms.map(arm=>{
+    const rows = tasks.map(({id})=>results.find(r=>r.arm===arm && r.task===id)!)
+    const points = rows.map(r=>r.score)
+    console.log(arm,{points:sum(points),complete:points.filter(x=>x===3).length,
+      failed:rows.filter(r=>r.failure).length,characters:sum(rows.map(r=>r.characters))})
+    return points
+  })
+  for (let j=0;j<arms.length;j++) for (let i=j+1;i<arms.length;i++)
+    console.log(arms[i]+" minus "+arms[j], difference(scores[i]!.map((s,k)=>s-scores[j]![k]!)))
+  for (const [k,{id}] of tasks.entries()) console.log(id,...scores.map(a=>a[k]))
+  if (name === "rank-grades") {
+    const changed = tasks.map(({id})=>new Set(answers.filter(a=>a.task===id).map(a=>a.digest)).size>1)
+    console.log("Changed selections", changed.filter(Boolean).length, scores.map(a=>sum(a.filter((_,i)=>changed[i]))))
+  }
+}
+await evaluate(answers,["original","tree","recursive"],"grades")
+await evaluate(comparison,["tree","ranked"],"rank-grades")

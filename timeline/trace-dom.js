@@ -10,7 +10,7 @@ export const subjects = { session: "Agent actions and replies", artifact: "Code 
 // Check against the definitions at the time of this event, including replay edits.
 export const isSession = ask => ["session", "replay"].includes(ask.source)
 export const checkTarget = (ask, item) => isSession(ask) &&
-  /^(Match|Compatible|Guard|Violation|Compliance|Resolved) \[([^\]]+)\]/.exec(item.instructions)
+  /^(Match|Compatible|Conflict|Guard|Violation|Compliance|Resolved) \[([^\]]+)\]/.exec(item.instructions)
 export function checkSubject(rules, id) {
   const rule = rules.get(id)
   if (rule?.project) return "Project rule “" + rule.project + "”"

@@ -71,6 +71,19 @@ Work in `.lint-anything/drafts/session/<id>/`. Author `rule.md` with a natural-l
 
 For each condition identify the smallest set of events that can change its relevance. For example, `evidence: [prompt]` suits a convention triggered entirely by a human request. Include `request` for a proposed operation, `result` when completion matters and `stop` for visible claims. If in doubt, omit `evidence` to retain every event. A child inherits ancestor dependencies. Human prompts remain visible and compliance always uses the available ordered sequence. Check that an unrelated read preserves the match and that a relevant change of intent or action ends or reactivates it.
 
+Use `when` to require observable evidence before entering a branch. A routing node can omit `match` when it has a `when` condition. An instruction still requires a natural-language match. A closed branch excludes only that path to a shared child. In a restructure request, use an empty match string for a routing node with only a `when` condition. Keep absent, failed and unrelated events in your examples.
+
+For instance, `when: {signal: practice-ready}` opens a path when the recording helper reports that a session practice is ready for verification. Use the same condition operators as for `enforce`. Model an earlier observation in the same turn with `after`. A signal is evidence, never permission to run a helper or expand history access.
+
+| Event | Available signals |
+| --- | --- |
+| Prompt with learning guidance | `practice-invited`, `practice-record`, `practice-revise`, `practice-conflict`, `artifact-draft`, `artifact-approval`, `artifact-candidate`, `artifact-conflict`, `artifact-miss`, `artifact-exception`, `artifact-false-positive` |
+| First prompt after a startup suggestion | `session-maintenance`, `artifact-maintenance` |
+| Successful linked `lint-anything history` result | `history-seeds`, `practice-leads`, `practice-conflict` |
+| Successful linked `lint-anything review-session` result | `practice-leads`, `practice-conflict`, `practice-ready` |
+
+In a labeled example, put `"signals":["practice-ready"]` on the successful result. Use the same tool name, call ID and reduced operation on its request and result. The adapter recognizes literal Bun calls to installed helpers. An unsupported command form or unavailable output may yield no signal. Leave out raw output and source handles.
+
 When guidance matters before a verdict is possible, put the narrower condition in an optional `enforce` guard on the rule with criteria. Here the agent receives guidance at the prompt and can read files without a verdict. Only a creation request can trigger a new finding.
 
 ```markdown
@@ -93,7 +106,7 @@ For a particular file or command, use the reduced summary visible in the trace. 
 
 `after` requires a strictly earlier event in the same turn. For a report required only after a failed deployment, use `{"all":[{"event":"stop"},{"after":{"all":[{"success":false},{"match":"The operation attempted a deployment."}]}}]}`. Nest another `after` to look earlier than that event. For mandatory prerequisites see [timing](../../../.lint-anything/session/history-order.md).
 
-An unmet or uncertain guard withholds new findings. Guidance and child rules remain unchanged. Prompts alone always await further evidence. A linked correction can still pass outside the guard. It needs both confirmed compliance and confirmation that it resolves the earlier intervention. Check an unrelated operation, a failed retry and a successful correction on development and fresh traces.
+An unmet or uncertain `enforce` condition withholds new findings. Guidance and child rules remain unchanged. Prompts alone always await further evidence. A linked correction can still pass outside the guard. It needs both confirmed compliance and confirmation that it resolves the earlier intervention. Check an unrelated operation, a failed retry and a successful correction on development and fresh traces.
 
 Write development traces in `examples.json` and reserve a separate mistake and passing alternative in `final.json`. Each file is a JSON array. Use up to 24 ordered events per trace, each text field at most 500 characters. Start with a prompt. Pair each `request` and `result` by a short synthetic `call` ID. Specify `success` only on confirmed results. Mark missing evidence `incomplete`. For a denied proposal set `denied` and omit a result. Use `stop` with visible final text for a completion claim.
 

@@ -116,7 +116,7 @@ export async function compatible(rules: Rule[], peers: Rule[], versions: Map<str
 // Explicit conflicts are resolved by the engine before semantic checking.
 export async function reviewCompatibility(rules: Rule[], ask: Reviewer, versions = validate(rules)) {
   const peers = rules.filter(r => r.criteria)
-  if (!ask[policy] || peers.length < 2 || peers.length > 32 || peers.some(r => r.conflicts?.length)) return false
+  if (!ask[policy] || peers.length < 2 || peers.some(r => r.conflicts?.length)) return false
   const { state, questions } = request(peers, identity(ask[policy].model, peers, versions))
   if (!fits(ask, state, questions)) return false
   const scores = await compatible(rules, peers, versions, ask)

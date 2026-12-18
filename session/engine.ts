@@ -23,6 +23,9 @@ export interface Match {
 
 export interface Options {
   graph?: Map<string, Match>
+  // Scores for eligible instructions, including incremental hits. Collect
+  // without requiring full decision traces or another provider request.
+  priorities?: Map<string, number>
   // Live Stop supplies the selector capability. A replay can reproduce
   // eligibility but has no way to execute a project command.
   select?: (leaves: Decision[]) => Promise<void>
@@ -171,6 +174,7 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
       batch.forEach((rule, i) => {
         const score = scores[i]
         const threshold = options.thresholds?.match
+        if (rule.criteria && score !== undefined && yes(score, threshold)) options.priorities?.set(rule.id, score)
         matched.set(rule.id, yes(score, threshold) ? true : no(score, threshold) ? false : undefined)
         options.graph?.set(rule.id, {
           id: rule.id, score, source: scores === saved ? "reused" : "asked", condition: conditions.get(rule.id),

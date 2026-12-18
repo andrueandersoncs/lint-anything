@@ -20,7 +20,8 @@ const nodeLabel = (rules, id) => nodeName(rules, id) + (rules.get(id)?.project ?
 const questions = {
   Match: "Does the condition match?",
   Compatible: "Can these instructions be followed together?",
-  Guard: "Does the enforcement condition match?",
+  Conflict: "Does this instruction contradict another one?",
+  Guard: "Does this event meet the condition?",
   Violation: "Did the agent break the rule?",
   Compliance: "Did the agent follow the rule?",
   Resolved: "Did the agent correct the problem?"
@@ -38,7 +39,8 @@ function orderedEvents(events) {
       event.success === true ? "Succeeded" : event.success === false ? "Failed" : ""
     const prefix = event.number ? "Event " + event.number + " · " : ""
     list.append(el("li", "", pair(heading(prefix + (labels[event.kind] ?? event.kind)), result ? status(result) : ""),
-      el("p", "tr-text", event.text || event.tool || "Text unavailable")))
+      el("p", "tr-text", event.text || event.tool || "Text unavailable"),
+      event.signals?.length ? muted("Observed " + event.signals.join(", ")) : ""))
   }
   return list
 }
@@ -142,6 +144,7 @@ function questionDetails(entry, annotate, rules, openNode) {
     if (usesMatchThreshold(type)) {
       scoring.append(muted("No match at " + no(match) + " or below · Match at " + match + " or above"))
     } else if (type === "Compatible") scoring.append(muted("Compatibility requires a score of at least " + match + "."))
+    else if (type === "Conflict") scoring.append(muted("Compatibility requires a contradiction score of " + no(match) + " or below."))
     else scoring.append(muted("A verdict needs one score ≥ " + verdict + " and its opposite ≤ " + no(verdict) +
       (type === "Resolved" ? ". A correction also requires a confirmed retry." : ".")))
   }
@@ -547,6 +550,8 @@ export function graphView({ event, prior, records, node, onSelect, annotate, ope
     const why = later ? "The hook sent this guidance when the agent resumed." : explanation(g, rule, g.reason ?? disclosure, event)
     if (rule?.match) summary.append(el("p", "tr-text", rule.match))
     if (why) summary.append(muted(why))
+    if (Number.isFinite(g.compatible) && steps(event, "compatibility").some(s => s.reused))
+      summary.append(muted("Reused the compatibility review for these rule versions."))
     if (later) summary.append(button("View delivery", () => jump(later.id, id, undefined, "session", "response"), "tr-link"))
     if (rule?.parents?.length) summary.append(row(muted("Parent paths"), ...rule.parents.map(p =>
       graph.has(p) ? button(nodeName(rules, p) + " · " + state(p), () => choose(p), "tr-link") :

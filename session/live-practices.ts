@@ -58,7 +58,6 @@ export async function extract({ session, source, principles }: typeof Extract.Ty
     trace("lifecycle", { family: "session", rule: id, action: "extract", principle, when })
   const rules = await loadRules()
   const choices = await subjects(rules, session)
-  if (choices.some(c => !screened(c.principle, 2000))) throw new Error("Unavailable practice context")
   const review = new Set<string>(), exceptions: string[] = [], conflicts: string[] = []
   const accepted: (typeof Practice.Type)[] = []
   const phrases = passageKeys(seed.text)

@@ -1,5 +1,6 @@
 // Installed Claude hooks with synthetic host events. The harness plays the
 // agent, following only invitations and lead handles issued by this checkout.
+import { reportingCheck } from "../../reporting-question.ts"
 import { Database } from "bun:sqlite"
 import { readdir, rm } from "node:fs/promises"
 import { ready, type Proposal } from "../../../../session/learning-store.ts"
@@ -86,6 +87,8 @@ async function trial(cases: typeof fixtures) {
   const calls = new Map<string, string>()
   const p = await project("claude", undefined, async (state, questions) => {
     try {
+      // Preserve the pre-reporting protocol for this historical comparison.
+      if (reportingCheck(questions)) return []
       if ([...handles].some(handle => state.includes(handle) || JSON.stringify(questions).includes(handle)))
         throw Error("A source handle reached model input")
       // Ephemeral loopback port and one-use heredoc contents change opaque

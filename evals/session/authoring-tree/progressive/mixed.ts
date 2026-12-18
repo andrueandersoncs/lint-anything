@@ -1,5 +1,6 @@
 // Paired invitation probe. Fresh and existing prompts are synthetic. Reuse
 // only identical decision requests. Never publish one-use handles.
+import { reportingCheck } from "../../reporting-question.ts"
 import { mkdtemp, realpath, rm } from "node:fs/promises"
 import { homedir, tmpdir } from "node:os"
 import { join } from "node:path"
@@ -16,7 +17,6 @@ import { families as actor } from "../../actor-holdout.ts"
 import { corpus } from "../release/install.ts"
 import { fixtures, results } from "../release/learning.json"
 import { live, recorded } from "../decision.ts"
-import { reporting } from "./reporting.ts"
 import { related } from "./mixed-related.ts"
 import { before, after, focused } from "./mixed-questions.ts"
 
@@ -63,6 +63,10 @@ async function run() {
     let filtered:string|undefined
     const batches:string[] = []
     const result = await learn(events,hash(JSON.stringify([row.id,arm])),row.rules,async (evidence,input) => {
+      // The older comparisons predate the reporting check. Without a
+      // response the engine keeps its old decision to withhold the invitation.
+      const reporting = reportingCheck(input)
+      if (reporting && (arm==="before" || !report)) return []
       const mixed = input[0]?.instructions.startsWith("Live method:") && input.length === 3
       if (mixed && !Bun.deepEquals(before,input)) throw Error("Unexpected follow-up")
       const changed = arm === "after" && variant === "conditional"
@@ -81,7 +85,7 @@ async function run() {
       const key = hash(JSON.stringify({model,url,evidence,questions}))
       const index = batches.push(key)-1
       const read = async ():Promise<(number|undefined)[]> => {
-        if (row.previous && (!mixed || arm === "before" || changed)) {
+        if (row.previous && !reporting && (!mixed || arm === "before" || changed)) {
           const {requests} = planRequests(evidence,questions,{model,format:"gemini"})
           const batch = row.previous.batches[index]
           if (!batch || batch.digest !== sha(requests.map(r => r.body).join("\0"))) throw Error("Changed request " + row.id)
@@ -98,12 +102,6 @@ async function run() {
       }
       const scores = await read()
       const [step,product,verify] = scores
-      // Simulate the extra authorization of review only. No synthetic
-      // scores enter the saved batches, the novelty screen or matching.
-      if (report && arm==="after" && mixed && await reporting(evidence, scores,async(evidence,questions)=>{
-        batches.push(hash(JSON.stringify({model,url,evidence,questions})))
-        return ask(evidence,questions)
-      }))return [1,0,1]
       if (changed && mixed && step! > .2 && step! < .8 && product! < .8 && verify! >= .8) {
         batches.push(hash(JSON.stringify({model,url,evidence,questions:after})))
         const [method,alone,assigned] = await ask(evidence,after)

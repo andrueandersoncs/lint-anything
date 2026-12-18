@@ -73,3 +73,5 @@ bun --no-env-file "$d/learning.ts" replay prepare
 ```
 
 The earlier [full-reference study](../full/README.md) hashes every source document. Reproduce its original plans at `8a6e034`, before the references changed. Its results are separate from this comparison.
+
+The archived follow-up runner at `df3eac1` had SHA-256 `0cbc21526941ea47a720027ebca1c8da5e9b8752dff2c26b8af906484067f508`. The current runner abstains on the [later reporting check](../progressive/reporting.md) to preserve the original trials. The updated manifest covers this replay adapter. Original prompts, scores and results are unchanged.

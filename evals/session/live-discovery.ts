@@ -1,4 +1,5 @@
 // Isolate the checkout and encrypted lead cache before Bun initializes homedir().
+import { reportingCheck } from "./reporting-question.ts"
 import { mkdtemp, realpath, rm } from "node:fs/promises"
 import { homedir, tmpdir } from "node:os"
 import { basename, join } from "node:path"
@@ -116,6 +117,9 @@ async function run() {
     const start = performance.now()
     let count = 0
     const ask: Ask = async (state, questions) => {
+      // These historical studies stop at verification. Abstain on the newer
+      // reporting check. Its paired comparison is in authoring-tree/progressive.
+      if (reportingCheck(questions)) return []
       const plan = planRequests(state, questions, { model, format: "gemini" })
       if (plan.oversized.length || questions.some(q => q.media?.length)) throw Error("Invalid question")
       const bodies = plan.requests.map(r => r.body)

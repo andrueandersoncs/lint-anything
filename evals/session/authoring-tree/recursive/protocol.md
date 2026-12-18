@@ -1,0 +1,7 @@
+# Conditional delivery on the same requests
+
+This is a development comparison for AC 2.1 and AC 4.1. We knew the previous misses before designing the branches. Preserve the same 32 original bodies, the 24 requests, their independent relevance labels and 20 negative controls. Also run the 11 supplemental requests. Freeze this graph and comparison before measuring its routing. Never use task IDs or relevance labels in the rule matcher. Check exact visible additional context, counting every missing and extra instruction.
+
+Compare the earlier shallow tree, its frozen match scores with the new approval procedure and the new hierarchy using that procedure. Record delivery under the production limit of 4,000 characters. Recompute which already eligible bodies fit at 2,000, 6,000, 8,000 or no limit. Keep body order and all match and compatibility scores fixed. A simulated budget change cannot establish the effect on the agent's actual work.
+
+Use the earlier plain-text contract for the new hierarchy. Generate one fresh Claude Code plan per original task in an isolated process with no access to references. Shuffle these together with all 48 original-reference and original automatic plans for a fresh independent blind assessment. Each task has three binary criteria. Score rejected responses as zero. Preserve the earlier package-name limitation for comparability and report it. Compare by paired task and avoid interpreting repeated questions as new independent tasks. Separate native trials require real commands and multiple prompts.

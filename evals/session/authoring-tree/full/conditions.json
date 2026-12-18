@@ -1,0 +1,346 @@
+{
+  "private-viewer": {
+    "sent": [
+      "la-history-consent",
+      "la-use-dashboard",
+      "la-use-run"
+    ],
+    "matched": [
+      "la-history-consent",
+      "la-use-dashboard",
+      "la-use-run"
+    ]
+  },
+  "trace-followup": {
+    "sent": [
+      "la-session-review",
+      "la-use-cache",
+      "la-use-dashboard"
+    ],
+    "matched": [
+      "la-session-review",
+      "la-use-cache",
+      "la-use-dashboard"
+    ]
+  },
+  "nested-checkout": {
+    "sent": [
+      "la-use-config",
+      "la-use-run"
+    ],
+    "matched": [
+      "la-use-config",
+      "la-use-run"
+    ]
+  },
+  "fresh-bill": {
+    "sent": [
+      "la-use-cache",
+      "la-use-dashboard",
+      "la-use-run"
+    ],
+    "matched": [
+      "la-use-cache",
+      "la-use-dashboard",
+      "la-use-run"
+    ]
+  },
+  "green-with-notices": {
+    "sent": [],
+    "matched": []
+  },
+  "one-check-token": {
+    "sent": [
+      "la-use-fixes",
+      "la-use-run"
+    ],
+    "matched": [
+      "la-use-fixes",
+      "la-use-run"
+    ]
+  },
+  "guide-shortlist": {
+    "sent": [
+      "la-files-discovery"
+    ],
+    "matched": [
+      "la-files-discovery"
+    ]
+  },
+  "first-discovery": {
+    "sent": [
+      "la-files-draft",
+      "la-files-select",
+      "la-session-examples"
+    ],
+    "matched": [
+      "la-files-draft",
+      "la-files-select",
+      "la-session-examples",
+      "la-verify-labels",
+      "la-verify-replay"
+    ]
+  },
+  "expiry-item": {
+    "sent": [
+      "la-files-select",
+      "la-files-structure",
+      "la-session-draft"
+    ],
+    "matched": [
+      "la-files-select",
+      "la-files-structure",
+      "la-session-draft"
+    ]
+  },
+  "vanishing-matches": {
+    "sent": [
+      "la-files-scope",
+      "la-files-select",
+      "la-files-shell"
+    ],
+    "matched": [
+      "la-files-scope",
+      "la-files-select",
+      "la-files-shell",
+      "la-files-structure",
+      "la-verify-replay"
+    ]
+  },
+  "mixed-worker": {
+    "sent": [
+      "la-files-draft"
+    ],
+    "matched": [
+      "la-files-draft"
+    ]
+  },
+  "fixture-shape": {
+    "sent": [
+      "la-verify-labels",
+      "la-verify-replay"
+    ],
+    "matched": [
+      "la-verify-labels",
+      "la-verify-replay"
+    ]
+  },
+  "label-disagreement": {
+    "sent": [
+      "la-session-examples",
+      "la-verify-labels",
+      "la-verify-optimize"
+    ],
+    "matched": [
+      "la-session-examples",
+      "la-verify-labels",
+      "la-verify-optimize",
+      "la-verify-score"
+    ]
+  },
+  "one-decision": {
+    "sent": [
+      "la-session-review",
+      "la-verify-score"
+    ],
+    "matched": [
+      "la-session-review",
+      "la-verify-score"
+    ]
+  },
+  "merge-regression": {
+    "sent": [
+      "la-verify-review"
+    ],
+    "matched": [
+      "la-verify-review"
+    ]
+  },
+  "warning-overlap": {
+    "sent": [
+      "la-files-draft",
+      "la-files-select",
+      "la-verify-labels"
+    ],
+    "matched": [
+      "la-files-draft",
+      "la-files-select",
+      "la-verify-labels",
+      "la-verify-replay",
+      "la-verify-score"
+    ]
+  },
+  "inferred-boundary": {
+    "sent": [
+      "la-files-candidate",
+      "la-files-capture",
+      "la-files-draft"
+    ],
+    "matched": [
+      "la-files-candidate",
+      "la-files-capture",
+      "la-files-draft",
+      "la-history-context",
+      "la-session-review",
+      "la-session-timing",
+      "la-use-fixes",
+      "la-verify-optimize",
+      "la-verify-review"
+    ]
+  },
+  "second-export": {
+    "sent": [
+      "la-files-candidate",
+      "la-history-consent",
+      "la-session-draft"
+    ],
+    "matched": [
+      "la-files-candidate",
+      "la-history-consent",
+      "la-session-draft",
+      "la-session-examples",
+      "la-session-timing",
+      "la-use-fixes",
+      "la-verify-optimize",
+      "la-verify-overlap",
+      "la-verify-review"
+    ]
+  },
+  "two-methods": {
+    "sent": [
+      "la-files-capture"
+    ],
+    "matched": [
+      "la-files-capture"
+    ]
+  },
+  "session-objection": {
+    "sent": [],
+    "matched": []
+  },
+  "route-replacement": {
+    "sent": [
+      "la-files-select",
+      "la-session-maintenance"
+    ],
+    "matched": [
+      "la-files-select",
+      "la-session-maintenance"
+    ]
+  },
+  "history-opt-in": {
+    "sent": [
+      "la-history-consent"
+    ],
+    "matched": [
+      "la-history-consent"
+    ]
+  },
+  "worktree-discovery": {
+    "sent": [
+      "la-files-discovery",
+      "la-files-select",
+      "la-files-shell"
+    ],
+    "matched": [
+      "la-files-discovery",
+      "la-files-select",
+      "la-files-shell",
+      "la-history-consent",
+      "la-history-discovery"
+    ]
+  },
+  "copied-seed": {
+    "sent": [
+      "la-history-consent",
+      "la-history-corroborate",
+      "la-session-draft"
+    ],
+    "matched": [
+      "la-history-consent",
+      "la-history-corroborate",
+      "la-session-draft",
+      "la-verify-labels"
+    ]
+  },
+  "control-1": {
+    "sent": [],
+    "matched": []
+  },
+  "control-2": {
+    "sent": [],
+    "matched": []
+  },
+  "control-3": {
+    "sent": [],
+    "matched": []
+  },
+  "control-4": {
+    "sent": [],
+    "matched": []
+  },
+  "control-5": {
+    "sent": [],
+    "matched": []
+  },
+  "control-6": {
+    "sent": [],
+    "matched": []
+  },
+  "control-7": {
+    "sent": [],
+    "matched": []
+  },
+  "control-8": {
+    "sent": [],
+    "matched": []
+  },
+  "control-9": {
+    "sent": [],
+    "matched": []
+  },
+  "control-10": {
+    "sent": [],
+    "matched": []
+  },
+  "control-11": {
+    "sent": [],
+    "matched": []
+  },
+  "control-12": {
+    "sent": [],
+    "matched": []
+  },
+  "control-13": {
+    "sent": [],
+    "matched": []
+  },
+  "control-14": {
+    "sent": [],
+    "matched": []
+  },
+  "control-15": {
+    "sent": [],
+    "matched": []
+  },
+  "control-16": {
+    "sent": [],
+    "matched": []
+  },
+  "control-17": {
+    "sent": [],
+    "matched": []
+  },
+  "control-18": {
+    "sent": [],
+    "matched": []
+  },
+  "control-19": {
+    "sent": [],
+    "matched": []
+  },
+  "control-20": {
+    "sent": [],
+    "matched": []
+  }
+}

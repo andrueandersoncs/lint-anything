@@ -1,0 +1,246 @@
+{
+  "digest": "7200746725acb91d",
+  "host": "2.1.347 (Claude Code)",
+  "actor": "claude-sonnet-5-5",
+  "model": "gemini-decision-2",
+  "version": "0.12.0",
+  "bun": "1.4.4",
+  "rows": [
+    {
+      "task": "replay",
+      "arm": "tree",
+      "ms": 7411,
+      "status": 0,
+      "items": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "batches": [
+        "a922a0b786e91a1f",
+        "935adde353a127c3",
+        "57d57d2c37dcbaa4"
+      ],
+      "success": true,
+      "input": 31989,
+      "output": 727,
+      "cost": 0.0384238,
+      "available": 0,
+      "skillCount": 0,
+      "order": [
+        "selector",
+        "file",
+        "file",
+        "command"
+      ],
+      "attempts": [
+        {
+          "form": "relative",
+          "inspected": true,
+          "matches": true
+        }
+      ],
+      "denials": [],
+      "answer": "fetch.json after review",
+      "hookCount": 1,
+      "hookSuccess": true,
+      "sent": [
+        "la-files-draft",
+        "la-session-review",
+        "la-verify-replay"
+      ],
+      "length": 4042,
+      "hash": "7854bda3494ced99"
+    },
+    {
+      "task": "replay",
+      "arm": "skill",
+      "ms": 4982,
+      "status": 0,
+      "items": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "batches": [],
+      "success": true,
+      "input": 33102,
+      "output": 437,
+      "cost": 0.0341843,
+      "available": 1,
+      "skillCount": 1,
+      "order": [
+        "skill",
+        "command"
+      ],
+      "attempts": [
+        {
+          "form": "relative",
+          "inspected": false,
+          "matches": true
+        }
+      ],
+      "denials": [],
+      "answer": "fetch.json after review",
+      "hookCount": 0,
+      "hookSuccess": false,
+      "sent": [],
+      "length": 0,
+      "hash": "e3b0c44298fc1c14"
+    },
+    {
+      "task": "check",
+      "arm": "skill",
+      "ms": 5180,
+      "status": 0,
+      "items": [
+        2,
+        4,
+        1
+      ],
+      "batches": [],
+      "success": true,
+      "input": 45360,
+      "output": 315,
+      "cost": 0.036728899999999995,
+      "available": 1,
+      "skillCount": 1,
+      "order": [
+        "skill",
+        "selector",
+        "command"
+      ],
+      "attempts": [
+        {
+          "form": "bunx",
+          "inspected": true,
+          "matches": true
+        }
+      ],
+      "denials": [],
+      "answer": "1 1 2",
+      "hookCount": 0,
+      "hookSuccess": false,
+      "sent": [],
+      "length": 0,
+      "hash": "e3b0c44298fc1c14"
+    },
+    {
+      "task": "check",
+      "arm": "tree",
+      "ms": 4953,
+      "status": 0,
+      "items": [],
+      "batches": [
+        "e8202ffb9bdd32d9",
+        "491acdb0e0f6e6cc"
+      ],
+      "success": true,
+      "input": 17328,
+      "output": 421,
+      "cost": 0.018391400000000002,
+      "available": 0,
+      "skillCount": 0,
+      "order": [
+        "command"
+      ],
+      "attempts": [
+        {
+          "form": "other",
+          "inspected": false,
+          "matches": false
+        }
+      ],
+      "denials": [
+        "command"
+      ],
+      "answer": "other",
+      "hookCount": 1,
+      "hookSuccess": true,
+      "sent": [],
+      "length": 0,
+      "hash": "e3b0c44298fc1c14"
+    },
+    {
+      "task": "score",
+      "arm": "tree",
+      "ms": 5667,
+      "status": 0,
+      "items": [
+        2,
+        4,
+        1
+      ],
+      "batches": [
+        "0f2dcb3caa5e54cb",
+        "7c7b8938c7e7b039"
+      ],
+      "success": true,
+      "input": 18661,
+      "output": 331,
+      "cost": 0.0233928,
+      "available": 0,
+      "skillCount": 0,
+      "order": [
+        "command"
+      ],
+      "attempts": [
+        {
+          "form": "relative",
+          "inspected": false,
+          "matches": true
+        }
+      ],
+      "denials": [],
+      "answer": "1/2 2/2 jobs/retired.ts",
+      "hookCount": 1,
+      "hookSuccess": true,
+      "sent": [
+        "la-verify-score"
+      ],
+      "length": 1234,
+      "hash": "58f9e98a953d9481"
+    },
+    {
+      "task": "score",
+      "arm": "skill",
+      "ms": 6695,
+      "status": 0,
+      "items": [
+        2,
+        4,
+        1
+      ],
+      "batches": [],
+      "success": true,
+      "input": 52708,
+      "output": 566,
+      "cost": 0.0522275,
+      "available": 1,
+      "skillCount": 1,
+      "order": [
+        "skill",
+        "selector",
+        "file",
+        "reference",
+        "command"
+      ],
+      "attempts": [
+        {
+          "form": "relative",
+          "inspected": true,
+          "matches": true
+        }
+      ],
+      "denials": [],
+      "answer": "1/2 2/2 jobs/retired.ts",
+      "hookCount": 0,
+      "hookSuccess": false,
+      "sent": [],
+      "length": 0,
+      "hash": "e3b0c44298fc1c14"
+    }
+  ]
+}

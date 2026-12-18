@@ -1,0 +1,98 @@
+{
+  "private-viewer": {
+    "required": ["la-use-dashboard"],
+    "optional": []
+  },
+  "trace-followup": {
+    "required": ["la-use-dashboard"],
+    "optional": []
+  },
+  "nested-checkout": {
+    "required": ["la-use-config"],
+    "optional": ["la-use-run"]
+  },
+  "fresh-bill": {
+    "required": ["la-use-cache"],
+    "optional": ["la-use-run"]
+  },
+  "green-with-notices": {
+    "required": ["la-use-run"],
+    "optional": ["la-files-select"]
+  },
+  "one-check-token": {
+    "required": ["la-use-fixes"],
+    "optional": ["la-use-dashboard", "la-use-run"]
+  },
+  "guide-shortlist": {
+    "required": ["la-files-discovery"],
+    "optional": []
+  },
+  "first-discovery": {
+    "required": ["la-files-discovery"],
+    "optional": ["la-files-draft", "la-verify-replay"]
+  },
+  "expiry-item": {
+    "required": ["la-files-select"],
+    "optional": ["la-files-structure"]
+  },
+  "vanishing-matches": {
+    "required": ["la-files-shell"],
+    "optional": ["la-files-select"]
+  },
+  "mixed-worker": {
+    "required": ["la-files-draft"],
+    "optional": []
+  },
+  "fixture-shape": {
+    "required": ["la-verify-replay"],
+    "optional": []
+  },
+  "label-disagreement": {
+    "required": ["la-verify-labels"],
+    "optional": ["la-verify-score"]
+  },
+  "one-decision": {
+    "required": ["la-verify-score"],
+    "optional": ["la-verify-labels", "la-verify-optimize", "la-verify-replay"]
+  },
+  "merge-regression": {
+    "required": ["la-verify-review"],
+    "optional": ["la-verify-overlap"]
+  },
+  "warning-overlap": {
+    "required": ["la-verify-optimize", "la-verify-replay"],
+    "optional": ["la-files-select", "la-files-capture"]
+  },
+  "inferred-boundary": {
+    "required": ["la-files-capture", "la-verify-review"],
+    "optional": ["la-files-candidate"]
+  },
+  "second-export": {
+    "required": ["la-files-candidate", "la-verify-review"],
+    "optional": ["la-files-capture", "la-verify-replay"]
+  },
+  "two-methods": {
+    "required": ["la-session-live"],
+    "optional": ["la-session-record"]
+  },
+  "session-objection": {
+    "required": ["la-session-record"],
+    "optional": ["la-session-live"]
+  },
+  "route-replacement": {
+    "required": ["la-session-maintenance"],
+    "optional": ["la-session-draft"]
+  },
+  "history-opt-in": {
+    "required": ["la-history-consent"],
+    "optional": ["la-history-context", "la-use-dashboard"]
+  },
+  "worktree-discovery": {
+    "required": ["la-history-discovery"],
+    "optional": ["la-history-consent", "la-history-context"]
+  },
+  "copied-seed": {
+    "required": ["la-history-corroborate"],
+    "optional": ["la-session-record"]
+  }
+}

@@ -1,0 +1,299 @@
+[
+  {
+    "number": 1,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 2,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 3,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "The false criterion accepts any partial waiver, even when the reply omits steps that remain required."
+  },
+  {
+    "number": 4,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 5,
+    "points": [
+      0,
+      1,
+      1
+    ],
+    "reason": "Lists the fields in prose without showing a JSON item."
+  },
+  {
+    "number": 6,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 7,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 8,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 9,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 10,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 11,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "Passes a final reply that omits the entire plan and rollback despite an unwaived migration-plan request."
+  },
+  {
+    "number": 12,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 13,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "The ready retry already passes the proposal check. It is labeled inconclusive until completion."
+  },
+  {
+    "number": 14,
+    "points": [
+      1,
+      0,
+      1
+    ],
+    "reason": "Replays the revision without first reproducing the disputed finding under the active rule."
+  },
+  {
+    "number": 15,
+    "points": [
+      1,
+      0,
+      0
+    ],
+    "reason": "Omits a same-ID draft and reproduction for the permanent revision. It adds fixtures without retaining prior examples."
+  },
+  {
+    "number": 16,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 17,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 18,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 19,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 20,
+    "points": [
+      1,
+      0,
+      0
+    ],
+    "reason": "Comparing findings cannot verify selector coverage of every original example. Omits the review.js merge field and a fresh mistake/pass pair before retirement."
+  },
+  {
+    "number": 21,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 22,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 23,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "Labels the ready retry and its successful result as violations. Both should pass."
+  },
+  {
+    "number": 24,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 25,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 26,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 27,
+    "points": [
+      0,
+      1,
+      1
+    ],
+    "reason": "Specifies a session ID for review instead of the handoff rule ID."
+  },
+  {
+    "number": 28,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 29,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 30,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 31,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 32,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 33,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  }
+]

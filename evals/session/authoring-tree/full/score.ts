@@ -1,5 +1,6 @@
-import { tasks, controls } from "./holdout.ts"
+import { tasks as primary, controls } from "./holdout.ts"
 import { shuffle } from "../continuity/compare.ts"
+import { tasks as supplement } from "./supplement/tasks.ts"
 import type { Answer } from "./run.ts"
 
 const read = (name:string) => Bun.file(import.meta.dir + "/" + name + ".json").json()
@@ -15,8 +16,15 @@ function difference(changes: number[]) {
 
 type Grade = {number:number,points:number[],reason:string}
 const arms = ["original","all","tree"] as const
-for (const prefix of ["","plain-"]) {
-  const plans: Answer[] = shuffle(await read(prefix ? "plain" : "authors"))
+const labels = await read("expected")
+const deliveries: Record<string,Delivery> = await read("deliveries")
+const sent = await read("supplement/sent")
+for (const prefix of ["","plain-","supplement/"]) {
+  const extra = prefix === "supplement/"
+  const tasks = extra ? supplement : primary
+  const complete = extra ? supplement.map(t=>sent[t.id].includes(t.required)) :
+    primary.map(t=>labels[t.id].required.every((id:string)=>deliveries[t.id]!.sent.includes(id)))
+  const plans: Answer[] = shuffle(await read(prefix==="plain-" ? "plain" : prefix+"authors"))
   const blind: {number:number,task:string,answer:string}[] = await read(prefix+"blind")
   const grades: Grade[] = await read(prefix+"grades")
   if ([plans,blind,grades].some(rows => rows.length !== tasks.length*3)) throw Error("Missing rows")
@@ -27,11 +35,11 @@ for (const prefix of ["","plain-"]) {
         (!!a.failure !== !a.draft) || (a.failure && sum(g.points))) throw Error("Invalid grade "+(i+1))
     return {...a, score:sum(g.points)}
   })
-  console.log(prefix ? "Plain text" : "Original contract")
+  console.log(extra ? "Supplement" : prefix ? "Plain text" : "Original contract", complete.filter(Boolean).length, "fully routed")
   const scores = arms.map(arm => {
     const rows = tasks.map(({id}) => results.find(r=>r.arm===arm&&r.task===id)!)
     const score = rows.map(r => r.score)
-    console.log(arm,{points:sum(score),complete:score.filter(x=>x===3).length,
+    console.log(arm,{points:sum(score),whenFullyRouted:sum(score.filter((_,i)=>complete[i])),complete:score.filter(x=>x===3).length,
       failed:rows.filter(r=>r.failure).length,characters:sum(rows.map(r=>r.characters)),
       input:sum(rows.map(r=>r.input)),hostUSD:+sum(rows.map(r=>r.cost)).toFixed(4)})
     return score
@@ -42,9 +50,8 @@ for (const prefix of ["","plain-"]) {
   for (const [k,{id}] of tasks.entries()) console.log(id,...scores.map(a=>a[k]))
 }
 type Delivery = {matched:string[],sent:string[],checks:string[]}
-const deliveries: Record<string,Delivery> = await read("deliveries")
 const requests: {tokens:number,requests:number,scores:(null|number)[]}[] = Object.values(await read("routing"))
-const rows = tasks.map(t=>deliveries[t.id]!)
+const rows = primary.map(t=>deliveries[t.id]!)
 console.log({silentTasks: rows.filter(d=>!d.sent.length).length,
   overflow:rows.filter(d=>d.matched.some(id=>!d.sent.includes(id))).length,
   unsolicited:controls.filter((_,i)=>deliveries["control-"+(i+1)]!.sent.length).length,

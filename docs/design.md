@@ -563,6 +563,24 @@ The [follow-up studies](../evals/session/authoring-tree/continuity/README.md) te
 
 The [delivery comparison](../evals/session/authoring-tree/delivery/README.md) uses the same source text for both methods. It separates the question of which instructions arrive from whether the agent applies them correctly.
 
+**Codex**
+
+> Complete replacement across the product remains untested.
+
+**User · annotation `b118906d-da53-4c84-a08a-e8f1cb444f42`**
+
+> sounds like this is our next step
+
+**Codex**
+
+> My conclusion is that complete skill replacement remains a compelling architectural objective. The corrected experiment identifies reliable situational delivery as the principal challenge for the workflows we tested. There is no empirical justification here for requiring instructional knowledge to remain in a standalone skill file.
+
+**User · annotation `9c621f6c-190a-49d9-854d-3f62f9ff6020`**
+
+> perfect. how do we proceed on this?
+
+The [full skill comparison](../evals/session/authoring-tree/full/README.md) measures instruction coverage, automatic selection, native helper execution and the effect of installing the experimental rules on live learning. The comparison keeps the executable helpers available.
+
 ### Learning from feedback
 
 **[Codex](design-session.md#message-3-codex)**

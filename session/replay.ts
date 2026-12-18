@@ -136,6 +136,27 @@ export async function reviewDraft(before: Rule[], after: Rule[], suites: Suites,
 
 type Counts = { expected: number; predicted: number; correct: number; errors: number; pruned: number }
 
+// Try a smaller projection only when a complete response is expected to
+// pass or fail, and no operation or response changes the labeled scope.
+// Parent dependencies still apply. Never carry a decision across prompts.
+function promptScope(cases: readonly Trace[]) {
+  let passed = false, violated = false
+  for (const {events,expect} of cases) {
+    let relevant = false
+    for (const [i,event] of events.entries()) {
+      const label = expect[i]
+      if (event.kind === "prompt") relevant = label !== "inapplicable"
+      else if (relevant !== (label !== "inapplicable")) return false
+      if (label === "pass" || label === "violation") {
+        if (event.kind !== "stop") return false
+        if (label === "pass") passed = true
+        else violated = true
+      }
+    }
+  }
+  return passed && violated
+}
+
 // Optimize each axis with the other fixed. Include the original first so
 // ties retain it. Holdouts are opened only by the separate activation gate.
 export async function optimize(before: Rule[], graph: Rule[], draft: Rule, suites: Suites, ask: Ask, report: string[],
@@ -203,7 +224,13 @@ export async function optimize(before: Rule[], graph: Rule[], draft: Rule, suite
     }
     return exact
   }
-  const match = await choose("match", [draft, ...alternatives.matches.map(match => ({ ...draft, match }))])
+  const conditions = [draft, ...alternatives.matches.map(match => ({ ...draft, match }))]
+  const match = await choose("match", conditions)
+  if (!match.length && !Bun.deepEquals(draft.evidence, ["prompt"]) && promptScope(cases)) {
+    note(report, "Recheck applicability from user prompts alone. Keep the full sequence for enforcement.")
+    const projected = await choose("match", conditions.map(rule => ({ ...rule, evidence: ["prompt"] })))
+    for (const row of projected) match.push({ ...row, index: row.index + " prompt" })
+  }
   // A guard can suppress a premature verdict but also hide a real violation.
   // Score each guard with each criteria pair on the same applicable prefixes.
   const pairs = [draft, ...alternatives.criteria.map(criteria => ({ ...draft, criteria }))]
@@ -218,7 +245,7 @@ export async function optimize(before: Rule[], graph: Rule[], draft: Rule, suite
   // Isolated winners may change the provider's peer batches. Try only
   // eligible combinations and require an exact end-to-end replay.
   for (const m of match) for (const v of verdict) {
-    const selected = { ...v.candidate, match: m.candidate.match }
+    const selected = { ...m.candidate, enforce: v.candidate.enforce, criteria: v.candidate.criteria }
     const rules = graph.map(rule => rule.id === draft.id ? selected : rule)
     try {
       await reviewDraft(before, rules, suites, draft.id, ask, report, "Combined " + m.index + "/" + v.index)

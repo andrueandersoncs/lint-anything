@@ -32,10 +32,17 @@
     ".lint-anything/session/history-learning.md",
     ".lint-anything/session/history-evidence.md",
     ".lint-anything/session/history-scope.md",
+    ".lint-anything/session/rule-authoring.md",
+    ".lint-anything/session/rule-optimization.md",
+    ".lint-anything/session/rule-maintenance.md",
+    ".lint-anything/session/rule-false-positive.md",
     ".lint-anything/session/history-order.md",
     ".lint-anything/examples/session/history-evidence.json",
     ".lint-anything/examples/session/history-scope.json",
     ".lint-anything/examples/session/history-order.json",
+    ".lint-anything/examples/session/rule-optimization.json",
+    ".lint-anything/examples/session/rule-maintenance.json",
+    ".lint-anything/examples/session/rule-false-positive.json",
     "skills"
   ],
   "engines": {

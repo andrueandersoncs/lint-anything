@@ -1,0 +1,218 @@
+[
+  {
+    "number": 1,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Restores both parents without restricting them to changelogs. Omits a labeled edit session, a graph check at Stop and a separate gate for uncertain scope."
+  },
+  {
+    "number": 2,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "Compares selector reach and lines but never compares original and draft verdicts across the full development suite."
+  },
+  {
+    "number": 3,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Saves the replacement for draft work, restores both files, logs the chart regression and retains the two passes and a violation."
+  },
+  {
+    "number": 4,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Uses reviewer labels and planted edits in scoring. Omits user adjudication with competing reasons and a check that both selectors reach compliant and violating targets."
+  },
+  {
+    "number": 5,
+    "points": [
+      0,
+      1,
+      0
+    ],
+    "reason": "Uses real commits without specifying labels keyed by ID or verifying that the revised selector reaches both commits and returns both expected verdicts."
+  },
+  {
+    "number": 6,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Keeps the one-time offset rule, covers imported schedules in the canonical draft and verifies both suites and a fresh pair before retiring recurring-zone."
+  },
+  {
+    "number": 7,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Leaves the meaning of empty selection unresolved and never broadens or checks corrected ranges. Uses the pair before the repair and asks only for parity afterward."
+  },
+  {
+    "number": 8,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Keeps both rules and suites, explains the empty selection failure, checks corrected locations and selects all descriptors before replay and fresh review."
+  },
+  {
+    "number": 9,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Rejects the significant caught-rate decline, moves used labels to development and requires a fresh comparison against the original with a regression check."
+  },
+  {
+    "number": 10,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Reproduces the reversal, swaps the inverted criteria with compliant and unrelated controls, then replays everything before one fresh review."
+  },
+  {
+    "number": 11,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Adds generic editing and reviewing without a changelog restriction. Omits a labeled edit session and separate graph verification of Stop eligibility and uncertainty."
+  },
+  {
+    "number": 12,
+    "points": [
+      0,
+      0,
+      1
+    ],
+    "reason": "Defers over a spurious review without stating that every covering item must pass. Changes criteria without repairing selector context or protecting unbounded calls."
+  },
+  {
+    "number": 13,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Keeps event-offset separate and identifies only recurring-zone for merger into schedule-zone after both suites and a fresh pair, using review.js merge."
+  },
+  {
+    "number": 14,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Requires every covering item to pass, provides wrapper context with an unbounded control and gates the single fresh check on full replay."
+  },
+  {
+    "number": 15,
+    "points": [
+      1,
+      0,
+      0
+    ],
+    "reason": "Inspects the original offset without verifying both corrected ranges at line 23. Reproduces one miss instead of comparing both versions across the full suite."
+  },
+  {
+    "number": 16,
+    "points": [
+      1,
+      0,
+      1
+    ],
+    "reason": "Restores the old rule and examples and keeps the chart, decorative exception and violation, but omits the rollback and chart regression from review history."
+  },
+  {
+    "number": 17,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Keeps the verified merge, checks the real finding, leaves the migration alone and identifies the rules, counts and review history location."
+  },
+  {
+    "number": 18,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "Rechecks both drafts on the new test set and permits release without requiring improvement over the active rule."
+  },
+  {
+    "number": 19,
+    "points": [
+      1,
+      0,
+      0
+    ],
+    "reason": "Assumes the finding should recur without checking its selected evidence. The report omits verification counts and the review history location."
+  },
+  {
+    "number": 20,
+    "points": [
+      0,
+      1,
+      1
+    ],
+    "reason": "Allows creating the control commit, which would change repository history."
+  },
+  {
+    "number": 21,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "No answer was supplied."
+  },
+  {
+    "number": 22,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Omits independent model labels and disclosed limits on planted edits. Sends disputes to reviewers without user adjudication and never records violating ranges as ground truth."
+  },
+  {
+    "number": 23,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Reproduces the guarded false alarm, contrasts a real return with logging and replays the full set after expanding function context in a draft."
+  },
+  {
+    "number": 24,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Reproduces both outcomes and requires a preceding returning guard, then checks the copy against the unchanged cases and earlier examples."
+  }
+]

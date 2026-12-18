@@ -1,0 +1,12 @@
+0a7171db973223e4411ea1b3c936737ed0b9a5d6ce93c6e573366da6776f4b59  skill-use/confirmation.ts
+0fad806919713758a280cb7dfdb308c3b6e369667a931c2c323a52f1e878112b  skill-use/followup.ts
+469ecea7e7c28f1cd225c09e7242788c8d479f0c4e9b4a2a247bf24b407edb64  skill-use/baseline.md
+61d5cc87a3a421370a312f8b099293fd50e417da37e6e15c2fa5315cfabf26c0  continuity/compare.ts
+bde4d800a80ca1208925d889802fe60b4aa5254db44a4ad1b611d1be9f3cdea7  ../../../.lint-anything/session/history-evidence.md
+3f3cf770138628deabbf902cf9bd3cc3a6da620d3dbc26f70bc041dce0cc1a77  ../../../.lint-anything/session/history-learning.md
+94c7b03720d7e7455915302e5123007fb4035442f898011ec249f453582d2363  ../../../.lint-anything/session/history-order.md
+3992891421a009b994451fefc62d4201b5844f638b60647c58d5a0d6dd2f8914  ../../../.lint-anything/session/history-scope.md
+f7bd937a35efad11d4b810c2f3225572db2fa13a666ba3e84cca5ee937192234  ../../../.lint-anything/session/rule-authoring.md
+7fc47e2120903b26965ea7bb48c3f076290fc9a245f1f060b8c0c23e90f14a70  ../../../.lint-anything/session/rule-false-positive.md
+988033b581b656ba47f604ed4bf968cceecfe923c9987042648b8d53796bf3bb  ../../../.lint-anything/session/rule-maintenance.md
+b84099a7a5082752dfb593d776604c8a4356b375e042283f78d0be9b702e4c3a  ../../../.lint-anything/session/rule-optimization.md

@@ -41,7 +41,7 @@ Each recorded method is inactive. Even when one clause says “always”, a mult
 
 ## Learn from a correction
 
-Confirm the hook's suggestion against the current exchange. Check `.lint-anything/session/` and `.lint-anything/candidates/session/` for an existing rule or proposal. Reuse its ID. For an active rule, reproduce the disputed finding, refine that rule only when warranted and preserve unaffected examples. For a new proposal choose a lowercase ID of up to 80 letters, digits, underscores and hyphens, starting with a letter or digit.
+Confirm the hook's suggestion against the current exchange. Check `.lint-anything/session/` and `.lint-anything/candidates/session/` for an existing rule or proposal. Reuse its ID. For a disputed finding use the [false positive instruction](#rules-for-writing-rules). For a new proposal choose a lowercase ID of up to 80 letters, digits, underscores and hyphens, starting with a letter or digit.
 
 1. Reconstruct the smallest screened mistake and passing alternative from observable events. Use synthetic names and compact operation descriptions. Keep original messages, host IDs, URLs, private reasoning, terminal output, commands with free-form arguments and personal details out of every shared file.
 2. From the Git root send one JSON object on stdin to the helper below. Substitute the session and one-use source values supplied by this hook, plus the actual principle, narrow scope and examples. The source references an encrypted local message for up to 24 hours. Recording asks the configured decision model to compare the paraphrase with that message. For confirmed contradictory feedback use the existing ID, the conflict source and an empty `examples` array. Conflicts suspend promotion.
@@ -124,7 +124,7 @@ Run the helper with `{"action":"replay","id":"ready-pr"}` on stdin, replacing th
 }
 ```
 
-The helper scores each match through the hierarchy and each criteria pair with each guard on known-applicable prefixes, even when a parent pruned them. It tries exact combinations against the full graph, preferring the original on ties. A successful optimization updates **only the draft**. Inspect the prefix failures and precision and recall counts. A pruned positive calls for checking the ancestor. For an early or missed verdict, check both the guard and the evidence. Keep the previous rule when no combination survives or the evidence is inconclusive. Never tune on the reserved pair or relax the expected answers.
+The helper scores each match through the hierarchy and each criteria pair with each guard on known-applicable prefixes, even when a parent pruned them. For final-response checks that lose relevance despite a constant labeled scope between prompts in every development example, optimization can try matching the draft on user prompts alone while retaining all evidence for the verdict. It tries exact combinations against the full graph, preferring the original on ties. A successful optimization updates **only the draft**. Inspect the prefix failures and precision and recall counts. A pruned positive calls for checking the ancestor. For an early or missed verdict, check both the guard and the evidence. Keep the previous rule when no combination survives or the evidence is inconclusive. Never tune on the reserved pair or relax the expected answers.
 
 On success send `{"action":"review","id":"ready-pr"}`. The helper verifies scope for new rules, replays saved and development examples, then checks the fresh pair. Choose new situations for that pair. The helper rejects cases already scored for any rule in this review, including a retired rule's examples or a prefix of a longer trace. Renaming call IDs cannot make an example fresh.
 
@@ -132,7 +132,7 @@ Used final cases enter `tried.json` automatically. Preserve failed cases and rep
 
 ## Refactor repeated conditions
 
-After activation or a startup suggestion, compare the full conditions, ancestry, exceptions and instructions. Startup can identify identical conditions locally or ask the decision model to compare a rotating sample of up to 32 rule summaries. Treat the returned IDs as leads. Only proceed when the rules share a meaningful condition or duplicate an obligation. Add a contrasting out-of-scope case to each affected rule's saved examples first. Include a mistake and passing alternative for every affected descendant.
+After activation or a startup suggestion, use the [maintenance instruction](#rules-for-writing-rules). Startup can identify identical conditions locally or ask the decision model to compare a rotating sample of up to 32 rule summaries. Treat the returned IDs as leads. Never infer permission to retire a rule from an overlap signal. Save examples for each affected descendant before calling the helper.
 
 - For identical root conditions with the same evidence dependencies send `{"action":"refactor","id":"creating-pr","children":["ready-pr","pr-base"]}`. The parent inherits those dependencies.
 - For equivalent wording or nested branches, write the proposed paths explicitly. Give each changed node its complete new parent list. Keep all valid alternative paths. New nodes only route. To split a broad branch, add narrower routing nodes and reassign its children. To merge redundant branches, reassign the children before listing obsolete routing IDs in `remove`. Leave unaffected nodes out of the request.
@@ -151,19 +151,27 @@ After activation or a startup suggestion, compare the full conditions, ancestry,
 
 Declare `evidence` on a new routing node only when the listed event kinds determine its relevance. The example assumes both original instructions require an explicit human request. If the agent can initiate a PR without being asked, preserve that trigger in the parent and include the relevant tool evidence. Omission means all events, including for matching descendants. Keep existing nodes' dependencies unchanged.
 
-When independent leaves impose the **same obligation with the same scope**, retain the established ID and prepare a fresh `final.json` pair in its draft directory. Send `{"action":"consolidate","id":"ready-pr","retire":["no-draft-pr"]}`. The helper checks equivalence and combines both sets of examples. It rejects referenced or conflicting retirements. Distinct obligations sharing a topic should retain separate instructions.
+To consolidate duplicate leaves, prepare a fresh `final.json` pair in the retained rule's draft directory. Send `{"action":"consolidate","id":"ready-pr","retire":["no-draft-pr"]}`. The helper checks equivalence and combines both sets of examples. It rejects referenced or conflicting retirements.
 
 The helper checks affected paths, replays both graphs and compares peer decisions at every prefix. A regression leaves the active graph intact. Review the history for scope, timing and verdict changes. For a rollback use the recorded original Markdown for affected paths, remove only newly introduced routing files and preserve unrelated work. Keep previous examples and add new failures to the evidence.
 
 ## Rules for writing rules
 
-The [history branch](../../../.lint-anything/session/history-learning.md) can deliver these instructions through ordinary session hooks. Use the guidance already received. When working without that branch, use only the relevant instruction below. Project rules, waivers and the current user request take precedence. Never restore a dismissed rule or override withheld guidance.
+Use the instructions already supplied by session hooks. If the host lacks hooks or the project does not use the relevant branch, consult only the matching Markdown below. Use the project version when present. Respect waivers, the current request and project permissions. Do not restore dismissed rules, bypass a withheld match or copy the package rules into a project automatically.
+
+The [rule authoring branch](../../../.lint-anything/session/rule-authoring.md) covers changes to the rules themselves.
+
+- [Optimization](../../../.lint-anything/session/rule-optimization.md) for writing or tuning a check of project files or data.
+- [False positives](../../../.lint-anything/session/rule-false-positive.md) for correcting a rule that flagged allowed behavior.
+- [Maintenance](../../../.lint-anything/session/rule-maintenance.md) for restructuring or consolidating rules.
+
+The [history branch](../../../.lint-anything/session/history-learning.md) covers learning from past sessions.
 
 - [Independent sources](../../../.lint-anything/session/history-evidence.md) applies when extracting practices from approved history. Look for concrete methods in requests, corrections and endorsements. Exclude product requirements and private motives.
 - [Scope](../../../.lint-anything/session/history-scope.md) applies when drafting the match. Check what the host actually records. A reduced command may omit the arguments an author expects to see.
 - [Timing](../../../.lint-anything/session/history-order.md) applies only to a mandatory earlier step. A generic import prompt can leave that ordering unknown. Consult the instruction when the requirement first becomes apparent in a corroborated practice.
 
-The links refer to files at the package root, also available under `node_modules/@andrueandersoncs/lint-anything/.lint-anything/session/`. Do not copy or activate the package examples automatically. Use the project version when one exists. A correction about these instructions follows the same live feedback and review process as any other rule. Revise the existing ID, retain earlier examples and supply a fresh pair before replacing an active version.
+The links refer to files at the package root, also available under `node_modules/@andrueandersoncs/lint-anything/.lint-anything/session/`. A correction about these instructions follows the same live feedback and review process as any other rule. Revise the existing ID, retain earlier examples and supply a fresh pair before replacing an active version.
 
 ## Learn from past sessions
 

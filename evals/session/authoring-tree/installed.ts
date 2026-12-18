@@ -3,7 +3,7 @@
 import { pkg, project } from "../hosts-project.ts"
 import { here, recorded, seed } from "./decision.ts"
 import { verifyTraces, type Trace } from "../../../session/learning-store.ts"
-import { parseRule } from "../../../session/rules.ts"
+import { parseRule,serialize } from "../../../session/rules.ts"
 import { replay, type Suites } from "../../../session/replay.ts"
 import cases from "./seed-challenge.json"
 
@@ -34,8 +34,12 @@ try {
       await Bun.write(p.path(path),source)
       return source
     }
-    const contents = await adopt("session/" + rule.id + ".md")
-    if(!Bun.deepEquals(parseRule(rule.id,contents),rule)) throw Error("Unexpected seed " + rule.id)
+    const name = "session/" + rule.id + ".md"
+    const contents = await adopt(name)
+    // This comparison uses the historical routing questions even when the
+    // package ships a later revision. The full graph has its own replay.
+    if(!Bun.deepEquals(parseRule(rule.id,contents),rule))
+      await Bun.write(p.path(".lint-anything/"+name),serialize(rule))
     if(rule.criteria){
       const traces:Trace[] = JSON.parse(await adopt("examples/session/"+rule.id+".json"))
       verifyTraces(traces)

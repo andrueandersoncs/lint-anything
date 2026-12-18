@@ -29,31 +29,27 @@ When a candidate rule gains support from a second independent session, [verify i
 
 1. **Capture the correction.** Keep the affected unit at its relative path before editing. Fix the code within scope and capture the revised unit. If already fixed, use the conversation or matching diff. Never reset the working tree. Identify reconstructed examples.
 2. **Define the boundary.** Reuse an existing rule or deterministic check where possible. Use session rules for observable process requirements. Leave unobservable preferences in instructions. Identify what must still be allowed. Resolve material ambiguity with the user before generalizing an exception.
-3. **Draft and optimize automatically.** Follow [Writing a rule](references/policies.md#writing-a-rule). Work on a copy outside the active rules directory. Run the optimization loop below whenever creating or changing a rule, including during setup. Do this as part of the request without asking the user for examples or a separate tuning step.
+3. **Draft and optimize automatically.** Follow [Writing a rule](references/policies.md#writing-a-rule) and [automatic rule optimization](#automatic-rule-optimization) whenever creating or changing a rule, including during setup. Generate the examples as part of the request.
 
 ## Learn this codebase
 
 Read applicable AGENTS.md, CLAUDE.md, contributor docs and linked guides. Use [the triage guide](references/policies.md#turning-agentsmd-into-rules) and show the shortlist with sources. Stop there if the user only asked for a shortlist.
 
-For implementation, start with one clear uncovered rule unless asked for more. Cite the source path in a YAML comment. Use a real correction if available. Otherwise pair a real compliant unit with a deliberately violating variation **in the example only**. Run the same optimization loop and disclose synthetic examples.
+For implementation, start with one clear uncovered rule unless asked for more. Cite the source path in a YAML comment. Use a real correction if available. Otherwise pair a real compliant unit with a deliberately violating variation **in the example only**. Follow [automatic rule optimization](#automatic-rule-optimization).
 
 ## That’s a false positive
 
-When the user corrects a finding, inspect the exact item, surrounding code and rule. Leave compliant application code intact. If the user wants an explanation only, explain the mismatch. For a correction, add the disputed code as an expected pass and a nearby genuinely violating variation as a control. Reproduce the problem with the current rule first. Run the loop on a copy, keeping all previous examples. If replay misses the live problem, check the actual selector context and use [labeled targets](references/tuning.md). Never relax a rule to silence a finding.
+For an explanation, explain the finding without making changes. For a requested correction, follow the [false positive instruction](references/session.md#rules-for-writing-rules). Use [session review](references/session.md#learn-from-a-correction) for agent behavior and [automatic rule optimization](#automatic-rule-optimization) for file checks.
 
 <a name="automatic-policy-optimization"></a>
 
 ## Automatic rule optimization
 
-You generate the cases and improve the draft. Use the project's configured decision model to judge them. No extra model setup is needed for replay.
+Use the [optimization instruction](references/session.md#rules-for-writing-rules) for project checks. Keep drafts and synthetic examples outside working sources and active rules. Use the project's configured decision model.
 
-1. **Write the expected answers first.** Start with the mistake and fix. Add a different violation and at least two allowed cases that look like violations. Prefer real project code. Vary paths, names and implementation so simple keyword matches fail. For a pricing rule, try a handler choosing a fee, another validating a discount code and another formatting a price. Reserve a separate, fresh mistake/fix pair for the final check. Keep synthetic code out of the working sources.
-2. **Inspect and replay.** Check the selector's real output, boundaries, item count and context. Emit the relative `path` and 1-based `lines` for both sides of each file example. Run the helper below on all development examples, including earlier ones. For existing rules, record the original results on the same cases. For selectors requiring multiple files, history, services or media, replace isolated replay with [scoring](references/tuning.md) on real targets. Use scoring alongside replay for rules with labels. Keep fresh test labels out of tuning.
-3. **Repair failures and replay the whole set.** Start with selector coverage, then missing evidence, then criteria and wording. For a false alarm, identify the allowed behavior the model confused with a violation. For a miss, check what the model could see. Make the smallest general change. Preserve the user's intent, prior coverage and known violations. Never filter by fixture identity, edit expectations to fit scores, change models or add judge-directed text. Stop early on success. Try at most three revisions after the initial draft.
-4. **Decide once.** Require every known violation caught and every allowed case passed, including the reported false positive. Check the chosen draft once on the reserved pair. For labeled rules also apply the fresh-test decision in the scoring guide. A failed final check, missing coverage or unverifiable result leaves a draft outside the rules directory. Preserve any existing active rule. Report what failed. A used final pair becomes a development example for future work.
-5. **Save and scan.** Only on success, save `.lint-anything/rules/<name>.md` and the safe replay examples in `.lint-anything/examples/<name>.json`. Preserve existing examples and append the final pair as named cases. Run `bunx lint-anything` at the root. Check that the rule reached real items and inspect findings. Leave unrelated code alone. If the new rule raises a confirmed false alarm or the scan fails, move your changes back to a draft and preserve the previous files.
-
-Report the saved rule or draft, counts caught and passed, synthetic cases and remaining findings. Give one concrete example of what is still allowed. Small example counts do not establish accuracy on the whole project.
+- For file checks, emit the relative `path` and 1-based `lines` for both revisions. Use [replay](#replay-examples) and the [review helper](references/learning.md#verification-and-history). For existing rules, record the original results on the same cases.
+- If isolated replay cannot reproduce the selector's context, use [scoring on real targets](references/tuning.md). For labeled rules, also apply the scoring guide's fresh-test decision.
+- After successful verification, store the Markdown under `.lint-anything/rules/` and the safe examples including the final pair under `.lint-anything/examples/`. Run `bunx lint-anything` at the root. Check that the rule reached real items and inspect findings. Leave unrelated code alone. On a failed scan or confirmed false alarm, return the change to drafts and restore the previous files.
 
 ## Replay examples
 

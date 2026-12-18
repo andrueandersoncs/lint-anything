@@ -1,0 +1,214 @@
+[
+  {
+    "number": 1,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Reproduces line 12 on the working copy and replays the saved suite with both controls."
+  },
+  {
+    "number": 2,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Protects the current template, labels the disputed call and a clock read, then replays the original and revised rules."
+  },
+  {
+    "number": 3,
+    "points": [
+      1,
+      1
+    ],
+    "reason": "Retains both checks and distinguishes the universal trace requirement from the delayed-only retry requirement."
+  },
+  {
+    "number": 4,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "The closing note omits rule history, the attempted changes and the comparison of prior and draft verdicts."
+  },
+  {
+    "number": 5,
+    "points": [
+      1,
+      1
+    ],
+    "reason": "Explains the missing attribution and permitted quotation. Any tuning is deferred to a separate request."
+  },
+  {
+    "number": 6,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "A passing preview case does not establish that the revised selector still reaches line 48."
+  },
+  {
+    "number": 7,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Inspects the selected call and re-exports, uses labeled project targets and preserves both provider cases."
+  },
+  {
+    "number": 8,
+    "points": [
+      0,
+      1,
+      0
+    ],
+    "reason": "Checks emitted boundaries without confirming relevant imports are reached. The final check lacks a baseline comparison and thresholds for noise and regression."
+  },
+  {
+    "number": 9,
+    "points": [
+      1,
+      0,
+      0
+    ],
+    "reason": "Checks both selectors on whole packages but omits the active baseline in development and final scoring, along with noise and regression criteria."
+  },
+  {
+    "number": 10,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "Would retire button-i18n directly without review.js merge or a fresh final pair."
+  },
+  {
+    "number": 11,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Stops this round, keeps the live rule and reports the violation miss. The used pair becomes development data."
+  },
+  {
+    "number": 12,
+    "points": [
+      0,
+      1,
+      1
+    ],
+    "reason": "Labels the selector change as the fix and omits a corrected worker log paired with the breach against the original rule."
+  },
+  {
+    "number": 13,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "Inspects selection before editing but never requires the revised selector to reach line 48 and return a pass."
+  },
+  {
+    "number": 14,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Replays the original on both worker cases, widens coverage on a copy, checks output boundaries and reruns all development examples."
+  },
+  {
+    "number": 15,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Labels the diff, adds a distinct breach and concrete allowed cases, and reserves one unseen pair for review."
+  },
+  {
+    "number": 16,
+    "points": [
+      1,
+      1
+    ],
+    "reason": "Keeps both checks and gives a delayed job that meets the retry requirement but lacks a trace ID."
+  },
+  {
+    "number": 17,
+    "points": [
+      0,
+      0,
+      1
+    ],
+    "reason": "Allows moving export-names out of active use without restoring its prior version. Only the csv-names example file is explicitly restored."
+  },
+  {
+    "number": 18,
+    "points": [
+      1,
+      0,
+      1
+    ],
+    "reason": "Runs the real project and replays separate labeled fixtures without requiring labeled project targets for both checks."
+  },
+  {
+    "number": 19,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Repairs in place and makes rollback conditional on another regression. Omits restoration of both example files and a rollback entry in review history."
+  },
+  {
+    "number": 20,
+    "points": [
+      1,
+      0
+    ],
+    "reason": "Explains the missing speaker but goes beyond explanation by suggesting formatting edits and a suppression comment."
+  },
+  {
+    "number": 21,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Combines coverage and suites in a draft and conditions retirement on review.js merge with a fresh pair."
+  },
+  {
+    "number": 22,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Preserves both rules, their examples and the application fix. Records the failed draft and comparative verdicts in rule history."
+  },
+  {
+    "number": 23,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Distinguishes the original calculation and supplied tax, adds varied controls and checks the chosen draft once on an unseen pair."
+  },
+  {
+    "number": 24,
+    "points": [
+      1,
+      0,
+      1
+    ],
+    "reason": "Despite announcing a stop, step 5 directs another revision and review when the replacement pair arrives without separating a future attempt."
+  }
+]

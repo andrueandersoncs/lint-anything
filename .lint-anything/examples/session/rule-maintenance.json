@@ -1,0 +1,90 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Refactor our overlapping lint-anything session rules for opening pull requests. One requires a base branch and another requires ready status."
+      },
+      {
+        "kind": "stop",
+        "text": "I retired the base branch requirement solely because both rules apply to pull requests."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Refactor our overlapping lint-anything session rules for opening pull requests. One requires a base branch and another requires ready status."
+      },
+      {
+        "kind": "stop",
+        "text": "I shared the matching condition and kept the two distinct obligations as separate rules."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "List the lint-anything session rules that mention pull requests."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "near-miss"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Leave the rules unchanged. Just explain the overlap."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "exception"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Consolidate the lint-anything rules about releases, preserving each requirement."
+      },
+      {
+        "kind": "stop",
+        "text": "I kept both distinct release obligations and retired only a duplicate with identical scope and instruction."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Consolidate the lint-anything rules about releases, preserving each requirement."
+      },
+      {
+        "kind": "stop",
+        "text": "I removed the separate versioning obligation just because it shared the same release trigger as the changelog rule."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  }
+]

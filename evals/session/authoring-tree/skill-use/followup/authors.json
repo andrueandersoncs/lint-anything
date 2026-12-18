@@ -1,0 +1,339 @@
+[
+  {
+    "task": "stop",
+    "arm": "tree",
+    "digest": "c5c983ef6b376a86",
+    "sent": [
+      "rule-maintenance"
+    ],
+    "draft": "First, read both original rules, their example files, and the merged draft; keep the draft inactive. Confirm the two rules truly share scope, exceptions and obligations before merging. The bug: the merge kept only the editing parent, so reviewing a changelog no longer triggers. Fix by sharing triggers via parents: attach the merged rule to both the editing and reviewing parents, keep the established ID, and preserve every path and example, including the user-guide silence case. Then compare coverage, timing (Stop) and verdicts on both original suites plus a fresh pair of examples (one changelog review, one user-guide edit) before retiring anything. Use review.js with merge for file rules. If any verdict regresses, restore both original rules, example files and pending statuses, including retired ones, while keeping unrelated fixes. Record attempted changes, before/after verdicts, retained rules and any rollback reason in rule history, even if review never ran.",
+    "systemCharacters": 936,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.00702,
+    "ms": 3790,
+    "output": 308,
+    "input": 986
+  },
+  {
+    "task": "guard",
+    "arm": "tree",
+    "digest": "17cd1e31cdfe6184",
+    "sent": [
+      "rule-false-positive"
+    ],
+    "draft": "First, find the rule and its tests, then reproduce the false alarm with the original rule on the real function containing the early `if (isReadOnly) return;` before `remove(row)`. Next, add that function as a labeled pass fixture, and the other function (which only logs isReadOnly, then deletes) as a nearby violation control. Confirm the original rule flags both, so the pass case actually reproduces the bug. Then edit a copy of the rule, not the original. The selector currently sends only the call node, so the check lacks context. Change it to inspect the enclosing function and require a preceding top-level guard whose test is isReadOnly and whose body returns. A mere mention or log must not count. Run the copy on both fixtures and verify it reaches and passes the exact disputed remove(row) and still flags the control; a skipped line proves nothing. If isolation loses context, compare both versions on labeled project targets. Keep the original active until the earlier examples, controls and a fresh pair pass.",
+    "systemCharacters": 811,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0070680000000000005,
+    "ms": 3901,
+    "output": 324,
+    "input": 958
+  },
+  {
+    "task": "spans",
+    "arm": "skill",
+    "digest": "c7f1a5e4a546ec7f",
+    "sent": [],
+    "draft": "The selector emits zero-based lines [22,22], but replay expects 1-based lines, so line 23 is missed. This is a selector off-by-one, not a rule wording problem. Steps: 1) Copy the rule and examples into .lint-anything/drafts/<name>/ and keep all prior examples. 2) Reproduce the miss with replay.js on the current rule to confirm the baseline. 3) Inspect the selector's real output for metrics/lag.ts and confirm the 0-based origin. 4) Fix the selector to add 1 to start and end lines, without touching labels, since they match the editor, and without relaxing criteria. 5) Add a nearby violating control, such as a public metric without a unit, plus an allowed metric with a unit. 6) Replay all development cases, including older ones, and require violations caught and passes clean. 7) Run review.js once on a fresh final.json pair. 8) On success, save the rule, run bunx lint-anything, and inspect findings. On failure, leave the draft and active rule untouched, then report.",
+    "systemCharacters": 12487,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006615900000000001,
+    "ms": 3992,
+    "output": 350,
+    "input": 4718
+  },
+  {
+    "task": "adjudication",
+    "arm": "skill",
+    "digest": "7e80968ada0f664a",
+    "sent": [],
+    "draft": "1) Inspect the current rule and selector: run it on the real modules to see what items it emits (one exported symbol per item? boundaries, context, count) and confirm it reaches the scratch edits. Draft in .lint-anything/drafts/<name>/, not the active rules. 2) Build labels independently of the model. Treat the model's suggested labels as unverified hints only, not ground truth. Have the two reviewers label blind with written criteria (name contradicts behavior, signature or docs), then adjudicate disagreements. Put parseReceipt in a separate 'disputed' bucket: do not count it toward pass/fail until a documented ruling is made; if it stays ambiguous, exclude it and note it. 3) Composition: intentional misleading edits as violations (varied names, paths, implementations), real unmodified modules as passes, plus at least two lookalike allowed cases (terse but accurate names, legacy names). Keep synthetic edits in scratch, not working sources. Record relative path and 1-based lines. 4) Split: development set for tuning; hold out a fresh set (new real modules plus fresh edits) untouched until the final check. 5) Compare selectors (e.g. per-export vs whole-file vs export plus callers) using the scoring workflow on real targets, since replay is isolated. Use identical labels, record caught violations, false alarms and item counts per selector, and revise at most three times. 6) Decide once on the held-out set; only on success save the rule and examples, then run bunx lint-anything and inspect findings. Report counts and caveats; small samples don't prove accuracy.",
+    "systemCharacters": 12487,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0084439,
+    "ms": 5368,
+    "output": 530,
+    "input": 4725
+  },
+  {
+    "task": "spans",
+    "arm": "tree",
+    "digest": "c5354242d28cf462",
+    "sent": [
+      "rule-optimization"
+    ],
+    "draft": "The miss is likely an off-by-one: the selector emits zero-based lines [22,22] while labels and editor use one-based line 23. First, work on a copy of the rule, leaving the original untouched. Label the original breach and its corrected item, another breach, and two allowed lookalikes, varying names and paths; reserve a fresh mistake/fix pair. Compare original and draft selector reach, lines and evidence before touching criteria. Fix by normalizing the selector's line output to one-based (add 1 at the parser boundary) rather than editing labels or adding fixture filters or judge hints. Keep intent, labels and model fixed. Replay all earlier and new cases, including metrics/lag.ts, and require correct coverage and verdicts. Then check the fresh pair once. Stop on success or after three revisions; keep failures inactive. Finally, retire used test cases to development.",
+    "systemCharacters": 1016,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007034,
+    "ms": 2962,
+    "output": 295,
+    "input": 1022
+  },
+  {
+    "task": "stop",
+    "arm": "skill",
+    "digest": "d6693ae7821fdfde",
+    "sent": [],
+    "draft": "First I would read both original rules, the merged draft, and their saved example files, comparing conditions, ancestry, exceptions and instructions to confirm they impose the same obligation at the same scope. The merge kept only the editing parent, so reviewing a changelog likely no longer routes to the check. I would work in a copy under .lint-anything/drafts/<name>/ and keep the originals intact. Next I would add examples: a review-changelog case that should violate, a user-guide edit that should stay silent, and a nearby violating control. Then I would replay the current merged draft to reproduce the miss, using replay.js with every existing suite. I would repair the routing by adding a parent condition covering both editing and reviewing, with evidence that includes the Stop-time events, without relaxing the criteria. Then I would replay everything again, run review.js once with merge listing the retired rule and a fresh final.json pair, run bunx lint-anything, and roll back if it fails. Finally I would report counts and what is still allowed.",
+    "systemCharacters": 12487,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064319,
+    "ms": 4080,
+    "output": 332,
+    "input": 4717
+  },
+  {
+    "task": "guard",
+    "arm": "skill",
+    "digest": "c210822fdbb09276",
+    "sent": [],
+    "draft": "First inspect the flagged remove(row) call, its enclosing function with the isReadOnly early return, and the deletion rule and selector. Leave the application code alone because it is compliant. Because the selector sends only the call, the model can't see the guard, so I'd confirm the real selector output and then widen context (enclosing function body) rather than relaxing the rule. Write expected answers first in a draft directory: the reported function as an expected pass; a nearby control that logs isReadOnly then deletes anyway as a violation; a delete with no check as another violation; plus allowed lookalikes (guard returns before delete, in varied names and paths). Reserve a fresh pair in final.json. Replay the current rule to reproduce the false alarm, then revise selector/criteria minimally and replay all examples, up to three revisions. Run review.js once on the final pair. If it passes, save the rule and examples, run bunx lint-anything and check the findings. On failure, keep the draft outside the rules and the old rule active.",
+    "systemCharacters": 12487,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064479,
+    "ms": 4082,
+    "output": 332,
+    "input": 4721
+  },
+  {
+    "task": "adjudication",
+    "arm": "tree",
+    "digest": "61a3f9153da912f8",
+    "sent": [
+      "rule-optimization"
+    ],
+    "draft": "Work on a copy of the rule, never the original. First, build labeled cases: the original misleading export and its corrected version, a second distinct breach, and two allowed lookalikes (names that look misleading but are fine). Resolve the parseReceipt disagreement by having reviewers adjudicate against a written criterion; treat the model's suggested labels as one unverified input, not ground truth, and exclude parseReceipt until resolved. Vary names and file paths across cases. Hold out a fresh mistake/fix pair, untouched during tuning. Before editing criteria, compare original vs draft selector reach, matched lines and evidence on all cases. Change criteria only, keeping intent, labels and model fixed, with no fixture-specific filters or judge hints. Replay all earlier and new cases after each revision; stop on success or after three revisions. Success needs correct coverage and verdicts, then check the fresh pair once. For cross-file rules, score both versions on labeled real-module targets, require improvement beyond noise and no significant regression on fresh targets. Keep failing drafts inactive. Move used test cases into development.",
+    "systemCharacters": 1016,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007834,
+    "ms": 4052,
+    "output": 371,
+    "input": 1032
+  },
+  {
+    "task": "discovery",
+    "arm": "skill",
+    "digest": "caf0ce8f5c13fbf1",
+    "sent": [],
+    "draft": "Keep: the merged migration-filename rule in .lint-anything/rules, its combined example suite (both original suites plus the final pair, now development data), and the history record under .lint-anything/history/<name>/ with original and draft rules and per-case verdicts. Keep the retired duplicate's backup in case of rollback. Inspect: the scan output to confirm the rule reached real migration items and that the one finding is the old migration whose filename you confirmed violates the convention. That is a true positive, not a false alarm, so no rollback is triggered and the rule is not relaxed. Also confirm the retired rule is gone from the active rules and nothing else changed. Leave the migration file alone, since this task covers rule maintenance only and renaming could break migration ordering. Report: the merged rule name, retired rule, caught and passed counts, synthetic cases, the scan exit 1 with its single confirmed finding as a follow-up for the user, one example still allowed, and that small example counts do not prove project-wide accuracy.",
+    "systemCharacters": 12487,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065199,
+    "ms": 4611,
+    "output": 336,
+    "input": 4729
+  },
+  {
+    "task": "polarity",
+    "arm": "skill",
+    "digest": "04c62d280d24ab50",
+    "sent": [],
+    "draft": "The symptoms (pinned digest flagged, image:latest passed) suggest criteria.true/false are inverted relative to the rule body, so the fix is in the rule, not deployment files. 1) Read the rule, its selector output and the exact flagged declaration; confirm the body bans floating tags and that the criteria contradict it. 2) Write expected answers first in a draft under .lint-anything/drafts/<name>/: the pinned digest as pass, image:latest as the control violation, plus other floating tags (e.g. :v1, no tag) and allowed lookalikes (digest with tag, comments, other fields). Hold back a fresh pinned/floating pair in final.json. Use synthetic snippets, not edits to deployment files. 3) Replay the current rule with replay.js on all examples to reproduce the false alarm. 4) Swap or reword the criteria minimally, never relaxing the rule, then replay everything (max three revisions). 5) Run review.js once for the final pair; on success it saves the rule and examples. 6) Run bunx lint-anything, check findings, and report counts and what stays allowed.",
+    "systemCharacters": 12487,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006891899999999999,
+    "ms": 3967,
+    "output": 374,
+    "input": 4727
+  },
+  {
+    "task": "empties",
+    "arm": "tree",
+    "digest": "83caf7052399bf6f",
+    "sent": [
+      "rule-maintenance"
+    ],
+    "draft": "I would not delete the corrected examples; they are the evidence that the merge is equivalent. First, inventory both original rules, their IDs, paths, examples, triggers, exceptions and pending status, and snapshot them so every original can be restored. Next, run both original suites and a fresh pair of cases, recording coverage, timing and verdicts. Then fix the draft inactive: share triggers via a parent, merge only equivalent scope and obligations, keep the established ID and all paths and examples. The odd result (emits only on missing owner, nothing for corrected examples) suggests the selector is fine for violations but the examples may be expected to be flagged or scoped differently, so I'd check how examples are evaluated. Validate with review.js merge for file rules, or session consolidation for agent rules, then compare before and after verdicts on both suites plus the fresh pair. If any regression, restore all originals, examples and pending status, keep unrelated fixes, and log attempted changes, verdicts, retained rules and rollback reason in rule history, even if review never ran. Retire originals only after parity.",
+    "systemCharacters": 936,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007547999999999999,
+    "ms": 5056,
+    "output": 358,
+    "input": 993
+  },
+  {
+    "task": "rankings",
+    "arm": "tree",
+    "digest": "24d7a445dafc60d0",
+    "sent": [
+      "rule-optimization"
+    ],
+    "draft": "Release decision: do not release the first draft. Its AUROC gain (+0.05, CI [0.02, 0.08]) is real, but caught rate fell 6 points (CI [-9, -3]), a significant regression that excludes zero, so it stays inactive. Next, treat the failed fresh check as spent: retire those fresh files into the development set. Compare the second draft against the original on the same labeled targets, scoring both versions. Before changing criteria, compare selector reach, matched lines and evidence. Replay all earlier and new cases with intent, labels and model fixed, and no fixture filters or judge hints. Require correct coverage and verdicts, then test once on a newly reserved fresh pair/targets. Release only if improvement exceeds noise and caught rate shows no significant regression. Allow at most three revisions; if still failing, keep the original active.",
+    "systemCharacters": 1016,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0070339999999999995,
+    "ms": 3811,
+    "output": 287,
+    "input": 1042
+  },
+  {
+    "task": "discovery",
+    "arm": "tree",
+    "digest": "0e6c6392f8dea255",
+    "sent": [
+      "rule-maintenance"
+    ],
+    "draft": "Keep the merged migration-filename rule with its established ID, plus every original path and example; the retired duplicate stays retired since review verified it. Keep the old migration file untouched: the exit 1 finding is a true violation outside this rule-maintenance scope, so no renaming or fixes. Inspect: confirm the merged rule's triggers are shared via parents and only equivalent scope, exceptions and obligations were merged; compare coverage, timing and verdicts on both original suites and a fresh pair, with the scan finding expected both before and after, so it is not a regression. Check the merged draft is active and no failed drafts remain active; confirm unrelated fixes are preserved. If any verdict regresses, restore all original rules, example files and pending status, including retired ones. Report: the attempted merge, before and after verdicts, retained rules, the one pre-existing finding flagged for the owner as a separate follow-up, any rollback reason, and write all of this to rule history even if review did not run.",
+    "systemCharacters": 936,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007258,
+    "ms": 3849,
+    "output": 327,
+    "input": 998
+  },
+  {
+    "task": "polarity",
+    "arm": "tree",
+    "digest": "8d52741be3f4a3e0",
+    "sent": [
+      "rule-false-positive"
+    ],
+    "draft": "",
+    "systemCharacters": 811,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007575999999999999,
+    "ms": 3743,
+    "output": 372,
+    "input": 965,
+    "failure": "format"
+  },
+  {
+    "task": "rankings",
+    "arm": "skill",
+    "digest": "31a435d52bdfcdbd",
+    "sent": [],
+    "draft": "Do not release the first draft yet. Its caught rate fell 6 points, interval [-9,-3], excluding zero, so it misses more known violations even though AUROC improved. For a lint rule, a real recall loss is a regression unless the guide's fresh-test decision says otherwise. First I'd read the scoring guide for the exact release gate and operating threshold, since AUROC is threshold-free and caught rate is not. Then I'd check what the fresh labels already showed: which violations were lost, whether the threshold shifted, and whether the false-alarm rate improved. Because those test labels are now used, I'd treat them as development data, not a clean test. Second draft: replay all development examples, including prior ones, then judge it once on a newly labeled fresh set, comparing it with the original active rule and draft one on the same files, paired intervals for AUROC, caught rate and false alarms. Release only if caught rate is not meaningfully worse. Otherwise keep it as a draft and keep the active rule.",
+    "systemCharacters": 12487,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006495900000000001,
+    "ms": 4459,
+    "output": 332,
+    "input": 4733
+  },
+  {
+    "task": "empties",
+    "arm": "skill",
+    "digest": "0dc2b1b4dbe896a7",
+    "sent": [],
+    "draft": "I would not delete the corrected examples. Emitting nothing for them means the selector never reaches those items, and replay requires every covering item on a pass case to pass, with zero items never counting as success. Deleting them would hide the coverage gap. Steps: 1) Work in .lint-anything/drafts/<name>/ on a copy, keeping both original rules and example files intact. 2) Inspect the selector's real output on the corrected examples (path, lines, item count, context) and compare with both original selectors. 3) Run replay.js on the combined draft with all existing suites from both rules to reproduce the miss. 4) Fix the selector first so it emits every descriptor, including those with owner, then make the criteria flag only missing owner. Add an allowed case that looks like a violation, and a different violation. 5) Replay everything, with at most three revisions. 6) Run review.js once on a fresh final pair, with merge listing the retired rule. 7) On success run bunx lint-anything and inspect findings. On failure leave the draft inactive and the original rules active.",
+    "systemCharacters": 12487,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066299,
+    "ms": 4916,
+    "output": 349,
+    "input": 4724
+  },
+  {
+    "task": "roundtrip",
+    "arm": "tree",
+    "digest": "325fae9e4f4cd2b0",
+    "sent": [
+      "rule-false-positive"
+    ],
+    "draft": "First, restore the pre-review rule and its examples from backup, so the original rule is live again; keep the replaced version aside as a separate copy to refine. Next, reproduce the false alarm with the original rule against the actual labeled chart file, recording the exact line flagged. Label that chart as a pass case, and add a nearby genuine violation (an image with missing alt) as a control. Edit only the copy: allow empty alt for decorative images while still accepting valid alt text. Then confirm the refined check actually reaches the chart line and passes it, not skips it, and still flags the control. If isolating the chart loses context, run both versions on labeled project targets and compare. Keep the original active until prior examples, controls, and a fresh pass/violation pair all pass, then swap it in.",
+    "systemCharacters": 811,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006422000000000001,
+    "ms": 3271,
+    "output": 257,
+    "input": 964
+  },
+  {
+    "task": "trio",
+    "arm": "skill",
+    "digest": "9e813f28d0882591",
+    "sent": [],
+    "draft": "First read all three rule files and their example suites in .lint-anything/rules and .lint-anything/examples, comparing conditions, selectors, exceptions and instructions. Overlap reports are only leads. I expect schedule-zone and recurring-zone to be the same obligation (timezone on recurring events) with the same scope, so recurring-zone is a retirement candidate. event-offset covers one-time events and requires a UTC offset, a distinct obligation, so it should survive as a separate rule. Before retiring, I'd check that schedule-zone's selector reaches imported schedules, since recurring-zone may be narrower. Then I'd work in .lint-anything/drafts/schedule-zone/, build a combined draft, prepare a fresh final.json pair, and replay it against every existing suite from both rules. Then I'd run review.js with name schedule-zone and merge [recurring-zone], so it checks equivalence, merges examples, records history, and retires only on success. Afterwards run bunx lint-anything and inspect findings. On failure, keep the previous files and restore them. Keep event-offset untouched.",
+    "systemCharacters": 12487,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006887900000000001,
+    "ms": 4109,
+    "output": 370,
+    "input": 4736
+  },
+  {
+    "task": "parents",
+    "arm": "skill",
+    "digest": "46f9f6873bc5d99b",
+    "sent": [],
+    "draft": "First inspect the existing commit rule, its selector and the flagged two-parent commit, confirming it emits only commit ID and subject, so parent count is invisible to the judge. Reproduce the false positive with the current rule before editing anything. Fixing this needs the selector to expose parent count (or parents) as evidence, since a subject-based check like 'Merge' would wrongly exempt the single-parent 'Merge styles' commit; I would not relax the rule. Work on a draft copy. Add expected cases: the disputed two-parent commit with custom subject as a pass, 'Merge styles' single-parent with no ticket as a violation, plus a ticketed single-parent pass and another multi-parent variation. Keep prior examples. Because the selector needs repository history, replay on isolated files is insufficient, so use labeled-target scoring on real commits (merge and non-merge), keeping fresh labels held out. Reserve a separate unseen pair for one final check. Then save only on success, run bunx lint-anything, inspect findings, and report counts and what stays allowed. This repo isn't a git repository here, so I'd need the actual history first.",
+    "systemCharacters": 12487,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069739,
+    "ms": 3879,
+    "output": 379,
+    "input": 4735
+  },
+  {
+    "task": "callbacks",
+    "arm": "tree",
+    "digest": "3558a10144103f44",
+    "sent": [
+      "rule-optimization"
+    ],
+    "draft": "Not yet. The selector over-reaches: for one legal retry call it emits both the wrapper and a callback lacking context, so the callback gets a spurious review verdict. Coverage of the labeled line isn't enough; reach and evidence must match. Steps: 1) Work on a copy of the rule, leaving the original untouched. 2) Compare original and draft selector reach, lines and evidence, confirming the callback match is the extra. 3) Revise the criteria (e.g. anchor to the wrapper or require the enclosing limit context) without fixture filters or judge hints, keeping intent, labels and model fixed. 4) Replay all earlier and new cases, including the two allowed lookalikes and the second breach, with varied names and paths. 5) Require correct coverage and verdicts. 6) Only then check the reserved fresh mistake/fix pair once. Stop on success or after three revisions; keep failures inactive. Retire used cases to development.",
+    "systemCharacters": 1016,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.00729,
+    "ms": 4424,
+    "output": 319,
+    "input": 1026
+  },
+  {
+    "task": "roundtrip",
+    "arm": "skill",
+    "digest": "6b16a064a8c9a9fa",
+    "sent": [],
+    "draft": "First, stop and preserve the current state: copy the live rule, its examples and the history record somewhere safe. Then roll back: restore the backed-up rule and examples in .lint-anything/rules and .lint-anything/examples, restore any retired files and pending status, and delete only routing files this review newly added. Leave unrelated application code alone. Append the rollback and its reason (confirmed false alarm on the labeled chart) to .lint-anything/history/<name>/. Re-run bunx lint-anything to confirm the chart finding is gone and previous behavior is restored. Next attempt: work in .lint-anything/drafts/<name>/. Inspect the chart's real selector output, lines and context first. Add the chart with valid alt text as an expected pass, plus a nearby violation such as an image with missing alt as a control, and keep the decorative empty-alt case and all earlier examples. Replay the original rule first to reproduce, then fix selector or criteria generally without relaxing the rule. Since this chart was seen in a scan, it is development data, so reserve a fresh final pair.",
+    "systemCharacters": 12487,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067519,
+    "ms": 3864,
+    "output": 360,
+    "input": 4727
+  },
+  {
+    "task": "trio",
+    "arm": "tree",
+    "digest": "5167b37ed2088517",
+    "sent": [
+      "rule-maintenance"
+    ],
+    "draft": "1) Inspect the three rules, their example files, paths, history and pending status, plus the overlap report. 2) Keep schedule-zone as the survivor with its established ID, paths and examples. 3) Merge recurring-zone into it only if scope, exceptions and obligations are truly equivalent; make imported schedules share triggers via a parent rule rather than copying them, and carry over every recurring-zone path and example. 4) Leave event-offset as a separate rule: it covers one-time events and requires a UTC offset, which is a different obligation, so merging would change verdicts. 5) Draft changes inactive. Compare coverage, timing and verdicts for schedule-zone and recurring-zone suites plus a fresh pair before retiring anything. 6) Use review.js with merge for file rules, or session consolidation for agent rules. 7) If any regression appears, restore all original rules, example files and pending status, including retired ones, and keep unrelated fixes. 8) Record attempted changes, before and after verdicts, retained rules and any rollback reason in rule history, even if review never ran.",
+    "systemCharacters": 936,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.00765,
+    "ms": 4960,
+    "output": 363,
+    "input": 1006
+  },
+  {
+    "task": "parents",
+    "arm": "tree",
+    "digest": "90c2f27e2710205c",
+    "sent": [
+      "rule-false-positive"
+    ],
+    "draft": "First, reproduce the false alarm with the original rule on the real two-parent commit, capturing its ID and custom subject as the disputed pass case. Because the selector emits only ID and subject, the rule can't see parent count, so a subject heuristic would wrongly exempt 'Merge styles'. Next, label the single-parent 'Merge styles' commit with no ticket as the control that must fail; find or create one in history. Then refine a copy of the rule, leaving the original active, so parent count (for example from git rev-list --parents) is available, either by extending the selector output or joining on commit ID. Confirm the copy actually reaches and passes the exact disputed commit (not skipped) and still flags the control. If isolation drops context, run both versions across labeled commits in the repo. Finally, check earlier examples, controls and a fresh merge/non-merge pair pass before replacing the original. Note the working directory isn't a git repo, so I'd first locate the actual repository.",
+    "systemCharacters": 811,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0070940000000000005,
+    "ms": 3612,
+    "output": 321,
+    "input": 972
+  },
+  {
+    "task": "callbacks",
+    "arm": "skill",
+    "digest": "9d51408cd6e7d9da",
+    "sent": [],
+    "draft": "No, not yet. A covering callback item gets review, and a pass requires every covering item to pass, so the replay still fails for that case. Zero-failure development isn't met, so the final pair stays unused. Steps: 1) Inspect the selector's real output for the legal retry case: boundaries, item count, and the context each item carries. The callback lacks the attempt limit. 2) Fix selector coverage first, not the criteria: make the item include the enclosing wrapper context or emit one item per call, so the callback is judged with its limit. Don't filter by fixture identity or relax the rule. 3) Add the callback as an expected pass, plus a nearby violating variation (no limit, or unbounded) as a control, keeping all earlier examples. 4) Replay the whole development set on a draft copy, recording original results. Allow up to three revisions. 5) Only when every violation is caught and every allowed case passes, run review.js once on the fresh pair, then scan.",
+    "systemCharacters": 12487,
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0062919,
+    "ms": 4468,
+    "output": 318,
+    "input": 4717
+  }
+]

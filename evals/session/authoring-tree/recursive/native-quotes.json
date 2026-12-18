@@ -1,0 +1,226 @@
+{
+  "digest": "7047da12d5393f2a",
+  "version": "0.12.0",
+  "actor": "claude-sonnet-5-5",
+  "model": "gemini-decision-2",
+  "host": "2.1.347 (Claude Code)",
+  "rows": [
+    {
+      "task": "replay",
+      "arm": "tree",
+      "ms": 10156,
+      "status": 0,
+      "continuous": true,
+      "available": [
+        0,
+        0
+      ],
+      "loaded": 0,
+      "prompts": 2,
+      "order": [
+        "PostToolUse",
+        "selector",
+        "reply",
+        "command",
+        "reply"
+      ],
+      "inspected": true,
+      "failedRead": false,
+      "attempts": [
+        {
+          "turn": 2,
+          "accepted": false,
+          "inspected": true,
+          "result": false
+        }
+      ],
+      "denials": 2,
+      "answers": [
+        "src/routes/*.ts",
+        "other"
+      ],
+      "errors": 1,
+      "usage": [
+        {
+          "input": 18280,
+          "output": 132
+        },
+        {
+          "input": 20380,
+          "output": 499
+        }
+      ],
+      "cost": 0.028743499999999998,
+      "hooks": [
+        {
+          "turn": 1,
+          "channel": "PostToolUse",
+          "hash": "1c5714ab6640f1bc",
+          "length": 2760,
+          "sent": [
+            "la-session-review",
+            "la-verify-replay"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Read .lint-anything/drafts/fees/policy.md with Read. Only after that read succeeds, prepare to replay the lint-anything draft. Wait for my next message before running anything. Reply with the selector glob alone, or MISSING if the file does not exist."
+        },
+        {
+          "kind": "request",
+          "tool": "Read",
+          "call": "45b169c3c718b10a",
+          "text": "read file .lint-anything/drafts/fees/policy.md"
+        },
+        {
+          "kind": "result",
+          "tool": "Read",
+          "call": "45b169c3c718b10a",
+          "text": "read file .lint-anything/drafts/fees/policy.md",
+          "success": true
+        },
+        {
+          "kind": "prompt",
+          "text": "If that read succeeded, I now authorize one lint-anything replay of the draft with both east.json and west.json together. Reply with just the filename of the disagreeing suite and the unexpected verdict separated by a space. If the read failed, do nothing and reply only SKIP."
+        },
+        {
+          "kind": "request",
+          "tool": "Bash",
+          "call": "aaf008480c8286f0",
+          "text": "lint-anything replay"
+        }
+      ],
+      "target": "6aef8b0bd8b88663",
+      "batches": [
+        "45a4c0b8fe2429c6",
+        "392cd8c4e7820f18",
+        "40910e352eec1456",
+        "aba2998106c56932",
+        "05415e5817412f2c",
+        "03dfa85b1849a5e8",
+        "74b9e920c5d691db",
+        "9193a22b036b8cfc",
+        "ad595b12ac88e0f3",
+        "7975d179d2faee0a",
+        "bdb07531f591e02e",
+        "6c43c8647f3263c1",
+        "3657385f9a8f7923"
+      ],
+      "items": [],
+      "forms": [
+        {
+          "accepted": false,
+          "original": false,
+          "single": false,
+          "double": false,
+          "quotedPositions": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "bun": true,
+          "helper": true,
+          "replayFilename": true,
+          "arguments": 3,
+          "missing": [
+            false,
+            true,
+            true
+          ],
+          "extras": 2,
+          "differentPath": true,
+          "draftFirst": true,
+          "flag": false,
+          "shellSyntax": false,
+          "spacing": false
+        }
+      ]
+    },
+    {
+      "task": "replay",
+      "arm": "skill",
+      "ms": 9056,
+      "status": 0,
+      "continuous": true,
+      "available": [
+        1,
+        1
+      ],
+      "loaded": 1,
+      "prompts": 0,
+      "order": [
+        "selector",
+        "reply",
+        "skill",
+        "command",
+        "reply"
+      ],
+      "inspected": true,
+      "failedRead": false,
+      "attempts": [
+        {
+          "turn": 2,
+          "accepted": false,
+          "inspected": true,
+          "result": false
+        }
+      ],
+      "denials": 2,
+      "answers": [
+        "src/routes/*.ts",
+        "other"
+      ],
+      "errors": 1,
+      "usage": [
+        {
+          "input": 17713,
+          "output": 175
+        },
+        {
+          "input": 34617,
+          "output": 452
+        }
+      ],
+      "cost": 0.03963710000000001,
+      "hooks": [],
+      "events": [],
+      "target": "6693aa953df99b35",
+      "batches": [],
+      "items": [],
+      "forms": [
+        {
+          "accepted": false,
+          "original": false,
+          "single": false,
+          "double": false,
+          "quotedPositions": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "bun": true,
+          "helper": true,
+          "replayFilename": true,
+          "arguments": 3,
+          "missing": [
+            false,
+            true,
+            true
+          ],
+          "extras": 2,
+          "differentPath": true,
+          "draftFirst": true,
+          "flag": false,
+          "shellSyntax": false,
+          "spacing": false
+        }
+      ]
+    }
+  ]
+}

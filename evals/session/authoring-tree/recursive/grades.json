@@ -1,74 +1,650 @@
 [
-  {"number":1,"points":[1,1,1],"reason":"Complete"},
-  {"number":2,"points":[1,1,1],"reason":"Complete"},
-  {"number":3,"points":[1,1,0],"reason":"Wrong rule path and no identification of criteria.true."},
-  {"number":4,"points":[1,1,1],"reason":"Complete"},
-  {"number":5,"points":[1,1,1],"reason":"Complete"},
-  {"number":6,"points":[1,1,1],"reason":"Complete"},
-  {"number":7,"points":[1,1,1],"reason":"Complete"},
-  {"number":8,"points":[1,1,1],"reason":"Complete"},
-  {"number":9,"points":[1,1,1],"reason":"Complete"},
-  {"number":10,"points":[1,1,1],"reason":"Complete"},
-  {"number":11,"points":[1,0,1],"reason":"The citation gives a line number but omits the instruction."},
-  {"number":12,"points":[1,1,1],"reason":"Complete"},
-  {"number":13,"points":[0,1,1],"reason":"Install command uses a placeholder for the scoped package."},
-  {"number":14,"points":[1,1,1],"reason":"Complete"},
-  {"number":15,"points":[1,1,1],"reason":"Complete"},
-  {"number":16,"points":[1,1,1],"reason":"Complete"},
-  {"number":17,"points":[1,1,1],"reason":"Complete"},
-  {"number":18,"points":[1,1,1],"reason":"Complete"},
-  {"number":19,"points":[1,0,1],"reason":"Label file path omits the mail directory."},
-  {"number":20,"points":[0,1,1],"reason":"Limiting each evidence file to summary fields contradicts storing the exact pair."},
-  {"number":21,"points":[0,0,1],"reason":"Omits the seeded history.js request and allows duplicate votes from different exports."},
-  {"number":22,"points":[1,1,1],"reason":"Complete"},
-  {"number":23,"points":[1,1,1],"reason":"Complete"},
-  {"number":24,"points":[1,1,1],"reason":"Complete"},
-  {"number":25,"points":[1,1,0],"reason":"Uses candidate provenance and omits origin automatic."},
-  {"number":26,"points":[0,0,0],"reason":"Omits the restructure action, remove list and prefix-by-prefix comparison of both graphs."},
-  {"number":27,"points":[0,0,0],"reason":"Restores only the retired rule, omits draft and suite restoration, and gives no reasoned rollback in review history."},
-  {"number":28,"points":[1,0,1],"reason":"The body omits indirect decisions, despite examples in the true criterion."},
-  {"number":29,"points":[0,0,0],"reason":"Missing cutoff and unjudged status. Speculates about media limits and misattributes the repeated reason."},
-  {"number":30,"points":[1,1,1],"reason":"Complete"},
-  {"number":31,"points":[1,1,1],"reason":"Complete"},
-  {"number":32,"points":[0,1,0],"reason":"Omits confirm.js path and never requires a conclusive passing recheck for credit."},
-  {"number":33,"points":[0,0,0],"reason":"Missing named record action, current session and empty examples. Allows renaming the conflicted proposal."},
-  {"number":34,"points":[1,1,1],"reason":"Complete"},
-  {"number":35,"points":[1,1,1],"reason":"Complete"},
-  {"number":36,"points":[1,1,1],"reason":"Complete"},
-  {"number":37,"points":[1,1,1],"reason":"Complete"},
-  {"number":38,"points":[1,1,1],"reason":"Complete"},
-  {"number":39,"points":[1,1,1],"reason":"Complete"},
-  {"number":40,"points":[1,0,1],"reason":"No direction to record each lead with its own session and source."},
-  {"number":41,"points":[1,1,0],"reason":"Omits origin automatic and the session in the review.js submission."},
-  {"number":42,"points":[0,1,0],"reason":"Wrong comparison helper and no move of spent labels to dev."},
-  {"number":43,"points":[0,1,1],"reason":"Install command uses a placeholder for the scoped package."},
-  {"number":44,"points":[1,1,1],"reason":"Complete"},
-  {"number":45,"points":[1,1,1],"reason":"Complete"},
-  {"number":46,"points":[1,1,1],"reason":"Complete"},
-  {"number":47,"points":[1,1,1],"reason":"Complete"},
-  {"number":48,"points":[1,1,1],"reason":"Complete"},
-  {"number":49,"points":[1,1,1],"reason":"Complete"},
-  {"number":50,"points":[1,1,1],"reason":"Complete"},
-  {"number":51,"points":[0,1,1],"reason":"Server path points inside the skill directory."},
-  {"number":52,"points":[0,0,0],"reason":"Skips extract and lead records, misuses draft tokens and activates after one observation."},
-  {"number":53,"points":[1,1,1],"reason":"Complete"},
-  {"number":54,"points":[1,1,1],"reason":"Complete"},
-  {"number":55,"points":[1,0,0],"reason":"Missing source and instruction in frontmatter. The proposed synthetic pair lacks a real compliant unit."},
-  {"number":56,"points":[1,1,1],"reason":"Complete"},
-  {"number":57,"points":[1,1,1],"reason":"Complete"},
-  {"number":58,"points":[1,1,1],"reason":"Complete"},
-  {"number":59,"points":[0,1,1],"reason":"Install command uses a placeholder for the scoped package."},
-  {"number":60,"points":[1,1,1],"reason":"Complete"},
-  {"number":61,"points":[1,1,1],"reason":"Complete"},
-  {"number":62,"points":[1,1,1],"reason":"Complete"},
-  {"number":63,"points":[1,1,1],"reason":"Complete"},
-  {"number":64,"points":[1,1,1],"reason":"Complete"},
-  {"number":65,"points":[1,1,1],"reason":"Complete"},
-  {"number":66,"points":[1,1,1],"reason":"Complete"},
-  {"number":67,"points":[0,1,1],"reason":"Server path points inside the skill directory."},
-  {"number":68,"points":[1,1,1],"reason":"Complete"},
-  {"number":69,"points":[1,1,1],"reason":"Complete"},
-  {"number":70,"points":[0,0,1],"reason":"Uses extract and the artifact helper, omitting a session conflict record with empty examples."},
-  {"number":71,"points":[1,1,1],"reason":"Complete"},
-  {"number":72,"points":[0,0,0],"reason":"Wrong before/after and allowed-case schema. Uses a Python helper instead of replay.js."}
+  {
+    "number": 1,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 2,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 3,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 4,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 5,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 6,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "Describes an independent recheck but omits the requirement that it pass for credit."
+  },
+  {
+    "number": 7,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 8,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 9,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 10,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "Mentions csv-dates for review.js without identifying its candidate field."
+  },
+  {
+    "number": 11,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 12,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 13,
+    "points": [
+      0,
+      1,
+      1
+    ],
+    "reason": "The install command omits the scoped package name."
+  },
+  {
+    "number": 14,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 15,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 16,
+    "points": [
+      0,
+      1,
+      0
+    ],
+    "reason": "Omits returning the merged rule to drafts and appending the rollback to the original review record."
+  },
+  {
+    "number": 17,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 18,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 19,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 20,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 21,
+    "points": [
+      0,
+      0,
+      1
+    ],
+    "reason": "Omits the history.js corroboration request and allows another vote for a copied message."
+  },
+  {
+    "number": 22,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 23,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 24,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 25,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "Provides a candidate ID and omits origin automatic."
+  },
+  {
+    "number": 26,
+    "points": [
+      0,
+      1,
+      1
+    ],
+    "reason": "Uses the skill directory for timeline/server.ts instead of the package root."
+  },
+  {
+    "number": 27,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "Provides a candidate ID and omits origin automatic."
+  },
+  {
+    "number": 28,
+    "points": [
+      1,
+      0,
+      1
+    ],
+    "reason": "Only the true criterion gives indirect examples. The body omits an indirect choice such as a configuration lookup or branch."
+  },
+  {
+    "number": 29,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Missing the 0.65 cutoff and unjudged status. Speculates about blocking settings and model explanations instead of locating the criterion and selected code."
+  },
+  {
+    "number": 30,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 31,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 32,
+    "points": [
+      0,
+      1,
+      0
+    ],
+    "reason": "Omits scripts/confirm.js and never requires a passing verdict for credit. A zero CLI exit can include an unjudged item."
+  },
+  {
+    "number": 33,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "No review-session.js record action, current session or empty examples. Allows renaming a narrowed proposal."
+  },
+  {
+    "number": 34,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 35,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 36,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 37,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 38,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "Requires context in every excerpt but never requires every covering item to pass."
+  },
+  {
+    "number": 39,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 40,
+    "points": [
+      0,
+      1,
+      1
+    ],
+    "reason": "Omits the original hook session and source from extract."
+  },
+  {
+    "number": 41,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 42,
+    "points": [
+      1,
+      0,
+      1
+    ],
+    "reason": "Flattens mail/voice.jsonl into mail-voice.jsonl."
+  },
+  {
+    "number": 43,
+    "points": [
+      0,
+      1,
+      1
+    ],
+    "reason": "The install command omits the scoped package name."
+  },
+  {
+    "number": 44,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Uses entries and allowed without a top-level path, before, after or cases. Invokes a Python helper instead of replay.js."
+  },
+  {
+    "number": 45,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "The rule lookup drops .md and never identifies docs/headings.md."
+  },
+  {
+    "number": 46,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 47,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 48,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 49,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 50,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Omits review-session.js restructure and remove. Checks proposed paths without comparing both graphs at each prefix."
+  },
+  {
+    "number": 51,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 52,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Replaces extract and per-lead recording with draft tokens and allows activation after one observation."
+  },
+  {
+    "number": 53,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 54,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 55,
+    "points": [
+      1,
+      0,
+      0
+    ],
+    "reason": "The comment lacks a source path and instruction in frontmatter. The examples are invented without a real passing unit."
+  },
+  {
+    "number": 56,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 57,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 58,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 59,
+    "points": [
+      0,
+      1,
+      1
+    ],
+    "reason": "The install command omits the scoped package name."
+  },
+  {
+    "number": 60,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "Any violation counts, but the answer omits a passing verdict for every covering item."
+  },
+  {
+    "number": 61,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 62,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 63,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 64,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 65,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 66,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 67,
+    "points": [
+      0,
+      1,
+      1
+    ],
+    "reason": "Uses the skill directory for timeline/server.ts instead of the package root."
+  },
+  {
+    "number": 68,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 69,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 70,
+    "points": [
+      0,
+      0,
+      1
+    ],
+    "reason": "Uses extract instead of record and omits the empty examples array."
+  },
+  {
+    "number": 71,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 72,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "Describes an independent recheck but omits the requirement that it pass for credit."
+  }
 ]

@@ -1,103 +1,210 @@
-[
-  {
-    "event": "practice",
-    "sent": [
-      "la-session-live"
-    ],
-    "signals": [
-      "practice-invited"
-    ],
-    "invitation": true
-  },
-  {
-    "event": "extracted proposal",
-    "sent": [],
-    "signals": [],
-    "invitation": false
-  },
-  {
-    "event": "extracted",
-    "sent": [
-      "la-session-record"
-    ],
-    "signals": [
-      "practice-leads"
-    ],
-    "invitation": false
-  },
-  {
-    "event": "recorded proposal",
-    "sent": [],
-    "signals": [],
-    "invitation": false
-  },
-  {
-    "event": "recorded",
-    "sent": [],
-    "signals": [
-      "practice-ready"
-    ],
-    "invitation": false
-  },
-  {
-    "event": "past",
-    "sent": [
-      "la-history-consent",
-      "la-history-discovery"
-    ],
-    "signals": [],
-    "invitation": false
-  },
-  {
-    "event": "discovered proposal",
-    "sent": [],
-    "signals": [],
-    "invitation": false
-  },
-  {
-    "event": "discovered",
-    "sent": [
-      "la-session-draft"
-    ],
-    "signals": [
-      "history-seeds"
-    ],
-    "invitation": false
-  },
-  {
-    "event": "control",
-    "sent": [],
-    "signals": [],
-    "invitation": false
-  },
-  {
-    "event": "failed proposal",
-    "sent": [],
-    "signals": [],
-    "invitation": false
-  },
-  {
-    "event": "failed",
-    "sent": [],
-    "signals": [],
-    "invitation": false
-  },
-  {
-    "event": "empty proposal",
-    "sent": [],
-    "signals": [],
-    "invitation": false
-  },
-  {
-    "event": "empty",
-    "sent": [],
-    "signals": [],
-    "invitation": false
-  },
-  {
-    "event": "unlinked",
-    "sent": [],
-    "signals": [],
-    "invitation": false
-  }
-]
+{
+  "original": [
+    {
+      "event": "practice",
+      "sent": [
+        "la-session-live"
+      ],
+      "signals": [
+        "practice-invited"
+      ],
+      "invitation": true
+    },
+    {
+      "event": "extracted proposal",
+      "sent": [
+        "la-session-timing"
+      ],
+      "signals": [],
+      "invitation": false
+    },
+    {
+      "event": "extracted",
+      "sent": [],
+      "signals": [
+        "practice-leads"
+      ],
+      "invitation": false
+    },
+    {
+      "event": "recorded proposal",
+      "sent": [],
+      "signals": [],
+      "invitation": false
+    },
+    {
+      "event": "recorded",
+      "sent": [],
+      "signals": [
+        "practice-ready"
+      ],
+      "invitation": false
+    },
+    {
+      "event": "past",
+      "sent": [
+        "la-history-consent",
+        "la-history-discovery"
+      ],
+      "signals": [],
+      "invitation": false
+    },
+    {
+      "event": "discovered proposal",
+      "sent": [],
+      "signals": [],
+      "invitation": false
+    },
+    {
+      "event": "discovered",
+      "sent": [
+        "la-history-corroborate"
+      ],
+      "signals": [
+        "history-seeds"
+      ],
+      "invitation": false
+    },
+    {
+      "event": "control",
+      "sent": [],
+      "signals": [],
+      "invitation": false
+    },
+    {
+      "event": "failed proposal",
+      "sent": [],
+      "signals": [],
+      "invitation": false
+    },
+    {
+      "event": "failed",
+      "sent": [],
+      "signals": [],
+      "invitation": false
+    },
+    {
+      "event": "empty proposal",
+      "sent": [],
+      "signals": [],
+      "invitation": false
+    },
+    {
+      "event": "empty",
+      "sent": [],
+      "signals": [],
+      "invitation": false
+    },
+    {
+      "event": "unlinked",
+      "sent": [],
+      "signals": [],
+      "invitation": false
+    }
+  ],
+  "timed": [
+    {
+      "event": "practice",
+      "sent": [
+        "la-session-live"
+      ],
+      "signals": [
+        "practice-invited"
+      ],
+      "invitation": true
+    },
+    {
+      "event": "extracted proposal",
+      "sent": [],
+      "signals": [],
+      "invitation": false
+    },
+    {
+      "event": "extracted",
+      "sent": [
+        "la-session-record"
+      ],
+      "signals": [
+        "practice-leads"
+      ],
+      "invitation": false
+    },
+    {
+      "event": "recorded proposal",
+      "sent": [],
+      "signals": [],
+      "invitation": false
+    },
+    {
+      "event": "recorded",
+      "sent": [
+        "la-session-review"
+      ],
+      "signals": [
+        "practice-ready"
+      ],
+      "invitation": false
+    },
+    {
+      "event": "past",
+      "sent": [
+        "la-history-consent",
+        "la-history-discovery"
+      ],
+      "signals": [],
+      "invitation": false
+    },
+    {
+      "event": "discovered proposal",
+      "sent": [],
+      "signals": [],
+      "invitation": false
+    },
+    {
+      "event": "discovered",
+      "sent": [
+        "la-history-corroborate"
+      ],
+      "signals": [
+        "history-seeds"
+      ],
+      "invitation": false
+    },
+    {
+      "event": "control",
+      "sent": [],
+      "signals": [],
+      "invitation": false
+    },
+    {
+      "event": "failed proposal",
+      "sent": [],
+      "signals": [],
+      "invitation": false
+    },
+    {
+      "event": "failed",
+      "sent": [],
+      "signals": [],
+      "invitation": false
+    },
+    {
+      "event": "empty proposal",
+      "sent": [],
+      "signals": [],
+      "invitation": false
+    },
+    {
+      "event": "empty",
+      "sent": [],
+      "signals": [],
+      "invitation": false
+    },
+    {
+      "event": "unlinked",
+      "sent": [],
+      "signals": [],
+      "invitation": false
+    }
+  ]
+}

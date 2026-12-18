@@ -15,7 +15,6 @@ import type { Arm } from "../full/native-fixture.ts"
 import { corpus, install } from "./install.ts"
 import { cases, expected, fixture, judge, operation, safeEvent, type Task } from "./native-fixture.ts"
 import { actor, context, launch, skillBody } from "./native-observe.ts"
-import frozen from "./native-freeze.json"
 
 const path = (suffix:string) => here("recursive/native"+suffix)
 const ask = await recorded("recursive/native-scores")
@@ -27,14 +26,10 @@ const file = Bun.file(path(".json"))
 type Row = Awaited<ReturnType<typeof launch>> & { items:number[], batches:string[], target:string }
 type Report = { digest:string, version:string, host:string, actor:string, model:string, bun:string, rows:Row[] }
 const saved:Report|undefined = await file.exists() ? await file.json() : undefined
-// The skill documentation changed after this run. Pin its original body
-// hash only for offline replay of the archived study. Fresh measurements
-// and live resumes always check the actual installed version.
-const archived = !live && saved?.digest === frozen.digest
 const digest = hash(JSON.stringify({ version, actor, model, rules, schedule,
-  skill:archived ? frozen.skill : hash(skillBody), inputs, base:await Bun.file(here("full/native-fixture.ts")).text() }))
+  skill:hash(skillBody), inputs, base:await Bun.file(here("full/native-fixture.ts")).text() }))
 const report:Report = saved ?? {digest,version,host:"",actor,model,bun:Bun.version,rows:[]}
-if ((archived ? frozen.replay : report.digest) !== digest || report.version !== version || report.actor !== actor || report.model !== model)
+if (report.digest !== digest || report.version !== version || report.actor !== actor || report.model !== model)
   throw Error("Different study inputs")
 function route(batches:string[]):Ask {
   return async (evidence, questions) => {

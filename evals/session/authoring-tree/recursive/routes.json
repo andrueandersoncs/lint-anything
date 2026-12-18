@@ -19,12 +19,10 @@
   },
   "nested-checkout": {
     "sent": [
-      "la-use-cache",
       "la-use-config",
       "la-use-run"
     ],
     "matched": [
-      "la-use-cache",
       "la-use-config",
       "la-use-run"
     ]
@@ -50,37 +48,33 @@
   "one-check-token": {
     "sent": [
       "la-session-record",
-      "la-use-fixes"
+      "la-use-fixes",
+      "la-use-run"
     ],
     "matched": [
       "la-session-record",
-      "la-use-fixes"
+      "la-use-fixes",
+      "la-use-run"
     ]
   },
   "guide-shortlist": {
     "sent": [
-      "la-files-discovery",
-      "la-files-draft",
-      "la-session-draft"
+      "la-files-discovery"
     ],
     "matched": [
-      "la-files-discovery",
-      "la-files-draft",
-      "la-session-draft"
+      "la-files-discovery"
     ]
   },
   "first-discovery": {
     "sent": [
       "la-files-discovery",
       "la-files-draft",
-      "la-session-draft"
+      "la-session-examples"
     ],
     "matched": [
       "la-files-discovery",
       "la-files-draft",
-      "la-session-draft",
-      "la-session-examples",
-      "la-session-timing"
+      "la-session-examples"
     ]
   },
   "expiry-item": {
@@ -105,21 +99,15 @@
   },
   "mixed-worker": {
     "sent": [
-      "la-files-draft",
-      "la-session-draft"
+      "la-files-draft"
     ],
     "matched": [
-      "la-files-draft",
-      "la-session-draft"
+      "la-files-draft"
     ]
   },
   "fixture-shape": {
-    "sent": [
-      "la-verify-optimize"
-    ],
-    "matched": [
-      "la-verify-optimize"
-    ]
+    "sent": [],
+    "matched": []
   },
   "label-disagreement": {
     "sent": [
@@ -132,17 +120,24 @@
     ]
   },
   "one-decision": {
-    "sent": [],
-    "matched": []
+    "sent": [
+      "la-verify-review",
+      "la-verify-score"
+    ],
+    "matched": [
+      "la-verify-review",
+      "la-verify-score"
+    ]
   },
   "merge-regression": {
     "sent": [
       "la-files-capture",
-      "la-use-run"
+      "la-session-maintenance"
     ],
     "matched": [
       "la-files-capture",
-      "la-use-run"
+      "la-session-maintenance",
+      "la-verify-review"
     ]
   },
   "warning-overlap": {
@@ -156,8 +151,7 @@
       "la-files-draft",
       "la-files-select",
       "la-session-dispute",
-      "la-session-draft",
-      "la-session-examples",
+      "la-use-run",
       "la-verify-optimize"
     ]
   },
@@ -174,7 +168,9 @@
       "la-files-scope",
       "la-session-live",
       "la-session-record",
-      "la-session-timing"
+      "la-session-review",
+      "la-session-timing",
+      "la-verify-review"
     ]
   },
   "second-export": {
@@ -188,20 +184,21 @@
       "la-files-capture",
       "la-files-draft",
       "la-history-corroborate",
-      "la-session-draft",
       "la-session-examples",
       "la-session-maintenance",
-      "la-session-record"
+      "la-session-record",
+      "la-session-review",
+      "la-verify-review"
     ]
   },
   "two-methods": {
     "sent": [
-      "la-session-examples",
-      "la-session-live"
+      "la-session-live",
+      "la-session-review"
     ],
     "matched": [
-      "la-session-examples",
       "la-session-live",
+      "la-session-review",
       "la-session-timing"
     ]
   },
@@ -213,7 +210,8 @@
     "matched": [
       "la-files-candidate",
       "la-session-live",
-      "la-session-record"
+      "la-session-record",
+      "la-verify-review"
     ]
   },
   "route-replacement": {
@@ -226,12 +224,10 @@
   },
   "history-opt-in": {
     "sent": [
-      "la-history-consent",
-      "la-session-record"
+      "la-history-consent"
     ],
     "matched": [
-      "la-history-consent",
-      "la-session-record"
+      "la-history-consent"
     ]
   },
   "worktree-discovery": {
@@ -246,12 +242,14 @@
   },
   "copied-seed": {
     "sent": [
-      "la-history-corroborate",
-      "la-session-record"
+      "la-files-candidate",
+      "la-history-corroborate"
     ],
     "matched": [
+      "la-files-candidate",
       "la-history-corroborate",
-      "la-session-record"
+      "la-session-record",
+      "la-verify-review"
     ]
   },
   "control-1": {
@@ -354,7 +352,7 @@
       "la-files-draft",
       "la-files-scope",
       "la-files-select",
-      "la-session-draft",
+      "la-files-shell",
       "la-session-examples",
       "la-session-timing"
     ]
@@ -387,39 +385,49 @@
   },
   "migration-replies": {
     "sent": [
-      "la-session-draft"
+      "la-files-draft",
+      "la-session-draft",
+      "la-session-timing"
     ],
     "matched": [
-      "la-session-draft"
+      "la-files-draft",
+      "la-session-draft",
+      "la-session-timing"
     ]
   },
   "denied-publication": {
     "sent": [
       "la-session-draft",
       "la-session-examples",
-      "la-session-timing"
+      "la-session-review"
     ],
     "matched": [
       "la-session-draft",
       "la-session-examples",
+      "la-session-review",
       "la-session-timing"
     ]
   },
   "handoff-activation": {
     "sent": [
+      "la-session-review",
       "la-session-timing"
     ],
     "matched": [
-      "la-session-timing"
+      "la-session-review",
+      "la-session-timing",
+      "la-verify-review"
     ]
   },
   "schema-prerequisite": {
     "sent": [
       "la-session-draft",
+      "la-session-review",
       "la-session-timing"
     ],
     "matched": [
       "la-session-draft",
+      "la-session-review",
       "la-session-timing"
     ]
   },

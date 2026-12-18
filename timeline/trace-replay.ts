@@ -4,9 +4,10 @@
 import { Effect, Option, Result } from "effect"
 import { incomplete, type Options } from "../session/engine.ts"
 import type { Ask } from "../session/model.ts"
-import { hash, projectRoot, validate } from "../session/rules.ts"
+import { hash, isGuard, projectRoot, validate } from "../session/rules.ts"
+import { describeGuard } from "../session/enforcement.ts"
 import { assess, correction, header } from "../session/runtime.ts"
-import { advance, consumePending, type State } from "../session/state.ts"
+import { advance, consumePending, restoreIntervention, type State } from "../session/state.ts"
 import type { Decision, Reply, Rule } from "../session/types.ts"
 import {
   configuredModel, configuredSecondaryTarget, configuredTarget, DecisionModel, endpointTarget,
@@ -19,6 +20,7 @@ import type { TraceEvent } from "./trace-types.ts"
 import { projectBatch, proposedGraph } from "./trace-experiment.js"
 export { compareLibrary } from "./trace-library.ts"
 export { validateExample } from "./trace-validation.ts"
+export const guardPreview = (guard: unknown) => isGuard(guard) ? describeGuard(guard) : undefined
 
 export class ReplayError extends Error {}
 class RequestLimit extends Error {}
@@ -94,8 +96,10 @@ function prepare(records: TraceEvent[], input: unknown) {
   const policies = new Map<string, PolicyEdit>()
   for (const rule of edits) {
     if (!rule || !ids.has(rule.id) || replacements.has(rule.id) || !Array.isArray(rule.parents ?? []) ||
-        Object.keys(rule).some(k => !["id","match","body","parents","conflicts","evidence","criteria","project"].includes(k)))
+        Object.keys(rule).some(k => !["id","match","body","parents","conflicts","evidence","criteria","enforce","project"].includes(k)))
       throw new ReplayError("Edit each recorded rule at most once, keeping its original ID.")
+    if (rule.enforce !== undefined && (rule.project || !rule.criteria || !isGuard(rule.enforce)))
+      throw new ReplayError("Use a single condition per node in the enforcement guard of a session rule. Check its operators, values and nesting.")
     replacements.set(rule.id, rule)
   }
   for (const route of routes) {
@@ -129,7 +133,7 @@ function prepare(records: TraceEvent[], input: unknown) {
     }
     const rules: Rule[] = proposedGraph(record.rules, replacements, additions)
     try { validate(rules) }
-    catch { throw new ReplayError("Invalid session rule, missing parent, conflict or cycle in a captured graph.") }
+    catch { throw new ReplayError("Invalid session rule, enforcement guard, missing parent, conflict or cycle in a captured graph.") }
     for (const rule of rules) {
       if (additions.has(rule.id)) continue
       used.add(rule.id)
@@ -466,7 +470,7 @@ async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, 
       row.fallback = cascade ? "The configured model pair prevents safe reuse." :
         incomplete(state.events) ? "The evidence window is incomplete." :
         !state.events.some(e => e.kind === "prompt") ? "No prompt started this window." : undefined
-      if (row.fallback) row.notes.push("Used full traversal. " + row.fallback)
+      if (row.fallback) row.notes.push("Score reuse disabled. " + row.fallback)
     }
     const cache: Options["incremental"] = plan.incremental && !row.fallback ?
       { model, matches: scores } : undefined
@@ -485,11 +489,8 @@ async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, 
       await projectOutcome(record, original, candidate, row, plan, ask)
       return candidate
     })
-    if (event.kind === "request") {
-      const last = state.events.at(-1)!
-      if (original.block) last.denied = true
-      else delete last.denied
-    }
+    if (event.kind === "request" || event.kind === "stop")
+      restoreIntervention(state, !!original.block, record.interventions)
     if (row.missing) row.notes.push(online ? "Some live answers were unavailable." :
       "No usable recorded answers for one or more batches. Fresh scoring requires confirmation.")
     finish(candidate)

@@ -3,16 +3,18 @@ import { capture, eventFields, response, trace, tracing } from "../timeline/trac
 import { beginTrace, discardTrace } from "../timeline/trace-store.ts"
 import { registrations } from "../timeline/hook-settings.ts"
 import { discardPending } from "../timeline/activity.ts"
-import { recordSessions, type Observation } from "../timeline/sessions.ts"
-import { evaluate, incomplete, type Options } from "./engine.ts"
-import { selectGuidance, undisclosed } from "./guidance.ts"
-import { canGuide, complete, normalize, respond } from "./hosts.ts"
+import { recordSessions } from "../timeline/sessions.ts"
+import { incomplete } from "./engine.ts"
+import { assess, header, repeated } from "./assessment.ts"
+import { complete, normalize, respond } from "./hosts.ts"
 import { learn } from "./learning.ts"
 import { suggest } from "./maintenance.ts"
 import { withModel, type Ask } from "./model.ts"
-import { hash, loadRules, validate } from "./rules.ts"
-import { clean, commit, receive, resume, type Delivery, type State } from "./state.ts"
+import { hash, loadRules } from "./rules.ts"
+import { clean, commit, receive, resume, type Delivery } from "./state.ts"
 import type { Decision, Hook, Host, Reply, Rule } from "./types.ts"
+
+export { assess, header }
 
 type Action = (hook: Hook) => Promise<(Reply & { artifactEvidence?: boolean }) | undefined>
 type ItemReport = { token?: string; review: boolean }
@@ -23,137 +25,6 @@ export type ProjectLoader = (hook: Hook, rules: Rule[], standalone: boolean) => 
   select: (leaves: Decision[]) => Promise<RecordItems>
 } | undefined>
 const join = (...parts: (string | undefined)[]) => parts.filter(Boolean).join("\n") || undefined
-const repeated = "This proposal is still denied. Respect the user's scope and host permissions. Do not retry it."
-const target = (text?: string) => text?.match(/^gh pr create(?: --draft)? target ([a-f0-9]{16})$/)?.[1]
-export const header = "Repository guidance within the user's instructions and existing permissions:\n"
-
-// Reuse an obligation only during continuous relevance to this turn. A gap
-// can suspend enforcement but never prove a pass or earn a correction.
-export async function assess(hook: Hook, delivery: Delivery, rules: Rule[], ask: Ask, model: string,
-  incremental?: Options["incremental"], thresholds?: Options["thresholds"], select?: Options["select"]) {
-  const { state, session, id } = delivery
-  const { events } = state
-  const event = events.at(-1)!
-  const stage = event.kind
-  const versions = validate(rules)
-  const subject = stage === "request" || stage === "result" ? target(event.text) : undefined
-  const active = new Map<string, State["active"]>()
-  for (const entry of state.active) {
-    if (entry.version !== versions.get(entry.id)) continue
-    if (!active.has(entry.id)) active.set(entry.id, [])
-    active.get(entry.id)!.push(entry)
-  }
-  const interventions = new Map<string, string>()
-  // The only response a Stop continuation can correct is the last Stop
-  // of this turn, even if earlier interventions are still unresolved.
-  const previousStop = stage === "stop" && hook.followUp ?
-    events.slice(0, -1).findLastIndex(e => e.kind === "stop" || e.kind === "prompt") : -1
-  for (const rule of rules) {
-    const earlier = active.get(rule.id)?.findLast(op => !op.settled && op.intervention?.model === model &&
-      (op.intervention.stage === "stop" ? op.intervention.index === previousStop :
-        stage === "result" && op.intervention.target === subject))?.intervention
-    if (!earlier) continue
-    if (earlier.stage === "request") {
-      if (stage !== "result" || !event.success || !earlier.target || earlier.target !== target(event.text)) continue
-      if (!events.some((e, i) => i > earlier.index && e.kind === "request" && e.call === event.call && !e.denied)) continue
-    } else if (stage !== "stop" || !hook.followUp ||
-      (events.length === earlier.index + 2 && event.text === events[earlier.index]?.text)) continue
-    interventions.set(rule.id, "event " + (earlier.index + 1) + " (1-based)")
-  }
-  const graph: Options["graph"] = tracing() ? new Map() : undefined
-  const decisions = await evaluate(rules, events, ask, { interventions, incremental, thresholds, graph, select })
-  // Only instructions have a disclosure lifecycle. Selected items use
-  // stable item identities and the project confirmation ledger instead.
-  const instructions = decisions.filter(d => !d.project)
-  const byId = new Map(rules.map(r => [r.id, r]))
-  const missing = incomplete(events)
-  const observations: Observation[] = []
-  const next: State["active"] = []
-  const guidance: string[] = []
-  const violations: string[] = []
-  const block = (stage === "request" || stage === "stop" && !hook.followUp) &&
-    instructions.some(d => d.verdict === "violation")
-  if (block && stage === "request") event.denied = true
-  const sentRules = new Set([...active].filter(([,group]) => group.some(op => op.disclosed)).map(([id]) => id))
-  const send = !missing && !block && canGuide(hook) ? selectGuidance(rules, undisclosed(instructions, sentRules)) : undefined
-  for (const decision of instructions) {
-    const rule = byId.get(decision.id)!
-    const v = versions.get(rule.id)!
-    const group = active.get(rule.id) ?? []
-    if (!decision.applicable || decision.verdict === "inapplicable") {
-      if (decision.applicable === undefined) next.push(...group)
-      continue
-    }
-    // A shared instruction is disclosed once, but each identifiable PR has
-    // its own outcome and can be retried independently, in any order.
-    const sent = sentRules.has(rule.id)
-    const operation = subject && (decision.verdict !== "inconclusive" || group.some(op => op.target)) ? subject : undefined
-    let opportunity = operation ? group.find(op => op.target === operation) :
-      (previousStop >= 0 ? group.find(op => op.intervention?.stage === "stop" &&
-        op.intervention.index === previousStop) : undefined) ?? group.at(-1)
-    // A new requested response is a new opportunity, even when the same
-    // writing convention remains in context throughout a conversation.
-    if (stage === "prompt" && opportunity && !opportunity.target &&
-        (opportunity.settled || opportunity.intervention?.stage === "stop")) opportunity = undefined
-    // A final-response violation needs its own follow-up. It cannot resolve
-    // or replace a denied proposal for a particular object.
-    if (stage === "stop" && !hook.followUp && decision.verdict === "violation") {
-      const open = group.filter(o => !o.settled && !o.intervention)
-      opportunity = open.length === 1 ? open[0] : undefined
-    }
-    if (operation && opportunity?.settled && stage === "request") {
-      group.splice(group.indexOf(opportunity), 1)
-      opportunity = undefined
-    }
-    if (!opportunity && operation) opportunity = group.find(op => !op.target && !op.intervention && !op.settled)
-    if (!opportunity) {
-      opportunity = { id: rule.id, version: v, key: hash(id + ":" + rule.id) }
-      if (sent) opportunity.disclosed = true
-      group.push(opportunity)
-    }
-    if (operation) opportunity.target = operation
-    if (decision.resolves || decision.verdict === "pass" && (operation && stage === "result" && event.success ||
-        stage === "stop" && !opportunity.target && !opportunity.intervention))
-      opportunity.settled = true
-    next.push(...group)
-    const intervened = block && decision.verdict === "violation"
-    const disclosed = send?.has(rule.id) ?? false
-    const node = graph?.get(rule.id)
-    if (node) {
-      node.reason = disclosed ? "Guidance included" : sent ? "Already sent" :
-        missing ? "Incomplete evidence" : block ? "Intervention takes precedence" :
-        canGuide(hook) ? "Guidance budget" : hook.host === "antigravity" && stage !== "stop" ?
-          "Awaiting a context channel" : "Host cannot deliver guidance here"
-      trace("disclosure", { rule: rule.id, reason: node.reason })
-    }
-    if (disclosed) {
-      guidance.push(rule.body)
-      opportunity.disclosed = true
-    } else if (hook.host === "antigravity" && !missing && !block && !sent && stage !== "stop") {
-      opportunity.pending = true
-    }
-    if (intervened && (stage === "stop" || stage === "request")) {
-      if (!opportunity.intervention || stage === "stop") violations.push(rule.body)
-      opportunity.intervention ??= { index: events.length - 1, target: subject, stage, model }
-    }
-    observations.push({
-      rule: rule.id, version: v, session, opportunity: opportunity.key, event: id, stage,
-      evidence: event, verdict: decision.verdict, missing, disclosed, intervened, resolves: !!decision.resolves
-    })
-  }
-  state.active = next
-  if (next.some(op => op.pending)) state.pendingGraph = hash(JSON.stringify([...versions]))
-  const reply: Reply = {
-    guidance: guidance.length ? header + guidance.join("\n") : undefined,
-    block: !block ? undefined : !violations.length ? repeated :
-      "Reconsider the " + (stage === "request" ? "proposed action" : "response") +
-      " under these repository rules. Respect the user's latest instructions and permissions. " +
-      "Correct only confirmed issues in scope. If unresolved, explain without retrying.\n" + violations.join("\n").slice(0, 4000)
-  }
-  if (graph) eventFields({ graph: [...graph.values()], versions: Object.fromEntries(versions) })
-  return { reply, observations, decisions }
-}
-
 // Sessions have their own bounded checkout-private row. Persist one generation
 // of complete match batches only. Bump the format for a change to the request
 // encoding, packing, or interpretation of a score within the same release.

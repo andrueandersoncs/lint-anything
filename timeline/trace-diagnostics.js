@@ -230,7 +230,8 @@ function groupName(ask, rules) {
   if (!targets.length) return ask.source === "session" ? "Session checks" : "Source “" + ask.source + "”"
   const ids = [...new Set(targets.map(t => t[2]))]
   const subjects = ids.slice(0, 2).map(id => checkSubject(rules, id))
-  const purpose = targets[0][1] === "Match" ? "" : targets[0][1] === "Compatible" ? "Compatibility · " : "Agent behavior · "
+  const purpose = targets[0][1] === "Match" ? "" : targets[0][1] === "Compatible" ? "Compatibility · " :
+    targets[0][1] === "Guard" ? "Enforcement conditions · " : "Agent behavior · "
   return purpose + subjects.join(" + ") + (ids.length > 2 ? " + " + (ids.length - 2) + " more" : "")
 }
 
@@ -279,7 +280,7 @@ export function eventDiagnostics(event, jump) {
     const metrics = [["asked", "Conditions submitted for scoring"], ["reused", "Conditions with reused scores"],
       ["inherited", "Checks without a separate condition"], ["pruned", "Checks excluded by parent conditions"],
       ["unavailable", "Checks skipped for missing evidence"]]
-    result.append(heading(event.incremental ? "Rule matching · Incremental" : "Rule matching · Full traversal"),
+    result.append(heading(event.incremental ? "Rule matching · With score reuse" : "Rule matching · Without score reuse"),
       values(metrics.filter(([key]) => bySource.has(key)).map(([key, label]) => [label, format(bySource.get(key).length)])))
   }
   const selectors = event.steps.filter(s => s.kind === "selector").sort((a, b) => b.ms - a.ms)

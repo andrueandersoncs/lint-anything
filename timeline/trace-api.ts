@@ -47,13 +47,13 @@ export async function traces(req: Request) {
         if (scoring) return error("A comparison is in progress.", 409)
         scoring = true
         try {
-          const current = new Map((await lifecycle()).filter(f => f.preview).map(f => [f.family + "/" + f.rule, f.preview]))
+          const replay = await engine()
+          const current = new Map((await lifecycle(replay.guardPreview)).filter(f => f.preview).map(f => [f.family + "/" + f.rule, f.preview]))
           for (const group of groups) for (const preview of group) {
             if (!preview || typeof preview.rule !== "string" || typeof preview.family !== "string" ||
                 !Bun.deepEquals(current.get(preview.family + "/" + preview.rule), preview))
               return error("Rule preview changed. Refresh and review it before comparing.", 409)
           }
-          const replay = await engine()
           const models = await replay.replayModels()
           if (!models.configured || input.model !== models.configured)
             return error("Model configuration changed. Refresh before comparing.", 409)
@@ -81,8 +81,9 @@ export async function traces(req: Request) {
       index = changeTrace(input)
       if (!index) return error("No trace journal available.")
     }
-    const models = await engine().then(m => m.replayModels()).catch(() => ({ unavailable: "Build the replay engine." }))
-    return json({ ...index, lifecycle: await lifecycle(), models })
+    const replay = await engine().catch(() => undefined)
+    const models = await replay?.replayModels().catch(() => undefined) ?? { unavailable: "Build the replay engine." }
+    return json({ ...index, lifecycle: await lifecycle(replay?.guardPreview), models })
   } catch (e) {
     if (e instanceof InvalidTraceAction) return error(e.message)
     return error("Trace data unavailable. Check the local cache and installed package.", 500)

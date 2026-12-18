@@ -489,6 +489,16 @@ These later instructions apply to the implementation. The original [experimental
 >
 > We should resist turning this into a workflow engine.
 
+**Codex · follow-up on recursive enforcement · December 18, 2026**
+
+> My recommendation would be to generalize the conditions while keeping the permitted consequences explicitly defined by the runtime. A learned rule could determine when an intervention is appropriate without acquiring the ability to invent arbitrary actions or permissions.
+
+**User · annotation `91ca9047-89d3-4a46-8015-856d4bbd153d`**
+
+> awesome!! let's do it! (make sure the current work is committed and merged into main first obviously)
+
+The [rule syntax](../README.md#guidance-and-enforcement) and [evaluation](../evals/session/recursive-enforcement.md) describe the implementation and its limits.
+
 ## Learning and refactoring
 
 **[Codex](design-session.md#message-3-codex)**

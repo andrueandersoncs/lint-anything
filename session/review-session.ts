@@ -18,7 +18,7 @@ import { withModel } from "./model.ts"
 import { screened } from "./privacy.ts"
 import { optimize, replay, reviewDraft, verifyFresh, type Suites } from "./replay.ts"
 import { Consolidate, equivalent, organize, Refactor, Restructure, revise, type Change } from "./restructure.ts"
-import { loadRules, parseRule, projectNodes, serialize } from "./rules.ts"
+import { isGuard, loadRules, parseRule, projectNodes, serialize } from "./rules.ts"
 
 const Record = Schema.Struct({
   action: Schema.Literal("record"), id: Id, session: Session, source: Schema.String,
@@ -28,6 +28,7 @@ const Review = Schema.Struct({ action: Schema.Literals(["review", "replay"]), id
 const Optimize = Schema.Struct({
   action: Schema.Literal("optimize"), id: Id,
   matches: Schema.Array(Schema.NonEmptyString).check(Schema.isMaxLength(3)),
+  guards: Schema.optional(Schema.Array(Schema.NullOr(Schema.declare(isGuard))).check(Schema.isMaxLength(3))),
   criteria: Schema.Array(Schema.Struct({ true: Schema.NonEmptyString, false: Schema.NonEmptyString }))
     .check(Schema.isMaxLength(3))
 })

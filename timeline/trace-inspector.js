@@ -20,10 +20,13 @@ const nodeLabel = (rules, id) => nodeName(rules, id) + (rules.get(id)?.project ?
 const questions = {
   Match: "Does the condition match?",
   Compatible: "Can these instructions be followed together?",
+  Guard: "Does the enforcement condition match?",
   Violation: "Did the agent break the rule?",
   Compliance: "Did the agent follow the rule?",
   Resolved: "Did the agent correct the problem?"
 }
+const questionTitle = (target, item) => target?.[1] === "Guard" ?
+  item.instructions.slice(target[0].length).trim() : questions[target?.[1]] || item.instructions
 const outcomes = { pass: "Passed", violation: "Violation", review: "Needs review", inconclusive: "Inconclusive" }
 const tone = text => ["Passed", "Sent", "Corrected", "Matched"].includes(text) ? "green" :
   ["Violation", "Needs review", "Suppressed", "Uncertain"].includes(text) ? "accent" : ""
@@ -33,7 +36,8 @@ function orderedEvents(events) {
   for (const event of events) {
     const result = event.incomplete ? "Incomplete" : event.denied ? "Denied" :
       event.success === true ? "Succeeded" : event.success === false ? "Failed" : ""
-    list.append(el("li", "", pair(heading(labels[event.kind] ?? event.kind), result ? status(result) : ""),
+    const prefix = event.number ? "Event " + event.number + " · " : ""
+    list.append(el("li", "", pair(heading(prefix + (labels[event.kind] ?? event.kind)), result ? status(result) : ""),
       el("p", "tr-text", event.text || event.tool || "Text unavailable")))
   }
   return list
@@ -42,9 +46,11 @@ function orderedEvents(events) {
 // Only show the events in this exact model input. The full session prefix
 // can contain operations deliberately omitted by a rule's evidence scope.
 function modelInput(ask) {
-  if (isSession(ask) && ask.state.startsWith("The following ordered events")) {
+  const numbered = ask.state.startsWith("These numbered events")
+  if (isSession(ask) && (numbered || ask.state.startsWith("The following ordered events"))) {
     try {
-      const events = JSON.parse(ask.state.split("\n")[1])
+      const input = JSON.parse(ask.state.split("\n")[1])
+      const events = numbered ? input.map(({ event, number }) => ({ ...event, number })) : input
       if (Array.isArray(events) && events.length)
         return el("div", "tr-stack", orderedEvents(events), expand("Exact input", () => pre(ask.state)))
     } catch { /* A different input format is still available verbatim. */ }
@@ -107,6 +113,7 @@ function requestDetails(ask, q, ordinal) {
   return details
 }
 
+const usesMatchThreshold = type => type === "Match" || type === "Guard"
 function matchResult(ask, value) {
   return Number.isFinite(value) ? ruleScore(value, ask.thresholds?.match ?? .8) : "No score"
 }
@@ -119,7 +126,7 @@ function questionDetails(entry, annotate, rules, openNode) {
   const rule = rules.get(id)
   const value = ask.scores[q]
   const title = subject || "Model check"
-  const result = type === "Match" ? matchResult(ask, value) : ""
+  const result = usesMatchThreshold(type) ? matchResult(ask, value) : ""
   const details = el("div", "tr-stack", pair(heading(title), result ? status(result, tone(result)) : ""))
   const text = condition || (target ? item.instructions.slice(target[0].length).trimStart() : item.instructions)
   if (type) details.append(heading(questions[type]))
@@ -132,7 +139,7 @@ function questionDetails(entry, annotate, rules, openNode) {
   const no = threshold => +(1 - threshold).toPrecision(10)
   const scoring = row("Score for “yes”", code(Number.isFinite(value) ? score(value) : "Unavailable"))
   if (target && Number.isFinite(value)) {
-    if (type === "Match") {
+    if (usesMatchThreshold(type)) {
       scoring.append(muted("No match at " + no(match) + " or below · Match at " + match + " or above"))
     } else if (type === "Compatible") scoring.append(muted("Compatibility requires a score of at least " + match + "."))
     else scoring.append(muted("A verdict needs one score ≥ " + verdict + " and its opposite ≤ " + no(verdict) +
@@ -140,7 +147,7 @@ function questionDetails(entry, annotate, rules, openNode) {
   }
   details.append(scoring)
   const withheld = suppression(node?.reason)
-  if (result === "Matched" && withheld) details.append(hint(withheld))
+  if (type === "Match" && result === "Matched" && withheld) details.append(hint(withheld))
   const criteria = () => el("dl", "tr-criteria", el("dt", "", "Yes"), el("dd", "", item.criteria.true),
     el("dt", "", "No"), el("dd", "", item.criteria.false))
   details.append(target ? expand("Exact question and criteria", () =>
@@ -168,7 +175,7 @@ export function inspector(asks, annotate, start = [0, 0], definitions, { onQuest
       const type = target?.[1], id = target?.[2]
       const match = type === "Match" && rules.get(id)?.match
       const condition = match && item.instructions.includes(match) && match
-      const title = condition || questions[type] || item.instructions
+      const title = condition || questionTitle(target, item)
       const subject = target ? checkSubject(rules, id) : isSession(ask) ? "" : ask.source
       return { ask, b, q, title, subject, type, id, target, condition, node: nodes.get(id) }
     })
@@ -197,7 +204,7 @@ export function inspector(asks, annotate, start = [0, 0], definitions, { onQuest
       const value = entry.ask.scores[entry.q]
       const label = el("span", "tr-check-label", el("span", "tr-preview", title))
       if (entry.subject) label.append(el("span", "tr-muted", entry.subject))
-      const outcome = entry.type === "Match" ? matchResult(entry.ask, value) :
+      const outcome = usesMatchThreshold(entry.type) ? matchResult(entry.ask, value) :
         Number.isFinite(value) ? "P(yes) " + score(value) : "No score"
       const item = button([label, el("span", "tr-check-outcome", outcome)], () => {
         list.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false")
@@ -302,16 +309,47 @@ function diagram(rules, graph, selected, changed, choose, labels, all, match) {
   return container
 }
 
-function questionsFor(event, id, open) {
-  const rows = []
+// Render the path the engine recorded. Multiple branches can share a check,
+// and a skipped condition has no answer even if the same check ran elsewhere.
+function branches(steps, checks) {
+  const list = el("ul", "tr-branches")
+  for (const step of steps) {
+    const check = step.result !== "skipped" && checks.get(step.check)
+    const result = step.result[0].toUpperCase() + step.result.slice(1)
+    const label = el("span", "", step.label)
+    const answer = el("span", "tr-row", Number.isFinite(step.score) ? code(score(step.score)) : "",
+      status(result, step.result === "unknown" ? "accent" : ""), check ? icon("right") : "")
+    const line = check ? button([label, answer], check.show, "tr-step") : el("div", "tr-step", label, answer)
+    if (check) check.linked = true
+    const item = el("li", "", line)
+    item.dataset.result = step.result
+    if (step.detail) item.append(muted(step.detail))
+    if (step.children?.length) item.append(branches(step.children, checks))
+    list.append(item)
+  }
+  return list
+}
+
+function questionsFor(event, id, open, enforcement) {
+  const checks = []
   for (const [b, ask] of models(event).entries()) {
     if (!isSession(ask)) continue
     for (const [q, item] of ask.questions.entries()) {
       const target = checkTarget(ask, item)
       if (target?.[2] !== id) continue
-      rows.push(button([el("span", "", questions[target[1]]), code(score(ask.scores[q])),
-        el("span", "", icon("right"))], () => open(b, q), "tr-check"))
+      checks.push({ item, title: questionTitle(target, item), guard: target[1] === "Guard",
+        score: ask.scores[q], show: () => open(b, q) })
     }
+  }
+  const tree = enforcement?.length && branches(enforcement, new Map(checks.map(c => [c.item.instructions, c])))
+  const render = c => button([el("span", "", c.title), code(score(c.score)),
+    el("span", "", icon("right"))], c.show, "tr-check")
+  const rows = checks.filter(c => !c.linked && !(tree && c.guard)).map(render)
+  if (tree) {
+    rows.push(heading("Enforcement"), tree)
+    // An earlier-event condition can consider many events and cite just one.
+    const others = checks.filter(c => !c.linked && c.guard)
+    if (others.length) rows.push(expand("Other enforcement checks (" + others.length + ")", () => listBox(others, render)))
   }
   return rows
 }
@@ -529,12 +567,13 @@ export function graphView({ event, prior, records, node, onSelect, annotate, ope
     }
     if (rule?.body) summary.append(event.sent.includes(id) ? el("div", "tr-instruction", rule.body) :
       el("div", "tr-stack", heading("Instruction"), el("p", "tr-text", rule.body)))
-    const checks = questionsFor(event, id, openQuestions)
+    const checks = questionsFor(event, id, openQuestions, g.enforcement)
     if (checks.length) answers.append(el("div", "tr-checks", ...checks))
     if (project && g.applicable) answers.append(selectorDetails(event, project, openQuestions))
-    else if (decision?.applicable && !project && event.kind !== "prompt") {
+    else if (decision?.applicable && !project && event.kind !== "prompt" &&
+      (!g.enforcement?.length || g.enforcement[0].result === "yes")) {
       const verdict = decision.resolves ? "Corrected" : outcomes[decision.verdict]
-      if (verdict) answers.append(row("Agent behavior", status(verdict, tone(verdict))))
+      if (verdict) summary.append(row("Agent behavior", status(verdict, tone(verdict))))
     }
     right.replaceChildren(pair(heading(checkSubject(rules, id)), status(outcome, tone(outcome))),
       el("div", "tr-rule-content", summary, answers.childElementCount ? answers : ""))

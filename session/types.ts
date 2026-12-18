@@ -31,6 +31,12 @@ export interface Reply {
   warning?: string
 }
 
+// A guard can restrict judgment to a sequence of observable events. It
+// carries no executable operation or permission. Each node has one operator.
+export type Guard =
+  | { all: Guard[] } | { any: Guard[] } | { after: Guard }
+  | { event: Kind } | { tool: string } | { success: boolean } | { match: string }
+
 export interface Rule {
   id: string
   // Selector leaves carry a binding name. Shell commands stay outside the
@@ -41,6 +47,7 @@ export interface Rule {
   conflicts?: string[]
   // Restrict the evidence used for matching, never for checking compliance.
   evidence?: Kind[]
+  enforce?: Guard
   body: string
   criteria?: { true: string; false: string }  // omitted on routing nodes
 }

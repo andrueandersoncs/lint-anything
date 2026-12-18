@@ -1,38 +1,47 @@
-import { checkApplicable, evaluate, incomplete, matches } from "./engine.ts"
-import { selectGuidance, undisclosed } from "./guidance.ts"
-import { canGuide } from "./hosts.ts"
+import { assess } from "./assessment.ts"
+import { matches } from "./engine.ts"
 import { fingerprint, type Trace } from "./learning-store.ts"
 import type { Ask } from "./model.ts"
 import { hash, serialize, validate } from "./rules.ts"
-import { advance, type State } from "./state.ts"
-import type { Decision, Event, Rule } from "./types.ts"
+import { advance, restoreIntervention, type State } from "./state.ts"
+import type { Decision, Guard, Rule } from "./types.ts"
 
 export type Suites = Map<string, readonly Trace[]>
-type Ledger = { rules: Rule[]; rows: Map<string, Map<string, Decision>> }
-
-// Reconstruct the direct hook channel from the recorded decisions. The
-// same active IDs can still result in a later disclosure if one body grows.
-function delivery(ledger: Ledger, key: string, events: Event[], sent: Set<string>) {
-  const decisions = ledger.rows.get(key)!
-  for (const d of decisions.values()) if (d.applicable === false) sent.delete(d.id)
-  const event = events.at(-1)!
-  if (incomplete(events) || !canGuide({host:"codex", session:"replay", event}) ||
-      event.kind === "request" && [...decisions.values()].some(d => d.verdict === "violation")) return new Set<string>()
-  const selected = selectGuidance(ledger.rules, undisclosed(decisions.values(), sent))
-  for (const id of selected) sent.add(id)
-  return selected
-}
+type Ledger = Map<string, { decisions: Map<string, Decision>; active: State["active"]; sent: Set<string> }>
 
 function* prefixes(trace: Trace) {
   const state: State = { events: [], seen: [], active: [] }
   for (const [i, step] of trace.events.entries()) {
     // Only later prefixes can see a denial.
     const event = { ...step }
-    if (event.denied) delete event.denied
+    delete event.denied
     advance(state, event)
-    yield { key: JSON.stringify(state.events), events: state.events, expected: trace.expect[i]! }
-    if (step.denied) event.denied = true
+    const followUp = event.kind === "stop" && !!state.stopped
+    if (event.kind === "stop") state.stopped = true
+    yield { key: JSON.stringify(state.events), state, events: state.events, followUp, expected: trace.expect[i]! }
+    // A simulated block cannot change the recorded action or earn credit
+    // for a subsequent result if the original proposal was never denied.
+    if (event.kind === "request") restoreIntervention(state, !!step.denied)
   }
+}
+
+// Branches with a shared prefix must inherit its pending interventions and
+// disclosures, while each continuation mutates only its own copy.
+async function observe(ledger: Ledger, rules: Rule[], ask: Ask,
+  { key, state, followUp }: { key: string; state: State; followUp: boolean }, mode: "graph" | "criteria" = "graph") {
+  const cached = ledger.get(key)
+  if (cached) {
+    state.active = structuredClone(cached.active)
+    return cached
+  }
+  const session = "replay", event = state.events.at(-1)!
+  const { decisions, observations } = await assess({ host:"codex", session, event, followUp },
+    { session, state, id:hash(key), prior:[], revision:state.events.length }, rules, ask, session,
+    undefined, undefined, undefined, mode)
+  const row = { decisions:new Map(decisions.map(d => [d.id, d])), active:structuredClone(state.active),
+    sent:new Set(observations.filter(o => o.disclosed).map(o => o.rule)) }
+  ledger.set(key, row)
+  return row
 }
 
 // The candidate sees every peer's evidence, including a trace scored as
@@ -68,47 +77,44 @@ class Mismatch extends Error {}
 // at every prefix, including on traces labeled only for another rule.
 export async function replay(rules: Rule[], suites: Suites, ask: Ask, report: string[], label: string,
   compare?: { before: Ledger; revising?: string; aliases?: Map<string, string> }) {
-  const ledger: Ledger = { rules, rows: new Map() }
+  const ledger: Ledger = new Map()
   let failures = 0
   for (const [id, cases] of suites) {
     for (const trace of cases) {
       const observed = []
-      const priorSent = new Set<string>(), sent = new Set<string>()
-      for (const { key, events, expected } of prefixes(trace)) {
-        if (!ledger.rows.has(key)) {
-          const decisions = new Map((await evaluate(rules, events, ask)).map(d => [d.id, d]))
-          ledger.rows.set(key, decisions)
-          if (compare) {
-            const old = compare.before.rows.get(key)
-            if (!old) throw new Error("Missing baseline prefix")
-            for (const [peer, prior] of old) {
-              if (peer === compare.revising) continue
-              const next = decisions.get(compare.aliases?.get(peer) ?? peer)
-              if (!next || next.applicable !== prior.applicable || next.verdict !== prior.verdict) {
-                failures++
-                note(report, [label, peer, hash(key), "Preserve " + prior.verdict, next?.verdict ?? "removed"].join(" | "))
-              }
+      for (const prefix of prefixes(trace)) {
+        const { key } = prefix
+        const first = !ledger.has(key)
+        const { decisions, active, sent } = await observe(ledger, rules, ask, prefix)
+        if (compare) {
+          const old = compare.before.get(key)
+          if (!old) throw new Error("Missing baseline prefix")
+          if (first) for (const [peer, prior] of old.decisions) {
+            if (peer === compare.revising) continue
+            const next = decisions.get(compare.aliases?.get(peer) ?? peer)
+            if (!next || next.applicable !== prior.applicable || next.verdict !== prior.verdict ||
+                next.resolves !== prior.resolves) {
+              failures++
+              const outcome = (d?: Decision) => d?.resolves ? "verified correction" : d?.verdict ?? "removed"
+              note(report, [label, peer, hash(key), "Preserve " + outcome(prior), outcome(next)].join(" | "))
             }
           }
-        }
-        if (compare) {
-          const prior = delivery(compare.before, key, events, priorSent)
-          const current = delivery(ledger, key, events, sent)
-          const expected = new Set([...prior].map(peer => compare.aliases?.get(peer) ?? peer))
-          for (const peer of new Set([...expected, ...current])) {
-            if (peer === compare.revising || expected.has(peer) === current.has(peer)) continue
+          const expected = new Set([...old.sent].map(peer => compare.aliases?.get(peer) ?? peer))
+          for (const peer of new Set([...expected, ...sent])) {
+            if (peer === compare.revising || expected.has(peer) === sent.has(peer)) continue
             // Consolidation may remove a second copy of an already
             // disclosed instruction. A revision may free space for peers.
-            if (compare.revising && sent.has(peer)) continue
-            if (!current.has(peer) && sent.has(peer) && [...compare.aliases?.values() ?? []].includes(peer)) continue
+            const disclosed = active.some(op => op.id === peer && op.disclosed)
+            if (compare.revising && disclosed) continue
+            if (!sent.has(peer) && disclosed && [...compare.aliases?.values() ?? []].includes(peer)) continue
             note(report, [label, peer, hash(key), "Preserve disclosure at this prefix"].join(" | "))
             failures++
           }
         }
-        const decision = ledger.rows.get(key)!.get(id)
+        const decision = decisions.get(id)
         const value = decision?.applicable === undefined ? "unknown" : decision.verdict
         observed.push(value)
-        if (value !== expected) failures++
+        if (value !== prefix.expected) failures++
       }
       note(report, [label, id, fingerprint(trace), trace.expect.join(" → "), observed.join(" → ")].join(" | "))
     }
@@ -121,11 +127,9 @@ export async function replay(rules: Rule[], suites: Suites, ask: Ask, report: st
 // on the same evidence even if the original graph did not contain this rule.
 export async function reviewDraft(before: Rule[], after: Rule[], suites: Suites, id: string, ask: Ask, report: string[], label: string) {
   const peers = before.some(r => r.criteria && r.id !== id)
-  const baseline: Ledger = { rules: before, rows: new Map() }
+  const baseline: Ledger = new Map()
   if (peers) for (const cases of suites.values()) for (const trace of cases) {
-    for (const { key, events } of prefixes(trace)) {
-      if (!baseline.rows.has(key)) baseline.rows.set(key, new Map((await evaluate(before, events, ask)).map(d => [d.id, d])))
-    }
+    for (const prefix of prefixes(trace)) await observe(baseline, before, ask, prefix)
   }
   await replay(after, suites, ask, report, label, peers ? { before: baseline, revising: id } : undefined)
 }
@@ -135,24 +139,31 @@ type Counts = { expected: number; predicted: number; correct: number; errors: nu
 // Optimize each axis with the other fixed. Include the original first so
 // ties retain it. Holdouts are opened only by the separate activation gate.
 export async function optimize(before: Rule[], graph: Rule[], draft: Rule, suites: Suites, ask: Ask, report: string[],
-  alternatives: { matches: readonly string[]; criteria: readonly NonNullable<Rule["criteria"]>[] }) {
+  alternatives: {
+    matches: readonly string[]
+    criteria: readonly NonNullable<Rule["criteria"]>[]
+    guards?: readonly (Guard | null)[]
+  }) {
   const cases = suites.get(draft.id)!
-  const choose = async (axis: "match" | "criteria", candidates: Rule[]) => {
-    const exact: { candidate: Rule; index: number }[] = []
-    for (const [index, candidate] of candidates.entries()) {
+  const choose = async (axis: "match" | "criteria", candidates: Rule[], guard?: number) => {
+    const exact: { candidate: Rule; index: string }[] = []
+    for (const [i, candidate] of candidates.entries()) {
+      const index = guard ? i + " guard " + guard : String(i)
       const rules = graph.map(rule => rule.id === draft.id ? candidate : rule)
       validate(rules)
       const seen = new Map<string, string>()
+      const ledger: Ledger = new Map()
+      const isolated = [{ ...candidate, parents: undefined, conflicts: undefined }]
       const score: Counts = { expected: 0, predicted: 0, correct: 0, errors: 0, pruned: 0 }
-      for (const trace of cases) for (const { key, events, expected } of prefixes(trace)) {
-        if (seen.has(key)) {
-          if (seen.get(key) !== expected) throw new Error("Conflicting labels at a shared prefix")
-          continue
-        }
+      for (const trace of cases) for (const prefix of prefixes(trace)) {
+        const { key, events, expected, state } = prefix
+        const repeated = seen.has(key)
+        if (repeated && seen.get(key) !== expected) throw new Error("Conflicting labels at a shared prefix")
         seen.set(key, expected)
         const applicable = expected !== "inapplicable"
         let truth: boolean, predicted: boolean
         if (axis === "match") {
+          if (repeated) continue
           const matched = await matches(rules, events, ask)
           const decision = matched.get(draft.id)
           const pruned = draft.parents?.length && draft.parents.every(id => matched.get(id) === false)
@@ -165,9 +176,13 @@ export async function optimize(before: Rule[], graph: Rule[], draft: Rule, suite
           truth = applicable
           predicted = decision === true
         } else {
-          if (!applicable || events.at(-1)?.kind === "prompt") continue
-          const [decision] = await checkApplicable([candidate], events, ask,
-            [{ id: draft.id, applicable: true, verdict: "inconclusive" }])
+          if (!applicable) {
+            state.active = []
+            continue
+          }
+          const row = await observe(ledger, isolated, ask, prefix, "criteria")
+          if (repeated || events.at(-1)?.kind === "prompt") continue
+          const decision = row.decisions.get(draft.id)
           if (decision?.verdict !== expected) {
             score.errors++
             note(report, ["Mismatch " + axis + " " + index, draft.id, hash(key), expected, decision?.verdict ?? "unknown"].join(" | "))
@@ -189,13 +204,21 @@ export async function optimize(before: Rule[], graph: Rule[], draft: Rule, suite
     return exact
   }
   const match = await choose("match", [draft, ...alternatives.matches.map(match => ({ ...draft, match }))])
-  const verdict = await choose("criteria", [draft, ...alternatives.criteria.map(criteria => ({ ...draft, criteria }))])
+  // A guard can suppress a premature verdict but also hide a real violation.
+  // Score each guard with each criteria pair on the same applicable prefixes.
+  const pairs = [draft, ...alternatives.criteria.map(criteria => ({ ...draft, criteria }))]
+  const verdict = await choose("criteria", pairs)
+  for (const [i, guard] of (alternatives.guards ?? []).entries()) {
+    const enforce = guard ?? undefined
+    if (Bun.deepEquals(enforce, draft.enforce)) continue
+    verdict.push(...await choose("criteria", pairs.map(rule => ({ ...rule, enforce })), i + 1))
+  }
   if (!match.length || !verdict.length) throw new Error("No exact development candidate for " +
     [!match.length && "applicability", !verdict.length && "verdicts"].filter(Boolean).join(" and "))
   // Isolated winners may change the provider's peer batches. Try only
   // eligible combinations and require an exact end-to-end replay.
   for (const m of match) for (const v of verdict) {
-    const selected = { ...draft, match: m.candidate.match, criteria: v.candidate.criteria }
+    const selected = { ...v.candidate, match: m.candidate.match }
     const rules = graph.map(rule => rule.id === draft.id ? selected : rule)
     try {
       await reviewDraft(before, rules, suites, draft.id, ask, report, "Combined " + m.index + "/" + v.index)

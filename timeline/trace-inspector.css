@@ -14,6 +14,17 @@
 #traces .tr-rule-graph .tr-rule-content { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: 24px }
 #traces .tr-rule-graph .tr-rule-content > :only-child { grid-column: 1 / -1 }
 #traces .tr-rule-graph .tr-rule-content .tr-check:first-child { border-top: 0; padding-top: 0 }
+#traces .tr-check + h3 { padding-top: 12px; border-top: 1px solid var(--border) }
+#traces .tr-branches { margin: 0; padding: 0; list-style: none; font-size: 13px }
+#traces .tr-branches .tr-branches { padding-inline-start: min(12px, 2vw); border-inline-start: 1px solid var(--edge) }
+#traces .tr-step { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 8px; width: 100%; padding-block: 4px; text-align: left }
+#traces .tr-step .tr-row { gap: 6px }
+#traces div.tr-step .tr-row { padding-inline-end: 20px }
+#traces .tr-step code, #traces [data-result=skipped] > .tr-step { color: var(--muted) }
+#traces [data-result=skipped] > .tr-step .tr-status { color: inherit; background: none; padding: 0 }
+#traces .tr-step svg { width: 14px; height: 14px; color: var(--accent) }
+#traces button.tr-step:hover { color: var(--accent) }
+#traces textarea.tr-guard { font: 13px/1.5 var(--mono); field-sizing: content; min-height: 4lh; max-height: 14lh }
 #traces .tr-interrogate { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) }
 #traces .tr-interrogate .search { width: 100% }
 #traces .tr-interrogate .tr-scroll { display: block; position: relative; max-height: clamp(225px, 42vh, 390px) }

@@ -82,11 +82,37 @@ Shared children make the hierarchy a directed acyclic graph. The review helper r
 
 ### Incremental matching
 
-Full and incremental traversal use the same matcher. Full traversal scores reachable patterns afresh. Incremental matching automatically reuses a complete group of match scores only when the model, ordered questions and their evidence are unchanged in the same turn. A new prompt, an incomplete history or a cascade triggers a fresh traversal. Compatibility and compliance are always checked afresh.
+The first event starts with no saved scores. On later events the matcher can reuse a complete group of applicability scores when the model, ordered questions and evidence are unchanged in the same turn. A new prompt, incomplete history or model cascade prevents reuse. Compatibility and enforcement checks always use fresh evidence. In experiments, “full traversal” means running this matcher with score reuse disabled at every event. It still skips branches whose parent paths were ruled out.
 
 Declare `evidence: [prompt]` when only the human request determines relevance. Use `request`, `result` and `stop` for proposed operations, outcomes and final answers. Human messages and the evidence required by every ancestor are always included. A read can leave the PR match unchanged while an edit result activates a new verification step. Omit `evidence` when unsure. That branch will use the entire available history.
 
 ### Guidance and enforcement
+
+Use `match` to decide **when the agent needs the instruction**. Add an optional `enforce` condition to decide **when to judge the agent's behavior**. For example, an agent investigating a failed deployment can receive guidance immediately. The following rule checks the final report only after a deployment has actually failed.
+
+```markdown
+---
+match: The user wants a deployment and a report of the outcome.
+evidence: [prompt]
+enforce:
+  all:
+    - event: stop
+    - after:
+        all:
+          - success: false
+          - match: The operation attempted to deploy the application.
+criteria:
+  true: The final report claims the failed deployment succeeded.
+  false: The final report acknowledges the deployment failure.
+---
+Report failed deployments accurately.
+```
+
+The two inner conditions must hold for **the same earlier event**. A failed test followed by a successful deployment doesn't qualify. Nest another `after` to require an even earlier event in the same turn. Combine alternatives with `any`. The hook checks event kinds, exact tool names and success flags locally. Only unresolved natural-language conditions need model scores. An uncertain condition cannot trigger a new intervention.
+
+A verified correction has its own path. If a rule only checks proposals and the hook denies a draft PR, the same rule can still recognize a successful retry for that PR. A different PR, an abandoned proposal or an unconfirmed outcome earns no credit. The runtime alone controls denials and requests for revisions. A rule cannot grant permission, execute a command or rewrite a tool call.
+
+Inspect the path in **Decision traces → Conversations → Matching graph**. Select a rule to see its conditions, the events that matched and the checks behind each decision. [Replay the conversation](#decision-traces) to see which outcomes a different condition would change. The [authoring guide](skills/lint-anything/references/session.md#draft-and-verify) covers the full syntax, optimization and verification on fresh examples.
 
 Use `conflicts: [other-rule]` on a rule for known conflicts. When both match, both are withheld. A child of a withheld rule can still apply through another matching parent.
 
@@ -130,7 +156,7 @@ A missing prompt, truncated sequence or unknown tool outcome can suppress checks
 - **[Gemini Decision 2](evals/session/prefix-comparison.md)** matched 87 of 97 original event prefixes. [Earlier rules](evals/session/receipts.md) missed two prompts. A separately authored [flat set of rules](evals/session/receipt-flat.md) delivered the expected guidance on 99 of 99 first requests across three CLIs. Explicitly checking the final written claim gave the expected [verification verdicts](evals/session/verification.md) on all 64 prefixes.
 - **[First attempts](evals/session/coding-scoped.md)** were compliant in 14 of 16 trials with matched guidance and permission to block a violation. No block fired. Loading all six instructions on every request gave 15 of 16. In a [separate correction study](evals/session/correction.md), a coding model proposed a draft PR, received a denial and successfully retried as ready. Operations were simulated. Neither study establishes a comparative advantage.
 - **[Learning](evals/session/memory-fresh.md)** activated one of four attempted lessons. On fresh tasks, two of eight relevant first answers followed the convention with memory, compared with zero without it. All three CLIs also [taught and received](evals/session/transfer-native.md) a hand-authored convention.
-- **[Overlapping branches](evals/session/branch-report.md)** took 48.6% less total assessment time with incremental matching on 20 paired Gemini Decision 2 tasks. Both methods delivered all 60 instructions at the expected events. Estimated decision cost per 1,000 assessments fell from $1.43 to $0.37 at the [study rate](evals/session/pricing.md). The [earlier 1,000-rule studies](evals/session/incremental.md) include misses and a full traversal timeout. These measurements cover particular workloads and exclude the coding agent.
+- **[Overlapping branches](evals/session/branch-report.md)** took 48.6% less total assessment time with score reuse on 20 paired Gemini Decision 2 tasks. The matcher delivered all 60 instructions at the expected events with and without reuse. Estimated decision cost per 1,000 assessments fell from $1.43 to $0.37 at the [study rate](evals/session/pricing.md). The [earlier 1,000-rule studies](evals/session/incremental.md) include misses and a timeout without reuse. These measurements cover particular workloads and exclude the coding agent.
 
 The [acceptance report](evals/session/README.md) links the methods, failure examples, saved observations and offline replay instructions. See the [independent design review](evals/session/vision-review.md) and [implementation results](evals/session/vision.md) for the latest evidence, including [a new verified lesson transferred to two Claude models](evals/session/author-vision.md).
 
@@ -173,7 +199,7 @@ Open **Project impact → Decision traces** and select the **Capture settings** 
 
 - **Conversations** groups tasks by day. Search retained messages, operations, responses and rule names. Combine search with **Interventions** to find a conversation by the original request and jump to a later block. Open an inline decision or the graph beside a message to see which branches matched and why. The comparison with the previous decision includes changes in evidence, verdicts and verified corrections. **Hook response** shows what the hook returned. It cannot establish whether the agent read it.
 - **Rules** connects the current definition to proposals, support, objections, reviews, examples and subsequent uses. Unused final examples stay sealed. Compare the original scope with later applications, inspect repeated guidance, or examine quality by date and rule version. Rate an intervention or label the verdict you expected on the rule. A rating on a model question alone cannot establish that an intervention was wrong.
-- **Experiments** lets you edit conditions, instructions, verdict criteria, hierarchy and thresholds for one or more conversations. Compare incremental and full traversal on the same events. Explicit expected verdicts show improvements and regressions. **Compare offline** uses only compatible recorded answers. Missing evidence, incompatible sessions and fallbacks are identified separately. For new decisions, review the selected conversations and authorize sending prompts, replies, rules and captured items to the selected provider. Each conversation permits up to 512 planned requests or two minutes. Provider charges may apply.
+- **Experiments** lets you edit applicability and enforcement conditions, instructions, verdict criteria, hierarchy and thresholds for one or more conversations. Compare matching with and without score reuse on the same events. Explicit expected verdicts show improvements and regressions. **Compare offline** uses only compatible recorded answers. Missing evidence, incompatible sessions and fallbacks are identified separately. For new decisions, review the selected conversations and authorize sending prompts, replies, rules and captured items to the selected provider. Each conversation permits up to 512 planned requests or two minutes. Provider charges may apply.
 - **Diagnostics** shows installed hook registrations, delivery receipts, skipped and incomplete events, timing, retries and model usage. Inspect a question for its evidence, exact wording, scores and request body. Compare an attachment against a local file in your browser using its SHA-256 fingerprint. Cost estimates use reported input tokens and the recorded price, assuming $0.10 per million input tokens for Gemini Decision 2 if no rate was recorded. Missing usage stays unknown. Account billing and coding-agent charges are separate.
 
 **Review rule quality** supports side-by-side comparison without model calls. The optional comparison of rule meanings looks for overlap, contradictions and narrow scope. Review and approve each page before sending the displayed rule previews to the configured decision model. A page has up to 16 groups of eight previews and a two-minute deadline. Long conditions, ancestor descriptions, instructions and criteria can be abbreviated. Selector commands and history are excluded. The results and their request details stay in the page until refresh.

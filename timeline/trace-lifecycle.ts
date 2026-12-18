@@ -71,7 +71,8 @@ function evidence(file: Life, fields: Record<string, unknown>) {
 
 // Use only the already permitted preview. A malformed or unusually large
 // record is still inspectable without inferring its scope or provenance.
-function describe(file: Life) {
+type GuardPreview = (guard: unknown) => string | undefined
+function describe(file: Life, guardPreview?: GuardPreview) {
   // A policy named session/foo and the session rule foo share the
   // examples and review directories. Their file formats distinguish them.
   if (file.family === "session" && (
@@ -120,10 +121,15 @@ function describe(file: Life) {
     file.preview = { family:file.family, rule:file.rule, instruction:limit(body, 1000),
       violation:limit(redactViewer(criteria.true), 400), compliance:limit(redactViewer(criteria.false), 400) }
     if (body.length > 1000 || criteria.true.length > 400 || criteria.false.length > 400) file.preview.limited = true
+    if (file.family === "session" && fields.enforce !== undefined) {
+      const guard = guardPreview?.(fields.enforce)
+      if (!guard) file.preview.limited = true
+      else file.preview.condition = "Check behavior when " + redactViewer(guard)
+    }
   } catch { /* No inferred fields for unreadable frontmatter. */ }
 }
 
-export async function lifecycle() {
+export async function lifecycle(guardPreview?: GuardPreview) {
   const root = ".lint-anything"
   const entries: Life[] = []
   if (!(await lstat(root).catch(() => undefined))?.isDirectory()) return entries
@@ -147,7 +153,7 @@ export async function lifecycle() {
         budget -= stat.size
       }
       const file: Life = { ...identified, path:full, text, at:stat.mtimeMs }
-      describe(file)
+      describe(file, guardPreview)
       entries.push(file)
     }
   }
@@ -157,6 +163,7 @@ export async function lifecycle() {
   const nodes = new Map(entries.filter(f => f.stage === "active" && f.family === "session").map(f => [f.rule, f]))
   for (const file of entries) if (file.preview) {
     const context = [file.condition ?? (file.parents?.length ? "Any parent matches" : "Project work")]
+    if (file.preview.condition) context.push(file.preview.condition)
     const parents = new Set(file.parents)
     for (const id of parents) {
       if (context.length > 8) { file.preview.limited = true; break }

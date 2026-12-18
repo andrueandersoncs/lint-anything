@@ -1,7 +1,7 @@
 import { lstatSync, readdirSync } from "node:fs"
 import { safeText } from "./privacy.ts"
 import type { Policy } from "../src/policy.ts"
-import type { Rule } from "./types.ts"
+import type { Guard, Rule } from "./types.ts"
 
 export const hash = (value: string) => new Bun.CryptoHasher("sha256").update(value).digest("hex").slice(0, 16)
 export const version = (rule: Rule) => hash(serialize(rule))
@@ -32,11 +32,33 @@ const identifier = /^[a-z0-9][a-z0-9_-]{0,79}$/
 const text = (value: unknown): value is string =>
   typeof value === "string" && !!value.trim() && value.length <= 2000 && safeText(value)
 
+export function isGuard(value: unknown): value is Guard {
+  let remaining = 32
+  function visit(node: unknown, depth: number): boolean {
+    if (depth > 8 || --remaining < 0 || !node || typeof node !== "object" || Array.isArray(node)) return false
+    const entries = Object.entries(node)
+    if (entries.length !== 1) return false
+    const [key, operand] = entries[0]!
+    switch (key) {
+      case "all": case "any":
+        return Array.isArray(operand) && operand.length > 0 && operand.every(child => visit(child, depth + 1))
+      case "after": return visit(operand, depth + 1)
+      case "event": return ["prompt", "request", "result", "stop"].includes(operand)
+      case "tool": case "match": return text(operand)
+      case "success": return typeof operand === "boolean"
+      default: return false
+    }
+  }
+  return visit(value, 1)
+}
+
 function check(rule: Rule) {
   const { id, match, parents, conflicts, evidence, body, criteria } = rule
   const selector = rule.project !== undefined
   const validId = selector ? typeof rule.project === "string" && !!rule.project && id === selectorId(rule.project) :
     id === projectRoot ? !criteria && !parents?.length : typeof id === "string" && identifier.test(id)
+  if (rule.enforce !== undefined && (!criteria || !isGuard(rule.enforce)))
+    throw new Error("Invalid enforcement guard on session rule")
   if (!validId || selector && (criteria || conflicts) || !(selector && match === "" || text(match)) ||
     ![parents, conflicts, evidence].every(ids => ids === undefined ||
       Array.isArray(ids) && new Set(ids).size === ids.length &&
@@ -55,7 +77,7 @@ export function parseRule(id: string, source: string): Rule {
   if (!header) throw new Error("Missing session rule frontmatter")
   const fields = Bun.YAML.parse(header[1]!) as Omit<Rule, "id" | "body">
   if (!fields || typeof fields !== "object" ||
-    Object.keys(fields).some(key => !["match", "parents", "conflicts", "evidence", "criteria"].includes(key))) {
+    Object.keys(fields).some(key => !["match", "parents", "conflicts", "evidence", "criteria", "enforce"].includes(key))) {
     throw new Error("Unknown session rule field")
   }
   const rule = { ...fields, id, body: source.slice(header[0].length).trim() }
@@ -65,11 +87,13 @@ export function parseRule(id: string, source: string): Rule {
 
 export function serialize(rule: Rule) {
   check(rule)
-  const { match, parents, conflicts, evidence, criteria, body } = rule
-  const fields = Object.entries({ match, parents, conflicts, evidence, criteria })
+  const { match, parents, conflicts, evidence, enforce, criteria, body } = rule
+  const fields = Object.entries({ match, parents, conflicts, evidence, enforce, criteria })
     .filter(([, value]) => value !== undefined)
     .map(([key, value]) => key + ": " + JSON.stringify(value))
-  return ["---", ...fields, "---", "", body.trim(), ""].join("\n")
+  const source = ["---", ...fields, "---", "", body.trim(), ""].join("\n")
+  if (enforce && Buffer.byteLength(source) > 32_768) throw new Error("Session rule is too large")
+  return source
 }
 
 // Whole-graph validation before any traversal or activation.

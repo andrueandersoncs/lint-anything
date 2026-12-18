@@ -84,6 +84,20 @@ export function advance(state: State, event: Event) {
   }
 }
 
+// A proposed edit can predict a block but cannot change what the host
+// actually did. Only an observed intervention can seed a later correction.
+export function restoreIntervention(state: State, blocked: boolean, rules?: string[]) {
+  const last = state.events.at(-1)!
+  if (last.kind === "request") {
+    if (blocked) last.denied = true
+    else delete last.denied
+  }
+  for (const op of state.active) {
+    if (op.intervention?.index === state.events.length - 1 && (!blocked || rules && !rules.includes(op.id)))
+      delete op.intervention
+  }
+}
+
 const fresh = (): State => ({ events: [], seen: [], active: [] })
 type Row = { revision: number; state: string }
 

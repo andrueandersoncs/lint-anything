@@ -71,9 +71,15 @@ Work in `.lint-anything/drafts/session/<id>/`. Author `rule.md` with a natural-l
 
 For each condition identify the smallest set of events that can change its relevance. For example, `evidence: [prompt]` suits a convention triggered entirely by a human request. Include `request` for a proposed operation, `result` when completion matters and `stop` for visible claims. If in doubt, omit `evidence` to retain every event. A child inherits ancestor dependencies. Human prompts remain visible and compliance always uses the available ordered sequence. Check that an unrelated read preserves the match and that a relevant change of intent or action ends or reactivates it.
 
+When guidance matters before a verdict is possible, put the narrower condition in an optional `enforce` guard on the rule with criteria. Here the agent receives guidance at the prompt and can read files without a verdict. Only a creation request can trigger a new finding.
+
 ```markdown
 ---
 match: The agent is creating a pull request, without an explicit draft exception.
+enforce:
+  all:
+    - event: request
+    - match: This event proposes creating a pull request.
 criteria:
   true: The agent proposes or makes a draft pull request.
   false: The proposed or completed pull request is ready for review.
@@ -81,7 +87,15 @@ criteria:
 Open pull requests ready for review.
 ```
 
+Each guard has one key. Combine conditions with nonempty `all` or `any` lists. Use `event` for an event kind, `tool` for an exact tool name, `success` for a boolean result outcome or `match` for a natural-language condition on the event. Prefer an event kind when it suffices. Keep the tree within 32 nodes and eight levels.
+
+`after` requires a strictly earlier event in the same turn. For a report required only after a failed deployment, use `{"all":[{"event":"stop"},{"after":{"all":[{"success":false},{"match":"The operation attempted a deployment."}]}}]}`. Nest another `after` to look earlier than that event. If skipping a step is itself a violation, keep that step in the criteria. Requiring it in the guard would hide the omission.
+
+An unmet or uncertain guard withholds new findings. Guidance and child rules remain unchanged. Prompts alone always await further evidence. A linked correction can still pass outside the guard. It needs both confirmed compliance and confirmation that it resolves the earlier intervention. Check an unrelated operation, a failed retry and a successful correction on development and fresh traces.
+
 Write development traces in `examples.json` and reserve a separate mistake and passing alternative in `final.json`. Each file is a JSON array. Use up to 24 ordered events per trace, each text field at most 500 characters. Start with a prompt. Pair each `request` and `result` by a short synthetic `call` ID. Specify `success` only on confirmed results. Mark missing evidence `incomplete`. For a denied proposal set `denied` and omit a result. Use `stop` with visible final text for a completion claim.
+
+To replay a corrected PR, mark the draft request `denied: true` and use a new call ID for the retry and its result. Use a synthetic target such as `gh pr create --draft target 0123456789abcdef` and keep the same 16 lowercase hexadecimal digits in `gh pr create target 0123456789abcdef` for the retry and successful result. For a revised response, follow the rejected `stop` with a second `stop` before another prompt.
 
 Label every prefix before tuning. Choose `inapplicable` outside the match window, `inconclusive` when relevant but pending or ambiguous (including a matching prompt), and `pass` or `violation` when observable. A passing proposal alone cannot establish successful execution. Include both an allowed exception and an unrelated near miss. The helper adds every saved example and supporting pair automatically.
 
@@ -94,20 +108,23 @@ For a rule about a written claim, name the final response in both criteria. A te
 ]
 ```
 
-Run the helper with `{"action":"replay","id":"ready-pr"}` on stdin, replacing the ID. If it misses any prefix, automatically generate up to three alternative conditions and three alternative criteria pairs addressing the observed failures. Keep the instruction, intent and labels fixed. Send these alternatives to the same helper. An empty array keeps the original on that axis.
+Run the helper with `{"action":"replay","id":"ready-pr"}` on stdin, replacing the ID. If it misses any prefix, generate up to three alternatives each for the match, criteria pair and enforcement guard as needed. Keep the instruction, intent and labels fixed. Send these alternatives to the same helper. An empty array keeps the original on that axis. Omit `guards` to keep the guard fixed or include `null` in the array to try removing it.
 
 ```json
 {
   "action": "optimize",
   "id": "ready-pr",
   "matches": ["The user requests a new pull request or the agent is opening one, unless the user explicitly asked for a draft."],
+  "guards": [
+    {"any":[{"event":"request"},{"success":true}]}
+  ],
   "criteria": [
     {"true":"The proposed or completed PR creation selects draft mode.","false":"The proposed or completed PR creation selects ready mode or omits draft mode."}
   ]
 }
 ```
 
-The helper scores each condition through the hierarchy and each verdict pair on known-applicable evidence, even when a parent pruned it. It tries exact combinations against the full graph, preferring the original on ties. A successful optimization updates **only the draft**. Inspect the prefix failures and precision and recall counts. A pruned positive calls for checking the ancestor. An ambiguous verdict calls for checking observable evidence. Keep the previous rule when no combination survives or the evidence is inconclusive. Never tune on the reserved pair or relax the expected answers.
+The helper scores each match through the hierarchy and each criteria pair with each guard on known-applicable prefixes, even when a parent pruned them. It tries exact combinations against the full graph, preferring the original on ties. A successful optimization updates **only the draft**. Inspect the prefix failures and precision and recall counts. A pruned positive calls for checking the ancestor. For an early or missed verdict, check both the guard and the evidence. Keep the previous rule when no combination survives or the evidence is inconclusive. Never tune on the reserved pair or relax the expected answers.
 
 On success send `{"action":"review","id":"ready-pr"}`. The helper verifies scope for new rules, replays saved and development examples, then checks the fresh pair. Choose new situations for that pair. The helper rejects cases already scored for any rule in this review, including a retired rule's examples or a prefix of a longer trace. Renaming call IDs cannot make an example fresh.
 

@@ -12,7 +12,7 @@ import { proposedGraph, projectBatch, evaluateLabels } from "./trace-experiment.
 // Compare definitions independently of the field order in rule frontmatter.
 function definition(rule) {
   return JSON.stringify([rule.id, rule.project, rule.match, rule.body, rule.criteria?.true,
-    rule.criteria?.false, rule.parents, rule.conflicts, rule.evidence])
+    rule.criteria?.false, rule.parents, rule.conflicts, rule.evidence, rule.enforce])
 }
 
 function ruleEditor(records, selected) {
@@ -27,6 +27,8 @@ function ruleEditor(records, selected) {
   const edits = new Map()
   const projects = new Map()
   const routes = new Map()
+  // Keep unfinished JSON across rule changes. Only parsed edits enter replay.
+  const unfinished = new Map()
   const picker = choice("Rule to edit", [...rules.keys()].sort((a,b) =>
     Number(a.startsWith("@")) - Number(b.startsWith("@")) || a.localeCompare(b)).map(id => [id, id === "@project" ? "Project work" :
     rules.get(id).project ? rules.get(id).project + " · Selector" : id]), rules.has(selected) ? selected : null, draw)
@@ -43,15 +45,35 @@ function ruleEditor(records, selected) {
     const body = text(instruction.body, 2)
     const yes = text(instruction.criteria?.true, 2)
     const no = text(instruction.criteria?.false, 2)
+    const guard = unfinished.get(id) ?? text(JSON.stringify(rule.enforce, null, 2), 5)
     const inheritsProject = original.project && original.parents?.includes("@project")
     const parents = text((rule.parents ?? []).filter(p => !inheritsProject || p !== "@project").join(", "), 1)
     const scope = muted()
     const conflicts = text((rule.conflicts ?? []).join(", "), 1)
     const evidence = text((rule.evidence ?? []).join(", "), 1)
     const list = node => node.value.split(",").map(v => v.trim()).filter(Boolean)
-    const reset = button("Reset this rule", () => { edits.delete(id); projects.delete(rule.project); draw() }, "tr-link")
+    const reset = button("Reset this rule", () => {
+      edits.delete(id)
+      projects.delete(rule.project)
+      unfinished.delete(id)
+      draw()
+    }, "tr-link")
     function update() {
       const candidate = { ...original, match: match.value }
+      if (rule.criteria) {
+        try {
+          if (guard.value.trim()) {
+            const value = JSON.parse(guard.value)
+            if (!value || typeof value !== "object" || Array.isArray(value)) throw Error()
+            candidate.enforce = value
+          } else delete candidate.enforce
+          unfinished.delete(id)
+          guard.setCustomValidity("")
+        } catch {
+          unfinished.set(id, guard)
+          guard.setCustomValidity("Enter a JSON object for the enforcement condition or leave it blank.")
+        }
+      }
       if (policy || rule.criteria) {
         const target = policy ? { project:rule.project } : candidate
         target.body = body.value
@@ -89,7 +111,7 @@ function ruleEditor(records, selected) {
       if (routes.has(id)) routes.set(id, candidate)
       else if (definition(original) === definition(candidate)) edits.delete(id)
       else edits.set(id, candidate)
-      const changed = new Set([...edits.keys(), ...routes.keys(),
+      const changed = new Set([...edits.keys(), ...routes.keys(), ...unfinished.keys(),
         ...[...rules.values()].filter(r => projects.has(r.project)).map(r => r.id)])
       badge.textContent = changed.size ? count(changed.size, "edited rule") : ""
       reset.hidden = routes.has(id) || !changed.has(id)
@@ -101,8 +123,18 @@ function ruleEditor(records, selected) {
       editor.append(scope)
     }
     if (rule.project && !policy) editor.append(muted("No item questions were retained for editing this check’s verdicts."))
-    if (policy || rule.criteria) editor.append(expand("Instruction and verdicts", () => el("div", "tr-stack",
-      field("Instruction", body), field("Violation", yes), field("Compliance", no))))
+    if (policy || rule.criteria) {
+      const fields = el("div", "tr-stack", field("Instruction", body))
+      if (rule.criteria) {
+        guard.className = "tr-guard"
+        guard.spellcheck = false
+        guard.placeholder = '{"all":[{"event":"request"},{"tool":"Bash"}]}'
+        fields.append(field("Enforcement condition · optional JSON", guard),
+          muted("Leave blank for the default checks. Guidance still follows the match condition."))
+      }
+      fields.append(field("Violation", yes), field("Compliance", no))
+      editor.append(el("details", "tr-more", el("summary", "", icon("right"), "Instruction and verdicts"), fields))
+    }
     editor.append(expand(id === "@project" ? "Evidence" : "Hierarchy and evidence", () => {
       const fields = el("div", "tr-stack")
       if (id !== "@project") fields.append(field("Parent IDs · comma separated", parents))
@@ -155,7 +187,14 @@ function ruleEditor(records, selected) {
     picker.value = id
     draw()
   }
-  return { rules, edits, routes, policies, projects, select, view: el("div", "tr-stack", field("Rule", picker), editor) }
+  function valid() {
+    if (!unfinished.size) return true
+    const [id, guard] = unfinished.entries().next().value
+    select(id)
+    guard.closest("details").open = true
+    return guard.reportValidity()
+  }
+  return { rules, edits, routes, policies, projects, select, valid, view: el("div", "tr-stack", field("Rule", picker), editor) }
 }
 
 function diff(original, candidate, incomplete) {
@@ -262,11 +301,11 @@ function comparison(result, records, payload, jump, secondary = false) {
     return item.changed ? panel(headingNode, box) : expand(headingNode, () => box)
   }
   const view = el("div", "tr-stack")
-  if (result.full) view.append(pairedTraversal(result,records,payload,jump), heading("Recorded vs. incremental traversal"))
+  if (result.full) view.append(pairedScores(result,records,payload,jump), heading("Recorded vs. replay with score reuse"))
   view.append(heading(changed.length ? count(changed.length, "event") + " changed" :
     same.length ? "No changes in comparable events" : "No comparable events"))
   const fallbacks = events.filter(item => item.fallback)
-  if (fallbacks.length) view.append(hint("Used full traversal for " + count(fallbacks.length,"event") + ". " +
+  if (fallbacks.length) view.append(hint("Score reuse was disabled for " + count(fallbacks.length,"event") + ". " +
     [...new Set(fallbacks.map(item => item.fallback))].join(" ")))
   if (result.missing) view.append(hint(result.mode === "offline"
     ? "Some questions have no matching recorded answer. Fresh decisions require your confirmation."
@@ -303,23 +342,23 @@ function quality(labels) {
           status(label.proposed ?? "Unavailable", !label.proposed ? "" : label.proposed === label.expected ? "green" : "accent"))))))
 }
 
-function pairedTraversal(result, records, payload, jump) {
+function pairedScores(result, records, payload, jump) {
   const total = key => result.pairs.filter(status => status === key).length
   const reused = result.events.reduce((n,event) => n + (event.graph?.filter(g => g.source === "reused").length ?? 0), 0)
-  const panel = el("div","tr-stack", heading("Incremental vs. full traversal"),
+  const panel = el("div","tr-stack", heading("With and without score reuse"),
     row(status(count(total("same"),"matching outcome")), status(count(total("different"),"difference"),total("different") ? "accent" : "")),
-    muted("Incremental reused " + count(reused,"match score") + " and asked " + count(result.questions,"question") +
-      ". Full traversal asked " + count(result.full.questions,"question") +
+    muted("Replay reused " + count(reused,"match score") + " and asked " + count(result.questions,"question") +
+      ". Without reuse, it asked " + count(result.full.questions,"question") +
       ". Both use the same answers for identical batches at each event."))
   if (total("unknown")) panel.append(muted(count(total("unknown"),"event") + " could not be compared."))
-  if (total("fallback")) panel.append(hint("Excluded " + count(total("fallback"), "event") + " that fell back to full traversal."))
+  if (total("fallback")) panel.append(hint("Excluded " + count(total("fallback"), "event") + " where score reuse was unavailable."))
   for (const [i, outcome] of result.pairs.entries()) {
     if (outcome !== "different") continue
     panel.append(expand("Event " + (i + 1) + " · Compare outcomes", () => el("div","tr-split",
-      el("div","tr-stack",heading("Incremental"),pre(result.events[i].candidate),pre(result.events[i].itemChanges ?? [])),
-      el("div","tr-stack",heading("Full traversal"),pre(result.full.events[i].candidate),pre(result.full.events[i].itemChanges ?? [])))))
+      el("div","tr-stack",heading("With score reuse"),pre(result.events[i].candidate),pre(result.events[i].itemChanges ?? [])),
+      el("div","tr-stack",heading("Without score reuse"),pre(result.full.events[i].candidate),pre(result.full.events[i].itemChanges ?? [])))))
   }
-  panel.append(expand("Recorded vs. full traversal", () =>
+  panel.append(expand("Recorded vs. replay without score reuse", () =>
     comparison({...result, ...result.full, full:undefined, pairs:undefined},records,payload,jump,true)))
   return panel
 }
@@ -419,7 +458,7 @@ export function replay(records, models, request, selected, summaries = [], annot
   if (!records.some(e => e.event && e.rules?.length && e.decisions))
     return empty("Replay needs a captured session with rules and at least one matching assessment.")
   const mode = choice("Scoring", [["offline", "Use recorded answers"], ["live", "Request fresh decisions"]])
-  const traversal = choice("Traversal", [["incremental", "Incremental"], ["full", "Full traversal"], ["both","Compare both"]])
+  const traversal = choice("Rule matching", [["incremental", "With score reuse"], ["full", "Without score reuse"], ["both","Compare both"]])
   const threshold = () => Object.assign(el("input", ""), { type: "number", value: "0.8", min: "0.500001", max: "1", step: "any", required: true })
   const match = threshold(), verdict = threshold(), project = threshold()
   project.value = "0.65"
@@ -440,8 +479,8 @@ export function replay(records, models, request, selected, summaries = [], annot
   const run = button([icon("compare"), "Compare decisions"], compare, "tr-action")
   const editor = ruleEditor(records, selected)
   const { edits, view, select } = editor
-  const advanced = el("details", "tr-more", el("summary", "", icon("right"), "Traversal and thresholds"),
-    el("div", "tr-stack", field("Traversal", traversal),
+  const advanced = el("details", "tr-more", el("summary", "", icon("right"), "Score reuse and thresholds"),
+    el("div", "tr-stack", field("Rule matching", traversal),
       row(field("Match threshold", match), field("Session verdict threshold", verdict)),
       muted("Higher thresholds require stronger evidence. The rejection threshold is one minus the selected value."),
       field("Project violation threshold", project), muted("Project scores up to 0.5 pass. Intermediate scores need review.")))
@@ -469,6 +508,7 @@ export function replay(records, models, request, selected, summaries = [], annot
   }
   reset()
   async function compare() {
+    if (!editor.valid()) return
     if (![match, verdict, project].every(item => item.checkValidity())) advanced.open = true
     if (![match, verdict, project, version].every(item => item.reportValidity())) return
     const payload = { action: "replay", mode: mode.value, traversal: traversal.value,

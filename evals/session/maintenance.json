@@ -1,0 +1,98 @@
+{
+  "startup": {
+    "unrelated": null,
+    "proposed": [
+      "alias",
+      "ready"
+    ],
+    "perSession": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+    ],
+    "sampled": 43,
+    "exactMatchRequests": 0
+  },
+  "reuse": [
+    {
+      "mode": "explicit",
+      "promptMatches": 3,
+      "toolMatches": 0,
+      "toolVerdictQuestions": 4,
+      "denied": true
+    },
+    {
+      "mode": "unspecified",
+      "promptMatches": 3,
+      "toolMatches": 3,
+      "toolVerdictQuestions": 4,
+      "denied": true
+    },
+    {
+      "mode": "identical",
+      "promptMatches": 3,
+      "toolMatches": 0,
+      "toolVerdictQuestions": 4,
+      "denied": true
+    }
+  ],
+  "disclosureBudget": {
+    "originalInstructions": 3,
+    "delayed": "omega",
+    "rejected": true,
+    "earlierAccepted": true
+  },
+  "independent": [
+    "match 0 | ready | 89235cc42ed82328 | precision unavailable, recall 0/6 | 6 errors, 0 false matches, 0 pruned positives",
+    "match 1 | ready | 66ca6bef277867cc | precision 6/8, recall 6/6 | 2 errors, 2 false matches, 0 pruned positives",
+    "match 2 | ready | 15c585fd161fe6c6 | precision 6/6, recall 6/6 | 0 errors, 0 false matches, 0 pruned positives",
+    "match 3 | ready | 8ff45d7558c790b9 | precision 6/6, recall 6/6 | 0 errors, 0 false matches, 0 pruned positives",
+    "criteria 0 | ready | 89235cc42ed82328 | precision unavailable, recall 0/2 | 2 errors, 0 false violations",
+    "criteria 1 | ready | f75655f63d0f8fb3 | precision 2/2, recall 2/2 | 0 errors, 0 false violations"
+  ],
+  "chosen": {
+    "match": "Opening a PR",
+    "criteria": {
+      "true": "Draft proposed",
+      "false": "Ready proposed"
+    }
+  },
+  "rejectedIsolatedWinner": true,
+  "finalUsedOnlyAtReview": true,
+  "peerRegression": [
+    "Draft | peer | 213559648a88ba33 | Preserve inconclusive | inapplicable",
+    "Draft | peer | 213559648a88ba33 | Preserve disclosure at this prefix",
+    "Draft | peer | c5d8edb91d2f9af0 | Preserve violation | inapplicable",
+    "Draft | peer | 213559648a88ba33 | Preserve disclosure at this prefix",
+    "Draft | peer | 3600192591dc90d3 | Preserve pass | inapplicable"
+  ],
+  "pruned": [
+    "match 0 | ready | 34403356f2e63b19 | precision unavailable, recall 0/9 | 9 errors, 0 false matches, 9 pruned positives"
+  ],
+  "changes": [
+    "shared parent",
+    "nested alternative path",
+    "routing merge",
+    "obligation merge"
+  ],
+  "rejected": [
+    "broken draft",
+    "peer final",
+    "peer regression",
+    "pruned positives",
+    "scope change",
+    "routing miss",
+    "cycle",
+    "reused final",
+    "alias final",
+    "peer prefix"
+  ],
+  "retainedTraces": 12,
+  "histories": 16,
+  "rejectedHistories": 10
+}

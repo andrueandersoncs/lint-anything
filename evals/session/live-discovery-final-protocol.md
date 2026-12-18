@@ -1,0 +1,9 @@
+# Final live discovery comparison
+
+The [first revision](live-discovery-revision.md) removed false reviews. Its [fresh run](live-discovery-fresh.json) also missed two multi-method assignments with uncertain product scores and a correction with an uncertain exclusion. For the last iteration, retain the same thresholds and add one narrow follow-up asking whether the human clearly prescribes a step the assistant should take. A confident restriction or product-only classification still vetoes review. The follow-up can earn candidate review only.
+
+Freeze the [final cases](live-discovery-final.ts) before scoring, SHA-256 `12bd821d3eed6216a1aa6e62ea38cef67b77488be8ed040e3d0380db06b08784`. The learning implementation has SHA-256 `63fe3d71fd90c7bc2f68378b83ba3d71801d557dde942de0e07bdacb01f5cb29` at freeze. First rerun the 144 previously seen examples together, then score the 60 final cases separately. Use the [original settings and thresholds](live-discovery-protocol.md) for both runs, including the five-second total per arm and the 250,000 reported token budget per study. No further revisions based on these results.
+
+The final cohort contains 12 new groups of five prompts. It keeps 10 requests with one method, 10 with multiple methods, two standing instructions and two corrections. Include methods inside feature requests. Require silence on ten product-only requests, eight restricted or quoted instructions, four one-offs, five near misses, three greetings after work, three generic tasks and three trivial requests. Include corrections explicitly excluded from learning. Only these 60 cases provide fresh evidence about the final implementation.
+
+Offline replay of earlier runs bypasses the new follow-up by abstaining on that question. No missing answer counts as a provider response. All recorded inputs, scores and review outcomes must still replay exactly.

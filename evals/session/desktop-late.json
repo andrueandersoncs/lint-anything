@@ -1,0 +1,316 @@
+{
+  "packageVersion": "0.12.0",
+  "bun": "1.4.4",
+  "sha256": "afbc0c40e947396a99e1c1c01421b97544a4caf36f4ff76aac5c98b0734315bf",
+  "results": [
+    {
+      "host": "codex",
+      "handlers": 6,
+      "receipt": true,
+      "edited": 1797536826977,
+      "traces": [
+        {
+          "exactPrompt": false,
+          "trimmedPrompt": true,
+          "linked": true,
+          "sequence": [
+            [
+              "prompt",
+              null,
+              null,
+              null
+            ],
+            [
+              "request",
+              "apply_patch",
+              null,
+              null
+            ],
+            [
+              "result",
+              "apply_patch",
+              true,
+              null
+            ],
+            [
+              "stop",
+              null,
+              null,
+              null
+            ]
+          ],
+          "lastHook": 1797536828959,
+          "report": true
+        }
+      ],
+      "disclosures": [
+        {
+          "rule": "initial",
+          "sent": 1
+        },
+        {
+          "rule": "report",
+          "sent": 1
+        }
+      ],
+      "version": "26.1212.42035",
+      "visibleMatch": true,
+      "batch": [
+        {
+          "at": 1797536823262,
+          "stage": "prompt",
+          "labels": [
+            "editing+"
+          ],
+          "saved": false
+        },
+        {
+          "at": 1797536823262,
+          "stage": "prompt",
+          "labels": [
+            "task+"
+          ],
+          "saved": false
+        },
+        {
+          "at": 1797536823268,
+          "stage": "prompt",
+          "labels": [
+            "initial+"
+          ],
+          "saved": false
+        },
+        {
+          "at": 1797536823268,
+          "stage": "prompt",
+          "labels": [
+            "report-"
+          ],
+          "saved": false
+        },
+        {
+          "at": 1797536827160,
+          "stage": "result",
+          "labels": [
+            "editing+"
+          ],
+          "saved": true
+        },
+        {
+          "at": 1797536827164,
+          "stage": "result",
+          "labels": [
+            "report+"
+          ],
+          "saved": true
+        }
+      ]
+    },
+    {
+      "host": "claude",
+      "handlers": 8,
+      "receipt": true,
+      "edited": 1797537780100,
+      "traces": [
+        {
+          "exactPrompt": true,
+          "trimmedPrompt": true,
+          "linked": true,
+          "sequence": [
+            [
+              "prompt",
+              null,
+              null,
+              null
+            ],
+            [
+              "request",
+              "Write",
+              null,
+              null
+            ],
+            [
+              "result",
+              "Write",
+              true,
+              null
+            ],
+            [
+              "stop",
+              null,
+              null,
+              null
+            ]
+          ],
+          "lastHook": 1797537781202,
+          "report": true
+        }
+      ],
+      "disclosures": [
+        {
+          "rule": "initial",
+          "sent": 1
+        },
+        {
+          "rule": "report",
+          "sent": 1
+        }
+      ],
+      "version": "19.36867.0",
+      "visibleMatch": true,
+      "batch": [
+        {
+          "at": 1797537776998,
+          "stage": "prompt",
+          "labels": [
+            "editing+"
+          ],
+          "saved": false
+        },
+        {
+          "at": 1797537776999,
+          "stage": "prompt",
+          "labels": [
+            "task+"
+          ],
+          "saved": false
+        },
+        {
+          "at": 1797537777001,
+          "stage": "prompt",
+          "labels": [
+            "initial+"
+          ],
+          "saved": false
+        },
+        {
+          "at": 1797537777002,
+          "stage": "prompt",
+          "labels": [
+            "report-"
+          ],
+          "saved": false
+        },
+        {
+          "at": 1797537780172,
+          "stage": "result",
+          "labels": [
+            "editing+"
+          ],
+          "saved": true
+        },
+        {
+          "at": 1797537780175,
+          "stage": "result",
+          "labels": [
+            "report+"
+          ],
+          "saved": true
+        }
+      ]
+    },
+    {
+      "host": "antigravity",
+      "handlers": 5,
+      "receipt": true,
+      "edited": 1797537750278,
+      "traces": [
+        {
+          "exactPrompt": true,
+          "trimmedPrompt": true,
+          "linked": true,
+          "sequence": [
+            [
+              "prompt",
+              null,
+              null,
+              null
+            ],
+            [
+              "request",
+              "write_file",
+              null,
+              null
+            ],
+            [
+              "result",
+              "write_file",
+              true,
+              null
+            ],
+            [
+              "stop",
+              null,
+              null,
+              null
+            ]
+          ],
+          "lastHook": 1797537754153,
+          "report": true
+        }
+      ],
+      "disclosures": [
+        {
+          "rule": "initial",
+          "sent": 1
+        },
+        {
+          "rule": "report",
+          "sent": 1
+        }
+      ],
+      "version": "2.41.1",
+      "visibleMatch": true,
+      "batch": [
+        {
+          "at": 1797537739316,
+          "stage": "prompt",
+          "labels": [
+            "editing+"
+          ],
+          "saved": false
+        },
+        {
+          "at": 1797537739316,
+          "stage": "prompt",
+          "labels": [
+            "task+"
+          ],
+          "saved": false
+        },
+        {
+          "at": 1797537739320,
+          "stage": "prompt",
+          "labels": [
+            "initial+"
+          ],
+          "saved": false
+        },
+        {
+          "at": 1797537739320,
+          "stage": "prompt",
+          "labels": [
+            "report-"
+          ],
+          "saved": false
+        },
+        {
+          "at": 1797537750348,
+          "stage": "result",
+          "labels": [
+            "editing+"
+          ],
+          "saved": true
+        },
+        {
+          "at": 1797537750351,
+          "stage": "result",
+          "labels": [
+            "report+"
+          ],
+          "saved": true
+        }
+      ]
+    }
+  ]
+}

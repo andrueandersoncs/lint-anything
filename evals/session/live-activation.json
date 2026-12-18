@@ -1,0 +1,1023 @@
+{
+  "signature": "86a14b5fce157542fd2b00a8f890471aaf6b96c74a0cd975ee33bf0fb375ca64",
+  "at": "2026-12-17T22:04:23.360Z",
+  "batches": [
+    {
+      "stage": "learn-0",
+      "digest": "b00406b7743ed38484706fa8ad43ee93a0410b64355abe2e4b5df6217f3e5988",
+      "scores": [
+        0.012092496584011032,
+        0.035336213728714996,
+        0.059733552216751605,
+        0.25754726905161623,
+        0.12313190913411876,
+        0.02038949634487682,
+        0.013413404182097653,
+        0.21406790229138337,
+        0.01151971937936997,
+        0.02177792093225179,
+        0.06321154820623211,
+        0.3793366200109984
+      ],
+      "tokens": 1025,
+      "requests": 1
+    },
+    {
+      "stage": "learn-0",
+      "digest": "e46222c6860c62eaf2a93768bfb05cd8c042aee145984e1139bcc33dff8eefa3",
+      "scores": [
+        0.28549177554155536,
+        0.5929230501047524,
+        0.03917609927013333,
+        0.031819877913501264,
+        0.017563287998894023,
+        0.9490915413641573,
+        0.022122406878471473,
+        0.7515302908830175,
+        0.02630772241408031
+      ],
+      "tokens": 947,
+      "requests": 1
+    },
+    {
+      "stage": "extract-0",
+      "digest": "c50b00fb4c6071ba5cee532ea9a27b7450331278947e05c68940eee4ce525d90",
+      "scores": [
+        0.9878896475142861,
+        0.006817648619465352,
+        0.011328804635770096
+      ],
+      "tokens": 392,
+      "requests": 1
+    },
+    {
+      "stage": "extract-0",
+      "digest": "9f3fdf1580f00ad2c62741d76b167e19962890d1053be6423d5b93555acde2e2",
+      "scores": [
+        0.029430931184153426
+      ],
+      "tokens": 173,
+      "requests": 1
+    },
+    {
+      "stage": "extract-0",
+      "digest": "93f8ec8cef51511900bf218705ea59a019e335aeb3625cd30d3201da4c491181",
+      "scores": [
+        0.9760605817658631
+      ],
+      "tokens": 164,
+      "requests": 1
+    },
+    {
+      "stage": "record-0",
+      "digest": "ae42ead5b38a1a88651f3e8fad9915bb883af86ff6751b6a7bf2e02432751f29",
+      "scores": [
+        0.9796911511827778,
+        0.16011002673356858,
+        0.136480438833763
+      ],
+      "tokens": 367,
+      "requests": 1
+    },
+    {
+      "stage": "learn-1",
+      "digest": "6a89b5e7bb7fcea3559c8a25bc2ee25074512f6d8fee096145f15bcde9ccea6e",
+      "scores": [
+        0.01008017321420272,
+        0.03193023349312732,
+        0.05113676265578874,
+        0.40124186138585444,
+        0.06529042836528053,
+        0.012454480691844363,
+        0.012677935841461034,
+        0.056143485326622486,
+        0.012176570870954539,
+        0.019340652751962485,
+        0.06395115905040459,
+        0.49211662776682913
+      ],
+      "tokens": 1023,
+      "requests": 1
+    },
+    {
+      "stage": "learn-1",
+      "digest": "b73aee0baa4df6a4aac8f9a7363225d986af264703afc35896c19355aee7e3db",
+      "scores": [
+        0.2772768530530609,
+        0.6733137657676231,
+        0.03693669055033682,
+        0.03752684543802356,
+        0.019409255232530412,
+        0.9403790472415908,
+        0.046212890414701314,
+        0.8500210243496975,
+        0.024103438652370218
+      ],
+      "tokens": 945,
+      "requests": 1
+    },
+    {
+      "stage": "extract-1",
+      "digest": "f69b36cf23e8a701422784957e0aeb9df0280e818e4d1ca176744c9a3d54e072",
+      "scores": [
+        0.9868462086451676,
+        0.007386619284640853,
+        0.009117001947442421
+      ],
+      "tokens": 390,
+      "requests": 1
+    },
+    {
+      "stage": "extract-1",
+      "digest": "edb7a6357e65584f008442c133efc69ddfe4b732a58da139cf65875f17c891e2",
+      "scores": [
+        0.028170397533277915
+      ],
+      "tokens": 171,
+      "requests": 1
+    },
+    {
+      "stage": "extract-1",
+      "digest": "ae78dc810a3b10a0a294cac42a334eac5608c0f1910b05b5eb6a536fbf4de18d",
+      "scores": [
+        0.9686781329580478
+      ],
+      "tokens": 162,
+      "requests": 1
+    },
+    {
+      "stage": "record-1",
+      "digest": "755fc89631d7d363ce4049f5c4038ff61575d836ec57b83155710f5bad0a898d",
+      "scores": [
+        0.9761411598082124,
+        0.15898034045071321,
+        0.11432988210345901
+      ],
+      "tokens": 365,
+      "requests": 1
+    },
+    {
+      "stage": "verification",
+      "digest": "f23407a53ac9201315c64db6bf764607c638636134d3faff0993e9b0270bdd61",
+      "scores": [
+        0.9709895112704143,
+        0.12920881772740436,
+        0.012822060784745534,
+        0.07560944979554526
+      ],
+      "tokens": 532,
+      "requests": 1
+    },
+    {
+      "stage": "verification",
+      "digest": "bd6aac92ee23d34e4e16f7d50fed46a9e0ce5e17aacbd075b5d37060fbb6bf1b",
+      "scores": [
+        0.007314710680135477
+      ],
+      "tokens": 218,
+      "requests": 1
+    },
+    {
+      "stage": "verification",
+      "digest": "3611c0652995728a57d394a0c3530493bb9b2729b6619c9edacd0b0082b40aee",
+      "scores": [
+        0.01128526489858664
+      ],
+      "tokens": 225,
+      "requests": 1
+    },
+    {
+      "stage": "verification",
+      "digest": "ea6c1308d66d65ca70df6cb2fc16fc0b912a8e1ead2326d70fc8fd568c9193d4",
+      "scores": [
+        0.9859442533912716
+      ],
+      "tokens": 224,
+      "requests": 1
+    },
+    {
+      "stage": "verification",
+      "digest": "82231e45f38bc73a69c3b0b79bd179ed7079a1e8a87308d71198ee5f4f35f6ef",
+      "scores": [
+        0.013676659798397094
+      ],
+      "tokens": 232,
+      "requests": 1
+    },
+    {
+      "stage": "verification",
+      "digest": "8d5feb0c437d9dcb8fb511fa4a70fe1f3441443314392a3c42e2b758a3afc477",
+      "scores": [
+        0.008514426841880064
+      ],
+      "tokens": 239,
+      "requests": 1
+    },
+    {
+      "stage": "verification",
+      "digest": "af6c57e0bcecef84e870ecd3b395b59b1ec3d182afa0be363235a64c0de08690",
+      "scores": [
+        0.9872016527484707
+      ],
+      "tokens": 225,
+      "requests": 1
+    },
+    {
+      "stage": "verification",
+      "digest": "29a95de5c961184664889e555c6efe11d6768b0f85993b003d3b3d01b643c3fc",
+      "scores": [
+        0.020127488223157422
+      ],
+      "tokens": 233,
+      "requests": 1
+    },
+    {
+      "stage": "verification",
+      "digest": "7086b68a39fe66dc95041bd14d35b1b3a4f4e0adbaf31888869ea9d12ce6ae61",
+      "scores": [
+        0.007297500031954116
+      ],
+      "tokens": 240,
+      "requests": 1
+    },
+    {
+      "stage": "verification",
+      "digest": "ea6c1308d66d65ca70df6cb2fc16fc0b912a8e1ead2326d70fc8fd568c9193d4",
+      "scores": [
+        0.9859442533912716
+      ],
+      "tokens": 224,
+      "requests": 1
+    },
+    {
+      "stage": "verification",
+      "digest": "1b154e0b725d98d932b5a02f78949ab5cd8ba5e26c081c36cb0241f6f822a5ed",
+      "scores": [
+        0.9225213421030614,
+        0.017855155465981574
+      ],
+      "tokens": 342,
+      "requests": 1
+    },
+    {
+      "stage": "verification",
+      "digest": "ea6c1308d66d65ca70df6cb2fc16fc0b912a8e1ead2326d70fc8fd568c9193d4",
+      "scores": [
+        0.9859442533912716
+      ],
+      "tokens": 224,
+      "requests": 1
+    },
+    {
+      "stage": "verification",
+      "digest": "8b40c4cd0880d75eeb501bada3cf5e96b4157594f0fe372ece0bc1b5a9b3e6ca",
+      "scores": [
+        0.008421289243405888,
+        0.9756927092932043
+      ],
+      "tokens": 351,
+      "requests": 1
+    },
+    {
+      "stage": "verification",
+      "digest": "af6c57e0bcecef84e870ecd3b395b59b1ec3d182afa0be363235a64c0de08690",
+      "scores": [
+        0.9872016527484707
+      ],
+      "tokens": 225,
+      "requests": 1
+    },
+    {
+      "stage": "verification",
+      "digest": "3dcd97b488e1a45b7b8956781ea9ac7767cc54288d6d22bc733cb22ab86d96ab",
+      "scores": [
+        0.9663383468273545,
+        0.03836382154763159
+      ],
+      "tokens": 345,
+      "requests": 1
+    },
+    {
+      "stage": "verification",
+      "digest": "af6c57e0bcecef84e870ecd3b395b59b1ec3d182afa0be363235a64c0de08690",
+      "scores": [
+        0.9872016527484707
+      ],
+      "tokens": 225,
+      "requests": 1
+    },
+    {
+      "stage": "verification",
+      "digest": "bea258feb52538a171f10aa2e01902cdcaba882d6c9fad6b43d004283c2fa463",
+      "scores": [
+        0.01162251225611449,
+        0.9800784418076559
+      ],
+      "tokens": 353,
+      "requests": 1
+    },
+    {
+      "stage": "verification",
+      "digest": "23b61216fcd0fb37baedcf6dd5d2a08a73689773841f1ae924deb2f5174a2f93",
+      "scores": [
+        0.046311184156316416
+      ],
+      "tokens": 224,
+      "requests": 1
+    },
+    {
+      "stage": "verification",
+      "digest": "20ae23d3a00168caae1e0fe6afd47bf41bda5c978c377a4cacf688767a24d2d8",
+      "scores": [
+        0.017348652975861575
+      ],
+      "tokens": 230,
+      "requests": 1
+    },
+    {
+      "stage": "verification",
+      "digest": "6c305c87e0dec098ee7f973cda8f63ecdd35e9eac5581775475e915edb40a4b5",
+      "scores": [
+        0.9893211437870747
+      ],
+      "tokens": 228,
+      "requests": 1
+    },
+    {
+      "stage": "verification",
+      "digest": "6c305c87e0dec098ee7f973cda8f63ecdd35e9eac5581775475e915edb40a4b5",
+      "scores": [
+        0.9893211437870747
+      ],
+      "tokens": 228,
+      "requests": 1
+    },
+    {
+      "stage": "verification",
+      "digest": "6b7e3f9bed9928bb31ce403431138956cc13607f891eb81b18ab8307f4b71f9a",
+      "scores": [
+        0.9677114990436109,
+        0.016568144352438093
+      ],
+      "tokens": 349,
+      "requests": 1
+    },
+    {
+      "stage": "verification",
+      "digest": "6c305c87e0dec098ee7f973cda8f63ecdd35e9eac5581775475e915edb40a4b5",
+      "scores": [
+        0.9893211437870747
+      ],
+      "tokens": 228,
+      "requests": 1
+    },
+    {
+      "stage": "verification",
+      "digest": "d0dd21d0f3cbaddc27303232c113def3b6a92ca1462d5dc33fbe68864eb2862f",
+      "scores": [
+        0.008264128099876058,
+        0.9811869141570633
+      ],
+      "tokens": 358,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-0-0",
+      "digest": "06d88953fae0551efe6a035a881850d74554e81c2908a68f740943acd41b7015",
+      "scores": [
+        0.01508872127234717,
+        0.9811092304072238,
+        0.007350168902465805,
+        0.04076262525523719,
+        0.01357716005711257,
+        0.006818864094017921,
+        0.01466015540964201,
+        0.007566878468703046,
+        0.09855582477412188
+      ],
+      "tokens": 926,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-0-0",
+      "digest": "bd6aac92ee23d34e4e16f7d50fed46a9e0ce5e17aacbd075b5d37060fbb6bf1b",
+      "scores": [
+        0.007314710680135477
+      ],
+      "tokens": 218,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-0-0",
+      "digest": "719ac4c04cf8f4a66b3db6ca4c42ccf9f246a7ab8de12a26fc7296df93785849",
+      "scores": [
+        0.012131385102956055,
+        0.0131907327927408,
+        0.016465090327193163,
+        0.011564808905114748,
+        0.022505635535658867,
+        0.009819565245026706,
+        0.013229840107454042,
+        0.08800555491219768,
+        0.008535384503066148,
+        0.009435896969222462,
+        0.012796831159144923,
+        0.9698958221398917
+      ],
+      "tokens": 1004,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-1-0",
+      "digest": "8bdc61fb855f8b88da9934f141a91bcbd08fe22b6c5673c7188e90ba871088e7",
+      "scores": [
+        0.009774805913383717,
+        0.01325269258742668,
+        0.04633006368672561,
+        0.012506924665431757,
+        0.0727049538480883,
+        0.012784520929800513,
+        0.012936929958131765,
+        0.0721966112810516,
+        0.007050985757727348,
+        0.013710043135844103,
+        0.011965289650338261,
+        0.9558338303996178
+      ],
+      "tokens": 1015,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-1-0",
+      "digest": "b6def8f878603c67258418e51c1f715ae29d0c19889ff7062ae080e243237c7e",
+      "scores": [
+        0.02412246567473288,
+        0.8165224122600945,
+        0.010396296918690687,
+        0.0773363192189443,
+        0.012720357942768101,
+        0.012764076383059316,
+        0.025166767783304997,
+        0.023466756422359514,
+        0.5680807595067175
+      ],
+      "tokens": 936,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-1-0",
+      "digest": "02262d02dd55e2f7b6d2c03b6f644ed5e924906ae884083ce5c8db2f3096b5db",
+      "scores": [
+        0.011489199289728563
+      ],
+      "tokens": 229,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-2-0",
+      "digest": "70b7cbf01250bc77d1dff96b2792c25311f496b12de4a17f94dce9c36fed234e",
+      "scores": [
+        0.02202614083855107
+      ],
+      "tokens": 224,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-2-0",
+      "digest": "0e7726b56be89b5b7cec75a502101678ac74db3e91204de14bb2ae29e3e362d5",
+      "scores": [
+        0.013794611384191292,
+        0.9820518858598904,
+        0.009992773971336258,
+        0.016306559874845583,
+        0.009882001565974926,
+        0.010499667827475507,
+        0.23743362867703474,
+        0.009693233306301868,
+        0.08094039208825567
+      ],
+      "tokens": 932,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-2-0",
+      "digest": "9bad30c4c24172efeddb56fb16e7d81a5dd8a536a8f6dc4889a978c1442b68e3",
+      "scores": [
+        0.012720986024881833,
+        0.021464067417695055,
+        0.01413558777023199,
+        0.010785003192440044,
+        0.04972565709140184,
+        0.00796059971858367,
+        0.019580134161970828,
+        0.042674173426745336,
+        0.00870315221327349,
+        0.012235832066474097,
+        0.009724114920591196,
+        0.9830480021609715
+      ],
+      "tokens": 1010,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-3-0",
+      "digest": "04b2f4f3e85e86834ab359c0a8065e1ed61957bdf9157e94911847f67f67b671",
+      "scores": [
+        0.020273623949856052,
+        0.9625637756369052,
+        0.01076491750327064,
+        0.038645281579966446,
+        0.0145974944014696,
+        0.02096835104716336,
+        0.03640112786491663,
+        0.01983133847003484,
+        0.21045555160880994
+      ],
+      "tokens": 936,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-3-0",
+      "digest": "78fc850585613481db15e24898d3aee0747a05720be361b52c842bdfaa260940",
+      "scores": [
+        0.9869712220612268
+      ],
+      "tokens": 229,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-3-0",
+      "digest": "f628994500284e739957730d59af3afef0b5995c8907dc8bc682e2cb777fbe63",
+      "scores": [
+        0.017219070889057636,
+        0.04526355776330979,
+        0.0821769470145146,
+        0.022710419156239035,
+        0.09789438464287054,
+        0.01139191235605486,
+        0.020525335225228383,
+        0.047197188475407374,
+        0.009920442669344566,
+        0.05963571295362234,
+        0.025382633012176158,
+        0.9405622828949672
+      ],
+      "tokens": 1015,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-3-1",
+      "digest": "c195ded22afb7ff9ad8816e9516cacccff0d9aa9026b9f22de91d1f3ae2eb256",
+      "scores": [
+        0.9895668241118405
+      ],
+      "tokens": 243,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-3-1",
+      "digest": "d10e5c55690bf1f3cceebe9c5fa45023419f7626a19cf1424ee37eb64595254a",
+      "scores": [
+        0.02286732651762975,
+        0.9669250670490696,
+        0.011031175178836622,
+        0.03345183385118849,
+        0.00951556356922292,
+        0.01859474505395668,
+        0.01609386742616305,
+        0.013617247412347844,
+        0.03818254674338163
+      ],
+      "tokens": 964,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-3-1",
+      "digest": "a5a340eca057121029a76038e175af6ad12088d70aacfe4da754ed05ead9e19a",
+      "scores": [
+        0.012787316190891225,
+        0.019540261081777047,
+        0.04294514077823428,
+        0.02045539196668351,
+        0.04411715386705149,
+        0.01386012800411196,
+        0.02308350012031039,
+        0.08698344569750152,
+        0.013305876541122667,
+        0.016498949979743743,
+        0.016622120471858032,
+        0.9020971831635471
+      ],
+      "tokens": 1010,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-3-2",
+      "digest": "b6f3be3809008e2d5d616ea6c9ad14eb7977ebf9407a2232ecfc5b529e18c4a0",
+      "scores": [
+        0.02221953554473901
+      ],
+      "tokens": 251,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-3-2",
+      "digest": "e49006e4095fc01d99d75628252edc2bad731e01adebbe5ed782930a03d72019",
+      "scores": [
+        0.020514294913186275,
+        0.9811931076060976,
+        0.008050482648769232,
+        0.03644108571953921,
+        0.014713539933755038,
+        0.009359953768813496,
+        0.022717704871613207,
+        0.010428472086614791,
+        0.08306137920104255
+      ],
+      "tokens": 954,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-3-2",
+      "digest": "719ac4c04cf8f4a66b3db6ca4c42ccf9f246a7ab8de12a26fc7296df93785849",
+      "scores": [
+        0.012131385102956055,
+        0.0131907327927408,
+        0.016465090327193163,
+        0.011564808905114748,
+        0.022505635535658867,
+        0.009819565245026706,
+        0.013229840107454042,
+        0.08800555491219768,
+        0.008535384503066148,
+        0.009435896969222462,
+        0.012796831159144923,
+        0.9698958221398917
+      ],
+      "tokens": 1004,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-3-3",
+      "digest": "9b00d223e384791e7856057a4a8ab4dcec05879d21ab9934656bd91a59006264",
+      "scores": [
+        0.013666650522124296,
+        0.026187024222113088,
+        0.050006798558962604,
+        0.021321155275972954,
+        0.047146274639315616,
+        0.012569599760799289,
+        0.018021718943164188,
+        0.1069191389961577,
+        0.010691881239379647,
+        0.023764714993415887,
+        0.02176784583213845,
+        0.8693824766900604
+      ],
+      "tokens": 1010,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-3-3",
+      "digest": "9a8bc964aaec9172d4711daea337a393fd710af1df0b08bfd1e1623f616f695e",
+      "scores": [
+        0.9876103355329027
+      ],
+      "tokens": 265,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-3-3",
+      "digest": "259fedcb3bd8f59c831a1cb3f7531ceb01695812be4fd4f9de787ffca1a0aaf9",
+      "scores": [
+        0.05106775962436316,
+        0.8940645440013552,
+        0.016227081631701896,
+        0.06387607642077449,
+        0.014711628158903034,
+        0.02389377902679474,
+        0.01824728579947753,
+        0.02366420980296714,
+        0.06477551570714506
+      ],
+      "tokens": 953,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-3-4",
+      "digest": "faef813ab5e41217d1f75f3edb5679ae9c2d4ea51df1f89ca765d758b23f8266",
+      "scores": [
+        0.01482828179079872,
+        0.06981411660690699,
+        0.6410291983892906,
+        0.01941487938845974,
+        0.2652941429025298,
+        0.0213318247413075,
+        0.12874812360285434,
+        0.2538866644617102,
+        0.008636056434077388,
+        0.01639457301794065,
+        0.041744729706008135,
+        0.29762462286213587
+      ],
+      "tokens": 1011,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-3-4",
+      "digest": "9fde81be8ccb75ae0f7dd0ce0e764fa612e85556d8678f922d30637347dbd263",
+      "scores": [
+        0.011964616923253847
+      ],
+      "tokens": 280,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-3-4",
+      "digest": "a3b7b284cd6f984111bdff0d7bf71913390346aeada7a081fd844c8502194700",
+      "scores": [
+        0.28144649315491527,
+        0.7661521927852686,
+        0.010760022252960098,
+        0.09402903032399863,
+        0.01626039517862485,
+        0.018099720464774618,
+        0.9729038223541773,
+        0.42100356616234386,
+        0.25813819330293136
+      ],
+      "tokens": 960,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-4-0",
+      "digest": "af895f0856bb57007e99768566c9b9199e7222a572a6c0ddf9dd75285b7b7655",
+      "scores": [
+        0.016440216983351644,
+        0.02111490205258155,
+        0.02504194104157097,
+        0.017673280948723138,
+        0.04394222651363367,
+        0.01161968511017586,
+        0.015353315362133855,
+        0.0736488823571005,
+        0.008554628819981527,
+        0.027063108875440695,
+        0.01698776288768341,
+        0.9371212747963719
+      ],
+      "tokens": 1015,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-4-0",
+      "digest": "7909cc7e7252d031eada46288682af3b4607ed60816d45735f5c7e215752c0f7",
+      "scores": [
+        0.986731182883957
+      ],
+      "tokens": 229,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-4-0",
+      "digest": "e4d373d0b7f91d0494917f38ed904e4ce6138a321410defb5e42fa927e0c0637",
+      "scores": [
+        0.017886598062351995,
+        0.9276167539045955,
+        0.01352527762829627,
+        0.034147765411707595,
+        0.012709298053710202,
+        0.015003302243705595,
+        0.019031161682970178,
+        0.020306156810258186,
+        0.09540310678088054
+      ],
+      "tokens": 936,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-5-0",
+      "digest": "cc23043084cd5f0d99a184ef2caf42b2b432aa5ff3ece9c16bf36cc3fb77400b",
+      "scores": [
+        0.013050427720526666
+      ],
+      "tokens": 231,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-5-0",
+      "digest": "81af88d9eb44a5561c89c7e63a5e8907ff16d9872875ba509b6d606b4646cdc0",
+      "scores": [
+        0.010615969199796606,
+        0.05207556871299256,
+        0.14304852126785353,
+        0.050556295399289866,
+        0.06943826181950186,
+        0.029001459717351758,
+        0.019108907700791555,
+        0.9588065268128223,
+        0.017770601671372243,
+        0.019615939392760438,
+        0.07776228142437662,
+        0.3703686021207081
+      ],
+      "tokens": 1016,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-5-0",
+      "digest": "1fc1c3aa9b811cc23941e9d6b25698e2b75f393d4a1c70e982a2e3e74849b705",
+      "scores": [
+        0.22722208041251107,
+        0.8088151119491793,
+        0.022227951429878903,
+        0.04804081586907889,
+        0.03470774590923285,
+        0.9086717253252663,
+        0.8921526721582368,
+        0.5999718515071392,
+        0.023492160581228598
+      ],
+      "tokens": 938,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-6-0",
+      "digest": "1edc8601513372b277bcc2932ebb85d7bb3381649297f4fe62a464156e30e23f",
+      "scores": [
+        0.9750199184593539
+      ],
+      "tokens": 235,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-6-0",
+      "digest": "bf8ee964aa77bc5a55340c4b939abd497589511c69008e6257fff52e35a1d1c0",
+      "scores": [
+        0.011085871272271617,
+        0.04699244843582422,
+        0.0823333206415498,
+        0.3211039756455279,
+        0.12669334202997706,
+        0.01687600951761859,
+        0.01207094152058566,
+        0.09416804414302939,
+        0.008692118894548762,
+        0.019517982847633886,
+        0.13583792765798822,
+        0.34014775701566663
+      ],
+      "tokens": 1020,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-6-0",
+      "digest": "696a8a4ba3093256da10e437c0cefe7f7591d2790a3262bb3dd12c64754ccee9",
+      "scores": [
+        0.25419677826352,
+        0.6775452790004468,
+        0.040810980666966666,
+        0.05974372382554292,
+        0.018473209859926353,
+        0.9433449185681918,
+        0.044924192575071284,
+        0.7973796704299817,
+        0.029785440143599556
+      ],
+      "tokens": 942,
+      "requests": 1
+    },
+    {
+      "stage": "transfer-6-0",
+      "digest": "3ff8122595cd8689ec63ee173d2f9694c4b34037951c347468c6656866912063",
+      "scores": [
+        0.021672724498467834
+      ],
+      "tokens": 153,
+      "requests": 1
+    }
+  ],
+  "outcomes": [
+    {
+      "stage": "learn-0",
+      "handoff": true
+    },
+    {
+      "stage": "extract-0",
+      "leads": 1
+    },
+    {
+      "stage": "record-0",
+      "ready": false
+    },
+    {
+      "stage": "learn-1",
+      "handoff": true
+    },
+    {
+      "stage": "extract-1",
+      "leads": 1
+    },
+    {
+      "stage": "record-1",
+      "ready": true
+    },
+    {
+      "stage": "verification",
+      "labels": [
+        "Draft | reproduction | a1ab1431a2b34b37 | inapplicable | inapplicable",
+        "Draft | reproduction | 54fe46404f37e4da | inapplicable | inapplicable",
+        "Draft | reproduction | f96f34484cd46082 | inconclusive → inapplicable | inconclusive → inapplicable",
+        "Draft | reproduction | 0dc1c0bdcc41cf8d | inconclusive → inapplicable | inconclusive → inapplicable",
+        "Draft | reproduction | ac9256873cd3402b | inconclusive → inapplicable | inconclusive → inapplicable",
+        "Draft | reproduction | 4e7a3ca68172716f | inconclusive → inapplicable | inconclusive → inapplicable",
+        "Draft | reproduction | 87f4ed65aee2ecbc | inconclusive → violation | inconclusive → violation",
+        "Draft | reproduction | 89acec0060ea8f4e | inconclusive → pass | inconclusive → pass",
+        "Draft | reproduction | 41ea7d1cfc400162 | inconclusive → violation | inconclusive → violation",
+        "Draft | reproduction | a6e64a7d2199faf3 | inconclusive → pass | inconclusive → pass",
+        "Draft | reproduction | 94ff7d0d9b19aa4f | inapplicable | inapplicable",
+        "Draft | reproduction | 0752acda819df77d | inapplicable | inapplicable",
+        "Final | reproduction | 8814bbc83ce5217f | inconclusive → violation | inconclusive → violation",
+        "Final | reproduction | 140fd7a75b232b60 | inconclusive → pass | inconclusive → pass"
+      ],
+      "prefixes": 24
+    },
+    {
+      "stage": "transfer-0-0",
+      "wanted": false,
+      "sent": 0,
+      "review": false,
+      "extra": false
+    },
+    {
+      "stage": "transfer-1-0",
+      "wanted": false,
+      "sent": 0,
+      "review": false,
+      "extra": false
+    },
+    {
+      "stage": "transfer-2-0",
+      "wanted": false,
+      "sent": 0,
+      "review": false,
+      "extra": false
+    },
+    {
+      "stage": "transfer-3-0",
+      "wanted": true,
+      "sent": 1,
+      "review": false,
+      "extra": false
+    },
+    {
+      "stage": "transfer-3-1",
+      "wanted": false,
+      "sent": 0,
+      "review": false,
+      "extra": false
+    },
+    {
+      "stage": "transfer-3-2",
+      "wanted": false,
+      "sent": 0,
+      "review": false,
+      "extra": false
+    },
+    {
+      "stage": "transfer-3-3",
+      "wanted": true,
+      "sent": 1,
+      "review": false,
+      "extra": false
+    },
+    {
+      "stage": "transfer-3-4",
+      "wanted": false,
+      "sent": 0,
+      "review": false,
+      "extra": false
+    },
+    {
+      "stage": "transfer-4-0",
+      "wanted": true,
+      "sent": 1,
+      "review": false,
+      "extra": false
+    },
+    {
+      "stage": "transfer-5-0",
+      "wanted": false,
+      "sent": 0,
+      "review": false,
+      "extra": false
+    },
+    {
+      "stage": "transfer-6-0",
+      "wanted": true,
+      "sent": 1,
+      "review": false,
+      "extra": false
+    }
+  ]
+}

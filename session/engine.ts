@@ -2,7 +2,7 @@ import type { Question } from "../src/decision-model.ts"
 import type { Item } from "../src/item.ts"
 import type { Ask } from "./model.ts"
 import { hash, validate } from "./rules.ts"
-import type { Event, Rule, Decision } from "./types.ts"
+import type { Event, Kind, Rule, Decision } from "./types.ts"
 
 const yes = (p?: number) => p !== undefined && p >= 0.8
 const no = (p?: number) => p !== undefined && p <= 0.2
@@ -12,7 +12,7 @@ const stateOf = (events: Event[]) =>
   "A denied attempt did not run. Evaluate the situation at the last event only.\n" + JSON.stringify(events)
 
 export interface Options {
-  // Reuse only exact projections, never compliance. The default does a full traversal.
+  // Callers without a prior snapshot always perform a full traversal.
   incremental?: { model: string; matches: Map<string, number> }
   interventions?: Map<string, string>  // leaf -> event identifier of the earlier breach
 }
@@ -30,16 +30,30 @@ function matchQuestion(rule: Rule, ancestors: Rule[]): Question {
   }
 }
 
-async function matches(rules: Rule[], events: Event[], ask: Ask, options: Options) {
+// A child is asked about complete paths, so it needs the evidence used by
+// every ancestor in its question. An unspecified dependency means all events.
+const kinds: Kind[] = ["prompt", "request", "result", "stop"]
+function projection(rule: Rule, ancestors: Set<Rule>) {
+  const needed = new Set<Kind>(["prompt"])
+  for (const node of [rule, ...ancestors]) {
+    if (!node.evidence) return "*"
+    for (const kind of node.evidence) needed.add(kind)
+  }
+  return needed.size === kinds.length ? "*" : kinds.filter(k => needed.has(k)).join(",")
+}
+
+export async function matches(rules: Rule[], events: Event[], ask: Ask, options: Options = {}, versions = validate(rules)) {
+  if (!events.length) throw new Error("Missing session evidence")
   const byId = new Map(rules.map(rule => [rule.id, rule]))
   const matched = new Map<string, boolean | undefined>()
   const scopes = new Map<string, Set<Rule>>()
   const incremental = incomplete(events) ? undefined : options.incremental
+  const next = new Map<string, number>()
   const states = new Map<string, string>()
   // A rejected path cannot hide a second path. Uncertain ancestors never prune.
   while (matched.size < rules.length) {
     const level = rules.filter(rule => !matched.has(rule.id) && rule.parents?.every(p => matched.has(p)) !== false)
-    const batches = new Map<string, { rule: Rule; question: Question }[]>()
+    const batches = new Map<string, Rule[]>()
     for (const rule of level) {
       const parents = rule.parents ?? []
       const ancestors = new Set<Rule>()
@@ -52,32 +66,44 @@ async function matches(rules: Rule[], events: Event[], ask: Ask, options: Option
         matched.set(rule.id, false)
         continue
       }
-      // Always include human messages so a scope reversal cannot leave stale guidance.
-      const kinds = rule.evidence
-      const projection = kinds?.join(",") ?? "*"
-      if (!states.has(projection)) {
-        states.set(projection, stateOf(kinds ? events.filter(e => e.kind === "prompt" || kinds.includes(e.kind)) : events))
+      // Keep different dependencies separate even at the first prompt when
+      // their evidence happens to be identical. Later reads must not change
+      // the provider peers of a prompt-only question.
+      const key = projection(rule, ancestors)
+      if (!states.has(key)) {
+        const selected = new Set(key.split(","))
+        states.set(key, stateOf(key === "*" ? events : events.filter(e => selected.has(e.kind))))
       }
-      const state = states.get(projection)!
-      const question = matchQuestion(rule, [...ancestors])
-      if (!batches.has(state)) batches.set(state, [])
-      batches.get(state)!.push({ rule, question })
+      if (!batches.has(key)) batches.set(key, [])
+      batches.get(key)!.push(rule)
     }
-    await Promise.all([...batches].map(async ([state, batch]) => {
+    await Promise.all([...batches].map(async ([key, batch]) => {
+      const state = states.get(key)!
       // A provider can answer the same question differently when its peers
       // change. Reuse only a complete ordered batch, including uncertainty.
-      const group = incremental ? hash(JSON.stringify([incremental.model, state, batch])) : ""
-      const saved = incremental && batch.map((_, i) => incremental.matches.get(group + ":" + i))
-      const scores = saved?.every(p => p !== undefined) ? saved : await ask(state, batch.map(entry => entry.question))
+      // The version includes ordered transitive parent versions. Hits avoid
+      // constructing even the provider questions for unaffected branches.
+      const group = incremental && key !== "*" ? hash(JSON.stringify([
+        incremental.model, state, batch.map(rule => [rule.id, versions.get(rule.id)])
+      ])) : undefined
+      const saved = group && incremental ? batch.map((_, i) => incremental.matches.get(group + ":" + i)) : undefined
+      const scores = saved?.every(p => p !== undefined) ? saved :
+        await ask(state, batch.map(rule => matchQuestion(rule, [...scopes.get(rule.id)!])))
       // Never fill holes in one response with scores from another attempt.
-      if (incremental && scores !== saved && scores.length === batch.length && scores.every(p => p !== undefined)) {
-        scores.forEach((score, i) => incremental.matches.set(group + ":" + i, score))
+      if (group && scores.length === batch.length && scores.every(p => p !== undefined && p >= 0 && p <= 1)) {
+        scores.forEach((score, i) => next.set(group + ":" + i, score!))
       }
-      batch.forEach(({ rule }, i) => {
+      batch.forEach((rule, i) => {
         const score = scores[i]
         matched.set(rule.id, yes(score) ? true : no(score) ? false : undefined)
       })
     }))
+  }
+  // Replace the previous generation. Never accumulate pruned, superseded
+  // or incomplete batches across the lifetime of a session.
+  if (options.incremental) {
+    options.incremental.matches.clear()
+    for (const [key, value] of next) options.incremental.matches.set(key, value)
   }
   const selected = rules.filter(r => r.criteria && matched.get(r.id))
   const conflicts = new Set<string>()
@@ -141,13 +167,17 @@ export function incomplete(events: Event[]) {
 }
 
 export async function evaluate(rules: Rule[], events: Event[], ask: Ask, options: Options = {}): Promise<Decision[]> {
-  validate(rules)
-  const last = events.at(-1)
-  if (!last) throw new Error("Missing session evidence")
-  const matched = await matches(rules, events, ask, options)
+  const versions = validate(rules)
+  const matched = await matches(rules, events, ask, options, versions)
   const decisions: Decision[] = rules.filter(rule => rule.criteria).map(({ id }) => ({
     id, applicable: matched.get(id), verdict: matched.get(id) === false ? "inapplicable" : "inconclusive"
   }))
+  return checkApplicable(rules, events, ask, decisions, options)
+}
+
+export async function checkApplicable(rules: Rule[], events: Event[], ask: Ask, decisions: Decision[], options: Options = {}): Promise<Decision[]> {
+  const last = events.at(-1)
+  if (!last) throw new Error("Missing session evidence")
   if (last.kind === "prompt" || incomplete(events)) return decisions
 
   const item: Item = { id: "session", text: stateOf(events) }

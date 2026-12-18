@@ -1,0 +1,143 @@
+{
+  "version": "0.12.0",
+  "bun": "1.4.4",
+  "cutoff": "2026-01-01T01:00:00.000Z",
+  "humanOnly": {
+    "unavailable": 1,
+    "excluded": 1,
+    "duplicates": 2,
+    "assessed": 14,
+    "withPrior": 9,
+    "withActions": 0
+  },
+  "expanded": {
+    "unavailable": 1,
+    "excluded": 1,
+    "duplicates": 2,
+    "assessed": 14,
+    "withPrior": 3,
+    "withActions": 3
+  },
+  "desktop": {
+    "unavailable": 3,
+    "excluded": 10,
+    "duplicates": 0,
+    "assessed": 5,
+    "withPrior": 0,
+    "withActions": 0
+  },
+  "attached": [
+    {
+      "contextConsent": false,
+      "unavailable": 0,
+      "excluded": 20,
+      "duplicates": 0,
+      "assessed": 7,
+      "withPrior": 0,
+      "withActions": 0
+    },
+    {
+      "contextConsent": true,
+      "unavailable": 0,
+      "excluded": 20,
+      "duplicates": 0,
+      "assessed": 7,
+      "withPrior": 0,
+      "withActions": 0
+    }
+  ],
+  "resumed": {
+    "legacyAssessed": [
+      1,
+      1,
+      1
+    ],
+    "identicalInputs": true,
+    "modernAcrossGap": 2,
+    "withPrior": 0,
+    "unavailable": 1,
+    "foreignRequests": 0
+  },
+  "privacy": [
+    {
+      "contextConsent": false,
+      "unavailable": 4,
+      "excluded": 10,
+      "duplicates": 0,
+      "assessed": 3,
+      "withPrior": 0,
+      "withActions": 0
+    },
+    {
+      "contextConsent": true,
+      "unavailable": 4,
+      "excluded": 10,
+      "duplicates": 0,
+      "assessed": 3,
+      "withPrior": 0,
+      "withActions": 0
+    }
+  ],
+  "annotated": {
+    "messages": [
+      4,
+      9,
+      12
+    ],
+    "sessions": 1,
+    "combinedCharacters": [
+      1073,
+      2597,
+      1004
+    ],
+    "fields": [
+      12,
+      26,
+      16
+    ],
+    "unavailable": 0,
+    "excluded": 0,
+    "duplicates": 54,
+    "assessed": 54,
+    "withPrior": 0,
+    "withActions": 0
+  },
+  "split": {
+    "unavailable": 0,
+    "excluded": 4,
+    "duplicates": 0,
+    "assessed": 9,
+    "withPrior": 1,
+    "withActions": 0
+  },
+  "grouped": 3,
+  "prior": [
+    [
+      "prompt",
+      "request",
+      "result",
+      "stop"
+    ],
+    [
+      "prompt",
+      "request",
+      "result",
+      "stop"
+    ],
+    [
+      "prompt",
+      "request",
+      "result"
+    ]
+  ],
+  "copiedMessageRejected": true,
+  "scopeChecks": 4,
+  "importedImpact": false,
+  "frozen": "805a099742ce1bdf",
+  "disclosed": [
+    true,
+    false,
+    false
+  ],
+  "excludedMarkers": 0
+}

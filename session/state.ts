@@ -1,14 +1,19 @@
 import { withCache } from "../timeline/private-cache.ts"
+import type { Observation } from "../timeline/sessions.ts"
 import { incomplete } from "./engine.ts"
+import { selectGuidance } from "./guidance.ts"
 import { safeText } from "./privacy.ts"
-import { hash } from "./rules.ts"
-import type { Event, Hook } from "./types.ts"
+import { hash, validate } from "./rules.ts"
+import type { Event, Hook, Rule } from "./types.ts"
 
 interface Opportunity {
   id: string
   version: string
   key: string
+  target?: string
+  settled?: boolean
   disclosed?: boolean
+  pending?: boolean
   intervention?: { index: number; target?: string; model: string; stage: "request" | "stop" }
 }
 
@@ -18,6 +23,8 @@ export interface State {
   events: Event[]
   seen: string[]
   active: Opportunity[]
+  pendingGraph?: string
+  matches?: { format: string; scores: Record<string, number> }
   canceled?: boolean
   stopped?: boolean
   continued?: boolean
@@ -29,6 +36,7 @@ export interface Delivery {
   id: string
   state: State
   prior: Event[]
+  previous?: State["matches"]
 }
 
 export function clean(event: Event): Event {
@@ -121,8 +129,14 @@ export function receive(hook: Hook) {
       return { skip: true, denied } as const
     }
     let prior: Event[] = []
+    // Take the scores out of the row on reservation. A timeout, crash or
+    // overlapping delivery leaves a cold traversal, never a stale snapshot.
+    const previous = prompt ? undefined : state.matches
+    delete state.matches
+    delete state.pendingGraph
+    for (const op of state.active) delete op.pending
     if (prompt) {
-      prior = state.events.slice(-5)
+      if (!hook.annotated) prior = state.events.slice(-5)
       state.turn = turn
       state.prompt = id
     } else {
@@ -137,19 +151,87 @@ export function receive(hook: Hook) {
     state.seen = [...state.seen.slice(-127), id]
     advance(state, event)
     save()
-    return { skip: false, session, revision, id, state, prior } as const
+    return { skip: false, session, revision, id, state, prior, previous } as const
+  })
+}
+
+// Consume only guidance that survived the latest completed assessment. Check
+// prompt, graph and turn again inside the same transaction as deduplication.
+export function resume(hook: Hook, rules: Rule[]) {
+  if (!hook.resume || hook.host !== "antigravity" || !hook.lastInput || !rules.length) return
+  const session = hash(hook.host + ":" + hook.session)
+  const versions = validate(rules)
+  return withCache("write", db => {
+    const row = db.query<Row, [string]>("SELECT revision,state FROM live WHERE id=?").get(session)
+    if (!row) return
+    const state: State = JSON.parse(row.state)
+    if (!state.prompt || state.canceled || state.stopped || incomplete(state.events) ||
+        state.pendingGraph !== hash(JSON.stringify([...versions])) ||
+        (hook.turn && state.turn !== hash(hook.turn)) ||
+        state.events.findLast(e => e.kind === "prompt")?.text !== hook.lastInput) return
+    const guidance: string[] = []
+    const observations: Observation[] = []
+    const event = hash(session + ":resume:" + row.revision)
+    const waiting = new Map<string,Opportunity>()
+    for (const rule of rules) {
+      const group = state.active.filter(o => o.id === rule.id && o.version === versions.get(rule.id))
+      const op = group.find(o => o.pending)
+      if (op && !group.some(o => o.disclosed)) waiting.set(rule.id, op)
+    }
+    const selected = selectGuidance(rules, new Set(waiting.keys()))
+    for (const rule of rules) {
+      if (!selected.has(rule.id)) continue
+      const op = waiting.get(rule.id)!
+      delete op.pending
+      op.disclosed = true
+      guidance.push(rule.body)
+      observations.push({ rule: op.id, version: op.version, session, opportunity: op.key, event,
+        stage: state.events.at(-1)!.kind, verdict: "inconclusive", disclosed: true, intervened: false, resolves: false })
+    }
+    if (guidance.length) db.run("UPDATE live SET state=? WHERE id=?", [JSON.stringify(state), session])
+    return { guidance, observations }
   })
 }
 
 // A parallel proposal can arrive before the first decision returns. Merge
 // denials by call ID, without replacing the newer evidence or reviving a
 // superseded task. Ordinary stale guidance and verdicts are discarded.
-export function commit({ session, revision, state }: Delivery) {
+export function commit({ session, revision, state }: Delivery, observations: Observation[] = []) {
   return withCache("write", db => {
     const row = db.query<Row, [string]>("SELECT revision,state FROM live WHERE id=?").get(session)
     if (!row) return false
     const current: State = JSON.parse(row.state)
     if (current.canceled || state.prompt !== current.prompt || current.turn !== state.turn) return false
+    function merge(op: Opportunity, into: State, incoming: boolean) {
+      const same = into.active.filter(o => o.id === op.id && o.version === op.version)
+      const prior = same.find(o => o.key === op.key && o.target === op.target) ??
+        same.find(o => !o.settled && o.target === op.target && o.intervention?.stage !== "stop") ??
+        same.find(o => !o.settled && !o.target && !o.intervention)
+      if (prior) {
+        if (prior.settled) return
+        // Two requests can independently create the first opportunity for
+        // the same target. Keep the first committed key in either order.
+        const fresh = incoming ? op : prior
+        const committed = incoming ? prior : op
+        const observation = observations.find(o => o.opportunity === fresh.key)
+        if (observation) observation.opportunity = committed.key
+        prior.key = committed.key
+        prior.target ??= op.target
+        prior.intervention = committed.intervention ?? fresh.intervention
+        return
+      }
+      if (!incoming && !same.length) return
+      const collision = same.find(o => o.key === op.key)
+      if (collision) {
+        // Two in-flight proposals can both try to claim the initial
+        // disclosure. Only the first committed subject owns its row.
+        const fresh = incoming ? op : collision
+        const observation = observations.find(o => o.opportunity === fresh.key)
+        fresh.key = hash(fresh.key + ":" + fresh.target)
+        if (observation) observation.opportunity = fresh.key
+      }
+      into.active.push(op)
+    }
     let update = state
     if (revision !== row.revision) {
       const last = state.events.at(-1)
@@ -157,20 +239,24 @@ export function commit({ session, revision, state }: Delivery) {
       const request = current.events.find(e => e.kind === "request" && e.call === last.call)
       if (!request) return false
       request.denied = true
+      delete current.matches
+      delete current.pendingGraph
       for (const op of state.active.filter(o => o.intervention?.index === state.events.length - 1)) {
-        const previous = current.active.find(o => o.id === op.id)
-        if (!previous) current.active.push(op)
-        else if (previous.version === op.version) previous.intervention ??= op.intervention
+        merge(op, current, true)
       }
       update = current
     } else {
       // Preserve denials merged by another process while we were asking.
-      for (const e of current.events.filter(e => e.denied)) {
-        const request = state.events.find(r => r.kind === "request" && r.call === e.call)
-        if (request) request.denied = true
-      }
-      for (const op of state.active) {
-        op.intervention ??= current.active.find(o => o.key === op.key)?.intervention
+      for (const [index, event] of current.events.entries()) {
+        const request = state.events[index]
+        if (!event.denied || request?.kind !== "request" || request.call !== event.call || request.denied) continue
+        request.denied = true
+        delete state.matches
+        delete state.pendingGraph
+        for (const op of current.active) {
+          if (!op.settled && op.intervention?.stage === "request" && op.intervention.index === index)
+            merge(op, state, false)
+        }
       }
     }
     db.run("UPDATE live SET state=? WHERE id=?", [JSON.stringify(update), session])

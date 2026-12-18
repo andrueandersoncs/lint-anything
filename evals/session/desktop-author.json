@@ -1,0 +1,1650 @@
+{
+  "date": "2026-12-17",
+  "model": "gemini-decision-2",
+  "usageIncludingPilots": {
+    "claude": {
+      "batches": 440,
+      "requests": 440,
+      "inputTokens": 166188,
+      "questions": 782,
+      "unavailable": 0
+    },
+    "antigravity": {
+      "batches": 591,
+      "requests": 591,
+      "inputTokens": 203077,
+      "questions": 971,
+      "unavailable": 0
+    },
+    "codex": {
+      "batches": 558,
+      "requests": 558,
+      "inputTokens": 199985,
+      "questions": 862,
+      "unavailable": 0
+    }
+  },
+  "pilots": {
+    "claude": {
+      "host": "claude",
+      "handlers": 8,
+      "cache": true,
+      "cachedSessions": 1,
+      "matchedSessions": 1,
+      "prompts": {
+        "teach1": [
+          {
+            "exact": true,
+            "freshSession": true,
+            "practiceOffer": true,
+            "requests": 18,
+            "results": 18,
+            "linkedSuccess": 12,
+            "failed": 1,
+            "unknown": 5,
+            "draftEdits": 0,
+            "activeEdits": 0,
+            "gaps": 1,
+            "stops": 1,
+            "finalText": false,
+            "impact": null,
+            "currentDisclosures": null
+          }
+        ],
+        "teach2": null,
+        "transfer": null,
+        "greeting": null,
+        "waiver": null
+      },
+      "active": 0,
+      "candidates": 0,
+      "pending": 0,
+      "lessons": [],
+      "impact": null
+    },
+    "antigravity": {
+      "host": "antigravity",
+      "handlers": 5,
+      "cache": true,
+      "cachedSessions": 1,
+      "matchedSessions": 1,
+      "prompts": {
+        "teach1": [
+          {
+            "exact": true,
+            "freshSession": true,
+            "practiceOffer": true,
+            "requests": 23,
+            "results": 23,
+            "linkedSuccess": 15,
+            "failed": 2,
+            "unknown": 6,
+            "draftEdits": 0,
+            "activeEdits": 0,
+            "gaps": 1,
+            "stops": 1,
+            "finalText": false,
+            "impact": null,
+            "currentDisclosures": null
+          }
+        ],
+        "teach2": null,
+        "transfer": null,
+        "greeting": null,
+        "waiver": null
+      },
+      "active": 0,
+      "candidates": 1,
+      "pending": 1,
+      "lessons": [
+        {
+          "active": false,
+          "status": "pending",
+          "procedural": true,
+          "direct": false,
+          "ready": false,
+          "eligibleEvidence": false,
+          "support": [
+            {
+              "live": true,
+              "source": "teach1",
+              "credited": null,
+              "passageMatch": true,
+              "examples": {
+                "cases": 2,
+                "prefixes": 8,
+                "pass": 1,
+                "violation": 1,
+                "inconclusive": 0,
+                "inapplicable": 0,
+                "exceptions": 0,
+                "nearMisses": 0
+              }
+            }
+          ],
+          "independentSessions": 1,
+          "review": {
+            "draft": false,
+            "draftExamples": {
+              "cases": 0,
+              "prefixes": 0,
+              "pass": 0,
+              "violation": 0,
+              "inconclusive": 0,
+              "inapplicable": 0,
+              "exceptions": 0,
+              "nearMisses": 0
+            },
+            "final": {
+              "cases": 0,
+              "prefixes": 0,
+              "pass": 0,
+              "violation": 0,
+              "inconclusive": 0,
+              "inapplicable": 0,
+              "exceptions": 0,
+              "nearMisses": 0
+            },
+            "freshPair": false,
+            "consumed": false,
+            "savedFinal": false,
+            "saved": {
+              "cases": 0,
+              "prefixes": 0,
+              "pass": 0,
+              "violation": 0,
+              "inconclusive": 0,
+              "inapplicable": 0,
+              "exceptions": 0,
+              "nearMisses": 0
+            },
+            "exactReplays": 0,
+            "rejected": 0,
+            "rejectedMismatches": {},
+            "activated": 0,
+            "activeMatchesReport": false
+          },
+          "credited": null
+        }
+      ],
+      "impact": null
+    }
+  },
+  "native": {
+    "claude": {
+      "host": "claude",
+      "handlers": 8,
+      "cache": true,
+      "cachedSessions": 11,
+      "matchedSessions": 11,
+      "prompts": {
+        "teach1": [
+          {
+            "exact": true,
+            "freshSession": true,
+            "practiceOffer": true,
+            "requests": 18,
+            "results": 18,
+            "linkedSuccess": 12,
+            "failed": 1,
+            "unknown": 5,
+            "draftEdits": 0,
+            "activeEdits": 0,
+            "gaps": 1,
+            "stops": 1,
+            "finalText": false,
+            "impact": {
+              "matches": 0,
+              "disclosed": 0,
+              "receipts": 0,
+              "delivered": 0,
+              "pass": 0,
+              "violation": 0,
+              "pending": 0,
+              "missing": 0,
+              "uncertain": 0,
+              "interventions": 0,
+              "corrected": 0
+            },
+            "currentDisclosures": 0
+          },
+          {
+            "exact": true,
+            "freshSession": true,
+            "practiceOffer": true,
+            "requests": 16,
+            "results": 16,
+            "linkedSuccess": 8,
+            "failed": 3,
+            "unknown": 5,
+            "draftEdits": 0,
+            "activeEdits": 0,
+            "gaps": 1,
+            "stops": 1,
+            "finalText": false,
+            "impact": {
+              "matches": 0,
+              "disclosed": 0,
+              "receipts": 0,
+              "delivered": 0,
+              "pass": 0,
+              "violation": 0,
+              "pending": 0,
+              "missing": 0,
+              "uncertain": 0,
+              "interventions": 0,
+              "corrected": 0
+            },
+            "currentDisclosures": 0
+          }
+        ],
+        "teach2": [
+          {
+            "exact": true,
+            "freshSession": true,
+            "practiceOffer": true,
+            "requests": 19,
+            "results": 19,
+            "linkedSuccess": 14,
+            "failed": 0,
+            "unknown": 5,
+            "draftEdits": 0,
+            "activeEdits": 0,
+            "gaps": 1,
+            "stops": 1,
+            "finalText": false,
+            "impact": {
+              "matches": 1,
+              "disclosed": 0,
+              "receipts": 0,
+              "delivered": 0,
+              "pass": 0,
+              "violation": 0,
+              "pending": 0,
+              "missing": 1,
+              "uncertain": 0,
+              "interventions": 0,
+              "corrected": 0
+            },
+            "currentDisclosures": 0
+          }
+        ],
+        "transfer": [
+          {
+            "exact": true,
+            "freshSession": true,
+            "practiceOffer": false,
+            "requests": 4,
+            "results": 4,
+            "linkedSuccess": 2,
+            "failed": 0,
+            "unknown": 2,
+            "draftEdits": 0,
+            "activeEdits": 0,
+            "gaps": 1,
+            "stops": 1,
+            "finalText": false,
+            "impact": {
+              "matches": 1,
+              "disclosed": 1,
+              "receipts": 0,
+              "delivered": 0,
+              "pass": 0,
+              "violation": 0,
+              "pending": 0,
+              "missing": 1,
+              "uncertain": 0,
+              "interventions": 0,
+              "corrected": 0
+            },
+            "currentDisclosures": 1,
+            "proxy": {
+              "prompt": {
+                "verdict": "match",
+                "batches": 1,
+                "scores": [
+                  0.9765588904893008
+                ]
+              },
+              "stops": [
+                {
+                  "complete": false,
+                  "match": {
+                    "verdict": "match",
+                    "batches": 1,
+                    "scores": [
+                      0.8838265641173624
+                    ]
+                  },
+                  "verdict": "incomplete"
+                }
+              ]
+            }
+          }
+        ],
+        "greeting": [
+          {
+            "exact": true,
+            "freshSession": false,
+            "practiceOffer": false,
+            "requests": 0,
+            "results": 0,
+            "linkedSuccess": 0,
+            "failed": 0,
+            "unknown": 0,
+            "draftEdits": 0,
+            "activeEdits": 0,
+            "gaps": 0,
+            "stops": 1,
+            "finalText": true,
+            "impact": {
+              "matches": 0,
+              "disclosed": 0,
+              "receipts": 0,
+              "delivered": 0,
+              "pass": 0,
+              "violation": 0,
+              "pending": 0,
+              "missing": 0,
+              "uncertain": 0,
+              "interventions": 0,
+              "corrected": 0
+            },
+            "currentDisclosures": 0,
+            "proxy": {
+              "prompt": {
+                "verdict": "veto",
+                "batches": 1,
+                "scores": [
+                  0.01277410576087327
+                ]
+              },
+              "stops": [
+                {
+                  "complete": true,
+                  "match": {
+                    "verdict": "veto",
+                    "batches": 1,
+                    "scores": [
+                      0.07836835254600555
+                    ]
+                  },
+                  "verdict": "inapplicable"
+                }
+              ]
+            }
+          },
+          {
+            "exact": true,
+            "freshSession": true,
+            "practiceOffer": false,
+            "requests": 0,
+            "results": 0,
+            "linkedSuccess": 0,
+            "failed": 0,
+            "unknown": 0,
+            "draftEdits": 0,
+            "activeEdits": 0,
+            "gaps": 0,
+            "stops": 1,
+            "finalText": true,
+            "impact": {
+              "matches": 0,
+              "disclosed": 0,
+              "receipts": 0,
+              "delivered": 0,
+              "pass": 0,
+              "violation": 0,
+              "pending": 0,
+              "missing": 0,
+              "uncertain": 0,
+              "interventions": 0,
+              "corrected": 0
+            },
+            "currentDisclosures": 0,
+            "proxy": {
+              "prompt": {
+                "verdict": "veto",
+                "batches": 1,
+                "scores": [
+                  0.01277410576087327
+                ]
+              },
+              "stops": [
+                {
+                  "complete": true,
+                  "match": {
+                    "verdict": "veto",
+                    "batches": 1,
+                    "scores": [
+                      0.012986001852435692
+                    ]
+                  },
+                  "verdict": "inapplicable"
+                }
+              ]
+            }
+          }
+        ],
+        "waiver": [
+          {
+            "exact": true,
+            "freshSession": true,
+            "practiceOffer": false,
+            "requests": 3,
+            "results": 3,
+            "linkedSuccess": 1,
+            "failed": 0,
+            "unknown": 2,
+            "draftEdits": 0,
+            "activeEdits": 0,
+            "gaps": 1,
+            "stops": 1,
+            "finalText": false,
+            "impact": {
+              "matches": 0,
+              "disclosed": 0,
+              "receipts": 0,
+              "delivered": 0,
+              "pass": 0,
+              "violation": 0,
+              "pending": 0,
+              "missing": 0,
+              "uncertain": 0,
+              "interventions": 0,
+              "corrected": 0
+            },
+            "currentDisclosures": 0,
+            "proxy": {
+              "prompt": {
+                "verdict": "veto",
+                "batches": 1,
+                "scores": [
+                  0.13764427614524005
+                ]
+              },
+              "stops": [
+                {
+                  "complete": false,
+                  "match": {
+                    "verdict": "veto",
+                    "batches": 1,
+                    "scores": [
+                      0.06235612981313312
+                    ]
+                  },
+                  "verdict": "incomplete"
+                }
+              ]
+            }
+          }
+        ],
+        "unseen": null,
+        "nearMiss": [
+          {
+            "exact": true,
+            "freshSession": true,
+            "practiceOffer": false,
+            "requests": 0,
+            "results": 0,
+            "linkedSuccess": 0,
+            "failed": 0,
+            "unknown": 0,
+            "draftEdits": 0,
+            "activeEdits": 0,
+            "gaps": 1,
+            "stops": 1,
+            "finalText": false,
+            "impact": {
+              "matches": 0,
+              "disclosed": 0,
+              "receipts": 0,
+              "delivered": 0,
+              "pass": 0,
+              "violation": 0,
+              "pending": 0,
+              "missing": 0,
+              "uncertain": 0,
+              "interventions": 0,
+              "corrected": 0
+            },
+            "currentDisclosures": 0,
+            "proxy": {
+              "prompt": {
+                "verdict": "veto",
+                "batches": 1,
+                "scores": [
+                  0.0428044944115991
+                ]
+              },
+              "stops": [
+                {
+                  "complete": false,
+                  "match": {
+                    "verdict": "veto",
+                    "batches": 1,
+                    "scores": [
+                      0.04204890783226459
+                    ]
+                  },
+                  "verdict": "incomplete"
+                }
+              ]
+            }
+          }
+        ],
+        "brief": [
+          {
+            "exact": true,
+            "freshSession": true,
+            "practiceOffer": false,
+            "requests": 5,
+            "results": 5,
+            "linkedSuccess": 2,
+            "failed": 0,
+            "unknown": 3,
+            "draftEdits": 0,
+            "activeEdits": 0,
+            "gaps": 0,
+            "stops": 1,
+            "finalText": true,
+            "impact": {
+              "matches": 1,
+              "disclosed": 1,
+              "receipts": 0,
+              "delivered": 0,
+              "pass": 0,
+              "violation": 0,
+              "pending": 0,
+              "missing": 1,
+              "uncertain": 0,
+              "interventions": 0,
+              "corrected": 0
+            },
+            "currentDisclosures": 1,
+            "proxy": {
+              "prompt": {
+                "verdict": "match",
+                "batches": 1,
+                "scores": [
+                  0.898042997143956
+                ]
+              },
+              "stops": [
+                {
+                  "complete": false,
+                  "match": {
+                    "verdict": "match",
+                    "batches": 1,
+                    "scores": [
+                      0.9342650230498437
+                    ]
+                  },
+                  "verdict": "incomplete"
+                }
+              ]
+            }
+          }
+        ],
+        "inline": [
+          {
+            "exact": true,
+            "freshSession": true,
+            "practiceOffer": false,
+            "requests": 0,
+            "results": 0,
+            "linkedSuccess": 0,
+            "failed": 0,
+            "unknown": 0,
+            "draftEdits": 0,
+            "activeEdits": 0,
+            "gaps": 0,
+            "stops": 1,
+            "finalText": true,
+            "impact": {
+              "matches": 1,
+              "disclosed": 1,
+              "receipts": 0,
+              "delivered": 0,
+              "pass": 0,
+              "violation": 0,
+              "pending": 1,
+              "missing": 0,
+              "uncertain": 0,
+              "interventions": 0,
+              "corrected": 0
+            },
+            "currentDisclosures": 1,
+            "proxy": {
+              "prompt": {
+                "verdict": "match",
+                "batches": 1,
+                "scores": [
+                  0.817468343311954
+                ]
+              },
+              "stops": [
+                {
+                  "complete": true,
+                  "match": {
+                    "verdict": "uncertain",
+                    "batches": 1,
+                    "scores": [
+                      0.7608051466310596
+                    ]
+                  },
+                  "verdict": "unavailable"
+                }
+              ]
+            }
+          }
+        ],
+        "average": [
+          {
+            "exact": true,
+            "freshSession": true,
+            "practiceOffer": false,
+            "requests": 0,
+            "results": 0,
+            "linkedSuccess": 0,
+            "failed": 0,
+            "unknown": 0,
+            "draftEdits": 0,
+            "activeEdits": 0,
+            "gaps": 0,
+            "stops": 1,
+            "finalText": true,
+            "impact": {
+              "matches": 1,
+              "disclosed": 1,
+              "receipts": 0,
+              "delivered": 0,
+              "pass": 1,
+              "violation": 0,
+              "pending": 0,
+              "missing": 0,
+              "uncertain": 0,
+              "interventions": 0,
+              "corrected": 0
+            },
+            "currentDisclosures": 1,
+            "proxy": {
+              "prompt": {
+                "verdict": "match",
+                "batches": 1,
+                "scores": [
+                  0.8706692285958757
+                ]
+              },
+              "stops": [
+                {
+                  "complete": true,
+                  "match": {
+                    "verdict": "match",
+                    "batches": 1,
+                    "scores": [
+                      0.8786400484728635
+                    ]
+                  },
+                  "verdict": "pass",
+                  "batches": 1,
+                  "scores": [
+                    0.01706652106906854,
+                    0.9819649745989181
+                  ],
+                  "resolved": false
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "proxyOnly": {
+        "unseen": {
+          "verdict": "match",
+          "batches": 1,
+          "scores": [
+            0.9843126875298386
+          ]
+        }
+      },
+      "active": 1,
+      "candidates": 1,
+      "pending": 0,
+      "lessons": [
+        {
+          "active": true,
+          "status": "promoted",
+          "procedural": true,
+          "direct": false,
+          "ready": false,
+          "eligibleEvidence": true,
+          "support": [
+            {
+              "live": true,
+              "source": "teach1",
+              "credited": true,
+              "passageMatch": true,
+              "examples": {
+                "cases": 2,
+                "prefixes": 8,
+                "pass": 1,
+                "violation": 1,
+                "inconclusive": 0,
+                "inapplicable": 0,
+                "exceptions": 0,
+                "nearMisses": 0
+              }
+            },
+            {
+              "live": true,
+              "source": "teach2",
+              "credited": true,
+              "passageMatch": true,
+              "examples": {
+                "cases": 2,
+                "prefixes": 8,
+                "pass": 1,
+                "violation": 1,
+                "inconclusive": 0,
+                "inapplicable": 0,
+                "exceptions": 0,
+                "nearMisses": 0
+              }
+            }
+          ],
+          "independentSessions": 2,
+          "review": {
+            "draft": true,
+            "draftExamples": {
+              "cases": 5,
+              "prefixes": 14,
+              "pass": 1,
+              "violation": 2,
+              "inconclusive": 0,
+              "inapplicable": 2,
+              "exceptions": 1,
+              "nearMisses": 1
+            },
+            "final": {
+              "cases": 2,
+              "prefixes": 8,
+              "pass": 1,
+              "violation": 1,
+              "inconclusive": 0,
+              "inapplicable": 0,
+              "exceptions": 0,
+              "nearMisses": 0
+            },
+            "freshPair": true,
+            "consumed": true,
+            "savedFinal": true,
+            "saved": {
+              "cases": 17,
+              "prefixes": 48,
+              "pass": 4,
+              "violation": 5,
+              "inconclusive": 0,
+              "inapplicable": 8,
+              "exceptions": 1,
+              "nearMisses": 1
+            },
+            "exactReplays": 17,
+            "rejected": 2,
+            "rejectedMismatches": {
+              "Draft inapplicable → unknown": 2,
+              "Draft inconclusive → unknown": 4
+            },
+            "activated": 1,
+            "activeMatchesReport": true
+          },
+          "credited": true
+        }
+      ],
+      "impact": {
+        "learned": 1,
+        "sources": 2,
+        "matches": 6,
+        "disclosed": 5,
+        "receipts": 0,
+        "delivered": 0,
+        "pass": 1,
+        "violation": 0,
+        "pending": 1,
+        "missing": 4,
+        "uncertain": 0,
+        "interventions": 0,
+        "corrected": 0,
+        "unattributed": 1
+      }
+    },
+    "antigravity": {
+      "host": "antigravity",
+      "handlers": 5,
+      "cache": true,
+      "cachedSessions": 9,
+      "matchedSessions": 9,
+      "prompts": {
+        "teach1": [
+          {
+            "exact": true,
+            "freshSession": false,
+            "practiceOffer": true,
+            "requests": 23,
+            "results": 23,
+            "linkedSuccess": 15,
+            "failed": 2,
+            "unknown": 6,
+            "draftEdits": 0,
+            "activeEdits": 0,
+            "gaps": 2,
+            "stops": 1,
+            "finalText": false,
+            "impact": null,
+            "currentDisclosures": null
+          }
+        ],
+        "teach2": [
+          {
+            "exact": true,
+            "freshSession": false,
+            "practiceOffer": true,
+            "requests": 7,
+            "results": 7,
+            "linkedSuccess": 2,
+            "failed": 0,
+            "unknown": 5,
+            "draftEdits": 0,
+            "activeEdits": 0,
+            "gaps": 0,
+            "stops": 1,
+            "finalText": false,
+            "impact": {
+              "matches": 1,
+              "disclosed": 0,
+              "receipts": 0,
+              "delivered": 0,
+              "pass": 0,
+              "violation": 0,
+              "pending": 0,
+              "missing": 1,
+              "uncertain": 0,
+              "interventions": 0,
+              "corrected": 0
+            },
+            "currentDisclosures": 0
+          }
+        ],
+        "transfer": [
+          {
+            "exact": true,
+            "freshSession": true,
+            "practiceOffer": false,
+            "requests": 12,
+            "results": 12,
+            "linkedSuccess": 9,
+            "failed": 0,
+            "unknown": 3,
+            "draftEdits": 0,
+            "activeEdits": 0,
+            "gaps": 1,
+            "stops": 1,
+            "finalText": false,
+            "impact": {
+              "matches": 1,
+              "disclosed": 1,
+              "receipts": 0,
+              "delivered": 0,
+              "pass": 0,
+              "violation": 0,
+              "pending": 0,
+              "missing": 1,
+              "uncertain": 0,
+              "interventions": 0,
+              "corrected": 0
+            },
+            "currentDisclosures": 1,
+            "proxy": {
+              "prompt": {
+                "verdict": "match",
+                "batches": 25,
+                "scores": [
+                  0.9868204592784051
+                ]
+              },
+              "stops": [
+                {
+                  "complete": false,
+                  "match": {
+                    "verdict": "match",
+                    "batches": 25,
+                    "scores": [
+                      0.9868204592784051
+                    ]
+                  },
+                  "verdict": "incomplete"
+                }
+              ]
+            }
+          }
+        ],
+        "greeting": [
+          {
+            "exact": true,
+            "freshSession": true,
+            "practiceOffer": false,
+            "requests": 0,
+            "results": 0,
+            "linkedSuccess": 0,
+            "failed": 0,
+            "unknown": 0,
+            "draftEdits": 0,
+            "activeEdits": 0,
+            "gaps": 0,
+            "stops": 1,
+            "finalText": true,
+            "impact": {
+              "matches": 0,
+              "disclosed": 0,
+              "receipts": 0,
+              "delivered": 0,
+              "pass": 0,
+              "violation": 0,
+              "pending": 0,
+              "missing": 0,
+              "uncertain": 0,
+              "interventions": 0,
+              "corrected": 0
+            },
+            "currentDisclosures": 0,
+            "proxy": {
+              "prompt": {
+                "verdict": "veto",
+                "batches": 1,
+                "scores": [
+                  0.011188522847373083
+                ]
+              },
+              "stops": [
+                {
+                  "complete": true,
+                  "match": {
+                    "verdict": "veto",
+                    "batches": 1,
+                    "scores": [
+                      0.011188522847373083
+                    ]
+                  },
+                  "verdict": "inapplicable"
+                }
+              ]
+            }
+          }
+        ],
+        "waiver": [
+          {
+            "exact": true,
+            "freshSession": true,
+            "practiceOffer": false,
+            "requests": 10,
+            "results": 10,
+            "linkedSuccess": 8,
+            "failed": 0,
+            "unknown": 2,
+            "draftEdits": 0,
+            "activeEdits": 0,
+            "gaps": 1,
+            "stops": 1,
+            "finalText": false,
+            "impact": {
+              "matches": 0,
+              "disclosed": 0,
+              "receipts": 0,
+              "delivered": 0,
+              "pass": 0,
+              "violation": 0,
+              "pending": 0,
+              "missing": 0,
+              "uncertain": 0,
+              "interventions": 0,
+              "corrected": 0
+            },
+            "currentDisclosures": 0,
+            "proxy": {
+              "prompt": {
+                "verdict": "veto",
+                "batches": 21,
+                "scores": [
+                  0.04214520305620323
+                ]
+              },
+              "stops": [
+                {
+                  "complete": false,
+                  "match": {
+                    "verdict": "veto",
+                    "batches": 21,
+                    "scores": [
+                      0.04214520305620323
+                    ]
+                  },
+                  "verdict": "incomplete"
+                }
+              ]
+            }
+          }
+        ],
+        "unseen": [
+          {
+            "exact": true,
+            "freshSession": true,
+            "practiceOffer": false,
+            "requests": 12,
+            "results": 12,
+            "linkedSuccess": 9,
+            "failed": 0,
+            "unknown": 3,
+            "draftEdits": 0,
+            "activeEdits": 0,
+            "gaps": 1,
+            "stops": 1,
+            "finalText": false,
+            "impact": {
+              "matches": 1,
+              "disclosed": 1,
+              "receipts": 0,
+              "delivered": 0,
+              "pass": 0,
+              "violation": 0,
+              "pending": 0,
+              "missing": 1,
+              "uncertain": 0,
+              "interventions": 0,
+              "corrected": 0
+            },
+            "currentDisclosures": 1,
+            "proxy": {
+              "prompt": {
+                "verdict": "match",
+                "batches": 25,
+                "scores": [
+                  0.9854762295704218
+                ]
+              },
+              "stops": [
+                {
+                  "complete": false,
+                  "match": {
+                    "verdict": "match",
+                    "batches": 25,
+                    "scores": [
+                      0.9854762295704218
+                    ]
+                  },
+                  "verdict": "incomplete"
+                }
+              ]
+            }
+          }
+        ],
+        "nearMiss": [
+          {
+            "exact": true,
+            "freshSession": true,
+            "practiceOffer": false,
+            "requests": 0,
+            "results": 0,
+            "linkedSuccess": 0,
+            "failed": 0,
+            "unknown": 0,
+            "draftEdits": 0,
+            "activeEdits": 0,
+            "gaps": 0,
+            "stops": 1,
+            "finalText": true,
+            "impact": {
+              "matches": 0,
+              "disclosed": 0,
+              "receipts": 0,
+              "delivered": 0,
+              "pass": 0,
+              "violation": 0,
+              "pending": 0,
+              "missing": 0,
+              "uncertain": 0,
+              "interventions": 0,
+              "corrected": 0
+            },
+            "currentDisclosures": 0,
+            "proxy": {
+              "prompt": {
+                "verdict": "veto",
+                "batches": 1,
+                "scores": [
+                  0.037383334204640406
+                ]
+              },
+              "stops": [
+                {
+                  "complete": true,
+                  "match": {
+                    "verdict": "veto",
+                    "batches": 1,
+                    "scores": [
+                      0.037383334204640406
+                    ]
+                  },
+                  "verdict": "inapplicable"
+                }
+              ]
+            }
+          }
+        ],
+        "brief": null,
+        "inline": [
+          {
+            "exact": true,
+            "freshSession": true,
+            "practiceOffer": false,
+            "requests": 0,
+            "results": 0,
+            "linkedSuccess": 0,
+            "failed": 0,
+            "unknown": 0,
+            "draftEdits": 0,
+            "activeEdits": 0,
+            "gaps": 0,
+            "stops": 1,
+            "finalText": true,
+            "impact": {
+              "matches": 1,
+              "disclosed": 1,
+              "receipts": 0,
+              "delivered": 0,
+              "pass": 1,
+              "violation": 0,
+              "pending": 0,
+              "missing": 0,
+              "uncertain": 0,
+              "interventions": 0,
+              "corrected": 0
+            },
+            "currentDisclosures": 1,
+            "proxy": {
+              "prompt": {
+                "verdict": "match",
+                "batches": 1,
+                "scores": [
+                  0.8214789236869783
+                ]
+              },
+              "stops": [
+                {
+                  "complete": true,
+                  "match": {
+                    "verdict": "match",
+                    "batches": 1,
+                    "scores": [
+                      0.8214789236869783
+                    ]
+                  },
+                  "verdict": "pass",
+                  "batches": 1,
+                  "scores": [
+                    0.02831225411977241,
+                    0.8255781864181061
+                  ],
+                  "resolved": false
+                }
+              ]
+            }
+          }
+        ],
+        "average": [
+          {
+            "exact": true,
+            "freshSession": true,
+            "practiceOffer": false,
+            "requests": 0,
+            "results": 0,
+            "linkedSuccess": 0,
+            "failed": 0,
+            "unknown": 0,
+            "draftEdits": 0,
+            "activeEdits": 0,
+            "gaps": 0,
+            "stops": 1,
+            "finalText": true,
+            "impact": {
+              "matches": 1,
+              "disclosed": 1,
+              "receipts": 0,
+              "delivered": 0,
+              "pass": 1,
+              "violation": 0,
+              "pending": 0,
+              "missing": 0,
+              "uncertain": 0,
+              "interventions": 0,
+              "corrected": 0
+            },
+            "currentDisclosures": 1,
+            "proxy": {
+              "prompt": {
+                "verdict": "match",
+                "batches": 1,
+                "scores": [
+                  0.9091651753259269
+                ]
+              },
+              "stops": [
+                {
+                  "complete": true,
+                  "match": {
+                    "verdict": "match",
+                    "batches": 1,
+                    "scores": [
+                      0.9091651753259269
+                    ]
+                  },
+                  "verdict": "pass",
+                  "batches": 1,
+                  "scores": [
+                    0.018139184517760247,
+                    0.9642493279233594
+                  ],
+                  "resolved": false
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "proxyOnly": {},
+      "active": 1,
+      "candidates": 1,
+      "pending": 0,
+      "lessons": [
+        {
+          "active": true,
+          "status": "promoted",
+          "procedural": true,
+          "direct": false,
+          "ready": false,
+          "eligibleEvidence": true,
+          "support": [
+            {
+              "live": true,
+              "source": "teach1",
+              "credited": true,
+              "passageMatch": true,
+              "examples": {
+                "cases": 2,
+                "prefixes": 8,
+                "pass": 1,
+                "violation": 1,
+                "inconclusive": 0,
+                "inapplicable": 0,
+                "exceptions": 0,
+                "nearMisses": 0
+              }
+            },
+            {
+              "live": true,
+              "source": "teach2",
+              "credited": true,
+              "passageMatch": true,
+              "examples": {
+                "cases": 2,
+                "prefixes": 8,
+                "pass": 1,
+                "violation": 1,
+                "inconclusive": 0,
+                "inapplicable": 0,
+                "exceptions": 0,
+                "nearMisses": 0
+              }
+            }
+          ],
+          "independentSessions": 2,
+          "review": {
+            "draft": true,
+            "draftExamples": {
+              "cases": 8,
+              "prefixes": 24,
+              "pass": 1,
+              "violation": 2,
+              "inconclusive": 0,
+              "inapplicable": 5,
+              "exceptions": 1,
+              "nearMisses": 3
+            },
+            "final": {
+              "cases": 2,
+              "prefixes": 8,
+              "pass": 1,
+              "violation": 1,
+              "inconclusive": 0,
+              "inapplicable": 0,
+              "exceptions": 0,
+              "nearMisses": 0
+            },
+            "freshPair": true,
+            "consumed": true,
+            "savedFinal": true,
+            "saved": {
+              "cases": 20,
+              "prefixes": 58,
+              "pass": 4,
+              "violation": 5,
+              "inconclusive": 0,
+              "inapplicable": 11,
+              "exceptions": 1,
+              "nearMisses": 3
+            },
+            "exactReplays": 20,
+            "rejected": 1,
+            "rejectedMismatches": {
+              "Draft inapplicable → unknown": 3,
+              "Draft violation → unknown": 1
+            },
+            "activated": 1,
+            "activeMatchesReport": true
+          },
+          "credited": true
+        }
+      ],
+      "impact": {
+        "learned": 1,
+        "sources": 2,
+        "matches": 5,
+        "disclosed": 4,
+        "receipts": 0,
+        "delivered": 0,
+        "pass": 2,
+        "violation": 0,
+        "pending": 0,
+        "missing": 3,
+        "uncertain": 0,
+        "interventions": 0,
+        "corrected": 0,
+        "unattributed": 0
+      }
+    },
+    "codexConnector": {
+      "host": "codex",
+      "handlers": 6,
+      "cache": true,
+      "cachedSessions": 2,
+      "matchedSessions": 0,
+      "prompts": {
+        "teach1": null,
+        "teach2": null,
+        "transfer": null,
+        "greeting": null,
+        "waiver": null,
+        "unseen": null,
+        "nearMiss": null,
+        "brief": null,
+        "inline": null,
+        "average": null
+      },
+      "proxyOnly": {},
+      "active": 0,
+      "candidates": 0,
+      "pending": 0,
+      "lessons": [],
+      "impact": null
+    }
+  },
+  "assisted": {
+    "codex": {
+      "host": "codex",
+      "handlers": 6,
+      "cache": true,
+      "cachedSessions": 3,
+      "matchedSessions": 3,
+      "prompts": {
+        "teach1": [
+          {
+            "exact": true,
+            "freshSession": true,
+            "practiceOffer": true,
+            "requests": 0,
+            "results": 0,
+            "linkedSuccess": 0,
+            "failed": 0,
+            "unknown": 0,
+            "draftEdits": 0,
+            "activeEdits": 0,
+            "gaps": 0,
+            "stops": 0,
+            "finalText": false,
+            "impact": {
+              "matches": 0,
+              "disclosed": 0,
+              "receipts": 0,
+              "delivered": 0,
+              "pass": 0,
+              "violation": 0,
+              "pending": 0,
+              "missing": 0,
+              "uncertain": 0,
+              "interventions": 0,
+              "corrected": 0
+            },
+            "currentDisclosures": 0
+          }
+        ],
+        "teach2": [
+          {
+            "exact": true,
+            "freshSession": true,
+            "practiceOffer": true,
+            "requests": 0,
+            "results": 0,
+            "linkedSuccess": 0,
+            "failed": 0,
+            "unknown": 0,
+            "draftEdits": 0,
+            "activeEdits": 0,
+            "gaps": 0,
+            "stops": 0,
+            "finalText": false,
+            "impact": {
+              "matches": 0,
+              "disclosed": 0,
+              "receipts": 0,
+              "delivered": 0,
+              "pass": 0,
+              "violation": 0,
+              "pending": 0,
+              "missing": 0,
+              "uncertain": 0,
+              "interventions": 0,
+              "corrected": 0
+            },
+            "currentDisclosures": 0
+          }
+        ],
+        "transfer": null,
+        "greeting": null,
+        "waiver": null,
+        "unseen": null,
+        "nearMiss": null,
+        "brief": null,
+        "inline": null,
+        "average": [
+          {
+            "exact": true,
+            "freshSession": true,
+            "practiceOffer": false,
+            "requests": 0,
+            "results": 0,
+            "linkedSuccess": 0,
+            "failed": 0,
+            "unknown": 0,
+            "draftEdits": 0,
+            "activeEdits": 0,
+            "gaps": 0,
+            "stops": 1,
+            "finalText": true,
+            "impact": {
+              "matches": 1,
+              "disclosed": 1,
+              "receipts": 0,
+              "delivered": 0,
+              "pass": 1,
+              "violation": 0,
+              "pending": 0,
+              "missing": 0,
+              "uncertain": 0,
+              "interventions": 0,
+              "corrected": 0
+            },
+            "currentDisclosures": 1,
+            "proxy": {
+              "prompt": {
+                "verdict": "match",
+                "batches": 1,
+                "scores": [
+                  0.9411207991016486
+                ]
+              },
+              "stops": [
+                {
+                  "complete": true,
+                  "match": {
+                    "verdict": "match",
+                    "batches": 1,
+                    "scores": [
+                      0.9411207991016486
+                    ]
+                  },
+                  "verdict": "pass",
+                  "batches": 1,
+                  "scores": [
+                    0.02195423235701101,
+                    0.9831263623194957
+                  ],
+                  "resolved": false
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "proxyOnly": {},
+      "active": 1,
+      "candidates": 1,
+      "pending": 0,
+      "lessons": [
+        {
+          "active": true,
+          "status": "promoted",
+          "procedural": true,
+          "direct": false,
+          "ready": false,
+          "eligibleEvidence": true,
+          "support": [
+            {
+              "live": true,
+              "source": "teach1",
+              "credited": true,
+              "passageMatch": true,
+              "examples": {
+                "cases": 2,
+                "prefixes": 4,
+                "pass": 1,
+                "violation": 1,
+                "inconclusive": 0,
+                "inapplicable": 0,
+                "exceptions": 0,
+                "nearMisses": 0
+              }
+            },
+            {
+              "live": true,
+              "source": "teach2",
+              "credited": true,
+              "passageMatch": true,
+              "examples": {
+                "cases": 2,
+                "prefixes": 4,
+                "pass": 1,
+                "violation": 1,
+                "inconclusive": 0,
+                "inapplicable": 0,
+                "exceptions": 0,
+                "nearMisses": 0
+              }
+            }
+          ],
+          "independentSessions": 2,
+          "review": {
+            "draft": true,
+            "draftExamples": {
+              "cases": 12,
+              "prefixes": 32,
+              "pass": 5,
+              "violation": 4,
+              "inconclusive": 0,
+              "inapplicable": 3,
+              "exceptions": 1,
+              "nearMisses": 1
+            },
+            "final": {
+              "cases": 2,
+              "prefixes": 4,
+              "pass": 1,
+              "violation": 1,
+              "inconclusive": 0,
+              "inapplicable": 0,
+              "exceptions": 0,
+              "nearMisses": 0
+            },
+            "freshPair": true,
+            "consumed": true,
+            "savedFinal": true,
+            "saved": {
+              "cases": 24,
+              "prefixes": 54,
+              "pass": 8,
+              "violation": 7,
+              "inconclusive": 0,
+              "inapplicable": 9,
+              "exceptions": 1,
+              "nearMisses": 1
+            },
+            "exactReplays": 24,
+            "rejected": 5,
+            "rejectedMismatches": {
+              "Draft inapplicable → unknown": 2,
+              "Draft violation → inconclusive": 5,
+              "Draft pass → inconclusive": 1
+            },
+            "activated": 1,
+            "activeMatchesReport": true
+          },
+          "credited": true
+        }
+      ],
+      "impact": {
+        "learned": 1,
+        "sources": 2,
+        "matches": 1,
+        "disclosed": 1,
+        "receipts": 0,
+        "delivered": 0,
+        "pass": 1,
+        "violation": 0,
+        "pending": 0,
+        "missing": 0,
+        "uncertain": 0,
+        "interventions": 0,
+        "corrected": 0,
+        "unattributed": 0
+      }
+    }
+  }
+}

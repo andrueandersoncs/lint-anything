@@ -1,0 +1,18 @@
+# Procedural evidence in ordinary work
+
+Frozen before scoring on 17 December 2026 for [AC 3.1, 3.2 and 5.2](../../docs/design.md#phased-implementation-plan). One agent wrote this synthetic holdout independently of the implementation agent. The same author supplied the language, labels and atomic hypotheses. No raw history, trained-on examples or previously scored cases enter the study. [Cases](procedural-discovery-cases.ts) SHA-256 `bd3e0cc5d8d80e46843f57505767a308e7820ab3110f51e95e5ede2bf7466894`.
+
+## Denominators and comparison
+
+Use all 40 human fields across eight workflow families. Each prefix sees only the stated preceding exchange, if any. Session letters repeat within a family for related observations. Compare the production functions on two separate questions.
+
+1. Would the field reach review from empty memory? Compare `recognize` with no subjects against `discover`. A request with method constraints, a correction or a standing reversal belongs in review. Explicit one-off waivers, quoted instructions, simple tasks, product behavior and questions should stay silent. A review hit supplies zero evidence of how many lessons were identified.
+2. Given the same 12 independently supplied hypotheses, which field supports which practice? Compare `recognize` with all subjects against `assessPrinciples` on **all** fields. Count only a linked subject as baseline support or conflict. An unlinked lead gives no information about the specific lesson. The baseline cannot tag waivers. Score each of 480 field–hypothesis pairs. Report unique lessons, both obligations within a single message, incorrect support and abstentions. This measures evidence matching conditional on a fixed catalog. It cannot measure autonomous invention of the catalog.
+
+Primary metric is recall of the 22 positive links, including multiple obligations per field. Also split local versus explicitly standing source language, and request versus corrective language. Count distinct supporting sessions per hypothesis. Two independent sessions confer corroboration unless contradicted. One standing source remains a single source. A waiver supplies no support. A conflict removes corroboration. Compare the final eligible sets and inspect false inclusions. This diagnostic stops before authoring and verification. No action in this study creates a candidate or activates a rule.
+
+## Frozen execution and interpretation
+
+Run Gemini Decision 2 (`gemini-decision-2`, Google Decisions endpoint) with the production .8/.2 thresholds. Use the same complete hypothesis list in digest order for each field. Alternate the order of paired functions by field. Reuse only identical serialized provider inputs within each field. Use at most four concurrent fields, 60 seconds per batch with the standard provider retry policy and a 500,000 reported input token budget. Preserve completed batches on interruption. Save request digests, raw scores, counts, usage and elapsed time. Rebuild requests offline and require exact outputs. Record unsuccessful attempts and any departures from this plan.
+
+Use 5,000 paired bootstrap resamples of whole families, seed 31739, with nearest-rank 95% intervals. The exploratory target is a lower endpoint of at least +20 percentage points for support recall, no extra false support, no more than two extra false review hits and zero false corroborated lessons. Report requests, median and p95 model time and estimated input cost descriptively. The new path may do more work. This is a quality diagnostic for optional history analysis. It cannot establish a speedup, suitability for live hooks, general prevalence or safety of activation. Any prompt changes after scoring require a fresh holdout to claim generalization.

@@ -3,11 +3,12 @@
 import { frozenSource } from "./decision-source.ts"
 import { hash } from "../../session/rules.ts"
 
-// The scoped ledger predates malformed-event handling and cache fixes.
-// It uses normalized inputs and full traversal. Every outcome and ordered
-// batch must still match the recorded observations on this pinned revision.
+// The scoped ledger uses normalized inputs and full traversal. The last
+// two revisions pin privacy.ts and then add prompt-bound live learning.
+// Replay calls assess() directly and checks every outcome and ordered batch.
 export function compatibleReplay(recorded:string,current:string) {
-  return recorded === current || recorded === "c8946ac05549e399" && current === "ad9011d95779685c"
+  return recorded === current || recorded === "c8946ac05549e399" &&
+    ["ad9011d95779685c", "0d6c1a62ba1e86b2", "5c9d1fed2ecda0bb", "fa54bf0ddc8d2e26"].includes(current)
 }
 
 const archives={

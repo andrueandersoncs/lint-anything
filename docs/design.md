@@ -342,6 +342,20 @@ All 51 annotations appear with their selections or the corresponding passage fro
 >
 > **Knowledge relevance becomes a measurable property of a rule over time.**
 
+### Implementation request · December 17, 2026
+
+**User · annotation `28259a95-4c67-4af6-8268-f84712ef59d6` on the [full traversal deadline miss](../evals/session/incremental.md#final-comparison)**
+
+> I think it's safe to ignore this one-off outlier event and call this experimentally validated
+
+**User · follow-up in the same implementation conversation**
+
+> ok.. my original request was to implement the full vision in design.md. have an independent reviewer identify everything that's still missing from the actual design, then finish implementing it, including incremental matching.
+>
+> also, can you please clarify that we're handling/able to handle the case where a session matches potentially multiple branches of the matching "tree"? I'm pretty sure our design document covers this right?
+
+These later instructions apply to the implementation. The original [experimental configuration](#benchmarks), the [earlier study's deadline rule](../evals/session/incremental-confirmation.md) and its observed failure remain part of the record. The [new comparison](../evals/session/branch-report.md) measured overlapping branches with different evidence requirements.
+
 ## Evidence and observability
 
 **[Codex](design-session.md#message-3-codex)**
@@ -611,6 +625,52 @@ All 51 annotations appear with their selections or the corresponding passage fro
 > An explicit opt-in during installation could give users a substantial body of verified institutional memory on day one.
 >
 > Chronologically held-out sessions would also provide a particularly compelling real-world evaluation dataset.
+
+### Procedural discovery · December 17, 2026
+
+**User · follow-up during implementation**
+
+> yea, how do we address that weakness? because I completely agree. I definitely remember repeating myself over and over again about things like rigor, explicit methodology, precision, consistency, independent reviewers, and many more things
+
+**Codex · proposal in the same exchange**
+
+> Discover broadly. Recognize corrections, endorsements, procedural requirements, quality expectations and recurring preferences. Allow a single message to contain multiple lessons.
+>
+> Extract individual principles. Have the coding agent articulate each potentially reusable instruction independently.
+>
+> Search for corroboration. Use Decision 2 to examine other authorized historical exchanges for semantically equivalent instructions, exceptions and contradictions. Preserve the existing independent-evidence requirements.
+>
+> Verify strictly. Generate applicability conditions, violation criteria and contrasting examples. Optimize and evaluate against unseen sessions before activation.
+
+**User · annotation `defe3889-a728-4186-be60-ffb56a9b94a7`**
+
+> I love it
+
+**User · annotation `963c6384-043c-4e4c-84a1-406a47545ff3` on simultaneous procedural rules**
+
+> when we start adding more procedural rules we need to also be sure we're VERY ACCURATE at matching the context and applying them situationally otherwise we'll just bog the main agent/LLM down in procedural spam - consider the difference between a user just saying "hi" and expecting a greeting back vs the user asking for deep research or debugging, etc
+
+**User · annotation `7454d430-2f91-466c-8a05-fc7c34bc566f` on the benchmark missing proactive requirements**
+
+> ah interesting ok let's fix that too
+
+**User · implementation request**
+
+> agreed, let's proceed
+
+**User · live learning follow-up**
+
+> ok let's go ahead and implement this for live sessions too. we shouldn't have to wait until we analyze historical sessions to learn these things, right? just make sure we're equally rigorous about avoiding procedural spam
+
+**User · desktop authoring and discovery follow-up**
+
+> ok let's go ahead and verify this end to end in the desktop apps with real coding agents actually authoring the rules. also let's see if we can address those four misses without introducing procedural spam
+
+The [desktop authoring trials](../evals/session/desktop-author.md) separate rule authorship, activation, later guidance and final verdicts. The [four original misses](../evals/session/mixed-known.md) became development cases. Two independent comparisons measure generalization [after the first revision](../evals/session/feature-holdout.md) and [after the second](../evals/session/actor-holdout.md).
+
+The [live discovery comparison](../evals/session/live-discovery.md) measures which prompts ask the agent to review a possible lesson. The [packaged workflow](../evals/session/live-flow.md) separately checks evidence, activation and the reminders an agent receives in later work.
+
+The [discovery comparison](../evals/session/procedural-discovery.md), [blind authoring follow-up](../evals/session/procedural-discovery-authored.md) and [situational checks](../evals/session/situational.md) measure separate stages. The fixtures, thresholds and individual example rules are engineering choices.
 
 ## Local agents and onboarding
 

@@ -7,7 +7,8 @@ import { serialize } from "../../session/rules.ts"
 import { version } from "../../package.json"
 
 const mode = Bun.argv[2]
-if (mode !== "full" && mode !== "incremental") throw Error("Expected full or incremental")
+const production = mode === "production"
+if (mode !== "full" && mode !== "incremental" && !production) throw Error("Expected full, incremental or production")
 const archive = Bun.file(`andrueandersoncs-lint-anything-${version}.tgz`)
 const sha256 = new Bun.CryptoHasher("sha256").update(await archive.arrayBuffer()).digest("hex")
 const p = await project("codex")
@@ -57,7 +58,7 @@ async function step(label:string, name:Step, fields:object, match:number, checks
   const silent = label==="withdraw" || label==="partial first" || waiting
   if (actual!==output || verdicts!==checks || compatible!==(silent?0:2) ||
       match!==matching || secondary!==Number(Boolean(env.LINT_ANYTHING_SECONDARY_MODEL)) ||
-      ids.size!==matching || leaves.length!==(matching>=100?100:0) ||
+      ids.size!==matching || leaves.length!==(matching>=100?100:matching===1?1:0) ||
       declined!==(env.DROP_PACK==="area0-000"?64:env.DROP_PACK?36:0) ||
       calls.some(r=>!r.types.includes("Match")&&!r.types.includes("Compatible")&&r.stage!==stage))
     throw Error("Hook discrepancy "+JSON.stringify(row))
@@ -109,7 +110,7 @@ try {
   await step("next read",pre,read("changed"),warm,4)
   env.LINT_ANYTHING_MODEL="gemini-decision-1"
   await step("switch",post,{...read("changed"),...success},110,4)
-  await step("other model",pre,read("other"),110,4)
+  await step("other model",pre,read("other"),production?0:110,4)
   Object.assign(env,{LINT_ANYTHING_MODEL:model,LINT_ANYTHING_SECONDARY_MODEL:"gemini-decision-1",
     LINT_ANYTHING_SECONDARY_ENDPOINT:endpoint,LINT_ANYTHING_SECONDARY_API_KEY:"fixture"})
   await step("cascade",post,{...read("other"),...success},110,4)
@@ -119,7 +120,7 @@ try {
   await step("warm again",pre,read("revised"),warm,4)
   const revision=peer+" Keep the source branch too."
   await save("area0-001",rule("area0-001",revision))
-  await step("revised rule",post,{...read("revised"),...success},110,4,revision)
+  await step("revised rule",post,{...read("revised"),...success},production?100:110,4,revision)
   await step("revised request",pre,read("gap"),warm,4)
   await step("unknown result",post,read("gap"),110,0)
   await step("same prompt after gap",user,prompt,110,0,guide+"\n"+revision)
@@ -134,16 +135,17 @@ try {
   delete env.DROP_PACK
   await step("complete",post,{...read("partial"),...success},partial,4,"","partial")
   await step("complete read",pre,read("complete"),warm,4,"","partial")
-  // One descendant now depends on the proposal. Every level must refresh.
+  // The original prototype fell back for the entire mixed graph. Now only
+  // the descendant with proposal evidence should be re-evaluated.
   await save("area0-001",rule("area0-001",revision,"request"))
   await step("mixed evidence",user,prompt,110,0,guide+"\n"+revision,"mixed")
-  await step("mixed read",pre,read("mixed"),110,4,"","mixed")
+  await step("mixed read",pre,read("mixed"),production?1:110,4,"","mixed")
   const db = new Database(p.path(".lint-anything/cache/session-impact.sqlite"),{readonly:true})
   const impact = db.query("SELECT count(intervention) denied, count(correction) fixed FROM impact").get()
   db.close()
   if(!Bun.deepEquals(impact,{denied:1,fixed:1}))throw Error("Incorrect correction credit")
   const behavior = checksums.digest("hex")
-  if (mode==="incremental") {
+  if (mode!=="full") {
     const baseline = await Bun.file(import.meta.dir+"/incremental-hooks-full.json").json()
     if (behavior!==baseline.behavior) throw Error("Changed hook replies or compatibility and verdict questions")
   }

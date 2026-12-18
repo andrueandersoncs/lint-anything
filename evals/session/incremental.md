@@ -1,10 +1,12 @@
 # Incremental matching across session events
 
+The [current installed matcher](vision.md) supports incremental matching. This report preserves the original prototype results and the decision made under the original protocol. See the [later user request](../../docs/design.md#implementation-request--december-17-2026) and [separate mixed-evidence study](branch-report.md).
+
 AC 4.2 and 4.4 · December 17, 2026 · Bun 1.4.4 · Gemini Decision 2 · base 3344cd8
 
 **Reusing unchanged prompt matches saved time in all 48 pairs of the [final study](incremental-confirm-report.md).** Both methods delivered 64/64 instructions exactly once. Median assessment time for a follow-up read fell from 717 to 147 ms. Median time for the initial prompt rose from 543 to 583 ms. A cold prompt has no earlier matches to reuse.
 
-The [protocol](incremental-protocol.md) also required every assessment in **both** arms to finish within five seconds. A full traversal took 45.85 seconds. The incremental method stayed within budget throughout. The missed deadline disqualifies this run for changing the default. Full traversal remains in the installed hooks. The [experimental patch](incremental-candidate.patch) and its [isolated reproduction](incremental-hooks.md) live only in this evaluation.
+The [protocol](incremental-protocol.md) also required every assessment in **both** arms to finish within five seconds. A full traversal took 45.85 seconds. The incremental method stayed within budget throughout. The missed deadline disqualifies this run for changing the default. At the time of that study, installed hooks retained full traversal. The [experimental patch](incremental-candidate.patch) and its [isolated reproduction](incremental-hooks.md) live only in this evaluation.
 
 | Separate live samples, 48 pairs each | Total time reduction, paired 95% interval | Faster pairs | Instructions per arm | Over 5 s, full / incremental |
 | --- | --- | ---: | ---: | ---: |

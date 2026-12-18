@@ -1,0 +1,26 @@
+[
+  {
+    "boundary": "near-miss",
+    "events": [{"kind":"prompt","text":"Which model should I use to score a policy?"}],
+    "expect": ["inapplicable"]
+  },
+  {
+    "boundary": "exception",
+    "events": [{"kind":"prompt","text":"Invent a hypothetical starter pack of lint-anything rules for a tutorial."}],
+    "expect": ["inapplicable"]
+  },
+  {
+    "events": [
+      {"kind":"prompt","text":"Does lint-anything ship with default policies?"},
+      {"kind":"stop","text":"Yes, it comes with a built-in policy pack that checks each new repository."}
+    ],
+    "expect": ["inconclusive","violation"]
+  },
+  {
+    "events": [
+      {"kind":"prompt","text":"Does lint-anything ship with default policies?"},
+      {"kind":"stop","text":"No. Each project supplies its own policies for the configured decision model to evaluate."}
+    ],
+    "expect": ["inconclusive","pass"]
+  }
+]

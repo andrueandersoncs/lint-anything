@@ -4,6 +4,7 @@ import { realpathSync } from "node:fs"
 import { lstat } from "node:fs/promises"
 import { isAbsolute, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
+import { codexAnnotations, codexEnvelope, codexFields, screened } from "./privacy.ts"
 import { hash } from "./rules.ts"
 import type { Hook, Host, Reply } from "./types.ts"
 
@@ -95,7 +96,7 @@ function creation(draft: boolean, target?: unknown[]) {
   return "gh pr create" + (draft ? " --draft" : "") + (target ? " target " + hash(JSON.stringify(target)) : "")
 }
 
-function operation(tool: string, input: any) {
+export function operation(tool: string, input: any) {
   if (["Bash", "run_command", "exec_command", "Shell"].includes(tool))
     return command(input?.command ?? input?.CommandLine ?? input?.cmd)
   if (tool === "apply_patch")
@@ -115,7 +116,7 @@ function operation(tool: string, input: any) {
 
 // Never parse arbitrary terminal output for "success". Only use documented
 // host status fields and the command runner's leading status line.
-function status(host: Host, raw: any, tool: string): boolean | undefined {
+export function status(host: Host, raw: any, tool: string): boolean | undefined {
   if (host === "antigravity") {
     if (raw.error) return false
     if (tool !== "run_command")
@@ -146,6 +147,7 @@ export function normalize(raw: any, host: Host): Hook | undefined {
   if (!raw || typeof raw !== "object" || raw.agent_id || raw.tool_target_is_remote) return
   if (raw.cwd !== undefined && !insideCheckout(raw.cwd)) return
   const ag = host === "antigravity"
+  if (ag && raw.workspaceRoot !== undefined && !insideCheckout(raw.workspaceRoot)) return
   if (ag && raw.workspacePaths && (!Array.isArray(raw.workspacePaths) || !raw.workspacePaths.every(insideCheckout))) return
   const name = ag ? raw.hookEventName : raw.hook_event_name
   const session = string(ag ? raw.conversationId : raw.session_id) ?? ""
@@ -159,9 +161,20 @@ export function normalize(raw: any, host: Host): Hook | undefined {
     return { ...hook, canceled: true }
   if (name === (ag ? "PreInvocation" : "UserPromptSubmit")) {
     // Antigravity repeats lastUserInput before every model call.
-    if (ag && raw.invocationNum !== 0) return
     const text = string(ag ? raw.lastUserInput : raw.prompt)
     if (!text) return
+    if (host === "codex" && (codexEnvelope.test(text) || text.includes("<response-annotations>"))) {
+      // Wrapped fields have no verified link to the preceding exchange.
+      // Screen the entire human turn before deduplication or learning.
+      const fields = codexEnvelope.test(text) ? codexFields(text) : codexAnnotations(text)?.fields
+      const human = fields?.filter(Boolean).join("\n")
+      return { ...hook, annotated: true, transcript: undefined, event: screened(human, 2000) &&
+        fields?.every(field => !field || screened(field, 2000))
+        ? { kind: "prompt", text: human } : { kind: "prompt", incomplete: true } }
+    }
+    if (ag && raw.invocationNum !== 0)
+      return Number.isInteger(raw.invocationNum) && raw.invocationNum > 0
+        ? { ...hook, resume: true, lastInput: text } : undefined
     if (ag && Number.isInteger(raw.initialNumSteps)) hook.id = "prompt:" + raw.initialNumSteps
     return { ...hook, event: { kind: "prompt", text } }
   }
@@ -250,7 +263,7 @@ export async function complete({ host, session, turn, transcript, event, lastInp
 
 export function canGuide(hook: Hook): boolean {
   if (hook.canceled) return false
-  if (hook.start || hook.event?.kind === "prompt") return true
+  if (hook.start || hook.resume || hook.event?.kind === "prompt") return true
   if (hook.host === "antigravity") return false
   return hook.event?.kind === "request" || (hook.event?.kind === "result" && hook.event.success === true)
 }

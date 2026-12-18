@@ -1,0 +1,374 @@
+// AC 2.1, 3.1–3.3. Synthetic hook deliveries and agent-authored hypotheses
+// exercise the packed helpers against fixed loopback decisions.
+import { Database } from "bun:sqlite"
+import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { version } from "../../package.json"
+
+const home = await realpath(await mkdtemp(join(tmpdir(), "live-flow-")))
+const project = join(home, "project"), other = join(home, "other"), pending = join(home, "pending")
+const archive = join(home, "package.tgz"), packed = join(home, "package")
+const memory = (path: string, cwd = project) => Bun.file(join(cwd, ".lint-anything", path))
+const candidate = (id: string, cwd = project) => memory("candidates/session/" + id + ".md", cwd)
+const active = (id: string, cwd = project) => memory("session/" + id + ".md", cwd)
+const digest = (text: string) => new Bun.CryptoHasher("sha256").update(text).digest("hex")
+function check(ok: unknown, why: string): asserts ok {
+  if (!ok) throw Error(why)
+}
+
+const method = { id: "method", principle: "Describe the measurement method.", when: "Reporting benchmark results unless the method is waived." }
+const count = { id: "count", principle: "Give the number of trials.", when: "Reporting repeated benchmark runs unless the count is waived." }
+const practices = [method, count]
+const joint = "Benchmark PRIVATE_parsers. Explain how you collected the measurements and include the number of runs you used for each parser."
+const copy = joint.replace("PRIVATE_parsers", "PRIVATE_copy")
+const resumed = "In the PRIVATE_report, include the measurement approach and the total trial count."
+const independent = "Compare PRIVATE_encoders. Document the timing procedure and say how often you ran each one."
+const mixed = "For PRIVATE_buffers give the measurement method, but omit sample counts this time."
+const reversal = "For PRIVATE_routes document your procedure. Stop stating the number of trials in future reports."
+const standing = "Always explain the method in benchmark reports. Include a run count for the PRIVATE_baseline comparison."
+const novel = "For PRIVATE_caches state the measurement technique and include confidence intervals."
+const restricted = ["Report the timings this way just once.", "Show the method. Do not learn this.",
+  "Read-only review. Include the run count."]
+const routine = ["hi", "Please correct a typo in the title.", "Why is the report missing?", "Add a timing column to the UI."]
+const teaching = [joint, copy, resumed, independent, mixed, reversal, standing, novel]
+const broad = "Include all benchmarks in a public report."
+const known = "Summarize the benchmark using the usual timing method and trial counts."
+const corrected = "You missed the timing procedure again. Include it and report a confidence interval."
+const scattered = "Include both the timing approach and the sample size as usual."
+const calls: {state: string; instructions: string}[] = []
+const comparisons = new Set<string>()
+let outage = false, failures = 0, overmatch = false
+let interrupt = "", interruptedAt = 0
+const server = Bun.serve({
+  hostname: "127.0.0.1", port: 0,
+  async fetch(req) {
+    const {state, questions} = await req.json() as {state: string; questions: Record<string, {instructions: string}>}
+    const instructions = JSON.stringify(questions)
+    calls.push({state, instructions})
+    const field = state.split("\n")[1]!
+    const data = field?.startsWith("{") ? JSON.parse(field) : {}
+    const human = data.human ?? data.latest
+    if (interrupt && human === reversal && data.proposedPractice === count.principle) {
+      await cancel(interrupt, pending)
+      interrupt = ""
+      interruptedAt = calls.length
+    }
+    if (outage && data.proposedPractice === count.principle && instructions.includes("Conflict:")) {
+      failures++
+      return new Response("Unavailable", {status: 400})
+    }
+    function decide(q: string) {
+      if (q.startsWith("Session feedback:")) return [standing, reversal, corrected].includes(human)
+      if (q.startsWith("Standing instruction:")) return human === standing
+      if (q.startsWith("Policy revision:")) return human === reversal
+      if (q.startsWith("Repeated correction:")) return human === corrected
+      if (q.startsWith("Same session convention?") || q.startsWith("Disputed session convention?")) {
+        const subject = data.subjects[Number(q.match(/subject (\d+)/)?.[1])].principle
+        if (q.startsWith("Disputed")) return human === reversal && subject === count.principle
+        return human === reversal || human === corrected && subject === method.principle
+      }
+      // A restriction must win even if the artifact detector strongly
+      // favors learning from an observable correction.
+      if (/^Is the human correcting|^Could compliance/.test(q)) return restricted.some(s => state.endsWith(s))
+      if (q.startsWith("Live practice:")) return teaching.includes(human) || restricted.includes(human) ||
+        human === known || human === routine[3] || [corrected, scattered].includes(human)
+      if (q.startsWith("Live product:")) return human === routine[3]
+      if (q.startsWith("Live restriction:")) return restricted.includes(human)
+      if (q.startsWith("Live multiple:")) return teaching.includes(human) || [corrected, scattered].includes(human)
+      if (q.startsWith("Live novelty:")) return human === scattered ?
+        !practices.every(p => data.known.includes(p.principle)) : human !== known
+      if (q.startsWith("Same obligation?")) return data.proposed === data.existing[Number(q.match(/item (\d+)/)?.[1])]
+      if (q.startsWith("Support:")) {
+        comparisons.add(human + data.proposedPractice)
+        return (teaching.includes(human) || human === corrected) && data.proposedPractice !== broad
+      }
+      if (q.startsWith("Exception:")) return human === mixed && data.proposedPractice === count.principle
+      if (q.startsWith("Conflict:")) return human === reversal && data.proposedPractice === count.principle
+      if (q.startsWith("Task scope:")) return practices.some(p => p.when === data.situation)
+      if (q.startsWith("Live evidence:")) return true
+      if (q.startsWith("Does the draft enforce the same behavior")) return true
+      if (q.startsWith("Compatible [")) return true
+      if (q.startsWith("Match [")) {
+        const events = JSON.parse(field) as {kind: string; text: string}[]
+        const text = events.findLast(e => e.kind === "prompt")!.text
+        if (overmatch && text === "hi") return true
+        if (text === known) return true
+        return text.startsWith("Report ") && (q.startsWith("Match [method]") || text.includes("repeated runs"))
+      }
+      if (/^(Violation|Compliance) \[/.test(q)) {
+        const complete = state.includes(q.includes("[method]") ? "wall clock" : "20 trials")
+        return q.startsWith("Compliance") === complete
+      }
+      // Both original classifiers see ordinary requests in the primary case.
+      return false
+    }
+    return Response.json({answers: Object.fromEntries(Object.entries(questions).map(([id, q]) =>
+      [id, {noul: decide(q.instructions) ? .99 : .01}]))})
+  }
+})
+
+async function run(script: string, input: object, status = 0, cwd = project, host?: string) {
+  const target = script === "cli" ? "dist/cli.js" : "skills/lint-anything/scripts/" + script + ".js"
+  const child = Bun.spawn([process.execPath, "--no-env-file", join(packed, target), ...host ? [host] : []], {
+    cwd, stdin: new Blob([JSON.stringify(input)]), stdout: "pipe", stderr: "pipe", timeout: 15000,
+    env: {HOME: home, PATH: home, LINT_ANYTHING_MODEL: "fixture", LINT_ANYTHING_ENDPOINT: server.url.href}
+  })
+  const [code, out, err] = await Promise.all([child.exited, child.stdout.text(), child.stderr.text()])
+  check(code === status && (status || !err), script + " unexpected exit " + code + " " + err)
+  check(!/EXCLUDED|PRIVATE_/.test(out + err), "Original message in helper response")
+  if (input && "action" in input && input.action === "extract" && status) check(!out, "Partial extraction")
+  return status ? err : out
+}
+function prompt(prompt: string, session: string, host = "codex", cwd = project) {
+  const input = host === "antigravity"
+    ? {hookEventName: "PreInvocation", invocationNum: 0, conversationId: session, lastUserInput: prompt}
+    : {hook_event_name: "UserPromptSubmit", session_id: session, prompt}
+  return run("prompt", input, 0, cwd, host)
+}
+const cancel = (session: string, cwd = project) =>
+  run("prompt", {hook_event_name: "Interrupt", session_id: session}, 0, cwd, "codex")
+type Source = {session: string; source: string}
+type Lead = Source & {group: string; when: string}
+type Result = {leads: Lead[]; review: string[]; exceptions: string[]; conflicts: string[]}
+const tokens = new Set<string>()
+async function seed(text: string, id: string, host = "codex", cwd = project) {
+  const out = await prompt(text, id, host, cwd)
+  const context = JSON.parse(out || "{}").hookSpecificOutput?.additionalContext as string | undefined
+  const token = context?.match(/session ([0-9a-f]{16}) and source ([0-9a-f]{32})/)
+  check(context?.split("Session practices:").length === 2 && token, "Expected one live invitation in " + id)
+  check(token[1] === digest(host + ":" + id).slice(0,16), "Wrong origin")
+  tokens.add(token[2]!)
+  return {session: token[1]!, source: token[2]!}
+}
+const query = (source: Source, principles = practices) => ({action: "extract", ...source, principles})
+const review = (input: object, reject = false, cwd = project) => run("review-session", input, +reject, cwd)
+async function extract(input: ReturnType<typeof query>, cwd = project): Promise<Result> {
+  const result: Result = JSON.parse(await review(input, false, cwd))
+  for (const lead of result.leads) {
+    check(lead.session === input.session && !tokens.has(lead.source) &&
+      lead.when === input.principles.find(p => p.id === lead.group)?.when, "Invalid practice provenance")
+    tokens.add(lead.source)
+  }
+  return result
+}
+function pair(id: string, label: string) {
+  const task = "Report " + (id === "count" ? "repeated runs" : "one benchmark") + " for " + label
+  const detail = id === "method" ? "Measured by wall clock." : "Used 20 trials."
+  return [true, false].map(pass => ({
+    events: [{kind: "prompt", text: task}, {kind: "stop", text: (id === "count" ? "By wall clock, " : "") +
+      "latency was 14 ms." + (pass ? " " + detail : "")}],
+    expect: ["inconclusive", pass ? "pass" : "violation"]
+  }))
+}
+const record = ({session, source, group, when}: Lead, label: string) => ({
+  action: "record", session, source, id: group, scope: when, examples: pair(group, label),
+  principle: practices.find(p => p.id === group)!.principle
+})
+
+const draft = (id: string, name: string) => memory("drafts/session/" + id + "/" + name)
+async function prepare({id, principle, when}: typeof method) {
+  const detail = id === "method" ? "measurement approach" : "trial count"
+  await Bun.write(draft(id, "rule.md"), "---\nmatch: " + when + "\n" +
+    "criteria: {true: Final report omits the " + detail + "., false: Final report states the " + detail + ".}\n" +
+    "---\n" + principle + "\n")
+  await Bun.write(draft(id, "examples.json"), JSON.stringify([
+    {events: [{kind: "prompt", text: "Explain a benchmark."}], expect: ["inapplicable"], boundary: "near-miss"},
+    {events: [{kind: "prompt", text: "Summarize timings but skip the " + detail + "."}],
+      expect: ["inapplicable"], boundary: "exception"}
+  ]))
+  await Bun.write(draft(id, "final.json"), JSON.stringify(pair(id, "message delivery")))
+}
+
+try {
+  await Promise.all([project, other, pending, packed].map(dir => mkdir(dir)))
+  await Bun.$`bun pm pack --ignore-scripts --quiet --filename ${archive}`.quiet()
+  await Bun.$`tar -xzf ${archive} -C ${packed} --strip-components=1`.quiet()
+  const quiet = [...routine, ...restricted, "> EXCLUDED_quotation", "password=EXCLUDED"]
+  for (const [i, text] of quiet.entries())
+    check(!await prompt(text, "quiet-" + i), "Unexpected response on control " + i)
+
+  // A high support score cannot override a waiver or a standing reversal.
+  const waived = await extract(query(await seed(mixed, "waiver")))
+  const contrary = await extract(query(await seed(reversal, "reversal")))
+  check(waived.exceptions.includes("count") && contrary.conflicts.includes("count") &&
+    [waived, contrary].every(r => r.leads.length === 1 && r.leads[0]?.group === "method"), "Mixed evidence")
+
+  // Simulate expiry of both a pending extraction and its already extracted
+  // counterparts, without changing the clock or accessing a real checkout.
+  const expired = query(await seed(standing, "expired"))
+  const db = new Database(join(home, ".cache/lint-anything/feedback", digest(project) + ".sqlite"), {create: false})
+  try {
+    const entries = db.query<{entry: Uint8Array; expires: number}, []>("SELECT entry, expires FROM prompts").all()
+    check(entries.length === 3 && entries.every(e => !Buffer.from(e.entry).includes("PRIVATE_") &&
+      e.expires > Date.now() && e.expires <= Date.now() + 86400000), "Unexpected source retention or plaintext")
+    db.run("UPDATE prompts SET expires=0")
+  } finally { db.close() }
+  await review(expired, true)
+  await review(record(waived.leads[0]!, "expired"), true)
+
+  const canceled = query(await seed(joint, "canceled"))
+  await cancel("canceled")
+  await review(canceled, true)
+  const withdrawn = await extract(query(await seed(standing, "withdrawn")))
+  check(withdrawn.leads.length === 2, "Standing clause suppressed a local method")
+  check(!await prompt("Do not save that feedback.", "withdrawn"), "Withdrawal generated another invitation")
+  const beforeWithdrawal = calls.length
+  for (const lead of withdrawn.leads) await review(record(lead, "withdrawn"), true)
+  const afterWithdrawal = calls.length - beforeWithdrawal
+
+  const source = await seed(joint, "first")
+  const before = calls.length
+  check(!await prompt(joint, "first") && calls.length === before, "Redelivery reached the model")
+  const first = query(source)
+  await review(first, true, other)
+  await review({...first, session: "0000000000000000"}, true)
+  await review({...record(waived.leads[0]!, "bypass"), ...source}, true)
+  await review(query(source, [method, method]), true)
+  await review(query(source, [{...method, principle: joint}]), true)
+  await review(query(source, [{...method, when: "/tmp/EXCLUDED"}]), true)
+  await review({...first, principles: [{id: method.id, principle: method.principle}]}, true)
+  check(calls.length === before, "Invalid extraction reached provider")
+  outage = true
+  await review(first, true)
+  check(failures > 0, "Missed simulated provider outage")
+  outage = false
+  const proposed = [...practices, {...method, id: "publish", principle: broad},
+    {...method, id: "wrong", principle: "State the test environment.", when: "Reporting a new product launch."}]
+  const batch = await extract(query(source, proposed))
+  check(batch.leads.length === 2 && proposed.every(p => comparisons.has(joint + p.principle)),
+    "Did not check each proposal against the request")
+  await review(first, true)
+
+  // Both sets of leads exist before either record is written. The second
+  // session repeats a long passage with a different project name.
+  const stale = await extract(query(await seed(copy, "copy")))
+  check(stale.leads.length === 2, "Expected independent source tokens before recording")
+  const single = new Map<string, string>()
+  for (const p of practices) {
+    const input = record(batch.leads.find(l => l.group === p.id)!, "parser")
+    await review({...input, id: "redirect"}, true)
+    await review({...input, scope: "Every task."}, true)
+    await review({...input, principle: broad}, true)
+    await review({...input, examples: []}, true)
+    check(!await candidate(p.id).exists(), "Invalid record wrote evidence")
+    check((await review(input)).includes("Inactive"), "First record was eligible")
+    await review(input, true)
+    const snapshot = await candidate(p.id).text()
+    single.set(p.id, snapshot)
+    const repeated = record(stale.leads.find(l => l.group === p.id)!, "copy")
+    check((await review(repeated)).includes("Already recorded") && await candidate(p.id).text() === snapshot,
+      "Stale copy counted")
+    await prepare(p)
+    check((await review({action: "review", id: p.id}, true)).includes("Missing eligible feedback"),
+      "One session reached replay")
+  }
+  const same = await extract(query(await seed(resumed, "first")))
+  check(!same.leads.length, "Same session counted twice")
+  check(!await prompt(joint, "first"), "Repeated request in session produced another invitation")
+
+  const second = await extract(query(await seed(independent, "second", "claude")))
+  check(second.leads.length === 2, "Independent support lost")
+  for (const p of practices) {
+    check(await candidate(p.id).text() === single.get(p.id), "Extraction modified support")
+    const input = record(second.leads.find(l => l.group === p.id)!, "encoder")
+    check((await review(input)).includes("Ready for verification"), "Independent support failed")
+    const saved = await candidate(p.id).text()
+    const proposal = Bun.YAML.parse(saved.split("---")[1]!) as {
+      procedural: boolean; direct: boolean; evidence: {scope: string; session: string; origin: string; incident: string}[]
+    }
+    const ev = proposal.evidence
+    check(proposal.procedural && !proposal.direct && ev.length === 2 && ev[0]!.session === source.session &&
+      ev[1]!.session === input.session && ev[0]!.incident !== ev[1]!.incident &&
+      ev.every(e => e.origin === "live" && e.scope === p.when), "Wrong support provenance")
+    await Bun.write(candidate(p.id, pending), saved)
+  }
+  // Cancel both with scope checks outstanding and with the final comparison
+  // in flight. The latter must stop even if no more model calls are needed.
+  const afterInterrupt = []
+  for (const [i, items] of [practices, [count]].entries()) {
+    const session = "interrupted-" + i
+    const input = query(await seed(reversal, session, "codex", pending), items)
+    interrupt = session
+    interruptedAt = 0
+    await review(input, true, pending)
+    check(interruptedAt && await candidate("count", pending).text() === await candidate("count").text(),
+      "Pending proposal changed after interrupt " + i)
+    afterInterrupt.push(calls.length - interruptedAt)
+  }
+  check(!afterWithdrawal && afterInterrupt.every(n => !n), JSON.stringify({afterWithdrawal, afterInterrupt}))
+  // The agent submits only the positive sibling. The helper must still
+  // check the other disputed practice, independently of direct authority.
+  const changed = await extract(query(await seed(reversal, "changed", "codex", pending), [method]), pending)
+  check(changed.conflicts.includes("count") && changed.leads.length === 1 && changed.leads[0]?.group === "method" &&
+    (await candidate("count", pending).text()).includes("status: conflicted") &&
+    await candidate("method", pending).text() === await candidate("method").text(), "Pending conflict affected sibling")
+  check(!await memory("cache/session-impact.sqlite").exists(), "Credited before activation")
+  overmatch = true
+  const failure = await review({action: "review", id: "method"}, true)
+  check(failure.includes("unexpected prefix") && !await active("method").exists() &&
+    !await draft("method", "tried.json").exists(), "A rule matching greetings crossed development review")
+  overmatch = false
+  for (const p of practices) {
+    await review({action: "review", id: p.id})
+    const text = await active(p.id).text()
+    check(text.includes(p.principle), "Activation lost guidance")
+    await Bun.write(active(p.id, other), text)
+  }
+  const impact = new Database(memory("cache/session-impact.sqlite").name!, {readonly: true})
+  try {
+    const rows = impact.query<{rule: string; learned: number; sources: number}, []>(
+      "SELECT rule, sum(kind='learned') AS learned, sum(kind='source') AS sources FROM impact GROUP BY rule"
+    ).all()
+    check(rows.length === 2 && rows.every(r => r.learned === 1 && r.sources === 2), "Wrong live credit")
+  } finally { impact.close() }
+
+  // Only tracked Markdown crosses the checkout boundary. All prompts use
+  // the same fresh consumer conversation, including a change of intent.
+  const transfer: [string, string[]][] = [
+    ["hi", []], ["Report one benchmark for the router.", [method.id]],
+    ["Report repeated runs for the router.", [count.id]], [known, []],
+    ["Cancel that task. Just say hello.", []], [routine[1]!, []], [known, [method.id, count.id]]
+  ]
+  const disclosed = []
+  for (const [i, [text, expected]] of transfer.entries()) {
+    const result = JSON.parse(await prompt(text, "consumer", "antigravity", other))
+    const context: string = result.injectSteps?.[0]?.systemMessage.systemMessage ?? ""
+    check(!result.decision && !context.includes("Session practices:") && (!!expected.length === !!context) &&
+      practices.every(p => context.split(p.principle).length - 1 === +expected.includes(p.id)),
+      "Unexpected consumer output at " + i)
+    disclosed.push(practices.filter(p => context.includes(p.principle)).map(p => p.id))
+  }
+  check(calls.some(c => c.instructions.includes("Live novelty:") && c.state.includes(known)),
+    "Known practice never checked")
+  const extra = {...method, id: "interval", principle: "Give a confidence interval for the result."}
+  const related = await extract(query(await seed(novel, "mixed-active"), [{...method, id: "renamed"}, extra]))
+  check(related.leads.length === 1 && related.leads[0]?.group === extra.id && related.review.includes(method.id),
+    "Known practice gained support under a new ID or blocked its novel sibling")
+  const combined = JSON.parse(await prompt(corrected, "corrected")).hookSpecificOutput.additionalContext as string
+  const ref = /session ([0-9a-f]{16}) and source ([0-9a-f]{32})/.exec(combined)
+  check(ref && combined.includes("Review existing session rule method") && combined.split("Session practices:").length === 2,
+    "Lost a correction or the new method")
+  const sibling = await extract(query({session: ref[1]!, source: ref[2]!}, [method, extra]))
+  check(sibling.leads.length === 1 && sibling.leads[0]!.group === extra.id, "Mixed correction added duplicate practice")
+  for (let i = 0; i < 31; i++) {
+    const rule = (await active("method", other).text()).replace(method.principle, "Other method " + i)
+    await Bun.write(active("guide" + i, other), rule)
+  }
+  check(!await prompt(scattered, "large", "codex", other) && calls.some(c => c.instructions.includes("Live novelty:") &&
+    c.state.includes(scattered) && JSON.parse(c.state.split("\n")[1]!).known.length === 33),
+    "A request for covered practices in separate batches appeared novel")
+  const files = [...new Bun.Glob("**/*").scanSync({cwd: memory("").name!, onlyFiles: true})]
+  const shared = await Promise.all(files.map(path => memory(path).text()))
+  check(!calls.some(c => c.state.includes("EXCLUDED") || /EXCLUDED|PRIVATE_/.test(c.instructions)) &&
+    !shared.some(s => /EXCLUDED|PRIVATE_/.test(s) || [...tokens].some(token => s.includes(token))),
+    "Private evidence escaped")
+  await run("cli", {}, 2)
+  console.log(JSON.stringify({version, bun: Bun.version, quiet: quiet.length, exceptions: waived.exceptions,
+    conflicts: contrary.conflicts, proposed: proposed.length, leads: [batch.leads.length, second.leads.length],
+    duplicateLeads: same.leads.length, staleCopies: stale.leads.length, expired: 2, afterWithdrawal, afterInterrupt,
+    suspended: changed.conflicts, activated: practices.map(p => p.id), disclosed}, null, 2))
+} finally {
+  server.stop(true)
+  await rm(home, {recursive: true, force: true})
+}

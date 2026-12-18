@@ -12,6 +12,8 @@ const p = await project("codex")
 const home = p.home+"/offline-fixture"
 const env:Record<string,string> = p.env
 const rows:object[] = []
+const production = Bun.argv[2] === "production"
+const field = production ? "matches" : "promptMatches"
 
 async function exercise(routes:number, leaves:number, eligible:boolean, chain=false) {
   const dir = p.path(".lint-anything/session")
@@ -48,15 +50,15 @@ async function exercise(routes:number, leaves:number, eligible:boolean, chain=fa
     const db = new Database(privateDir+"/"+file,{readonly:!obsolete})
     const row = db.query<{state:string},[string]>("SELECT state FROM live WHERE id=?").get(hash("codex:"+session_id))
     // Simulate an upgrade with identical prompts, graph, provider and questions.
-    if (obsolete) db.run("UPDATE live SET state=json_set(state,'$.promptMatches.format','previous') WHERE id=?",
-      [hash("codex:"+session_id)])
+    if (obsolete) db.run("UPDATE live SET state=json_set(state,?,'previous') WHERE id=?",
+      ["$."+field+".format",hash("codex:"+session_id)])
     db.close()
     if (!row) throw Error("Missing session")
-    const cache = JSON.parse(row.state).promptMatches
+    const cache = JSON.parse(row.state)[field]
     const keys = cache ? Object.keys(cache.scores).length : 0
     const bytes = cache ? Buffer.byteLength(JSON.stringify(cache)) : 0
     if (matches!==wanted || keys!==stored || Boolean(out)!==(prompt && label!=="screened") || (!stored && bytes) ||
-      (stored && cache.format!==version+"/gemini-1") ||
+      (stored && cache.format!==version+(production?"/session-batches-1":"/gemini-1")) ||
       (label==="timeout" && (elapsed<4900 || elapsed>=8000 || !calls.some(r=>r.types.includes("Compatible")))))
       throw Error("Unexpected hook result "+session_id+" "+label)
     rows.push({routes,leaves,chain,label,matches,keys,bytes,timeoutMs:label==="timeout"?elapsed:undefined})
@@ -80,13 +82,17 @@ try {
   await mkdir(home,{mode:0o700})
   Object.assign(env,{HOME:home,LINT_ANYTHING_MODEL:"gemini-decision-2",LINT_ANYTHING_API_KEY:"fixture",
     LINT_ANYTHING_ENDPOINT:"https://generativelanguage.googleapis.com/v1beta/decisions"})
-  await exercise(0,1000,false)
-  await exercise(1,9,false)
+  await exercise(0,1000,production)
+  await exercise(1,9,production)
   await exercise(1,10,true)
-  await exercise(1,1001,false)
-  await exercise(3,10,false,true)
-  await exercise(13,100,false)
+  await exercise(1,1001,production)
+  await exercise(3,10,production,true)
+  await exercise(13,100,production)
   await exercise(12,1000,true)
+  if (production) {
+    await exercise(1,4095,true)
+    await exercise(1,4096,false)
+  }
   console.log(JSON.stringify({version,sha256,rows},null,2))
 } finally {
   await p.close()

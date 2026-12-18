@@ -223,7 +223,7 @@
             <dt>At the end of each turn <code>Stop</code></dt>
             <dd>Each artifact rule runs its selector at the Git root. Session rules check the order of actions, results and the final response. The agent can be asked to reconsider once.</dd>
             <dt>Learn from past sessions</dt>
-            <dd>Already explained your conventions? Ask your agent to <strong>“Learn from past sessions”</strong>. You choose the repository, dates and exports before screened excerpts go to your decision model. Setup skips this unless you opt in.</dd>
+            <dd>Ask your agent to <strong>“Learn from past sessions”</strong>. You choose the repository, dates and exports before sharing screened human messages with your agent and decision model. Including final replies, operation summaries and outcomes requires separate approval.</dd>
           </dl>
           <figure class="rule-example">
             <figcaption>Candidate rule · inactive</figcaption>
@@ -278,7 +278,7 @@ Use Bun 1.2.23+ at the repo root. If needed, run `bun add -d @andrueandersoncs/l
 
 Inspect setup.js and the hooks. Before enabling them, explain what the configured decision model receives, including prompts, conversation excerpts, operation summaries, outcomes, final responses and rule summaries. Explain the private cache of session evidence, short feedback and code samples. Reviews can also send examples and cited guides. Use the installed version’s instructions. Run `bun node_modules/@andrueandersoncs/lint-anything/setup.js codex` for Codex. Substitute `claude` for Claude Code or `antigravity` for Antigravity. Check Bun discovery from this local app, workspace trust and any hook approval or restart steps. Keep desktop setup inside the agent.
 
-Offer “Learn from past sessions” as a separate optional step. Follow the skill’s references/session.md if available. Only read history after I explicitly approve the checkout, dates, exports and sending screened human excerpts to the decision model. Continue ordinary setup if I decline or skip this.
+Offer “Learn from past sessions” as a separate optional step. Follow the skill’s references/session.md if available. Only read history after I explicitly approve the checkout, dates, exports and sharing screened human excerpts with you and the decision model. Ask separately before including screened final replies, operation summaries and outcomes. Continue ordinary setup if I decline or skip this.
 
 Reuse the project's decision model. If missing, help me configure one in a Git-ignored .env.local. Never request secrets in chat, print them, or commit them.
 

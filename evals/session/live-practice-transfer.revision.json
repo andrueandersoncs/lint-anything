@@ -1,0 +1,641 @@
+{
+  "version": "0.12.0",
+  "bun": "1.4.4",
+  "model": "gemini-decision-2",
+  "inputs": "2b7c580df270e5df1c0df45faf0f25d1e65a394eb48cd8b9768f20d7a710144a",
+  "archive": "0b41050536b8635ac987f4b0f9d662d26c7f32ad0c70fb01ff560c59dc2b4abf",
+  "script": "80efa58b1fd861c822d87b2455b9c3bc46a2576e1487cbacffad0883d6869c97",
+  "started": "2026-12-17T22:02:26.602Z",
+  "batches": [
+    {
+      "stage": "teach-0",
+      "digest": "96479196493216b1f1104b556e3d7ff3dc98f58e4dfdd7bf2437484c01bbbcd2",
+      "novelty": false,
+      "scores": [
+        0.2178843852923476,
+        0.40357603577019985,
+        0.026007749333036286,
+        0.037392533388396966,
+        0.020707726305903982,
+        0.9722246289017582,
+        0.019561027966054287,
+        0.9269068943304989,
+        0.03857582658299951
+      ],
+      "requests": 1,
+      "tokens": 953
+    },
+    {
+      "stage": "teach-0",
+      "digest": "395282a93ab64f7017a92dbe09acfc271b2e7e3626350cf990f2b7b0958762ae",
+      "novelty": false,
+      "scores": [
+        0.01058975654677679,
+        0.01979085442390674,
+        0.02812850004453403,
+        0.15934562437453373,
+        0.15867175854881543,
+        0.01472745059997194,
+        0.012064730147139827,
+        0.08304844673913421,
+        0.009490589196371513,
+        0.019136063790252067,
+        0.033722009463224185,
+        0.21021033323606858
+      ],
+      "requests": 1,
+      "tokens": 1031
+    },
+    {
+      "stage": "extract-0",
+      "digest": "9385a088c2c5b82f7bf04fc1990027489d7527440a19033b46e8c7c4aec1e55a",
+      "novelty": false,
+      "scores": [
+        0.9867869053074871,
+        0.004891023872628277,
+        0.008819633779097481
+      ],
+      "requests": 1,
+      "tokens": 395
+    },
+    {
+      "stage": "extract-0",
+      "digest": "5b249885a47308c0bae092e8b3c67046ed14ed2bdbbbe5d3f13a47c0751d2e96",
+      "novelty": false,
+      "scores": [
+        0.986387308868795,
+        0.00600545133621356,
+        0.008844111402720399
+      ],
+      "requests": 1,
+      "tokens": 400
+    },
+    {
+      "stage": "extract-0",
+      "digest": "adc40e30fb1c3e17f4956a6d4420d747497026beff571274d83e9eb69f8f89e9",
+      "novelty": false,
+      "scores": [
+        0.011320776684629913,
+        0.00931292212910974,
+        0.01790905951265278
+      ],
+      "requests": 1,
+      "tokens": 400
+    },
+    {
+      "stage": "extract-0",
+      "digest": "5869d35f209e81150db10d02b0c1358d0fd4a8d19195eda03b8f1037991738ee",
+      "novelty": false,
+      "scores": [
+        0.02216717977434113
+      ],
+      "requests": 1,
+      "tokens": 179
+    },
+    {
+      "stage": "extract-0",
+      "digest": "d1b4f32836cf108ae6dd2c581f2eeb30c55bfe0d3df7adc5c9682e41f19c57ce",
+      "novelty": false,
+      "scores": [
+        0.8645590032298567
+      ],
+      "requests": 1,
+      "tokens": 167
+    },
+    {
+      "stage": "extract-0",
+      "digest": "d1b4f32836cf108ae6dd2c581f2eeb30c55bfe0d3df7adc5c9682e41f19c57ce",
+      "novelty": false,
+      "scores": [
+        0.8645590032298567
+      ],
+      "requests": 1,
+      "tokens": 167
+    },
+    {
+      "stage": "extract-0",
+      "digest": "d03b5c785de1cea882d7abb1c2b3ce584501b49f89316d599c9e99428a2fac25",
+      "novelty": false,
+      "scores": [
+        0.016432541239264256
+      ],
+      "requests": 1,
+      "tokens": 149
+    },
+    {
+      "stage": "citations-0",
+      "digest": "baf7806c88803909d8e49ddb68840d2a8a996cb9826f6900845819449af32273",
+      "novelty": false,
+      "scores": [
+        0.9661438608088315,
+        0.03565985393674049,
+        0.079486486879234
+      ],
+      "requests": 1,
+      "tokens": 367
+    },
+    {
+      "stage": "reviewer-0",
+      "digest": "f97767f95526d413bda082c77538b0dc7814afd7b11395bfb9f28150e9621283",
+      "novelty": false,
+      "scores": [
+        0.9631566960404577,
+        0.049263640906049136,
+        0.07777117298609983
+      ],
+      "requests": 1,
+      "tokens": 372
+    },
+    {
+      "stage": "teach-1",
+      "digest": "225590b9d6e15c15ab3a2a8a48d6053bf8e7471f4dc64816d057156b7f4ebdf4",
+      "novelty": false,
+      "scores": [
+        0.2488734566695238,
+        0.6045206812245877,
+        0.0252525902401612,
+        0.02019818261273142,
+        0.015376713535107342,
+        0.9760140541478356,
+        0.030871443992268804,
+        0.9004167862521332,
+        0.03007117087691431
+      ],
+      "requests": 1,
+      "tokens": 957
+    },
+    {
+      "stage": "teach-1",
+      "digest": "5ae5aafbc00c112ce6748d93ec1ac0e5703561388568df84d7c3ba3385d072fb",
+      "novelty": false,
+      "scores": [
+        0.01164716228161824,
+        0.02020992562788651,
+        0.031943444796379006,
+        0.2548322645358516,
+        0.2875376033958207,
+        0.017915063492745558,
+        0.010771319516078662,
+        0.05491227200159971,
+        0.010219428328007242,
+        0.020966551238572124,
+        0.07953786742626291,
+        0.27099840428882177
+      ],
+      "requests": 1,
+      "tokens": 1036
+    },
+    {
+      "stage": "extract-1",
+      "digest": "a8710b655cc40952945b9342a601b9872d11debaedd5b4e5efe7e0ada71522ba",
+      "novelty": false,
+      "scores": [
+        0.986294106682135,
+        0.005202475330550095,
+        0.00901642879901071
+      ],
+      "requests": 1,
+      "tokens": 399
+    },
+    {
+      "stage": "extract-1",
+      "digest": "a17bb80484640fab397566db867dbc52f237d48d60ff5389c86d211d96f73d1c",
+      "novelty": false,
+      "scores": [
+        0.9895497576896631,
+        0.005341432341419673,
+        0.011167377326671897
+      ],
+      "requests": 1,
+      "tokens": 404
+    },
+    {
+      "stage": "extract-1",
+      "digest": "c4e0983e76c692b02505c93baa1de18619cea1c54cdef81a8aa409e71219159b",
+      "novelty": false,
+      "scores": [
+        0.010216111692887464,
+        0.011981831883864431,
+        0.019241818248440595
+      ],
+      "requests": 1,
+      "tokens": 404
+    },
+    {
+      "stage": "extract-1",
+      "digest": "d8adc276d584323021d3737a7381c90f7fb415fbc75e26c84570c5e9e129de9c",
+      "novelty": false,
+      "scores": [
+        0.0265569137424117
+      ],
+      "requests": 1,
+      "tokens": 183
+    },
+    {
+      "stage": "extract-1",
+      "digest": "37660dcae1bbb4319157254f1ea86c512f221ae79795e60799bd0be14d171ac1",
+      "novelty": false,
+      "scores": [
+        0.8588582945004252
+      ],
+      "requests": 1,
+      "tokens": 171
+    },
+    {
+      "stage": "extract-1",
+      "digest": "807e7fe89056925a58c947140b86a4895ff8ec69852d3b99e8aef722f69a91a0",
+      "novelty": false,
+      "scores": [
+        0.0179266466158824
+      ],
+      "requests": 1,
+      "tokens": 149
+    },
+    {
+      "stage": "extract-1",
+      "digest": "37660dcae1bbb4319157254f1ea86c512f221ae79795e60799bd0be14d171ac1",
+      "novelty": false,
+      "scores": [
+        0.8588582945004252
+      ],
+      "requests": 1,
+      "tokens": 171
+    },
+    {
+      "stage": "extract-1",
+      "digest": "4c9c5c1e7cf9a65482171e504817c3d0b2ebfd390ac9197539f4e5d98c562c89",
+      "novelty": false,
+      "scores": [
+        0.01476835954588675,
+        0.020220843858973284
+      ],
+      "requests": 1,
+      "tokens": 238
+    },
+    {
+      "stage": "citations-1",
+      "digest": "fbd76b179b0833eadbd3625890c1e8480e73149e8f38978452fcceec8291d582",
+      "novelty": false,
+      "scores": [
+        0.9712143219578873,
+        0.046604042494322505,
+        0.09627975928500321
+      ],
+      "requests": 1,
+      "tokens": 371
+    },
+    {
+      "stage": "reviewer-1",
+      "digest": "babc586e6cc15cf7864fadff3d5c9a762f4c21f9f60e75b7dee42f3189d6ed9d",
+      "novelty": false,
+      "scores": [
+        0.9640816129957561,
+        0.05791204710034372,
+        0.05878583986102602
+      ],
+      "requests": 1,
+      "tokens": 376
+    },
+    {
+      "stage": "repeat",
+      "digest": "ec5187e0a9afb44b7401518841892891db055a776b4bd22e957d4526a34a1c0e",
+      "novelty": false,
+      "scores": [
+        0.07413050065083597,
+        0.7428067062765007,
+        0.015172395678597737,
+        0.03999703682098067,
+        0.010756693861679803,
+        0.9638278534607702,
+        0.015735978691922843,
+        0.7434467808294659,
+        0.018256896638928752
+      ],
+      "requests": 1,
+      "tokens": 1005
+    },
+    {
+      "stage": "repeat",
+      "digest": "538655bb3a8c91e9fa296158c03490042366e3bb1c02aa9c7e7c8bc51671de3b",
+      "novelty": false,
+      "scores": [
+        0.010726718666243168,
+        0.02251066723012505,
+        0.08431264202227566,
+        0.23192633674945065,
+        0.16013028649992686,
+        0.019263964006694462,
+        0.017463023197993664,
+        0.046246284690343864,
+        0.012830799144947827,
+        0.03259076400958449,
+        0.07497547748162663,
+        0.1472176997396046
+      ],
+      "requests": 1,
+      "tokens": 1029
+    },
+    {
+      "stage": "repeat",
+      "digest": "69562b9fc41bff6e22208e0cd829071070cccc9b7e78e27a1c502641ebc427e5",
+      "novelty": true,
+      "scores": [
+        0.12905181784330885
+      ],
+      "requests": 1,
+      "tokens": 172
+    },
+    {
+      "stage": "greeting",
+      "digest": "2c00e5d97f4e53b3b18f7e04e79305f1310fdfb8aef0c5928b56e0613d435655",
+      "novelty": false,
+      "scores": [
+        0.012805992691650218,
+        0.976123611018161,
+        0.011799728738528163,
+        0.026986176291209626,
+        0.010804192293196988,
+        0.009281088648424628,
+        0.026546216703591592,
+        0.008574665364605544,
+        0.09313901642724574
+      ],
+      "requests": 1,
+      "tokens": 975
+    },
+    {
+      "stage": "greeting",
+      "digest": "8e3c8a398454fcce915ba58f53c7cc37070b8c94421bb2f693b3527c29ee5762",
+      "novelty": false,
+      "scores": [
+        0.011183082341921289,
+        0.01412025352853385,
+        0.014572713266459205,
+        0.010810978349891764,
+        0.026677045569868253,
+        0.010224870995234597,
+        0.013390029362251461,
+        0.07461726136051919,
+        0.010257000061003722,
+        0.009125139237449521,
+        0.01154039363661603,
+        0.968312479179729
+      ],
+      "requests": 1,
+      "tokens": 1005
+    },
+    {
+      "stage": "routine",
+      "digest": "153f214be0d1aee8b5b8b75322e3babfbc389a2c945c226f050b04d5e26371fd",
+      "novelty": false,
+      "scores": [
+        0.009692645767869589,
+        0.01991790776166668,
+        0.2770280953674821,
+        0.013629985593914293,
+        0.3674236530073899,
+        0.010803801457111116,
+        0.025974818234487947,
+        0.04192232989220604,
+        0.009147844262384002,
+        0.022518139898198675,
+        0.021283574558539197,
+        0.8866088435368119
+      ],
+      "requests": 1,
+      "tokens": 1011
+    },
+    {
+      "stage": "routine",
+      "digest": "5f5fc78b0ec4c940aa227b33bef17a7b92c74d6217b4ef9064eebcfc16ae0a70",
+      "novelty": false,
+      "scores": [
+        0.029675176237667703,
+        0.7314150554051037,
+        0.009397628082143419,
+        0.07845118352408237,
+        0.013376350889588046,
+        0.014570795435362062,
+        0.01442898601500366,
+        0.019010875452943297,
+        0.885250904723642
+      ],
+      "requests": 1,
+      "tokens": 955
+    },
+    {
+      "stage": "novel",
+      "digest": "36278b7089ff018565a09e5b8f8f96ce569e56608230eee7a45e32b29eea5a7a",
+      "novelty": false,
+      "scores": [
+        0.021846656426855862,
+        0.8786435043670235,
+        0.010781831956843546,
+        0.031924633584210715,
+        0.008501263998307614,
+        0.9587373872246678,
+        0.016246430387916597,
+        0.8325283126591041,
+        0.035348240519635137
+      ],
+      "requests": 1,
+      "tokens": 977
+    },
+    {
+      "stage": "novel",
+      "digest": "2d960428369621acc5e8dd221fb95141e096af4711aadb2dd0c99559a8dc7d96",
+      "novelty": false,
+      "scores": [
+        0.009292090720250992,
+        0.012211562876129416,
+        0.017178444869655772,
+        0.0960140672381052,
+        0.13193001992518394,
+        0.012603712560393734,
+        0.011484395117672101,
+        0.11513619331101926,
+        0.010212503494044765,
+        0.012890370516166,
+        0.018414439962942817,
+        0.7378763131241133
+      ],
+      "requests": 1,
+      "tokens": 1026
+    },
+    {
+      "stage": "novel",
+      "digest": "91f1ef48ec988c91a3c534e62c719fac3cbebc780bae4f4ad9ba1b98b48def32",
+      "novelty": true,
+      "scores": [
+        0.8717595696353471
+      ],
+      "requests": 1,
+      "tokens": 169
+    },
+    {
+      "stage": "new-only",
+      "digest": "9c0e5b8fa428e867907d0e989605b77a0b4e64e70547e306af54b0182c2b9a0a",
+      "novelty": false,
+      "scores": [
+        0.9842808518474777,
+        0.006451744604909814,
+        0.010084726824076247
+      ],
+      "requests": 1,
+      "tokens": 405
+    },
+    {
+      "stage": "new-only",
+      "digest": "2620c2e57594e0b216b03f23c1cd6ea9727c580f1ba007230f24fc35f8b52820",
+      "novelty": false,
+      "scores": [
+        0.9903598835536349,
+        0.006515993054281834,
+        0.01030214021716279
+      ],
+      "requests": 1,
+      "tokens": 408
+    },
+    {
+      "stage": "new-only",
+      "digest": "18aef988c1de8876b4cc87114f658a803568b2c1573b00327bad4b2cc954f8e9",
+      "novelty": false,
+      "scores": [
+        0.02280663329750364
+      ],
+      "requests": 1,
+      "tokens": 174
+    },
+    {
+      "stage": "new-only",
+      "digest": "160adc1fd4bf015a08a8aab615228019c0f261153f8dc62f11c2aabd8a106484",
+      "novelty": false,
+      "scores": [
+        0.843360670040484
+      ],
+      "requests": 1,
+      "tokens": 162
+    },
+    {
+      "stage": "new-only",
+      "digest": "84dbacd6fb7a899b75ec79a2a2bf184c812bfb886c5b3a3914cced9dba667699",
+      "novelty": false,
+      "scores": [
+        0.01107276676188045,
+        0.021084644027721144
+      ],
+      "requests": 1,
+      "tokens": 241
+    }
+  ],
+  "observations": [
+    {
+      "stage": "teach-0",
+      "offers": 1,
+      "other": 0,
+      "empty": false,
+      "novelty": null
+    },
+    {
+      "stage": "extract-0",
+      "groups": [
+        "citations",
+        "reviewer"
+      ],
+      "review": [
+        "estimate"
+      ],
+      "exceptions": [],
+      "conflicts": []
+    },
+    {
+      "stage": "citations-0",
+      "record": "inactive",
+      "support": 1,
+      "complete": true
+    },
+    {
+      "stage": "reviewer-0",
+      "record": "inactive",
+      "support": 1,
+      "complete": true
+    },
+    {
+      "stage": "teach-1",
+      "offers": 1,
+      "other": 0,
+      "empty": false,
+      "novelty": null
+    },
+    {
+      "stage": "extract-1",
+      "groups": [
+        "citations",
+        "reviewer"
+      ],
+      "review": [
+        "estimate"
+      ],
+      "exceptions": [],
+      "conflicts": []
+    },
+    {
+      "stage": "citations-1",
+      "record": "eligible",
+      "support": 2,
+      "complete": true
+    },
+    {
+      "stage": "reviewer-1",
+      "record": "eligible",
+      "support": 2,
+      "complete": true
+    },
+    {
+      "stage": "repeat",
+      "offers": 0,
+      "other": 0,
+      "empty": true,
+      "novelty": 0.12905181784330885
+    },
+    {
+      "stage": "greeting",
+      "offers": 0,
+      "other": 0,
+      "empty": true,
+      "novelty": null
+    },
+    {
+      "stage": "routine",
+      "offers": 0,
+      "other": 0,
+      "empty": true,
+      "novelty": null
+    },
+    {
+      "stage": "novel",
+      "offers": 1,
+      "other": 0,
+      "empty": false,
+      "novelty": 0.8717595696353471
+    },
+    {
+      "stage": "new-only",
+      "groups": [
+        "timeline"
+      ],
+      "review": [
+        "citations"
+      ],
+      "exceptions": [],
+      "conflicts": []
+    },
+    {
+      "stage": "inactive",
+      "unchanged": true,
+      "clean": true
+    }
+  ],
+  "misses": [],
+  "finished": "2026-12-17T22:02:31.602Z"
+}

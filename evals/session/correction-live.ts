@@ -22,7 +22,7 @@ const url = "https://generativelanguage.googleapis.com/v1beta/decisions"
 const base = import.meta.dir + "/"
 const ledger = Bun.file(base+"correction.json")
 export const inputs = ["correction-protocol.md","correction-plan.ts","correction-live.ts","coding-baseline.ts","coding-plan.ts",
-  "../../session/engine.ts","../../session/runtime.ts","../../session/state.ts"]
+  "../../session/engine.ts","../../session/runtime.ts","../../session/state.ts","../../session/guidance.ts"]
 const sourceHash=async()=>hash((await Promise.all(inputs.map(p=>Bun.file(base+p).text()))).join("\0"))
 const now=()=>Math.round(performance.now())
 

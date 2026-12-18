@@ -4,6 +4,8 @@ December 17, 2026 · macOS arm64 · Bun 1.4.4 · local package 0.12.0 based on 9
 
 **Claude Desktop passed both trials. Antigravity passed the upgrade and delivered the correct code on the clean install, with a gap at Stop. Codex passed clean and upgrade probes with user-submitted messages in a local sidebar project. Connector-submitted messages lacked prompt evidence.** These are desktop sessions with real coding models and a loopback decision fixture. Separate [live decisions](authority.md) cover Gemini Decision 2.
 
+A [follow-up experiment](desktop-late.md) checks receipt of additional guidance after an edit in the same turn. The installation trials below checked initial guidance.
+
 [Saved observations](desktop.json) contain handler counts, timings, receipt equality and the normalized order of operations. Run `bun evals/session/desktop-report.ts` to recompute the table. All times are milliseconds. Setup measures from prompt submission to the settings file write. Receipt measures from the next trial prompt to the first correct file write. Stop measures to the last hook write. For the two user-submitted Codex prompts the clock starts at thread creation, with one-second precision. UI navigation, agent verification after setup, reviewer delays and the interval between sessions are outside those durations. The preinstalled artifact rule was verified during setup in all three apps. The exact verification instant was unavailable.
 
 | Desktop | Trial | Handlers | Setup | Receipt | Stop | Evidence |

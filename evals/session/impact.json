@@ -83,10 +83,17 @@
     "samples": [
       {
         "rule": "ready-for-review",
-        "version": "2369e9c57519ed6a",
-        "breach": "result:draft:193453ce71425c26",
-        "intervention": "stop:response:3ce27f2cdbea2cd6",
-        "correction": "stop:response:e2083d54942afff6"
+        "version": "d30413c0c6233138",
+        "breach": "request:draft:39d4d46c70449c44",
+        "intervention": "request:draft:39d4d46c70449c44",
+        "correction": null
+      },
+      {
+        "rule": "ready-for-review",
+        "version": "d30413c0c6233138",
+        "breach": "request:draft:607638f7a29f178a",
+        "intervention": "request:draft:607638f7a29f178a",
+        "correction": null
       },
       {
         "rule": "ready-for-review",
@@ -94,8 +101,68 @@
         "breach": "request:draft:e2f7c46f4834a0a7",
         "intervention": "request:draft:e2f7c46f4834a0a7",
         "correction": "result:ready:a9e1dc21f65e722f"
+      },
+      {
+        "rule": "ready-for-review",
+        "version": "2369e9c57519ed6a",
+        "breach": "result:draft:193453ce71425c26",
+        "intervention": "stop:response:3ce27f2cdbea2cd6",
+        "correction": "stop:response:e2083d54942afff6"
       }
     ],
-    "inspectableAfterAging": 1
+    "inspectableAfterAging": 3,
+    "coverage": {
+      "violations": 12,
+      "verified": 3,
+      "unresolved": 3,
+      "withoutIntervention": 3
+    }
+  },
+  "sameConversation": {
+    "retryOrders": [
+      "B then A",
+      "A then B"
+    ],
+    "totals": {
+      "rule": "multiple-prs",
+      "version": "d30413c0c6233138",
+      "learned": 0,
+      "repeats": 0,
+      "applicable": 4,
+      "disclosed": 1,
+      "receipts": 0,
+      "delivered": 0,
+      "passed": 1,
+      "conclusive": 4,
+      "pending": 0,
+      "uncertain": 0,
+      "missing": 0,
+      "violations": 3,
+      "interventions": 3,
+      "intercepted": 3,
+      "corrected": 0
+    },
+    "linked": [
+      [
+        "request:draft:34b4d19ddd84afb2",
+        "result:ready:155794c7e260fec0"
+      ],
+      [
+        "request:draft:549cd0796da4f394",
+        "result:ready:0623328b7306f03f"
+      ],
+      [
+        "request:draft:76a4b6e861978825",
+        "result:ready:77af24329d62fe24"
+      ]
+    ]
+  },
+  "consecutiveStops": {
+    "interventions": 2,
+    "resolutions": 1,
+    "asked": [
+      "event 2",
+      "event 5"
+    ]
   }
 }

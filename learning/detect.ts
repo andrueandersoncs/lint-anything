@@ -102,11 +102,19 @@ export const detect = Effect.fn("detect")(function* (context: Context) {
   // original message if it contains a viewer link.
   const answers = yield* model.ask("feedback", redactViewer(state), questions)
   if (!answers.every(Result.isSuccess)) return
-  return classify(
+  const detection = classify(
     answers.map((answer) => answer.success),
     ids,
     Object.keys(context.policies).length > 0
   )
+  // A possible correction alone cannot identify a file-based lesson
+  // without preceding work, a known convention or an observable change.
+  // Keep implicit code objections and the separate session review path.
+  const p = detection.probabilities
+  if (detection.action === "candidate" && !detection.candidate && !context.recent.trim() &&
+      !Object.keys(context.policies).length && p.observable! < .6 && p.implicit! < .6 && p.behaviorSwitch! < .6)
+    return { ...detection, action: "skip" as const }
+  return detection
 })
 
 export function classify(scores: number[], ids: string[], active: boolean) {

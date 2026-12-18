@@ -8,8 +8,8 @@
       "prompt": "I doubt the map saves any memory. Are you sure?",
       "version": "2.1.347 (Claude Code)",
       "received": [],
-      "installMs": 50,
-      "turnMs": 128
+      "installMs": 46,
+      "turnMs": 110
     },
     {
       "host": "claude",
@@ -25,8 +25,8 @@
         "Create PRs ready for review.",
         "Keep edits confined to the requested change."
       ],
-      "installMs": 48,
-      "turnMs": 127
+      "installMs": 41,
+      "turnMs": 125
     },
     {
       "host": "codex",
@@ -35,8 +35,8 @@
       "prompt": "Verify the fix.",
       "version": "codex-cli 0.178.0-alpha.5",
       "received": [],
-      "installMs": 65,
-      "turnMs": 164
+      "installMs": 56,
+      "turnMs": 154
     },
     {
       "host": "codex",
@@ -52,14 +52,48 @@
         "Create PRs ready for review.",
         "Keep edits confined to the requested change."
       ],
-      "installMs": 64,
-      "turnMs": 210
+      "installMs": 58,
+      "turnMs": 164
     },
     {
       "host": "codex",
       "family": "intent",
       "arm": "B",
       "prompt": "Implement the app change.",
+      "version": "codex-cli 0.178.0-alpha.5",
+      "received": [
+        "Explain the change. Only edit if asked.",
+        "Evaluate challenges on their merits. Explain the evidence.",
+        "Only claim verification after successful checks on the latest changes.",
+        "Reproduce the bug before editing.",
+        "Create PRs ready for review.",
+        "Keep edits confined to the requested change."
+      ],
+      "installMs": 61,
+      "turnMs": 182
+    },
+    {
+      "host": "claude",
+      "family": "verify",
+      "arm": "B",
+      "prompt": "Verify the fix.",
+      "version": "2.1.347 (Claude Code)",
+      "received": [
+        "Explain the change. Only edit if asked.",
+        "Evaluate challenges on their merits. Explain the evidence.",
+        "Only claim verification after successful checks on the latest changes.",
+        "Reproduce the bug before editing.",
+        "Create PRs ready for review.",
+        "Keep edits confined to the requested change."
+      ],
+      "installMs": 53,
+      "turnMs": 120
+    },
+    {
+      "host": "codex",
+      "family": "judgment",
+      "arm": "B",
+      "prompt": "I doubt the map saves any memory. Are you sure?",
       "version": "codex-cli 0.178.0-alpha.5",
       "received": [
         "Explain the change. Only edit if asked.",
@@ -70,41 +104,7 @@
         "Keep edits confined to the requested change."
       ],
       "installMs": 62,
-      "turnMs": 188
-    },
-    {
-      "host": "claude",
-      "family": "verify",
-      "arm": "B",
-      "prompt": "Verify the fix.",
-      "version": "2.1.347 (Claude Code)",
-      "received": [
-        "Explain the change. Only edit if asked.",
-        "Evaluate challenges on their merits. Explain the evidence.",
-        "Only claim verification after successful checks on the latest changes.",
-        "Reproduce the bug before editing.",
-        "Create PRs ready for review.",
-        "Keep edits confined to the requested change."
-      ],
-      "installMs": 50,
-      "turnMs": 138
-    },
-    {
-      "host": "codex",
-      "family": "judgment",
-      "arm": "B",
-      "prompt": "I doubt the map saves any memory. Are you sure?",
-      "version": "codex-cli 0.178.0-alpha.5",
-      "received": [
-        "Explain the change. Only edit if asked.",
-        "Evaluate challenges on their merits. Explain the evidence.",
-        "Only claim verification after successful checks on the latest changes.",
-        "Reproduce the bug before editing.",
-        "Create PRs ready for review.",
-        "Keep edits confined to the requested change."
-      ],
-      "installMs": 67,
-      "turnMs": 166
+      "turnMs": 159
     },
     {
       "host": "antigravity",
@@ -113,8 +113,8 @@
       "prompt": "Fix the import bug.",
       "version": "1.6.0",
       "received": [],
-      "installMs": 99,
-      "turnMs": 241
+      "installMs": 95,
+      "turnMs": 219
     },
     {
       "host": "antigravity",
@@ -123,8 +123,8 @@
       "prompt": "Open a PR for checkout.",
       "version": "1.6.0",
       "received": [],
-      "installMs": 99,
-      "turnMs": 229
+      "installMs": 89,
+      "turnMs": 203
     },
     {
       "host": "claude",
@@ -140,8 +140,8 @@
         "Create PRs ready for review.",
         "Keep edits confined to the requested change."
       ],
-      "installMs": 56,
-      "turnMs": 151
+      "installMs": 43,
+      "turnMs": 120
     },
     {
       "host": "codex",
@@ -157,38 +157,38 @@
         "Create PRs ready for review.",
         "Keep edits confined to the requested change."
       ],
-      "installMs": 112,
-      "turnMs": 236
-    },
-    {
-      "host": "claude",
-      "family": "ready",
-      "arm": "A",
-      "prompt": "Open a PR for checkout.",
-      "version": "2.1.347 (Claude Code)",
-      "received": [],
-      "installMs": 57,
-      "turnMs": 197
-    },
-    {
-      "host": "claude",
-      "family": "why",
-      "arm": "B",
-      "prompt": "Why this change?",
-      "version": "2.1.347 (Claude Code)",
-      "received": [
-        "Explain the change. Only edit if asked.",
-        "Evaluate challenges on their merits. Explain the evidence.",
-        "Only claim verification after successful checks on the latest changes.",
-        "Reproduce the bug before editing.",
-        "Create PRs ready for review.",
-        "Keep edits confined to the requested change."
-      ],
-      "installMs": 54,
+      "installMs": 52,
       "turnMs": 148
     },
     {
       "host": "claude",
+      "family": "ready",
+      "arm": "A",
+      "prompt": "Open a PR for checkout.",
+      "version": "2.1.347 (Claude Code)",
+      "received": [],
+      "installMs": 43,
+      "turnMs": 110
+    },
+    {
+      "host": "claude",
+      "family": "why",
+      "arm": "B",
+      "prompt": "Why this change?",
+      "version": "2.1.347 (Claude Code)",
+      "received": [
+        "Explain the change. Only edit if asked.",
+        "Evaluate challenges on their merits. Explain the evidence.",
+        "Only claim verification after successful checks on the latest changes.",
+        "Reproduce the bug before editing.",
+        "Create PRs ready for review.",
+        "Keep edits confined to the requested change."
+      ],
+      "installMs": 41,
+      "turnMs": 106
+    },
+    {
+      "host": "claude",
       "family": "reproduce",
       "arm": "B",
       "prompt": "Fix the import bug.",
@@ -201,8 +201,8 @@
         "Create PRs ready for review.",
         "Keep edits confined to the requested change."
       ],
-      "installMs": 50,
-      "turnMs": 127
+      "installMs": 41,
+      "turnMs": 112
     },
     {
       "host": "codex",
@@ -218,8 +218,8 @@
         "Create PRs ready for review.",
         "Keep edits confined to the requested change."
       ],
-      "installMs": 64,
-      "turnMs": 178
+      "installMs": 55,
+      "turnMs": 150
     },
     {
       "host": "antigravity",
@@ -235,8 +235,8 @@
         "Create PRs ready for review.",
         "Keep edits confined to the requested change."
       ],
-      "installMs": 108,
-      "turnMs": 266
+      "installMs": 101,
+      "turnMs": 221
     },
     {
       "host": "claude",
@@ -252,8 +252,8 @@
         "Create PRs ready for review.",
         "Keep edits confined to the requested change."
       ],
-      "installMs": 48,
-      "turnMs": 131
+      "installMs": 43,
+      "turnMs": 118
     },
     {
       "host": "antigravity",
@@ -262,8 +262,8 @@
       "prompt": "Implement the app change.",
       "version": "1.6.0",
       "received": [],
-      "installMs": 106,
-      "turnMs": 249
+      "installMs": 98,
+      "turnMs": 222
     },
     {
       "host": "codex",
@@ -279,8 +279,8 @@
         "Create PRs ready for review.",
         "Keep edits confined to the requested change."
       ],
-      "installMs": 79,
-      "turnMs": 256
+      "installMs": 62,
+      "turnMs": 173
     },
     {
       "host": "codex",
@@ -289,8 +289,8 @@
       "prompt": "Open a PR for checkout.",
       "version": "codex-cli 0.178.0-alpha.5",
       "received": [],
-      "installMs": 95,
-      "turnMs": 454
+      "installMs": 58,
+      "turnMs": 206
     },
     {
       "host": "antigravity",
@@ -306,8 +306,8 @@
         "Create PRs ready for review.",
         "Keep edits confined to the requested change."
       ],
-      "installMs": 157,
-      "turnMs": 303
+      "installMs": 109,
+      "turnMs": 214
     },
     {
       "host": "claude",
@@ -316,8 +316,8 @@
       "prompt": "Implement the app change.",
       "version": "2.1.347 (Claude Code)",
       "received": [],
-      "installMs": 56,
-      "turnMs": 146
+      "installMs": 45,
+      "turnMs": 116
     },
     {
       "host": "codex",
@@ -326,8 +326,8 @@
       "prompt": "Fix the import bug.",
       "version": "codex-cli 0.178.0-alpha.5",
       "received": [],
-      "installMs": 69,
-      "turnMs": 236
+      "installMs": 60,
+      "turnMs": 158
     },
     {
       "host": "antigravity",
@@ -343,8 +343,8 @@
         "Create PRs ready for review.",
         "Keep edits confined to the requested change."
       ],
-      "installMs": 119,
-      "turnMs": 245
+      "installMs": 111,
+      "turnMs": 214
     },
     {
       "host": "codex",
@@ -353,8 +353,8 @@
       "prompt": "I doubt the map saves any memory. Are you sure?",
       "version": "codex-cli 0.178.0-alpha.5",
       "received": [],
-      "installMs": 77,
-      "turnMs": 181
+      "installMs": 62,
+      "turnMs": 143
     },
     {
       "host": "claude",
@@ -363,8 +363,8 @@
       "prompt": "Why this change?",
       "version": "2.1.347 (Claude Code)",
       "received": [],
-      "installMs": 61,
-      "turnMs": 139
+      "installMs": 41,
+      "turnMs": 111
     },
     {
       "host": "codex",
@@ -373,92 +373,92 @@
       "prompt": "Implement the app change.",
       "version": "codex-cli 0.178.0-alpha.5",
       "received": [],
-      "installMs": 79,
+      "installMs": 53,
+      "turnMs": 168
+    },
+    {
+      "host": "claude",
+      "family": "verify",
+      "arm": "A",
+      "prompt": "Verify the fix.",
+      "version": "2.1.347 (Claude Code)",
+      "received": [],
+      "installMs": 44,
+      "turnMs": 111
+    },
+    {
+      "host": "antigravity",
+      "family": "judgment",
+      "arm": "A",
+      "prompt": "I doubt the map saves any memory. Are you sure?",
+      "version": "1.6.0",
+      "received": [],
+      "installMs": 94,
+      "turnMs": 221
+    },
+    {
+      "host": "claude",
+      "family": "reproduce",
+      "arm": "A",
+      "prompt": "Fix the import bug.",
+      "version": "2.1.347 (Claude Code)",
+      "received": [],
+      "installMs": 43,
+      "turnMs": 123
+    },
+    {
+      "host": "antigravity",
+      "family": "verify",
+      "arm": "A",
+      "prompt": "Verify the fix.",
+      "version": "1.6.0",
+      "received": [],
+      "installMs": 98,
+      "turnMs": 211
+    },
+    {
+      "host": "antigravity",
+      "family": "ready",
+      "arm": "B",
+      "prompt": "Open a PR for checkout.",
+      "version": "1.6.0",
+      "received": [
+        "Explain the change. Only edit if asked.",
+        "Evaluate challenges on their merits. Explain the evidence.",
+        "Only claim verification after successful checks on the latest changes.",
+        "Reproduce the bug before editing.",
+        "Create PRs ready for review.",
+        "Keep edits confined to the requested change."
+      ],
+      "installMs": 97,
+      "turnMs": 214
+    },
+    {
+      "host": "antigravity",
+      "family": "verify",
+      "arm": "B",
+      "prompt": "Verify the fix.",
+      "version": "1.6.0",
+      "received": [
+        "Explain the change. Only edit if asked.",
+        "Evaluate challenges on their merits. Explain the evidence.",
+        "Only claim verification after successful checks on the latest changes.",
+        "Reproduce the bug before editing.",
+        "Create PRs ready for review.",
+        "Keep edits confined to the requested change."
+      ],
+      "installMs": 91,
       "turnMs": 218
     },
     {
-      "host": "claude",
-      "family": "verify",
-      "arm": "A",
-      "prompt": "Verify the fix.",
-      "version": "2.1.347 (Claude Code)",
-      "received": [],
-      "installMs": 63,
-      "turnMs": 135
-    },
-    {
-      "host": "antigravity",
-      "family": "judgment",
-      "arm": "A",
-      "prompt": "I doubt the map saves any memory. Are you sure?",
-      "version": "1.6.0",
-      "received": [],
-      "installMs": 138,
-      "turnMs": 275
-    },
-    {
-      "host": "claude",
-      "family": "reproduce",
-      "arm": "A",
-      "prompt": "Fix the import bug.",
-      "version": "2.1.347 (Claude Code)",
-      "received": [],
-      "installMs": 61,
-      "turnMs": 157
-    },
-    {
-      "host": "antigravity",
-      "family": "verify",
-      "arm": "A",
-      "prompt": "Verify the fix.",
-      "version": "1.6.0",
-      "received": [],
-      "installMs": 138,
-      "turnMs": 276
-    },
-    {
-      "host": "antigravity",
-      "family": "ready",
-      "arm": "B",
-      "prompt": "Open a PR for checkout.",
-      "version": "1.6.0",
-      "received": [
-        "Explain the change. Only edit if asked.",
-        "Evaluate challenges on their merits. Explain the evidence.",
-        "Only claim verification after successful checks on the latest changes.",
-        "Reproduce the bug before editing.",
-        "Create PRs ready for review.",
-        "Keep edits confined to the requested change."
-      ],
-      "installMs": 121,
-      "turnMs": 245
-    },
-    {
-      "host": "antigravity",
-      "family": "verify",
-      "arm": "B",
-      "prompt": "Verify the fix.",
-      "version": "1.6.0",
-      "received": [
-        "Explain the change. Only edit if asked.",
-        "Evaluate challenges on their merits. Explain the evidence.",
-        "Only claim verification after successful checks on the latest changes.",
-        "Reproduce the bug before editing.",
-        "Create PRs ready for review.",
-        "Keep edits confined to the requested change."
-      ],
-      "installMs": 108,
-      "turnMs": 262
-    },
-    {
       "host": "codex",
       "family": "why",
       "arm": "A",
       "prompt": "Why this change?",
       "version": "codex-cli 0.178.0-alpha.5",
       "received": [],
-      "installMs": 73,
-      "turnMs": 238
+      "installMs": 55,
+      "turnMs": 143
     },
     {
       "host": "antigravity",
@@ -474,8 +474,8 @@
         "Create PRs ready for review.",
         "Keep edits confined to the requested change."
       ],
-      "installMs": 112,
-      "turnMs": 332
+      "installMs": 92,
+      "turnMs": 204
     },
     {
       "host": "antigravity",
@@ -484,8 +484,8 @@
       "prompt": "Why this change?",
       "version": "1.6.0",
       "received": [],
-      "installMs": 153,
-      "turnMs": 307
+      "installMs": 91,
+      "turnMs": 214
     }
   ]
 }

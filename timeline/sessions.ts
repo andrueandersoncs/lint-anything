@@ -99,7 +99,7 @@ function label({ stage, evidence }: Observation) {
   if (stage === "stop") return "response"
   if (stage === "result" && evidence?.success !== true) return "operation"
   const text = evidence?.text ?? ""
-  if (/^gh pr create --draft target [a-f0-9]{16}$/.test(text)) return "draft"
+  if (/^gh pr create --draft(?: target [a-f0-9]{16})?$/.test(text)) return "draft"
   if (/^gh pr create target [a-f0-9]{16}$/.test(text)) return "ready"
   if (text === "gh pr ready") return "publish"
   if (/^edit file(?: |$)/.test(text)) return "edit"
@@ -173,8 +173,8 @@ interface Sample {
   version: string
   day: string
   breach: string
-  intervention: string
-  correction: string
+  intervention: string | null
+  correction: string | null
 }
 
 export function readSessions() {
@@ -195,11 +195,15 @@ export function readSessions() {
       GROUP BY rule,version ORDER BY rule,version`)
     // Group the whole obligation by its first applicable day, so a retry
     // across midnight always has its original breach in the denominator.
+    // Sample all three outcomes separately. A run of successful retries
+    // must not hide recent unresolved or unaddressed violations.
     const samples = db.query<Sample, []>(`
       SELECT rule,version,day,breach,intervention,correction FROM (
-        SELECT *,row_number() OVER (PARTITION BY rule,version ORDER BY day DESC,id) AS rank
-        FROM impact WHERE correction IS NOT NULL AND day >= date('now','-89 days')
-      ) WHERE rank <= 3 ORDER BY day DESC`)
+        SELECT *,row_number() OVER (
+          PARTITION BY rule,version,intervention IS NULL,correction IS NULL ORDER BY day DESC,id
+        ) AS rank
+        FROM impact WHERE breach IS NOT NULL AND day >= date('now','-89 days')
+      ) WHERE rank <= 3 ORDER BY day DESC,id`)
     return db.transaction(() => ({
       versions: {
         total: totals.all(null), quarter: totals.all("-89 days"),

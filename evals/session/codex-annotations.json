@@ -1,0 +1,20 @@
+{
+  "version": "0.12.0",
+  "bun": "1.4.4",
+  "ordinary": 1,
+  "annotated": 3,
+  "fileRequests": 2,
+  "clarifications": 2,
+  "providerCalls": 24,
+  "initialGuidance": 1,
+  "duplicates": 3,
+  "duplicateCalls": 0,
+  "resumedGuidance": 0,
+  "incomplete": 22,
+  "badAnnotations": 5,
+  "badFiles": 6,
+  "badAnswers": 11,
+  "rejectedCalls": 0,
+  "recoveryGuidance": 3,
+  "excludedMarkers": 0
+}

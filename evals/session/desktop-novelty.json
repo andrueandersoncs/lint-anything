@@ -1,0 +1,408 @@
+{
+  "model": "gemini-decision-2",
+  "inputs": "20c3af2e9cd39a9b2e02fe5f1ecad9002e8206f218804db42ae6440ef92674bb",
+  "rows": [
+    {
+      "id": "charts-a",
+      "expected": false,
+      "before": false,
+      "after": false,
+      "batches": [
+        {
+          "key": "b8472fc94079c66a363355448baac389f69919c83279c2cb28cc01cc6ef7cf1b",
+          "scores": [
+            0.021175776871937956
+          ],
+          "tokens": 152,
+          "requests": 1
+        }
+      ]
+    },
+    {
+      "id": "charts-b",
+      "expected": true,
+      "before": true,
+      "after": true,
+      "batches": [
+        {
+          "key": "abe0755d875e7973818f7e06799ccddf68759b3ee57010e34c049549918a41c5",
+          "scores": [
+            0.8520819484194752
+          ],
+          "tokens": 159,
+          "requests": 1
+        }
+      ]
+    },
+    {
+      "id": "transit-a",
+      "expected": true,
+      "before": true,
+      "after": true,
+      "batches": [
+        {
+          "key": "0f7d7c7b67fea54026387217b9a5e6d6530fcad55dccc7ab11101a077a5731fc",
+          "scores": [
+            0.9613453616800028
+          ],
+          "tokens": 162,
+          "requests": 1
+        }
+      ]
+    },
+    {
+      "id": "transit-b",
+      "expected": false,
+      "before": false,
+      "after": false,
+      "batches": [
+        {
+          "key": "c6d6a679671ce441857205e24db53596c8bd3bc92900940f64eadab8acc41dbf",
+          "scores": [
+            0.061357657279771875
+          ],
+          "tokens": 156,
+          "requests": 1
+        }
+      ]
+    },
+    {
+      "id": "sorting-a",
+      "expected": false,
+      "before": false,
+      "after": false,
+      "batches": [
+        {
+          "key": "16884804affe12d3abd56266e5166a0bd63c69c7b3cae58cb41912a84fed468f",
+          "scores": [
+            0.020034074369043822
+          ],
+          "tokens": 163,
+          "requests": 1
+        }
+      ]
+    },
+    {
+      "id": "sorting-b",
+      "expected": true,
+      "before": true,
+      "after": true,
+      "batches": [
+        {
+          "key": "d380711c8627b1b4e3dfb0607a70d6b85eae84fcabd8589aa481f1fb876d40d5",
+          "scores": [
+            0.9657878836294504
+          ],
+          "tokens": 168,
+          "requests": 1
+        }
+      ]
+    },
+    {
+      "id": "photos-a",
+      "expected": true,
+      "before": true,
+      "after": true,
+      "batches": [
+        {
+          "key": "60059a15d6c4e2eca53c2a4198d461876ebfbb285b3cf7e53fb2bebe141e888c",
+          "scores": [
+            0.8975952381492626
+          ],
+          "tokens": 162,
+          "requests": 1
+        }
+      ]
+    },
+    {
+      "id": "photos-b",
+      "expected": false,
+      "before": false,
+      "after": false,
+      "batches": [
+        {
+          "key": "8467da1e8ccbd5589d5a7d0600d1d4adeaff9a4a8f05d43e58c3b8782a604ea4",
+          "scores": [
+            0.046858604571107555
+          ],
+          "tokens": 157,
+          "requests": 1
+        }
+      ]
+    },
+    {
+      "id": "interviews-a",
+      "expected": false,
+      "before": false,
+      "after": false,
+      "batches": [
+        {
+          "key": "2fb6e29fd140a81d0881c0e30ca075cd1c11404bffe1246d6a5ffe7e8f0d8cb4",
+          "scores": [
+            0.03992503095386934
+          ],
+          "tokens": 156,
+          "requests": 1
+        }
+      ]
+    },
+    {
+      "id": "interviews-b",
+      "expected": true,
+      "before": true,
+      "after": true,
+      "batches": [
+        {
+          "key": "9be2547f7df1ff073fd2e9fb4f5c7ea2eb2c7590619b5d523043642c67841983",
+          "scores": [
+            0.9115989840777945
+          ],
+          "tokens": 151,
+          "requests": 1
+        }
+      ]
+    },
+    {
+      "id": "backup-a",
+      "expected": true,
+      "before": false,
+      "after": false,
+      "batches": [
+        {
+          "key": "ad6cbbed6633e935a38c319966a09d7a1c9429cf6a5af220e099487488fa1a51",
+          "scores": [
+            0.34353181993042753
+          ],
+          "tokens": 165,
+          "requests": 1
+        },
+        {
+          "key": "2340b13acf771ea50b76b8896f0d646b9c08f9d64d4b6e413203dc702e466cc4",
+          "scores": [
+            0.7779025112671502,
+            0.1306539286130823
+          ],
+          "tokens": 285,
+          "requests": 1
+        }
+      ]
+    },
+    {
+      "id": "backup-b",
+      "expected": false,
+      "before": false,
+      "after": false,
+      "batches": [
+        {
+          "key": "ff84f51b447bcd46d2b27f79bbb26188415611ea06ff0570a46338d67e7dfc68",
+          "scores": [
+            0.022077145695743733
+          ],
+          "tokens": 160,
+          "requests": 1
+        }
+      ]
+    },
+    {
+      "id": "survey-a",
+      "expected": true,
+      "before": true,
+      "after": true,
+      "batches": [
+        {
+          "key": "8d389206a0e7d0e5f81320cb76b8b3732a6d4ebf92992d6d48a7bb21ab8b4918",
+          "scores": [
+            0.9163352325028162
+          ],
+          "tokens": 156,
+          "requests": 1
+        }
+      ]
+    },
+    {
+      "id": "survey-b",
+      "expected": false,
+      "before": false,
+      "after": false,
+      "batches": [
+        {
+          "key": "87ac83d9c3f109d7e7a8b2f2610ddd14a6589c0c50ec299dc1dc909284f07602",
+          "scores": [
+            0.030408952289030903
+          ],
+          "tokens": 162,
+          "requests": 1
+        }
+      ]
+    },
+    {
+      "id": "translations-a",
+      "expected": false,
+      "before": false,
+      "after": false,
+      "batches": [
+        {
+          "key": "345774ecb5e7e2b4368e45bf5d4b79a06eb81922b95e544eb8cbb134ac97d536",
+          "scores": [
+            0.025145204960118184
+          ],
+          "tokens": 155,
+          "requests": 1
+        }
+      ]
+    },
+    {
+      "id": "translations-b",
+      "expected": true,
+      "before": true,
+      "after": true,
+      "batches": [
+        {
+          "key": "d48ece947937a1a0c5ce623e15d2e1768bb16cb7ebf6f20770e9a2bee27690a2",
+          "scores": [
+            0.960585127413503
+          ],
+          "tokens": 155,
+          "requests": 1
+        }
+      ]
+    },
+    {
+      "id": "search-a",
+      "expected": true,
+      "before": true,
+      "after": true,
+      "batches": [
+        {
+          "key": "c0b887dd1ccdce02f281da16c380fa520f46612803c15dd497da6e4ebbdce578",
+          "scores": [
+            0.942690629530681
+          ],
+          "tokens": 163,
+          "requests": 1
+        }
+      ]
+    },
+    {
+      "id": "search-b",
+      "expected": false,
+      "before": false,
+      "after": false,
+      "batches": [
+        {
+          "key": "59f4d60844d312bac7ec8c9e5c1e59706245f7c36fa64a9ae2334751caa31611",
+          "scores": [
+            0.029863859871902966
+          ],
+          "tokens": 155,
+          "requests": 1
+        }
+      ]
+    },
+    {
+      "id": "printing-a",
+      "expected": false,
+      "before": false,
+      "after": false,
+      "batches": [
+        {
+          "key": "4b515c0f04c8ad230160fa602252710b78936809fc4639592da05c6da1c5d028",
+          "scores": [
+            0.016681768657844463
+          ],
+          "tokens": 153,
+          "requests": 1
+        }
+      ]
+    },
+    {
+      "id": "printing-b",
+      "expected": true,
+      "before": false,
+      "after": true,
+      "batches": [
+        {
+          "key": "08f723fd4e4db9a31a8ecff87c588eff7065c6a1126011ab5c454d58250a67c0",
+          "scores": [
+            0.6248105522582225
+          ],
+          "tokens": 160,
+          "requests": 1
+        },
+        {
+          "key": "860082480c46037e590016576ce53eccf32a2f37a766d5bf32390083f57b49b9",
+          "scores": [
+            0.8209185245586461,
+            0.11032391922436223
+          ],
+          "tokens": 280,
+          "requests": 1
+        }
+      ]
+    },
+    {
+      "id": "timing-a",
+      "expected": true,
+      "before": true,
+      "after": true,
+      "batches": [
+        {
+          "key": "9e7a70582e471b290cdfd6ab2b842d0f1a8c89d8cb8fb750636d4cd02a42be81",
+          "scores": [
+            0.9301301242686458
+          ],
+          "tokens": 168,
+          "requests": 1
+        }
+      ]
+    },
+    {
+      "id": "timing-b",
+      "expected": false,
+      "before": false,
+      "after": false,
+      "batches": [
+        {
+          "key": "844503ffbd06db2502aa13aec9461c39f6cfa322bc8563a16911c6bb17f22f90",
+          "scores": [
+            0.048830487235334695
+          ],
+          "tokens": 165,
+          "requests": 1
+        }
+      ]
+    },
+    {
+      "id": "garden-a",
+      "expected": false,
+      "before": false,
+      "after": false,
+      "batches": [
+        {
+          "key": "e097bb96bbdc35c7ed9b9ed6667d0f1aed94075fbb9523749feb63487fa3f0cf",
+          "scores": [
+            0.023992151941219744
+          ],
+          "tokens": 160,
+          "requests": 1
+        }
+      ]
+    },
+    {
+      "id": "garden-b",
+      "expected": true,
+      "before": true,
+      "after": true,
+      "batches": [
+        {
+          "key": "8271654034fa75c41fe16d15d23eb54c938ea6ec7b7599981175b26164902204",
+          "scores": [
+            0.943203571475162
+          ],
+          "tokens": 162,
+          "requests": 1
+        }
+      ]
+    }
+  ]
+}

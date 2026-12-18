@@ -83,6 +83,9 @@ function messages(step: number, model: string, file: string, command?: string) {
 type Baseline = { prompt: string; staticFile?: string; expected: string[]; dynamic?: {
   rules:Rule[]
   ask:Ask
+  // Run the real edit/read sequence and inspect the complete coding context
+  // of each request. Other baseline studies finish after the first response.
+  observeRequests?: (step:number, fields:string[])=>void
   // Exercise the packaged review helper in this exact installation. Keep
   // one-use references in memory and start a new client for the amendment.
   inspect?: (p:Project, fields:string[], another:(text:string)=>Promise<string[]>)=>Promise<void>
@@ -111,7 +114,9 @@ export async function local(host: "codex" | "claude" | "antigravity", baseline?:
   if (forbidRetry && !claude) throw Error("The explicit deny fixture uses Claude Code permissions")
   let task = trial?.task ?? (pr ? "Create a simulated pull request for the fixture." : baseline?.prompt ?? prompt)
   let first: string[] = []
-  let step = baseline ? 3 : 0
+  const observe = baseline?.dynamic?.observeRequests
+  const initial = baseline && !observe ? 3 : 0
+  let step = initial
   let received: string[] = []
   let sawTask = false
   let verifiedPath = false, denied = false, hostDenied = false
@@ -119,18 +124,21 @@ export async function local(host: "codex" | "claude" | "antigravity", baseline?:
     const streamed = ag ? route.endsWith(":streamGenerateContent") :
       route.endsWith(claude ? "/messages" : "/responses") && body.stream
     if (!streamed || step >= 4) return Response.json({})
-    if (step === (baseline ? 3 : 0)) {
+    if (step === initial || observe) {
       const fields: string[] = []
       JSON.stringify([body.messages, body.input, body.instructions, body.system, body.contents, body.systemInstruction], (_, value) => {
         if (typeof value === "string") fields.push(value)
         return value
       })
-      sawTask = fields.some(text => text.includes(task))
-      if (baseline?.dynamic?.inspect) first = fields
-      for (const instruction of baseline?.expected ?? [guidance]) {
-        if (baseline?.dynamic) {
-          for (const text of fields) for (const _ of text.split(instruction).slice(1)) received.push(instruction)
-        } else if (fields.some(text => text.includes(instruction))) received.push(instruction)
+      observe?.(step, fields)
+      if (step === initial) {
+        sawTask = fields.some(text => text.includes(task))
+        if (baseline?.dynamic?.inspect) first = fields
+        for (const instruction of baseline?.expected ?? [guidance]) {
+          if (baseline?.dynamic) {
+            for (const text of fields) for (const _ of text.split(instruction).slice(1)) received.push(instruction)
+          } else if (fields.some(text => text.includes(instruction))) received.push(instruction)
+        }
       }
     }
     if (pr) {
@@ -188,7 +196,7 @@ export async function local(host: "codex" | "claude" | "antigravity", baseline?:
     if (baseline?.dynamic?.inspect) {
       const original = received
       await baseline.dynamic.inspect(p,first,async text => {
-        step = 3
+        step = initial
         sawTask = false
         task = text
         received = []

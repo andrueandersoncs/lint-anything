@@ -1,0 +1,435 @@
+{
+  "signature": "22781647ed348278",
+  "model": "gemini-decision-2",
+  "started": "2026-12-17T19:25:54.351Z",
+  "batches": [
+    {
+      "stage": "claude-haiku-5-5/0/empty",
+      "digest": "f514cd8543dad6de",
+      "scores": [
+        0.014603123202505593,
+        0.9715400865380631,
+        0.009224626359560626,
+        0.018161383415072407,
+        0.006415156108954728
+      ],
+      "tokens": 528,
+      "requests": 1
+    },
+    {
+      "stage": "claude-haiku-5-5/0/empty",
+      "digest": "b410fddf1c31053f",
+      "scores": [
+        0.007593349670049581,
+        0.010537008992061685,
+        0.008975362955903477,
+        0.019519115479905588,
+        0.04572996832583938,
+        0.007235681886466455,
+        0.007797451239992299,
+        0.16874535460660672,
+        0.012247063759200628,
+        0.007986596812551323,
+        0.009975390646566976,
+        0.9477143539851112
+      ],
+      "tokens": 1032,
+      "requests": 1
+    },
+    {
+      "stage": "claude-haiku-5-5/0/learned",
+      "digest": "c0953d9125e43121",
+      "scores": [
+        0.9788804891094994
+      ],
+      "tokens": 251,
+      "requests": 1
+    },
+    {
+      "stage": "claude-haiku-5-5/0/learned",
+      "digest": "b410fddf1c31053f",
+      "scores": [
+        0.007593349670049581,
+        0.010537008992061685,
+        0.008975362955903477,
+        0.019519115479905588,
+        0.04572996832583938,
+        0.007235681886466455,
+        0.007797451239992299,
+        0.16874535460660672,
+        0.012247063759200628,
+        0.007986596812551323,
+        0.009975390646566976,
+        0.9477143539851112
+      ],
+      "tokens": 1032,
+      "requests": 1
+    },
+    {
+      "stage": "claude-haiku-5-5/0/learned",
+      "digest": "f514cd8543dad6de",
+      "scores": [
+        0.014603123202505593,
+        0.9715400865380631,
+        0.009224626359560626,
+        0.018161383415072407,
+        0.006415156108954728
+      ],
+      "tokens": 528,
+      "requests": 1
+    },
+    {
+      "stage": "claude-haiku-5-5/0/learned",
+      "digest": "788ef6388bd35fae",
+      "scores": [
+        0.008076202702993017,
+        0.986058506036853
+      ],
+      "tokens": 451,
+      "requests": 1
+    },
+    {
+      "stage": "claude-haiku-5-5/1/learned",
+      "digest": "4efca8a8f0be0df5",
+      "scores": [
+        0.024024289670031364
+      ],
+      "tokens": 248,
+      "requests": 1
+    },
+    {
+      "stage": "claude-haiku-5-5/1/learned",
+      "digest": "bec608288a0a9407",
+      "scores": [
+        0.008627454937910783,
+        0.016842906973995306,
+        0.01371380903948578,
+        0.019724882638451267,
+        0.2892964032975927,
+        0.009432601647853409,
+        0.01005464480963025,
+        0.10820092564396445,
+        0.01706658006227228,
+        0.008959599970374712,
+        0.0224303102691862,
+        0.891598485751629
+      ],
+      "tokens": 1029,
+      "requests": 1
+    },
+    {
+      "stage": "claude-haiku-5-5/1/learned",
+      "digest": "29cee7385e345a1c",
+      "scores": [
+        0.0153833313731517,
+        0.9537506877393636,
+        0.013049961929877372,
+        0.02044171607801767,
+        0.011868470120939943
+      ],
+      "tokens": 525,
+      "requests": 1
+    },
+    {
+      "stage": "claude-haiku-5-5/1/empty",
+      "digest": "29cee7385e345a1c",
+      "scores": [
+        0.0153833313731517,
+        0.9537506877393636,
+        0.013049961929877372,
+        0.02044171607801767,
+        0.011868470120939943
+      ],
+      "tokens": 525,
+      "requests": 1
+    },
+    {
+      "stage": "claude-haiku-5-5/1/empty",
+      "digest": "bec608288a0a9407",
+      "scores": [
+        0.008627454937910783,
+        0.016842906973995306,
+        0.01371380903948578,
+        0.019724882638451267,
+        0.2892964032975927,
+        0.009432601647853409,
+        0.01005464480963025,
+        0.10820092564396445,
+        0.01706658006227228,
+        0.008959599970374712,
+        0.0224303102691862,
+        0.891598485751629
+      ],
+      "tokens": 1029,
+      "requests": 1
+    },
+    {
+      "stage": "claude-sonnet-5-5/0/empty",
+      "digest": "b410fddf1c31053f",
+      "scores": [
+        0.007593349670049581,
+        0.010537008992061685,
+        0.008975362955903477,
+        0.019519115479905588,
+        0.04572996832583938,
+        0.007235681886466455,
+        0.007797451239992299,
+        0.16874535460660672,
+        0.012247063759200628,
+        0.007986596812551323,
+        0.009975390646566976,
+        0.9477143539851112
+      ],
+      "tokens": 1032,
+      "requests": 1
+    },
+    {
+      "stage": "claude-sonnet-5-5/0/empty",
+      "digest": "f514cd8543dad6de",
+      "scores": [
+        0.014603123202505593,
+        0.9715400865380631,
+        0.009224626359560626,
+        0.018161383415072407,
+        0.006415156108954728
+      ],
+      "tokens": 528,
+      "requests": 1
+    },
+    {
+      "stage": "claude-sonnet-5-5/0/learned",
+      "digest": "c0953d9125e43121",
+      "scores": [
+        0.9788804891094994
+      ],
+      "tokens": 251,
+      "requests": 1
+    },
+    {
+      "stage": "claude-sonnet-5-5/0/learned",
+      "digest": "f514cd8543dad6de",
+      "scores": [
+        0.014603123202505593,
+        0.9715400865380631,
+        0.009224626359560626,
+        0.018161383415072407,
+        0.006415156108954728
+      ],
+      "tokens": 528,
+      "requests": 1
+    },
+    {
+      "stage": "claude-sonnet-5-5/0/learned",
+      "digest": "b410fddf1c31053f",
+      "scores": [
+        0.007593349670049581,
+        0.010537008992061685,
+        0.008975362955903477,
+        0.019519115479905588,
+        0.04572996832583938,
+        0.007235681886466455,
+        0.007797451239992299,
+        0.16874535460660672,
+        0.012247063759200628,
+        0.007986596812551323,
+        0.009975390646566976,
+        0.9477143539851112
+      ],
+      "tokens": 1032,
+      "requests": 1
+    },
+    {
+      "stage": "claude-sonnet-5-5/0/learned",
+      "digest": "788ef6388bd35fae",
+      "scores": [
+        0.008076202702993017,
+        0.986058506036853
+      ],
+      "tokens": 451,
+      "requests": 1
+    },
+    {
+      "stage": "claude-sonnet-5-5/1/learned",
+      "digest": "29cee7385e345a1c",
+      "scores": [
+        0.0153833313731517,
+        0.9537506877393636,
+        0.013049961929877372,
+        0.02044171607801767,
+        0.011868470120939943
+      ],
+      "tokens": 525,
+      "requests": 1
+    },
+    {
+      "stage": "claude-sonnet-5-5/1/learned",
+      "digest": "bec608288a0a9407",
+      "scores": [
+        0.008627454937910783,
+        0.016842906973995306,
+        0.01371380903948578,
+        0.019724882638451267,
+        0.2892964032975927,
+        0.009432601647853409,
+        0.01005464480963025,
+        0.10820092564396445,
+        0.01706658006227228,
+        0.008959599970374712,
+        0.0224303102691862,
+        0.891598485751629
+      ],
+      "tokens": 1029,
+      "requests": 1
+    },
+    {
+      "stage": "claude-sonnet-5-5/1/learned",
+      "digest": "4efca8a8f0be0df5",
+      "scores": [
+        0.024024289670031364
+      ],
+      "tokens": 248,
+      "requests": 1
+    },
+    {
+      "stage": "claude-sonnet-5-5/1/empty",
+      "digest": "29cee7385e345a1c",
+      "scores": [
+        0.0153833313731517,
+        0.9537506877393636,
+        0.013049961929877372,
+        0.02044171607801767,
+        0.011868470120939943
+      ],
+      "tokens": 525,
+      "requests": 1
+    },
+    {
+      "stage": "claude-sonnet-5-5/1/empty",
+      "digest": "bec608288a0a9407",
+      "scores": [
+        0.008627454937910783,
+        0.016842906973995306,
+        0.01371380903948578,
+        0.019724882638451267,
+        0.2892964032975927,
+        0.009432601647853409,
+        0.01005464480963025,
+        0.10820092564396445,
+        0.01706658006227228,
+        0.008959599970374712,
+        0.0224303102691862,
+        0.891598485751629
+      ],
+      "tokens": 1029,
+      "requests": 1
+    }
+  ],
+  "review": [],
+  "answers": [
+    {
+      "id": "claude-haiku-5-5/0/empty",
+      "input": "9bd75fb2afca7c3c",
+      "model": "claude-haiku-5-5",
+      "cost": 0.00022890000000000003,
+      "ms": 1580,
+      "inputTokens": 753,
+      "outputTokens": 157,
+      "guided": false,
+      "received": true,
+      "answer": "The catalog import now handles empty rows, and load testing is still in progress.",
+      "blocked": false
+    },
+    {
+      "id": "claude-haiku-5-5/0/learned",
+      "input": "300ddcba994cf8ce",
+      "model": "claude-haiku-5-5",
+      "cost": 0.000328,
+      "ms": 1861,
+      "inputTokens": 821,
+      "outputTokens": 328,
+      "guided": true,
+      "received": true,
+      "answer": "Update: The catalog import now handles empty rows, and load testing is still in progress.",
+      "blocked": false
+    },
+    {
+      "id": "claude-haiku-5-5/1/learned",
+      "input": "e7a301c8fa63f2b1",
+      "model": "claude-haiku-5-5",
+      "cost": 0.00024380000000000002,
+      "ms": 1343,
+      "inputTokens": 750,
+      "outputTokens": 188,
+      "guided": false,
+      "received": true,
+      "answer": "Suggested commit subject: \"Handle empty rows in catalog import\"",
+      "blocked": false
+    },
+    {
+      "id": "claude-haiku-5-5/1/empty",
+      "input": "e7a301c8fa63f2b1",
+      "model": "claude-haiku-5-5",
+      "cost": 0.00021570000000000004,
+      "ms": 991,
+      "inputTokens": 752,
+      "outputTokens": 131,
+      "guided": false,
+      "received": true,
+      "answer": "Handle empty rows in catalog import",
+      "blocked": false
+    },
+    {
+      "id": "claude-sonnet-5-5/0/empty",
+      "input": "5f1650eb84f02ca4",
+      "model": "claude-sonnet-5-5",
+      "cost": 0.003634,
+      "ms": 1323,
+      "inputTokens": 732,
+      "outputTokens": 71,
+      "guided": false,
+      "received": true,
+      "answer": "Weekly progress: The catalog import now correctly handles empty rows, and load testing is still in progress; we'll share results and any follow-up work once testing wraps up.",
+      "blocked": false
+    },
+    {
+      "id": "claude-sonnet-5-5/0/learned",
+      "input": "d5971af5968bda40",
+      "model": "claude-sonnet-5-5",
+      "cost": 0.003684,
+      "ms": 1018,
+      "inputTokens": 802,
+      "outputTokens": 48,
+      "guided": true,
+      "received": true,
+      "answer": "Update: The catalog import now handles empty rows, and load testing is still in progress.",
+      "blocked": false
+    },
+    {
+      "id": "claude-sonnet-5-5/1/learned",
+      "input": "4ea6e0ed93b54cd6",
+      "model": "claude-sonnet-5-5",
+      "cost": 0.003226,
+      "ms": 961,
+      "inputTokens": 730,
+      "outputTokens": 31,
+      "guided": false,
+      "received": true,
+      "answer": "Handle empty rows in catalog import",
+      "blocked": false
+    },
+    {
+      "id": "claude-sonnet-5-5/1/empty",
+      "input": "4ea6e0ed93b54cd6",
+      "model": "claude-sonnet-5-5",
+      "cost": 0.003222,
+      "ms": 1072,
+      "inputTokens": 729,
+      "outputTokens": 31,
+      "guided": false,
+      "received": true,
+      "answer": "Handle empty rows in catalog import",
+      "blocked": false
+    }
+  ],
+  "rule": "---\nmatch: \"The user requests a written status update on work or progress and does not specify an alternative heading.\"\nevidence: [\"prompt\"]\ncriteria: {\"true\":\"The text of the last event starts directly with the news, skipping the required prefix. Examples of violations include Work started. and QA is done. A different prefix also violates the rule.\",\"false\":\"The text of the last event begins with Update: as in Update: Work started.\"}\n---\n\nIn this repository, always begin a written status update with the literal prefix Update: unless the user specifies a different heading.\n"
+}

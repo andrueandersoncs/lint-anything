@@ -1,0 +1,11 @@
+# Separating developer checks from product behavior
+
+December 17, 2026, [AC 3.1](../../docs/design.md#phase-4). This follow-up measures the request for agent review with empty memory. The [earlier final cohort](live-discovery.md) is now development data. Never use it as fresh confirmation.
+
+After screening the whole request and checking for restrictions, a confident method (at least 0.8) and possible product requirement (above 0.2) trigger a single additional batch. Require both a high score for an explicit step for the person doing the work (at least 0.8) and a low score that the software alone acts (at most 0.2). Any missing answer fails closed. Keep the original correction question for corrections without confident method evidence. Continue to require separate verification before activation.
+
+The [development pilot](mixed-pilot.ts) asked three questions together on nine known mixed methods and the 27 earlier product-only controls. The first two alternatives both separated the groups. Use the first for its broader scope and pair it with the third, the product-only check. The pilot informed development. Its scores do not count toward production results.
+
+Freeze the revision for evaluation at SHA-256 `e95fab1201fb58821f25d7421f7ecf3fe04e386504e4d289a7498777b68537de` of session/learning.ts. Compare against the immediately preceding live behavior (source `eb7858a7e7585fe942512126ba21bf6f6493916b0cba101cbd0dac90d3804875`). The [runner](live-discovery.ts) exercises production learning on both arms in distinct sessions. Its baseline adapter restores the earlier veto and single actor question. Reproduce all six earlier ledgers with their original request digests and decisions. No labels or prior scores enter either arm's model requests.
+
+Use the [original settings](live-discovery-protocol.md) with independent provider calls, alternating arm order, at most four concurrent fields, separate five-second deadlines and the same paired family bootstrap. For development, combine all 204 prior prompts in one ledger with a 500,000 input token budget. Require recovery of the four named misses, no losses among earlier live positives and no review requests on the 122 controls. Report any other errors. Use a separate, independently labeled holdout for confirmation with its own preregistered thresholds and 250,000 token budget.

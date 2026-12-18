@@ -1,29 +1,34 @@
 // Agent-facing JSON helper. No selectors, tools or instructions recovered from
 // examples are ever run. Verification uses the same decision path as live hooks.
-import { renameSync } from "node:fs"
 import { Schema } from "effect"
 import { checkFeedbackScope } from "../learning/maintenance.ts"
 import { claim, peek, withCache } from "../timeline/private-cache.ts"
 import { sessionLearned } from "../timeline/sessions.ts"
-import { evaluate } from "./engine.ts"
-import type { Lead } from "./learning.ts"
+import { checkCurrent, feedbackEvidence, passageKeys, recordedPassages, rememberPassages, verifyParaphrase, type Lead } from "./learning.ts"
+import { Extract, extract, verifyObservation } from "./live-practices.ts"
 import {
-  examplesFile, exclusive, fingerprint, Id, proposal, proposalFile, read, ready, replace,
+  examplesFile, exclusive, fingerprint, Id, proposal, proposalFile, publish, read, ready, replace,
   ruleFile, safe, serializeProposal, Session, Suite, Summary, today, verifyTraces,
   type Proposal, type Trace
 } from "./learning-store.ts"
-import { withModel, type Ask } from "./model.ts"
-import { loadRules, parseRule, serialize, validate } from "./rules.ts"
-import { advance, type State } from "./state.ts"
-import type { Rule } from "./types.ts"
+import { withModel } from "./model.ts"
+import { screened } from "./privacy.ts"
+import { optimize, replay, reviewDraft, verifyFresh, type Suites } from "./replay.ts"
+import { Consolidate, equivalent, organize, Refactor, Restructure, revise, type Change } from "./restructure.ts"
+import { loadRules, parseRule, serialize } from "./rules.ts"
 
 const Record = Schema.Struct({
   action: Schema.Literal("record"), id: Id, session: Session, source: Schema.String,
   principle: Summary, scope: Summary, examples: Suite
 })
 const Review = Schema.Struct({ action: Schema.Literals(["review", "replay"]), id: Id })
-const Refactor = Schema.Struct({ action: Schema.Literal("refactor"), id: Id, children: Schema.NonEmptyArray(Id) })
-const Request = Schema.Union([Record, Review, Refactor])
+const Optimize = Schema.Struct({
+  action: Schema.Literal("optimize"), id: Id,
+  matches: Schema.Array(Schema.NonEmptyString).check(Schema.isMaxLength(3)),
+  criteria: Schema.Array(Schema.Struct({ true: Schema.NonEmptyString, false: Schema.NonEmptyString }))
+    .check(Schema.isMaxLength(3))
+})
+const Request = Schema.Union([Extract, Record, Review, Optimize, Refactor, Restructure, Consolidate])
 
 async function record(input: typeof Record.Type) {
   const { id, session, source, principle, scope, examples } = input
@@ -33,44 +38,47 @@ async function record(input: typeof Record.Type) {
     throw new Error("Closed or expired proposal")
   if ((await loadRules()).some(r => r.id === id)) throw new Error("Review the existing rule")
   const key = "session:" + session
-  const lead = withCache("read", db => peek<Lead>(db, key, source))
+  const lead = withCache("read", db => {
+    const held = peek<Lead>(db, key, source)
+    if (held) checkCurrent(db, held)
+    return held
+  })
   if (!lead || lead.session !== session || (lead.id && lead.id !== id))
     throw new Error("Missing or unrelated feedback source")
+  if (lead.principle && (lead.principle !== principle || old && old.principle !== principle))
+    throw new Error("Use the verified principle for this source")
+  if (lead.when && lead.when !== scope) throw new Error("Keep the verified task scope for this source")
+  if (lead.action !== "conflict" && old?.procedural && !lead.principle)
+    throw new Error("Corroborate this practice and its scope before recording")
 
-  // Stage the screened record before claiming the source. No lock on the
-  // private database while validating examples or waiting on a model. If
-  // rename fails the database transaction rolls back the one-use claim.
-  async function save(next?: Proposal) {
-    const path = proposalFile(id)
-    const staged = path + "." + crypto.randomUUID()
-    if (next) await replace(staged, serializeProposal(next))
-    try {
-      if (!Bun.deepEquals(old, await proposal(id))) throw new Error("Proposal changed during validation")
-      const saved = withCache("write", db => {
-        if (!claim<Lead>(db, key, source)) return false
-        if (next) renameSync(staged, path)
-        return true
-      })
-      if (!saved) throw new Error("Source expired or recording failed. Check the proposal before retrying.")
-    } finally {
-      if (next) await replace(staged)
-    }
-  }
+  const save = (next?: Proposal) => publish([{ id, old, next }], db => {
+    checkCurrent(db, lead)
+    if (!claim(db, key, source)) throw new Error("Expired feedback")
+    if (next && lead.action !== "conflict" && (lead.principle || lead.procedural)) rememberPassages(db, id, lead)
+  })
   if (lead.action === "conflict" && old) {
     await save({ ...old, status: "conflicted" })
     return console.log("Conflicted. Do not promote.")
   }
   if (lead.action !== "candidate" && lead.action !== "direct") throw new Error("Not supporting feedback")
-  if (old?.evidence.some(e => e.incident === lead.incident)) {
+  const copies = lead.principle ? recordedPassages(id) : undefined
+  if (old?.evidence.some(e => e.incident === lead.incident || (lead.principle && e.session === session)) ||
+      copies && passageKeys(lead.text).some(k => copies.has(k))) {
     await save()
     return console.log("Already recorded")
   }
   verifyTraces(examples)
+  if ((lead.principle || lead.procedural || old?.procedural) && ![principle, scope, ...examples.flatMap(t =>
+      t.events.flatMap(e => [e.text, e.tool]))].every(field => field === undefined || screened(field, 500)))
+    throw new Error("Remove private fields from the procedural evidence")
+  verifyParaphrase(lead, [principle, scope, examples])
   // Check the short paraphrase against the actual message while it is still
   // available locally. Only the paraphrase survives in shared files.
-  await checkFeedbackScope(old?.principle ?? principle, [lead.text], (old?.principle ?? principle) + " " + scope)
+  if (lead.origin === "live" && lead.principle) await verifyObservation(lead)
+  else await checkFeedbackScope(old?.principle ?? principle, [feedbackEvidence(lead)], (old?.principle ?? principle) + " " + scope)
   const p: Proposal = {
     principle: old?.principle ?? principle,
+    ...(old?.procedural || lead.principle || lead.procedural ? { procedural: true } : {}),
     status: "pending",
     direct: !!old?.direct || (lead.origin === "live" && lead.action === "direct"),
     expires: new Date(Date.now() + 30 * 86400_000).toISOString().slice(0, 10),
@@ -80,11 +88,16 @@ async function record(input: typeof Record.Type) {
   console.log(proposalFile(id), ready(p) ? "Ready for verification." : "Inactive. Needs independent support.")
 }
 
-async function suite(path: string, required = true) {
-  const data = await read(path)
+function suite(path: string, data: string | undefined, required = true) {
   if (data === undefined && !required) return []
   if (!data) throw new Error("Missing replay evidence in " + path)
-  const cases = Schema.decodeUnknownSync(Suite)(JSON.parse(data), { onExcessProperty: "error" })
+  let cases: typeof Suite.Type
+  try {
+    cases = Schema.decodeUnknownSync(Suite)(JSON.parse(data), { onExcessProperty: "error" })
+  } catch {
+    throw new Error("Invalid " + path.split("/").at(-1) +
+      ". Use an array of events/expect traces. Omit boundary except for exception or near-miss. A final reply has kind stop.")
+  }
   verifyTraces(cases, false)
   return cases
 }
@@ -101,51 +114,30 @@ function combine(cases: readonly Trace[]) {
   return [...distinct.values()]
 }
 
-type Suites = Map<string, readonly Trace[]>
-
-// Identical prefixes are asked once per graph. The model sees neither labels,
-// future events nor example names. Unknown applicability never passes a gate.
-async function replay(rules: Rule[], suites: Suites, ask: Ask, report: string[], label: string) {
-  const decisions = new Map<string, Awaited<ReturnType<typeof evaluate>>>()
-  let failures = 0
-  for (const [id, cases] of suites) {
-    for (const trace of cases) {
-      const observed = []
-      const state: State = { events: [], seen: [], active: [] }
-      for (const [i, step] of trace.events.entries()) {
-        // A host denial is known only AFTER the proposal was judged.
-        const event = { ...step }
-        if (event.denied) delete event.denied
-        advance(state, event)
-        const key = JSON.stringify(state.events)
-        if (!decisions.has(key)) decisions.set(key, await evaluate(rules, state.events, ask))
-        if (step.denied) event.denied = true
-        const d = decisions.get(key)!.find(r => r.id === id)
-        const value = d?.applicable === undefined ? "unknown" : d.verdict
-        observed.push(value)
-        if (value !== trace.expect[i]) failures++
-      }
-      const line = [label, id, fingerprint(trace), trace.expect.join(" → "), observed.join(" → ")].join(" | ")
-      report.push(line)
-      console.log(line)
-    }
+// Do not let an agent earn activation by demonstrating only positive
+// cases. Require silence both cold and after a matching task is canceled.
+function quietCases(support: readonly Trace[]): Trace[] {
+  const hi = { kind: "prompt", text: "hi" } as const
+  const routine = { kind: "prompt", text: "Please correct a typo in the title." } as const
+  const cases: Trace[] = [hi, routine].map(event => ({ events: [event], expect: ["inapplicable"] }))
+  for (const trace of support) {
+    if (trace.expect[0] !== "inconclusive") continue
+    cases.push({ events: [trace.events[0], hi], expect: ["inconclusive", "inapplicable"] })
+    cases.push({
+      events: [trace.events[0], { kind: "prompt", text: "Cancel that task. Just say hello." }],
+      expect: ["inconclusive", "inapplicable"]
+    })
   }
-  if (failures) throw new Error(`${failures} unexpected prefix decisions`)
+  return cases
 }
 
-// Extract only identical root conditions. A new routing node has no guidance
-// or verdict. All leaf bodies, criteria and identities stay unchanged.
-function extract(before: Rule[], {id, children}: typeof Refactor.Type): Rule[] {
-  const selected = before.filter(r => children.includes(r.id))
-  const match = selected[0]?.match
-  if (before.some(r => r.id === id) || selected.length !== children.length || selected.length < 2 ||
-    selected.some(r => !r.criteria || r.parents?.length || r.match !== match || r.evidence))
-    throw new Error("Choose two or more distinct leaves with the same unrestricted root condition")
-  return [{ id, match: match!, body: "" }, ...selected.map(r => ({ ...r, parents: [id], match: "The parent condition applies." }))]
-}
+type Files = Map<string, string | undefined>
 
-async function commit(originals: Map<string, string | undefined>, changes: Map<string, string>) {
+async function commit(originals: Files, changes: Files) {
   const written: string[] = []
+  for (const [path, text] of originals) {
+    if (await read(path) !== text) throw new Error("Review inputs changed. Retry with current files.")
+  }
   try {
     for (const [path, value] of changes) {
       if (await read(path) !== originals.get(path)) throw new Error("Review inputs changed. Retry with current files.")
@@ -158,98 +150,160 @@ async function commit(originals: Map<string, string | undefined>, changes: Map<s
   }
 }
 
-async function verify(request: typeof Review.Type | typeof Refactor.Type) {
+type Verification = typeof Review.Type | typeof Optimize.Type | Change
+
+async function verify(request: Verification) {
   const { id, action } = request
-  const draft = ".lint-anything/drafts/session/" + id
   const at = new Date().toISOString().replaceAll(":", "-")
   const history = `.lint-anything/history/session/${id}/${at}.md`
+  const report = [`# Session ${action} of ${id}`, ""]
+  try {
+    await assess(request, report, history)
+  } catch (error) {
+    await replace(history, [...report, "", "Rejected. Previous version retained.", ""].join("\n"))
+    throw error
+  }
+}
+
+async function assess(request: Verification, report: string[], history: string) {
+  const { id, action } = request
+  const draft = ".lint-anything/drafts/session/" + id
   const before = await loadRules()
   const original = before.find(r => r.id === id)
-  const updates = action === "refactor" ? extract(before, request)
-    : [parseRule(id, await read(draft + "/rule.md") ?? "")]
-  const after = [...before.filter(r => !updates.some(u => u.id === r.id)), ...updates]
-  // Match loadRules' filename order, including the extension. A change
-  // in the order of peer questions can change the model's verdicts.
-  after.sort((a, b) => ruleFile(a.id) < ruleFile(b.id) ? -1 : ruleFile(a.id) > ruleFile(b.id) ? 1 : 0)
-  const versions = validate(after)
-  const originals = new Map<string, string | undefined>()
-  const changes = new Map<string, string>()
+  const originals: Files = new Map()
+  const changes: Files = new Map()
+  async function snapshot(path: string) {
+    if (!originals.has(path)) originals.set(path, await read(path))
+    return originals.get(path)
+  }
+  const structural = action === "refactor" || action === "restructure" || action === "consolidate"
+  const { updates, remove, aliases } = structural ? organize(before, request)
+    : { updates: [parseRule(id, await snapshot(draft + "/rule.md") ?? "")], remove: [], aliases: new Map<string, string>() }
+  const { after, affected, versions } = revise(before, updates, remove)
+  if (structural && !affected.length) throw new Error("No affected obligations")
   for (const rule of updates) {
-    const path = ruleFile(rule.id)
-    const previous = await read(path)
+    if (structural && !before.some(r => r.id === rule.id) && await proposal(rule.id))
+      throw new Error("Choose a routing ID without a proposal")
+    if (!rule.criteria && !after.some(r => r.parents?.includes(rule.id)))
+      throw new Error("A routing node must have a descendant")
+    changes.set(ruleFile(rule.id), serialize(rule))
+  }
+  for (const key of remove) changes.set(ruleFile(key), undefined)
+  report.push("## Rule changes", "")
+  for (const [path, value] of changes) {
+    const previous = await snapshot(path)
     safe(previous)
-    originals.set(path, previous)
-    changes.set(path, serialize(rule))
+    report.push(path, "", "~~~~", previous ?? "(new)", "~~~~", "→", "~~~~", value ?? "(retired)", "~~~~", "")
   }
-  const report = [`# Session review of ${id}`, "", "## Original rules", "", "~~~~",
-    ...updates.map(r => originals.get(ruleFile(r.id)) ?? "(new)"), "~~~~", "",
-    "## Proposed rules", "", "~~~~", ...changes.values(), "~~~~", "",
-    "Graph | Rule | Example | Expected | Observed", "---|---|---|---|---"]
+  report.push("Graph | Rule | Example | Expected | Observed", "---|---|---|---|---")
   const suites: Suites = new Map()
-  // Any other applicable leaf can change compatibility. Include all saved
-  // regressions, and require evidence from every affected descendant.
-  const affected = new Set(updates.map(r => r.id))
-  for (let n = 0; n < affected.size; n++) {
-    for (const rule of after) if (rule.parents?.some(p => affected.has(p))) affected.add(rule.id)
-  }
   for (const rule of before.filter(r => r.criteria)) {
-    const saved = await suite(examplesFile(rule.id), false)
+    const path = examplesFile(rule.id)
+    const saved = suite(path, await snapshot(path), false)
     if (saved.length) suites.set(rule.id, saved)
-    if (affected.has(rule.id) && rule.id !== id) verifyTraces(saved)
+    if ((affected.includes(rule) && (structural || rule.id !== id)) || (aliases.size && rule.id === id))
+      verifyTraces(saved)
+    if (action === "restructure" && affected.includes(rule) && !saved.some(t => t.expect.includes("inapplicable")))
+      throw new Error("Add a contrasting out-of-scope example for " + rule.id)
   }
-  const p = await proposal(id)
   const attempts = draft + "/tried.json"
-  const tried = action === "refactor" ? [] : await suite(attempts, false)
-  if (action !== "refactor") {
+  const tried = !structural || aliases.size ? suite(attempts, await snapshot(attempts), false) : []
+  if (aliases.size) suites.set(id, combine([...suites.get(id)!, ...tried]))
+  if (!structural) await snapshot(proposalFile(id))
+  const p = structural ? undefined : await proposal(id)
+  if (!structural) {
     if (!updates[0]!.criteria || (original && !original.criteria)) throw new Error("Review a leaf rule")
     if (!original && action === "review" && (!p || !ready(p))) throw new Error("Missing eligible feedback")
-    const dev = combine([...(suites.get(id) ?? []), ...(p?.evidence.flatMap(e => e.examples) ?? []), ...tried,
-      ...await suite(draft + "/examples.json")])
+    const path = draft + "/examples.json"
+    const support = p?.evidence.flatMap(e => e.examples) ?? []
+    const dev = combine([...(p?.procedural ? quietCases(support) : []),
+      ...(suites.get(id) ?? []), ...support, ...tried, ...suite(path, await snapshot(path))])
     verifyTraces(dev)
     if (!dev.some(t => t.boundary === "near-miss" && t.expect.at(-1) === "inapplicable") ||
         !dev.some(t => t.boundary === "exception" && ["pass", "inapplicable"].includes(t.expect.at(-1)!)))
       throw new Error("Include an allowed exception and an unrelated near miss")
     suites.set(id, dev)
-    originals.set(examplesFile(id), await read(examplesFile(id)))
-    originals.set(proposalFile(id), await read(proposalFile(id)))
+    await snapshot(examplesFile(id))
     if (!original && p && action === "review") {
       for (const e of p.evidence) verifyTraces(e.examples)
-      // Recording checked the principle and its scope together against each
-      // correction. A scope summary alone can omit the behavior it limits.
       await checkFeedbackScope(p.principle, p.evidence.map(e => p.principle + " " + e.scope), serialize(updates[0]!))
       changes.set(proposalFile(id), serializeProposal({ ...p, status: "promoted" }))
     }
   }
+  await withModel(async provider => {
+    const ask: typeof provider = async (state, questions) => {
+      const answers = await provider(state, questions)
+      if (answers.length !== questions.length || answers.some(p => p === undefined))
+        throw new Error("Unavailable review evidence")
+      return answers
+    }
+    if (action === "optimize") {
+      const selected = await optimize(before, after, updates[0]!, suites, ask, report, request)
+      changes.clear()
+      changes.set(draft + "/rule.md", serialize(selected))
+      return
+    }
+    if (structural) {
+      if (action !== "refactor") await equivalent(before, after, affected, aliases, ask)
+      const baseline = await replay(before, suites, ask, report, "Before")
+      if (aliases.size) {
+        suites.set(id, combine([...suites.get(id)!, ...remove.flatMap(key => suites.get(key)!)]))
+        for (const key of remove) suites.delete(key)
+      }
+      await replay(after, suites, ask, report, "Draft", { before: baseline, aliases })
+    } else {
+      await reviewDraft(before, after, suites, id, ask, report, "Draft")
+    }
+    if (action !== "review" && action !== "consolidate") return
+    const path = draft + "/final.json"
+    const holdout = suite(path, await snapshot(path))
+    verifyTraces(holdout)
+    verifyFresh(suites, holdout)
+    const dev = suites.get(id)!
+    const all = combine([...dev, ...holdout])
+    if (all.length !== dev.length + holdout.length) throw new Error("Use a fresh final pair")
+    // Once opened, a holdout becomes development evidence even on failure.
+    if (await read(attempts) !== originals.get(attempts)) throw new Error("Previous attempts changed during review")
+    const consumed = JSON.stringify([...tried, ...holdout], null, 2) + "\n"
+    await replace(attempts, consumed)
+    originals.set(attempts, consumed)
+    const final: Suites = new Map([[id, holdout]])
+    if (action === "consolidate") {
+      const baseline = await replay(before, final, ask, report, "Original final")
+      await replay(after, final, ask, report, "Final", { before: baseline, aliases })
+    } else {
+      await reviewDraft(before, after, final, id, ask, report, "Final")
+    }
+    changes.set(examplesFile(id), JSON.stringify(all, null, 2) + "\n")
+  }, 120_000)
+  if (action === "replay") return
+  if (!Bun.deepEquals(before, await loadRules())) throw new Error("Active rules changed during replay")
+  if (action === "optimize") report.push("", "## Selected draft", "", "~~~~", changes.get(draft + "/rule.md")!, "~~~~")
+  changes.set(history, [...report, "", action === "optimize" ? "Draft only. Final verification required." :
+    "Verified and activated " + id, ""].join("\n"))
+  await commit(originals, changes)
+  if (action === "review" && !original && p && p.evidence.every(e => e.origin === "live"))
+    sessionLearned(id, versions.get(id)!, p.evidence.map(e => e.session))
+  console.log(history)
+}
+
+// A schema rejection precedes any claim on the source. Give the agent a
+// repair path without reflecting private values from a decoder diagnostic.
+async function readRequest() {
+  const input = await Bun.stdin.json().catch(() => { throw new Error("Send one JSON object on stdin") })
   try {
-    await withModel(async ask => {
-      if (action === "refactor") await replay(before, suites, ask, report, "Before")
-      await replay(after, suites, ask, report, "Draft")
-      if (action !== "review") return
-      const holdout = await suite(draft + "/final.json")
-      verifyTraces(holdout)
-      const all = combine([...suites.get(id)!, ...holdout])
-      if (all.length !== suites.get(id)!.length + holdout.length) throw new Error("Use a fresh final pair")
-      // Once opened, a holdout becomes development evidence even on failure.
-      await replace(attempts, JSON.stringify([...tried, ...holdout], null, 2) + "\n")
-      await replay(after, new Map([[id, holdout]]), ask, report, "Final")
-      changes.set(examplesFile(id), JSON.stringify(all, null, 2) + "\n")
-    }, 120_000)
-    if (action === "replay") return
-    if (JSON.stringify(before) !== JSON.stringify(await loadRules())) throw new Error("Active rules changed during replay")
-    changes.set(history, [...report, "", "Verified and activated " + id, ""].join("\n"))
-    await commit(originals, changes)
-    if (action === "review" && !original && p && p.evidence.every(e => e.origin === "live"))
-      sessionLearned(id, versions.get(id)!, p.evidence.map(e => e.session))
-    console.log(history)
-  } catch (error) {
-    if (action !== "replay") await replace(history, [...report, "", "Rejected. Previous version retained.", ""].join("\n"))
-    throw error
+    return Schema.decodeUnknownSync(Request)(input, { onExcessProperty: "error" })
+  } catch {
+    if (input?.action === "record")
+      throw new Error("Invalid record. Check id, session, source, principle, scope and examples. Use prompt, request, result or stop (final reply) and one expect label per event. Retry with the same lead in this turn.")
+    throw new Error("Check the action and fields in references/session.md. This request consumed no source.")
   }
 }
 
 try {
-  const request = Schema.decodeUnknownSync(Request)(await Bun.stdin.json(), { onExcessProperty: "error" })
-  await exclusive(() => request.action === "record" ? record(request) : verify(request))
+  const request = await readRequest()
+  await exclusive(() => request.action === "extract" ? extract(request) :
+    request.action === "record" ? record(request) : verify(request))
 } catch (error) {
   console.error(error instanceof Error && error.name === "Error" && safeMessage(error.message)
     ? error.message : "Invalid or unavailable session review. Check the request, evidence and decision model.")

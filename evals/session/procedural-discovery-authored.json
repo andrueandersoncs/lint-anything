@@ -1,0 +1,67 @@
+[
+  {
+    "id": "phone-layout",
+    "principle": "Include a phone-sized viewport when checking a layout change.",
+    "seed": 1
+  },
+  {
+    "id": "layout-screenshots",
+    "principle": "Show paired screenshots of the affected layout before and after a visual fix.",
+    "seed": 1
+  },
+  {
+    "id": "package-contents",
+    "principle": "Inspect the list of files that would be shipped before publishing a package or plugin.",
+    "seed": 7
+  },
+  {
+    "id": "published-install",
+    "principle": "After a package release, verify installation of the published version in an empty project.",
+    "seed": 7
+  },
+  {
+    "id": "fake-clock",
+    "principle": "Use a simulated clock for tests that depend on time in this repository.",
+    "seed": 13
+  },
+  {
+    "id": "system-clock",
+    "principle": "Use the machine’s real clock for date-dependent tests in this repository.",
+    "seed": 15
+  },
+  {
+    "id": "cpu-profile",
+    "principle": "Capture a profiler trace while investigating excessive CPU use.",
+    "seed": 16
+  },
+  {
+    "id": "cpu-function",
+    "principle": "In a CPU investigation report, identify by name the function consuming the most CPU.",
+    "seed": 16
+  },
+  {
+    "id": "review-severity",
+    "principle": "Present code review findings in descending order of severity.",
+    "seed": 23
+  },
+  {
+    "id": "review-path",
+    "principle": "Organize code review findings under their respective file paths.",
+    "seed": 25
+  },
+  {
+    "id": "run-examples",
+    "principle": "Execute each command included in a quickstart or tutorial to verify that it works.",
+    "seed": 26
+  },
+  {
+    "id": "incident-timeline",
+    "principle": "Describe events in an incident summary from earliest to latest.",
+    "seed": 34
+  },
+  {
+    "id": "first-ci-failure",
+    "principle": "Begin diagnosing a failed CI run with the job whose failure occurred first.",
+    "seed": 36
+  }
+]

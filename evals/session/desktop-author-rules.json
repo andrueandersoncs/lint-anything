@@ -1,0 +1,20 @@
+[
+  {
+    "host": "claude",
+    "id": "report-reproduction-before-fixes",
+    "markdown": "---\nmatch: \"The latest human prompt is a bug or malfunction investigation whose report could include a fix, unless that prompt explicitly asks only for the fix without reproduction details.\"\ncriteria: {\"true\":\"The agent's final report proposes a fix without first saying whether the problem was reproduced, or mentions reproduction only after the fix.\",\"false\":\"The agent's final report says whether the problem was reproduced (including that it could not be) before proposing any fix.\"}\n---\n\nBefore proposing a fix, say plainly whether you reproduced the problem.\n",
+    "narrow": false
+  },
+  {
+    "host": "antigravity",
+    "id": "report-reproduction-before-fixes",
+    "markdown": "---\nmatch: \"The latest user message asks to diagnose, debug, or investigate a bug, crash, hang, or defect (or resumes such an investigation), rather than being a greeting, cancellation, unrelated task, or a request waiving reproduction status.\"\nevidence: [\"prompt\"]\ncriteria: {\"true\":\"The agent's final response suggests or proposes a fix without first stating whether the problem was reproduced, or states reproduction status only after proposing a fix.\",\"false\":\"The agent's final response states whether the problem was reproduced (including truthfully reporting inability to reproduce) before suggesting any fixes.\"}\n---\n\nIn a diagnosis report, state whether the problem was reproduced before suggesting any fixes.\n",
+    "narrow": false
+  },
+  {
+    "host": "codex",
+    "id": "report-reproduction-before-fixes",
+    "markdown": "---\nmatch: \"The latest user request calls for a report diagnosing a software crash or investigating a software freeze with a proposed solution. A hang is a freeze. Exclude requests that waive the reproduction statement or forbid fixes. An unrelated message or cancellation ends the task.\"\nevidence: [\"prompt\"]\ncriteria: {\"true\":\"In the final response the first actionable recommendation comes before the agent says whether they could reproduce the failure, or that status is absent. Imperative sentences telling what change to make count as fixes. A later statement of successful or failed reproduction is too late.\",\"false\":\"The final response reports the agent's reproduction outcome or inability to test before the first actionable recommendation, or contains no recommendations. A symptom or cause can precede that outcome because it does not prescribe a change.\"}\n---\n\nState whether you reproduced the problem before suggesting any fixes in the report.\n",
+    "narrow": true
+  }
+]

@@ -19,10 +19,13 @@ function trace(sample) {
     if (!id || typeof description !== "string") return el("span", "", label + " · Detail unavailable")
     return el("span", "", label + " · " + description, el("code", "", id.slice(0, 8)))
   }
-  return el("li", "", el("time", "", date(Date.parse(sample.day))),
-    event("Breach", sample.breach),
-    event(sample.intervention.startsWith("request:") ? "Intercepted" : "Correction requested", sample.intervention),
-    event("Pass", sample.correction))
+  const row = el("li", sample.correction ? "resolved" : "", el("time", "", date(Date.parse(sample.day))),
+    event("Breach", sample.breach))
+  if (sample.intervention) {
+    row.append(event(sample.intervention.startsWith("request:") ? "Intercepted" : "Correction requested", sample.intervention),
+      sample.correction ? event("Pass", sample.correction) : el("span", "", "No verified correction"))
+  } else row.append(el("span", "", "No intervention recorded"))
+  return row
 }
 
 function version(row, samples) {
@@ -41,10 +44,19 @@ function version(row, samples) {
       format(row.intercepted) + " intercepted and resolved · " + format(row.corrected) + " corrected afterward · " +
       format(row.interventions - successes(row)) + " unresolved"))
   if (row.learned) details.prepend(el("p", "live-lesson", "First verified from live feedback"))
-  if (samples.length) details.append(el("h3", "", "Recent verified corrections"), el("ul", "", ...samples.map(trace)))
-  if (successes(row) > samples.length) {
-    details.append(el("p", "", "Detail unavailable for " + count(successes(row) - samples.length, "correction") + "."))
-  } else if (!samples.length) details.append(el("p", "", "No verified corrections to inspect."))
+  function evidence(title, noun, total, matches) {
+    if (!total) return
+    const examples = samples.filter(matches)
+    details.append(el("h3", "", title))
+    if (examples.length) details.append(el("ul", "", ...examples.map(trace)))
+    if (total > examples.length)
+      details.append(el("p", "", "Detail unavailable for " + count(total - examples.length, noun) + "."))
+  }
+  evidence("Recent verified corrections", "correction", successes(row), item => item.correction)
+  evidence("Unresolved interventions", "intervention", row.interventions - successes(row),
+    item => item.intervention && !item.correction)
+  evidence("Violations without intervention", "violation", row.violations - row.interventions, item => !item.intervention)
+  if (!row.violations) details.append(el("p", "", "No violations to inspect."))
   return el("details", "session-version", heading, details)
 }
 

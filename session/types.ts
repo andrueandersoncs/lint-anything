@@ -16,7 +16,9 @@ export interface Hook {
   id?: string  // stable delivery ID, when available
   turn?: string
   event?: Event  // absent at startup or cancellation
+  annotated?: boolean  // selection target has no verified prior exchange
   start?: boolean
+  resume?: boolean  // next context channel within the same Antigravity turn
   canceled?: boolean
   followUp?: boolean
   transcript?: string

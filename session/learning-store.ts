@@ -1,9 +1,12 @@
 // Shared records contain synthetic/sanitized examples and opaque support IDs.
 // The original human message lives only in a short-lived encrypted local lead.
 import { lstatSync, mkdirSync, renameSync, rmSync } from "node:fs"
+import type { Database } from "bun:sqlite"
 import { Schema } from "effect"
+import { withCache } from "../timeline/private-cache.ts"
 import { safeText } from "./privacy.ts"
 import { hash } from "./rules.ts"
+import type { Event } from "./types.ts"
 
 export const Id = Schema.String.check(Schema.isPattern(/^[a-z0-9][a-z0-9_-]{0,79}$/))
 export const Session = Schema.String.check(Schema.isPattern(/^[0-9a-f]{16}$/))
@@ -34,6 +37,7 @@ const Support = Schema.Struct({
 const Proposal = Schema.Struct({
   status: Schema.Literals(["pending", "conflicted", "dismissed", "promoted", "expired"]),
   principle: Summary,
+  procedural: Schema.optional(Schema.Boolean),
   direct: Schema.Boolean,
   expires: Schema.String.check(Schema.isPattern(/^\d{4}-\d\d-\d\d$/)),
   evidence: Schema.Array(Support)
@@ -100,6 +104,39 @@ export function serializeProposal(p: Proposal) {
   return `---\n${Bun.YAML.stringify(p, null, 2).trim()}\n---\n# ${p.principle}\n`
 }
 
+export type ProposalChange = { id: string; old?: Proposal; next?: Proposal }
+
+// Called under exclusive(). Validate the source and publish staged changes
+// in the same private-cache transaction. A canceled prompt, failed claim
+// or failed rename must leave every affected practice as it was.
+export async function publish<T>(changes: ProposalChange[], consume: (db: Database) => T) {
+  const files: { path: string; staged: string; original?: string }[] = []
+  const written: typeof files = []
+  try {
+    for (const { id, old, next } of changes) {
+      const path = proposalFile(id)
+      if (!Bun.deepEquals(old, await proposal(id))) throw new Error("Proposal changed during validation")
+      if (!next) continue
+      const staged = path + "." + crypto.randomUUID()
+      files.push({ path, staged, original: await read(path) })
+      await replace(staged, serializeProposal(next))
+    }
+    const saved = withCache("write", db => {
+      const result = consume(db)
+      for (const file of files) {
+        renameSync(file.staged, file.path)
+        written.push(file)
+      }
+      return { result }
+    })
+    if (saved) return saved.result
+    for (const file of written.reverse()) await replace(file.path, file.original)
+    throw new Error("Source expired or recording failed. Check the proposal before retrying.")
+  } finally {
+    for (const file of files) await replace(file.staged)
+  }
+}
+
 export async function proposals() {
   const result = new Map<string, Proposal>()
   const dir = ".lint-anything/candidates/session"
@@ -114,7 +151,7 @@ export async function proposals() {
 }
 
 // Call labels identify associations, not novel examples.
-export function fingerprint(trace: Trace) {
+export function fingerprint(trace: { events: readonly Event[] }) {
   const calls = new Map<string, number>()
   return hash(JSON.stringify(trace.events.map(({kind, text, tool, call, success, incomplete, denied}) => {
     if (call && !calls.has(call)) calls.set(call, calls.size)

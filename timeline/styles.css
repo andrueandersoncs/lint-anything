@@ -262,7 +262,8 @@ blockquote::after { content: "”" }
 .observed strong, .session-version strong { display: block; font-weight: 560; font-variant-numeric: tabular-nums }
 .observed strong { font-size: 28px; letter-spacing: -.8px }
 .observed div:first-child strong, .live-lesson { color: var(--accent) }
-.observed div:nth-child(5) strong, .observation li span:last-child { color: var(--green) }
+.observed div:nth-child(5) strong, .observation li.resolved span:last-child { color: var(--green) }
+.observation li:not(.resolved) span:last-child { color: var(--accent) }
 .session-list { max-height: 620px; overflow: auto }
 .session-version { border-top: 1px solid var(--border) }
 .session-version summary { cursor: pointer; grid-template-columns: auto minmax(0, 1.6fr) repeat(4, 1fr); padding: 16px 24px }

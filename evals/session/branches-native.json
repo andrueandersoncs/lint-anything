@@ -1,0 +1,202 @@
+{
+  "version": "0.12.0",
+  "sha256": "afbc0c40e947396a99e1c1c01421b97544a4caf36f4ff76aac5c98b0734315bf",
+  "bun": "1.4.4",
+  "results": [
+    {
+      "host": "codex",
+      "version": "codex-cli 0.178.0-alpha.5",
+      "tool": "apply_patch",
+      "file": true,
+      "feedback": 1,
+      "disclosures": [
+        {
+          "rule": "local",
+          "sent": 1
+        },
+        {
+          "rule": "report",
+          "sent": 1
+        }
+      ],
+      "requests": [
+        {
+          "request": 1,
+          "early": 1,
+          "late": 0,
+          "saved": false,
+          "feedback": 1,
+          "matches": [
+            "editing",
+            "local",
+            "report",
+            "task"
+          ]
+        },
+        {
+          "request": 2,
+          "early": 1,
+          "late": 1,
+          "saved": true,
+          "feedback": 1,
+          "matches": [
+            "editing",
+            "report"
+          ]
+        },
+        {
+          "request": 3,
+          "early": 1,
+          "late": 1,
+          "saved": true,
+          "feedback": 1,
+          "matches": [
+            "editing",
+            "report"
+          ]
+        },
+        {
+          "request": 4,
+          "early": 1,
+          "late": 1,
+          "saved": true,
+          "feedback": 1,
+          "matches": [
+            "editing",
+            "report"
+          ]
+        }
+      ]
+    },
+    {
+      "host": "claude",
+      "version": "2.1.347 (Claude Code)",
+      "tool": "Write",
+      "file": true,
+      "feedback": 1,
+      "disclosures": [
+        {
+          "rule": "local",
+          "sent": 1
+        },
+        {
+          "rule": "report",
+          "sent": 1
+        }
+      ],
+      "requests": [
+        {
+          "request": 1,
+          "early": 1,
+          "late": 0,
+          "saved": false,
+          "feedback": 1,
+          "matches": [
+            "editing",
+            "local",
+            "report",
+            "task"
+          ]
+        },
+        {
+          "request": 2,
+          "early": 1,
+          "late": 1,
+          "saved": true,
+          "feedback": 1,
+          "matches": [
+            "editing",
+            "report"
+          ]
+        },
+        {
+          "request": 3,
+          "early": 1,
+          "late": 1,
+          "saved": true,
+          "feedback": 1,
+          "matches": [
+            "editing",
+            "report"
+          ]
+        },
+        {
+          "request": 4,
+          "early": 1,
+          "late": 1,
+          "saved": true,
+          "feedback": 1,
+          "matches": [
+            "editing",
+            "report"
+          ]
+        }
+      ]
+    },
+    {
+      "host": "antigravity",
+      "version": "1.6.0",
+      "tool": "write_file",
+      "file": true,
+      "feedback": 1,
+      "disclosures": [
+        {
+          "rule": "local",
+          "sent": 1
+        },
+        {
+          "rule": "report",
+          "sent": 1
+        }
+      ],
+      "requests": [
+        {
+          "request": 1,
+          "early": 1,
+          "late": 0,
+          "saved": false,
+          "feedback": 1,
+          "matches": [
+            "editing",
+            "local",
+            "report",
+            "task"
+          ]
+        },
+        {
+          "request": 2,
+          "early": 1,
+          "late": 1,
+          "saved": true,
+          "feedback": 1,
+          "matches": [
+            "editing",
+            "report"
+          ]
+        },
+        {
+          "request": 3,
+          "early": 1,
+          "late": 1,
+          "saved": true,
+          "feedback": 1,
+          "matches": [
+            "editing",
+            "report"
+          ]
+        },
+        {
+          "request": 4,
+          "early": 1,
+          "late": 1,
+          "saved": true,
+          "feedback": 1,
+          "matches": [
+            "editing",
+            "report"
+          ]
+        }
+      ]
+    }
+  ]
+}

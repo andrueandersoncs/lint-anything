@@ -1,0 +1,223 @@
+{
+  "version": "0.12.0",
+  "sha256": "afbc0c40e947396a99e1c1c01421b97544a4caf36f4ff76aac5c98b0734315bf",
+  "rows": [
+    {
+      "routes": 0,
+      "leaves": 1000,
+      "chain": false,
+      "label": "prompt",
+      "matches": 1000,
+      "keys": 1000,
+      "bytes": 27938
+    },
+    {
+      "routes": 0,
+      "leaves": 1000,
+      "chain": false,
+      "label": "read",
+      "matches": 0,
+      "keys": 1000,
+      "bytes": 27938
+    },
+    {
+      "routes": 1,
+      "leaves": 9,
+      "chain": false,
+      "label": "prompt",
+      "matches": 10,
+      "keys": 10,
+      "bytes": 308
+    },
+    {
+      "routes": 1,
+      "leaves": 9,
+      "chain": false,
+      "label": "read",
+      "matches": 0,
+      "keys": 10,
+      "bytes": 308
+    },
+    {
+      "routes": 1,
+      "leaves": 10,
+      "chain": false,
+      "label": "prompt",
+      "matches": 11,
+      "keys": 11,
+      "bytes": 334
+    },
+    {
+      "routes": 1,
+      "leaves": 10,
+      "chain": false,
+      "label": "read",
+      "matches": 0,
+      "keys": 11,
+      "bytes": 334
+    },
+    {
+      "routes": 1,
+      "leaves": 1001,
+      "chain": false,
+      "label": "prompt",
+      "matches": 1002,
+      "keys": 1002,
+      "bytes": 27993
+    },
+    {
+      "routes": 1,
+      "leaves": 1001,
+      "chain": false,
+      "label": "read",
+      "matches": 0,
+      "keys": 1002,
+      "bytes": 27993
+    },
+    {
+      "routes": 3,
+      "leaves": 10,
+      "chain": true,
+      "label": "prompt",
+      "matches": 12,
+      "keys": 12,
+      "bytes": 361
+    },
+    {
+      "routes": 3,
+      "leaves": 10,
+      "chain": true,
+      "label": "read",
+      "matches": 0,
+      "keys": 12,
+      "bytes": 361
+    },
+    {
+      "routes": 13,
+      "leaves": 100,
+      "chain": false,
+      "label": "prompt",
+      "matches": 113,
+      "keys": 113,
+      "bytes": 3079
+    },
+    {
+      "routes": 13,
+      "leaves": 100,
+      "chain": false,
+      "label": "read",
+      "matches": 0,
+      "keys": 113,
+      "bytes": 3079
+    },
+    {
+      "routes": 12,
+      "leaves": 1000,
+      "chain": false,
+      "label": "prompt",
+      "matches": 1012,
+      "keys": 1012,
+      "bytes": 28252
+    },
+    {
+      "routes": 12,
+      "leaves": 1000,
+      "chain": false,
+      "label": "read",
+      "matches": 0,
+      "keys": 1012,
+      "bytes": 28252
+    },
+    {
+      "routes": 12,
+      "leaves": 1000,
+      "chain": false,
+      "label": "timeout",
+      "matches": 0,
+      "keys": 0,
+      "bytes": 0,
+      "timeoutMs": 5086
+    },
+    {
+      "routes": 12,
+      "leaves": 1000,
+      "chain": false,
+      "label": "after timeout",
+      "matches": 1012,
+      "keys": 1012,
+      "bytes": 28252
+    },
+    {
+      "routes": 12,
+      "leaves": 1000,
+      "chain": false,
+      "label": "interrupt",
+      "matches": 0,
+      "keys": 0,
+      "bytes": 0
+    },
+    {
+      "routes": 12,
+      "leaves": 1000,
+      "chain": false,
+      "label": "after interrupt",
+      "matches": 1012,
+      "keys": 1012,
+      "bytes": 28252
+    },
+    {
+      "routes": 12,
+      "leaves": 1000,
+      "chain": false,
+      "label": "obsolete format",
+      "matches": 1012,
+      "keys": 1012,
+      "bytes": 28252
+    },
+    {
+      "routes": 12,
+      "leaves": 1000,
+      "chain": false,
+      "label": "screened",
+      "matches": 0,
+      "keys": 0,
+      "bytes": 0
+    },
+    {
+      "routes": 1,
+      "leaves": 4095,
+      "chain": false,
+      "label": "prompt",
+      "matches": 4096,
+      "keys": 4096,
+      "bytes": 117719
+    },
+    {
+      "routes": 1,
+      "leaves": 4095,
+      "chain": false,
+      "label": "read",
+      "matches": 0,
+      "keys": 4096,
+      "bytes": 117719
+    },
+    {
+      "routes": 1,
+      "leaves": 4096,
+      "chain": false,
+      "label": "prompt",
+      "matches": 4097,
+      "keys": 0,
+      "bytes": 0
+    },
+    {
+      "routes": 1,
+      "leaves": 4096,
+      "chain": false,
+      "label": "read",
+      "matches": 4097,
+      "keys": 0,
+      "bytes": 0
+    }
+  ]
+}

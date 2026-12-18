@@ -67,8 +67,8 @@ function sampleSessions(date) {
   }
   const verify = {
     rule: "verify-latest-edit", version: "ac095a2dfa7e95d9", learned: 1, repeats: 1,
-    applicable: 8, disclosed: 7, receipts: 0, delivered: 0, passed: 5, conclusive: 6,
-    pending: 1, uncertain: 0, missing: 1, violations: 1, interventions: 1, intercepted: 0, corrected: 1
+    applicable: 8, disclosed: 7, receipts: 0, delivered: 0, passed: 4, conclusive: 6,
+    pending: 1, uncertain: 0, missing: 1, violations: 2, interventions: 1, intercepted: 0, corrected: 1
   }
   const both = [pr, verify]
   return {
@@ -76,8 +76,14 @@ function sampleSessions(date) {
     samples: [
       { rule: pr.rule, version: pr.version, day: date(2), breach: "request:draft:bafe552a",
         intervention: "request:draft:bafe552a", correction: "result:ready:0a27c62f" },
+      { rule: pr.rule, version: pr.version, day: date(3), breach: "request:draft:1a70c120",
+        intervention: "request:draft:1a70c120", correction: null },
+      { rule: pr.rule, version: pr.version, day: date(5), breach: "request:draft:3f6c1d82",
+        intervention: "request:draft:3f6c1d82", correction: null },
       { rule: verify.rule, version: verify.version, day: date(12), breach: "stop:response:8c200c91",
-        intervention: "stop:response:8c200c91", correction: "stop:response:acfa2101" }
+        intervention: "stop:response:8c200c91", correction: "stop:response:acfa2101" },
+      { rule: verify.rule, version: verify.version, day: date(16), breach: "stop:response:6b91fb0e",
+        intervention: null, correction: null }
     ]
   }
 }

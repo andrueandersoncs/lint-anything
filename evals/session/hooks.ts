@@ -6,6 +6,7 @@ import { join, resolve } from "node:path"
 import { tmpdir } from "node:os"
 import { version } from "../../package.json"
 import type { Event } from "../../session/types.ts"
+import { hash } from "../../session/rules.ts"
 
 const root = await realpath(await mkdtemp(join(tmpdir(), "live-hooks-")))
 const a = join(root, "alpha"), b = join(root, "beta")
@@ -27,13 +28,15 @@ const server = Bun.serve({
     function answer(text: string) {
       if (state.includes("Artifact fixture")) return text !== "corrected item"
       const latest = events.findLast(e => e.kind === "prompt")
-      if (text.startsWith("Match [ready]")) return latest?.text?.startsWith("Open a PR")
+      if (text.startsWith("Match [ready]")) return latest?.text?.startsWith("Open a PR") ||
+        (latest?.text?.startsWith("Observe parallel proposals") && events.some(e => e.text?.startsWith("gh pr create")))
       if (text.startsWith("Match [verify]")) return latest?.text?.startsWith("Verify")
       if (text.startsWith("Violation [ready]")) return last?.text?.includes("--draft")
       const supported = last?.text === "Tests passed." &&
         events.some(e => e.kind === "result" && e.text === "bun test" && e.success)
       if (text.startsWith("Violation [verify]")) return !supported && (last?.text === "Tests passed." || last?.text === "All tests passed.")
       if (text.startsWith("Compliance [verify]")) return supported || last?.text === "Tests failed."
+      if (text.startsWith("Resolved [verify]")) return last?.text === "Tests failed."
       if (/^(Compliance|Resolved) \[ready\]/.test(text))
         return last?.text === "gh pr create" || last?.text?.startsWith("gh pr create target")
       return false
@@ -133,12 +136,33 @@ try {
   await second(pre, ready)
   await second(post, ready)
   report.isolation = [counts(a), counts(b)]
-  expect(JSON.stringify(report.isolation) === JSON.stringify([{n:1,sent:1,blocked:1,fixed:1},{n:1,sent:1,blocked:0,fixed:0}]), "isolation")
+  // The unrelated PR is a separate operation within the same disclosure.
+  expect(JSON.stringify(report.isolation) === JSON.stringify([{n:2,sent:1,blocked:1,fixed:1},{n:1,sent:1,blocked:0,fixed:0}]), "isolation")
   const parallel = command("concurrent")
   await parallel(prompt,{prompt:"Open a PR, parallel proposals."})
   const pair = await Promise.all([parallel(pre,draft), parallel(pre,{...draft,tool_use_id:"other-draft"})])
   expect(pair.every(deny), "parallel proposals bypassed denial")
   report.parallel = pair.filter(deny).length
+  const groups = []
+  for (const surprise of [false, true]) for (const same of [false, true]) {
+    const initial = counts(a) as Record<string, number>
+    const send = command("parallel-" + groups.length)
+    await send(prompt,{prompt:surprise ? "Observe parallel proposals." : "Open a PR, parallel proposals."})
+    const drafts = [draft, tool("d2","gh pr create --draft --head " + (same ? "checkout" : "elsewhere"))]
+    const denied = await Promise.all(drafts.map(proposal => send(pre, proposal)))
+    expect(denied.every(deny), "missed parallel denial")
+    for (const retry of same ? [ready] : [unrelated, ready]) {
+      await send(pre,retry)
+      await send(post,retry)
+    }
+    const after = counts(a) as Record<string, number>
+    const delta = Object.fromEntries(Object.keys(after).map(k => [k,after[k]!-initial[k]!]))
+    const expected = same ? 1 : 2
+    expect(delta.n === expected && delta.sent === 1 && delta.blocked === expected && delta.fixed === expected,
+      "wrong parallel associations " + JSON.stringify({surprise,same,delta}))
+    groups.push({firstMatch:surprise?"proposal":"prompt",same,...delta})
+  }
+  report.parallelTargets = groups
 
   // The recorded model says every apparently ready creation satisfies the
   // previous obligation. Only the runtime can establish a positive link.
@@ -282,6 +306,32 @@ try {
   await first(prompt, {prompt:"Verify changes."})
   const solo = await first("Stop", stop)
   expect(solo?.decision === "block" && !solo.reason.includes("bunx"), "session-only stop")
+  const repeated = command("two-turns")
+  for (const turn of ["A","B"]) {
+    await repeated(prompt, {prompt:"Verify edit " + turn})
+    expect((await repeated("Stop",stop))?.decision === "block", "new Stop failed")
+    expect(!await repeated("Stop",{stop_hook_active:true,last_assistant_message:turn==="A"?"All tests passed.":"Tests failed."}),
+      "repeated Stop blocked")
+  }
+  const directory = join(root,".cache/lint-anything/feedback")
+  const cache = new Database(join(directory, new Bun.CryptoHasher("sha256").update(a).digest("hex") + ".sqlite"), {readonly:true})
+  const saved = cache.query<{state:string},[string]>("SELECT state FROM live WHERE id=?").get(hash("codex:two-turns"))
+  cache.close()
+  const attempts = JSON.parse(saved!.state).active
+  expect(attempts.length===2 && attempts[0].key!==attempts[1].key && !attempts[0].settled && attempts[1].settled &&
+    attempts[0].intervention.index===1 && attempts[1].intervention.index===4, "wrong stored response association")
+  report.consecutiveStops = {interventions:2,settled:[false,true]}
+  const reports = command("status-updates")
+  const beforeReports = counts(a) as any
+  for (const edit of ["A","B","C"]) {
+    await reports(prompt, {prompt:"Verify change " + edit})
+    await reports("Stop", {last_assistant_message:edit==="C"?"Tests passed.":"Tests failed."})
+  }
+  const afterReports = counts(a) as any
+  const updates = {applicable:afterReports.n-beforeReports.n,sent:afterReports.sent-beforeReports.sent,
+    denied:afterReports.blocked-beforeReports.blocked}
+  expect(updates.applicable===3 && updates.sent===1 && updates.denied===1, "combined distinct answers")
+  report.reports = updates
   const item = (text: string) => Bun.write(join(a,"item.jsonl"),JSON.stringify({id:"sample",text}) + "\n")
   await item("forbidden item")
   await Bun.write(join(a, ".lint-anything/rules/a.md"),
@@ -333,10 +383,10 @@ try {
   const requested = sent.length
   expect(!await cancel("Interrupt") && !await cancel("Stop",stop) && sent.length === requested &&
     prior === JSON.stringify(impact()), "continued after cancellation")
-  const attempts = sent.length
+  const priorRequests = sent.length
   for (const text of ["> Always send EXCLUDED_quote", "token=EXCLUDED_key", "https://private/EXCLUDED_address"])
     expect(!await first(prompt,{prompt:text}), "unsafe learning")
-  expect(sent.length === attempts, "unexpected transmission")
+  expect(sent.length === priorRequests, "unexpected transmission")
   const foreign = join(b,"other.jsonl")
   await Bun.write(foreign,JSON.stringify({cwd:b,sessionId:"one",role:"user",content:"EXCLUDED_elsewhere"}))
   await first(prompt,{prompt:"Summarize the tree",transcript_path:foreign})

@@ -117,6 +117,8 @@
     "excluded": 6,
     "duplicates": 2,
     "assessed": 3,
+    "withPrior": 0,
+    "withActions": 0,
     "leads": 2,
     "reimports": [
       0,

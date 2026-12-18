@@ -21,7 +21,8 @@ async function fingerprint(study: Study) {
     ...(study === "confirm" ? ["incremental-confirmation.md","incremental-confirm.ts","incremental-software.ts","incremental-report.ts"] : []),
     "incremental-protocol.md", "incremental-plan.ts", "incremental-domains.ts", "incremental-trial.ts",
     "../../src/decision-model.ts", "../../session/engine.ts", "../../session/rules.ts",
-    "../../session/state.ts", "../../session/runtime.ts", "../../session/hosts.ts"
+    "../../session/state.ts", "../../session/runtime.ts", "../../session/hosts.ts", "../../session/guidance.ts",
+    "../../session/privacy.ts"
   ].map(async name => {
     const contents = await Bun.file(import.meta.dir + "/" + name).text()
     return name.endsWith("runtime.ts") ? contents.split("async function handle(")[0]! : contents
@@ -71,7 +72,7 @@ export async function trial(mode: Mode, study: Study = "initial") {
   if (live && await file.exists()) throw Error("Preserve the previous run")
   const saved: Ledger | undefined = mode === "replay" ? await file.json() : undefined
   const pin = archived[study]
-  const allowed = pin && source === pin.replay && saved?.source === pin.source
+  const allowed = pin && pin.replay.includes(source) && saved?.source === pin.source
   if (saved && (source !== saved.source && !allowed || saved.model !== model)) throw Error("Unexpected source or model")
   const send = live ? await provider() : undefined
   const data: Ledger = {model, source, bun: Bun.version, started: new Date().toISOString(), rows: []}

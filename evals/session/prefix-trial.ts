@@ -23,8 +23,8 @@ const url="https://generativelanguage.googleapis.com/v1beta/decisions"
 const fingerprint=historical??hash((await Promise.all(["prefix-protocol.md","prefix-trial.ts","scenarios.ts",
   "prefix-final-protocol.md","prefix-scoped-protocol.md",
   "prefix-regression-protocol.md","prefix-regression-fixtures.ts",
-  "../../session/engine.ts","../../session/state.ts","../../session/runtime.ts","../../session/hosts.ts",
-  "../../src/decision-model.ts"].map(f=>Bun.file(import.meta.dir+"/"+f).text()))).join("\0"))
+  "../../session/engine.ts","../../session/state.ts","../../session/runtime.ts","../../session/hosts.ts","../../session/guidance.ts",
+  "../../session/privacy.ts","../../src/decision-model.ts"].map(f=>Bun.file(import.meta.dir+"/"+f).text()))).join("\0"))
 const elapsed=(start:number)=>Math.round((performance.now()-start)*100)/100
 type Batch={ digest:string; probabilities:(number|null)[] }
 type Row={

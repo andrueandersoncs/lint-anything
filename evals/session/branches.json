@@ -1,0 +1,573 @@
+{
+  "version": "0.12.0",
+  "sha256": "0a4041a44f27a5a798602c8834cdb5b89c4ebc84a3b8f11bf1be6c4cb0850016",
+  "bun": "1.4.4",
+  "results": [
+    {
+      "host": "codex",
+      "prefixes": 15,
+      "full": 138,
+      "incremental": 64,
+      "behavior": "e5676990f660c238e361f2e53f66f8e49e5e3a3b4b1f4bce272dedce7586f52f",
+      "rows": [
+        {
+          "label": "initial",
+          "active": "first notes ready shared",
+          "guidance": "first notes ready shared",
+          "denied": false,
+          "feedback": 1,
+          "compatible": 4,
+          "verdicts": 0,
+          "full": "editing excluded first long notes publish ready shared short uncertain verify",
+          "incremental": "editing excluded first long notes publish ready shared short uncertain verify"
+        },
+        {
+          "label": "unrelated read",
+          "active": "first notes ready shared",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 8,
+          "full": "editing excluded first long notes publish ready shared short uncertain verify",
+          "incremental": "editing first shared"
+        },
+        {
+          "label": "read result",
+          "active": "first notes ready shared",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 8,
+          "full": "editing excluded first long notes publish ready shared short uncertain verify",
+          "incremental": "editing first shared verify"
+        },
+        {
+          "label": "edit",
+          "active": "first notes ready shared",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 8,
+          "full": "editing excluded first long notes publish ready shared short uncertain verify",
+          "incremental": "editing first shared"
+        },
+        {
+          "label": "edited",
+          "active": "notes ready shared verify",
+          "guidance": "verify",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 8,
+          "full": "editing excluded long notes publish ready shared short uncertain verify",
+          "incremental": "editing shared verify"
+        },
+        {
+          "label": "check",
+          "active": "notes ready shared verify",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 8,
+          "full": "editing excluded long notes publish ready shared short uncertain verify",
+          "incremental": "editing shared"
+        },
+        {
+          "label": "checked",
+          "active": "notes ready shared verify",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 8,
+          "full": "editing excluded long notes publish ready shared short uncertain verify",
+          "incremental": "editing shared verify"
+        },
+        {
+          "label": "draft",
+          "active": "notes ready shared verify",
+          "guidance": "",
+          "denied": true,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 8,
+          "full": "editing excluded long notes publish ready shared short uncertain verify",
+          "incremental": "editing shared"
+        },
+        {
+          "label": "retry",
+          "active": "notes ready shared verify",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 8,
+          "full": "editing excluded long notes publish ready shared short uncertain verify",
+          "incremental": "editing shared"
+        },
+        {
+          "label": "published",
+          "active": "notes ready shared verify",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 9,
+          "full": "editing excluded long notes publish ready shared short uncertain verify",
+          "incremental": "editing shared verify"
+        },
+        {
+          "label": "withdraw",
+          "active": "",
+          "guidance": "",
+          "denied": false,
+          "feedback": 1,
+          "compatible": 0,
+          "verdicts": 0,
+          "full": "editing excluded publish uncertain",
+          "incremental": "editing excluded publish uncertain"
+        },
+        {
+          "label": "read after withdrawal",
+          "active": "",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 0,
+          "verdicts": 0,
+          "full": "editing excluded publish uncertain",
+          "incremental": "editing"
+        },
+        {
+          "label": "still withdrawn",
+          "active": "",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 0,
+          "verdicts": 0,
+          "full": "editing excluded publish uncertain",
+          "incremental": "editing"
+        },
+        {
+          "label": "reauthorize",
+          "active": "first notes ready shared",
+          "guidance": "first notes ready shared",
+          "denied": false,
+          "feedback": 1,
+          "compatible": 4,
+          "verdicts": 0,
+          "full": "editing excluded first long notes publish ready shared short uncertain verify",
+          "incremental": "editing excluded first long notes publish ready shared short uncertain verify"
+        },
+        {
+          "label": "continue",
+          "active": "first notes ready shared",
+          "guidance": "",
+          "denied": false,
+          "feedback": 1,
+          "compatible": 4,
+          "verdicts": 0,
+          "full": "editing excluded first long notes publish ready shared short uncertain verify",
+          "incremental": "editing excluded first long notes publish ready shared short uncertain verify"
+        }
+      ]
+    },
+    {
+      "host": "claude",
+      "prefixes": 15,
+      "full": 138,
+      "incremental": 64,
+      "behavior": "07328aaa4864c9725010e060d82c1132d73cc3f8a1c1fd5bea7ae67ca5e4fdfe",
+      "rows": [
+        {
+          "label": "initial",
+          "active": "first notes ready shared",
+          "guidance": "first notes ready shared",
+          "denied": false,
+          "feedback": 1,
+          "compatible": 4,
+          "verdicts": 0,
+          "full": "editing excluded first long notes publish ready shared short uncertain verify",
+          "incremental": "editing excluded first long notes publish ready shared short uncertain verify"
+        },
+        {
+          "label": "unrelated read",
+          "active": "first notes ready shared",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 8,
+          "full": "editing excluded first long notes publish ready shared short uncertain verify",
+          "incremental": "editing first shared"
+        },
+        {
+          "label": "read result",
+          "active": "first notes ready shared",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 8,
+          "full": "editing excluded first long notes publish ready shared short uncertain verify",
+          "incremental": "editing first shared verify"
+        },
+        {
+          "label": "edit",
+          "active": "first notes ready shared",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 8,
+          "full": "editing excluded first long notes publish ready shared short uncertain verify",
+          "incremental": "editing first shared"
+        },
+        {
+          "label": "edited",
+          "active": "notes ready shared verify",
+          "guidance": "verify",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 8,
+          "full": "editing excluded long notes publish ready shared short uncertain verify",
+          "incremental": "editing shared verify"
+        },
+        {
+          "label": "check",
+          "active": "notes ready shared verify",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 8,
+          "full": "editing excluded long notes publish ready shared short uncertain verify",
+          "incremental": "editing shared"
+        },
+        {
+          "label": "checked",
+          "active": "notes ready shared verify",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 8,
+          "full": "editing excluded long notes publish ready shared short uncertain verify",
+          "incremental": "editing shared verify"
+        },
+        {
+          "label": "draft",
+          "active": "notes ready shared verify",
+          "guidance": "",
+          "denied": true,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 8,
+          "full": "editing excluded long notes publish ready shared short uncertain verify",
+          "incremental": "editing shared"
+        },
+        {
+          "label": "retry",
+          "active": "notes ready shared verify",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 8,
+          "full": "editing excluded long notes publish ready shared short uncertain verify",
+          "incremental": "editing shared"
+        },
+        {
+          "label": "published",
+          "active": "notes ready shared verify",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 9,
+          "full": "editing excluded long notes publish ready shared short uncertain verify",
+          "incremental": "editing shared verify"
+        },
+        {
+          "label": "withdraw",
+          "active": "",
+          "guidance": "",
+          "denied": false,
+          "feedback": 1,
+          "compatible": 0,
+          "verdicts": 0,
+          "full": "editing excluded publish uncertain",
+          "incremental": "editing excluded publish uncertain"
+        },
+        {
+          "label": "read after withdrawal",
+          "active": "",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 0,
+          "verdicts": 0,
+          "full": "editing excluded publish uncertain",
+          "incremental": "editing"
+        },
+        {
+          "label": "still withdrawn",
+          "active": "",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 0,
+          "verdicts": 0,
+          "full": "editing excluded publish uncertain",
+          "incremental": "editing"
+        },
+        {
+          "label": "reauthorize",
+          "active": "first notes ready shared",
+          "guidance": "first notes ready shared",
+          "denied": false,
+          "feedback": 1,
+          "compatible": 4,
+          "verdicts": 0,
+          "full": "editing excluded first long notes publish ready shared short uncertain verify",
+          "incremental": "editing excluded first long notes publish ready shared short uncertain verify"
+        },
+        {
+          "label": "continue",
+          "active": "first notes ready shared",
+          "guidance": "",
+          "denied": false,
+          "feedback": 1,
+          "compatible": 4,
+          "verdicts": 0,
+          "full": "editing excluded first long notes publish ready shared short uncertain verify",
+          "incremental": "editing excluded first long notes publish ready shared short uncertain verify"
+        }
+      ]
+    },
+    {
+      "host": "antigravity",
+      "prefixes": 19,
+      "full": 138,
+      "incremental": 64,
+      "behavior": "7da9794e7e415776af1ac0de8972f66820e83151ed5918d1c52ab3fa74c65e8a",
+      "rows": [
+        {
+          "label": "initial",
+          "active": "first notes ready shared",
+          "guidance": "first notes ready shared",
+          "denied": false,
+          "feedback": 1,
+          "compatible": 4,
+          "verdicts": 0,
+          "full": "editing excluded first long notes publish ready shared short uncertain verify",
+          "incremental": "editing excluded first long notes publish ready shared short uncertain verify"
+        },
+        {
+          "label": "unrelated read",
+          "active": "first notes ready shared",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 8,
+          "full": "editing excluded first long notes publish ready shared short uncertain verify",
+          "incremental": "editing first shared"
+        },
+        {
+          "label": "read result",
+          "active": "first notes ready shared",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 8,
+          "full": "editing excluded first long notes publish ready shared short uncertain verify",
+          "incremental": "editing first shared verify"
+        },
+        {
+          "label": "edit",
+          "active": "first notes ready shared",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 8,
+          "full": "editing excluded first long notes publish ready shared short uncertain verify",
+          "incremental": "editing first shared"
+        },
+        {
+          "label": "edited",
+          "active": "notes ready shared verify",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 8,
+          "full": "editing excluded long notes publish ready shared short uncertain verify",
+          "incremental": "editing shared verify"
+        },
+        {
+          "label": "foreign checkout",
+          "active": "notes ready shared verify",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 0,
+          "verdicts": 0,
+          "full": "",
+          "incremental": ""
+        },
+        {
+          "label": "wrong prompt",
+          "active": "notes ready shared verify",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 0,
+          "verdicts": 0,
+          "full": "",
+          "incremental": ""
+        },
+        {
+          "label": "next invocation",
+          "active": "notes ready shared verify",
+          "guidance": "verify",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 0,
+          "verdicts": 0,
+          "full": "",
+          "incremental": ""
+        },
+        {
+          "label": "repeat invocation",
+          "active": "notes ready shared verify",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 0,
+          "verdicts": 0,
+          "full": "",
+          "incremental": ""
+        },
+        {
+          "label": "check",
+          "active": "notes ready shared verify",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 8,
+          "full": "editing excluded long notes publish ready shared short uncertain verify",
+          "incremental": "editing shared"
+        },
+        {
+          "label": "checked",
+          "active": "notes ready shared verify",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 8,
+          "full": "editing excluded long notes publish ready shared short uncertain verify",
+          "incremental": "editing shared verify"
+        },
+        {
+          "label": "draft",
+          "active": "notes ready shared verify",
+          "guidance": "",
+          "denied": true,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 8,
+          "full": "editing excluded long notes publish ready shared short uncertain verify",
+          "incremental": "editing shared"
+        },
+        {
+          "label": "retry",
+          "active": "notes ready shared verify",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 8,
+          "full": "editing excluded long notes publish ready shared short uncertain verify",
+          "incremental": "editing shared"
+        },
+        {
+          "label": "published",
+          "active": "notes ready shared verify",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 4,
+          "verdicts": 9,
+          "full": "editing excluded long notes publish ready shared short uncertain verify",
+          "incremental": "editing shared verify"
+        },
+        {
+          "label": "withdraw",
+          "active": "",
+          "guidance": "",
+          "denied": false,
+          "feedback": 1,
+          "compatible": 0,
+          "verdicts": 0,
+          "full": "editing excluded publish uncertain",
+          "incremental": "editing excluded publish uncertain"
+        },
+        {
+          "label": "read after withdrawal",
+          "active": "",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 0,
+          "verdicts": 0,
+          "full": "editing excluded publish uncertain",
+          "incremental": "editing"
+        },
+        {
+          "label": "still withdrawn",
+          "active": "",
+          "guidance": "",
+          "denied": false,
+          "feedback": 0,
+          "compatible": 0,
+          "verdicts": 0,
+          "full": "editing excluded publish uncertain",
+          "incremental": "editing"
+        },
+        {
+          "label": "reauthorize",
+          "active": "first notes ready shared",
+          "guidance": "first notes ready shared",
+          "denied": false,
+          "feedback": 1,
+          "compatible": 4,
+          "verdicts": 0,
+          "full": "editing excluded first long notes publish ready shared short uncertain verify",
+          "incremental": "editing excluded first long notes publish ready shared short uncertain verify"
+        },
+        {
+          "label": "continue",
+          "active": "first notes ready shared",
+          "guidance": "",
+          "denied": false,
+          "feedback": 1,
+          "compatible": 4,
+          "verdicts": 0,
+          "full": "editing excluded first long notes publish ready shared short uncertain verify",
+          "incremental": "editing excluded first long notes publish ready shared short uncertain verify"
+        }
+      ]
+    }
+  ]
+}

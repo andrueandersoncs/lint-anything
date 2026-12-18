@@ -1,7 +1,7 @@
 {
   "isolation": [
     {
-      "n": 1,
+      "n": 2,
       "sent": 1,
       "blocked": 1,
       "fixed": 1
@@ -14,6 +14,40 @@
     }
   ],
   "parallel": 2,
+  "parallelTargets": [
+    {
+      "firstMatch": "prompt",
+      "same": false,
+      "n": 2,
+      "sent": 1,
+      "blocked": 2,
+      "fixed": 2
+    },
+    {
+      "firstMatch": "prompt",
+      "same": true,
+      "n": 1,
+      "sent": 1,
+      "blocked": 1,
+      "fixed": 1
+    },
+    {
+      "firstMatch": "proposal",
+      "same": false,
+      "n": 2,
+      "sent": 1,
+      "blocked": 2,
+      "fixed": 2
+    },
+    {
+      "firstMatch": "proposal",
+      "same": true,
+      "n": 1,
+      "sent": 1,
+      "blocked": 1,
+      "fixed": 1
+    }
+  ],
   "associations": {
     "verified": 2,
     "unresolved": 10
@@ -116,6 +150,18 @@
     "interventions": 1,
     "corrections": 0
   },
+  "consecutiveStops": {
+    "interventions": 2,
+    "settled": [
+      false,
+      true
+    ]
+  },
+  "reports": {
+    "applicable": 3,
+    "sent": 1,
+    "denied": 1
+  },
   "stop": {
     "sessionOnly": "block",
     "combined": "block",
@@ -138,11 +184,11 @@
     "liveAfterExpiry": 0
   },
   "outage": {
-    "ms": 43,
+    "ms": 44,
     "interventions": 0
   },
   "timeout": {
-    "ms": 5045,
+    "ms": 5042,
     "interventions": 0
   },
   "other": {

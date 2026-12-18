@@ -55,7 +55,8 @@ async function prompt({ event, session, transcript, start }: Hook) {
       detect(context).pipe(Effect.provide(DecisionModel.layer()), Effect.timeout("5 seconds"))
     )
     if (result) return {
-      guidance: instruction(result, session, event.text, transcript),
+      // Mint the private reference only if the combined hook uses it.
+      get guidance() { return instruction(result, session, context.prompt, transcript) },
       artifactEvidence: (result.probabilities.observable ?? 0) >= 0.6
     }
   } else if (start) {

@@ -4,7 +4,7 @@ import { corpus } from "./install.ts"
 const read = (name:string) => Bun.file(import.meta.dir+"/"+name+".json").json()
 const rules = await corpus()
 const expected:Record<string,{required:string[],optional:string[]}> = await read("expected")
-for (const [routes,scores] of [["deliveries","routing"],["conditions","condition-scores"]] as const) {
+for (const [routes,scores] of [["deliveries","routing"],["conditions","condition-scores"],["focused","focused-scores"]] as const) {
   const received: Record<string,{sent:string[],matched:string[]}> = await read(routes)
   const batches: {tokens:number,requests:number}[] = Object.values(await read(scores))
   const totals = {required:0,supplied:0,complete:0,sent:0,extra:0,withExtra:0,overflow:0,budgetOmissions:0,

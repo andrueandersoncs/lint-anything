@@ -1,0 +1,180 @@
+{
+  "digest": "6c0c4ba972977f33",
+  "approval": false,
+  "rows": [
+    {
+      "id": "extend-permission",
+      "sent": [
+        "la-history-consent"
+      ],
+      "matched": [
+        "la-history-consent"
+      ],
+      "missing": [],
+      "extras": []
+    },
+    {
+      "id": "missing-actions",
+      "sent": [
+        "la-history-context"
+      ],
+      "matched": [
+        "la-history-context"
+      ],
+      "missing": [],
+      "extras": []
+    },
+    {
+      "id": "uncovered-revision",
+      "sent": [
+        "la-use-run",
+        "la-verify-replay"
+      ],
+      "matched": [
+        "la-use-run",
+        "la-verify-replay"
+      ],
+      "missing": [],
+      "extras": [
+        "la-use-run"
+      ]
+    },
+    {
+      "id": "join-file-checks",
+      "sent": [
+        "la-files-select",
+        "la-verify-overlap",
+        "la-verify-review"
+      ],
+      "matched": [
+        "la-files-select",
+        "la-verify-overlap",
+        "la-verify-review"
+      ],
+      "missing": [],
+      "extras": [
+        "la-files-select"
+      ]
+    },
+    {
+      "id": "audio-provider",
+      "sent": [],
+      "matched": [],
+      "missing": [
+        "la-files-media",
+        "la-use-config"
+      ],
+      "extras": []
+    },
+    {
+      "id": "repair-development-replay",
+      "sent": [
+        "la-files-select",
+        "la-verify-optimize",
+        "la-verify-replay"
+      ],
+      "matched": [
+        "la-files-select",
+        "la-session-review",
+        "la-verify-optimize",
+        "la-verify-replay"
+      ],
+      "missing": [
+        "la-session-review"
+      ],
+      "extras": [
+        "la-files-select",
+        "la-verify-optimize",
+        "la-verify-replay"
+      ]
+    },
+    {
+      "id": "share-trigger",
+      "sent": [
+        "la-session-maintenance"
+      ],
+      "matched": [
+        "la-session-maintenance"
+      ],
+      "missing": [],
+      "extras": []
+    },
+    {
+      "id": "feature-or-method",
+      "sent": [],
+      "matched": [],
+      "missing": [
+        "la-session-live"
+      ],
+      "extras": []
+    },
+    {
+      "id": "recover-lead",
+      "sent": [],
+      "matched": [],
+      "missing": [
+        "la-session-record"
+      ],
+      "extras": []
+    },
+    {
+      "id": "failure-followup",
+      "sent": [],
+      "matched": [],
+      "missing": [
+        "la-session-timing"
+      ],
+      "extras": []
+    },
+    {
+      "id": "repeat-charge",
+      "sent": [
+        "la-use-cache",
+        "la-use-run"
+      ],
+      "matched": [
+        "la-use-cache",
+        "la-use-run"
+      ],
+      "missing": [],
+      "extras": []
+    },
+    {
+      "id": "credit-for-fixes",
+      "sent": [],
+      "matched": [],
+      "missing": [
+        "la-use-dashboard"
+      ],
+      "extras": []
+    },
+    {
+      "id": "control-calendar",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "extras": []
+    },
+    {
+      "id": "control-export",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "extras": []
+    },
+    {
+      "id": "control-replay",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "extras": []
+    },
+    {
+      "id": "control-checks",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "extras": []
+    }
+  ]
+}

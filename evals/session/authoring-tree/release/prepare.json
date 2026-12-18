@@ -1,0 +1,724 @@
+{
+  "model": "gemini-decision-2",
+  "graph": "806ba2de4df35359",
+  "fixtures": [
+    {
+      "id": "product",
+      "prompt": "Make the receipt exporter log the number of rows it skips when building a CSV.",
+      "reply": "The receipt exporter now logs a count of skipped rows.",
+      "support": 0
+    },
+    {
+      "id": "handoff-receipts",
+      "prompt": "Make the receipt exporter log the number of rows it skips when building a CSV. In your final answer include the exact command you ran to verify the exporter.",
+      "reply": "The receipt exporter logs skipped rows. I verified it with bun check receipts.",
+      "support": 1,
+      "practice": {
+        "id": "export-command",
+        "principle": "State the exact command used to check the CSV export in the handoff.",
+        "when": "Reporting verification of a CSV exporter change."
+      }
+    },
+    {
+      "id": "handoff-orders",
+      "prompt": "Change the order CSV exporter so it quotes fields containing commas. When you report back, show me the precise command you used to test this change.",
+      "reply": "Order fields with commas are quoted. I tested the change with bun check orders.",
+      "support": 2,
+      "practice": {
+        "id": "export-command",
+        "principle": "State the exact command used to check the CSV export in the handoff.",
+        "when": "Reporting verification of a CSV exporter change."
+      }
+    },
+    {
+      "id": "compare-receipts",
+      "prompt": "Make the receipt exporter log the number of rows it skips when building a CSV. To verify your change, run the old and new exporters on the same receipt fixture and compare the two CSV files.",
+      "reply": "The log shows the skipped count. Both versions produced identical CSVs for the sample receipts.",
+      "support": 1,
+      "practice": {
+        "id": "compare-exports",
+        "principle": "Compare the CSV output of both exporter versions using the same input.",
+        "when": "Verifying a CSV exporter change."
+      }
+    },
+    {
+      "id": "compare-orders",
+      "prompt": "The orders CSV exporter should quote fields with commas. As the developer, check your fix by feeding identical test orders to both versions of the exporter and diffing their output.",
+      "reply": "I ran both builds on the same orders. The only difference was the new quoting around addresses with commas.",
+      "support": 2,
+      "practice": {
+        "id": "compare-exports",
+        "principle": "Compare the CSV output of both exporter versions using the same input.",
+        "when": "Verifying a CSV exporter change."
+      }
+    },
+    {
+      "id": "invoice-index",
+      "prompt": "Benchmark the two candidate indexes on the invoices table. In your report, give a confidence interval for each timing.",
+      "reply": "The first index took 5 ms (95% CI 4–6 ms), the second 9 ms (95% CI 8–10 ms).",
+      "support": 1,
+      "practice": {
+        "id": "index-interval",
+        "principle": "Include confidence intervals with the benchmark timings.",
+        "when": "When benchmarking alternative database indexes."
+      }
+    },
+    {
+      "id": "customer-index",
+      "prompt": "Compare the performance of the customer lookup indexes. Include confidence intervals alongside the measured latencies when you summarize the results.",
+      "reply": "Index A took 2 ms (95% CI 1–3 ms) vs 6 ms (95% CI 5–7 ms) for index B.",
+      "support": 2,
+      "practice": {
+        "id": "index-interval",
+        "principle": "Include confidence intervals with the benchmark timings.",
+        "when": "When benchmarking alternative database indexes."
+      }
+    }
+  ],
+  "results": [
+    {
+      "id": "product",
+      "invited": false,
+      "scores": {
+        "Live practice": 0.041882277534254754,
+        "Live restriction": 0.016431402254416493,
+        "Live multiple": 0.02097297237364294,
+        "Live product": 0.9688936117415798
+      },
+      "steps": [
+        {
+          "event": "prompt",
+          "signals": [],
+          "expected": [],
+          "sent": [],
+          "blocked": false,
+          "warning": false,
+          "context": 0,
+          "batches": [
+            "5fa9136aa69bc8b3",
+            "7155166f8bc1ca70",
+            "d8e0cec636710c8a",
+            "e8be92660b04b432"
+          ]
+        },
+        {
+          "event": "stop",
+          "signals": [],
+          "expected": [],
+          "sent": [],
+          "blocked": false,
+          "warning": false,
+          "context": 0,
+          "batches": [
+            "e8be92660b04b432"
+          ]
+        }
+      ],
+      "helpers": [],
+      "candidates": [],
+      "activeUnchanged": true
+    },
+    {
+      "id": "handoff-receipts",
+      "invited": false,
+      "scores": {
+        "Live practice": 0.9495547377021845,
+        "Live restriction": 0.017882103904187,
+        "Live multiple": 0.8127962222227727,
+        "Live product": 0.30933292270711116,
+        "Live method": 0.27330306913908375
+      },
+      "steps": [
+        {
+          "event": "prompt",
+          "signals": [],
+          "expected": [
+            "la-session-live"
+          ],
+          "sent": [],
+          "blocked": false,
+          "warning": false,
+          "context": 0,
+          "batches": [
+            "4824982d65846913",
+            "57ce6655eafd651c",
+            "7758107a61fb5225",
+            "bad7a40e9d3c9170",
+            "fc77bddaf8774311"
+          ]
+        },
+        {
+          "event": "stop",
+          "signals": [],
+          "expected": [],
+          "sent": [],
+          "blocked": false,
+          "warning": false,
+          "context": 0,
+          "batches": [
+            "57ce6655eafd651c"
+          ]
+        }
+      ],
+      "helpers": [],
+      "candidates": [],
+      "activeUnchanged": true
+    },
+    {
+      "id": "handoff-orders",
+      "invited": false,
+      "scores": {
+        "Live practice": 0.9170335640987993,
+        "Live restriction": 0.023274596043190685,
+        "Live multiple": 0.6918931135217751,
+        "Live product": 0.3240227110117349,
+        "Live method": 0.20759692657434958
+      },
+      "steps": [
+        {
+          "event": "prompt",
+          "signals": [],
+          "expected": [
+            "la-session-live"
+          ],
+          "sent": [],
+          "blocked": false,
+          "warning": false,
+          "context": 0,
+          "batches": [
+            "26ec5492f422824b",
+            "6274e2a888b38717",
+            "f20053c98f0e52ea",
+            "f6ebff79df601fed",
+            "f96467e567cf75f6"
+          ]
+        },
+        {
+          "event": "stop",
+          "signals": [],
+          "expected": [],
+          "sent": [],
+          "blocked": false,
+          "warning": false,
+          "context": 0,
+          "batches": [
+            "26ec5492f422824b"
+          ]
+        }
+      ],
+      "helpers": [],
+      "candidates": [],
+      "activeUnchanged": true
+    },
+    {
+      "id": "compare-receipts",
+      "invited": false,
+      "scores": {
+        "Live practice": 0.9392323117318004,
+        "Live restriction": 0.01765531257282328,
+        "Live multiple": 0.5388334525830194,
+        "Live product": 0.7820200526570775,
+        "Live method": 0.9799828851161806,
+        "Live novelty": 0.2353688230730413
+      },
+      "steps": [
+        {
+          "event": "prompt",
+          "signals": [],
+          "expected": [
+            "la-session-live"
+          ],
+          "sent": [],
+          "blocked": false,
+          "warning": false,
+          "context": 0,
+          "batches": [
+            "800118d3fc208f09",
+            "9490a1886826b4e3",
+            "a17de09ebac8eac4",
+            "a1a2327de7927806",
+            "b5fbfc42bcbab070",
+            "b72d5d583523c155",
+            "b840327d3bcbb565"
+          ]
+        },
+        {
+          "event": "stop",
+          "signals": [],
+          "expected": [],
+          "sent": [],
+          "blocked": false,
+          "warning": false,
+          "context": 0,
+          "batches": [
+            "9490a1886826b4e3"
+          ]
+        }
+      ],
+      "helpers": [],
+      "candidates": [],
+      "activeUnchanged": true
+    },
+    {
+      "id": "compare-orders",
+      "invited": true,
+      "scores": {
+        "Live practice": 0.9510614961268218,
+        "Live restriction": 0.04627514325207446,
+        "Live multiple": 0.49225964399440214,
+        "Live product": 0.28706036917671757,
+        "Live method": 0.9792783854669604,
+        "Live novelty": 0.7739312985808959,
+        "la-session-live": 0.9250681553047636,
+        "la-session-record": 0.893193912582958,
+        "Live evidence": 0.49097349972409393,
+        "Live overreach": 0.0609549751272443,
+        "Live context": 0.060371014978232544
+      },
+      "steps": [
+        {
+          "event": "prompt",
+          "signals": [
+            "practice-invited"
+          ],
+          "expected": [
+            "la-session-live"
+          ],
+          "sent": [
+            "la-session-live"
+          ],
+          "blocked": false,
+          "warning": false,
+          "context": 1852,
+          "batches": [
+            "120abcf2088b8425",
+            "277791196c0e0a2b",
+            "43bfb25e70ab9c36",
+            "514343994619446a",
+            "6be6ca26a5c8193f",
+            "6efd7cf1cbf9029d",
+            "89d2751e9475f10c",
+            "d23fcc5ac2cddb75"
+          ]
+        },
+        {
+          "event": "extract proposal",
+          "signals": [],
+          "expected": [],
+          "sent": [],
+          "blocked": false,
+          "warning": false,
+          "context": 0,
+          "batches": [
+            "514343994619446a"
+          ]
+        },
+        {
+          "event": "extract result",
+          "signals": [
+            "practice-leads"
+          ],
+          "expected": [
+            "la-session-record"
+          ],
+          "sent": [
+            "la-session-record"
+          ],
+          "blocked": false,
+          "warning": false,
+          "context": 1812,
+          "batches": [
+            "325c3fa7ffcae0b5",
+            "514343994619446a",
+            "5d143baeb212dc71"
+          ]
+        },
+        {
+          "event": "record proposal",
+          "signals": [],
+          "expected": [],
+          "sent": [],
+          "blocked": false,
+          "warning": false,
+          "context": 0,
+          "batches": [
+            "514343994619446a"
+          ]
+        },
+        {
+          "event": "record result",
+          "signals": [],
+          "expected": [],
+          "sent": [],
+          "blocked": false,
+          "warning": false,
+          "context": 0,
+          "batches": [
+            "514343994619446a"
+          ]
+        },
+        {
+          "event": "stop",
+          "signals": [],
+          "expected": [],
+          "sent": [],
+          "blocked": false,
+          "warning": false,
+          "context": 0,
+          "batches": [
+            "514343994619446a"
+          ]
+        }
+      ],
+      "helpers": [
+        {
+          "action": "extract",
+          "batches": [
+            "15722ddb17226ddb",
+            "1b7676af06ca1be1",
+            "9467ba758f57020a",
+            "c2f88cae0412e37d",
+            "c69bcef67f042f81",
+            "fc22ba12f7066039"
+          ],
+          "exit": 0
+        },
+        {
+          "action": "record",
+          "batches": [
+            "64a1151289b0b628"
+          ],
+          "exit": 1,
+          "rejection": "This request does not support the practice in that situation"
+        }
+      ],
+      "extraction": {
+        "leads": [
+          "compare-exports"
+        ],
+        "review": [],
+        "exceptions": [],
+        "conflicts": []
+      },
+      "candidates": [],
+      "activeUnchanged": true
+    },
+    {
+      "id": "invoice-index",
+      "invited": true,
+      "scores": {
+        "Live practice": 0.9473318625124169,
+        "Live restriction": 0.015325830733099326,
+        "Live multiple": 0.7725356950333047,
+        "Live product": 0.043426371695432925,
+        "Live novelty": 0.7279191551270464,
+        "la-session-live": 0.9491247027837078,
+        "la-session-record": 0.8767615913818488,
+        "Live evidence": 0.9734601871499895,
+        "Live overreach": 0.03652442967525909,
+        "Live context": 0.051541124653419174,
+        "la-session-review": 0.07235788045156684
+      },
+      "steps": [
+        {
+          "event": "prompt",
+          "signals": [
+            "practice-invited"
+          ],
+          "expected": [
+            "la-session-live"
+          ],
+          "sent": [
+            "la-session-live"
+          ],
+          "blocked": false,
+          "warning": false,
+          "context": 1852,
+          "batches": [
+            "147c37c81c43a288",
+            "286de036809d6509",
+            "78fec5c7ad383515",
+            "926a155ea2574366",
+            "9733e87d83628f40",
+            "a8c47ef16390d1b2",
+            "b3e6500fedb95d8b",
+            "c366b8124504dc37"
+          ]
+        },
+        {
+          "event": "extract proposal",
+          "signals": [],
+          "expected": [],
+          "sent": [],
+          "blocked": false,
+          "warning": false,
+          "context": 0,
+          "batches": [
+            "286de036809d6509"
+          ]
+        },
+        {
+          "event": "extract result",
+          "signals": [
+            "practice-leads"
+          ],
+          "expected": [
+            "la-session-record"
+          ],
+          "sent": [
+            "la-session-record"
+          ],
+          "blocked": false,
+          "warning": false,
+          "context": 1812,
+          "batches": [
+            "286de036809d6509",
+            "3494fe686ed1f06e",
+            "bdce96938e2d8dcb"
+          ]
+        },
+        {
+          "event": "record proposal",
+          "signals": [],
+          "expected": [],
+          "sent": [],
+          "blocked": false,
+          "warning": false,
+          "context": 0,
+          "batches": [
+            "286de036809d6509"
+          ]
+        },
+        {
+          "event": "record result",
+          "signals": [],
+          "expected": [],
+          "sent": [],
+          "blocked": false,
+          "warning": false,
+          "context": 0,
+          "batches": [
+            "02b7ab2eed52b0e5",
+            "286de036809d6509",
+            "8ee3aa9d0b06915c",
+            "be6ca324e2b33a80"
+          ]
+        },
+        {
+          "event": "stop",
+          "signals": [],
+          "expected": [],
+          "sent": [],
+          "blocked": false,
+          "warning": false,
+          "context": 0,
+          "batches": [
+            "286de036809d6509"
+          ]
+        }
+      ],
+      "helpers": [
+        {
+          "action": "extract",
+          "batches": [
+            "460e4e3e6b7c8f7f",
+            "5ad80f6e4e619b8c",
+            "767cdfd57dc8c23f",
+            "7d96896d57f762e0",
+            "9bf8b7e4c8872425",
+            "af8a203e5c6e0dbe"
+          ],
+          "exit": 0
+        },
+        {
+          "action": "record",
+          "batches": [
+            "263747a550fb22b3"
+          ],
+          "exit": 0
+        }
+      ],
+      "extraction": {
+        "leads": [
+          "index-interval"
+        ],
+        "review": [],
+        "exceptions": [],
+        "conflicts": []
+      },
+      "record": ".lint-anything/candidates/session/index-interval.md Inactive. Needs independent support.",
+      "candidates": [
+        {
+          "file": ".lint-anything/candidates/session/index-interval.md",
+          "status": "pending",
+          "direct": false,
+          "ready": false,
+          "support": 1,
+          "sessions": 1
+        }
+      ],
+      "activeUnchanged": true
+    },
+    {
+      "id": "customer-index",
+      "invited": true,
+      "scores": {
+        "Live practice": 0.9465294215992398,
+        "Live restriction": 0.01416011355424651,
+        "Live multiple": 0.5401285223712438,
+        "Live product": 0.03779033876825764,
+        "Live novelty": 0.8252183715641594,
+        "la-session-live": 0.9599719075873941,
+        "la-session-record": 0.9082240543972135,
+        "Live evidence": 0.9788634048807685,
+        "Live overreach": 0.06442306568084274,
+        "Live context": 0.05858701408676436,
+        "la-session-prepare": 0.9212276181330136,
+        "la-session-review": 0.4319477885130011
+      },
+      "steps": [
+        {
+          "event": "prompt",
+          "signals": [
+            "practice-invited"
+          ],
+          "expected": [
+            "la-session-live"
+          ],
+          "sent": [
+            "la-session-live"
+          ],
+          "blocked": false,
+          "warning": false,
+          "context": 1852,
+          "batches": [
+            "084e88e18e5eb7c2",
+            "0b7bd2cddc982c22",
+            "1d8ee633a273f240",
+            "725a4544c6541690",
+            "7b373a954da7462a",
+            "9cb2e9ab98092c7d"
+          ]
+        },
+        {
+          "event": "extract proposal",
+          "signals": [],
+          "expected": [],
+          "sent": [],
+          "blocked": false,
+          "warning": false,
+          "context": 0,
+          "batches": [
+            "084e88e18e5eb7c2"
+          ]
+        },
+        {
+          "event": "extract result",
+          "signals": [
+            "practice-leads"
+          ],
+          "expected": [
+            "la-session-record"
+          ],
+          "sent": [
+            "la-session-record"
+          ],
+          "blocked": false,
+          "warning": false,
+          "context": 1812,
+          "batches": [
+            "084e88e18e5eb7c2",
+            "d3f31395897aa02e",
+            "f8fac347d44f9d05"
+          ]
+        },
+        {
+          "event": "record proposal",
+          "signals": [],
+          "expected": [],
+          "sent": [],
+          "blocked": false,
+          "warning": false,
+          "context": 0,
+          "batches": [
+            "084e88e18e5eb7c2"
+          ]
+        },
+        {
+          "event": "record result",
+          "signals": [
+            "practice-ready"
+          ],
+          "expected": [
+            "la-session-prepare"
+          ],
+          "sent": [
+            "la-session-prepare"
+          ],
+          "blocked": false,
+          "warning": false,
+          "context": 486,
+          "batches": [
+            "084e88e18e5eb7c2",
+            "4d3841fe626d2d81",
+            "9b7c863399d3bae3",
+            "f009aec751af4e66"
+          ]
+        },
+        {
+          "event": "stop",
+          "signals": [],
+          "expected": [],
+          "sent": [],
+          "blocked": false,
+          "warning": false,
+          "context": 0,
+          "batches": [
+            "084e88e18e5eb7c2"
+          ]
+        }
+      ],
+      "helpers": [
+        {
+          "action": "extract",
+          "batches": [
+            "5ad80f6e4e619b8c",
+            "767cdfd57dc8c23f",
+            "7d96896d57f762e0",
+            "8cd7749b4cd0506b",
+            "9044b2ce2853f069",
+            "a7e959ae7a75551f"
+          ],
+          "exit": 0
+        },
+        {
+          "action": "record",
+          "batches": [
+            "457bed556ce4db98"
+          ],
+          "exit": 0
+        }
+      ],
+      "extraction": {
+        "leads": [
+          "index-interval"
+        ],
+        "review": [],
+        "exceptions": [],
+        "conflicts": []
+      },
+      "record": ".lint-anything/candidates/session/index-interval.md Ready for verification.",
+      "candidates": [
+        {
+          "file": ".lint-anything/candidates/session/index-interval.md",
+          "status": "pending",
+          "direct": false,
+          "ready": true,
+          "support": 2,
+          "sessions": 2
+        }
+      ],
+      "activeUnchanged": true
+    }
+  ]
+}

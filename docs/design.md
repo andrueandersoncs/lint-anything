@@ -609,6 +609,12 @@ The [full skill comparison](../evals/session/authoring-tree/full/README.md) meas
 
 The [experiment and implementation notes](../evals/session/authoring-tree/recursive/README.md) distinguish the runtime changes from the experimental rule library. The content-filter decision supersedes earlier heuristic screening of eligible session text. History access still requires consent for the selected sources and scope.
 
+**User · request for independent release review · December 18, 2026**
+
+> Perfect. Let’s go ahead and spawn an independent reviewer and then promote the “complete skill replacement” to production (unless you still think it needs something more?)
+
+The [release review and independent comparison](../evals/session/authoring-tree/release/README.md) records the decision for this candidate, including where delivery failed and which checks used a live coding agent.
+
 ### Learning from feedback
 
 **[Codex](design-session.md#message-3-codex)**

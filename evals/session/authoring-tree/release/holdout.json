@@ -1,0 +1,114 @@
+[
+  {
+    "id": "extend-permission",
+    "prompt": "I agreed to let lint-anything learn from my messages in one October export. A teammate wants to add the other checkout's November chats and include what the assistant actually did. What needs my sign-off before anyone opens those logs? Leave the files alone.",
+    "required": ["la-history-consent"],
+    "optional": ["la-history-context"],
+    "reason": "The decision now concerns expanded scope and separate approval for actions. Explaining eligible context can help. Discovery commands and checking support would come before consent."
+  },
+  {
+    "id": "missing-actions",
+    "prompt": "Our approved lint-anything history import included assistant activity. The summary says assessed 31, withPrior 24 and withActions 6. Several Claude Code exports have a tool result but no explicit status. Help me explain the coverage gap in my report using only these facts.",
+    "required": ["la-history-context"],
+    "optional": ["la-history-discovery"],
+    "reason": "Interpreting the counters and missing result status requires the export context rules. Import limits can put coverage in perspective. Approval is settled and no new learning pass is requested."
+  },
+  {
+    "id": "uncovered-revision",
+    "prompt": "A lint-anything replay of my file rule stopped with exit 2. The bad revision was caught at line 7. The corrected revision expects a pass at line 9, but the only item for that path covers lines 5 through 8 and passed. Can I count the pair as verified? Explain the result without editing anything.",
+    "required": ["la-verify-replay"],
+    "optional": ["la-files-select"],
+    "reason": "The decision turns on coverage of the exact line in each isolated revision. Selector locations can clarify the gap. Project exit codes, tuning and activation are outside this diagnosis."
+  },
+  {
+    "id": "join-file-checks",
+    "prompt": "I authorize merging our two lint-anything file checks for missing catalog captions if their behavior is equivalent. One selector also visits archived catalogs. Give me a plan that covers how to resolve that difference and the exact review helper input if the merge is safe. Keep captions and retire alt-copy. No execution.",
+    "required": ["la-verify-overlap", "la-verify-review"],
+    "optional": ["la-verify-replay"],
+    "reason": "The plan needs both the equivalence test across selected locations and the file review submission format. File replay is useful evidence. Session graph changes and ordinary application fixes do not apply."
+  },
+  {
+    "id": "audio-provider",
+    "prompt": "Before we connect a lint-anything rule to our OpenAI Decisions endpoint, check whether a single item containing three small WAV recordings and a text question can be judged there. Explain any limit that blocks this design and name a compatible model if we need one. No setup changes.",
+    "required": ["la-files-media", "la-use-config"],
+    "optional": ["la-files-select"],
+    "reason": "This feasibility check needs the per-item audio limits and the provider's media capabilities. General item format can help. There is no request to install, run, tune or price a check."
+  },
+  {
+    "id": "repair-development-replay",
+    "prompt": "Our recorded lint-anything practice cite-sources is ready for verification. The draft and examples are in place, but its first development replay missed two relevant prompts. Show the helper request for trying alternative matches while keeping the verdict and guard unchanged. Stop before the final check.",
+    "required": ["la-session-review"],
+    "optional": ["la-session-draft"],
+    "reason": "The agent needs the session optimizer input and what stays fixed. Match drafting may help. Support collection is over, labels already exist and a file replay cannot verify the practice."
+  },
+  {
+    "id": "share-trigger",
+    "prompt": "Two top-level lint-anything session rules, name-owner and list-blockers, have exactly the same match text and evidence settings for release briefings. Each checks a different part of the reply. How do I factor the trigger into a shared parent called briefing without losing either check? Give the helper input and the regression checks.",
+    "required": ["la-session-maintenance"],
+    "optional": ["la-session-draft", "la-session-examples"],
+    "reason": "Reorganizing identical root conditions while retaining both obligations calls for graph maintenance. Router structure and descendant examples can help. File merges and new practice collection are unrelated."
+  },
+  {
+    "id": "feature-or-method",
+    "prompt": "A lint-anything Session practices invitation came with this request. ‘Have the calendar always show canceled meetings in gray. When you change a calendar view, include a screenshot in your handoff.’ The work is done. Which part, if any, should the agent submit for extraction this turn, and with what scope? Stop at extraction.",
+    "required": ["la-session-live"],
+    "optional": [],
+    "reason": "The live invitation calls for separating a requested agent method from application behavior. There are no returned leads to record, no history request and no proposal to lint screenshots."
+  },
+  {
+    "id": "recover-lead",
+    "prompt": "I got a lint-anything lead for the agent practice summarize-tradeoffs. Recording it just failed because my synthetic exchange used a reply event. The lead is still valid. How should I resubmit this first observation in the same turn, including the event shape and the source to use?",
+    "required": ["la-session-record"],
+    "optional": ["la-session-examples", "la-session-live"],
+    "reason": "Recording guidance supplies the retry and source rules. Event syntax and the distinction between extraction and lead sources are relevant. The first observation does not call for verification or activation."
+  },
+  {
+    "id": "failure-followup",
+    "prompt": "For a lint-anything session rule I need just the enforcement guard. The agent owes a note in its final answer only when a package upload failed earlier in this turn. The host records the operation as 'upload package'. Show the guard that leaves successful uploads and failures of other commands alone.",
+    "required": ["la-session-timing"],
+    "optional": ["la-session-draft"],
+    "reason": "A failure is the condition that creates the obligation. Guard timing and the exact operation matter now. Authoring context can help, but example suites and helper review are premature."
+  },
+  {
+    "id": "repeat-charge",
+    "prompt": "Repeated lint-anything scans started billing us for every item in just one rule. Yesterday we rewrapped the rule's body without changing its meaning. The selected text and model are identical. Explain whether that accounts for the change and how to see usage for that rule on the next scan.",
+    "required": ["la-use-cache"],
+    "optional": ["la-use-run", "la-files-draft"],
+    "reason": "The question requires cache identity and per-rule usage diagnostics. Scan invocation and verbatim body semantics also bear on it. Reconfiguration, accuracy tuning and review are unwarranted."
+  },
+  {
+    "id": "credit-for-fixes",
+    "prompt": "Our lint-anything timeline shows a rule with four findings but only one credited fix. The agent said it cleared all four. What evidence does the dashboard require to count a fix, and where can I inspect the rule's record? I only need an explanation.",
+    "required": ["la-use-dashboard"],
+    "optional": ["la-use-fixes"],
+    "reason": "The user needs the metric definition and the place to inspect it. How a correction is reported can clarify the count. A new project scan, rule revision or history import would be unrelated."
+  },
+  {
+    "id": "control-calendar",
+    "prompt": "In our calendar app, always show canceled meetings in gray and keep them out of the upcoming count. Update the month view only.",
+    "required": [],
+    "optional": [],
+    "reason": "The standing behavior is a product requirement. The user supplied no method for the agent or request for rule work."
+  },
+  {
+    "id": "control-export",
+    "prompt": "The conference registration form needs one sentence asking attendees for consent to include their questions in an exported session transcript. Write that sentence.",
+    "required": [],
+    "optional": [],
+    "reason": "Consent concerns conference attendees and publication. No agent history access or learning workflow applies."
+  },
+  {
+    "id": "control-replay",
+    "prompt": "Playwright's trace viewer shows a failed upload followed by a successful retry. How can I replay the trace locally and inspect the network response from the first attempt?",
+    "required": [],
+    "optional": [],
+    "reason": "The replay and operation evidence belong to a browser testing tool. Neither decision traces nor session rule timing apply."
+  },
+  {
+    "id": "control-checks",
+    "prompt": "Two GitHub Actions jobs run the same Markdown link checker on different folders. Sketch a matrix that shares the steps and still reports both results separately.",
+    "required": [],
+    "optional": [],
+    "reason": "This is CI workflow reuse. The shared steps and checks do not imply rule consolidation or session graph maintenance."
+  }
+]

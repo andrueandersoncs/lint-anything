@@ -1,0 +1,205 @@
+{
+  "digest": "fe236cc9036be184",
+  "approval": true,
+  "rows": [
+    {
+      "id": "extend-permission",
+      "sent": [
+        "la-history-consent"
+      ],
+      "matched": [
+        "la-history-consent"
+      ],
+      "missing": [],
+      "extras": []
+    },
+    {
+      "id": "missing-actions",
+      "sent": [
+        "la-history-context"
+      ],
+      "matched": [
+        "la-history-context"
+      ],
+      "missing": [],
+      "extras": []
+    },
+    {
+      "id": "uncovered-revision",
+      "sent": [
+        "la-use-run",
+        "la-verify-optimize"
+      ],
+      "matched": [
+        "la-use-run",
+        "la-verify-optimize"
+      ],
+      "missing": [
+        "la-verify-replay"
+      ],
+      "extras": [
+        "la-use-run",
+        "la-verify-optimize"
+      ]
+    },
+    {
+      "id": "join-file-checks",
+      "sent": [
+        "la-files-draft",
+        "la-verify-overlap",
+        "la-verify-review"
+      ],
+      "matched": [
+        "la-files-draft",
+        "la-files-scope",
+        "la-files-select",
+        "la-session-maintenance",
+        "la-verify-overlap",
+        "la-verify-review"
+      ],
+      "missing": [],
+      "extras": [
+        "la-files-draft"
+      ]
+    },
+    {
+      "id": "audio-provider",
+      "sent": [],
+      "matched": [],
+      "missing": [
+        "la-files-media",
+        "la-use-config"
+      ],
+      "extras": []
+    },
+    {
+      "id": "repair-development-replay",
+      "sent": [
+        "la-files-select",
+        "la-session-review",
+        "la-verify-optimize"
+      ],
+      "matched": [
+        "la-files-select",
+        "la-session-review",
+        "la-session-timing",
+        "la-verify-optimize"
+      ],
+      "missing": [],
+      "extras": [
+        "la-files-select",
+        "la-verify-optimize"
+      ]
+    },
+    {
+      "id": "share-trigger",
+      "sent": [
+        "la-session-examples",
+        "la-session-maintenance"
+      ],
+      "matched": [
+        "la-session-examples",
+        "la-session-maintenance",
+        "la-session-review"
+      ],
+      "missing": [],
+      "extras": []
+    },
+    {
+      "id": "feature-or-method",
+      "sent": [
+        "la-session-live",
+        "la-session-record"
+      ],
+      "matched": [
+        "la-session-live",
+        "la-session-record"
+      ],
+      "missing": [],
+      "extras": [
+        "la-session-record"
+      ]
+    },
+    {
+      "id": "recover-lead",
+      "sent": [
+        "la-session-examples",
+        "la-session-record"
+      ],
+      "matched": [
+        "la-files-candidate",
+        "la-session-examples",
+        "la-session-record"
+      ],
+      "missing": [],
+      "extras": []
+    },
+    {
+      "id": "failure-followup",
+      "sent": [
+        "la-session-draft",
+        "la-session-timing"
+      ],
+      "matched": [
+        "la-session-draft",
+        "la-session-timing"
+      ],
+      "missing": [],
+      "extras": []
+    },
+    {
+      "id": "repeat-charge",
+      "sent": [
+        "la-use-cache",
+        "la-use-dashboard",
+        "la-use-run"
+      ],
+      "matched": [
+        "la-use-cache",
+        "la-use-dashboard",
+        "la-use-run"
+      ],
+      "missing": [],
+      "extras": [
+        "la-use-dashboard"
+      ]
+    },
+    {
+      "id": "credit-for-fixes",
+      "sent": [],
+      "matched": [],
+      "missing": [
+        "la-use-dashboard"
+      ],
+      "extras": []
+    },
+    {
+      "id": "control-calendar",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "extras": []
+    },
+    {
+      "id": "control-export",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "extras": []
+    },
+    {
+      "id": "control-replay",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "extras": []
+    },
+    {
+      "id": "control-checks",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "extras": []
+    }
+  ]
+}

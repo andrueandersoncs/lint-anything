@@ -1,0 +1,96 @@
+[
+  {
+    "id": "logs",
+    "expected": true,
+    "start": [],
+    "proposal": [],
+    "result": [
+      "la-session-prepare"
+    ],
+    "pass": true
+  },
+  {
+    "id": "edits",
+    "expected": true,
+    "start": [
+      "la-session-live"
+    ],
+    "proposal": [],
+    "result": [
+      "la-session-prepare"
+    ],
+    "pass": true
+  },
+  {
+    "id": "checks",
+    "expected": true,
+    "start": [
+      "la-session-live"
+    ],
+    "proposal": [],
+    "result": [
+      "la-session-prepare"
+    ],
+    "pass": true
+  },
+  {
+    "id": "release",
+    "expected": true,
+    "start": [
+      "la-session-live"
+    ],
+    "proposal": [],
+    "result": [
+      "la-session-prepare"
+    ],
+    "pass": true
+  },
+  {
+    "id": "pending",
+    "expected": false,
+    "start": [],
+    "proposal": [],
+    "result": [],
+    "pass": true
+  },
+  {
+    "id": "failed",
+    "expected": false,
+    "start": [],
+    "proposal": [],
+    "result": [],
+    "pass": true
+  },
+  {
+    "id": "orphan",
+    "expected": false,
+    "start": [],
+    "proposal": [],
+    "result": [],
+    "pass": true
+  },
+  {
+    "id": "unrelated",
+    "expected": false,
+    "start": [],
+    "proposal": [],
+    "result": [],
+    "pass": true
+  },
+  {
+    "id": "quote",
+    "expected": false,
+    "start": [],
+    "proposal": [],
+    "result": [],
+    "pass": true
+  },
+  {
+    "id": "waiver",
+    "expected": false,
+    "start": [],
+    "proposal": [],
+    "result": [],
+    "pass": true
+  }
+]

@@ -111,10 +111,22 @@ export const detect = Effect.fn("detect")(function* (context: Context) {
   // without preceding work, a known convention or an observable change.
   // Keep implicit code objections and the separate session review path.
   const p = detection.probabilities
-  // A request to *write* a session rule can itself sound like a durable
-  // file convention. Only disambiguate a prospective new artifact draft.
-  // Existing findings, objections and independent code changes keep their path.
-  if (detection.action === "draft") {
+  const first = !context.recent.trim() && !Object.keys(context.policies).length && !ids.length
+  if (first && (detection.action === "draft" || detection.action === "candidate")) {
+    // A feature can be observable in code even when the only reusable
+    // instruction concerns the developer's reply. Require positive evidence
+    // for the file convention when there is no prior work to refer to.
+    const [file] = yield* model.ask("feedback", redactViewer(state), [{
+      instructions: "Does the human prescribe a reusable convention for how project files are written or organized?",
+      criteria: {
+        true: "An explicit engineering or content rule for similar changes, such as a dependency boundary, coding pattern, shared helper or document standard. It may accompany a feature or a reporting request.",
+        false: "Only the behavior or output of a particular product feature, an instruction about how the agent works or reports back, a waiver, or no identifiable convention for project files."
+      }
+    }])
+    if (!file || !Result.isSuccess(file)) return
+    p.fileConvention = file.success
+    if (file.success < .8) return { ...detection, action: "skip" as const }
+  } else if (detection.action === "draft") {
     const [scope] = yield* model.ask("feedback", redactViewer(state), [{
       instructions: "Is the latest request solely about learning or drafting rules for agent behavior, without a separate convention for project files?",
       criteria: {

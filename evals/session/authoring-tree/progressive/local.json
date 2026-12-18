@@ -1,0 +1,14 @@
+[
+  "In the invoice preview, use our shared formatMoney helper here instead of stitching together the currency sign and a rounded number. The two views are already drifting.",
+  "Please move the eligibility check out of the renewal button and into the membership service. The button shouldn't need to know how a grace period works.",
+  "In the shipment test, check the package status we get back instead of counting calls to the private update method. Renaming that method shouldn't break the test.",
+  "For the retry in the weather importer, take the delay from the existing retry policy. That inline 5000 is another copy of the same setting.",
+  "Use the existing error wrapper for this upload failure so the original cause survives. Replacing it with a fresh Error loses the useful part.",
+  "In the handbook's enrollment example, link to the fee schedule instead of copying the table here. We missed this second copy at the last price change.",
+  "Why is the checkout component importing the payment vendor's SDK directly? We put the gateway adapter there to keep vendor details out of the UI.",
+  "We're passing a boolean to saveDraft to make it publish the article instead? Those are two completely different operations.",
+  "Another hand-written parser for account IDs in the export job? We already have parseAccountId in the domain package and this copy accepts a different format.",
+  "The cache test is sleeping for two real seconds again. Isn't avoiding that wait exactly why we inject a clock?",
+  "You've put the new email subject directly in the template. How are translators supposed to find it if it never goes into the message catalog?",
+  "I see the CSV reader catches every exception and returns an empty list. Now a corrupt file looks exactly like a successful import with no rows."
+]

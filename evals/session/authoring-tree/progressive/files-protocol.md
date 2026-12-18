@@ -1,0 +1,5 @@
+# File convention specificity
+
+The installed reporting study found four prompts where the separate file detector suggested learning from a feature request or a reporting instruction. Use those 48 prompts as development data. Compare a separate, independently labeled set of 14 families (a file convention, a feature alone and a handoff obligation with a feature). Do not tune on that set.
+
+Compare the same packaged Claude prompt hook with the reporting change in both arms. Each hook sees a synthetic first prompt in a fresh session and no saved rules or prior work. A prospective file candidate or draft must now have positive file convention evidence (≥0.8). Preserve direct objections with prior evidence and the session path. Ask one scope question in place of the previous negative session-only question on drafts. Reuse only identical Gemini questions and evidence. Compare actual issued guidance for each channel and count provider costs separately. Require fewer extra file prompts with no loss of genuine file obligations or handoff invitations. Report other failures. The study measures delivery only.

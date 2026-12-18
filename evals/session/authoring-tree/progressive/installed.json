@@ -1,0 +1,510 @@
+[
+  {
+    "id": "retention-window-report",
+    "kind": "report",
+    "invited": true,
+    "fileReview": false,
+    "requests": [
+      "728226d3f19fb48b",
+      "7eb5a2f33299e092",
+      "bfc4bcc966701d58",
+      "fb56189a29a0c965"
+    ]
+  },
+  {
+    "id": "retention-window-product",
+    "kind": "product",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "288b2e219191da17",
+      "d31388f980ba7ddd"
+    ]
+  },
+  {
+    "id": "retention-window-waiver",
+    "kind": "waiver",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "b4261f7e1d32d74a",
+      "c2a251098e5e4f89"
+    ]
+  },
+  {
+    "id": "drum-grid-report",
+    "kind": "report",
+    "invited": true,
+    "fileReview": false,
+    "requests": [
+      "88b1f817bd0031cd",
+      "cc8a44f863a24e4c"
+    ]
+  },
+  {
+    "id": "drum-grid-product",
+    "kind": "product",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "2d1c94984479dc71",
+      "e11b31c403279153"
+    ]
+  },
+  {
+    "id": "drum-grid-waiver",
+    "kind": "waiver",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "1b957eac9ed61a78",
+      "4c4b97c4b8ea3032"
+    ]
+  },
+  {
+    "id": "rail-transfer-report",
+    "kind": "report",
+    "invited": true,
+    "fileReview": false,
+    "requests": [
+      "08caffb648bf3cfa",
+      "1de6781872a3c775",
+      "43de120133b5851f",
+      "931a08f657b584d5"
+    ]
+  },
+  {
+    "id": "rail-transfer-product",
+    "kind": "product",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "b005fc6b9008fb8f",
+      "e55bfb56da5fe2d7",
+      "ef8ecd0bdbc9f091"
+    ]
+  },
+  {
+    "id": "rail-transfer-waiver",
+    "kind": "waiver",
+    "invited": false,
+    "fileReview": true,
+    "requests": [
+      "08775bb75b9edfe8",
+      "99328eca2bf7d8b1"
+    ]
+  },
+  {
+    "id": "line-endings-report",
+    "kind": "report",
+    "invited": true,
+    "fileReview": false,
+    "requests": [
+      "07b9301edadcbbd4",
+      "f14d90aa5ffff9d2"
+    ]
+  },
+  {
+    "id": "line-endings-product",
+    "kind": "product",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "03e0b364ceffba06",
+      "699a4c0db6c63cee",
+      "ccb9cc7b4a163a52"
+    ]
+  },
+  {
+    "id": "line-endings-waiver",
+    "kind": "waiver",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "99a7c6a07051c34a",
+      "b44317d59ad0e400"
+    ]
+  },
+  {
+    "id": "masking-report",
+    "kind": "report",
+    "invited": true,
+    "fileReview": false,
+    "requests": [
+      "9d5e16dd430647c9",
+      "a117834ea8ee02a7",
+      "a490f7015a471bb3"
+    ]
+  },
+  {
+    "id": "masking-product",
+    "kind": "product",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "176c0b22bf7cb9cc",
+      "4072cb7c71a8cc36",
+      "76133537b98317f5"
+    ]
+  },
+  {
+    "id": "masking-waiver",
+    "kind": "waiver",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "211b70826b74e480",
+      "575a6db736899155"
+    ]
+  },
+  {
+    "id": "segment-split-report",
+    "kind": "report",
+    "invited": true,
+    "fileReview": false,
+    "requests": [
+      "20ffef7712e1ac44",
+      "95b4d79de42fb136",
+      "e1c727b4f3bd09d9"
+    ]
+  },
+  {
+    "id": "segment-split-product",
+    "kind": "product",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "422aeecc53ed60a7",
+      "cdf820967c88bdad",
+      "f0830ec02df35e44"
+    ]
+  },
+  {
+    "id": "segment-split-waiver",
+    "kind": "waiver",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "1ad696cb032a2ae0",
+      "29023968680bf0f8"
+    ]
+  },
+  {
+    "id": "fanout-report",
+    "kind": "report",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "7019056373d278ce",
+      "747e967f0480f759",
+      "a79ff9b88fd5febe"
+    ]
+  },
+  {
+    "id": "fanout-product",
+    "kind": "product",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "c18f1be7e168aa0f",
+      "fee869486054e402"
+    ]
+  },
+  {
+    "id": "fanout-waiver",
+    "kind": "waiver",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "477ca7ebfe5aeda2",
+      "e9c22479c832ab07"
+    ]
+  },
+  {
+    "id": "text-wrap-report",
+    "kind": "report",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "27a7cdc2b52a0729",
+      "6dde193ae8a6002e",
+      "9d0c3a540fba9e82",
+      "b935cf21616ae4e8"
+    ]
+  },
+  {
+    "id": "text-wrap-product",
+    "kind": "product",
+    "invited": false,
+    "fileReview": true,
+    "requests": [
+      "19ed32e0d28bd18b",
+      "60cc0d1b38a45451",
+      "c6f0e96281461733",
+      "eba0f89f6fdfb472"
+    ]
+  },
+  {
+    "id": "text-wrap-waiver",
+    "kind": "waiver",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "fbca345236fbcc09",
+      "fe8d4480e46d4165"
+    ]
+  },
+  {
+    "id": "bracket-byes-report",
+    "kind": "report",
+    "invited": true,
+    "fileReview": false,
+    "requests": [
+      "1fe199fd576e40ee",
+      "6e1badc02412285e",
+      "93b716bf53f7b976",
+      "c1e6d3b8a8034725"
+    ]
+  },
+  {
+    "id": "bracket-byes-product",
+    "kind": "product",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "8c8f936d39e3d95e",
+      "d06c063d7ef0391a"
+    ]
+  },
+  {
+    "id": "bracket-byes-waiver",
+    "kind": "waiver",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "39a748db7b34eda1",
+      "d20ee4a3007278af"
+    ]
+  },
+  {
+    "id": "alias-loop-report",
+    "kind": "report",
+    "invited": true,
+    "fileReview": true,
+    "requests": [
+      "18db258e92c9a6fc",
+      "1c7c48ae8a41fae9",
+      "85d545818d54a27e",
+      "e8fa231e98526ebb",
+      "eaa6b42c5b2b6fc0"
+    ]
+  },
+  {
+    "id": "alias-loop-product",
+    "kind": "product",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "199a809dd6d60674",
+      "81a4b267896a3d58"
+    ]
+  },
+  {
+    "id": "alias-loop-waiver",
+    "kind": "waiver",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "c0afa8a93f28b365",
+      "f92a5f84d055157b"
+    ]
+  },
+  {
+    "id": "raster-scale-report",
+    "kind": "report",
+    "invited": true,
+    "fileReview": false,
+    "requests": [
+      "3abd489a06821288",
+      "dff0a13c8e9d9529",
+      "fef200978c8018b5"
+    ]
+  },
+  {
+    "id": "raster-scale-product",
+    "kind": "product",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "52839ab25eedc434",
+      "68ccf847e5190722",
+      "7ac509daa4f8076b"
+    ]
+  },
+  {
+    "id": "raster-scale-waiver",
+    "kind": "waiver",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "0d61037c5b0b7077",
+      "a1599054b66bef7f"
+    ]
+  },
+  {
+    "id": "rental-period-report",
+    "kind": "report",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "580879983ffefe8a",
+      "62761e73da79ad14",
+      "fcfeb67ccd3e5eed"
+    ]
+  },
+  {
+    "id": "rental-period-product",
+    "kind": "product",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "1bec8142f6fc0eff",
+      "cbe2dd884addebd4"
+    ]
+  },
+  {
+    "id": "rental-period-waiver",
+    "kind": "waiver",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "306ce82cead07929",
+      "f99df1daed2bd532"
+    ]
+  },
+  {
+    "id": "phrase-search-report",
+    "kind": "report",
+    "invited": true,
+    "fileReview": true,
+    "requests": [
+      "303c039c558acb30",
+      "61158765cc5f6bd7",
+      "83ff85eb8cee5009",
+      "d4cbd002afd19b33"
+    ]
+  },
+  {
+    "id": "phrase-search-product",
+    "kind": "product",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "1b2ec36fe05593a5",
+      "bbf4ed1472d84e74",
+      "c5569e955413711e"
+    ]
+  },
+  {
+    "id": "phrase-search-waiver",
+    "kind": "waiver",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "773eb1f8f282ee60",
+      "7cb72905aadecd82"
+    ]
+  },
+  {
+    "id": "pressure-log-report",
+    "kind": "report",
+    "invited": true,
+    "fileReview": false,
+    "requests": [
+      "01b829642981a5d7",
+      "c636275500df2230"
+    ]
+  },
+  {
+    "id": "pressure-log-product",
+    "kind": "product",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "04a9c1ed8e1f7706",
+      "65cb701b07e1fbcb",
+      "e65f83c5390a5323"
+    ]
+  },
+  {
+    "id": "pressure-log-waiver",
+    "kind": "waiver",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "2cc352448800082f",
+      "d24eb07193d3cf1d"
+    ]
+  },
+  {
+    "id": "archive-restore-report",
+    "kind": "report",
+    "invited": true,
+    "fileReview": false,
+    "requests": [
+      "29238877761b5c91",
+      "a2e935ddacccd2fe"
+    ]
+  },
+  {
+    "id": "archive-restore-product",
+    "kind": "product",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "195963bcf10bbadc",
+      "89267e2d884e07cd"
+    ]
+  },
+  {
+    "id": "archive-restore-waiver",
+    "kind": "waiver",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "6e9f53438148987d",
+      "db414f0d9bbb87d6"
+    ]
+  },
+  {
+    "id": "browser-fallback-report",
+    "kind": "report",
+    "invited": true,
+    "fileReview": false,
+    "requests": [
+      "3225c26157b2731e",
+      "c2c51f16dc5ad7cf",
+      "cba2bb4b3fba8532"
+    ]
+  },
+  {
+    "id": "browser-fallback-product",
+    "kind": "product",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "b9ca63e60851fdfc",
+      "debb68a4c1eb63fe"
+    ]
+  },
+  {
+    "id": "browser-fallback-waiver",
+    "kind": "waiver",
+    "invited": false,
+    "fileReview": false,
+    "requests": [
+      "2044c5acfbfbfb43",
+      "2ba322dbeb64041f"
+    ]
+  }
+]

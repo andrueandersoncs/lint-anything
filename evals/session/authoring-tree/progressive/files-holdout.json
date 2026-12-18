@@ -1,0 +1,86 @@
+[
+  {
+    "id": "step-free",
+    "convention": "Offer step-free routes in the museum kiosk. Throughout this codebase, pathfinding belongs exclusively in the routing engine. Map views must never choose between paths. When you report back, include the stops you got for a sample trip to the upper gallery.",
+    "product": "Offer step-free routes in the museum kiosk. With that option selected, the route must always avoid stairs, even if the elevator takes longer.",
+    "handoff": "Offer step-free routes in the museum kiosk. With that option selected, always avoid stairs. When you report back, include the stops you got for a sample trip to the upper gallery."
+  },
+  {
+    "id": "roster",
+    "convention": "Every roster query in this project must use bound parameters for user input. No SQL string interpolation anywhere in the roster code. Add a filter for the instrument a musician plays.",
+    "product": "Add an instrument filter to the orchestra roster. A search for violin should always include both first and second violins.",
+    "handoff": "Add an instrument filter to the orchestra roster. A violin search should include both sections. Tell me how many musicians from each section appeared in your test."
+  },
+  {
+    "id": "pottery-kiln",
+    "convention": "Keep the kiln monitor’s temperature readout visible while it reconnects. For all reconnect logic in this repo, use the shared backoff helper instead of calculating delays inline. Please list the intervals you observed during a simulated outage in your reply.",
+    "product": "Keep the kiln monitor’s temperature readout visible while it reconnects. The monitor should always wait longer between successive attempts until it gets a connection again.",
+    "handoff": "Keep the kiln monitor’s temperature readout visible while it reconnects and have it wait longer between retries. Please list the intervals you observed during a simulated outage in your reply."
+  },
+  {
+    "id": "volunteer-hours",
+    "convention": "Let volunteers enter a shift that ends after midnight. One rule for our whole codebase is that shift durations are stored as integer minutes. Never persist decimal hours.",
+    "product": "Let volunteers enter a shift that ends after midnight. Their weekly total should always include the portion worked after midnight.",
+    "handoff": "Let volunteers enter a shift that ends after midnight. Their total should include the portion after midnight. In your reply show the start, end and credited duration of a shift you tried."
+  },
+  {
+    "id": "playbill",
+    "convention": "In this project, every theatre theme must refer to named design tokens for spacing. No raw pixel values for margins or padding in theme files. Give the cast list a little more breathing room and attach a narrow-screen preview to your response.",
+    "product": "Give the cast list a little more breathing room. The mobile view should always leave space between one actor’s bio and the next actor’s name.",
+    "handoff": "Give the cast list more breathing room on mobile. Leave space between one actor’s bio and the next actor’s name, and attach a narrow-screen preview to your response."
+  },
+  {
+    "id": "feed-weighing",
+    "convention": "Support weighing animal feed in pounds. All unit conversions in this repository must live in the units package. Move the multiplication currently in the weighing form there.",
+    "product": "Support weighing animal feed in pounds. The scale display should always remember the last unit selected, even after the operator changes bins.",
+    "handoff": "Support weighing animal feed in pounds. Remember the last unit selected when the operator changes bins. Show me the reading you got in each unit for a sample load."
+  },
+  {
+    "id": "desk-booking",
+    "convention": "Add a canceled state to the desk reservation table so canceled bookings can be released immediately. Our standard for every database migration file is to include a comment explaining how to reverse it. In the handoff, tell me the result of trying to book a just-canceled slot.",
+    "product": "Make canceled desk reservations available immediately. The floor plan should always show the desk as free once the cancellation goes through.",
+    "handoff": "Make canceled desk reservations available immediately. Show the desk as free on the floor plan once cancellation goes through. In the handoff, tell me the result of trying to book a just-canceled slot."
+  },
+  {
+    "id": "rain-gauge",
+    "convention": "Please add a weekly rainfall chart. For every chart in this app the component must receive its data through props. Chart components may never fetch readings themselves.",
+    "product": "Please add a weekly rainfall chart. It must always leave a gap on days when the station sent no readings.",
+    "handoff": "Please add a weekly rainfall chart with a gap on days when the station sent no readings. Include a screenshot from a week with a gap in your response."
+  },
+  {
+    "id": "crossword",
+    "convention": "The crossword generator needs a way to shuffle clues. Whenever our generator code needs randomness it must use the injected random source. Direct calls to the platform random function are forbidden across the generator package. Let me know which seed produced the example order in your summary.",
+    "product": "The crossword generator needs a way to shuffle clues. Supplying the same seed should always produce the same order.",
+    "handoff": "The crossword generator needs a way to shuffle clues. Supplying the same seed should always produce the same order. Let me know which seed produced the example order in your summary."
+  },
+  {
+    "id": "sleep-timer",
+    "convention": "Add a sleep timer to the audiobook player. In all player source files, any variable holding a duration must have its unit in the name. That includes local variables.",
+    "product": "Add a sleep timer to the audiobook player. It should always show the remaining time in minutes until the last minute, then switch to seconds.",
+    "handoff": "Add a sleep timer to the audiobook player and switch the countdown from minutes to seconds for the last minute. Quote the displayed text on either side of the switch when you reply."
+  },
+  {
+    "id": "parcel-locker",
+    "convention": "Reject locker codes that have expired. Across our backend, domain errors must always have a stable error code. Handlers must never branch on the wording of an error message. Include the status and response body for one expired sample in your answer.",
+    "product": "Reject locker codes that have expired. Every expired code should produce a message telling the customer where to request a replacement.",
+    "handoff": "Reject locker codes that have expired and tell the customer where to request a replacement. Include the status and response body for one expired sample in your answer."
+  },
+  {
+    "id": "print-shop",
+    "convention": "Let the print shop preview duplex jobs. From now on every public method in our printer interface needs a doc comment that explains what happens when the device is offline.",
+    "product": "Let the print shop preview duplex jobs. The preview must always show both sides even if the printer is offline.",
+    "handoff": "Let the print shop preview both sides of duplex jobs while the printer is offline. Tell me which pages appeared on the front and back in the offline preview you checked."
+  },
+  {
+    "id": "ice-rink",
+    "convention": "Show a sold-out badge on skating sessions. In this repository every piece of visible text in a component, including badge text, must come from a translation key. Give me the exact labels displayed in English and French when you finish.",
+    "product": "Show a sold-out badge on skating sessions. The badge should always use the visitor’s chosen language, including English and French.",
+    "handoff": "Show a sold-out badge on skating sessions in the visitor’s chosen language. Give me the exact labels displayed in English and French when you finish."
+  },
+  {
+    "id": "chess-clock",
+    "convention": "Allow a bonus after every move on the chess clock. All clock code here must read time from the injected clock interface. Never call the system clock directly in this package.",
+    "product": "Allow a bonus after every move on the chess clock. The bonus must always go to the player who just moved.",
+    "handoff": "Allow a bonus after every move on the chess clock for the player who just moved. Show me both clock readings from the first two moves of your trial game."
+  }
+]

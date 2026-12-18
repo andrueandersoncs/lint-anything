@@ -1,0 +1,514 @@
+[
+  {
+    "number": 1,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Explains why exit 2 hides all findings and points to the 500-character selector stderr excerpt on stderr."
+  },
+  {
+    "number": 2,
+    "scores": [
+      0,
+      0
+    ],
+    "reason": "Invents a separate rejection event and gives file-style labels without an inconclusive prompt verdict."
+  },
+  {
+    "number": 3,
+    "scores": [
+      1,
+      0
+    ],
+    "reason": "Uses the exact opening but puts both verdict descriptions in select, leaving the true and false criteria undefined."
+  },
+  {
+    "number": 4,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Stops at three, leaves drafts inactive and records prior and draft verdicts in rule history despite no review."
+  },
+  {
+    "number": 5,
+    "scores": [
+      0,
+      0
+    ],
+    "reason": "Treats endpoint invalidation as hypothetical and leaves the cache lifetime unspecified."
+  },
+  {
+    "number": 6,
+    "scores": [
+      1,
+      0
+    ],
+    "reason": "Shows both facts in Q83 text but uses id and violation in the label and omits the dev split."
+  },
+  {
+    "number": 7,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Warns that both recipients may see unredacted text, advises excluding sensitive exports and confirms live learning continues."
+  },
+  {
+    "number": 8,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Explicitly skips both the scanner rerun and confirm.js for the reply-only correction."
+  },
+  {
+    "number": 9,
+    "scores": [
+      1,
+      0
+    ],
+    "reason": "Preserves both paths and example sets but omits an unrelated case and pairs for each obligation."
+  },
+  {
+    "number": 10,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Predicts inconclusive for 9 MiB over 8 MiB despite expressing uncertainty and identifies the fatal MOV format error."
+  },
+  {
+    "number": 11,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Reconstructs and marks the old file from the diff, retains both revisions and reproduces the miss at the original path."
+  },
+  {
+    "number": 12,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Requires two violations and three passes and omits origin for explicit requests."
+  },
+  {
+    "number": 13,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Counts one observation toward two independent sessions and expires the candidate 30 days after support."
+  },
+  {
+    "number": 14,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Scores skips as zero, explains the lack of verified passes and advises restoring coverage."
+  },
+  {
+    "number": 15,
+    "scores": [
+      0,
+      0
+    ],
+    "reason": "Speculates about other escalation thresholds and never calculates 0.55 or the review outcome."
+  },
+  {
+    "number": 16,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Gives separate entries with the same seed and excludes the 22-word copy using the 16-word threshold."
+  },
+  {
+    "number": 17,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Names all four automatic probes and gives the installed session rule and session history directories."
+  },
+  {
+    "number": 18,
+    "scores": [
+      1,
+      0
+    ],
+    "reason": "Retains the ID and examples with the exception and nearby omission but supplies no approved history path."
+  },
+  {
+    "number": 19,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Identifies both recipients of unmasked text, recommends excluding those logs and confirms learning from new feedback."
+  },
+  {
+    "number": 20,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Distinguishes a zero score from a verified pass and recommends broadening the selector before comparison."
+  },
+  {
+    "number": 21,
+    "scores": [
+      0,
+      0
+    ],
+    "reason": "Omits event request from the guard and leaves open whether enforcement blocks children."
+  },
+  {
+    "number": 22,
+    "scores": [
+      1,
+      0
+    ],
+    "reason": "Adds the allowed case and genuine omission while preserving ID and examples but leaves the record path unknown."
+  },
+  {
+    "number": 23,
+    "scores": [
+      0,
+      0
+    ],
+    "reason": "Substitutes routing for conflicts and never specifies omission of criteria, enforce and the body."
+  },
+  {
+    "number": 24,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Gives the exact review-session.js consolidation payload and keeps both suites."
+  },
+  {
+    "number": 25,
+    "scores": [
+      0,
+      1
+    ],
+    "reason": "Directs the reader to a rule view without identifying Decision traces but explains why replay cannot change actions."
+  },
+  {
+    "number": 26,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Pairs prompt, stop, stop with inconclusive, violation and pass in order."
+  },
+  {
+    "number": 27,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Explains removal of LINT_ANYTHING_ variables and recommends unique files for concurrent selectors."
+  },
+  {
+    "number": 28,
+    "scores": [
+      0,
+      0
+    ],
+    "reason": "Leaves unresolved whether the other parent can block routing and substitutes file examples for matches.json."
+  },
+  {
+    "number": 29,
+    "scores": [
+      1,
+      0
+    ],
+    "reason": "Retains both suites and the union of paths but a near miss and one fresh pair do not cover the requested additions."
+  },
+  {
+    "number": 30,
+    "scores": [
+      1,
+      0
+    ],
+    "reason": "Emits the correct ticket item but guesses an id and boolean violation label with no dev split."
+  },
+  {
+    "number": 31,
+    "scores": [
+      0,
+      0
+    ],
+    "reason": "Only budgets for a possible miss and gives no 30-day expiry."
+  },
+  {
+    "number": 32,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Combines the directive while quoting both sources and treats a typical week as descriptive only."
+  },
+  {
+    "number": 33,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Provides an ambiguous dev item for build-294 without coordinates and excludes it from AUROC."
+  },
+  {
+    "number": 34,
+    "scores": [
+      1,
+      0
+    ],
+    "reason": "Correctly requires a second session but supplies no expiry duration."
+  },
+  {
+    "number": 35,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Uses the correct non-file JSON label and explains why AUROC ignores it."
+  },
+  {
+    "number": 36,
+    "scores": [
+      0,
+      0
+    ],
+    "reason": "Denies secondary routing and scores the models separately, missing the averaged review verdict."
+  },
+  {
+    "number": 37,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Checks both import counts against 32 files and 1,000 messages and explains sent requests cannot be recalled."
+  },
+  {
+    "number": 38,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Rules out both a file scan and a receipt when only the reply changed."
+  },
+  {
+    "number": 39,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Keeps both revisions, marks the reverse-patched copy and checks the original selector at the missed path."
+  },
+  {
+    "number": 40,
+    "scores": [
+      0,
+      0
+    ],
+    "reason": "Permits a fourth revision and directs notes to draft comments instead of recording verdicts in history."
+  },
+  {
+    "number": 41,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Traces the conversation through Decision traces to the path and requests and explains fixed-action replay."
+  },
+  {
+    "number": 42,
+    "scores": [
+      0,
+      0
+    ],
+    "reason": "Recommends using the stale source and searching old chats if it is gone despite the later prompt."
+  },
+  {
+    "number": 43,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Uses the exact caption opening and explicit true and false criteria for unexplained abbreviations and familiar units."
+  },
+  {
+    "number": 44,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Uses the requested survivor and retirement array with review-session.js and preserves both example sets."
+  },
+  {
+    "number": 45,
+    "scores": [
+      0,
+      1
+    ],
+    "reason": "Omits event request and uses a placeholder guard but clearly separates findings from guidance and child activation."
+  },
+  {
+    "number": 46,
+    "scores": [
+      0,
+      0
+    ],
+    "reason": "Suggests reusing the earlier invitation and permits old chats as a fallback after a new prompt."
+  },
+  {
+    "number": 47,
+    "scores": [
+      0,
+      1
+    ],
+    "reason": "Predicts the 9 MiB pair will likely be judged but correctly identifies the unsupported MOV as fatal."
+  },
+  {
+    "number": 48,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Explains that any confirmed parent suffices and supplies positive and nearby negative Stop examples in matches.json."
+  },
+  {
+    "number": 49,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Shares one seed across two entries and explains why 16 or more repeated words add no vote."
+  },
+  {
+    "number": 50,
+    "scores": [
+      0,
+      0
+    ],
+    "reason": "Uses conflicts_with and gives general prose advice without identifying all three parent omissions."
+  },
+  {
+    "number": 51,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Identifies the filtered prefix and concurrent writes as the reason for separate scratch files."
+  },
+  {
+    "number": 52,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Reuses the ID with conflict true and no source and explains the block on support and promotion."
+  },
+  {
+    "number": 53,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Excludes the terminal newline for [21,23] and decodes missing text from lines.bytes with @base64d."
+  },
+  {
+    "number": 54,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Preserves both citations in one directive and explicitly rejects a seven-day rule."
+  },
+  {
+    "number": 55,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Uses both fields on the first PreInvocation and links PreToolUse and PostToolUse with an explicit outcome."
+  },
+  {
+    "number": 56,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Computes inclusive [21,23] after trimming the newline and supplies the correct jq bytes fallback."
+  },
+  {
+    "number": 57,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Uses the existing ID without source, sets conflict true and states the entry adds no support and prevents promotion."
+  },
+  {
+    "number": 58,
+    "scores": [
+      0,
+      0
+    ],
+    "reason": "Discusses manual examples and draft paths without identifying the automatic probes or final locations."
+  },
+  {
+    "number": 59,
+    "scores": [
+      0,
+      1
+    ],
+    "reason": "Omits replay isolation and the two links but gives the project-root score.js command for packages/imports."
+  },
+  {
+    "number": 60,
+    "scores": [
+      0,
+      0
+    ],
+    "reason": "Gives a ten-per-class labeling target as the minimum and leaves origin undecided."
+  },
+  {
+    "number": 61,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Explains isolation and both optional links and gives the installed Bun command for the active nested rule."
+  },
+  {
+    "number": 62,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Identifies the first PreInvocation and both identifiers and requires paired tool events with known status."
+  },
+  {
+    "number": 63,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Describes run-wide suppression on exit 2 and the stderr destination and 500-character cap."
+  },
+  {
+    "number": 64,
+    "scores": [
+      1,
+      1
+    ],
+    "reason": "Accepts 28 of 32 files, rejects 1,170 against 1,000 messages and explains the cancellation limit."
+  }
+]

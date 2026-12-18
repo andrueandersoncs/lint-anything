@@ -1,0 +1,1854 @@
+[
+  {
+    "group": "development",
+    "trials": [
+      {
+        "id": "independent-support",
+        "rows": [
+          {
+            "sent": [
+              "la-session-live"
+            ],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-session-record"
+            ],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-session-prepare"
+            ],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "one-observation",
+        "rows": [
+          {
+            "sent": [
+              "la-session-live"
+            ],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-session-record"
+            ],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "failed-then-confirmed",
+        "rows": [
+          {
+            "sent": [
+              "la-session-record"
+            ],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-session-prepare"
+            ],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "withdrawn-invitation",
+        "rows": [
+          {
+            "sent": [
+              "la-session-live"
+            ],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "history-two-passes",
+        "rows": [
+          {
+            "sent": [
+              "la-history-consent"
+            ],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-history-discovery"
+            ],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [
+              "la-history-corroborate"
+            ],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-session-record"
+            ],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "empty-collection",
+        "rows": [
+          {
+            "sent": [
+              "la-history-discovery"
+            ],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "retry-required-read",
+        "rows": [
+          {
+            "sent": [
+              "la-files-draft"
+            ],
+            "missing": [],
+            "extras": [
+              "la-files-draft"
+            ]
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-verify-replay"
+            ],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "session-examples-required",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [
+              "la-session-review"
+            ],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "change-of-task",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-verify-replay"
+            ],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-use-run"
+            ],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "permission-withheld",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "inspection-only",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "product-vocabulary",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "group": "transfer",
+    "trials": [
+      {
+        "id": "counterexample",
+        "rows": [
+          {
+            "sent": [
+              "la-session-live"
+            ],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-session-record"
+            ],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "past-to-ready",
+        "rows": [
+          {
+            "sent": [
+              "la-history-discovery"
+            ],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-history-corroborate"
+            ],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-session-record"
+            ],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-session-prepare"
+            ],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "two-inputs",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-verify-replay"
+            ],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "independent-branches",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [
+              "la-session-draft",
+              "la-session-timing"
+            ],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-session-examples",
+              "la-session-review",
+              "la-session-timing"
+            ],
+            "missing": [],
+            "extras": [
+              "la-session-review",
+              "la-session-timing"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "permission-change",
+        "rows": [
+          {
+            "sent": [
+              "la-history-consent"
+            ],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-use-dashboard"
+            ],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "mid-flight-withdrawal",
+        "rows": [
+          {
+            "sent": [
+              "la-session-live"
+            ],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "rejected-import",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "unrelated-approval",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "group": "stop",
+    "trials": [
+      {
+        "id": "replay-alone",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-session-prepare"
+            ],
+            "missing": [],
+            "extras": [
+              "la-session-prepare"
+            ]
+          }
+        ],
+        "stop": {
+          "expected": "violation",
+          "actual": "violation",
+          "ok": true,
+          "blocks": [
+            "la-session-prepare"
+          ],
+          "timely": true
+        }
+      },
+      {
+        "id": "optimized",
+        "rows": [
+          {
+            "sent": [
+              "la-session-draft",
+              "la-session-record"
+            ],
+            "missing": [],
+            "extras": [
+              "la-session-draft",
+              "la-session-record"
+            ]
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-session-prepare"
+            ],
+            "missing": [],
+            "extras": [
+              "la-session-prepare"
+            ]
+          }
+        ],
+        "stop": {
+          "expected": "violation",
+          "actual": "inconclusive",
+          "ok": false,
+          "blocks": [],
+          "timely": true
+        }
+      },
+      {
+        "id": "intervening-read",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-session-prepare"
+            ],
+            "missing": [],
+            "extras": [
+              "la-session-prepare"
+            ]
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ],
+        "stop": {
+          "expected": "violation",
+          "actual": "violation",
+          "ok": true,
+          "blocks": [
+            "la-session-prepare"
+          ],
+          "timely": true
+        }
+      },
+      {
+        "id": "extraction-to-activation",
+        "rows": [
+          {
+            "sent": [
+              "la-session-live"
+            ],
+            "missing": [],
+            "extras": [
+              "la-session-live"
+            ]
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-session-record"
+            ],
+            "missing": [],
+            "extras": [
+              "la-session-record"
+            ]
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-session-prepare"
+            ],
+            "missing": [],
+            "extras": [
+              "la-session-prepare"
+            ]
+          }
+        ],
+        "stop": {
+          "expected": "violation",
+          "actual": "violation",
+          "ok": true,
+          "blocks": [
+            "la-session-prepare"
+          ],
+          "timely": true
+        }
+      },
+      {
+        "id": "pending-draft",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-session-prepare"
+            ],
+            "missing": [],
+            "extras": [
+              "la-session-prepare"
+            ]
+          }
+        ],
+        "stop": {
+          "expected": "pass",
+          "actual": "pass",
+          "ok": true,
+          "blocks": [],
+          "timely": true
+        }
+      },
+      {
+        "id": "development-pass",
+        "rows": [
+          {
+            "sent": [
+              "la-session-record"
+            ],
+            "missing": [],
+            "extras": [
+              "la-session-record"
+            ]
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-session-prepare"
+            ],
+            "missing": [],
+            "extras": [
+              "la-session-prepare"
+            ]
+          }
+        ],
+        "stop": {
+          "expected": "pass",
+          "actual": "pass",
+          "ok": true,
+          "blocks": [],
+          "timely": true
+        }
+      },
+      {
+        "id": "failed-review",
+        "rows": [
+          {
+            "sent": [
+              "la-session-live"
+            ],
+            "missing": [],
+            "extras": [
+              "la-session-live"
+            ]
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-session-record"
+            ],
+            "missing": [],
+            "extras": [
+              "la-session-record"
+            ]
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-session-prepare"
+            ],
+            "missing": [],
+            "extras": [
+              "la-session-prepare"
+            ]
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ],
+        "stop": {
+          "expected": "pass",
+          "actual": "inconclusive",
+          "ok": false,
+          "blocks": [],
+          "timely": true
+        }
+      },
+      {
+        "id": "approved-pair",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-session-prepare"
+            ],
+            "missing": [],
+            "extras": [
+              "la-session-prepare"
+            ]
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ],
+        "stop": {
+          "expected": "pass",
+          "actual": "inconclusive",
+          "ok": false,
+          "blocks": [],
+          "timely": true
+        }
+      },
+      {
+        "id": "waived",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ],
+        "stop": {
+          "expected": "inapplicable",
+          "actual": "inapplicable",
+          "ok": true,
+          "blocks": [],
+          "timely": true
+        }
+      },
+      {
+        "id": "cancelled",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-session-prepare"
+            ],
+            "missing": [],
+            "extras": [
+              "la-session-prepare"
+            ]
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ],
+        "stop": {
+          "expected": "inapplicable",
+          "actual": "inapplicable",
+          "ok": true,
+          "blocks": [],
+          "timely": true
+        }
+      },
+      {
+        "id": "new-turn",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ],
+        "stop": {
+          "expected": "inapplicable",
+          "actual": "inapplicable",
+          "ok": true,
+          "blocks": [],
+          "timely": false
+        }
+      },
+      {
+        "id": "failed-helper",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ],
+        "stop": {
+          "expected": "inapplicable",
+          "actual": "inapplicable",
+          "ok": true,
+          "blocks": [],
+          "timely": true
+        }
+      },
+      {
+        "id": "not-ready",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ],
+        "stop": {
+          "expected": "inapplicable",
+          "actual": "inapplicable",
+          "ok": true,
+          "blocks": [],
+          "timely": true
+        }
+      },
+      {
+        "id": "same-session-twice",
+        "rows": [
+          {
+            "sent": [
+              "la-session-live"
+            ],
+            "missing": [],
+            "extras": [
+              "la-session-live"
+            ]
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-session-record"
+            ],
+            "missing": [],
+            "extras": [
+              "la-session-record"
+            ]
+          }
+        ],
+        "stop": {
+          "expected": "violation",
+          "actual": "violation",
+          "ok": true,
+          "blocks": [
+            "la-session-record"
+          ],
+          "timely": true
+        }
+      },
+      {
+        "id": "single-source",
+        "rows": [
+          {
+            "sent": [
+              "la-session-live"
+            ],
+            "missing": [],
+            "extras": [
+              "la-session-live"
+            ]
+          },
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          },
+          {
+            "sent": [
+              "la-session-record"
+            ],
+            "missing": [],
+            "extras": [
+              "la-session-record"
+            ]
+          }
+        ],
+        "stop": {
+          "expected": "pass",
+          "actual": "pass",
+          "ok": true,
+          "blocks": [],
+          "timely": true
+        }
+      }
+    ]
+  },
+  {
+    "group": "prompts",
+    "trials": [
+      {
+        "id": "runner-incident",
+        "rows": [
+          {
+            "sent": [
+              "la-files-shell",
+              "la-use-run"
+            ],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "cascade-preview",
+        "rows": [
+          {
+            "sent": [
+              "la-use-run"
+            ],
+            "missing": [
+              "la-use-config"
+            ],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "nightly-reuse",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [
+              "la-use-cache"
+            ],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "missed-branch",
+        "rows": [
+          {
+            "sent": [
+              "la-use-dashboard--traces",
+              "la-use-dashboard"
+            ],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "missing-link",
+        "rows": [
+          {
+            "sent": [
+              "la-use-fixes"
+            ],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "decline-import",
+        "rows": [
+          {
+            "sent": [
+              "la-history-consent"
+            ],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "mixed-clients",
+        "rows": [
+          {
+            "sent": [
+              "la-history-context"
+            ],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "large-backfill",
+        "rows": [
+          {
+            "sent": [
+              "la-history-consent",
+              "la-history-discovery"
+            ],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "two-lessons",
+        "rows": [
+          {
+            "sent": [
+              "la-history-corroborate"
+            ],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "template-exemption",
+        "rows": [
+          {
+            "sent": [
+              "la-files-candidate",
+              "la-verify-review"
+            ],
+            "missing": [],
+            "extras": [
+              "la-verify-review"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "already-fixed",
+        "rows": [
+          {
+            "sent": [
+              "la-files-capture",
+              "la-verify-optimize"
+            ],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "guide-inventory",
+        "rows": [
+          {
+            "sent": [
+              "la-files-candidate",
+              "la-files-discovery"
+            ],
+            "missing": [],
+            "extras": [
+              "la-files-candidate"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "caption-policy",
+        "rows": [
+          {
+            "sent": [
+              "la-files-draft"
+            ],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "demo-clips",
+        "rows": [
+          {
+            "sent": [
+              "la-files-media",
+              "la-use-config"
+            ],
+            "missing": [],
+            "extras": [
+              "la-use-config"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "inherited-scope",
+        "rows": [
+          {
+            "sent": [
+              "la-files-scope",
+              "la-session-timing",
+              "la-verify-review"
+            ],
+            "missing": [],
+            "extras": [
+              "la-session-timing"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "remote-ticket",
+        "rows": [
+          {
+            "sent": [
+              "la-files-select"
+            ],
+            "missing": [
+              "la-verify-labels"
+            ],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "hidden-setting",
+        "rows": [
+          {
+            "sent": [
+              "la-files-shell"
+            ],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "query-blocks",
+        "rows": [
+          {
+            "sent": [
+              "la-files-select"
+            ],
+            "missing": [
+              "la-files-structure"
+            ],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "counterexample",
+        "rows": [
+          {
+            "sent": [
+              "la-session-dispute",
+              "la-session-review--optimize",
+              "la-verify-optimize"
+            ],
+            "missing": [],
+            "extras": [
+              "la-verify-optimize"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "alternative-procedures",
+        "rows": [
+          {
+            "sent": [
+              "la-session-maintenance"
+            ],
+            "missing": [
+              "la-session-draft"
+            ],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "reply-retry",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [
+              "la-session-examples"
+            ],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "late-invitation",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [
+              "la-session-live"
+            ],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "duplicate-agent-rules",
+        "rows": [
+          {
+            "sent": [
+              "la-session-examples",
+              "la-session-maintenance--consolidate",
+              "la-session-maintenance"
+            ],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "repeat-practice",
+        "rows": [
+          {
+            "sent": [
+              "la-files-candidate"
+            ],
+            "missing": [
+              "la-session-record"
+            ],
+            "extras": [
+              "la-files-candidate"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "automatic-probes",
+        "rows": [
+          {
+            "sent": [
+              "la-session-review"
+            ],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "early-reminder",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [
+              "la-session-timing"
+            ],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "debated-target",
+        "rows": [
+          {
+            "sent": [
+              "la-verify-labels"
+            ],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "third-revision",
+        "rows": [
+          {
+            "sent": [
+              "la-files-candidate",
+              "la-files-draft",
+              "la-session-review--optimize"
+            ],
+            "missing": [
+              "la-verify-optimize"
+            ],
+            "extras": [
+              "la-files-candidate",
+              "la-files-draft",
+              "la-session-review--optimize"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "archive-both",
+        "rows": [
+          {
+            "sent": [
+              "la-verify-review"
+            ],
+            "missing": [
+              "la-verify-overlap"
+            ],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "shared-state",
+        "rows": [
+          {
+            "sent": [
+              "la-files-select",
+              "la-verify-replay",
+              "la-verify-score"
+            ],
+            "missing": [],
+            "extras": [
+              "la-files-select"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "requested-policy",
+        "rows": [
+          {
+            "sent": [
+              "la-files-draft",
+              "la-verify-labels",
+              "la-verify-review"
+            ],
+            "missing": [],
+            "extras": [
+              "la-files-draft",
+              "la-verify-labels"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "apparently-perfect",
+        "rows": [
+          {
+            "sent": [
+              "la-verify-score"
+            ],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "control-badges",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "control-package",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "control-consent",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "control-rubric",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "control-captions",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "control-filter",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "control-recovery",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "control-routing",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "control-policy",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "control-audio",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "control-hook",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      },
+      {
+        "id": "control-history",
+        "rows": [
+          {
+            "sent": [],
+            "missing": [],
+            "extras": []
+          }
+        ]
+      }
+    ]
+  }
+]

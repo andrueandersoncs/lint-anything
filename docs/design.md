@@ -615,6 +615,16 @@ The [experiment and implementation notes](../evals/session/authoring-tree/recurs
 
 The [release review and independent comparison](../evals/session/authoring-tree/release/README.md) records the decision for this candidate, including where delivery failed and which checks used a live coding agent.
 
+**Codex · proposed next step · December 18, 2026**
+
+> My recommendation is to focus next on matching accuracy and reliable progressive disclosure, applying what we learned from the successful preparation-rule experiment across the hierarchy.
+
+**User · annotation on that recommendation · December 18, 2026**
+
+> Good idea, let’s do it
+
+The [progressive disclosure study](../evals/session/authoring-tree/progressive/README.md) separates the two live learning changes from the hierarchy evaluated in isolated checkouts.
+
 ### Learning from feedback
 
 **[Codex](design-session.md#message-3-codex)**

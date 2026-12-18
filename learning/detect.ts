@@ -111,11 +111,14 @@ export const detect = Effect.fn("detect")(function* (context: Context) {
   // without preceding work, a known convention or an observable change.
   // Keep implicit code objections and the separate session review path.
   const p = detection.probabilities
-  const first = !context.recent.trim() && !Object.keys(context.policies).length && !ids.length
-  if (first && (detection.action === "draft" || detection.action === "candidate")) {
+  const objection = p.implicit! >= .6 || p.behaviorSwitch! >= .6
+  const local = detection.action === "candidate" && p.local! >= .6
+  const standalone = !context.recent.trim() && !Object.keys(context.policies).length && !ids.length
+  if (standalone && !objection && !local && (detection.action === "draft" || detection.action === "candidate")) {
     // A feature can be observable in code even when the only reusable
     // instruction concerns the developer's reply. Require positive evidence
-    // for the file convention when there is no prior work to refer to.
+    // for the convention when the prompt lacks a concrete code objection
+    // or local preference. These can support review without a standing rule.
     const [file] = yield* model.ask("feedback", redactViewer(state), [{
       instructions: "Does the human prescribe a reusable convention for how project files are written or organized?",
       criteria: {
@@ -125,7 +128,7 @@ export const detect = Effect.fn("detect")(function* (context: Context) {
     }])
     if (!file || !Result.isSuccess(file)) return
     p.fileConvention = file.success
-    if (file.success < .8) return { ...detection, action: "skip" as const }
+    if (!(file.success >= .8 && file.success <= 1)) return { ...detection, action: "skip" as const }
   } else if (detection.action === "draft") {
     const [scope] = yield* model.ask("feedback", redactViewer(state), [{
       instructions: "Is the latest request solely about learning or drafting rules for agent behavior, without a separate convention for project files?",
@@ -140,7 +143,7 @@ export const detect = Effect.fn("detect")(function* (context: Context) {
     }
   }
   if (detection.action === "candidate" && !detection.candidate && !context.recent.trim() &&
-      !Object.keys(context.policies).length && p.observable! < .6 && p.implicit! < .6 && p.behaviorSwitch! < .6)
+      !Object.keys(context.policies).length && p.observable! < .6 && !objection)
     return { ...detection, action: "skip" as const }
   return detection
 })

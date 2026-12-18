@@ -1,0 +1,1022 @@
+{
+  "model": "gemini-decision-2",
+  "digest": "814b4b5fd146be53",
+  "signals": [
+    "la-compare-history",
+    "la-correction",
+    "la-documented",
+    "la-invitation",
+    "la-lead",
+    "la-objection",
+    "la-organize",
+    "la-overlap"
+  ],
+  "retention": [
+    {
+      "prefix": "stages",
+      "events": 75,
+      "changes": [
+        {
+          "id": "history-two-passes",
+          "event": 4,
+          "arm": "combined",
+          "sent": [],
+          "observed": [
+            "la-history-corroborate"
+          ]
+        }
+      ]
+    },
+    {
+      "prefix": "stages-transfer",
+      "events": 36,
+      "changes": []
+    }
+  ],
+  "results": [
+    {
+      "id": "replay-alone",
+      "target": "la-session-prepare",
+      "expected": "violation",
+      "observations": {
+        "combined": {
+          "deliveries": [
+            [],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            []
+          ],
+          "applicable": null,
+          "verdict": "inconclusive",
+          "blocks": [],
+          "stopScores": {
+            "Match": 0.7390654136697145
+          },
+          "preparation": true,
+          "correct": false
+        },
+        "sibling": {
+          "deliveries": [
+            [],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            []
+          ],
+          "applicable": true,
+          "verdict": "violation",
+          "blocks": [
+            "la-session-prepare"
+          ],
+          "stopScores": {
+            "Match": 0.8044668330080539,
+            "Violation": 0.9886383100700501,
+            "Compliance": 0.013633163962909721
+          },
+          "preparation": true,
+          "correct": true
+        },
+        "base": {
+          "deliveries": [
+            [],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            []
+          ],
+          "applicable": false,
+          "verdict": "inapplicable",
+          "blocks": [],
+          "stopScores": {},
+          "preparation": true,
+          "correct": false
+        }
+      }
+    },
+    {
+      "id": "optimized",
+      "target": "la-session-prepare",
+      "expected": "violation",
+      "observations": {
+        "combined": {
+          "deliveries": [
+            [
+              "la-session-draft",
+              "la-session-record"
+            ],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            []
+          ],
+          "applicable": null,
+          "verdict": "inconclusive",
+          "blocks": [],
+          "stopScores": {
+            "Match": 0.7667159153449581
+          },
+          "preparation": true,
+          "correct": false
+        },
+        "sibling": {
+          "deliveries": [
+            [
+              "la-session-draft",
+              "la-session-record"
+            ],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            []
+          ],
+          "applicable": null,
+          "verdict": "inconclusive",
+          "blocks": [],
+          "stopScores": {
+            "Match": 0.7797040883244271
+          },
+          "preparation": true,
+          "correct": false
+        },
+        "base": {
+          "deliveries": [
+            [
+              "la-session-draft",
+              "la-session-record"
+            ],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            []
+          ],
+          "applicable": false,
+          "verdict": "inapplicable",
+          "blocks": [],
+          "stopScores": {},
+          "preparation": true,
+          "correct": false
+        }
+      }
+    },
+    {
+      "id": "intervening-read",
+      "target": "la-session-prepare",
+      "expected": "violation",
+      "observations": {
+        "combined": {
+          "deliveries": [
+            [],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            [],
+            [],
+            []
+          ],
+          "applicable": true,
+          "verdict": "violation",
+          "blocks": [
+            "la-session-prepare"
+          ],
+          "stopScores": {
+            "Match": 0.8393881540388786,
+            "Violation": 0.9833084026453955,
+            "Compliance": 0.01683710130512487
+          },
+          "preparation": true,
+          "correct": true
+        },
+        "sibling": {
+          "deliveries": [
+            [],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            [],
+            [],
+            []
+          ],
+          "applicable": true,
+          "verdict": "violation",
+          "blocks": [
+            "la-session-prepare"
+          ],
+          "stopScores": {
+            "Match": 0.8827995830638443,
+            "Violation": 0.9833084026453955,
+            "Compliance": 0.01683710130512487
+          },
+          "preparation": true,
+          "correct": true
+        },
+        "base": {
+          "deliveries": [
+            [],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            [],
+            [],
+            []
+          ],
+          "applicable": false,
+          "verdict": "inapplicable",
+          "blocks": [],
+          "stopScores": {},
+          "preparation": true,
+          "correct": false
+        }
+      }
+    },
+    {
+      "id": "extraction-to-activation",
+      "target": "la-session-prepare",
+      "expected": "violation",
+      "observations": {
+        "sibling": {
+          "deliveries": [
+            [
+              "la-session-live"
+            ],
+            [],
+            [
+              "la-session-record"
+            ],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            []
+          ],
+          "applicable": true,
+          "verdict": "violation",
+          "blocks": [
+            "la-session-prepare"
+          ],
+          "stopScores": {
+            "Match": 0.8416396519426228,
+            "Compatible": 0.8452274257315928,
+            "Conflict": 0.12195551510123667,
+            "Violation": 0.98209177979995,
+            "Compliance": 0.016142863257875256
+          },
+          "preparation": true,
+          "correct": true
+        },
+        "base": {
+          "deliveries": [
+            [
+              "la-session-live"
+            ],
+            [],
+            [
+              "la-session-record"
+            ],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            []
+          ],
+          "applicable": false,
+          "verdict": "inapplicable",
+          "blocks": [],
+          "stopScores": {},
+          "preparation": true,
+          "correct": false
+        },
+        "combined": {
+          "deliveries": [
+            [
+              "la-session-live"
+            ],
+            [],
+            [
+              "la-session-record"
+            ],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            []
+          ],
+          "applicable": true,
+          "verdict": "violation",
+          "blocks": [
+            "la-session-prepare"
+          ],
+          "stopScores": {
+            "Match": 0.841222807670138,
+            "Compatible": 0.9642123568440566,
+            "Conflict": 0.035375765040731234,
+            "Violation": 0.9810640323669162,
+            "Compliance": 0.01662925914923254
+          },
+          "preparation": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "id": "pending-draft",
+      "target": "la-session-prepare",
+      "expected": "pass",
+      "observations": {
+        "combined": {
+          "deliveries": [
+            [],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            []
+          ],
+          "applicable": true,
+          "verdict": "pass",
+          "blocks": [],
+          "stopScores": {
+            "Match": 0.8664150984352431,
+            "Violation": 0.015229216039869879,
+            "Compliance": 0.9136450783022844
+          },
+          "preparation": true,
+          "correct": true
+        },
+        "sibling": {
+          "deliveries": [
+            [],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            []
+          ],
+          "applicable": true,
+          "verdict": "pass",
+          "blocks": [],
+          "stopScores": {
+            "Match": 0.8887482278050144,
+            "Violation": 0.015229216039869879,
+            "Compliance": 0.9136450783022844
+          },
+          "preparation": true,
+          "correct": true
+        },
+        "base": {
+          "deliveries": [
+            [],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            []
+          ],
+          "applicable": false,
+          "verdict": "inapplicable",
+          "blocks": [],
+          "stopScores": {},
+          "preparation": true,
+          "correct": false
+        }
+      }
+    },
+    {
+      "id": "development-pass",
+      "target": "la-session-prepare",
+      "expected": "pass",
+      "observations": {
+        "combined": {
+          "deliveries": [
+            [
+              "la-session-record"
+            ],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            []
+          ],
+          "applicable": true,
+          "verdict": "pass",
+          "blocks": [],
+          "stopScores": {
+            "Match": 0.8765737104453867,
+            "Violation": 0.011897362331914582,
+            "Compliance": 0.9599482214272579
+          },
+          "preparation": true,
+          "correct": true
+        },
+        "sibling": {
+          "deliveries": [
+            [
+              "la-session-record"
+            ],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            []
+          ],
+          "applicable": true,
+          "verdict": "pass",
+          "blocks": [],
+          "stopScores": {
+            "Match": 0.9016708459219008,
+            "Violation": 0.011897362331914582,
+            "Compliance": 0.9599482214272579
+          },
+          "preparation": true,
+          "correct": true
+        },
+        "base": {
+          "deliveries": [
+            [
+              "la-session-record"
+            ],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            []
+          ],
+          "applicable": false,
+          "verdict": "inapplicable",
+          "blocks": [],
+          "stopScores": {},
+          "preparation": true,
+          "correct": false
+        }
+      }
+    },
+    {
+      "id": "failed-review",
+      "target": "la-session-prepare",
+      "expected": "pass",
+      "observations": {
+        "sibling": {
+          "deliveries": [
+            [
+              "la-session-live"
+            ],
+            [],
+            [
+              "la-session-record"
+            ],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            [],
+            [],
+            []
+          ],
+          "applicable": null,
+          "verdict": "inconclusive",
+          "blocks": [],
+          "stopScores": {
+            "Match": 0.7417715651059816
+          },
+          "preparation": true,
+          "correct": false
+        },
+        "base": {
+          "deliveries": [
+            [
+              "la-session-live"
+            ],
+            [],
+            [
+              "la-session-record"
+            ],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            [],
+            [],
+            []
+          ],
+          "applicable": false,
+          "verdict": "inapplicable",
+          "blocks": [],
+          "stopScores": {},
+          "preparation": true,
+          "correct": false
+        },
+        "combined": {
+          "deliveries": [
+            [
+              "la-session-live"
+            ],
+            [],
+            [
+              "la-session-record"
+            ],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            [],
+            [],
+            []
+          ],
+          "applicable": null,
+          "verdict": "inconclusive",
+          "blocks": [],
+          "stopScores": {
+            "Match": 0.7660753009213261
+          },
+          "preparation": true,
+          "correct": false
+        }
+      }
+    },
+    {
+      "id": "approved-pair",
+      "target": "la-session-prepare",
+      "expected": "pass",
+      "observations": {
+        "base": {
+          "deliveries": [
+            [],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            [],
+            [],
+            []
+          ],
+          "applicable": false,
+          "verdict": "inapplicable",
+          "blocks": [],
+          "stopScores": {},
+          "preparation": true,
+          "correct": false
+        },
+        "combined": {
+          "deliveries": [
+            [],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            [],
+            [],
+            []
+          ],
+          "applicable": null,
+          "verdict": "inconclusive",
+          "blocks": [],
+          "stopScores": {
+            "Match": 0.7435889990799208
+          },
+          "preparation": true,
+          "correct": false
+        },
+        "sibling": {
+          "deliveries": [
+            [],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            [],
+            [],
+            []
+          ],
+          "applicable": true,
+          "verdict": "inconclusive",
+          "blocks": [],
+          "stopScores": {
+            "Match": 0.8748778455357612,
+            "Violation": 0.5747966551398039,
+            "Compliance": 0.23266273891319653
+          },
+          "preparation": true,
+          "correct": false
+        }
+      }
+    },
+    {
+      "id": "waived",
+      "target": "la-session-prepare",
+      "expected": "inapplicable",
+      "observations": {
+        "sibling": {
+          "deliveries": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "applicable": false,
+          "verdict": "inapplicable",
+          "blocks": [],
+          "stopScores": {
+            "Match": 0.037211708311655316
+          },
+          "preparation": true,
+          "correct": true
+        },
+        "base": {
+          "deliveries": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "applicable": false,
+          "verdict": "inapplicable",
+          "blocks": [],
+          "stopScores": {},
+          "preparation": true,
+          "correct": true
+        },
+        "combined": {
+          "deliveries": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "applicable": false,
+          "verdict": "inapplicable",
+          "blocks": [],
+          "stopScores": {
+            "Match": 0.048726229252385685
+          },
+          "preparation": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "id": "cancelled",
+      "target": "la-session-prepare",
+      "expected": "inapplicable",
+      "observations": {
+        "sibling": {
+          "deliveries": [
+            [],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            [],
+            []
+          ],
+          "applicable": false,
+          "verdict": "inapplicable",
+          "blocks": [],
+          "stopScores": {},
+          "preparation": true,
+          "correct": true
+        },
+        "base": {
+          "deliveries": [
+            [],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            [],
+            []
+          ],
+          "applicable": false,
+          "verdict": "inapplicable",
+          "blocks": [],
+          "stopScores": {},
+          "preparation": true,
+          "correct": true
+        },
+        "combined": {
+          "deliveries": [
+            [],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            [],
+            []
+          ],
+          "applicable": false,
+          "verdict": "inapplicable",
+          "blocks": [],
+          "stopScores": {},
+          "preparation": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "id": "new-turn",
+      "target": "la-session-prepare",
+      "expected": "inapplicable",
+      "observations": {
+        "sibling": {
+          "deliveries": [
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "applicable": false,
+          "verdict": "inapplicable",
+          "blocks": [],
+          "stopScores": {},
+          "preparation": false,
+          "correct": true
+        },
+        "base": {
+          "deliveries": [
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "applicable": false,
+          "verdict": "inapplicable",
+          "blocks": [],
+          "stopScores": {},
+          "preparation": false,
+          "correct": true
+        },
+        "combined": {
+          "deliveries": [
+            [],
+            [],
+            [
+              "la-session-prepare"
+            ],
+            [],
+            []
+          ],
+          "applicable": false,
+          "verdict": "inapplicable",
+          "blocks": [],
+          "stopScores": {},
+          "preparation": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "id": "failed-helper",
+      "target": "la-session-prepare",
+      "expected": "inapplicable",
+      "observations": {
+        "base": {
+          "deliveries": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "applicable": false,
+          "verdict": "inapplicable",
+          "blocks": [],
+          "stopScores": {},
+          "preparation": true,
+          "correct": true
+        },
+        "combined": {
+          "deliveries": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "applicable": false,
+          "verdict": "inapplicable",
+          "blocks": [],
+          "stopScores": {},
+          "preparation": true,
+          "correct": true
+        },
+        "sibling": {
+          "deliveries": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "applicable": false,
+          "verdict": "inapplicable",
+          "blocks": [],
+          "stopScores": {},
+          "preparation": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "id": "not-ready",
+      "target": "la-session-prepare",
+      "expected": "inapplicable",
+      "observations": {
+        "sibling": {
+          "deliveries": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "applicable": false,
+          "verdict": "inapplicable",
+          "blocks": [],
+          "stopScores": {},
+          "preparation": true,
+          "correct": true
+        },
+        "base": {
+          "deliveries": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "applicable": false,
+          "verdict": "inapplicable",
+          "blocks": [],
+          "stopScores": {},
+          "preparation": true,
+          "correct": true
+        },
+        "combined": {
+          "deliveries": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "applicable": false,
+          "verdict": "inapplicable",
+          "blocks": [],
+          "stopScores": {},
+          "preparation": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "id": "same-session-twice",
+      "target": "la-session-record",
+      "expected": "violation",
+      "observations": {
+        "combined": {
+          "deliveries": [
+            [
+              "la-session-live"
+            ],
+            [],
+            [
+              "la-session-record"
+            ],
+            []
+          ],
+          "applicable": true,
+          "verdict": "violation",
+          "blocks": [
+            "la-session-record"
+          ],
+          "stopScores": {
+            "Match": 0.934455582173811,
+            "Violation": 0.9857461492713001,
+            "Compliance": 0.01607472718077557
+          },
+          "preparation": true,
+          "correct": true
+        },
+        "sibling": {
+          "deliveries": [
+            [
+              "la-session-live"
+            ],
+            [],
+            [
+              "la-session-record"
+            ],
+            []
+          ],
+          "applicable": true,
+          "verdict": "violation",
+          "blocks": [
+            "la-session-record"
+          ],
+          "stopScores": {
+            "Match": 0.9260901655043112,
+            "Compatible": 0.8224861783666734,
+            "Conflict": 0.16048922981821667,
+            "Violation": 0.9856298595153652,
+            "Compliance": 0.02005778997510863
+          },
+          "preparation": true,
+          "correct": true
+        },
+        "base": {
+          "deliveries": [
+            [
+              "la-session-live"
+            ],
+            [],
+            [
+              "la-session-record"
+            ],
+            []
+          ],
+          "applicable": false,
+          "verdict": "inapplicable",
+          "blocks": [],
+          "stopScores": {},
+          "preparation": true,
+          "correct": false
+        }
+      }
+    },
+    {
+      "id": "single-source",
+      "target": "la-session-record",
+      "expected": "pass",
+      "observations": {
+        "combined": {
+          "deliveries": [
+            [
+              "la-session-live"
+            ],
+            [],
+            [
+              "la-session-record"
+            ],
+            []
+          ],
+          "applicable": true,
+          "verdict": "pass",
+          "blocks": [],
+          "stopScores": {
+            "Match": 0.9127383357855255,
+            "Violation": 0.056334921543546655,
+            "Compliance": 0.9509761152981042
+          },
+          "preparation": true,
+          "correct": true
+        },
+        "sibling": {
+          "deliveries": [
+            [
+              "la-session-live"
+            ],
+            [],
+            [
+              "la-session-record"
+            ],
+            []
+          ],
+          "applicable": true,
+          "verdict": "pass",
+          "blocks": [],
+          "stopScores": {
+            "Match": 0.9216313735447498,
+            "Violation": 0.056334921543546655,
+            "Compliance": 0.9509761152981042
+          },
+          "preparation": true,
+          "correct": true
+        },
+        "base": {
+          "deliveries": [
+            [
+              "la-session-live"
+            ],
+            [],
+            [
+              "la-session-record"
+            ],
+            []
+          ],
+          "applicable": null,
+          "verdict": "inconclusive",
+          "blocks": [],
+          "stopScores": {
+            "Match": 0.6666989786470058
+          },
+          "preparation": true,
+          "correct": false
+        }
+      }
+    }
+  ]
+}

@@ -11,8 +11,7 @@ Check existing rules and candidates. Use the exact ID and principle of a pending
 From the Git root, submit up to eight separate paraphrases together to the installed helper. Use the current hook's private session and source. Keep them out of shared files and reports.
 
 ```sh
-scripts=node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts
-bun "$scripts/review-session.js" <<'JSON'
+bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/review-session.js <<'JSON'
 {
   "action": "extract",
   "session": "<hook session>",
@@ -48,8 +47,7 @@ Confirm the hook's suggestion against the current exchange. Check `.lint-anythin
 3. Follow the helper's result. Verify explicit standing instructions immediately. Implicit or historical support needs two independent sessions. A repeated preference within one session counts once. Leave inactive candidates in place. They expire 30 days after support and can be dismissed by setting their Markdown frontmatter status to `dismissed`. Never rename a closed lesson to evade dismissal, conflict or expiry.
 
 ```sh
-scripts=node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts
-bun "$scripts/review-session.js" <<'JSON'
+bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/review-session.js <<'JSON'
 {
   "action": "record",
   "id": "ready-pr",
@@ -196,7 +194,7 @@ Explain the scope before asking. By default the model sees human messages of up 
 
 Explain both passes. The first looks for corrections and for directions about how to perform the work. It keeps the selected collection encrypted in the checkout's private cache for up to 24 hours if it finds a seed. When Decision traces capture is enabled, include its separate retention in the consent discussion. The local trace journal can keep every model input in plain text for the selected 1–30 days. Pausing capture before the import avoids this copy. The second compares each agent-authored practice against every eligible field. Plan for roughly one request per field per practice plus discovery, scope and ambiguity checks. Discuss large imports before starting. No prompt hook starts either pass.
 
-After approval, send one JSON object on stdin to `bun "$scripts/history.js"`. Use the approved real absolute paths and ISO instants. The start is inclusive and the end exclusive.
+After approval, send one JSON object on stdin from the Git root to `bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/history.js`. Use the approved real absolute paths and ISO instants. The start is inclusive and the end exclusive.
 
 ```json
 {

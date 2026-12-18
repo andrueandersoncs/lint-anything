@@ -272,17 +272,19 @@
         <button type="button" class="close" aria-label="Close prompt">×</button>
       </div>
       <p>Paste this into Codex, Claude Code or Antigravity in your project. Automatic learning and session checks send prompts, recent conversation excerpts, operation summaries, outcomes and final responses to your decision model. Session text can contain secrets without redaction. Hooks can save feedback, session identifiers and code samples locally. Checks run shell commands and send selected code.</p>
-      <textarea readonly spellcheck="false" aria-label="Setup prompt text">Install and verify lint-anything in this Git repo for my current coding agent. Preserve existing settings, hooks, and work.
+      <textarea readonly spellcheck="false" aria-label="Setup prompt text">Install and verify lint-anything for my coding agent in this Git repo. Preserve settings, hooks and existing work.
 
-Use Bun 1.2.23+ at the repo root. If needed, run `bun add -d @andrueandersoncs/lint-anything`. Read README.md and skills/lint-anything/SKILL.md in node_modules/@andrueandersoncs/lint-anything.
+At the repo root use Bun 1.2.23+ and, if needed, run `bun add -d @andrueandersoncs/lint-anything`. Read README.md and skills/lint-anything/SKILL.md in the installed package.
 
-Inspect setup.js and the hooks. Before enabling them, explain what the configured decision model receives, including prompts, conversation excerpts, operation summaries, outcomes, final responses and rule summaries. Explain the private cache of session evidence, short feedback and code samples. Reviews can also send examples and cited guides. Use the installed version’s instructions. Run `bun node_modules/@andrueandersoncs/lint-anything/setup.js codex` for Codex. Substitute `claude` for Claude Code or `antigravity` for Antigravity. Check Bun discovery from this local app, workspace trust and any hook approval or restart steps. Keep desktop setup inside the agent.
+Inspect setup.js and the hooks. Before enabling them explain what the decision model receives (prompts, excerpts, operation summaries, outcomes, final replies and rule summaries, plus examples and cited guides during review). Explain local storage of session evidence, feedback, code samples and traces. Text can contain secrets without redaction.
 
-Offer “Learn from past sessions” as a separate optional step. Follow the skill’s references/session.md if available. Explain that messages can include secrets without redaction. Only read history after I explicitly approve the checkout, dates, exports and sharing my messages with you and the decision model. Ask separately before including visible final replies, operation summaries and outcomes. Continue ordinary setup if I decline or skip this.
+Follow the installed instructions. Run `bun node_modules/@andrueandersoncs/lint-anything/setup.js codex` for Codex, substituting claude for Claude Code or antigravity for Antigravity. Check Bun discovery in this app, workspace trust, hook approvals and restart steps. Keep desktop setup inside the agent.
 
-Reuse the project's decision model. If missing, help me configure one in a Git-ignored .env.local. Never request secrets in chat, print them, or commit them.
+Offer optional learning from past sessions separately. Follow references/session.md. Before reading history get my explicit approval for checkout, worktrees, dates, exports and sharing my messages with you and the model. Ask separately for visible replies, operation summaries and outcomes. Continue setup if I decline.
 
-Use the skill to check one clear artifact rule from our project guidelines, or ask me for one. Inspect selectors and limit what they send. Automatically try the mistake, its fix, a different violation and similar allowed cases in isolation. Refine the draft if needed and verify it on fresh examples. Save the rule in .lint-anything/rules/ only if it catches the violations and passes the allowed cases. Keep safe examples for future corrections. Run `bunx lint-anything` and confirm it checked real items. Verify relevant guidance in a fresh local session when possible. Summarize what worked and any remaining hook approval or restart steps.</textarea>
+Reuse the project model or help configure one in a Git-ignored .env.local. Never request secrets in chat, print or commit them.
+
+Use the skill to check one clear file rule from project guidelines or ask me for one. Inspect selectors and limit what they send. Test a mistake, its fix, another violation and similar allowed cases in isolation. Refine and verify on fresh cases. Save only a verified rule in .lint-anything/rules/ and keep safe examples. Run `bunx lint-anything` and confirm it checked real items. Verify guidance in a fresh local session if possible. Summarize results and pending approvals or restarts.</textarea>
       <div class="dialog-actions">
         <button type="button" class="btn btn-primary" data-copy><span>Copy setup prompt</span></button>
         <p role="status"></p>

@@ -19,7 +19,7 @@ export function save(path:string, data:unknown) {
 
 export async function recorded(name:string):Promise<import("../../../session/model.ts").Ask> {
   const file = Bun.file(here(name + ".json"))
-  type Batch = {scores:(number|null)[]; requests:number; tokens:number}
+  type Batch = {scores:(number|null)[]; requests:number|null; tokens:number|null}
   const batches:Record<string,Batch> = await file.exists() ? await file.json() : {}
   const layer = live ? DecisionModel.layerFor(endpointTarget({model, url,
     token:await Effect.runPromise(Config.Redacted("GEMINI_API_KEY"))})) : undefined
@@ -32,11 +32,17 @@ export async function recorded(name:string):Promise<import("../../../session/mod
         const results = yield* api.ask("authoring",evidence,questions)
         const stats = (yield* api.stats).get("authoring")!
         return {scores:results.map(r => Result.isSuccess(r) ? r.success : null), requests:stats.requests,tokens:stats.inputTokens}
-      }).pipe(Effect.provide(layer), Effect.timeout(5000)))
+      }).pipe(Effect.provide(layer), Effect.timeout(5000))).catch(error => {
+        // Preserve unavailable guidance in authoring comparisons. An offline
+        // rerun must use the same missing answer, even if service has recovered.
+        if (name !== "routing") throw error
+        return {scores:questions.map(()=>null), requests:null, tokens:null}
+      })
       save(file.name!,batches)
     }
     const batch = batches[key]!
-    if (batch.scores.length !== questions.length || batch.scores.includes(null)) throw Error("Incomplete decision")
+    if (batch.scores.length !== questions.length || (name !== "routing" && batch.scores.includes(null)))
+      throw Error("Incomplete decision")
     return batch.scores.map(s => s ?? undefined)
   }
 }

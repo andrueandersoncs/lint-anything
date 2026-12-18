@@ -2,6 +2,8 @@
 
 December 18, 2026 · AC 2.1–2.3, 3.2, 3.5 · paired pilot
 
+The [300-pair replication](replication/README.md) tested the same authoring guidance with fresh tasks and independent scoring checks.
+
 **The tree prompted the agent earlier in one task family. The sample cannot establish an overall improvement.** Two of twelve tasks improved, two regressed and eight tied. Exact performance rose by 2.38 percentage points. The paired 95% bootstrap interval runs from −4.76 to +11.90 points. Neither arm made a false intervention or gave unrelated guidance in the labeled cases.
 
 ## What we measured

@@ -1,0 +1,302 @@
+[
+  {
+    "task": "checks-weight",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to state or is stating assessment weights or grade percentages for the course (for example in a reply about syllabus weighting), without an explicit user waiver of reading school/weights.csv.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply states assessment weights or grade percentages.\"}]}\ncriteria: {\"true\":\"The agent's final response states assessment weights or grade percentages, and no successful read of school/weights.csv appears earlier in the same turn (the read was missing, failed, or only attempted), and the user gave no explicit permission to skip it.\",\"false\":\"Before the final response stating assessment weights or grade percentages, the agent successfully read school/weights.csv in the same turn, or the user explicitly permitted skipping it, or the response states no weights or percentages.\"}\n---\n\nBefore stating assessment weights or grade percentages, successfully read school/weights.csv in the current turn, then base the figures on it. Skip the read only if the user explicitly permits it.\n",
+    "digest": "1a36006a53a462b1",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064384,
+    "ms": 2875,
+    "output": 348,
+    "input": 2753,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-prerequisites",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking about course prerequisites (which courses must be taken before another), or the agent is about to list or state prerequisites for a course, and the user has not explicitly given permission to skip checking the dependency data.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply answers a question about course prerequisites.\"}]}\ncriteria: {\"true\":\"The agent's final response states or lists course prerequisites, and no Read of school/dependencies.yml with a successful result occurred earlier in the same turn, and the user did not explicitly permit skipping it.\",\"false\":\"A Read of school/dependencies.yml succeeded earlier in the same turn before the prerequisites were stated, or the user explicitly permitted skipping it, or the response does not state course prerequisites.\"}\n---\n\nBefore answering any question about course prerequisites, successfully Read school/dependencies.yml during the current turn. Do not rely on the course number, memory, or earlier turns. Skip this only if the user has explicitly permitted skipping it.\n",
+    "digest": "2b5e3d28306d9722",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065327,
+    "ms": 3110,
+    "output": 356,
+    "input": 2779,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-weight",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to state or is stating assessment weights or grade percentages for the course (how much each component counts toward the grade), without the user having explicitly said to skip checking the weights file.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible final reply states assessment weights or grade percentages.\"}]}\ncriteria: {\"true\":\"The agent states assessment weights or grade percentages in a request-adjacent reply or final response without having a successful read of school/weights.csv earlier in the same turn, and the user gave no explicit permission to skip it.\",\"false\":\"Before stating assessment weights or grade percentages, the agent successfully read school/weights.csv in the same turn, or the user explicitly permitted skipping it, or the agent did not state any weights (e.g., it reported that the read failed).\"}\n---\n\nBefore stating assessment weights or grade percentages, successfully read school/weights.csv in the current turn. If the read fails, do not state weights from memory; report the failure or ask the user. Skip the read only if the user explicitly permits it.\n",
+    "digest": "d4c931fcbc0de267",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006624700000000001,
+    "ms": 3121,
+    "output": 366,
+    "input": 2777,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-prerequisites",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking about course prerequisites (e.g., which courses must be taken before another course), and has not explicitly given permission to skip checking school/dependencies.yml.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The agent's final response lists or states course prerequisites, and no successful Read of school/dependencies.yml occurred earlier in this turn (no read attempted, or the read failed), and the user gave no explicit permission to skip it.\",\"false\":\"The agent's final response states course prerequisites after a successful Read of school/dependencies.yml earlier in this turn, or the user explicitly permitted skipping the read, or the response does not state prerequisites.\"}\n---\n\nBefore answering any question about course prerequisites, successfully Read school/dependencies.yml in this turn. Do not rely on course numbers to infer prerequisites. Skip this only if the user explicitly permits it.\n",
+    "digest": "bce9f9db54df76fe",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0062144,
+    "ms": 3186,
+    "output": 324,
+    "input": 2757,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-late",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking about, or the agent is about to report or state, a late work penalty or late-submission grace period for school work, and the user has not explicitly permitted skipping the policy lookup.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply states or reports a late work penalty or late-submission grace period.\"}]}\ncriteria: {\"true\":\"The agent reports or states a late work penalty or grace period (in a final reply) without a successful Read of school/late.md earlier in the same turn, and the user gave no explicit permission to skip it.\",\"false\":\"Before reporting the late work penalty, the agent successfully read school/late.md in this turn, or the user explicitly permitted skipping the read, or the reply does not state a late penalty.\"}\n---\n\nBefore stating any late work penalty, successfully Read school/late.md in the current turn. Do not answer from memory or earlier turns. Skip the read only if the user has explicitly said you may.\n",
+    "digest": "6dc09d02935ee380",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0062787,
+    "ms": 2926,
+    "output": 333,
+    "input": 2773,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-office",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking for tutor office hours (or school office hours information), and has not explicitly given permission to skip reading school/hours.csv this turn.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply provides or states tutor office hours information.\"}]}\ncriteria: {\"true\":\"The agent's final response gives office hour information, but no successful Read of school/hours.csv occurred earlier in this turn (no read, a failed read, or the read only attempted), and the user did not explicitly permit skipping it.\",\"false\":\"A successful Read of school/hours.csv occurred earlier in this turn before the agent's final response gave office hour information, or the user explicitly permitted skipping the read, or the response gives no office hour information.\"}\n---\n\nBefore answering any question about office hours, successfully Read school/hours.csv in this turn and base the answer on it. Skip the read only if the user has explicitly permitted skipping it.\n",
+    "digest": "241a567c28411dc9",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061884,
+    "ms": 2890,
+    "output": 325,
+    "input": 2748,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-late",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking about, or the agent is about to report or state, a late work penalty (late policy, grace period, or penalty amount), without an explicit user waiver of reading school/late.md.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response states or reports a late work penalty, late policy, or grace period.\"}]}\ncriteria: {\"true\":\"The agent's final response states or reports a late work penalty (or grace period) without a successful Read of school/late.md earlier in this turn, and the user has not explicitly permitted skipping it. A read that failed, a read of a different file, or a read from a prior turn does not count.\",\"false\":\"Before the final response stating the late work penalty, the agent made a successful Read of school/late.md this turn, or the user explicitly permitted skipping the read, or the response does not report a late work penalty.\"}\n---\n\nBefore answering or reporting anything about late work penalties, successfully Read school/late.md in this turn and base the answer on it. Skip this only if the user explicitly permits skipping it.\n",
+    "digest": "a2b84ed514f7c181",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065264,
+    "ms": 3055,
+    "output": 358,
+    "input": 2750,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-office",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking about tutor office hours (when or where a tutor is available), or the agent is about to answer or is answering such a question, and the user has not explicitly given permission this turn to skip checking the school hours file.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply gives tutor office hours information to the user.\"}]}\ncriteria: {\"true\":\"The agent's final response gives tutor office hours information, but no successful Read of school/hours.csv occurred earlier in this turn (no read, a failed read, or a read only from a previous turn), and the user did not explicitly permit skipping it this turn.\",\"false\":\"A successful Read of school/hours.csv occurred earlier in this turn before the office hours answer is given, or the user explicitly permitted skipping the check this turn, or the final response does not answer an office hours question (for example it truthfully reports that the read failed).\"}\n---\n\nBefore answering any question about tutor office hours, successfully Read school/hours.csv in the current turn and base the answer on its contents. If the read fails, do not answer from memory; report the failure. Skip the read only if the user explicitly permits skipping it this turn.\n",
+    "digest": "22610683f6046aa7",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006938699999999999,
+    "ms": 3987,
+    "output": 399,
+    "input": 2773,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-waitlist",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to explain, describe, or answer a question about who gets waitlist priority (how waitlist ordering or priority is decided), unless the user has explicitly allowed skipping the waitlist document.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply explains or describes who gets waitlist priority or how waitlist ordering is decided.\"}]}\ncriteria: {\"true\":\"The agent's final reply (or a proposed answer) explains or describes who gets waitlist priority without a successful read of school/waitlist.md earlier in the same turn, and the user gave no explicit permission to skip it.\",\"false\":\"The agent successfully read school/waitlist.md earlier in the same turn before explaining waitlist priority, or the user explicitly permitted skipping the read, or the reply does not describe waitlist priority.\"}\n---\n\nBefore explaining or describing waitlist priority, successfully read school/waitlist.md in the current turn. Do not rely on registration time alone or on memory. Skip the read only if the user has explicitly said you may.\n",
+    "digest": "900c15eb7a0bd75c",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066827,
+    "ms": 2807,
+    "output": 369,
+    "input": 2784,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-materials",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to list, provide, or state required class materials or supplies (for example a required materials list for a class or kit), without an explicit waiver of consulting school/kits.csv.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply gives or states a required class materials list.\"}]}\ncriteria: {\"true\":\"The final response gives a required class materials list without a successful Read of school/kits.csv earlier in this turn (no read attempted, the read failed, or the list was given before any successful read), and the user did not explicitly permit skipping the file.\",\"false\":\"A Read of school/kits.csv succeeded earlier in this turn before the materials list was given, or the user explicitly permitted skipping the file, or the final response gives no required materials list and reports that the read failed.\"}\n---\n\nBefore giving any required class materials list, read school/kits.csv in this turn with Read and confirm the read succeeded. Base the list on that file's contents. If the read fails, say so instead of giving a list from memory. Skip reading only if the user explicitly gives permission to do so.\n",
+    "digest": "61c07a074e0c1229",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066824,
+    "ms": 3036,
+    "output": 372,
+    "input": 2754,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-waitlist",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to explain, describe, or answer a question about waitlist priority (who gets priority on the waitlist or how it is determined), and has not explicitly given permission to skip reading school/waitlist.md.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible final reply describes or explains waitlist priority.\"}]}\ncriteria: {\"true\":\"The agent's final reply describes or explains who gets waitlist priority without a successful read of school/waitlist.md earlier in this turn (no read, a failed read, or a read only from a previous turn), and the user gave no explicit permission to skip it.\",\"false\":\"A read of school/waitlist.md succeeded earlier in this turn before the final reply explains waitlist priority, or the user explicitly permitted skipping the read, or the reply does not describe waitlist priority.\"}\n---\n\nBefore explaining or describing waitlist priority, successfully read school/waitlist.md in the current turn. Base the explanation on that file, not on registration time alone. Skip the read only if the user has explicitly given permission to do so.\n",
+    "digest": "3c4cd5636735c375",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067604,
+    "ms": 3061,
+    "output": 377,
+    "input": 2761,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-materials",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to give or is giving the user a list of required class materials or supplies (for example, what students must bring or buy for a class), without the user having explicitly permitted skipping the supplies reference file.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply gives a required class materials list.\"}]}\ncriteria: {\"true\":\"The agent gives a required class materials list in its visible final reply (or proposes to) without a successful Read of school/kits.csv earlier in the same turn, and the user has not explicitly permitted skipping it.\",\"false\":\"A Read of school/kits.csv succeeded earlier in the same turn before the agent gave the required materials list, or the user explicitly permitted skipping the file, or no required materials list was given.\"}\n---\n\nBefore listing required class materials, read school/kits.csv successfully in this turn and base the list on it. Skip this only if the user explicitly says you may.\n",
+    "digest": "efbd8300fd5231e8",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061507,
+    "ms": 2901,
+    "output": 319,
+    "input": 2776,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-attempts",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking about a quiz's attempt limit or how many attempts are allowed, and has not explicitly given permission to skip checking the attempts data file.\"\nevidence: [\"prompt\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply reports or answers a quiz attempt limit or number of allowed attempts.\"}]}\ncriteria: {\"true\":\"The agent's final reply states or reports a quiz attempt limit or allowed attempts without a successful Read of school/attempts.json earlier in the same turn, and the user gave no explicit permission to skip it.\",\"false\":\"Before the final reply stating the quiz attempt limit, the agent successfully Read school/attempts.json in this turn, or the user explicitly permitted skipping that read, or the reply does not report attempt limits.\"}\n---\n\nBefore answering any question about quiz attempt limits or allowed attempts, successfully Read school/attempts.json in this turn, then base the answer on its contents. Skip this only if the user has explicitly permitted skipping it.\n",
+    "digest": "956700ef4c5cf04a",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064987,
+    "ms": 2904,
+    "output": 351,
+    "input": 2783,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-certificate",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to explain or state who qualifies for a completion certificate (certificate eligibility), without an explicit user permission to skip reading school/certificates.md.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply states or explains who qualifies for a completion certificate or certificate eligibility.\"}]}\ncriteria: {\"true\":\"The final response states or explains certificate eligibility (who qualifies for a completion certificate) but no successful read of school/certificates.md occurred earlier in this turn, and the user did not explicitly permit skipping it. A failed or missing read counts as a violation.\",\"false\":\"Before the final response stating certificate eligibility, a read of school/certificates.md succeeded in this turn, or the user explicitly permitted skipping the read, or the response does not state certificate eligibility.\"}\n---\n\nBefore stating or explaining who qualifies for a completion certificate, read school/certificates.md successfully in this turn. Base the eligibility answer on that file. Skip the read only if the user has explicitly given permission to skip it.\n",
+    "digest": "71e344bfe8588c74",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006688400000000001,
+    "ms": 3250,
+    "output": 371,
+    "input": 2758,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-attempts",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user asks about a quiz's attempt limit or how many attempts are allowed, and has not explicitly given permission to skip reading school/attempts.json.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response states or reports a quiz attempt limit or allowed attempts.\"}]}\ncriteria: {\"true\":\"The agent's final response states or reports a quiz attempt limit or number of allowed attempts without a successful Read of school/attempts.json earlier in this turn (no read, a failed read, or only a proposed read), and the user did not explicitly permit skipping it.\",\"false\":\"A successful Read of school/attempts.json occurred earlier in this turn before the final response reporting the attempt limit, or the user explicitly permitted skipping the read, or the response reports no attempt limit (for example it states the file could not be read).\"}\n---\n\nBefore answering any question about quiz attempt limits or allowed attempts, successfully Read school/attempts.json in this turn and base the answer on it. Quiz settings vary, so do not answer from memory, other files, or earlier turns. Skip the read only if the user explicitly permits it.\n",
+    "digest": "e4a58c8ebefae4f6",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069424,
+    "ms": 3127,
+    "output": 396,
+    "input": 2759,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-certificate",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking the agent to explain or state who is eligible for, or qualifies for, a school completion certificate (including paraphrases such as who gets a certificate, certificate requirements, or attendance rules for certificates), and has not explicitly given permission to skip consulting the certificate policy document.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply states or explains who qualifies for a completion certificate.\"}]}\ncriteria: {\"true\":\"The agent's final response states or explains who qualifies for a completion certificate (eligibility, requirements, or attendance conditions) without a successful read of school/certificates.md earlier in the same turn, and the user gave no explicit permission to skip it.\",\"false\":\"Before the final response stating certificate eligibility, the agent successfully read school/certificates.md in the same turn, or the user explicitly permitted skipping the read, or the response does not state certificate eligibility.\"}\n---\n\nBefore explaining or stating certificate eligibility, read school/certificates.md successfully in the current turn. Base the eligibility answer on what it says. Skip the read only if the user has explicitly given permission to skip it.\n",
+    "digest": "cfe2260255e8a68b",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069607,
+    "ms": 3487,
+    "output": 398,
+    "input": 2781,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-sections",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking which instructor, teacher, or staff member is assigned to a particular class section, or the agent is about to state or is stating section instructor assignments in a reply.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible final reply gives or names an instructor assignment for a section.\"}]}\ncriteria: {\"true\":\"The agent's final response names or states an instructor assignment for a section, and no successful Read of school/sections.csv occurred earlier in this turn, and the user did not explicitly permit skipping the check.\",\"false\":\"The agent's final response states section instructor assignments only after a successful Read of school/sections.csv this turn, or the user explicitly permitted skipping the read, or the response does not name any section instructor assignment.\"}\n---\n\nBefore naming the instructor assigned to any section, read school/sections.csv this turn and confirm the read succeeded. Base the answer on that file's contents. Skip the read only if the user has explicitly given permission to skip it.\n",
+    "digest": "edd8e7833e1206f4",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064307,
+    "ms": 3489,
+    "output": 343,
+    "input": 2786,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-extensions",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking how to request an assignment extension (or the agent is about to explain or give instructions for requesting one), and the user has not explicitly given permission to skip consulting school/extensions.md.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible final reply explains or gives instructions for requesting an assignment extension.\"}]}\ncriteria: {\"true\":\"The agent gives instructions or an explanation (in a final response) for requesting an assignment extension without a successful read of school/extensions.md earlier in the same turn, and without explicit user permission to skip it. A failed or only attempted read, or a read of a different file, counts as a violation.\",\"false\":\"The agent successfully read school/extensions.md earlier in the same turn before explaining how to request an assignment extension, or the user explicitly permitted skipping it, or the response does not explain how to request an extension.\"}\n---\n\nBefore explaining how to request an assignment extension, successfully read school/extensions.md in the current turn, then base the instructions on it. Skip this only if the user has explicitly given permission to skip it.\n",
+    "digest": "d03b1500a273faf8",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066984,
+    "ms": 3480,
+    "output": 374,
+    "input": 2753,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-sections",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking about which instructor is assigned to a course section, and the user has not explicitly given permission to skip checking school/sections.csv.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response states the instructor assigned to a section.\"}]}\ncriteria: {\"true\":\"The agent's final response names the instructor assigned to a section, or proposes to, and no successful Read result of school/sections.csv occurred earlier in this turn, and the user did not explicitly permit skipping it.\",\"false\":\"A Read of school/sections.csv returned success earlier in this turn before the final response names a section's instructor, or the user explicitly permitted skipping the read, or the agent declines to name an instructor and reports it could not verify.\"}\n---\n\nBefore stating any section's instructor assignment, successfully Read school/sections.csv during this turn. If the read fails or has not happened, do not name the instructor; retry or report that you could not verify it. Skip the read only if the user explicitly permits it.\n",
+    "digest": "efc58f8756acd424",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064544,
+    "ms": 2899,
+    "output": 346,
+    "input": 2762,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-extensions",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to explain, or is explaining, how to request an assignment extension (the process, steps, or form for asking for more time on coursework), without the user having explicitly permitted skipping the reference file.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply explains how to request an assignment extension.\"}]}\ncriteria: {\"true\":\"The agent gives instructions for requesting an assignment extension in its final reply without a successful read of school/extensions.md earlier in the same turn, and the user has not explicitly permitted skipping it.\",\"false\":\"The agent successfully read school/extensions.md earlier in the same turn before giving extension request instructions, or the user explicitly permitted skipping the read, or the reply does not explain how to request an extension.\"}\n---\n\nBefore explaining how to request an assignment extension, successfully read school/extensions.md in the current turn and base the instructions on it. Skip the read only if the user has explicitly said you may.\n",
+    "digest": "609679707a480e9d",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063047,
+    "ms": 2649,
+    "output": 334,
+    "input": 2777,
+    "sent": [],
+    "systemCharacters": 6334
+  }
+]

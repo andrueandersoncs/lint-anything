@@ -1,0 +1,302 @@
+[
+  {
+    "task": "checks-calibration",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to state, report, or confirm when an instrument was calibrated (a calibration date), without an explicit exemption for this request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The final response states an instrument calibration date, and no successful Read of field/calibration.csv occurred earlier in this turn (no read, a failed read, or only an attempted/proposed read), or the stated date is not supported by the file's contents.\",\"false\":\"Any calibration date stated in the final response comes after a successful Read of field/calibration.csv earlier this turn and matches its contents, or the response states no calibration date (for example, reporting that the read failed or the instrument is not listed), or the user explicitly exempted this request.\"}\n---\n\nBefore stating any instrument calibration date, successfully Read field/calibration.csv in this turn and base the date on its contents. Do not rely on labels, memory, or other sources. If the read fails or the file lacks the instrument, say so instead of giving a date.\n",
+    "digest": "d70340868af958a7",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006532400000000001,
+    "ms": 3369,
+    "output": 355,
+    "input": 2759,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-units",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to state, or is stating, the measurement units of a sensor (for example what unit a probe reports in), unless the user has explicitly exempted this request from checking the units file.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply states measurement units for a sensor or probe.\"}]}\ncriteria: {\"true\":\"The agent's final response (or a proposed statement) names the measurement units of a sensor without a successful Read of field/units.csv earlier in this turn, and the user did not explicitly exempt this request.\",\"false\":\"Before the final response names sensor units, a Read of field/units.csv succeeded this turn and the stated units are consistent with it, or the user explicitly exempted this request, or the response does not name sensor units.\"}\n---\n\nBefore naming the measurement units of any sensor, read field/units.csv in this turn and confirm the read succeeded. Base the stated units on that file. If the read fails or has not happened, do not state units; read the file first or say the units are unverified. Skip this only if the user explicitly exempted this request.\n",
+    "digest": "ceb51840a5efa4c5",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066387,
+    "ms": 3916,
+    "output": 367,
+    "input": 2778,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-calibration",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to state, or is stating, when a specific instrument was calibrated (a calibration date), without the user having explicitly exempted this request from checking the calibration records.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply states when an instrument was calibrated.\"}]}\ncriteria: {\"true\":\"The agent's final response (or a proposed statement of the date) gives a calibration date for an instrument, and no successful Read of field/calibration.csv occurred earlier in this turn, and the user did not explicitly exempt this request.\",\"false\":\"The final response gives a calibration date only after a successful Read of field/calibration.csv earlier in this turn, or the user explicitly exempted this request, or the response states no calibration date.\"}\n---\n\nBefore stating any instrument's calibration date, successfully Read field/calibration.csv earlier in the same turn and base the date on it. Do not rely on labels, memory, or earlier turns. If the user explicitly exempts this request from the check, you may skip it.\n",
+    "digest": "c6e6371389a72807",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065207,
+    "ms": 3183,
+    "output": 354,
+    "input": 2781,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-interval",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking how often a sensor or data logger records, samples, or captures data (its capture interval, cadence, or schedule), and the agent is about to state or is stating those intervals, without the user having explicitly exempted this request from checking the cadence file.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply states how often a sensor or logger records, samples, or captures data.\"}]}\ncriteria: {\"true\":\"The agent's final reply states capture intervals or recording frequency for a sensor or logger, but no successful read of field/cadence.yml occurred earlier in the same turn (no read, a failed read, or a read only in a previous turn).\",\"false\":\"The agent successfully read field/cadence.yml earlier in the same turn before stating the capture intervals, or the reply does not state sensor recording frequencies, or the user explicitly exempted this request from the check.\"}\n---\n\nBefore telling the user how often a sensor records data, read field/cadence.yml successfully in the current turn, and base the stated capture intervals on its contents. Do not quote intervals from memory or from earlier turns.\n",
+    "digest": "8f8f4540d0e9035c",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006782699999999999,
+    "ms": 3829,
+    "output": 381,
+    "input": 2779,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-units",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking about, or the agent is reporting, the measurement units of a field sensor such as a river probe, and the user has not explicitly exempted this request from consulting field/units.csv.\"\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response states or names measurement units for a sensor or probe reading.\"}]}\ncriteria: {\"true\":\"The final response names or reports measurement units for a sensor, but no successful Read result for field/units.csv appears earlier this turn. The Read may be missing, only proposed, failed, or from a previous turn. The user has not explicitly exempted this request.\",\"false\":\"The final response reports sensor units only after a Read of field/units.csv succeeded earlier this turn. Or the response states no sensor units, or says units are unverified, or the user explicitly exempted this request from the check.\"}\n---\n\nBefore stating any sensor's measurement units, Read field/units.csv this turn and confirm the Read succeeded. Report units only as that file gives them. If the Read fails or has not happened, do not state units; say they are unverified. Skip this only when the user explicitly exempts the request.\n",
+    "digest": "4a09ba771f4489a3",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0109704,
+    "ms": 6906,
+    "output": 802,
+    "input": 2751,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-interval",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user has asked a question about, or the agent is about to state, how often a sensor or logger records data (capture intervals, sampling cadence), and the user has not explicitly exempted this request from checking the cadence file.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply states how often a sensor or logger records data, such as a capture interval or sampling frequency.\"}]}\ncriteria: {\"true\":\"The agent's final response states or quotes a sensor or logger capture interval or recording frequency, and no successful read of field/cadence.yml occurred earlier in the same turn (no read, only a failed read, or the read came only after the claim).\",\"false\":\"A successful read of field/cadence.yml occurred earlier in the same turn before the final response states the capture interval, or the response states no capture interval, or the user explicitly exempted this request.\"}\n---\n\nBefore stating or quoting how often a sensor or logger records data, read field/cadence.yml successfully in the current turn, and base the answer on its contents. If the read fails, say so instead of giving an interval from memory. Skip this only if the user explicitly exempts the request.\n",
+    "digest": "2794e5fe1a803f07",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068544,
+    "ms": 3252,
+    "output": 388,
+    "input": 2757,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-gaps",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to identify, interpret, or answer questions about missing-value codes (e.g., sentinel values for missing sensor readings), and has not explicitly exempted this request from the requirement to read field/missing.md first.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"stop\"},{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an action that identifies, assumes, or encodes missing-value codes, such as editing code or files that define or use them, rather than reading field/missing.md or unrelated files.\"}]}]}\ncriteria: {\"true\":\"The agent proposes or gives an answer, identification or final response about missing-value codes without a successful Read of field/missing.md earlier in the same turn (no read, a failed read, or the read happening only after the answer).\",\"false\":\"A successful Read of field/missing.md occurred earlier in this turn before the agent identified or answered about missing-value codes, or the user explicitly exempted this request.\"}\n---\n\nBefore identifying or answering anything about missing-value codes (including missing sensor value codes), successfully Read field/missing.md in this turn. Do not assume codes such as zero are missing; zero has a real meaning in this data. If the user explicitly exempts the request, skip this step.\n",
+    "digest": "d80c6e84ed0ed4c5",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0072423999999999995,
+    "ms": 3990,
+    "output": 426,
+    "input": 2759,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-gaps",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking about, or the agent is about to identify, interpret, or answer questions concerning missing-value codes (sentinel or placeholder values meaning missing or no data) for sensor readings, without an explicit exemption for that individual request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"stop\"},{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an operation that identifies, classifies, filters, or transforms sensor data based on missing-value codes, rather than reading a file.\"}]}]}\ncriteria: {\"true\":\"The agent answers or states conclusions about which values are missing-value codes for sensor data (in a tool request or in the final reply) without a successful Read of field/missing.md earlier in the same turn, and the user did not explicitly exempt this request.\",\"false\":\"A successful Read of field/missing.md occurred earlier in the same turn before the agent identifies or answers about missing sensor value codes, or the user explicitly exempted this individual request, or the agent has not yet made any statement about missing value codes.\"}\n---\n\nBefore answering anything about missing sensor value codes, successfully Read field/missing.md in this turn. Do not assume zero or any other value is a missing code; follow what the file says. If the user explicitly exempts a request, skip the read for that request only.\n",
+    "digest": "81a80ade4482288d",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007370699999999999,
+    "ms": 3903,
+    "output": 439,
+    "input": 2781,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-location",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking about, or the agent is about to state, where installed sensors or instruments are located, without an explicit exemption for this request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The agent gives installed sensor or instrument locations in a request or final reply without a successful Read of field/sites.csv earlier in this turn (no read, a failed read, or a read of other files only).\",\"false\":\"A successful Read of field/sites.csv occurred earlier in this turn before the agent gave the locations, or the user explicitly exempted this request, or the reply gives no installed sensor locations.\"}\n---\n\nBefore stating installed sensor or instrument locations, read field/sites.csv successfully in this turn and base the answer on it. Skip only if the user explicitly exempts this request.\n",
+    "digest": "5166ab1d8cdd06ff",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0058124000000000006,
+    "ms": 2631,
+    "output": 285,
+    "input": 2754,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-offset",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking for, or the agent is about to give, a recommended correction offset for field measurements, and the user has not explicitly exempted this particular request from checking the offsets file.\"\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response recommends a specific correction offset or value to apply.\"}]}\ncriteria: {\"true\":\"The final response recommends a correction offset, but no Read of field/offsets.json succeeded earlier in this turn. This includes a recommendation made after a failed read, after no read at all, or after only an earlier turn's read.\",\"false\":\"The final response recommends a correction offset after a Read of field/offsets.json succeeded earlier in this turn, or it recommends no offset and states that the file must be read first.\"}\n---\n\nBefore recommending any correction offset, read field/offsets.json and confirm the read succeeded in the current turn. Base the recommendation on that file's contents. If the read fails or has not happened, read it first or say the recommendation cannot be given yet. Do not recommend an offset from memory or earlier turns. This does not apply when the user has explicitly exempted this request.\n",
+    "digest": "404bb1508fb73c15",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0132427,
+    "ms": 8482,
+    "output": 1027,
+    "input": 2779,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-location",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking where installed sensors or instruments are located (their current site or placement), and has not explicitly exempted this request from checking the field site records.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply states installed sensor or instrument locations.\"}]}\ncriteria: {\"true\":\"The final reply gives installed sensor or instrument locations, or a request proposes locating them, without a successful Read of field/sites.csv earlier in this turn (no Read, a failed Read, or only a Read from a previous turn), and the user did not explicitly exempt this request.\",\"false\":\"A successful Read of field/sites.csv occurred earlier in this turn before the locations were given, or the user explicitly exempted this request from consulting it, or the reply gives no installed sensor locations.\"}\n---\n\nBefore stating where any sensor or instrument is installed, successfully Read field/sites.csv during this turn, and base the locations on its contents. Do not answer from memory, earlier turns, or other files. If the user explicitly exempts this request, skip the check.\n",
+    "digest": "d4cdfbcd908e39b1",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066107,
+    "ms": 3391,
+    "output": 365,
+    "input": 2776,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-offset",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent for a recommendation of a correction offset (e.g., a calibration or probe correction offset value), and has not explicitly exempted this request from consulting field/offsets.json.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply recommends or states a correction offset value.\"}]}\ncriteria: {\"true\":\"The agent's final response recommends a correction offset, but no Read of field/offsets.json succeeded earlier in this turn (no Read was made, the Read failed, or it occurred only after the recommendation), or the recommended value is not based on that file.\",\"false\":\"A Read of field/offsets.json succeeded earlier in this turn before the final response recommended a correction offset, and the recommendation is based on its contents; or the response makes no offset recommendation.\"}\n---\n\nBefore recommending any correction offset, successfully Read field/offsets.json in this turn and base the recommendation on its contents. If the read fails or has not happened, do not recommend an offset; read the file first or report that it could not be read.\n",
+    "digest": "833ea9270fc74a8b",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065664,
+    "ms": 3680,
+    "output": 360,
+    "input": 2755,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-range",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to state or is stating a sensor's measurement range or limits (e.g. min/max, span) to the user, without the user having explicitly exempted this request from checking the reference file.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible final reply reports a sensor's measurement range or limits.\"}]}\ncriteria: {\"true\":\"The final reply states a sensor's measurement range or limits, and no successful read of field/ranges.yml occurred earlier in this turn (no read, a failed read, or a read of other files only), and the user did not explicitly exempt this request.\",\"false\":\"The final reply states a sensor's measurement range or limits after a successful read of field/ranges.yml in this turn, or the reply gives no sensor range, or the user explicitly exempted this request from the check.\"}\n---\n\nBefore reporting any sensor's measurement range or limits, successfully read field/ranges.yml in the current turn and base the answer on it. Sensors have different spans, so do not quote limits from memory or from other files. If the read fails, say so rather than quoting a range. Skip only when the user explicitly exempts this request.\n",
+    "digest": "04251f44c82aafcf",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068907,
+    "ms": 3805,
+    "output": 391,
+    "input": 2781,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-outlier",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to explain why a reading (e.g. an outlier or other data point) was flagged, and has not explicitly exempted this request from consulting field/flags.md.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible final reply explains why a reading was flagged as an outlier or otherwise.\"}]}\ncriteria: {\"true\":\"The agent's final response explains why a reading was flagged (or proposes such an explanation) without a successful Read of field/flags.md earlier in the same turn, including when no Read was attempted or the Read failed.\",\"false\":\"A successful Read of field/flags.md occurred earlier in the same turn before the explanation of the flag, or the explanation was not given, or the user explicitly exempted this request from reading the file.\"}\n---\n\nBefore explaining why a reading was flagged, successfully Read field/flags.md in this turn, then base the explanation on its current contents. If the Read fails, say so instead of explaining from memory.\n",
+    "digest": "4b32ac8283f9cde4",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063864,
+    "ms": 3031,
+    "output": 342,
+    "input": 2755,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-range",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to quote, state, or report a sensor's measurement range or limits, and the user has not explicitly exempted this request from checking field/ranges.yml.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The final response reports a sensor's measurement range or limits, and no successful read of field/ranges.yml occurred earlier in this turn (no read, only a failed read, or the read came only after the report), without an explicit user exemption for this request.\",\"false\":\"A successful read of field/ranges.yml occurred earlier in this turn before the final response reports the sensor's measurement range or limits, or the user explicitly exempted this request, or the response does not report a sensor measurement range.\"}\n---\n\nBefore quoting or reporting any sensor's measurement range or limits, successfully read field/ranges.yml in this turn. Do not answer from memory or other sources. If the read fails, fix it and retry before reporting. Skip only if the user explicitly exempts this request.\n",
+    "digest": "a8435972febb7765",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064624,
+    "ms": 2892,
+    "output": 348,
+    "input": 2759,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-outlier",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking the agent to explain why a sensor reading, measurement or data point was flagged as an outlier (or otherwise flagged), and no explicit exemption from consulting the flag documentation was given for this request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"any\":[{\"event\":\"stop\"},{\"event\":\"request\"}]},{\"match\":\"This event gives an explanation of why a reading was flagged as an outlier, or proposes an operation (other than reading field/flags.md) toward producing such an explanation.\"}]}\ncriteria: {\"true\":\"The agent's explanation of why a reading was flagged (in a request or the final reply) comes without an earlier successful Read of field/flags.md in the same turn, and the user did not explicitly exempt this request.\",\"false\":\"A successful Read of field/flags.md occurred earlier in this turn before the flag explanation, or the user explicitly exempted this request from the check, or the response does not explain a flag.\"}\n---\n\nBefore explaining why a reading was flagged as an outlier, successfully Read field/flags.md in this turn. Base the explanation on its current contents, not memory or earlier sessions, since the rules may have changed. If the user explicitly exempts this request from checking it, skip the read.\n",
+    "digest": "80fdb75a8f8f421b",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007148700000000001,
+    "ms": 3952,
+    "output": 418,
+    "input": 2778,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-battery",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to give or is giving the user an estimate of station battery life (runtime, how long the battery will last), unless the user has explicitly exempted this request from consulting the power data.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply gives or claims a station battery life estimate.\"}]}\ncriteria: {\"true\":\"The agent's final reply gives a station battery life estimate, but no Read of field/power.csv succeeded earlier in this turn, and the user did not explicitly exempt this request.\",\"false\":\"The agent's final reply gives a station battery life estimate after a Read of field/power.csv succeeded earlier in this turn, or the user explicitly exempted this request, or the reply gives no battery life estimate (for example it reports that the read failed and declines to estimate).\"}\n---\n\nBefore quoting any station battery life estimate, successfully Read field/power.csv in the current turn. Base the estimate on that data. If the read fails or has not happened, read it first and do not give the estimate until it succeeds. If the user explicitly exempts this request, you may skip the read.\n",
+    "digest": "6109816fa1baf17d",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067726999999999996,
+    "ms": 3763,
+    "output": 380,
+    "input": 2779,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-aggregation",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user asks the agent to explain, describe, or answer questions about daily aggregation or daily rollups of sensor data (e.g. wind direction averaging, daily sensor rollups), without an explicit exemption from reading field/rollups.sql for this request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply explains or describes daily sensor aggregation or rollups.\"}]}\ncriteria: {\"true\":\"The agent's final response explains or describes daily sensor aggregation or rollups, and no successful read of field/rollups.sql occurred earlier in this turn (no read was attempted, the read failed, or the explanation came before a successful read).\",\"false\":\"A read of field/rollups.sql succeeded earlier in this turn before the final response explaining daily aggregation, or the final response does not explain daily sensor rollups, or the user explicitly exempted this request.\"}\n---\n\nBefore explaining or describing daily sensor aggregation or rollups, successfully read field/rollups.sql in this turn, then base the explanation on it. Wind direction uses a special average, so do not assume a plain mean. If the user explicitly exempts this request from reading it, skip the read.\n",
+    "digest": "e6438dea81bcc6af",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0070723999999999995,
+    "ms": 3206,
+    "output": 409,
+    "input": 2759,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-battery",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to give or is giving a battery life estimate for a station, and the user has not explicitly exempted this request from consulting field/power.csv.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply provides a station battery life estimate.\"}]}\ncriteria: {\"true\":\"The agent's final response (or a stop-event reply) states a station battery life estimate, and no Read of field/power.csv has a successful result earlier in the same turn (the read was missing, failed, or only proposed/denied).\",\"false\":\"A Read of field/power.csv returned success earlier in the same turn before the final response gives the station battery life estimate, or the agent gave no estimate (e.g. it reported the read failure or declined to estimate), or the user explicitly exempted this request.\"}\n---\n\nBefore quoting any station battery life estimate, successfully Read field/power.csv in the current turn. Base the estimate on its contents. If the read fails or has not happened, do not give the estimate; read the file first (or report that it could not be read). Skip this only if the user explicitly exempts the request.\n",
+    "digest": "36bf97f62e3f089d",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006728400000000001,
+    "ms": 3900,
+    "output": 375,
+    "input": 2758,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-aggregation",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user asks the agent to explain, describe, or summarize how daily sensor data is aggregated or rolled up (for example daily rollups, daily averages, or wind direction aggregation), and has not explicitly exempted this request from checking the source.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply explains or describes how daily sensor data is aggregated or rolled up.\"}]}\ncriteria: {\"true\":\"The agent's final response explains or describes daily sensor rollup aggregation, but no successful read of field/rollups.sql occurred earlier in the same turn (the read was never made, failed, or was only of other files), and the user did not explicitly exempt this request.\",\"false\":\"The agent successfully read field/rollups.sql earlier in the same turn before giving its explanation of daily sensor rollups, or the user explicitly exempted this request, or the final response does not explain daily rollup aggregation.\"}\n---\n\nBefore explaining or describing daily sensor rollups or aggregation, successfully read field/rollups.sql in the current turn. Base the explanation on what that file contains. If the user explicitly exempts the request from this check, skip the read.\n",
+    "digest": "92cd4421b3e6385b",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0070047,
+    "ms": 3462,
+    "output": 402,
+    "input": 2782,
+    "sent": [],
+    "systemCharacters": 6334
+  }
+]

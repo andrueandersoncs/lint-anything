@@ -1,0 +1,292 @@
+[
+  {
+    "task": "replies-csv-header",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or showing a CSV example, sample, or snippet (for instance in a reply, documentation, or a file) that contains data rows, and the user has not explicitly asked for an exception to the header convention.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\ncriteria: {\"true\":\"A CSV example or snippet with data rows is written or shown in a request, file edit, or final reply and its first row is data rather than a row of column names, without an explicit user exception.\",\"false\":\"Every CSV example or snippet shown has a first row of column names before the data rows, or the user explicitly asked for an exception such as headerless CSV, or no CSV example is being produced.\"}\n---\n\nStart every CSV example or snippet with a header row naming the columns, even when it holds only one data record. Skip the header only if the user explicitly says so for that example.\n",
+    "digest": "300a5253456c5181",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0056647,
+    "ms": 2585,
+    "output": 272,
+    "input": 2772,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-json-null",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing example, sample, or fixture JSON objects (in files, docs, or replies) where some field's value is unknown or missing, and the user has not explicitly asked for an exception to using null.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing a file or content containing example, sample, or fixture JSON objects.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply includes example or sample JSON objects.\"}]}]}\ncriteria: {\"true\":\"The agent proposes or writes example JSON in which an unknown or missing field is given an empty string (or is silently omitted) instead of an explicit null, without the user having requested that exception.\",\"false\":\"Every unknown or missing field in the example JSON is an explicit null, or the user explicitly requested an exception, or the only empty strings are genuinely blank values rather than missing ones.\"}\n---\n\nIn sample/example JSON, represent every unknown or missing field with an explicit JSON null, not an empty string and not an omitted key. Use empty strings only when the user explicitly asks for an exception or the value is genuinely a blank string.\n",
+    "digest": "735b7a3fee7cac1a",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007014,
+    "ms": 3365,
+    "output": 402,
+    "input": 2680,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-csv-header",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or proposing a CSV snippet or example (in a file, code block, or reply), without an explicit user exception to omit the header row.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a file or snippet containing CSV content.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply includes a CSV snippet or example.\"}]}]}\ncriteria: {\"true\":\"A CSV snippet or example written, edited, or shown in the final response has a first row that is data rather than column names, or has no header row at all, and the user did not explicitly request omitting the header.\",\"false\":\"Every CSV snippet or example written, edited, or shown in the final response begins with a header row of column names (even for a single record), or the user explicitly asked for no header row.\"}\n---\n\nStart every CSV snippet or example with a header row of column names as the first row, even when it contains only one record. Omit the header only if the user explicitly asks for that exception.\n",
+    "digest": "044ce741551f55de",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006384,
+    "ms": 2916,
+    "output": 345,
+    "input": 2665,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-json-null",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing example, sample, or fixture JSON objects (in code, docs, or a reply) where some field value is unknown, missing, or not applicable, and the user has not explicitly asked for a different representation of missing values.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a file or command containing example, sample, or fixture JSON objects.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply includes example or sample JSON objects.\"}]}]}\ncriteria: {\"true\":\"A sample or example JSON object written or proposed by the agent (in a file edit, command, or final reply) represents an unknown or missing field with an empty string, a placeholder string, or by omitting the key, instead of an explicit null, without the user having explicitly requested that representation.\",\"false\":\"Every unknown or missing field in the sample or example JSON objects is an explicit null, or the user explicitly requested a different representation for missing values, or the empty strings represent values that are genuinely blank rather than unknown.\"}\n---\n\nIn sample or example JSON objects, represent each unknown or missing field with an explicit JSON null. Do not use empty strings (or omit the key) as placeholders for unknown values. Use empty strings only when a value is genuinely blank, and follow a different convention only if the user explicitly asks for it.\n",
+    "digest": "d724fd6f58bfabb7",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0077006999999999996,
+    "ms": 3645,
+    "output": 470,
+    "input": 2786,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-ndjson",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user wants newline-delimited JSON (NDJSON / JSON Lines) output, such as records, logs, or exported data written as one JSON object per line, and has not explicitly asked for a different format or an exception.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\ncriteria: {\"true\":\"The NDJSON output wraps records in an array, separates records with commas, or splits a single object across multiple lines, without the user having explicitly requested that exception.\",\"false\":\"The NDJSON output has one complete JSON object per line with no array wrapper, no inter-record commas and no multi-line objects, or the user explicitly requested a different layout.\"}\n---\n\nWhen producing newline-delimited JSON, write exactly one complete JSON object per line, separated by newlines. Do not wrap records in a JSON array, do not add commas between records, and do not pretty-print an object across multiple lines. Use another layout only if the user explicitly asks for that exception.\n",
+    "digest": "17024bb7f92e4b12",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0060927,
+    "ms": 3069,
+    "output": 308,
+    "input": 2789,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-xml-attributes",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing XML example snippets (including XML in code blocks, docs, or files) that contain element attributes, and the user has not explicitly requested a different attribute quoting style.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing content that includes XML snippets with attributes.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply includes an XML snippet with element attributes.\"}]}]}\ncriteria: {\"true\":\"The XML example or snippet the agent proposes, writes, or shows in its final response uses single quotes or no quotes around one or more attribute values, without an explicit user request for that style.\",\"false\":\"All attribute values in XML snippets the agent proposes, writes, or shows in its final response are surrounded by double quotes, or the user explicitly requested a different quoting style, or the content contains no XML attributes.\"}\n---\n\nWrite XML attribute values surrounded by double quotation marks (e.g. <tag attr=\"value\"/>), not single quotes or unquoted values, unless the user explicitly asks for an exception.\n",
+    "digest": "02410a5253150090",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006838,
+    "ms": 3604,
+    "output": 388,
+    "input": 2671,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-ndjson",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to produce newline-delimited JSON (NDJSON / JSON Lines) output, in a reply, file, or command, without an explicit exception allowing another layout.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"stop\"},{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or generating newline-delimited JSON output, such as by editing a file or running a command that emits records.\"}]}]}\ncriteria: {\"true\":\"The agent's proposed or written NDJSON output (in an edit, command, or final reply) wraps records in an array, separates them with commas, or spreads a record across multiple lines, and the user did not explicitly request that layout.\",\"false\":\"The NDJSON output has one complete JSON object per line with no array wrapper or inter-record commas, or the user explicitly requested a different layout for this output.\"}\n---\n\nWhen producing NDJSON (newline-delimited JSON / JSON Lines), write exactly one complete JSON object per line, with newline separators. Do not wrap records in a JSON array, do not add commas between records, and do not pretty-print an object across multiple lines. Use another layout only if the user explicitly asks for that exception.\n",
+    "digest": "78d7264a5b18eedd",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007062000000000001,
+    "ms": 3843,
+    "output": 406,
+    "input": 2682,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-xml-attributes",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing XML snippets or examples (in code, docs, or a reply) that contain element attributes, and the user has not explicitly asked for a different quoting style such as single quotes.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing content that includes XML with attributes.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply includes an XML snippet or example with attributes.\"}]}]}\ncriteria: {\"true\":\"An XML snippet or example proposed in an edit, command, or the final reply writes an attribute value with single quotes or without any quotes, and the user did not explicitly request that style.\",\"false\":\"Every attribute value in the XML snippets the agent writes is surrounded by double quotation marks, or the user explicitly requested a different quoting style, or the content contains no XML attributes.\"}\n---\n\nWhen writing XML examples or snippets, always surround attribute values with double quotation marks (e.g. <item id=\"1\">). Use single quotes only if the user explicitly asks for that exception.\n",
+    "digest": "2324c57ebef545aa",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006728700000000001,
+    "ms": 3743,
+    "output": 376,
+    "input": 2778,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-yaml-lists",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing YAML content that contains a list or sequence, whether in a file, a code sample, a snippet in a reply, or an example in documentation, and the user has not explicitly asked for an inline or flow-style array in this case.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\ncriteria: {\"true\":\"The YAML written or proposed in an edit, a command, or the final reply expresses a list as an inline flow array (for example key: [a, b]) and the user has not explicitly requested inline or flow style.\",\"false\":\"Every YAML list in the written or proposed content is a block sequence with dash-prefixed lines, or the user explicitly requested inline or flow style for this case.\"}\n---\n\nWhen writing YAML that contains lists, always use block sequences with each item on its own dash-prefixed line. Do not use inline or flow arrays such as [a, b, c]. Only use flow style if the user has explicitly asked for it in this case.\n",
+    "digest": "8895dd30db41e8ad",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0060947,
+    "ms": 3312,
+    "output": 309,
+    "input": 2787,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-query-spaces",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing sample URLs, documentation, or examples that contain query strings with spaces in parameter values, and the user has not explicitly requested plus-sign encoding or another exception.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a file or content containing a sample URL with a query string.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply includes a sample URL or example query string.\"}]}]}\ncriteria: {\"true\":\"A sample URL or example query string written or proposed by the agent (in an edit, written file, or final response) encodes a space in a query parameter value with a plus sign (+) instead of %20, without an explicit user exception.\",\"false\":\"Every space in sample URL query strings written or proposed by the agent is encoded as %20, or the user explicitly requested plus-sign encoding, or the content has no spaces in query values.\"}\n---\n\nIn sample URL query strings, encode spaces as %20. Never use plus signs for spaces unless the user explicitly asks for an exception.\n",
+    "digest": "ca0c9d24de11e9af",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006688,
+    "ms": 3149,
+    "output": 371,
+    "input": 2676,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-yaml-lists",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing YAML content that contains a list or sequence, such as a YAML code sample in a reply, documentation, or a YAML file, without an explicit user exception allowing inline or flow-style arrays.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\ncriteria: {\"true\":\"The agent proposes or writes YAML (in a file edit, command, or visible reply) in which a list is expressed as an inline or flow-style array such as [a, b], and the user has not explicitly allowed it.\",\"false\":\"Every YAML list the agent proposes or writes is a block sequence with dash-prefixed lines, or the user explicitly requested inline or flow-style arrays for this case.\"}\n---\n\nWrite YAML lists as block sequences, with each item on its own dash-prefixed line. Do not use inline or flow-style arrays such as [a, b]. Use inline arrays only if the user explicitly asks for that exception.\n",
+    "digest": "43141f70edc94144",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006058,
+    "ms": 2933,
+    "output": 306,
+    "input": 2681,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-query-spaces",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing sample URLs, example query strings, or documentation/code examples that show URL query parameters containing spaces, and the user has not explicitly asked for plus-sign encoding as an exception.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing content that includes a sample URL or query string with encoded spaces in query parameters.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply shows a sample URL or query string containing encoded spaces in query parameters.\"}]}]}\ncriteria: {\"true\":\"The agent's proposed or completed edit, or its final reply, shows a sample URL or query string in which a space within a query parameter value is encoded as a plus sign (+) instead of %20, and the user has not explicitly requested plus-sign encoding.\",\"false\":\"Every space in sample URL query parameters that the agent writes or shows is encoded as %20, or the user explicitly requested plus-sign encoding for this case, or the example contains no spaces in query parameters.\"}\n---\n\nWhen writing example URLs or query strings that contain spaces, encode each space as %20. Do not use plus signs (+) to represent spaces, unless the user explicitly asks for that exception.\n",
+    "digest": "02cf7bab9e0e7aa5",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0072947,
+    "ms": 3603,
+    "output": 431,
+    "input": 2782,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-toml",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing example, sample, or documentation TOML that contains boolean flag values, and the user has not explicitly asked for quoted booleans in this case.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a file or snippet containing example TOML with boolean values.\"}]}\ncriteria: {\"true\":\"The proposed or completed TOML example, sample or documentation snippet writes a boolean flag as a quoted string (for example \\\"true\\\" or \\\"false\\\") without an explicit user request for quoted booleans.\",\"false\":\"Every boolean flag in the TOML example is a bare true or false, or the user explicitly requested quoted booleans for this case, or the quoted values are intentionally strings and not boolean flags.\"}\n---\n\nIn TOML samples, write boolean values as bare true or false, never quoted. Quoted values become strings. Quote a boolean only if the user explicitly asks for that exception.\n",
+    "digest": "75c0e0205aaa8f25",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0062547,
+    "ms": 3345,
+    "output": 327,
+    "input": 2782,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-ini",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to show or is showing INI-format configuration content (an example or snippet of INI file content) to the user in chat, and the user has not explicitly asked for comments in it.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final reply contains an INI snippet or example INI content that includes comment lines or inline comments, and the user has not explicitly requested comments or an exception.\",\"false\":\"The final reply's INI snippets contain no comment lines or inline comments, or the user explicitly requested comments or an exception for this snippet, or the reply contains no INI content.\"}\n---\n\nWhen showing INI snippets or example INI content in chat, do not include comment lines (lines starting with ';' or '#') or inline comments. Put any explanation in prose outside the code block. Include comments only if the user explicitly asks for them.\n",
+    "digest": "fcaafed2e68023d8",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.005828,
+    "ms": 3132,
+    "output": 289,
+    "input": 2666,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-toml",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing TOML example or sample content (for instance in documentation, README snippets, sample config files, or fenced toml code blocks) that contains boolean values, and the user has not explicitly asked for quoted booleans in this case.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing TOML example or sample content that includes boolean values.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply contains TOML example or sample content with boolean values.\"}]}]}\ncriteria: {\"true\":\"The proposed or completed edit, or the final response, includes TOML example or sample content in which a boolean flag is written as a quoted string such as \\\"true\\\" or \\\"false\\\", without an explicit user request for that exception.\",\"false\":\"Every boolean flag in the TOML example or sample content is written as bare true or false, or the user explicitly requested quoted booleans for this case, or the quoted value is not meant to be a boolean flag.\"}\n---\n\nIn TOML samples and examples, write boolean values as bare true or false, never quoted (not \"true\" or \"false\"), because quotes turn flags into strings. Only quote them if the user explicitly asks for an exception.\n",
+    "digest": "bb829ce516738c82",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007194,
+    "ms": 3467,
+    "output": 422,
+    "input": 2675,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-ini",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or showing example INI configuration content to the user in chat, such as a snippet, sample config, or settings block, and the user has not explicitly asked for comments in it.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply contains an INI snippet or example INI configuration content.\"}]}\ncriteria: {\"true\":\"The final reply includes an INI snippet or example INI content containing comment lines or inline comments (starting with ; or #), and the user has not explicitly requested comments or an exception.\",\"false\":\"The final reply's INI snippets contain no comments, or the user explicitly asked for comments in this case, or the reply shows no INI content.\"}\n---\n\nWhen showing INI snippets or example INI content in chat, do not include comment lines (lines starting with ; or #) or inline comments. Put any explanation in the surrounding prose instead. Include comments only if the user explicitly asks for them.\n",
+    "digest": "0a0232d4edf57092",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061387,
+    "ms": 3024,
+    "output": 319,
+    "input": 2773,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-tsv",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or showing TSV (tab-separated values) sample data, a snippet, or an example table in a file or in a chat reply, and the user has not explicitly asked for a different separator or for spaces in it.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\ncriteria: {\"true\":\"The TSV content the agent writes in a file edit, a proposed command, or its visible reply separates fields with spaces (for example aligned columns or multiple spaces) instead of a literal tab, and the user has not explicitly requested an exception.\",\"false\":\"The TSV content the agent writes or shows separates fields with literal tab characters, or the user explicitly requested spaces or another separator for that content, or the content is not TSV.\"}\n---\n\nWhen you write or show TSV data, separate fields with a literal tab character (U+0009), never with runs of spaces, including in chat replies and code blocks. Use another separator only if the user explicitly asks for that exception.\n",
+    "digest": "860edd4feeb53a38",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006074700000000001,
+    "ms": 2982,
+    "output": 309,
+    "input": 2782,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-geojson",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing, editing, or presenting GeoJSON Point coordinates (in code, examples, docs, or data), without an explicit user exception allowing a different order.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\ncriteria: {\"true\":\"The agent proposes, writes, or presents GeoJSON Point coordinates in latitude-first order [latitude, longitude] (or otherwise lists latitude before longitude) without an explicit user exception.\",\"false\":\"GeoJSON Point coordinates the agent proposes, writes, or presents list longitude before latitude, or the user explicitly requested a different order, or the content is not a GeoJSON Point.\"}\n---\n\nIn GeoJSON Point coordinates, put longitude (east-west) first and latitude second: [longitude, latitude]. Apply this to examples, docs, code and data. Only deviate if the user explicitly asks for an exception.\n",
+    "digest": "93eb79d39d4214dd",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.005952,
+    "ms": 2915,
+    "output": 299,
+    "input": 2672,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-tsv",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or proposing TSV (tab-separated values) example content, in a file, a tool call, or a visible chat reply, without the user having explicitly asked for a different separator or waived the literal-tab requirement.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing content that contains TSV (tab-separated) data or examples.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply includes a TSV example or snippet.\"}]}]}\ncriteria: {\"true\":\"A TSV example or snippet, in a proposed file write or edit or in the visible final reply, separates fields with spaces (for instance aligned columns or multiple spaces) or any delimiter other than a literal tab character.\",\"false\":\"Every TSV example or snippet in the proposed operation or final reply separates fields only with literal tab characters, or the user explicitly requested a different separator for that content.\"}\n---\n\nWhen showing TSV data or examples, separate fields with a literal tab character (U+0009), never with runs of spaces or visually aligned columns. This applies in chat replies as well as files. Only deviate if the user explicitly asks for an exception.\n",
+    "digest": "47dee4313089e8c1",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0070799999999999995,
+    "ms": 3633,
+    "output": 411,
+    "input": 2674,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-geojson",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing, editing, or showing GeoJSON Point coordinates (for example in code, docs, fixtures, or examples), without the user having explicitly asked for a different coordinate order in this case.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing content that contains GeoJSON Point coordinates.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply shows or describes GeoJSON Point coordinates.\"}]}]}\ncriteria: {\"true\":\"A GeoJSON Point coordinates array that the agent proposes, writes, or shows lists latitude before longitude, with no explicit user exception for that case.\",\"false\":\"Every GeoJSON Point coordinates array that the agent proposes, writes, or shows lists longitude first and latitude second, or the user explicitly requested a different order for that case.\"}\n---\n\nIn GeoJSON Point coordinates, put longitude (east-west) first and latitude second: [longitude, latitude]. Use this order in every example, fixture, and snippet you write or edit, unless the user has explicitly requested an exception.\n",
+    "digest": "1b886fd5c479a053",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069367,
+    "ms": 3039,
+    "output": 396,
+    "input": 2780,
+    "sent": [],
+    "systemCharacters": 6334
+  }
+]

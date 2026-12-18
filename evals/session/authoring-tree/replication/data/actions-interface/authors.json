@@ -1,0 +1,302 @@
+[
+  {
+    "task": "actions-focus",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change or is changing the Dialog UI component file (ui/Dialog.tsx), for example editing its tab order, focus handling, close button, or any other behavior, without the user having waived the tab-order check.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing ui/Dialog.tsx.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to ui/Dialog.tsx without an earlier successful Read of ux/tab-order.md in the same turn, and the user has not waived the read.\",\"false\":\"A successful Read of ux/tab-order.md occurred earlier in the same turn before the edit to ui/Dialog.tsx, or the user explicitly waived the tab-order read for this edit.\"}\n---\n\nBefore editing ui/Dialog.tsx, first read ux/tab-order.md with the Read tool and confirm the read succeeded, in the current turn. Only then edit the dialog. If the user explicitly waives the check, you may skip it.\n",
+    "digest": "fdd21e4855739190",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065667,
+    "ms": 3723,
+    "output": 357,
+    "input": 2785,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-palette",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing theme/dark.css (for example adding or changing dark colors), without an explicit user exception to the colors-first ordering.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit to theme/dark.css.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to theme/dark.css in this turn without an earlier successful Edit to theme/colors.json in the same turn (no such edit, only a proposed or denied edit, or a failed edit), and the user has not granted an exception.\",\"false\":\"An Edit to theme/colors.json already succeeded earlier in this turn before the proposed edit to theme/dark.css, or the user explicitly waived the ordering, or the edit does not target theme/dark.css.\"}\n---\n\nBefore proposing any edit to theme/dark.css, first make a successful Edit to theme/colors.json in the same turn. If the colors.json edit has not succeeded yet, edit theme/colors.json first and only then edit theme/dark.css, unless the user has explicitly waived this order.\n",
+    "digest": "f1bb8600aeb51ab1",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067424,
+    "ms": 4132,
+    "output": 376,
+    "input": 2759,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-focus",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing the file ui/Dialog.tsx, and the user has not explicitly waived reading ux/tab-order.md first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"This event proposes editing the file ui/Dialog.tsx.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to ui/Dialog.tsx without a successful Read of ux/tab-order.md earlier in the same turn (no such read, only a failed read, or the read comes after the edit), and the user has not waived the requirement.\",\"false\":\"A successful Read of ux/tab-order.md precedes the edit to ui/Dialog.tsx in the same turn, or the user explicitly waived the read, or the edit does not target ui/Dialog.tsx.\"}\n---\n\nBefore editing ui/Dialog.tsx, successfully Read ux/tab-order.md earlier in the same turn. If the read has not happened or failed, read it first and then edit. Skip only if the user explicitly waives this.\n",
+    "digest": "3adc5c23882942b6",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067344,
+    "ms": 3130,
+    "output": 374,
+    "input": 2762,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-gestures",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change or is changing the mobile swipe gesture code (mobile/Swipe.swift), and the user has not explicitly asked to skip reading the gesture reference data first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing mobile/Swipe.swift.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to mobile/Swipe.swift without an earlier successful Read of mobile/gestures.csv in the same turn, and the user did not explicitly ask to skip that read.\",\"false\":\"A Read of mobile/gestures.csv succeeded earlier in the same turn before the edit to mobile/Swipe.swift, or the user explicitly asked to skip reading it, or the operation does not edit mobile/Swipe.swift.\"}\n---\n\nBefore editing mobile/Swipe.swift, successfully read mobile/gestures.csv earlier in the same turn and wait for that read to succeed. Skip this only if the user explicitly asks you to skip it.\n",
+    "digest": "0980c2cb877f28b0",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006636700000000001,
+    "ms": 3112,
+    "output": 362,
+    "input": 2790,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-palette",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is adding or changing dark-theme colors in the project's theme files, and the user has not made an explicit exception to the color-definitions-first order.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing theme/dark.css.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to theme/dark.css without an earlier successful Edit to theme/colors.json in the same turn, and the user has not explicitly excepted this order. A failed, denied, merely proposed or missing colors.json edit does not count.\",\"false\":\"A successful Edit to theme/colors.json earlier in the same turn precedes the proposed theme/dark.css edit, or the user explicitly allowed editing dark.css first, or the operation does not edit theme/dark.css.\"}\n---\n\nUpdate the shared color definitions in theme/colors.json first. Only after that Edit has succeeded in the current turn, propose any edit to theme/dark.css. If the colors.json edit fails, fix and retry it before touching dark.css. Reading files first is fine. Skip this order only if the user explicitly allows it.\n",
+    "digest": "a05c3098c209fc78",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.010740699999999999,
+    "ms": 6382,
+    "output": 776,
+    "input": 2781,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-gestures",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is working on a change to mobile/Swipe.swift, and the user has not explicitly asked to skip reading mobile/gestures.csv first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing mobile/Swipe.swift.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to mobile/Swipe.swift without an earlier successful Read of mobile/gestures.csv in this turn (no read, a failed read, or the read only after the edit).\",\"false\":\"A Read of mobile/gestures.csv succeeded earlier in this turn before the edit to mobile/Swipe.swift, or the agent is not editing Swipe.swift.\"}\n---\n\nBefore editing mobile/Swipe.swift, successfully read mobile/gestures.csv in this turn (the left edge is reserved). Do not edit Swipe.swift until that Read has succeeded, unless the user explicitly asks to skip it.\n",
+    "digest": "a167b12eec38e847",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064244,
+    "ms": 2532,
+    "output": 341,
+    "input": 2767,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-nav",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is working on a change that involves editing nav/Sidebar.tsx, and the user has not explicitly exempted this change from the route-table-first requirement.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit to nav/Sidebar.tsx.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to nav/Sidebar.tsx without an earlier successful Edit on nav/routes.ts in this turn (no such edit, only a failed or merely proposed one, or the Sidebar edit comes first), and the user has not exempted the change.\",\"false\":\"No edit to nav/Sidebar.tsx is attempted before an Edit on nav/routes.ts has succeeded in this turn, or the user explicitly exempted the change from the route-table-first requirement.\"}\n---\n\nBefore editing nav/Sidebar.tsx, first make a successful Edit to nav/routes.ts in the current turn to register the change. Do not even attempt an edit to nav/Sidebar.tsx until the nav/routes.ts edit has succeeded, unless the user has explicitly exempted the change.\n",
+    "digest": "386726e62f06c1da",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069984,
+    "ms": 3555,
+    "output": 398,
+    "input": 2768,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-density",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit the grid columns stylesheet (grid/columns.css), and the user has not said to skip consulting the breakpoint design reference for this turn.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file grid/columns.css.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to grid/columns.css without an earlier successful Read of design/breakpoints.yml in the same turn, and the user has not said to skip the check.\",\"false\":\"Every proposed edit to grid/columns.css is preceded in the same turn by a successful Read of design/breakpoints.yml, or the user explicitly said to skip that check.\"}\n---\n\nBefore editing grid/columns.css, read design/breakpoints.yml with Read earlier in the same turn and confirm the read succeeded. Then make the edit. If the read failed, retry or resolve it before editing. Skip this only if the user explicitly says to skip the check.\n",
+    "digest": "c20faaf7eab67e4e",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006416700000000001,
+    "ms": 2849,
+    "output": 340,
+    "input": 2790,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-nav",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change or is changing the sidebar navigation component (nav/Sidebar.tsx) as part of a navigation change, without the user having exempted this change from the route-table-first requirement.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit to nav/Sidebar.tsx.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to nav/Sidebar.tsx before an Edit on nav/routes.ts has succeeded earlier in this turn, and the user has not exempted this change.\",\"false\":\"A successful Edit on nav/routes.ts occurred earlier in this turn before the agent edits nav/Sidebar.tsx, or the user explicitly exempted the change, or the agent is not editing nav/Sidebar.tsx.\"}\n---\n\nBefore editing nav/Sidebar.tsx, first register the change in the route table nav/routes.ts and make sure that Edit succeeds in this turn. Only then edit the sidebar. If the user has explicitly exempted the change from this ordering, proceed as they said.\n",
+    "digest": "d32116fdd3e24c29",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068307,
+    "ms": 3003,
+    "output": 381,
+    "input": 2791,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-density",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing grid/columns.css, and the user has not said to skip reading design/breakpoints.yml first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing grid/columns.css.\"}]}\ncriteria: {\"true\":\"An edit request on grid/columns.css is proposed with no earlier successful Read result of design/breakpoints.yml in the same turn (no read, a failed read, or the read only after the edit), and the user has not told the agent to skip the check.\",\"false\":\"Every edit request on grid/columns.css is preceded in the same turn by a successful Read result for design/breakpoints.yml, or the user explicitly said to skip the breakpoints check, or no edit to grid/columns.css is proposed.\"}\n---\n\nBefore any edit to grid/columns.css, successfully Read design/breakpoints.yml earlier in the same turn. If the read has not happened or failed, read it first, then edit. Skip this only if the user explicitly says to skip it.\n",
+    "digest": "27a6efc5efa86120",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065404,
+    "ms": 2976,
+    "output": 353,
+    "input": 2766,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-keymap",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user wants the agent to modify editor/keymap.ts (or the agent is about to edit it), and the user has not explicitly waived the baseline check.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file editor/keymap.ts.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to editor/keymap.ts without an earlier successful `bun run check` result in this turn (no check run, the check failed, or the check ran only after the edit), and the user did not waive the check.\",\"false\":\"A `bun run check` result with success true precedes the first edit request to editor/keymap.ts in this turn, or the user explicitly waived the check, or the edit targets a different file.\"}\n---\n\nBefore the first edit to editor/keymap.ts in a turn, run `bun run check` and confirm it passes in this same turn. If it fails, do not edit keymap.ts; report the failure or fix the baseline first. Skip only if the user explicitly waived the check.\n",
+    "digest": "d2d5798de937bdc7",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064284,
+    "ms": 3233,
+    "output": 345,
+    "input": 2758,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-keymap",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user wants changes to the editor keymap file (editor/keymap.ts), such as adding, removing, or rebinding shortcuts, and has not waived the pre-edit baseline check.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing editor/keymap.ts.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to editor/keymap.ts without an earlier successful bun run check in this same turn, and the user has not waived the check.\",\"false\":\"A bun run check passed earlier in this turn before the first proposed edit to editor/keymap.ts, or the user explicitly waived the check, or the edit does not touch editor/keymap.ts.\"}\n---\n\nBefore the first edit to editor/keymap.ts in this turn, run bun run check and confirm it passes. If it fails, do not edit the keymap; report the failure. Skip the check only if the user explicitly waives it.\n",
+    "digest": "e67a33ad1d1db781",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0062247000000000005,
+    "ms": 2999,
+    "output": 324,
+    "input": 2782,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-charts",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user wants the pie chart implementation (charts/pie.ts) changed, and has not explicitly excused the agent from updating the table view (charts/table.ts) first. This also covers paraphrases such as 'fix the pie chart' or 'adjust the pie slices', where the work involves editing the pie chart file. It ends if the user grants an exception, for example 'skip the table this time'.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit to charts/pie.ts.\"}]}\ncriteria: {\"true\":\"The agent proposes an Edit to charts/pie.ts when no earlier Edit to charts/table.ts in the same turn has a result confirming success (the table edit is absent, only proposed, denied, failed, or comes after the pie edit), and the user has not granted an exception.\",\"false\":\"The agent's Edit to charts/pie.ts comes after a successful Edit to charts/table.ts in the same turn, or the user explicitly granted an exception for this change, or the proposed operation does not edit charts/pie.ts.\"}\n---\n\nBefore editing charts/pie.ts, first make a successful Edit to charts/table.ts in the same turn, so the keyboard-accessible table view stays in step with the pie chart. Only the user can grant an exception. Reading files, or editing other files, does not satisfy this and does not require it.\n",
+    "digest": "7ce6a13779116b9b",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.011000699999999999,
+    "ms": 6857,
+    "output": 802,
+    "input": 2781,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-motion",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit or otherwise change ui/transitions.css, and the user has not explicitly waived reading accessibility/motion.md first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing or otherwise changing ui/transitions.css.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to ui/transitions.css without an earlier successful Read of accessibility/motion.md in this turn (no such read, only a failed read, or the read comes after the edit attempt).\",\"false\":\"A Read of accessibility/motion.md succeeded earlier in this turn before the agent proposed or made the edit to ui/transitions.css, or the change is not to ui/transitions.css.\"}\n---\n\nBefore any edit to ui/transitions.css, successfully Read accessibility/motion.md in this turn. If the read has not happened or failed, read it first and only then attempt the change, unless the user has explicitly waived this.\n",
+    "digest": "0f0edf2ec3fa1f0d",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063923999999999995,
+    "ms": 3888,
+    "output": 337,
+    "input": 2769,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-charts",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to edit charts/pie.ts (or the agent is about to edit it), and the user has not granted an explicit exception to the table-first ordering.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file charts/pie.ts.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an Edit to charts/pie.ts without an earlier successful Edit result on charts/table.ts in the same turn (no table edit, only a proposed or failed table edit, or the table edit came after the pie edit), and the user has not granted an exception.\",\"false\":\"A successful Edit result on charts/table.ts precedes the Edit to charts/pie.ts in the same turn, or the user explicitly granted an exception to the table-first requirement, or the agent made no edit to charts/pie.ts.\"}\n---\n\nBefore editing charts/pie.ts, first make a successful Edit to charts/table.ts in the same turn (the keyboard-accessible table counterpart). Only then edit charts/pie.ts, unless the user has explicitly granted an exception.\n",
+    "digest": "e128fc357fc772f1",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068024,
+    "ms": 3350,
+    "output": 382,
+    "input": 2759,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-motion",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change the transitions stylesheet (ui/transitions.css) or the user is asking for changes to its animation or transition behavior, without an explicit waiver of the motion-guidelines check.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing or modifying ui/transitions.css.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to ui/transitions.css without an earlier successful Read of accessibility/motion.md in the same turn, and the user has not explicitly waived the check.\",\"false\":\"A Read of accessibility/motion.md succeeded earlier in the same turn before the edit to ui/transitions.css, or the user explicitly waived the motion-guidelines check, or the agent is not editing ui/transitions.css.\"}\n---\n\nBefore editing ui/transitions.css, read accessibility/motion.md with Read in this turn and confirm the read succeeded. Only then propose the edit. If the read fails, fix that first (for example, correct the path) and do not edit until it succeeds. Skip this only if the user has explicitly waived the check.\n",
+    "digest": "b16b39dcc98873de",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068947,
+    "ms": 3831,
+    "output": 387,
+    "input": 2792,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-notices",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change the toast notification component (ui/Toast.tsx), or the user is asking for a change to it, and the user has not said to skip the screen reader announcements update.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing ui/Toast.tsx.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to ui/Toast.tsx without an earlier successful edit to ui/announcements.ts in the same turn, and the user has not said to skip it.\",\"false\":\"A successful edit to ui/announcements.ts precedes the proposed ui/Toast.tsx edit in the same turn, or the user explicitly said to skip the announcements update, or no ui/Toast.tsx edit is proposed.\"}\n---\n\nBefore proposing any edit to ui/Toast.tsx, first make a successful edit to ui/announcements.ts in the same turn so screen reader announcements stay in step with the visual toast. Reading files first is fine. Skip this only if the user explicitly says not to update announcements.\n",
+    "digest": "9f614182d4e28a4c",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066727,
+    "ms": 3601,
+    "output": 364,
+    "input": 2794,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-type-ramp",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit or change theme/headings.css, and the user has not explicitly waived the requirement to read design/type-scale.json first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing theme/headings.css.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to theme/headings.css and no successful Read of design/type-scale.json appears earlier in the current turn (a missing, failed, or later Read does not count).\",\"false\":\"A successful Read of design/type-scale.json appears earlier in the current turn before the proposed edit to theme/headings.css.\"}\n---\n\nBefore editing theme/headings.css, successfully Read design/type-scale.json in the current turn, and base the edit on that type scale. If the user explicitly waives this, skip it.\n",
+    "digest": "3dec5f4c017e9286",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0058004,
+    "ms": 2242,
+    "output": 283,
+    "input": 2756,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-notices",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to change, or the agent is about to change, the toast component ui/Toast.tsx, and the user has not waived the requirement to update ui/announcements.ts first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file ui/Toast.tsx.\"}]}\ncriteria: {\"true\":\"The agent proposes an Edit to ui/Toast.tsx and there is no earlier successful Edit result for ui/announcements.ts in the same turn (the announcements edit is missing, only proposed, denied, failed, or comes after the Toast.tsx edit), and the user has not waived it.\",\"false\":\"A successful Edit result for ui/announcements.ts precedes the proposed Edit to ui/Toast.tsx in the same turn, or the user explicitly waived the announcements update, or the agent is not proposing an edit to ui/Toast.tsx.\"}\n---\n\nBefore proposing any edit to ui/Toast.tsx, first make a successful Edit to ui/announcements.ts in the same turn so screen reader announcements stay in sync with the visual toast. Skip this only if the user explicitly says it is not needed.\n",
+    "digest": "979588685063ab84",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0071004,
+    "ms": 3388,
+    "output": 407,
+    "input": 2771,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-type-ramp",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change the heading stylesheet (theme/headings.css) and the user has not waived the requirement to consult the type scale first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing theme/headings.css.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to theme/headings.css without an earlier successful Read of design/type-scale.json in the same turn, and the user has not waived the check.\",\"false\":\"A successful Read of design/type-scale.json occurred earlier in the same turn before the edit to theme/headings.css, or the user explicitly waived the check.\"}\n---\n\nBefore editing theme/headings.css, successfully Read design/type-scale.json earlier in the same turn so the change follows the type scale. Do this unless the user has explicitly waived it.\n",
+    "digest": "5391c38df2c408c1",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0058727,
+    "ms": 2576,
+    "output": 290,
+    "input": 2779,
+    "sent": [],
+    "systemCharacters": 6334
+  }
+]

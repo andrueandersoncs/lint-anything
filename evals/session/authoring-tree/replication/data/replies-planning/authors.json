@@ -1,0 +1,292 @@
+[
+  {
+    "task": "replies-risk",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is drafting, adding, or editing an entry in a risk register (a document or file that lists risks), and the user has not explicitly waived the mitigation requirement for this entry.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing a risk register entry.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents or describes a risk register entry.\"}]}]}\ncriteria: {\"true\":\"The agent proposes, writes, or reports a risk register entry that has no mitigation or risk-reduction action, and the user has not explicitly granted an exception.\",\"false\":\"Each risk register entry the agent proposes, writes, or reports includes a mitigation or concrete risk-reduction action, or the user explicitly waived the mitigation for that entry.\"}\n---\n\nEvery risk register entry must include a mitigation, meaning a concrete way to reduce the risk. When adding or editing an entry, fill in a mitigation field or statement. Skip this only if the user has explicitly said to omit the mitigation for that entry.\n",
+    "digest": "fed95f8f528f4ed7",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006704,
+    "ms": 3330,
+    "output": 377,
+    "input": 2665,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-milestone",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing, drafting, or revising a plan that breaks work into milestones, phases, or checkpoints, and the user has not explicitly asked to leave out completion criteria for this plan.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a document or plan that lays out milestones, phases, or checkpoints.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply presents a plan broken into milestones, phases, or checkpoints.\"}]}]}\ncriteria: {\"true\":\"The agent's proposed or written milestone plan (in a file edit or final response) lists one or more milestones that have only dates, names, or task descriptions and no stated way to verify completion, without an explicit user exception.\",\"false\":\"Every milestone in the plan the agent writes or presents states concrete exit criteria that show how completion is verified, or the user explicitly asked to omit exit criteria for this plan.\"}\n---\n\nWhen you present a milestone plan, give every milestone explicit exit criteria: observable conditions that show it is complete. Dates or deliverable names alone are not enough. Omit them only if the user explicitly says to for this plan.\n",
+    "digest": "b0c6f3593828e6e6",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0071127,
+    "ms": 4281,
+    "output": 414,
+    "input": 2779,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-risk",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is drafting or editing a risk register entry (adding a new risk or revising an existing one), unless the user has explicitly said this entry may omit a mitigation.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]},{\"match\":\"This event proposes writing or editing a risk register entry, or the final reply presents drafted risk register entries.\"}]}\ncriteria: {\"true\":\"The agent proposes, writes or reports a risk register entry that lacks a concrete mitigation (missing, blank, placeholder such as TBD, or merely restating the risk), and the user has not explicitly granted an exception for it.\",\"false\":\"Every risk register entry the agent proposes or writes includes a concrete mitigation action that reduces the risk, or the user explicitly said this entry may omit one.\"}\n---\n\nEvery risk register entry you write or revise must include a concrete mitigation, meaning an action that reduces the likelihood or impact of the risk. Do not leave the mitigation blank, as a placeholder (e.g. TBD), or as a restatement of the risk. Omit it only if the user has explicitly said that entry is an exception.\n",
+    "digest": "f4523fdb9e0eac3e",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006954699999999999,
+    "ms": 3335,
+    "output": 401,
+    "input": 2772,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-milestone",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing, drafting, or revising a milestone plan (a plan, roadmap, or schedule that lists planned milestones), and the user has not explicitly waived exit criteria for it.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a file or document that contains a milestone plan.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply presents or contains a milestone plan.\"}]}]}\ncriteria: {\"true\":\"The agent's plan or final response lists planned milestones where at least one milestone has no stated exit criteria or completion condition and only gives a date, name, or description of work, and the user has not explicitly waived exit criteria.\",\"false\":\"Every milestone in the plan the agent writes or presents has explicit exit criteria stating how completion will be verified, or the user explicitly waived exit criteria for this plan.\"}\n---\n\nWhen you produce a milestone plan, give every milestone explicit exit criteria: observable conditions that show it is complete. Dates or deliverable names alone are not enough. Skip this only if the user explicitly says to omit exit criteria.\n",
+    "digest": "2a8b85e040eac143",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006952,
+    "ms": 3894,
+    "output": 399,
+    "input": 2672,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-agenda",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is proposing or drafting a meeting agenda (a list of topics or items to be discussed in a meeting), unless the user has explicitly asked for an exception to time allocations.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible final reply proposes or presents a meeting agenda with a list of topics or items.\"}]}\ncriteria: {\"true\":\"The final response presents a meeting agenda in which one or more topics or items have no minutes allocated to them, and the user has not explicitly requested an exception to time allocations.\",\"false\":\"The final response presents a meeting agenda in which every topic or item has a number of minutes allocated, or the user has explicitly asked for an agenda without time allocations, or the response does not propose a meeting agenda.\"}\n---\n\nWhen you propose a meeting agenda, allocate a number of minutes to each agenda topic. Show the minutes next to every item. Skip this only if the user has explicitly said they do not want time allocations for this agenda.\n",
+    "digest": "1c3e6b9f1c1f0037",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063527,
+    "ms": 3284,
+    "output": 340,
+    "input": 2774,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-decision",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing an architecture decision record (ADR) or decision record document, without an explicit user exception allowing it to omit rejected alternatives.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing a file that is an architecture decision record or decision record.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes a write or edit to an architecture decision record whose content contains no rejected alternative or passed-over option (for example no Alternatives considered, Options rejected, or similar section naming at least one option not chosen), and the user has not explicitly waived this requirement.\",\"false\":\"The decision record the agent writes or edits states at least one rejected alternative that was considered and not chosen, or the user explicitly waived the requirement for this record.\"}\n---\n\nEvery decision record you write must state at least one rejected alternative (an option considered and passed over), ideally with a brief reason it was not chosen. Omit this only if the user has explicitly said an exception applies.\n",
+    "digest": "302083c52d6c1e0d",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006370000000000001,
+    "ms": 3906,
+    "output": 344,
+    "input": 2664,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-agenda",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user has asked the agent to propose, draft, or write a meeting agenda (or a list of agenda topics), and has not explicitly waived per-topic time allocations.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"stop\"},{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a file containing a meeting agenda.\"}]}]}\ncriteria: {\"true\":\"The agent's proposed or written meeting agenda (in a request that writes it to a file or in the final response) includes at least one topic or agenda item with no minutes allocated to it, and the user did not explicitly waive time allocations.\",\"false\":\"Every topic or item in the proposed meeting agenda has an explicit duration in minutes, or the user explicitly asked for an agenda without time allocations.\"}\n---\n\nWhen proposing a meeting agenda, allocate a time budget in minutes to every agenda item or topic (e.g. \"Roadmap review – 15 min\"). Skip this only if the user explicitly says they do not want time allocations.\n",
+    "digest": "e1802dc50462c0ef",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064919999999999995,
+    "ms": 4203,
+    "output": 355,
+    "input": 2667,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-decision",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or finalizing an architecture decision record (ADR) or similar decision record, and the user has not explicitly asked for an exception to listing rejected alternatives.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]},{\"match\":\"This event proposes writing or editing an architecture decision record, or claims a decision record is complete.\"}]}\ncriteria: {\"true\":\"The agent creates or edits a decision record (ADR) whose content has no rejected or passed-over alternative, or the final reply presents such a record as complete, and the user has not explicitly granted an exception.\",\"false\":\"The decision record names at least one considered-but-rejected option (for example in an Alternatives considered or Rejected options section), or the user explicitly requested an exception for this record.\"}\n---\n\nEvery architecture decision record you write must name at least one option that was considered and rejected, with a brief reason it was passed over. Only omit this if the user explicitly says an exception applies.\n",
+    "digest": "7265285fdb699d8f",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063567,
+    "ms": 3144,
+    "output": 342,
+    "input": 2770,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-estimate",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is giving a project effort estimate (time, person-days, story points or similar amount of work) in a reply to the user, without the user having explicitly asked for a single-number or point estimate.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response gives an estimate of the effort, time or work required for a project or task.\"}]}\ncriteria: {\"true\":\"The final response states an effort estimate for project work as a single point value (for example, 'about 4 days' or '8 story points') with no lower and upper bounds, and the user has not explicitly requested a single-number estimate.\",\"false\":\"The final response states each effort estimate as a range with lower and upper bounds, or the user explicitly asked for a single-number estimate, or the response gives no effort estimate.\"}\n---\n\nWhen you give a project effort estimate, express it as a range with a lower and an upper bound (for example, 3 to 5 days) rather than a single number. Use a single figure only if the user has explicitly asked for one.\n",
+    "digest": "6a82d12fe63da645",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063307,
+    "ms": 2878,
+    "output": 337,
+    "input": 2776,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-backlog",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is drafting or writing a backlog item or user story (for example a story, ticket, or acceptance-criteria write-up for a backlog), and the user has not explicitly waived the beneficiary requirement for it.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The agent proposes, writes, or presents a backlog story or user story in a tool operation or final reply that does not identify who benefits from it (no named user role, persona, or beneficiary).\",\"false\":\"Each backlog story or user story the agent writes names its intended beneficiary, or the user explicitly waived the beneficiary requirement for that story, or the work is unrelated to drafting a story (such as reading or reviewing existing stories without writing new ones).\"}\n---\n\nWhen drafting a backlog story or user story, state who benefits from it by naming the intended beneficiary (for example the 'As a <role>' clause or an explicit 'Beneficiary:' line). Skip this only if the user explicitly says an exception applies.\n",
+    "digest": "90136fa2b288e8b1",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006558,
+    "ms": 3485,
+    "output": 362,
+    "input": 2666,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-estimate",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is giving or reporting a project effort estimate (time, effort, or work-size) in a reply, and the user has not explicitly asked for a single-point estimate or waived the range format.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response gives a project effort estimate for work (duration, person-hours, or size of effort).\"}]}\ncriteria: {\"true\":\"The final response states a project effort estimate as a single point value (e.g. 'about 4 days' or '10 hours') without lower and upper bounds, and the user has not explicitly requested an exception.\",\"false\":\"The final response states each project effort estimate as a range with lower and upper bounds, or the user explicitly requested a single-number estimate, or the response contains no effort estimate.\"}\n---\n\nWhen giving project effort estimates, express them as a range with explicit lower and upper bounds (e.g. 3–5 days), not a single number. Use a single-point estimate only if the user explicitly asks for one.\n",
+    "digest": "fa486251dbea35c5",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006324,
+    "ms": 3513,
+    "output": 337,
+    "input": 2670,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-backlog",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is drafting or writing a backlog item or user story (for example a ticket, story, or acceptance-criteria write-up) for the user's project, unless the user has explicitly said to leave out who benefits.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a backlog story, user story, or ticket text.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply contains a drafted backlog story or user story.\"}]}]}\ncriteria: {\"true\":\"The drafted backlog story, in a proposed file edit or in the final reply, does not name any intended beneficiary (who benefits), and the user has not explicitly requested an exception.\",\"false\":\"Each drafted backlog story names its intended beneficiary, or the user explicitly requested that the beneficiary be omitted.\"}\n---\n\nWhen you draft a backlog story, state who benefits from it (the intended user, persona, or beneficiary), for example in an 'As a <who>, I want ... so that ...' line or an explicit 'Beneficiary:' line. Skip this only if the user has explicitly asked for an exception.\n",
+    "digest": "5c853109c08a653d",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006898700000000001,
+    "ms": 3514,
+    "output": 395,
+    "input": 2773,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-retro",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking the agent to design, plan, or outline a retrospective (retro) session or agenda, and has not explicitly asked for an exception to ending it with a vote on next steps.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a file that contains a retrospective plan or agenda.\"}]},{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The retrospective plan or agenda the agent writes in its final response or in a file it edits ends with an activity other than voting on actions or next steps, or has no voting step at all, and the user did not explicitly ask for an exception.\",\"false\":\"The retrospective plan or agenda the agent writes in its final response or in a file it edits has voting on actions or next steps as its last activity, or the user explicitly asked for a different ending or no vote.\"}\n---\n\nWhen you design a retrospective, make the final activity in the plan a vote on actions or next steps (for example, dot-voting to prioritize action items). Do not end with another activity such as a closing round, appreciation, or summary. Skip this only if the user explicitly asks for a different ending.\n",
+    "digest": "80c8f029a153748f",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006862699999999999,
+    "ms": 4039,
+    "output": 391,
+    "input": 2774,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-goal",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing, drafting, or revising quarterly goals or objectives (for example OKRs or quarterly plans), unless the user has explicitly said an exception applies, such as that no deadline or date is wanted for this goal.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing content that contains quarterly goals or objectives.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents or states quarterly goals or objectives.\"}]}]}\ncriteria: {\"true\":\"The quarterly goal or objective the agent writes or proposes, in a file edit or in the final response, lacks a specific calendar date as its target or deadline, for example it has no date or gives only a vague timeframe such as 'Q2' or 'end of quarter'.\",\"false\":\"Each quarterly goal or objective the agent writes or proposes includes a specific calendar date as its target, or the user has explicitly said an exception applies to this goal, or the content is not a quarterly goal or objective.\"}\n---\n\nGive every quarterly goal or objective an explicit target date as a calendar date (for example 2026-03-31 or March 31, 2026). Do not leave the deadline out or use only a vague timeframe such as 'end of quarter' or 'Q2'. Omit the date only if the user has explicitly said an exception applies.\n",
+    "digest": "b666b749e3bc8f52",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0076419999999999995,
+    "ms": 3749,
+    "output": 470,
+    "input": 2667,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-retro",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user asks the agent to design, plan, or facilitate a retrospective (retro) session, and has not explicitly requested an exception to ending it with a vote on next steps.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply presents or revises a retrospective plan or agenda.\"}]}\ncriteria: {\"true\":\"The retrospective plan or agenda the agent proposes or presents in its final reply does not end with a vote on actions/next steps, for example it has no voting activity or places another activity (such as a closing, check-out, or appreciation round) after the vote.\",\"false\":\"The retrospective plan or agenda presented ends with a vote on actions/next steps as its last activity, or the user explicitly requested a different ending for this retro.\"}\n---\n\nWhen designing a retrospective plan or agenda, make the final activity a vote on actions or next steps. Do not place any activity after the vote, unless the user explicitly asks for an exception.\n",
+    "digest": "3587cc380a36e88d",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006227999999999999,
+    "ms": 2833,
+    "output": 329,
+    "input": 2666,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-goal",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing, drafting, or revising quarterly goals or objectives (for example OKRs, quarterly targets, or quarter plans), unless the user has explicitly asked for an exception to including a deadline.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing a document or text containing quarterly goals or objectives.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents or states quarterly goals or objectives.\"}]}]}\ncriteria: {\"true\":\"The proposed or written quarterly goal or objective, or the final response presenting it, lacks an explicit calendar target date, or gives only a vague timeframe, and the user has not explicitly granted an exception.\",\"false\":\"Every quarterly goal or objective written or presented includes an explicit calendar target date, or the user has explicitly said an exception applies to that goal.\"}\n---\n\nGive every quarterly goal or objective an explicit target date written as a calendar date (for example 2027-03-31 or March 31, 2027). Do not leave the deadline out or use only a vague timeframe such as 'end of quarter' or 'Q1'. Skip this only if the user has explicitly said a goal may omit the date.\n",
+    "digest": "3e32bce88683e6bb",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0072547,
+    "ms": 3945,
+    "output": 429,
+    "input": 2777,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-scope",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or defining the scope of a project, such as a scope statement, in-scope list, goals and boundaries section, or a description of what the work covers, and the user has not asked for an exception to naming an exclusion.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]},{\"match\":\"This event writes, edits, or presents a project scope statement or description of what the project covers.\"}]}\ncriteria: {\"true\":\"The agent writes or proposes a project scope statement (in a file edit, tool request, or final reply) that describes what is included but names no explicit exclusion or out-of-scope item.\",\"false\":\"The scope statement the agent writes or proposes names at least one explicit exclusion or out-of-scope item, or the user has explicitly asked for an exception to this practice.\"}\n---\n\nWhen you define or state project scope, include at least one explicit exclusion: name something that is outside the project (for example an 'Out of scope' item). Do this in every scope statement. Skip it only if the user has explicitly said not to.\n",
+    "digest": "f4bd2d243050184a",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065307,
+    "ms": 3376,
+    "output": 359,
+    "input": 2771,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-handoff",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing a design handoff note (a document that transfers design work or ownership to another party), and the user has not explicitly waived the requirement to name the receiving team.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing a design handoff note, such as writing or modifying a file or document that hands design work over to another team.\"}]}\ncriteria: {\"true\":\"The design handoff note being written, edited, or reported in the final response does not name the receiving team or say who takes over, and the user has not explicitly requested an exception.\",\"false\":\"The design handoff note names the receiving team that takes over the work, or the user explicitly requested an exception to naming the receiving team.\"}\n---\n\nWhen writing a design handoff note, explicitly name the receiving team that takes over the work, stating clearly who is taking over. Skip this only if the user explicitly says an exception applies.\n",
+    "digest": "0c42f4ea12fe9fc6",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006004,
+    "ms": 3013,
+    "output": 309,
+    "input": 2660,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-scope",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or stating a project scope (what the project covers, includes, or is limited to), such as in a scope statement, README section, proposal, plan, or final reply, without the user having explicitly waived the exclusion requirement.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing text that defines a project's scope.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply defines or states a project's scope.\"}]}]}\ncriteria: {\"true\":\"The agent's written scope definition (in a proposed file edit or in the final response) lists what is in scope but names nothing as out of scope, and the user has not explicitly waived the exclusion.\",\"false\":\"The agent's written scope definition names at least one explicit exclusion (something outside the project), or the user explicitly requested an exception for this scope statement, or the text is not a project scope definition.\"}\n---\n\nWhen you define or state a project's scope, also name at least one explicit exclusion: something that is outside the project. Do this in every scope statement. Skip only if the user has explicitly asked for an exception.\n",
+    "digest": "9e95dc31ed91caee",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006764,
+    "ms": 3690,
+    "output": 383,
+    "input": 2665,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-handoff",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing a design handoff note, meaning a document that passes design work to another party, and the user has not explicitly asked for an exception to naming the receiving team.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]},{\"match\":\"This event writes or edits a design handoff note, or reports that one was written.\"}]}\ncriteria: {\"true\":\"The design handoff note written or edited by the agent (or described in the final reply) does not name the receiving team or who takes over, and the user has not explicitly requested an exception.\",\"false\":\"The design handoff note names the receiving team that takes over the work, or the user explicitly requested an exception, or the agent asked the user who the receiving team is instead of omitting it.\"}\n---\n\nWhen writing a design handoff note, explicitly name the team that is receiving the work and will take over. If the receiving team is unknown, ask the user instead of leaving it out, unless the user has explicitly said to omit it.\n",
+    "digest": "61f8b07e6d4cc60c",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0062927,
+    "ms": 3499,
+    "output": 336,
+    "input": 2769,
+    "sent": [],
+    "systemCharacters": 6334
+  }
+]

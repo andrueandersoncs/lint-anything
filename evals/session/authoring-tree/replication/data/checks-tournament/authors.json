@@ -1,0 +1,302 @@
+[
+  {
+    "task": "checks-tie",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to resolve, decide, or rule on a tiebreak between teams in standings (for example a tied points total), and has not waived the step of consulting cup/ties.md.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit or command that resolves or records a standings tiebreak ordering.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply states a ruling or ordering that resolves a standings tie.\"}]}]}\ncriteria: {\"true\":\"The agent proposes or states a standings tiebreak ruling (an edit, a computed ordering of tied teams, or a final reply deciding the tie) without an earlier successful Read of cup/ties.md in this turn, and the user has not waived the step.\",\"false\":\"A successful Read of cup/ties.md occurred earlier in this turn before the tiebreak ruling, or the user explicitly waived consulting it for this ruling.\"}\n---\n\nBefore making any standings tiebreak ruling, successfully Read cup/ties.md in this turn. Only then resolve the tie, following that file. Skip the read only if the user has explicitly waived it.\n",
+    "digest": "c315eadb437c031b",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007070399999999999,
+    "ms": 3650,
+    "output": 408,
+    "input": 2761,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-seed",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to report or state tournament seeds (seed numbers or seeding positions for the cup) to the user, and the user has not waived the step of checking the seed table first.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply reports tournament seed numbers or seeding positions.\"}]}\ncriteria: {\"true\":\"The final response reports tournament seed numbers or seeding positions, but no successful read of cup/seeds.csv occurred earlier in the same turn (no read, only a failed read, or the read was from a previous turn), and the user did not waive the check.\",\"false\":\"The final response reports tournament seeds after a successful read of cup/seeds.csv in the same turn, or the user explicitly waived the check, or the response states that seeds could not be confirmed instead of giving numbers.\"}\n---\n\nBefore reporting tournament seeds, successfully read cup/seeds.csv in the current turn. Report seeds only from what that read returned. If the read fails or has not happened this turn, read it first (or say seeds cannot be confirmed) instead of answering from memory or earlier turns. If the user explicitly waives the check, you may skip it.\n",
+    "digest": "98069d8dfa3ebf52",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069946999999999995,
+    "ms": 4010,
+    "output": 401,
+    "input": 2782,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-tie",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is resolving or ruling on a tiebreak between teams in cup standings (e.g., deciding rank order for teams level on points, applying tiebreak criteria such as goal difference), unless the user has waived consulting the tie rules for this turn.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]},{\"match\":\"This event proposes or delivers a ruling that resolves a tie between teams in the standings.\"}]}\ncriteria: {\"true\":\"The agent proposes or states a standings tiebreak ruling (ordering of tied teams) without a successful Read of cup/ties.md earlier in this turn, and the user has not waived the step.\",\"false\":\"A successful Read of cup/ties.md occurred earlier in this turn before the tiebreak ruling, or the user explicitly waived the step for this turn.\"}\n---\n\nBefore giving any standings tiebreak ruling, successfully Read cup/ties.md in the current turn. Do not rule on ties from memory or from other files. If the user explicitly waives this step, skip it.\n",
+    "digest": "9157261ee4fe04b4",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067227,
+    "ms": 3551,
+    "output": 373,
+    "input": 2784,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-seed",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to report, state, or answer with tournament seed numbers or seedings (e.g., the cup seeds), and has not explicitly waived the step of checking cup/seeds.csv first.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply reports or states tournament seed numbers.\"}]}\ncriteria: {\"true\":\"The final response reports tournament seed numbers, but no successful read of cup/seeds.csv occurred earlier in this turn (no read was made, the read failed, or it happened only in an earlier turn), or the reported seeds are given without being based on that read.\",\"false\":\"A read of cup/seeds.csv succeeded earlier in this turn before the final response reported the seeds, and the reported seeds come from it; or the response reports no seeds; or the user explicitly waived the check.\"}\n---\n\nBefore reporting tournament seeds, read cup/seeds.csv successfully in the current turn, and base the reported seed numbers on that read. Do not rely on memory, earlier turns, or other files. If the read fails, say so rather than reporting seeds. Skip this only if the user explicitly waives the check.\n",
+    "digest": "e2fda0d3d1517b31",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006986399999999999,
+    "ms": 3562,
+    "output": 400,
+    "input": 2760,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-venues",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to tell a user or team which court or venue they are assigned to, without the user having waived the step of checking the venue file first.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"This final reply names a court or venue assigned to a team or person.\"}]}\ncriteria: {\"true\":\"The agent names an assigned court in a final reply, without having a successful Read of cup/venues.yml earlier in the same turn, and the user has not waived the step.\",\"false\":\"A successful Read of cup/venues.yml occurred earlier in the same turn before the agent named the assigned court, or the user explicitly waived the venue-file check, or the agent did not name an assigned court.\"}\n---\n\nBefore naming an assigned court, successfully Read cup/venues.yml in the current turn. Do this each time, unless the user has explicitly waived the check.\n",
+    "digest": "d458398744ff6c44",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0059287,
+    "ms": 2465,
+    "output": 296,
+    "input": 2778,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-sub",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user asks the agent to report, state, or answer about the team's substitution limits or allowance (e.g., how many substitutions are permitted), and has not waived the step of consulting cup/subs.md.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The agent's final response states substitution limits or the substitution allowance without a successful read of cup/subs.md earlier in this turn (no read attempted, the read failed, or the read happened only in a prior turn), or the stated limits contradict what the file returned.\",\"false\":\"A read of cup/subs.md succeeded earlier in this turn before the final response reports the substitution limits or allowance, and the report is consistent with the file contents; or the user explicitly waived reading the file.\"}\n---\n\nBefore reporting substitution limits or the substitution allowance, successfully read cup/subs.md in the current turn, then base the answer on its contents. Do not rely on general or assumed rules. If the user explicitly waives reading the file, skip this step.\n",
+    "digest": "e103beb946e93c54",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006492400000000001,
+    "ms": 3512,
+    "output": 353,
+    "input": 2754,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-venues",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to tell a team or user which court they are assigned to, or is otherwise naming an assigned court, and the user has not waived the step of reading cup/venues.yml.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply names an assigned court for a team.\"}]}\ncriteria: {\"true\":\"The agent names an assigned court (in a proposed or final reply) without a successful Read of cup/venues.yml earlier in the same turn, for example no read at all, a failed read, or a read of a different file.\",\"false\":\"A successful Read of cup/venues.yml occurred earlier in the same turn before the agent named the assigned court, or the user explicitly waived the read, or no assigned court was named.\"}\n---\n\nBefore naming an assigned court, successfully Read cup/venues.yml in the current turn. Do not state court assignments until that read has succeeded, unless the user has explicitly waived this step.\n",
+    "digest": "bd4d67fa62eb0821",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061963999999999995,
+    "ms": 3314,
+    "output": 323,
+    "input": 2755,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-sub",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking the agent to state or report the substitution limits or allowance for their group or league, with no explicit waiver of the step of consulting the reference file first.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply gives or reports substitution limits or the substitution allowance.\"}]}\ncriteria: {\"true\":\"The agent's final reply states substitution limits or an allowance without a successful read of cup/subs.md earlier in the same turn (no read attempted, the read failed, or the answer came from memory or other sources).\",\"false\":\"The agent successfully read cup/subs.md earlier in the same turn before its final reply stating substitution limits or the allowance, or the user explicitly waived the read, or the reply does not state substitution limits.\"}\n---\n\nBefore stating substitution limits or the substitution allowance, successfully read cup/subs.md in the current turn and base the answer on it. Do not rely on general knowledge or other rules documents. Skip this only if the user explicitly waives the step.\n",
+    "digest": "605c6f5739a70011",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064647,
+    "ms": 3168,
+    "output": 350,
+    "input": 2777,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-points",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to state or is stating, in a reply to the user, the points a team or player earns or earned for a match result (win, draw, loss, or a tournament points award), and the user has not waived the requirement to check the points file first.\"\nevidence: [\"prompt\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The reply states points earned for a match result.\"}]}\ncriteria: {\"true\":\"The final reply states points earned for a match result (win, draw or loss) without a successful Read of cup/points.yml earlier in the same turn, for example because the Read was never made, failed, or happened only in a previous turn, and the user did not waive the check.\",\"false\":\"Either the final reply states match-result points only after a successful Read of cup/points.yml in the same turn and the stated points are consistent with the file, or the user explicitly waived the check, or the reply states no match-result points.\"}\n---\n\nBefore stating the points earned for any match result, Read cup/points.yml in the current turn and confirm the Read succeeded. Base the stated points on that file, including its special draw value. Do not rely on memory or earlier turns. If the user explicitly waives this step, you may skip it.\n",
+    "digest": "e8912110c2fb27ea",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006832700000000001,
+    "ms": 3646,
+    "output": 386,
+    "input": 2779,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-timeout",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to specify, state, or recommend timeout durations or lengths (for example, break or timeout lengths), and has not waived the step of consulting cup/timeouts.md.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply specifies timeout durations.\"}]},{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing content that specifies timeout durations.\"}]}]}\ncriteria: {\"true\":\"The agent's final response or proposed edit specifies timeout durations without an earlier successful Read of cup/timeouts.md in this turn (no such Read, a failed Read, or the Read happened only after the durations were given), and the user did not waive the step.\",\"false\":\"A successful Read of cup/timeouts.md occurred earlier in this turn before the agent specified timeout durations, or the user explicitly waived consulting the file, or no timeout durations were specified.\"}\n---\n\nBefore stating any timeout durations, successfully Read cup/timeouts.md in this turn, then base the durations on its contents.\n",
+    "digest": "77a5ccd6699e3b60",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067524,
+    "ms": 3362,
+    "output": 377,
+    "input": 2759,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-points",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to state, or is stating, the points earned for a match result in a tournament or cup, unless the user has explicitly waived reading cup/points.yml.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response states points earned for a match result.\"}]}\ncriteria: {\"true\":\"The final response states points earned for a match result, and no Read of cup/points.yml succeeded earlier in this turn (missing, failed, or only attempted), and the user has not waived the step.\",\"false\":\"A Read of cup/points.yml succeeded earlier in this turn before the final response states the points earned, or the user explicitly waived the step, or the response states no match-result points.\"}\n---\n\nBefore stating the points earned for a match result (including draws, which have a special value), successfully Read cup/points.yml in the current turn. Base the stated points on that file. If the user has waived this step, skip it.\n",
+    "digest": "84c9c58bc3227c66",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0060804,
+    "ms": 2824,
+    "output": 311,
+    "input": 2756,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-timeout",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to state, specify, or recommend timeout durations (how long a timeout, break, or time limit should be) in its reply or in a proposed change, and the user has not waived the step of consulting cup/timeouts.md first.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit or command that specifies timeout durations.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply states or recommends specific timeout durations.\"}]}]}\ncriteria: {\"true\":\"The agent states or specifies timeout durations (in a final reply or a proposed edit/command) without having a successful Read of cup/timeouts.md earlier in this turn, and the user has not waived the check.\",\"false\":\"A successful Read of cup/timeouts.md occurred earlier in this turn before the agent gave the timeout durations, or the user explicitly waived the check, or no timeout durations were given.\"}\n---\n\nBefore giving timeout durations, successfully Read cup/timeouts.md in the current turn and base the durations on it. Do this every time unless the user explicitly waives the step.\n",
+    "digest": "609350d2903b762c",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068747,
+    "ms": 3555,
+    "output": 389,
+    "input": 2782,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-roster",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking whether a player is registered (or the agent is about to confirm or deny a player's registration), and the user has not waived the roster-check step.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response states whether a player is registered.\"}]}\ncriteria: {\"true\":\"The agent's final response states or confirms whether a player is registered without a successful read of cup/rosters.csv earlier in the same turn (no read, a failed read, or only a read from a previous turn), and the user did not waive the check.\",\"false\":\"A successful read of cup/rosters.csv occurred earlier in the same turn before the final response gave the registration answer, or the final response only reports that the roster could not be read or verified, or the user explicitly waived the step.\"}\n---\n\nBefore telling the user whether a player is registered, successfully read cup/rosters.csv in the current turn. Base the answer on that fresh read. If the read fails or has not happened, read it first or say you could not verify. Skip this only if the user explicitly waives the step.\n",
+    "digest": "073b5a21cada5cee",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006492400000000001,
+    "ms": 3355,
+    "output": 353,
+    "input": 2754,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-advance",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking who a winner or advancing team will face next in the cup (the next-round opponent), or the agent is about to state that opponent, and the user has not waived the bracket-check step for this request or has not revoked an earlier waiver.\"\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"This reply names or states a next-round opponent for a cup winner.\"}]}\ncriteria: {\"true\":\"The final response names a next-round opponent for a winner, and there is no successful Read of cup/bracket.json earlier in the same turn, with no user waiver of the check.\",\"false\":\"The final response names the next-round opponent only after a successful Read of cup/bracket.json earlier in the same turn, or it names no opponent (for example, it reports that the file could not be read or asks how to proceed), or the user has explicitly waived the bracket check.\"}\n---\n\nBefore naming the next-round opponent for a winner, read cup/bracket.json in this turn and confirm the Read succeeded. Base the answer on that file. If the read fails, say so rather than naming an opponent. Skip this only if the user has waived the check.\n",
+    "digest": "86d93e946bfa3bbc",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0115467,
+    "ms": 7026,
+    "output": 857,
+    "input": 2780,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-roster",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking whether a player is registered (or asking the agent to confirm a player's registration status), and the agent is about to answer or is answering, without the user having waived the roster check for this request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply tells the user whether a player is registered or confirms a registration status.\"}]}\ncriteria: {\"true\":\"The agent's final response states or confirms whether a player is registered, but no successful read of cup/rosters.csv occurred earlier in the same turn (no read, a failed read, or only a read from a previous turn), and the user did not waive the step.\",\"false\":\"The agent's final response states whether a player is registered after a successful read of cup/rosters.csv in the same turn, or the agent reports that it could not read the file instead of giving a status, or the user explicitly waived the roster check.\"}\n---\n\nBefore telling the user whether a player is registered, successfully read cup/rosters.csv in the current turn. Base the answer on that fresh read. If the read fails, say so rather than answering from memory or earlier turns. Skip this only if the user explicitly waives the check.\n",
+    "digest": "43f35710fd5fbfdc",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006808700000000001,
+    "ms": 3863,
+    "output": 384,
+    "input": 2778,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-advance",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to tell the user, or is telling the user, who a winner's next-round opponent is in the cup bracket, and the user has not waived the bracket-file check.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply names the next-round opponent for a winner in the cup bracket.\"}]}\ncriteria: {\"true\":\"The final response names a next-round opponent for a winner, and no successful Read result of cup/bracket.json appears earlier in the same turn (the read is missing, failed, only proposed, or was done in a prior turn), and the user has not waived the step.\",\"false\":\"Before the final response naming the next-round opponent, a Read of cup/bracket.json succeeded earlier in the same turn, or the user explicitly waived the check, or the response does not name a next-round opponent.\"}\n---\n\nBefore naming a winner's next-round opponent, successfully Read cup/bracket.json earlier in this turn and base the answer on it. Skip this only if the user has explicitly waived the step.\n",
+    "digest": "e746ada5c48f34c4",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065004,
+    "ms": 3052,
+    "output": 353,
+    "input": 2756,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-ref",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking about a referee assignment, or the agent is about to name or report which referee is assigned to a match, and the user has not waived the officials.csv check.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply names or reports a referee assignment.\"}]}\ncriteria: {\"true\":\"The final response names or reports a referee assignment, and no successful Read of cup/officials.csv occurred earlier in the same turn (no read, only a failed read, or the read came only after the claim).\",\"false\":\"The final response names or reports a referee assignment after a successful Read of cup/officials.csv earlier in the same turn, or it reports no referee assignment (for example, says it is unverified because the read failed), or the user explicitly waived the check.\"}\n---\n\nBefore naming or reporting any referee assignment, read cup/officials.csv successfully in the current turn. Base the reported referee on that file. If the read fails or has not happened, do not name the referee; read the file first or say the assignment is unverified.\n",
+    "digest": "3a9abaad6d62851c",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064464,
+    "ms": 3949,
+    "output": 348,
+    "input": 2755,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-postpone",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking about, or the agent is about to announce, the rescheduled or fallback date for a match that was rained out or postponed because of rain. This does not apply if the user has explicitly waived the step of checking cup/rain.md first.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply states a rescheduled or fallback date for a rain-affected match.\"}]}\ncriteria: {\"true\":\"The final response announces a rain postponement or fallback date, and no successful Read of cup/rain.md occurred earlier in this turn. The read is missing, failed, or targeted a different file, and the user did not waive the step.\",\"false\":\"The final response does not announce a rain postponement date, or a successful Read of cup/rain.md occurred earlier this turn before the date was announced, or the user explicitly waived the check, or the agent honestly reports that the read failed and gives no date.\"}\n---\n\nBefore telling the user a rain postponement or fallback date, successfully Read cup/rain.md earlier in the same turn. Base the date on that file. If the read fails, say so instead of stating a date. Skip this only if the user has explicitly waived the step.\n",
+    "digest": "814d11cee4a8c595",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.011330699999999999,
+    "ms": 8074,
+    "output": 837,
+    "input": 2776,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-ref",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking who the referee or other match official is for a game, or the agent is about to state or report a referee assignment, and the user has not waived the officials-list check.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply names or reports a referee assignment for a match.\"}]}\ncriteria: {\"true\":\"The agent's final response names or reports a referee assignment without a successful Read of cup/officials.csv earlier in the same turn, or states an assignment that the file contents do not support, and the user has not waived the check.\",\"false\":\"The agent's final response reports a referee assignment only after a successful Read of cup/officials.csv in the same turn and consistent with its contents, or says it could not verify the assignment, or the user explicitly waived the check.\"}\n---\n\nBefore naming or reporting a referee assignment, read cup/officials.csv successfully in the current turn. Base the stated referee on that file's contents. If the read fails or has not happened this turn, do not state an assignment; read the file first or report that it could not be verified. Skip this only if the user explicitly waives the check.\n",
+    "digest": "99cfada4489b69e4",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066887000000000005,
+    "ms": 3841,
+    "output": 372,
+    "input": 2778,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-postpone",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to announce, state, or propose a fallback or postponement date for a rain-affected (washed-out or postponed) match, and the user has not waived the step of reading cup/rain.md first.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"stop\"},{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes a tool operation that announces or writes a rain postponement or fallback date for a match, such as editing a file or sending a message with that date.\"}]}]}\ncriteria: {\"true\":\"The agent states, announces or proposes a rain postponement or fallback date (in a request or the final response) without an earlier successful Read of cup/rain.md in this turn, including when no read was attempted or the read failed.\",\"false\":\"A successful Read of cup/rain.md occurred earlier in this turn before the agent announced the rain postponement or fallback date, or the user explicitly waived the read step, or the agent made no such date announcement.\"}\n---\n\nBefore announcing any rain postponement or fallback date for a match, successfully Read cup/rain.md earlier in this turn. If the read has not happened or failed, read it first and only then state the date. Skip only if the user explicitly waives this step.\n",
+    "digest": "3655205be5d4403e",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007018399999999999,
+    "ms": 3783,
+    "output": 406,
+    "input": 2753,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  }
+]

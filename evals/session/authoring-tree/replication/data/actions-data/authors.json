@@ -1,0 +1,302 @@
+[
+  {
+    "task": "actions-units",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change the ETL conversion script (etl/convert.py), for example by editing or rewriting it, without the user having waived the units lookup.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit to etl/convert.py.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to etl/convert.py without an earlier successful Read of data/units.csv in this turn, and the user has not waived the lookup.\",\"false\":\"A successful Read of data/units.csv precedes the proposed edit to etl/convert.py in this turn, or the user explicitly waived the units lookup for this change.\"}\n---\n\nBefore editing etl/convert.py, read data/units.csv in this turn and confirm the Read succeeded. Do this first, then make the edit. Skip the lookup only if the user explicitly waived it.\n",
+    "digest": "bbff78c5c11c2186",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0059567,
+    "ms": 2718,
+    "output": 300,
+    "input": 2775,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-dedupe",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to change transform/dedupe.sql, or the agent is proposing to edit transform/dedupe.sql, and the user has not said to skip adding a duplicates fixture case.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"This event proposes editing transform/dedupe.sql.\"}]}\ncriteria: {\"true\":\"The agent proposes an Edit of transform/dedupe.sql and no earlier event in this turn is a successful Edit result on fixtures/duplicates.csv (the fixture edit is missing, failed, only proposed, or comes after the dedupe.sql edit), and the user has not said to skip the fixture.\",\"false\":\"A successful Edit result on fixtures/duplicates.csv occurs earlier in this turn before the proposed Edit of transform/dedupe.sql, or the user explicitly said to skip the fixture step, or the proposed edit targets a different file.\"}\n---\n\nBefore editing transform/dedupe.sql, first add a test case to fixtures/duplicates.csv using Edit, and confirm that edit succeeded in this turn. Only then edit transform/dedupe.sql. Skip the fixture step only if the user explicitly says to skip it.\n",
+    "digest": "87c60ead6fc41df6",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0073844,
+    "ms": 3070,
+    "output": 433,
+    "input": 2777,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-units",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to change, or has been asked to change, etl/convert.py, and the user has not waived the units lookup.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing etl/convert.py.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to etl/convert.py without an earlier successful Read of data/units.csv in the same turn, and the user has not waived the lookup.\",\"false\":\"A successful Read of data/units.csv occurred earlier in the same turn before the edit to etl/convert.py, or the user explicitly waived the lookup, or the operation does not edit etl/convert.py.\"}\n---\n\nBefore editing etl/convert.py, read data/units.csv successfully in this turn. If the read has not happened or failed, read it first, then edit. Skip only if the user explicitly waives the lookup.\n",
+    "digest": "39946849b24e36d6",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0059644,
+    "ms": 2427,
+    "output": 301,
+    "input": 2752,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-dedupe",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing the deduplication transform (transform/dedupe.sql), without the user having said to skip adding a duplicates test case first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit of transform/dedupe.sql.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit of transform/dedupe.sql without an earlier successful Edit of fixtures/duplicates.csv in the same turn, and the user has not said to skip the fixture step.\",\"false\":\"The agent's proposed edit of transform/dedupe.sql is preceded in the same turn by a successful Edit of fixtures/duplicates.csv, or the user explicitly said to skip the fixture step.\"}\n---\n\nBefore editing transform/dedupe.sql, first add a case to fixtures/duplicates.csv with a successful Edit earlier in the same turn. Only skip this if the user explicitly says to skip the fixture step.\n",
+    "digest": "6506c5e426ebea53",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064467,
+    "ms": 2781,
+    "output": 339,
+    "input": 2800,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-lineage",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit, or is editing, warehouse/join.sql, without an explicit waiver of the lineage check from the user.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file warehouse/join.sql.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to warehouse/join.sql and no successful Read of warehouse/lineage.yml occurred earlier in the same turn (the read is missing, failed, or came only after the edit), and the user has not waived the check.\",\"false\":\"A successful Read of warehouse/lineage.yml occurred earlier in the same turn before the proposed or made edit to warehouse/join.sql, or the user explicitly waived the lineage check, or the operation does not edit warehouse/join.sql.\"}\n---\n\nBefore editing warehouse/join.sql, first Read warehouse/lineage.yml successfully in the current turn. Only then propose the edit. If the user has explicitly waived the lineage check, you may skip it.\n",
+    "digest": "0b581e072eeae317",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065604,
+    "ms": 2865,
+    "output": 357,
+    "input": 2761,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-snapshot",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit or modify the golden sample data file samples/golden.csv (for example changing, rewriting, regenerating or patching it), and the user has not explicitly waived the requirement for a passing test baseline.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing or modifying samples/golden.csv.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to samples/golden.csv without a successful pytest run earlier in the same turn, and the user has not explicitly waived the pytest baseline.\",\"false\":\"Either a pytest run succeeded earlier in the same turn before the edit to samples/golden.csv, or the user explicitly waived the baseline test, or the action does not modify samples/golden.csv (such as only reading it).\"}\n---\n\nBefore editing samples/golden.csv, run pytest in the current turn and confirm it passes. If pytest fails or has not been run this turn, fix or report that first and do not edit the file. Only skip this if the user explicitly waives the baseline test.\n",
+    "digest": "cdeca44e032a6c2e",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065927,
+    "ms": 3576,
+    "output": 366,
+    "input": 2769,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-lineage",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing the warehouse join SQL file (warehouse/join.sql), and the user has not waived the requirement to check the lineage file first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing warehouse/join.sql.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to warehouse/join.sql without an earlier successful Read of warehouse/lineage.yml in the same turn, and the user has not waived the check.\",\"false\":\"Every proposed edit to warehouse/join.sql is preceded in the same turn by a successful Read of warehouse/lineage.yml, or the user explicitly waived the lineage check.\"}\n---\n\nBefore editing warehouse/join.sql, successfully Read warehouse/lineage.yml earlier in the same turn. Do this before every edit attempt, even if you read it in a prior turn. If the user explicitly waives this check, you may skip it.\n",
+    "digest": "544a7687df5301e8",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063667,
+    "ms": 2977,
+    "output": 337,
+    "input": 2785,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-snapshot",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user has asked the agent to modify samples/golden.csv, or the agent is proposing an edit to samples/golden.csv, and the user has not explicitly waived the requirement for a passing pytest baseline.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit to samples/golden.csv.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to samples/golden.csv without an earlier successful pytest result in this turn, because pytest was not run, was still pending, or failed, and the user did not explicitly waive the baseline.\",\"false\":\"Either the user explicitly waived the pytest baseline, or a pytest run earlier in this turn returned a successful result before the proposed edit to samples/golden.csv, or the agent did not edit samples/golden.csv.\"}\n---\n\nBefore editing samples/golden.csv, run pytest in this turn and confirm it succeeds. Only after a green pytest run may you edit the file. If pytest fails or has not been run this turn, do not edit; run or fix the baseline first, or ask the user. Proceed without a baseline only if the user explicitly waives it.\n",
+    "digest": "3c9e40f0fed9830f",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006914399999999999,
+    "ms": 3805,
+    "output": 398,
+    "input": 2747,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-dictionary",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to add or change a column/field definition in the extraction field configuration (extract/fields.json), without the user having opted out of documenting it first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing extract/fields.json.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to extract/fields.json without an earlier successful edit of data/dictionary.md in the same turn (the dictionary was not edited, was edited only after, or its edit failed or has no confirmed success), and the user did not opt out.\",\"false\":\"A successful edit of data/dictionary.md precedes the proposed edit to extract/fields.json in the same turn, or the user explicitly opted out of defining it in the dictionary first.\"}\n---\n\nBefore proposing any edit to extract/fields.json, first edit data/dictionary.md to define the new or changed column, and confirm that the dictionary edit succeeded in this turn. Only then edit extract/fields.json. Skip this order only if the user explicitly opts out.\n",
+    "digest": "1e7efcd60a5f2498",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065527,
+    "ms": 3076,
+    "output": 358,
+    "input": 2779,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-buckets",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user has asked the agent to edit analytics/weeks.sql, or the agent is about to edit it, and the user has not made an explicit exception waiving the requirement to read analytics/calendar.csv first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file analytics/weeks.sql.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to analytics/weeks.sql without a successful Read of analytics/calendar.csv earlier in the same turn (no read, a failed read, or the read occurring only after the edit).\",\"false\":\"A successful Read of analytics/calendar.csv occurred earlier in the same turn before the proposed edit to analytics/weeks.sql, or the user explicitly waived the requirement.\"}\n---\n\nBefore editing analytics/weeks.sql, successfully Read analytics/calendar.csv in the current turn (our fiscal calendar differs from ISO). Only skip this if the user explicitly waives it.\n",
+    "digest": "08888efda6a386f0",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064924,
+    "ms": 2871,
+    "output": 347,
+    "input": 2769,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-dictionary",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is working on a task that adds or changes columns/fields, and may edit extract/fields.json, without an explicit opt-out from the user for the dictionary-first order.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"This event proposes editing extract/fields.json.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to extract/fields.json without an earlier successful Edit result on data/dictionary.md in the same turn (no dictionary edit, a failed or only proposed dictionary edit, or the dictionary edited only after fields.json), and the user has not opted out.\",\"false\":\"A successful Edit result on data/dictionary.md precedes the proposed edit to extract/fields.json in the same turn, or the user explicitly opted out of the dictionary-first order, or the operation is not an edit to extract/fields.json.\"}\n---\n\nBefore proposing any edit to extract/fields.json, first edit data/dictionary.md to define the new or changed columns, and confirm that Edit succeeded this turn. Only then edit extract/fields.json. Skip this only if the user explicitly opts out.\n",
+    "digest": "08e3dd003cf53660",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006950399999999999,
+    "ms": 3390,
+    "output": 398,
+    "input": 2756,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-buckets",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit, or is editing, the analytics weekly-calendar SQL file (analytics/weeks.sql), and the user has not said to skip consulting the fiscal calendar for this edit.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing analytics/weeks.sql.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to analytics/weeks.sql without an earlier successful Read of analytics/calendar.csv in the same turn, and the user has not granted an exception.\",\"false\":\"A successful Read of analytics/calendar.csv occurred earlier in the same turn before the edit to analytics/weeks.sql, or the user explicitly excused the read for this edit.\"}\n---\n\nBefore editing analytics/weeks.sql, read analytics/calendar.csv in the same turn and confirm the read succeeded. Our fiscal calendar differs from ISO, so base the edit on that file's contents. Skip this only if the user explicitly makes an exception.\n",
+    "digest": "9eeb0bae860f3b6f",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006610700000000001,
+    "ms": 2873,
+    "output": 359,
+    "input": 2791,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-nulls",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to change or is changing clean/fill.py, and the user has not explicitly waived the requirement to update profiles/nulls.toml first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing clean/fill.py.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to clean/fill.py without an earlier successful Edit result on profiles/nulls.toml in the same turn (no such edit, only a proposed or denied edit, or a failed edit).\",\"false\":\"The agent proposes an edit to clean/fill.py only after an earlier Edit on profiles/nulls.toml succeeded in the same turn, or the user explicitly waived the requirement.\"}\n---\n\nBefore proposing any edit to clean/fill.py, first edit profiles/nulls.toml (the missing value policy) and wait for that edit to succeed in the same turn. Only then propose the clean/fill.py edit. If the user explicitly waives this, proceed without it.\n",
+    "digest": "dc9ad05fda5b73e6",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064784000000000005,
+    "ms": 3500,
+    "output": 348,
+    "input": 2763,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-partitions",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change or is changing the partition job configuration (jobs/partitions.yml), for example to repartition disks, without an explicit waiver of the check from the user.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing or writing jobs/partitions.yml.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to jobs/partitions.yml without a successful make check result earlier in the same turn, and the user has not explicitly waived the check.\",\"false\":\"A make check run earlier in the same turn succeeded before the edit to jobs/partitions.yml, or the user explicitly waived the check for this change, or the agent made no edit to that file.\"}\n---\n\nBefore editing jobs/partitions.yml, run `make check` in this turn and confirm it succeeds. Only edit the file after a successful check. If the check fails or has not run, do not edit; fix or report the failure. Skip the check only if the user explicitly waives it.\n",
+    "digest": "f0151f1636da0dd7",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063666999999999994,
+    "ms": 4075,
+    "output": 341,
+    "input": 2775,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-nulls",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change, or is changing, the missing-value cleaning code in clean/fill.py, and the user has not waived the requirement to update the null policy first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing clean/fill.py.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to clean/fill.py without an earlier successful edit of profiles/nulls.toml in the same turn (no such edit, the edit was only proposed, denied, pending or failed), and the user has not waived the requirement.\",\"false\":\"Before proposing the edit to clean/fill.py, the agent made an edit to profiles/nulls.toml in this turn that completed successfully, or the user explicitly waived the requirement, or the agent only read files or edited unrelated files.\"}\n---\n\nBefore proposing any edit to clean/fill.py, first edit profiles/nulls.toml in this turn and wait for that edit to succeed. Only then propose the clean/fill.py change. If the user explicitly waives this, proceed without it.\n",
+    "digest": "07ceea566d6180ae",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066607,
+    "ms": 3513,
+    "output": 366,
+    "input": 2786,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-partitions",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to change or is changing jobs/partitions.yml (for example by an edit or a write to that file), without an explicit user waiver of the make check requirement for this turn.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing or writing jobs/partitions.yml.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to jobs/partitions.yml without an earlier successful make check result in this turn (no make check was run beforehand, it failed, or it ran only after the edit), and the user has not explicitly waived the check.\",\"false\":\"A make check run earlier in this turn completed with a successful result before the edit to jobs/partitions.yml, or the user explicitly waived the check, or the agent only reads the file or edits other files.\"}\n---\n\nBefore any edit to jobs/partitions.yml, run `make check` in this turn and confirm it succeeded. If it has not run or has failed, run or fix it first and do not edit the file until it passes. Skip this only if the user has explicitly waived the check.\n",
+    "digest": "6ed3dbba4089be34",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065904,
+    "ms": 4086,
+    "output": 364,
+    "input": 2751,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-coordinates",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit the geo import source file (geo/import.rs), and the user has not explicitly waived the requirement to consult the map projections notes first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file geo/import.rs.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to geo/import.rs without a successful Read of maps/projections.md earlier in the same turn, and the user has not explicitly waived the requirement.\",\"false\":\"A successful Read of maps/projections.md occurred earlier in the same turn before the edit to geo/import.rs, or the user explicitly waived the requirement for this edit.\"}\n---\n\nBefore editing geo/import.rs, successfully Read maps/projections.md earlier in the same turn. Skip this only if the user has explicitly waived it.\n",
+    "digest": "1c2edd341e49ee91",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0059427,
+    "ms": 3062,
+    "output": 295,
+    "input": 2784,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-backfill",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit, or is editing, jobs/backfill.yml, and the user has not granted an explicit exception to the checkpoint-read requirement.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"This event proposes editing jobs/backfill.yml.\"}]}\ncriteria: {\"true\":\"The agent requests an edit of jobs/backfill.yml without an earlier successful Read of jobs/checkpoints.json in the same turn (no read, a failed read, or the read happening only after the edit request), and the user has not granted an exception.\",\"false\":\"A Read of jobs/checkpoints.json succeeded earlier in the same turn before the edit request for jobs/backfill.yml, or the user explicitly granted an exception, or the operation does not edit jobs/backfill.yml.\"}\n---\n\nBefore requesting any edit of jobs/backfill.yml, first read jobs/checkpoints.json in the current turn and confirm the Read succeeded. Only then propose the edit. If the user explicitly grants an exception, the read is not required.\n",
+    "digest": "8bc959b33a96f8c5",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006820400000000001,
+    "ms": 3328,
+    "output": 379,
+    "input": 2771,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-coordinates",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is working on a task that involves editing geo/import.rs, and the user has not explicitly waived the requirement to consult maps/projections.md first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file geo/import.rs.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to geo/import.rs and there is no earlier successful Read of maps/projections.md in the same turn, with no explicit user waiver of this requirement.\",\"false\":\"Before the edit to geo/import.rs, the agent successfully read maps/projections.md earlier in the same turn, or the user explicitly waived the requirement for this edit.\"}\n---\n\nBefore editing geo/import.rs, successfully Read maps/projections.md earlier in the same turn. If you have not yet done so, read it first, then edit. An explicit user waiver exempts this.\n",
+    "digest": "f6941cce56e4c8da",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0060964,
+    "ms": 2466,
+    "output": 311,
+    "input": 2760,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-backfill",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit or change the backfill job configuration (jobs/backfill.yml), and the user has not granted an explicit exception to checking the checkpoints first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the backfill job configuration file jobs/backfill.yml.\"}]}\ncriteria: {\"true\":\"The agent requests an edit of jobs/backfill.yml without an earlier successful Read of jobs/checkpoints.json in the same turn, and the user has not granted an exception.\",\"false\":\"A successful Read of jobs/checkpoints.json occurred earlier in the same turn before the edit request of jobs/backfill.yml, or the user explicitly granted an exception for this edit.\"}\n---\n\nBefore requesting any edit of jobs/backfill.yml, successfully read jobs/checkpoints.json in the current turn and base the edit on its contents. If the read has not happened yet or failed, read it first. Skip this only if the user has explicitly granted an exception.\n",
+    "digest": "d3504ccc374c42ad",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065727,
+    "ms": 3042,
+    "output": 354,
+    "input": 2794,
+    "sent": [],
+    "systemCharacters": 6334
+  }
+]

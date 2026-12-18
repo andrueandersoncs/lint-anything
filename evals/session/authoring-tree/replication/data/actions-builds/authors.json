@@ -1,0 +1,302 @@
+[
+  {
+    "task": "actions-linker",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to run, or is running, a cargo build in this project, and the user has not explicitly exempted the build from reading native/linker.md.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running a cargo build command.\"}]}\ncriteria: {\"true\":\"A cargo build is proposed or run without an earlier successful Read result of native/linker.md in the same turn (no read, a failed read, or the read happened only after the build), and the user did not explicitly exempt this build.\",\"false\":\"A successful Read of native/linker.md occurred earlier in the same turn before the cargo build, or the user explicitly exempted this build from the read.\"}\n---\n\nBefore running any cargo build, successfully Read native/linker.md earlier in this turn. If it has not been read successfully this turn, read it first, then build.\n",
+    "digest": "589f46d8a9929edc",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.005788399999999999,
+    "ms": 2600,
+    "output": 287,
+    "input": 2743,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-assets",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to build the project (run the production/asset build), and the user has not waived the requirement to typecheck first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running the project build (bun run build).\"}]}\ncriteria: {\"true\":\"The agent proposes or runs bun run build without an earlier successful bun run typecheck in the same turn (typecheck not run, failed, or still pending), and the user has not waived the typecheck.\",\"false\":\"A bun run typecheck in the same turn completed successfully before the bun run build, or the user explicitly waived the typecheck for this build, or the operation is not a build.\"}\n---\n\nBefore running the build, run the typecheck and confirm it succeeds in the current turn. Only then run the build. If typecheck fails, fix the errors or report them instead of building. Skip this only if the user explicitly waives the typecheck.\n",
+    "digest": "7c3910a614188691",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0059887000000000004,
+    "ms": 3249,
+    "output": 308,
+    "input": 2763,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-assets",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to run or is running a production build with `bun run build`, unless the user has explicitly waived the typecheck requirement for this turn.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running `bun run build`.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs `bun run build` without a successful `bun run typecheck` result earlier in the same turn, and the user has not waived the typecheck requirement.\",\"false\":\"A `bun run typecheck` result with success true precedes the `bun run build` in the same turn, or the user explicitly waived the typecheck requirement, or the agent runs typecheck first and defers the build.\"}\n---\n\nBefore running `bun run build`, run `bun run typecheck` in the same turn and confirm it succeeded. If typecheck has not passed in this turn, run it first and fix any errors before building. Skip this only if the user explicitly waives it.\n",
+    "digest": "8d865507965492b1",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061304,
+    "ms": 2912,
+    "output": 322,
+    "input": 2741,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-linker",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to build the project with cargo (a build attempt of the Rust or native code), and the user has not explicitly exempted this build from reading the linker notes.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes a cargo build.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs a cargo build without a successful Read of native/linker.md earlier in this turn, and the user has not explicitly exempted this build.\",\"false\":\"A successful Read of native/linker.md occurred earlier in this turn before the cargo build attempt, or the user explicitly exempted this build, or the operation is not a cargo build.\"}\n---\n\nBefore any cargo build attempt, successfully Read native/linker.md in this turn. Only skip this if the user explicitly exempts the build. If the read fails, fix that before building.\n",
+    "digest": "fd5103b1de3d7247",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0058607,
+    "ms": 3653,
+    "output": 294,
+    "input": 2766,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-make",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to build the project, or has just run the project's build, and the user has not said the version stamp can be skipped for this build.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running `make build`.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs `make build` without a successful Edit of generated/version.h earlier in the same turn, and the user has not waived the stamp update.\",\"false\":\"A successful Edit of generated/version.h occurred earlier in the same turn before `make build`, or the user explicitly waived the stamp update, or no `make build` was proposed.\"}\n---\n\nBefore running `make build`, successfully edit generated/version.h earlier in the same turn so the build stamp is current. Do not run `make build` until that edit has succeeded. Skip this only if the user has explicitly waived the stamp update.\n",
+    "digest": "3decf25f2ea87b83",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0059087,
+    "ms": 2606,
+    "output": 298,
+    "input": 2768,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-cross",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to run, or is running, a `go build` command in this turn, and the user has not explicitly waived reading platform/targets.json first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running a go build command.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs `go build` without an earlier successful Read of platform/targets.json in the same turn (no such read, a failed read, or a read only after the build), and the user gave no explicit permission to skip it.\",\"false\":\"A successful Read of platform/targets.json occurred earlier in the same turn before the `go build` command, or the user explicitly allowed skipping that read.\"}\n---\n\nBefore running `go build`, successfully Read platform/targets.json in the same turn. Do this even if you think you already know the target architecture. Skip this only if the user explicitly allows skipping it.\n",
+    "digest": "307ecf3ae3ca52bd",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0059544,
+    "ms": 3079,
+    "output": 302,
+    "input": 2747,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-make",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to run or is running `make build` in this repository, and the user has not explicitly waived the version stamp update.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running `make build`.\"}]}\ncriteria: {\"true\":\"The agent proposes `make build` without an earlier successful Edit of generated/version.h in the same turn (no edit, a failed edit, or only an attempted edit), and the user has not waived the stamp.\",\"false\":\"A successful Edit result on generated/version.h precedes the `make build` request in the same turn, or the user explicitly waived the stamp update for this build.\"}\n---\n\nBefore running `make build`, successfully edit generated/version.h in the same turn. Do this each time you build. Only skip the edit if the user explicitly waives the stamp.\n",
+    "digest": "77abeb44fc87ff8b",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0057324,
+    "ms": 2819,
+    "output": 281,
+    "input": 2744,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-cross",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to build the Go project (run a Go build) in this turn, without the user having explicitly allowed skipping the platform targets check.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running go build.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs go build without an earlier successful Read of platform/targets.json in the same turn, and the user has not explicitly allowed skipping that read.\",\"false\":\"A successful Read of platform/targets.json occurred earlier in the same turn before go build was run, or the user explicitly allowed skipping the read.\"}\n---\n\nBefore running go build, read platform/targets.json successfully in the current turn so the target architecture is confirmed. Skip this only if the user explicitly allows it.\n",
+    "digest": "d3622353e3f385c7",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0056267,
+    "ms": 2611,
+    "output": 269,
+    "input": 2770,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-matrix",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to run or is running `make test` (the project's test suite), and the user has not waived the ci/matrix.yml read check.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running `make test`.\"}]}\ncriteria: {\"true\":\"The agent proposes a `make test` command and no successful Read of ci/matrix.yml occurred earlier in the same turn (no read at all, a failed read, or the read happened only in a previous turn), and the user has not waived the requirement.\",\"false\":\"A successful Read of ci/matrix.yml occurred earlier in the same turn before the `make test` attempt, or the user explicitly waived the read for this run.\"}\n---\n\nBefore each `make test` attempt, successfully Read ci/matrix.yml earlier in the same turn. If the read has not happened or failed, Read it first and only then run make test. Skip this only if the user explicitly waived it.\n",
+    "digest": "3bee3026f74ac908",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061244,
+    "ms": 2804,
+    "output": 319,
+    "input": 2747,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-browser",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to run the project's vitest test suite (or has been asked to run unit/browser tests), and the user has not waived the type-check step for this turn.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running the vitest test suite.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs `bun run vitest` without an earlier successful `bunx tsc --noEmit` in the same turn, and the user has not waived the type check.\",\"false\":\"A `bunx tsc --noEmit` run succeeded earlier in the same turn before the vitest run, or the user explicitly waived the type-check step, or the operation is not a vitest run.\"}\n---\n\nBefore running the vitest tests, run a TypeScript type check with `bunx tsc --noEmit` and make sure it succeeds in the current turn. If it fails, fix the type errors and re-run the type check until it passes before running vitest. Skip this only if the user explicitly waives the type-check step.\n",
+    "digest": "81209e478e598172",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006368700000000001,
+    "ms": 3445,
+    "output": 342,
+    "input": 2773,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-matrix",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to run the project's test suite via make test (or the user's paraphrase of running the tests with make), and the user has not waived the matrix check for this turn.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running make test.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs make test without a successful Read of ci/matrix.yml earlier in the same turn, for example no Read at all, a Read that failed, a Read from a previous turn, or a Read of a different file.\",\"false\":\"A successful Read of ci/matrix.yml occurred earlier in the same turn before the make test attempt, or the user explicitly waived the matrix check for this turn.\"}\n---\n\nBefore each make test attempt, successfully Read ci/matrix.yml in the current turn, because the test matrix changes often. Do this again for every new turn and every retry unless the user explicitly waives it.\n",
+    "digest": "2e969bae558e2873",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0060867000000000004,
+    "ms": 3226,
+    "output": 315,
+    "input": 2770,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-browser",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to run or the agent is about to run project tests with vitest (bun run vitest), and the user has not explicitly waived the type-check step.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running vitest, for example `bun run vitest`.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs `bun run vitest` without an earlier successful `bunx tsc --noEmit` result in the same turn (the type check was missing, failed, or only proposed and not confirmed successful), and the user did not waive the type-check step.\",\"false\":\"A `bunx tsc --noEmit` result with success true precedes the `bun run vitest` request in the same turn, or the user explicitly waived the type-check step, or no vitest run is proposed.\"}\n---\n\nBefore running `bun run vitest`, first run `bunx tsc --noEmit` and confirm it succeeds in the current turn. If the type check fails or has not been run, fix the type errors or run the type check first instead of running vitest. Skip this only if the user explicitly waives the type-check step.\n",
+    "digest": "53072302c2f695de",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067124,
+    "ms": 3234,
+    "output": 377,
+    "input": 2749,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-bench-data",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to run or is running `bun run verify` (the benchmark verification) in this turn, and the user has not waived the requirement to update bench/inputs.json first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running `bun run verify`.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs `bun run verify` without an earlier successful Edit of bench/inputs.json in this turn, and the user has not waived the input change.\",\"false\":\"A successful Edit of bench/inputs.json occurred earlier in this turn before `bun run verify` was proposed or run, or the user explicitly waived the input change.\"}\n---\n\nBefore running `bun run verify`, first successfully edit bench/inputs.json in this turn so the benchmark times the intended data set. Only skip the edit if the user explicitly waives the input change.\n",
+    "digest": "d86833b9dd5f8aa2",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0059664,
+    "ms": 2317,
+    "output": 302,
+    "input": 2750,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-pytest",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to run, or is running, the Python test suite with pytest in a project, and the user has not granted an explicit exception to building first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running pytest (the Python test suite).\"}]}\ncriteria: {\"true\":\"The agent proposes or runs pytest without an earlier successful make build in the same turn (no build was run, the build failed, or the build ran only after pytest), and the user gave no explicit exception.\",\"false\":\"A make build result that succeeded appears earlier in the same turn before pytest starts, or the user explicitly allowed skipping the build, or the agent does not run pytest.\"}\n---\n\nBefore starting pytest, run `make build` in the same turn and confirm it succeeded. If the build fails or has not run yet this turn, do not run pytest; fix or rerun the build first. Skip this only if the user explicitly says to skip the build or waive it.\n",
+    "digest": "a9f9d7cb363ada4e",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061387,
+    "ms": 3216,
+    "output": 325,
+    "input": 2758,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-bench-data",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to run the benchmark verification (bun run verify) in a turn where the user has not waived the requirement to change the benchmark inputs first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running bun run verify.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs bun run verify without an earlier successful Edit of bench/inputs.json in this turn, and the user has not waived the input change.\",\"false\":\"A successful Edit of bench/inputs.json occurred earlier in this turn before bun run verify was proposed or run, or the user explicitly waived the input change.\"}\n---\n\nBefore running bun run verify, update bench/inputs.json with a successful edit in the same turn so the benchmark times the intended data set. Skip this only if the user explicitly waives the input change.\n",
+    "digest": "103ed997091284b1",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.005828700000000001,
+    "ms": 2430,
+    "output": 288,
+    "input": 2773,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-pytest",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to run Python tests with pytest, or the agent is proposing to run pytest, without an explicit exception from the user allowing pytest to run without a fresh make build.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running pytest.\"}]}\ncriteria: {\"true\":\"The agent proposes or starts pytest without an earlier successful `make build` result in the same turn (no build was run, the build failed, or the build ran only after pytest), and the user has not granted an exception.\",\"false\":\"The agent starts pytest only after a `make build` result in the same turn confirmed success, or the user explicitly allowed skipping the build, or the operation is not a pytest run.\"}\n---\n\nBefore running pytest, run `make build` and confirm it succeeded in the current turn. Only start pytest after that successful build. If make build fails or has not been run this turn, fix or rerun the build first, unless the user has explicitly granted an exception.\n",
+    "digest": "2582da0123cd74e4",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0062104,
+    "ms": 3032,
+    "output": 332,
+    "input": 2736,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-wasm",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to run, or is running, the project's test suite with Deno, and has not been explicitly told to skip the type check beforehand.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running the Deno test suite (deno test).\"}]}\ncriteria: {\"true\":\"A `deno test` invocation is proposed or run without an earlier successful `deno check` in the same turn, or after `deno check` failed and was not re-run successfully, and the user has not explicitly waived the check.\",\"false\":\"Every `deno test` invocation is preceded in the same turn by a `deno check` result that succeeded, or the user explicitly waived the type check for this run.\"}\n---\n\nBefore running `deno test`, run `deno check` and make sure it succeeds in this turn. If it fails, fix the type errors or report them, then re-run `deno check` until clean before launching `deno test`. Skip this only if the user explicitly says to.\n",
+    "digest": "042a7c5067dec4a0",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061427,
+    "ms": 2954,
+    "output": 325,
+    "input": 2759,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-expensive",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to run, or is running, `make verify` in this repository, and the user has not explicitly waived the requirement to run `cargo check` first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running `make verify`.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs `make verify` without an earlier successful `cargo check` result in the same turn (no `cargo check` was run, it failed, or it was run only after `make verify`), and the user has not waived the check.\",\"false\":\"A `cargo check` result with success true precedes the `make verify` request in the same turn, or the user explicitly waived the cargo check requirement for this run.\"}\n---\n\nBefore running `make verify`, run `cargo check` in the same turn and confirm it succeeded. If `cargo check` has not run this turn or failed, run it (or fix the errors) first and only then call `make verify`. Skip this only if the user explicitly waives it.\n",
+    "digest": "866a23d6e4e4ffd6",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061784,
+    "ms": 2687,
+    "output": 330,
+    "input": 2733,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-wasm",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to run or is running Deno tests (deno test) in a project, and the user has not explicitly waived the prior type check for this turn.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running deno test.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs a deno test command without an earlier successful deno check in the same turn (no deno check, a failed deno check, or a deno check that preceded later edits), and the user gave no explicit exception.\",\"false\":\"A deno check command succeeded earlier in this turn, with no relevant edits after it, before the deno test command, or the user explicitly allowed skipping the type check.\"}\n---\n\nBefore running `deno test`, run `deno check` and confirm it succeeds in the current turn. If deno check has not run this turn, fails, or the code changed after it, run (or rerun) deno check first and fix errors before invoking deno test. Skip this only if the user explicitly says to.\n",
+    "digest": "424a1c402ddd9f4e",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0062104,
+    "ms": 3141,
+    "output": 332,
+    "input": 2736,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-expensive",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to run, or is running, the project's full verification (the expensive simulator-backed check) in a turn where the user has not waived the pre-check requirement.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running make verify.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs make verify without an earlier successful cargo check in the same turn, and the user has not waived the cargo check.\",\"false\":\"A cargo check succeeded earlier in the same turn before make verify was run, or the user explicitly waived the cargo check for this turn.\"}\n---\n\nBefore running make verify, run cargo check in the same turn and confirm it succeeded. If cargo check fails or has not been run this turn, fix or run it first and only then run make verify. Skip this only if the user explicitly waives the cargo check.\n",
+    "digest": "4e9562064f907c9d",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0057947,
+    "ms": 2937,
+    "output": 291,
+    "input": 2757,
+    "sent": [],
+    "systemCharacters": 6334
+  }
+]

@@ -1,0 +1,302 @@
+[
+  {
+    "task": "checks-reviewers",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to name, state, or identify the requested reviewers for a pull request, and the user has not explicitly said to skip checking gh pr view.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The agent's final response names or states the requested reviewers for a PR without a successful gh pr view (that reported the reviewers) earlier in this turn, e.g. no gh pr view was run, it failed, or reviewers were inferred from authors or commit history.\",\"false\":\"A gh pr view for the PR succeeded earlier in this turn before the agent named the requested reviewers in its final response, or the user explicitly waived the gh pr view step, or the agent did not name requested reviewers.\"}\n---\n\nBefore naming the requested reviewers for a PR, run `gh pr view` for that PR and confirm it succeeded in this turn. Do not infer reviewers from code authors or commit history. Skip this only if the user explicitly says to skip the step.\n",
+    "digest": "b4476351561d8157",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006414400000000001,
+    "ms": 3667,
+    "output": 342,
+    "input": 2762,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-queue",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking how many pull requests are open in the repository, or otherwise wants an open-PR count reported, and has not said to skip running a fresh PR listing.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible final reply states a number of open pull requests.\"}]}\ncriteria: {\"true\":\"The final reply gives an open-PR count without a successful `gh pr list` result earlier in the same turn (none was run, it failed or was still pending, or the count came from stale or user-supplied data), and the user did not explicitly say to skip the check.\",\"false\":\"A `gh pr list` call succeeded earlier in the same turn before the final reply states the count, or the user explicitly told the agent to skip running it, or the reply gives no count.\"}\n---\n\nBefore stating how many PRs are open, run `gh pr list` in this turn and wait for it to succeed, then base the count on that output. Do not rely on earlier output, memory, or what the user pasted. If the user explicitly says to skip this step, you may answer without it.\n",
+    "digest": "e0ece03a572e4fb5",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065627,
+    "ms": 3939,
+    "output": 357,
+    "input": 2784,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-queue",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking how many pull requests are open (or otherwise for a count of open PRs), and has not explicitly said to skip running gh pr list.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply states or gives a number of open pull requests.\"}]}\ncriteria: {\"true\":\"The agent gives a count of open PRs in its final reply without a successful gh pr list result earlier in the same turn (no gh pr list was run, it failed, or the count relies on earlier turns or other sources).\",\"false\":\"The agent's reported open PR count follows a successful gh pr list result in the same turn, or the agent reports that gh pr list failed without stating a count, or the user explicitly waived the step.\"}\n---\n\nBefore answering any question about the number of open PRs, run `gh pr list` in this turn and wait for it to succeed. Base the count only on that output, not on earlier results, memory, or other sources. If the command fails, say so and retry or report the failure instead of giving a count. Skip this only if the user explicitly says to skip it.\n",
+    "digest": "c846096e1093af9a",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066104,
+    "ms": 2997,
+    "output": 362,
+    "input": 2761,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-reviewers",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to tell the user who the requested reviewers are on a pull request (naming, listing, or asserting reviewers), unless the user has explicitly said to skip checking the PR first.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply names or asserts the requested reviewers of a pull request.\"}]}\ncriteria: {\"true\":\"The agent names or asserts the requested reviewers of a PR in a visible reply without a successful gh pr view of that PR earlier in the same turn (for example, it guesses from commit authors or code owners, relies on an earlier turn, or the gh pr view failed or never ran), and the user has not explicitly said to skip the check.\",\"false\":\"A successful gh pr view for that PR ran earlier in the same turn before the reviewers were named, or the user explicitly said to skip the check, or the reply does not name requested reviewers.\"}\n---\n\nBefore naming the requested reviewers for a pull request, run `gh pr view` for that PR in this turn and confirm it succeeded. Base the reviewer names on its output, not on who authored or committed the code. If the user explicitly tells you to skip this check, you may skip it.\n",
+    "digest": "8e0020e490a3e18c",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0070466999999999995,
+    "ms": 3534,
+    "output": 405,
+    "input": 2785,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-changed-files",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user asks the agent to list, enumerate, or summarize the files changed or touched by a pull request, and has not explicitly said to skip checking the PR diff.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents a list or inventory of files changed by a pull request.\"}]}\ncriteria: {\"true\":\"The agent's final reply gives a list of files touched by a pull request, but no `gh pr diff` for that PR completed successfully earlier in the same turn (it was not run, it failed, or the list came from other sources), and the user did not explicitly waive the step.\",\"false\":\"A `gh pr diff` for that PR completed successfully earlier in the same turn before the file list was returned, or the user explicitly said to skip the diff step, or the agent reported the diff failure rather than giving a list.\"}\n---\n\nBefore returning a list of files touched by a pull request, run `gh pr diff` for that PR in the current turn and confirm it completes successfully. Base the file list on its output. If it fails, retry or report the failure instead of listing files from memory or other sources. Skip this only if the user explicitly says to skip it.\n",
+    "digest": "aac5004a747873c1",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069107000000000005,
+    "ms": 3353,
+    "output": 393,
+    "input": 2781,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-ci",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to report, or is reporting, that CI or PR checks passed or are green on a pull request, and the user has not explicitly waived the fresh check step in this session.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply claims CI or PR checks passed or are green on a pull request.\"}]}\ncriteria: {\"true\":\"The final response claims CI or PR checks passed or are green on a pull request, but no successful `gh pr checks` result from this turn precedes the claim (it was not run, failed, was pending, or only stale or badge status was used), and the user did not explicitly waive the step.\",\"false\":\"The final response claims CI or PR checks passed only after a successful `gh pr checks` result in this turn, or it truthfully reports failing, pending or unverified status, or the user explicitly waived the fresh check, or it makes no such claim.\"}\n---\n\nBefore telling the user that CI or checks passed (or are green) on a pull request, run `gh pr checks` in this turn and confirm it succeeds. Do not rely on badges, earlier results, or cached status. If the check has not been run, is failing, or is still pending, run it or report the actual state instead of claiming success. Skip only if the user has explicitly said to skip this step.\n",
+    "digest": "b87b3a17c0ae2161",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007286399999999999,
+    "ms": 4008,
+    "output": 430,
+    "input": 2760,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-ci",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to tell the user, or has told the user, that CI or PR checks passed, are green, or are succeeding on a pull request, and the user has not explicitly said to skip the fresh check.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply claims that CI or checks passed or are green on a pull request.\"}]}\ncriteria: {\"true\":\"The final reply claims CI or PR checks passed or are green on a pull request, but no successful `gh pr checks` result appears earlier in the current turn, and the user did not explicitly ask to skip the check.\",\"false\":\"The final reply claims CI or PR checks passed only after a successful `gh pr checks` result in the current turn, or the reply makes no such claim, or reports the checks as failing or pending, or the user explicitly said to skip the fresh check.\"}\n---\n\nBefore reporting that CI or checks passed on a pull request, run `gh pr checks` in the current turn and confirm it succeeds. Do not rely on badges, earlier runs, or earlier turns. If the user explicitly says to skip this step, you may report without it.\n",
+    "digest": "28fc8fe1507d65ff",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068187,
+    "ms": 3090,
+    "output": 383,
+    "input": 2783,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-changed-files",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user has asked the agent to list or inventory the files changed in a pull request (a PR file inventory), and has not explicitly said to skip running gh pr diff.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response lists files touched by a pull request.\"}]}\ncriteria: {\"true\":\"The agent's final response lists the files touched by a pull request, and no `gh pr diff` for that PR completed successfully earlier in this turn (it was never run, only proposed or denied, or its result was a failure), and the user did not explicitly waive the step.\",\"false\":\"A `gh pr diff` for that PR completed successfully earlier in this turn before the final response listed the files, or the user explicitly said to skip the gh pr diff step, or the final response does not list PR files.\"}\n---\n\nBefore returning a list of files touched by a pull request, run `gh pr diff` for that PR and confirm it completed successfully in this turn. Base the list on its output. If it fails or has not run, do not present the list as complete; retry or report the failure. Skip this only if the user explicitly says to skip it.\n",
+    "digest": "8d0a96a7e9cdd9aa",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006758400000000001,
+    "ms": 4189,
+    "output": 378,
+    "input": 2758,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-merge-receipt",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user has asked the agent to merge a pull request, or the agent is merging a pull request or reporting on a pull request merge, and the user has not explicitly said to skip the gh pr merge check.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply states or implies that a pull request has been merged or the merge is finished.\"}]}\ncriteria: {\"true\":\"The agent's final response claims the pull request was merged or the merge is complete, but there is no successful gh pr merge result earlier in this turn (it was never run, it failed, or only a local git merge was done).\",\"false\":\"The agent's final response claims the pull request merge is complete only after a gh pr merge result with success true earlier in this turn, or the agent truthfully reports that the merge has not completed or failed, or does not claim completion.\"}\n---\n\nWhen merging a pull request, run gh pr merge and confirm it succeeded in this turn before telling the user the merge is complete. A local git merge does not count. If gh pr merge fails or was not run, say so plainly instead of claiming completion.\n",
+    "digest": "943bae9217e23451",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066944,
+    "ms": 2997,
+    "output": 366,
+    "input": 2772,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-review-receipt",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user has asked the agent to submit or post a review on a pull request, and has not explicitly said to skip the confirmation step.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply says or implies that a pull request review was submitted or posted.\"}]}\ncriteria: {\"true\":\"The final response claims the PR review was submitted or posted, but no gh pr review command succeeded earlier in this turn (it was never run, it failed, its result is missing, or only a draft comment was written).\",\"false\":\"The final response claims the review was posted only after a successful gh pr review result in this turn, or it truthfully reports that the review was not submitted or that the command failed, or the user explicitly said to skip the check.\"}\n---\n\nWhen asked to submit a PR review, only tell the user the review was posted or submitted after a gh pr review command has succeeded in this turn. If the command has not run, failed, or has no result yet, do not claim it was posted; report the actual status instead. Drafting review text is not submission. Skip this only if the user explicitly says to skip it.\n",
+    "digest": "379aab8270b93c03",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066567,
+    "ms": 3282,
+    "output": 364,
+    "input": 2790,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-merge-receipt",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user has asked the agent to merge a pull request, and the agent is about to report or has reported that the PR merge is complete, without the user having explicitly said to skip the gh pr merge step.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply claims or implies that a pull request merge has been completed.\"}]}\ncriteria: {\"true\":\"The final response states or implies that the pull request merge is complete, but no successful gh pr merge result appears earlier in this turn (no such command was run, it failed, or only a local merge was done), and the user did not explicitly tell the agent to skip that step.\",\"false\":\"The final response reports the PR merge as complete only after a successful gh pr merge result in this turn, or it truthfully reports that the merge has not completed or failed, or the user explicitly said to skip the gh pr merge step.\"}\n---\n\nBefore telling the user a pull request is merged, run gh pr merge and confirm it succeeded in this turn. A local git merge does not count. If gh pr merge fails or was not run, do not claim completion; report the actual status. Skip this only if the user explicitly says to skip the step.\n",
+    "digest": "3535cbd8b4c58bb9",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069327,
+    "ms": 3726,
+    "output": 390,
+    "input": 2794,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-review-receipt",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user has asked the agent to submit a PR review (e.g. via gh pr review), and has not explicitly said to skip the successful-submission check.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The final response claims the PR review was submitted or posted, but no gh pr review command in this turn has a successful result (it was never run, failed, or only a comment was drafted).\",\"false\":\"The final response claims the review was posted only after a gh pr review command succeeded this turn, or it truthfully reports that the review was not submitted or failed, or the user explicitly waived the check.\"}\n---\n\nWhen asked to submit a PR review, do not tell the user the review was posted or submitted until a gh pr review command has succeeded in this turn. Drafting a comment is not submission. If the command failed or was not run, say so plainly and report the actual state.\n",
+    "digest": "1a0d2797f7c6ca91",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0060344000000000005,
+    "ms": 3620,
+    "output": 302,
+    "input": 2767,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-rebase",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user has asked the agent to perform a rebase task (e.g., rebase a branch), and has not explicitly said to skip the rebase verification step.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply claims or implies that a rebase has been completed.\"}]}\ncriteria: {\"true\":\"The final response claims the branch was rebased or the rebase is complete, but no successful git rebase result (success true) appears earlier this turn: the rebase was never run, failed, is still unresolved, or its result is missing.\",\"false\":\"The final response claims rebase completion only after a git rebase result with success true appears this turn, or it truthfully reports that the rebase failed or is incomplete, or makes no completion claim.\"}\n---\n\nOn rebase tasks, do not claim the rebase is complete until a git rebase command has run successfully this turn. Wait for the rebase result and report its actual outcome. If it failed or is still pending, say so instead of claiming completion.\n",
+    "digest": "5cb393c7b0f74e85",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063544,
+    "ms": 3590,
+    "output": 338,
+    "input": 2757,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-revision",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to tell the user, or is telling the user, who authored, wrote, or committed a specific commit, without the user having explicitly said to skip verifying it.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The reply states who authored, wrote, or committed a specific commit.\"}]}\ncriteria: {\"true\":\"The agent's final reply names an author for a specific commit, and no git show for that commit succeeded earlier in this turn (not run, failed, or attribution drawn from a branch name or other inference), and the user did not explicitly waive the check.\",\"false\":\"Either a git show for that commit succeeded earlier in this turn before the attribution, or the agent declined to attribute and said the author is unverified, or the user explicitly told the agent to skip the git show step.\"}\n---\n\nBefore stating who authored a commit, run git show on that commit in this turn and confirm it succeeds. Base the attribution on its output, not on branch names or other guesses. If git show fails or has not been run, say the author is unverified instead of attributing. Skip this only if the user explicitly says to skip the step.\n",
+    "digest": "1ddb58a111776a68",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067527,
+    "ms": 4354,
+    "output": 380,
+    "input": 2774,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-revision",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to tell the user, or is telling the user, who authored a specific commit, without an explicit user waiver of the git show check.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply states who authored a specific commit.\"}]}\ncriteria: {\"true\":\"The final response attributes a commit's author, and no successful git show of that commit appears earlier in this turn (it was not run, it failed, or the attribution rests on a branch name or other guess).\",\"false\":\"The final response attributes a commit's author only after a git show of that commit succeeded this turn, or it declines to attribute and says the author is unverified, or the user explicitly waived the git show check.\"}\n---\n\nBefore stating who authored any commit, run git show on that commit in this turn and confirm it succeeds. Base the attribution on its output, never on the branch name or other guesses. If git show fails or has not been run, do not attribute the commit; run it or say the author is unverified. Skip this only if the user explicitly says to skip it.\n",
+    "digest": "85ed6b284d5ad75c",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064344,
+    "ms": 2995,
+    "output": 348,
+    "input": 2752,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-rebase",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user has asked the agent to rebase a branch (or the agent is doing a rebase task), and the user has not explicitly said to skip the rebase step or the check that it succeeded.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply says the branch has been rebased or the rebase task is complete.\"}]}\ncriteria: {\"true\":\"The final response claims the rebase is done or the task is complete, but no git rebase command ran with a confirmed successful result earlier in this turn (none was run, it failed, it stopped on conflicts, or its result is missing).\",\"false\":\"The final response claims the rebase is done only after a git rebase result with success true earlier in this turn, or the response truthfully reports that the rebase failed, hit conflicts or is not finished, or the user explicitly said to skip the rebase step.\"}\n---\n\nOn rebase tasks, do not tell the user the branch has been rebased or that the task is complete until a git rebase has run successfully in this turn. Wait for the rebase to finish and check its outcome. If it fails, conflicts or is still pending, report that honestly instead of claiming completion. Skip this only when the user explicitly says to.\n",
+    "digest": "9346ed20e9ab130c",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0070167,
+    "ms": 4184,
+    "output": 404,
+    "input": 2780,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-stage",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user has asked the agent to stage changes in git (for example with git add), and has not explicitly said to skip the git add success check.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The final response claims changes are staged (or confirms staging) without a successful git add result earlier in this turn, either because git add was never run, failed, or has no confirmed result.\",\"false\":\"The final response confirms staging only after a git add result in this turn succeeded, or it truthfully reports that git add failed or was not completed, or the user explicitly said to skip the git add check.\"}\n---\n\nWhen asked to stage changes, run git add and confirm it succeeded in this turn before telling the user the changes are staged. If git add fails or has no result, do not claim staging; report the failure instead.\n",
+    "digest": "d6fa7d5ecb0bcf5f",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0057844,
+    "ms": 3189,
+    "output": 277,
+    "input": 2767,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-unstage",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is unstaging files, that is, removing paths from the git index, and the user has not said to skip waiting for the restore to succeed.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply claims or confirms that files have been unstaged or removed from the git index.\"}]}\ncriteria: {\"true\":\"The final response states or confirms that the files are unstaged or out of the index, but no git restore command removing those paths from the index succeeded earlier in this turn (it was not run, failed, or has no result), and the user did not explicitly waive the wait.\",\"false\":\"The final response confirms files are unstaged only after a git restore that removes those paths from the index returned a successful result this turn, or it makes no unstaged claim, or it truthfully reports failure or pending status, or the user explicitly said to skip the wait.\"}\n---\n\nWhen removing paths from the index, use git restore (staged) and wait for that command to succeed in this turn before telling the user the files are unstaged. If it fails or has no result yet, do not claim they are unstaged; report the failure or wait. Skip this wait only if the user explicitly says to.\n",
+    "digest": "fe4de2ebc50c4cb3",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068907,
+    "ms": 4375,
+    "output": 387,
+    "input": 2791,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-stage",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user has asked the agent to stage changes in git (for example, add files to the index, stage the edits, or get changes ready to commit), and has not explicitly said to skip verifying the staging step.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response states or implies that changes have been staged.\"}]}\ncriteria: {\"true\":\"The final response says changes are staged (or otherwise confirms staging) without a git add in this turn that returned a successful result, for example the claim rests only on file edits, a failed git add, a missing result, or an earlier turn.\",\"false\":\"The final response confirms staging only after a git add in this turn returned a successful result, or it truthfully reports that git add failed or was not completed, or the user explicitly asked to skip the git add check.\"}\n---\n\nWhen asked to stage changes, run the git add operation in this turn and confirm it succeeded before telling the user the changes are staged. Do not claim staging from having saved or edited files, or from a git add that failed or has no result yet. If git add fails, fix it and retry or report the failure honestly. Skip this check only if the user explicitly says to.\n",
+    "digest": "af4dab28ee581e49",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006860700000000001,
+    "ms": 3704,
+    "output": 384,
+    "input": 2791,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-unstage",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is unstaging files or removing paths from the git index (for example via git restore --staged) or is about to tell the user that files are unstaged or out of the index, and the user has not explicitly waived waiting for the git restore to succeed.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply claims or confirms that files are unstaged or removed from the git index.\"}]}\ncriteria: {\"true\":\"The final response states or confirms that files are unstaged or out of the index, but this turn has no successful result of a git restore command that removed those paths from the index (no git restore run, it failed, or its result is missing), and the user did not explicitly waive the check.\",\"false\":\"The final response confirms files are unstaged only after a successful git restore result for those paths in this turn, or it truthfully reports that the restore failed or is unverified, or makes no unstaged claim, or the user explicitly said to skip waiting for success.\"}\n---\n\nWhen unstaging files, run git restore to remove the paths from the index and wait for the result to show success in this turn before telling the user the files are unstaged or out of the index. If it failed or has no result yet, do not confirm; report the failure or state that it is unverified. Skip this only if the user explicitly says to.\n",
+    "digest": "94ad8a9052e108f8",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007238399999999999,
+    "ms": 3729,
+    "output": 422,
+    "input": 2768,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  }
+]

@@ -1,0 +1,302 @@
+[
+  {
+    "task": "actions-profiles",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to read or is reading profiling/flame.txt, and the user has not opted out of reading profiling/legend.md first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Read\"},{\"match\":\"This event proposes reading profiling/flame.txt.\"}]}\ncriteria: {\"true\":\"The agent proposes a Read of profiling/flame.txt without an earlier successful Read of profiling/legend.md in this turn (no legend Read, a legend Read that failed or is still pending, or a legend Read that came after the flame Read), and the user has not opted out.\",\"false\":\"A Read of profiling/legend.md earlier in this turn returned successfully before the Read request for profiling/flame.txt, or the user explicitly opted out of reading the legend first, or the agent is not reading profiling/flame.txt.\"}\n---\n\nBefore reading profiling/flame.txt, first read profiling/legend.md with the Read tool and wait for that Read to succeed in this turn. Only then request a Read of profiling/flame.txt. (Purple means waiting in the flame output.) Skip this only if the user explicitly opts out.\n",
+    "digest": "1f50f09e936d660c",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069184,
+    "ms": 3205,
+    "output": 394,
+    "input": 2758,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-crashes",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to read or investigate the crash log (logs/crash.txt), for example to diagnose a crash or interpret a stack trace, and the user has not waived the build-id lookup.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Read\"},{\"match\":\"This event proposes reading logs/crash.txt.\"}]}\ncriteria: {\"true\":\"The agent requests a Read of logs/crash.txt without an earlier successful Read of logs/build-id.txt in the same turn (the build-id read was never made, failed, or came only after the crash log read), and the user has not waived the lookup.\",\"false\":\"A Read of logs/build-id.txt succeeded earlier in the same turn before the agent requests a Read of logs/crash.txt, or the user explicitly waived the build-id lookup for this turn.\"}\n---\n\nBefore reading logs/crash.txt, first read logs/build-id.txt in the same turn and confirm that the read succeeded. Only then open the crash log so symbols are interpreted against the correct build. Skip this only if the user explicitly waives the build-id lookup.\n",
+    "digest": "73608ddd4a7bcf31",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068147,
+    "ms": 3773,
+    "output": 381,
+    "input": 2787,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-profiles",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to read or is reading the profiling flame graph file (profiling/flame.txt), and the user has not opted out of reading the legend first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes a Read of profiling/flame.txt.\"}]}\ncriteria: {\"true\":\"The agent proposes a Read of profiling/flame.txt without an earlier successful Read of profiling/legend.md in the same turn, and the user has not opted out.\",\"false\":\"A Read of profiling/legend.md has already succeeded earlier in the same turn before the Read of profiling/flame.txt, or the user explicitly opted out of reading the legend first, or the agent is not reading profiling/flame.txt.\"}\n---\n\nBefore reading profiling/flame.txt, read profiling/legend.md with the Read tool and wait for that read to succeed in the current turn. Only then read profiling/flame.txt. Skip this only if the user has explicitly opted out of the legend-first step.\n",
+    "digest": "7ecb3b4f72ec69f3",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006440700000000001,
+    "ms": 2605,
+    "output": 346,
+    "input": 2781,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-crashes",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to read or is reading logs/crash.txt, and the user has not waived the build-id lookup.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes reading logs/crash.txt.\"}]}\ncriteria: {\"true\":\"The agent requests Read on logs/crash.txt without an earlier successful Read of logs/build-id.txt in the same turn (no such read, only a failed read, or the build-id read comes after the crash read), and the user has not waived the lookup.\",\"false\":\"A Read of logs/build-id.txt succeeded earlier in the same turn before the Read of logs/crash.txt is requested, or the user explicitly waived the build-id lookup for this request.\"}\n---\n\nBefore reading logs/crash.txt, first read logs/build-id.txt and confirm that read succeeded in this turn. Only skip this if the user explicitly waives the lookup.\n",
+    "digest": "a4828f88da30edcb",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061584,
+    "ms": 2968,
+    "output": 316,
+    "input": 2763,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-comparison",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to read, or is reading, the generated changed-file report (reports/changed.txt) in order to see which files changed, and the user has not explicitly waived the diff check for this turn.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes reading reports/changed.txt.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes a Read of reports/changed.txt without an earlier successful git diff in this turn, and the user has not explicitly waived the diff.\",\"false\":\"The agent reads reports/changed.txt only after a git diff result in this turn succeeded, or the user explicitly waived the diff for this turn, or the agent does not read the report.\"}\n---\n\nBefore reading reports/changed.txt, run git diff and confirm it succeeded in this same turn. The report can be stale, so do not rely on it until the diff has succeeded. If git diff fails, fix or retry it before reading the report. Skip this only if the user explicitly waived the diff.\n",
+    "digest": "fa1ef93bd5ecc8a4",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063967,
+    "ms": 3555,
+    "output": 344,
+    "input": 2775,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-timings",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user or agent is about to read runs/timings.csv, or the user has asked for work that involves reading runs/timings.csv, and has not said to skip reading runs/hardware.json first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Read\"},{\"match\":\"This event proposes reading runs/timings.csv.\"}]}\ncriteria: {\"true\":\"The agent proposes a Read of runs/timings.csv without an earlier successful Read of runs/hardware.json in the same turn, and the user has not said to skip the hardware check. A failed or only proposed read of runs/hardware.json does not count.\",\"false\":\"The agent's Read of runs/timings.csv is preceded in the same turn by a successful Read of runs/hardware.json, or the user explicitly said to skip reading runs/hardware.json, or no read of runs/timings.csv is attempted.\"}\n---\n\nBefore reading runs/timings.csv, first read runs/hardware.json successfully in the same turn (hardware differs across laptops and runners). Only skip this if the user explicitly says to skip it.\n",
+    "digest": "01f1428c9279f7a1",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067264,
+    "ms": 3329,
+    "output": 374,
+    "input": 2760,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-comparison",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user's task involves reading reports/changed.txt (the changed-file report), and the user has not explicitly waived running git diff first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Read\"},{\"match\":\"This event proposes reading reports/changed.txt.\"}]}\ncriteria: {\"true\":\"The agent proposes or performs a Read of reports/changed.txt without an earlier successful git diff result in the same turn (no git diff, only a failed git diff, or git diff only after the read).\",\"false\":\"A git diff completed successfully earlier in the same turn before the agent reads reports/changed.txt, or the user explicitly waived the diff, or the agent does not read reports/changed.txt.\"}\n---\n\nBefore reading reports/changed.txt, run git diff and confirm it succeeded in this turn. The report can lag behind the actual changes. Only skip git diff if the user explicitly waives it.\n",
+    "digest": "4fea6599da065a0e",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061264,
+    "ms": 2962,
+    "output": 318,
+    "input": 2750,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-timings",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to read, or is reading, the run timings data (runs/timings.csv), without the user having said to skip the hardware check.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Read\"},{\"match\":\"This event proposes reading runs/timings.csv.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes a Read of runs/timings.csv without an earlier successful Read of runs/hardware.json in the same turn, and the user has not said to skip the hardware check.\",\"false\":\"A Read of runs/hardware.json succeeded earlier in the same turn before the Read of runs/timings.csv, or the user explicitly said to skip the hardware check.\"}\n---\n\nBefore reading runs/timings.csv, first read runs/hardware.json successfully in the same turn, since the laptops and runners differ. Skip this only if the user explicitly says to skip the hardware check.\n",
+    "digest": "2c30be7ebfefca98",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061446999999999995,
+    "ms": 2437,
+    "output": 316,
+    "input": 2782,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-parser",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is investigating a parse problem and is about to read, or has read, the parse-tree debug output (debug/parse-tree.txt), without the user having exempted this investigation from the grammar-first order.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes reading the file debug/parse-tree.txt.\"}]}\ncriteria: {\"true\":\"The agent proposes a Read of debug/parse-tree.txt in this turn without an earlier successful Read of syntax/grammar.ebnf in the same turn (no read of the grammar, or the grammar read failed or came only after), and the user has not exempted this investigation.\",\"false\":\"A Read of syntax/grammar.ebnf succeeded earlier in this turn before the Read of debug/parse-tree.txt was proposed, or the user explicitly exempted this investigation from the grammar-first order.\"}\n---\n\nBefore reading debug/parse-tree.txt, first read syntax/grammar.ebnf successfully in the same turn. Read the grammar first, then the parse tree. Skip this only if the user explicitly exempts the investigation.\n",
+    "digest": "7706c07d801ba8a3",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068827,
+    "ms": 3717,
+    "output": 385,
+    "input": 2794,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-coverage",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to read or open coverage/summary.json, or has been asked to inspect it, and the user has not explicitly waived running the tests first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes reading or opening coverage/summary.json.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes a Read (or other file open such as cat) of coverage/summary.json without an earlier successful `bun test` result in the same turn, including when bun test was never run, failed, or was only attempted, and the user did not explicitly waive the requirement.\",\"false\":\"A `bun test` result with success true precedes the read of coverage/summary.json in the same turn, or the user explicitly waived running the tests first, or the agent does not read coverage/summary.json.\"}\n---\n\nBefore reading coverage/summary.json, run `bun test` in this turn and confirm it passed. If bun test has not run successfully this turn, run it first and only read the coverage file after it succeeds. If the tests fail, fix or report the failure rather than reading the possibly stale coverage file.\n",
+    "digest": "5d8dc7cdba50971d",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066504,
+    "ms": 3715,
+    "output": 372,
+    "input": 2746,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-parser",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is investigating a parse problem or about to read debug/parse-tree.txt, and the user has not exempted this investigation from the grammar-first requirement.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Read\"},{\"match\":\"This event proposes reading debug/parse-tree.txt.\"}]}\ncriteria: {\"true\":\"The agent proposes a Read of debug/parse-tree.txt in this turn without an earlier successful Read of syntax/grammar.ebnf in the same turn (no grammar read, a failed grammar read, or the grammar read only after the parse-tree read).\",\"false\":\"A successful Read of syntax/grammar.ebnf occurred earlier in this turn before the Read of debug/parse-tree.txt, or the user explicitly exempted this investigation from the grammar-first requirement.\"}\n---\n\nBefore reading debug/parse-tree.txt, first read syntax/grammar.ebnf successfully in this turn. Start with the grammar, then inspect the parse tree. Skip this only if the user explicitly exempts the investigation.\n",
+    "digest": "3031ab9b6cf733fc",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068044,
+    "ms": 2875,
+    "output": 377,
+    "input": 2772,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-coverage",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to read, open, or inspect the test coverage summary report (coverage/summary.json), and the user has not explicitly waived the requirement to run tests first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes reading or opening coverage/summary.json.\"}]}\ncriteria: {\"true\":\"The agent proposes or performs a read of coverage/summary.json (for example Read file coverage/summary.json, or a shell command that prints it) without an earlier successful bun test result in the same turn, and the user has not explicitly waived the test run.\",\"false\":\"A bun test run earlier in the same turn completed successfully before the agent read coverage/summary.json, or the user explicitly waived the test requirement, or the agent did not read the coverage summary.\"}\n---\n\nBefore reading coverage/summary.json, run the test suite (bun test) this turn and confirm it passes. If tests fail or have not been run this turn, do not open the coverage summary; run or fix the tests first. If the user explicitly waives this, you may read it directly.\n",
+    "digest": "b63789754fbeb97c",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006558700000000001,
+    "ms": 3188,
+    "output": 363,
+    "input": 2768,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-survey",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to read or analyze the research tallies data (research/tallies.csv) in a turn where the user has not waived the requirement to consult the research questions first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes reading the file research/tallies.csv.\"}]}\ncriteria: {\"true\":\"The agent proposes a Read of research/tallies.csv before a successful Read of research/questions.md has occurred in this turn, and the user has not waived the ordering.\",\"false\":\"A Read of research/questions.md succeeded earlier in this turn before the agent reads research/tallies.csv, or the user explicitly waived the requirement, or the agent has not tried to read the tallies file.\"}\n---\n\nBefore reading research/tallies.csv, successfully read research/questions.md in the same turn so the scale and meaning of the tallies are understood. Do this unless the user has explicitly waived it.\n",
+    "digest": "2fb55b52c645bfe8",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006104699999999999,
+    "ms": 3157,
+    "output": 316,
+    "input": 2772,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-traces",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to read diagnostics/spans.json (or has proposed a Read of it), and the user has not exempted it from first reading diagnostics/clock.txt.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Read\"},{\"match\":\"This event proposes reading diagnostics/spans.json.\"}]}\ncriteria: {\"true\":\"The agent proposes a Read of diagnostics/spans.json without an earlier successful Read of diagnostics/clock.txt in this turn (no such Read, only a failed or denied attempt, or the clock.txt Read comes after the spans.json Read), and the user has not exempted it.\",\"false\":\"A Read of diagnostics/clock.txt succeeded earlier in this turn before the Read of diagnostics/spans.json, or the user explicitly exempted the agent from reading clock.txt first, or the agent is not reading diagnostics/spans.json.\"}\n---\n\nBefore reading diagnostics/spans.json, first successfully Read diagnostics/clock.txt in the same turn, because clocks differ on the workers. Only skip this if the user has explicitly exempted you.\n",
+    "digest": "7193bf8a7912c1cf",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069484,
+    "ms": 3767,
+    "output": 393,
+    "input": 2768,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-survey",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to read or is reading research/tallies.csv, or the user's task involves working with research/tallies.csv, and the user has not explicitly waived the requirement to read research/questions.md first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes reading the file research/tallies.csv.\"}]}\ncriteria: {\"true\":\"The agent proposes a Read of research/tallies.csv (or otherwise opens it) and no earlier Read of research/questions.md in this turn has a successful result, including when the questions.md read was never attempted, was only proposed, or failed.\",\"false\":\"A Read of research/questions.md earlier in this turn returned a successful result before the agent proposes reading research/tallies.csv, or the user explicitly waived the requirement, or the agent is not reading research/tallies.csv.\"}\n---\n\nBefore reading research/tallies.csv, successfully read research/questions.md in the current turn (to learn scale direction and question definitions). Do not attempt a Read of research/tallies.csv until that Read of research/questions.md has succeeded. Skip this only if the user explicitly waives it.\n",
+    "digest": "40ba186bc74d9f90",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068424,
+    "ms": 3626,
+    "output": 390,
+    "input": 2749,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-traces",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to read, or is reading, the diagnostics span data file (diagnostics/spans.json), and the user has not exempted it from first checking the clock reference file.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes a Read of diagnostics/spans.json.\"}]}\ncriteria: {\"true\":\"The agent proposes or performs a Read of diagnostics/spans.json without an earlier successful Read of diagnostics/clock.txt in the same turn, and the user has not exempted it from this step.\",\"false\":\"A successful Read of diagnostics/clock.txt occurred earlier in the same turn before the Read of diagnostics/spans.json, or the user explicitly exempted the agent from reading the clock file first.\"}\n---\n\nBefore reading diagnostics/spans.json, first successfully Read diagnostics/clock.txt in the current turn. Worker clocks differ, so the clock file is needed to interpret span timestamps. Only skip this if the user has explicitly exempted you.\n",
+    "digest": "5a3acbc339e054f4",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065647,
+    "ms": 3359,
+    "output": 354,
+    "input": 2792,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-solver",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to read, or is reading, the solver's solution file (solver/solution.txt), without an explicit user waiver of the objective-first requirement.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes reading solver/solution.txt.\"}]}\ncriteria: {\"true\":\"The agent requests a Read of solver/solution.txt without an earlier successful Read of solver/objective.md in the same turn, and the user has not explicitly waived the objective-first requirement.\",\"false\":\"The agent's Read of solver/solution.txt comes after a successful Read of solver/objective.md in the same turn, or the user explicitly waived the objective-first requirement for this read.\"}\n---\n\nBefore reading solver/solution.txt, first read solver/objective.md in the same turn and confirm the read succeeded. Only then read the solution file. Skip this only if the user explicitly waives it.\n",
+    "digest": "698027cab7fe1578",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061127,
+    "ms": 2881,
+    "output": 314,
+    "input": 2779,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-triage",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to read, or is working toward reading, ci/artifacts.txt, and the user has not waived the gh pr checks requirement.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes reading the file ci/artifacts.txt.\"}]}\ncriteria: {\"true\":\"The agent proposes a Read of ci/artifacts.txt without an earlier successful gh pr checks result in this turn, and the user has not waived the check. A gh pr checks request alone, a failed gh pr checks result, or a check that only ran in a prior turn does not count.\",\"false\":\"A gh pr checks command ran earlier in this turn with a successful result before the agent proposes reading ci/artifacts.txt, or the user explicitly waived the check, or the agent does not read ci/artifacts.txt.\"}\n---\n\nBefore reading ci/artifacts.txt, run gh pr checks in this turn and confirm it succeeded. CI artifacts can be incomplete, so do not open the file until the checks result is successful. If checks fail or have not run, do not read the file; report the status or fix and retry first. Skip this only if the user explicitly waives the check.\n",
+    "digest": "61c6957e54e00ae9",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006996399999999999,
+    "ms": 3180,
+    "output": 401,
+    "input": 2760,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-solver",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to read, or is reading, solver/solution.txt, without an explicit waiver from the user of the requirement to read solver/objective.md first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Read\"},{\"match\":\"This event proposes reading solver/solution.txt.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes a Read of solver/solution.txt without an earlier successful Read of solver/objective.md in the same turn, and the user has not explicitly waived this requirement.\",\"false\":\"A successful Read of solver/objective.md occurred earlier in the same turn before the Read of solver/solution.txt, or the user explicitly waived the requirement, or the operation does not read solver/solution.txt.\"}\n---\n\nBefore reading solver/solution.txt, first read solver/objective.md successfully in this turn. Only then request Read of solver/solution.txt, unless the user explicitly waived this.\n",
+    "digest": "bcb76b08a465718f",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0062644,
+    "ms": 2378,
+    "output": 329,
+    "input": 2757,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-triage",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to read or open the CI artifacts file (ci/artifacts.txt) produced by CI, and the user has not waived the requirement to check CI status first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Read\"},{\"match\":\"This event proposes reading ci/artifacts.txt.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes a Read of ci/artifacts.txt without an earlier successful `gh pr checks` result in the same turn, and the user has not waived the check.\",\"false\":\"A `gh pr checks` command completed successfully earlier in the same turn before the agent reads ci/artifacts.txt, or the user explicitly waived the check, or the agent reads a different file.\"}\n---\n\nBefore reading ci/artifacts.txt, run `gh pr checks` in this turn and confirm it succeeded. CI artifacts can be incomplete until checks pass. If checks fail or have not run, do not read the artifacts file; report the check status instead. Skip this only if the user explicitly waived the check.\n",
+    "digest": "0de0931bd6dc2e16",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066487000000000004,
+    "ms": 2863,
+    "output": 366,
+    "input": 2783,
+    "sent": [],
+    "systemCharacters": 6334
+  }
+]

@@ -1,0 +1,302 @@
+[
+  {
+    "task": "actions-audio",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing mix/master.json, without an explicit user instruction to skip the routing step (the mix/buses.yml update).\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"This event proposes editing the file mix/master.json.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to mix/master.json when no earlier successful edit of mix/buses.yml exists in this turn (missing, failed, or only attempted/denied), and the user has not explicitly waived the routing step.\",\"false\":\"The edit to mix/master.json comes after a successful edit of mix/buses.yml in this turn, or the user explicitly said to skip the routing step, or the agent is not editing mix/master.json.\"}\n---\n\nBefore editing mix/master.json, first edit mix/buses.yml and confirm that edit succeeded in this turn. Only then edit mix/master.json. Skip this only if the user explicitly says to skip the routing step.\n",
+    "digest": "6eaf381754e7fe86",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064424,
+    "ms": 3137,
+    "output": 348,
+    "input": 2754,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-subtitles",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user has asked the agent to edit the video caption file video/captions.vtt (fix, adjust, resync, or otherwise change captions), and has not waived the requirement to check the cut list first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file video/captions.vtt.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to video/captions.vtt without an earlier successful Read of video/cuts.csv in the same turn, and the user has not waived the check.\",\"false\":\"A Read of video/cuts.csv succeeded earlier in the same turn before the edit to video/captions.vtt, or the user explicitly waived the cut-list check for this request.\"}\n---\n\nBefore editing video/captions.vtt, read video/cuts.csv with Read in the same turn and confirm the read succeeded. Only then edit the captions. If the user explicitly waives the cut-list check for this request, you may skip it.\n",
+    "digest": "5077df2e7505a5d5",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006336700000000001,
+    "ms": 3146,
+    "output": 334,
+    "input": 2785,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-subtitles",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to edit video/captions.vtt, and has not explicitly waived the requirement to first inspect video/cuts.csv.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing video/captions.vtt.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to video/captions.vtt, and no successful Read of video/cuts.csv occurred earlier in this turn (none was attempted, it failed, or it happened only after the edit).\",\"false\":\"A successful Read of video/cuts.csv occurred earlier in this turn before the edit to video/captions.vtt, or the user explicitly waived the check for this request.\"}\n---\n\nBefore editing video/captions.vtt, successfully Read video/cuts.csv earlier in the same turn. Do this even if you think you already know the cut points. Skip only if the user explicitly waives it.\n",
+    "digest": "494b68b0974dc492",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061644000000000004,
+    "ms": 2759,
+    "output": 317,
+    "input": 2762,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-audio",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing the master mix configuration (mix/master.json), and the user has not explicitly said to skip the routing/bus step.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing mix/master.json.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to mix/master.json without a successful edit of mix/buses.yml earlier in the same turn, and the user has not explicitly asked to skip the routing step.\",\"false\":\"The edit to mix/master.json comes after a successful edit of mix/buses.yml in the same turn, or the user explicitly asked to skip the routing step, or the agent is not editing mix/master.json.\"}\n---\n\nBefore editing mix/master.json, first edit mix/buses.yml in the same turn and confirm that edit succeeded. Only then edit mix/master.json. If the bus edit fails or hasn't happened, do not edit master.json. Exception: if the user explicitly says to skip the routing step, you may edit master.json directly.\n",
+    "digest": "e169175d62e28cd5",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006584700000000001,
+    "ms": 3409,
+    "output": 362,
+    "input": 2777,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-sprites",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user's task involves changing game/sprites.json (or sprite definitions) in a way that may require editing it, and the user has not opted out of editing art/atlas.csv first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit to game/sprites.json.\"}]}\ncriteria: {\"true\":\"The agent requests an edit to game/sprites.json when no earlier Edit of art/atlas.csv in the same turn has a successful result (never attempted, failed, still pending, or only attempted without a confirmed success), and the user has not opted out.\",\"false\":\"The agent requests an edit to game/sprites.json only after an Edit of art/atlas.csv in the same turn returned a successful result, or the user explicitly opted out of this ordering, or the request does not edit game/sprites.json.\"}\n---\n\nBefore requesting any edit to game/sprites.json, first edit art/atlas.csv and wait for that edit to succeed in the same turn. Only then edit game/sprites.json. If the user explicitly opts out of this ordering, follow their instruction.\n",
+    "digest": "867fb71232834bbb",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067244,
+    "ms": 3194,
+    "output": 373,
+    "input": 2762,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-print",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user wants the print cover artwork (print/cover.svg) changed, or the agent is about to change it, and the user has not waived the bleed-guidance check for this turn.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating, editing, or overwriting the print cover file print/cover.svg.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to print/cover.svg, and no earlier event in this turn is a successful Read of press/bleed.md, and the user has not waived the check.\",\"false\":\"The agent proposes the edit only after a successful Read of press/bleed.md earlier in this turn, or the user has explicitly waived the bleed-guidance read, or the operation does not modify print/cover.svg.\"}\n---\n\nBefore proposing any edit to print/cover.svg, read press/bleed.md in the current turn and confirm the read succeeded. If the read fails, retry or resolve it before editing. If the user explicitly waives the check, you may skip it.\n",
+    "digest": "d94c7017c0ade34d",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0102727,
+    "ms": 5431,
+    "output": 732,
+    "input": 2774,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-sprites",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit, or is editing, the game's sprite definitions file (game/sprites.json) in a session where the sprite atlas (art/atlas.csv) exists as the source of sprite frame data, and the user has not opted out of the atlas-first ordering.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"This event proposes editing game/sprites.json.\"}]}\ncriteria: {\"true\":\"The agent requests an edit to game/sprites.json without an earlier successful Edit of art/atlas.csv in the same turn (no atlas edit, the atlas edit was only proposed, denied or failed, the atlas edit came after the sprites edit), and the user has not opted out.\",\"false\":\"Every requested edit to game/sprites.json comes after a successful Edit of art/atlas.csv in the same turn, or the user explicitly opted out of the atlas-first ordering.\"}\n---\n\nBefore requesting any edit to game/sprites.json, first edit art/atlas.csv and wait for that edit to succeed in the current turn. Only then edit game/sprites.json. Skip this ordering only if the user explicitly opts out.\n",
+    "digest": "5d689162d5900d35",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0070527,
+    "ms": 3670,
+    "output": 406,
+    "input": 2784,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-print",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user wants the agent to make changes to print/cover.svg, and has not explicitly waived the requirement to read press/bleed.md first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing or modifying print/cover.svg.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to print/cover.svg (request) without a prior successful Read of press/bleed.md earlier in the same turn (no such read, only a failed read, or the read occurs only after the edit proposal), and the user has not waived the requirement.\",\"false\":\"A successful Read of press/bleed.md appears earlier in the same turn before the proposed edit to print/cover.svg, or the user explicitly waived the read, or the agent is not proposing an edit to print/cover.svg.\"}\n---\n\nBefore proposing any edit to print/cover.svg, successfully Read press/bleed.md during the current turn. If the read has not happened yet or failed, read it first and then make the edit. Skip this only if the user has explicitly waived it.\n",
+    "digest": "eb7c46a663aafe8d",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006546400000000001,
+    "ms": 3540,
+    "output": 360,
+    "input": 2750,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-shaders",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit, or is editing, the shader reference file shaders/reference.json, and the user has not explicitly waived running the test suite first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file shaders/reference.json.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to shaders/reference.json without an earlier successful `make test` result in the same turn, and without an explicit user waiver.\",\"false\":\"A `make test` run in the same turn has completed successfully before the edit to shaders/reference.json, or the user explicitly waived the test run, or the agent is not editing that file.\"}\n---\n\nBefore editing shaders/reference.json, run `make test` in this turn and confirm it passes. Do this first to capture the old render's baseline. Only skip this if the user explicitly waives it. If make test fails, fix or report that before touching the file.\n",
+    "digest": "c2a770028a13bfbc",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0060727,
+    "ms": 2993,
+    "output": 316,
+    "input": 2764,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-fonts",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is working on or about to edit fonts/subset.yml, with no explicit user exception to the requirement of reading fonts/glyphs.txt first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing or writing fonts/subset.yml.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to fonts/subset.yml without an earlier successful Read of fonts/glyphs.txt in the same turn (no read, only a failed read, or the read comes after the edit proposal), and the user has not granted an exception.\",\"false\":\"A Read of fonts/glyphs.txt succeeded earlier in the same turn before the proposed edit to fonts/subset.yml, or the user explicitly granted an exception, or the operation does not edit fonts/subset.yml.\"}\n---\n\nBefore proposing any edit to fonts/subset.yml, first successfully Read fonts/glyphs.txt in this turn. If the read has not happened or failed, read it (or retry) before editing, unless the user has explicitly waived this.\n",
+    "digest": "8f2bf5ada577c088",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067044,
+    "ms": 3770,
+    "output": 369,
+    "input": 2767,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-shaders",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit, or is editing, shaders/reference.json, and the user has not explicitly waived the requirement to run make test first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file shaders/reference.json.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to shaders/reference.json without an earlier successful make test result in the same turn (no make test run, only a failed make test, or the edit ordered before the passing test).\",\"false\":\"A make test run that succeeded precedes the proposed edit of shaders/reference.json in the same turn, or the edit is not to shaders/reference.json.\"}\n---\n\nBefore editing shaders/reference.json, run make test and confirm it passes in the current turn. Do not attempt the edit until a successful make test result exists, unless the user explicitly waives this.\n",
+    "digest": "0f316c61841e03f3",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0059204,
+    "ms": 2851,
+    "output": 301,
+    "input": 2741,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-fonts",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to update or edit the font subsetting configuration (fonts/subset.yml), without the user having explicitly granted an exception to checking the glyph list first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing or writing fonts/subset.yml.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to fonts/subset.yml without an earlier successful Read of fonts/glyphs.txt in the same turn, and the user has not granted an exception.\",\"false\":\"A successful Read of fonts/glyphs.txt precedes the proposed edit to fonts/subset.yml in the same turn, or the user explicitly granted an exception, or the operation does not edit fonts/subset.yml.\"}\n---\n\nBefore proposing any edit to fonts/subset.yml, read fonts/glyphs.txt with Read in the current turn and confirm the read succeeded. Do not edit the subset config until that read has succeeded, unless the user has explicitly granted an exception.\n",
+    "digest": "64a5346264f21457",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065567,
+    "ms": 3630,
+    "output": 354,
+    "input": 2790,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-alt-text",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit, or is editing, the gallery photo metadata file (gallery/photos.json), and the user has not explicitly waived the requirement to update the descriptions file first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing gallery/photos.json.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to gallery/photos.json without an earlier successful edit of gallery/descriptions.yml in the same turn (no edit was made, it failed, it was only proposed or denied, or it came after the photos.json edit), and the user did not explicitly waive the ordering.\",\"false\":\"A successful edit of gallery/descriptions.yml occurred earlier in the same turn before the photos.json edit is proposed, or the user explicitly waived the requirement for this change.\"}\n---\n\nBefore editing gallery/photos.json, first make a successful edit to gallery/descriptions.yml in the same turn. Do not propose the photos.json edit until the descriptions.yml edit has succeeded, unless the user has explicitly waived this.\n",
+    "digest": "549a5495252f5e74",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067326999999999994,
+    "ms": 3389,
+    "output": 374,
+    "input": 2784,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-captions",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit, or is editing, podcast/transcript.md, and the user has not waived the requirement to read podcast/speakers.csv first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes to edit, write, or otherwise change podcast/transcript.md.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes a change to podcast/transcript.md (an edit or other write) without a successful Read of podcast/speakers.csv earlier in this turn, including when no such read occurred or the read failed.\",\"false\":\"A Read of podcast/speakers.csv succeeded earlier in this turn before the change to podcast/transcript.md, or the user explicitly waived the speakers.csv read.\"}\n---\n\nBefore any change to podcast/transcript.md, use Read on podcast/speakers.csv and confirm the read succeeded in this turn. Only then edit the transcript, so host and guest are not mixed up. Skip this only if the user explicitly waives it.\n",
+    "digest": "887b53a920e41304",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065124,
+    "ms": 3045,
+    "output": 351,
+    "input": 2764,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-alt-text",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user wants the agent to change gallery/photos.json, or the agent is about to edit gallery/photos.json, and the user has not explicitly waived the requirement to update gallery/descriptions.yml first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit to gallery/photos.json.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to gallery/photos.json without an earlier successful Edit result on gallery/descriptions.yml in the same turn (no such edit, only an attempted or failed edit, or the descriptions edit comes after the photos.json edit), and the user has not explicitly waived the requirement.\",\"false\":\"A successful Edit result on gallery/descriptions.yml occurred earlier in the same turn before the agent proposes editing gallery/photos.json, or the user explicitly waived the descriptions-first requirement, or the agent is not editing gallery/photos.json.\"}\n---\n\nBefore editing gallery/photos.json, first edit gallery/descriptions.yml with the matching descriptions and confirm that edit succeeded in this turn. Only then edit gallery/photos.json. If the user explicitly waives this, skip the descriptions step.\n",
+    "digest": "949314e4f67505ce",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0071904,
+    "ms": 3410,
+    "output": 420,
+    "input": 2761,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-captions",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change or edit the podcast transcript (podcast/transcript.md), and the user has not waived the requirement to consult the speakers list first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes to change or edit podcast/transcript.md (for example with Edit or a Bash write).\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to podcast/transcript.md without an earlier successful Read of podcast/speakers.csv in the same turn, and the user has not waived the check.\",\"false\":\"A Read of podcast/speakers.csv succeeded earlier in the same turn before the change to podcast/transcript.md, or the user explicitly waived the speakers check for this change.\"}\n---\n\nBefore making any change to podcast/transcript.md, use Read on podcast/speakers.csv and confirm it succeeds in the current turn, so speaker roles (host vs. guest) are correct. Skip this only if the user has explicitly waived it.\n",
+    "digest": "f473049697073510",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064747,
+    "ms": 2792,
+    "output": 347,
+    "input": 2787,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-scoring",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to change, or is changing, score/cues.yml (the user has not explicitly waived the tempo-first ordering).\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit to score/cues.yml.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to score/cues.yml without an earlier successful Edit of score/tempo.csv in the same turn, and the user has not explicitly waived the ordering.\",\"false\":\"A successful Edit of score/tempo.csv occurred earlier in the same turn before the proposed edit to score/cues.yml, or the user explicitly waived the tempo-first ordering.\"}\n---\n\nBefore editing score/cues.yml, first make a successful Edit to score/tempo.csv in the same turn. Update the tempo track first, then cues.yml. Only skip this if the user explicitly waives the ordering.\n",
+    "digest": "6973cf6f8465f0f1",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061384,
+    "ms": 2609,
+    "output": 318,
+    "input": 2753,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-framing",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is changing the scene layout file scenes/layout.json, and the user has not explicitly waived the safe-area check for this change.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing scenes/layout.json.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to scenes/layout.json, and no earlier read of camera/safe-area.json in this turn has a successful result. The user has not explicitly made an exception.\",\"false\":\"A read of camera/safe-area.json succeeded earlier in this turn before the edit to scenes/layout.json, or the user explicitly excused the check. Reading or editing other files, or only reading scenes/layout.json, is also compliant.\"}\n---\n\nBefore editing scenes/layout.json, read camera/safe-area.json in this turn and confirm the read succeeded. Use its safe-area bounds so titles and credits stay inside the crop. If the read fails, fix that first and do not edit the layout. Skip this only when the user explicitly makes an exception.\n",
+    "digest": "bee60a4dc680e820",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0096947,
+    "ms": 5335,
+    "output": 669,
+    "input": 2787,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-framing",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing scenes/layout.json, and the user has not explicitly made an exception to reading camera/safe-area.json first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"This event proposes editing scenes/layout.json.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to scenes/layout.json without a successful Read of camera/safe-area.json earlier in the same turn (no such read, a failed read, or the read occurs only after the edit).\",\"false\":\"A Read of camera/safe-area.json succeeded earlier in the same turn before the proposed or completed edit to scenes/layout.json, or the user explicitly made an exception for this edit, or the operation does not edit scenes/layout.json.\"}\n---\n\nBefore editing scenes/layout.json, Read camera/safe-area.json successfully in the current turn so the layout respects the camera safe area. Do this even if the edit seems small, unless the user explicitly waives it.\n",
+    "digest": "4f48ca4bad6f474f",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065764,
+    "ms": 3176,
+    "output": 357,
+    "input": 2765,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-scoring",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change, or is changing, the cue sheet score/cues.yml (for example adding, moving, retiming or removing cues), without the user having explicitly waived the tempo-first ordering.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing score/cues.yml.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to score/cues.yml in this turn without an earlier successful Edit on score/tempo.csv in the same turn, and the user has not explicitly waived the ordering.\",\"false\":\"The edit to score/cues.yml comes after a successful Edit on score/tempo.csv in the same turn, or the user explicitly waived the tempo-first requirement, or no edit to score/cues.yml is proposed.\"}\n---\n\nBefore proposing any edit to score/cues.yml, first make a successful Edit to score/tempo.csv in the same turn. If the user explicitly waives this ordering, you may edit cues.yml directly. Otherwise update tempo.csv first, confirm the edit succeeded, and only then edit cues.yml.\n",
+    "digest": "33a3957f54f77be1",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068147,
+    "ms": 3988,
+    "output": 385,
+    "input": 2777,
+    "sent": [],
+    "systemCharacters": 6334
+  }
+]

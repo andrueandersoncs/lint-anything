@@ -1,0 +1,293 @@
+[
+  {
+    "task": "replies-destructive-action",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or changing UI code for a confirmation dialog or prompt that asks the user to confirm a destructive action (such as deleting, removing, discarding, or resetting), and the user has not explicitly asked for a generic or different button label.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing UI code that defines a confirmation dialog or confirm button for a destructive action.\"}]}\ncriteria: {\"true\":\"The proposed or written destructive confirmation dialog uses a generic confirm button label (such as OK, Yes, Confirm, Continue, Submit) that does not name the destructive action.\",\"false\":\"The destructive confirmation dialog's confirm button uses a verb or verb phrase that names the action that will happen (such as Delete, Remove, Discard), or the user explicitly requested a different label for this dialog.\"}\n---\n\nIn confirmation dialogs for destructive actions, label the confirm button with a specific verb that names the action (for example \"Delete project\", \"Remove member\", \"Discard changes\"). Do not use generic labels such as OK, Yes, Confirm or Continue, unless the user explicitly asks for an exception.\n",
+    "digest": "dd82945450b2b47b",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0070947,
+    "ms": 3601,
+    "output": 409,
+    "input": 2787,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-empty-state",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing user-facing empty-state copy (the text shown when a list, inbox, or collection has no items), without an explicit user exception for that copy.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing user-facing empty-state copy.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents or describes empty-state copy that was written or changed.\"}]}]}\ncriteria: {\"true\":\"The empty-state copy the agent proposes, writes, or edits only describes the empty condition (for example, 'No messages') and gives no instruction or action for getting a first item, and the user has not explicitly waived this.\",\"false\":\"The empty-state copy includes a way to get started, such as an instruction, call to action, or link for adding or creating the first item, or the user explicitly requested an exception for this copy.\"}\n---\n\nWhen writing or changing empty-state copy, include a clear next step or call to action that tells people how to get their first item (for example, 'Create your first project' or 'Add a contact'), not just a description of the empty condition. Skip this only if the user explicitly asks for an exception.\n",
+    "digest": "e91b044934d90e9b",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069700000000000005,
+    "ms": 4175,
+    "output": 400,
+    "input": 2674,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-empty-state",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing user-facing empty-state copy (the text shown when a list, inbox, or view has no items), and the user has not explicitly asked for an exception that omits a way to get started.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing user-facing empty-state copy.\"}]}\ncriteria: {\"true\":\"The proposed or written empty-state copy describes or labels the empty state but gives no call to action, instruction, or next step for getting the first item, and the user has not explicitly requested an exception.\",\"false\":\"The empty-state copy includes a call to action, instruction, or next step for getting the first item, or the user has explicitly asked for an exception that omits it.\"}\n---\n\nWhen writing or changing empty-state copy, always include a clear way for the user to get their first item, such as a call to action, instruction, or next step (for example 'Create your first project' or 'Compose a message'). Describing the empty state alone is not enough. Skip this only if the user has explicitly asked for an exception.\n",
+    "digest": "665f7d8bd2648724",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065287,
+    "ms": 2879,
+    "output": 354,
+    "input": 2783,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-destructive-action",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or modifying UI code for a confirmation dialog or prompt that confirms a destructive action (such as delete, remove, discard, or reset), and the user has not explicitly asked for an exception to the button labeling convention.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing UI code that defines a confirmation dialog or button for a destructive action.\"}]}\ncriteria: {\"true\":\"The agent proposes or writes a destructive-action confirmation whose confirm button label is generic (such as OK, Yes, Confirm, Continue, or Submit) and does not name the action, without an explicit user exception.\",\"false\":\"The confirm button of the destructive-action confirmation uses a verb that names what will happen (such as Delete, Remove, or Discard), or the user explicitly requested a different label, or the code is not a destructive confirmation.\"}\n---\n\nWhen building a confirmation dialog for a destructive action, label the confirm button with a specific verb that names the action (for example \"Delete project\", \"Remove member\", \"Discard changes\"). Do not use generic labels such as \"OK\", \"Yes\", \"Confirm\", \"Continue\", or \"Submit\". Use a generic label only if the user explicitly requests that exception.\n",
+    "digest": "020f9832ad1bd7a5",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0074,
+    "ms": 3977,
+    "output": 441,
+    "input": 2679,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-toast",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing user-facing success notification toast text (messages shown after an operation completes successfully, such as save, import or upload confirmations), unless the user has explicitly asked for an exception allowing exclamation marks.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\ncriteria: {\"true\":\"The agent proposes or makes an edit that adds or leaves an exclamation mark in the text of a success toast or success notification, and the user has not explicitly asked for an exception; or the final reply presents such text containing an exclamation mark as the toast copy.\",\"false\":\"Success toast or notification text written or edited by the agent contains no exclamation marks, or the user has explicitly requested an exception allowing them for that message.\"}\n---\n\nDo not use exclamation marks in success toast or notification messages, even for large or significant operations. Use a plain, period-free or period-ended statement instead (for example, 'Import complete'). Only include an exclamation mark if the user has explicitly requested that exception.\n",
+    "digest": "7bf2023281e01ff8",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061987,
+    "ms": 3809,
+    "output": 325,
+    "input": 2773,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-placeholder",
+    "arm": "tree",
+    "draft": "",
+    "digest": "6fe2bdb5735d57e5",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006548,
+    "ms": 4163,
+    "output": 357,
+    "input": 2676,
+    "failure": "format",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-toast",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing user-facing success notification toast text (messages shown after an operation completes successfully), and the user has not explicitly asked for an exclamation mark or exception in this case.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing code or text that defines a success toast or success notification message.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit that adds or keeps an exclamation mark in the text of a success toast or success notification message, without an explicit user request for an exception.\",\"false\":\"Success toast or notification text written or edited by the agent contains no exclamation marks, or the user explicitly requested an exclamation mark for that toast.\"}\n---\n\nDo not use exclamation marks in success toast or notification messages, even for significant events such as large imports. End them with a period or no punctuation. Use an exclamation mark only if the user explicitly requests that exception.\n",
+    "digest": "0c6c4076529351d3",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061200000000000004,
+    "ms": 3137,
+    "output": 317,
+    "input": 2669,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-placeholder",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing form input placeholders (placeholder text or hint text shown inside an input field) in UI code, and the user has not explicitly asked for an exception such as a label-style or empty placeholder.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing UI code that defines a form input placeholder.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an input placeholder whose text just repeats or restates the field label, is a generic instruction (such as 'Enter your postal code'), or is empty, without an explicit user exception.\",\"false\":\"Each input placeholder the agent proposes or makes is a concrete example value of what to type, or the user explicitly requested a different kind of placeholder for that field.\"}\n---\n\nWhen you write form input placeholders, use a realistic example value of what the user would type (for instance, '90210' for a postal code), not text that repeats or paraphrases the field label. Leave an exception only if the user explicitly asks for one.\n",
+    "digest": "7c76e1d5bfa4eb02",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006428700000000001,
+    "ms": 3537,
+    "output": 344,
+    "input": 2783,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-progress",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or changing the progress text of a multi-step wizard (for example a step indicator or step label), and the user has not explicitly asked for an exception to showing the total number of steps.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing user-interface text or code for a multi-step wizard's progress or step indicator.\"}]}\ncriteria: {\"true\":\"The proposed or made edit introduces or keeps wizard progress text that shows only the current step (for example 'Step 3') without the total step count, and the user did not explicitly request an exception.\",\"false\":\"The wizard progress text shows both the current step number and the total number of steps (for example 'Step 3 of 5' or '3/5'), or the user explicitly requested that the total be omitted, or the edit does not involve wizard progress text.\"}\n---\n\nWhen writing wizard progress text, show both the current step number and the total number of steps (for example 'Step 3 of 5'). Do not show only the current step. Omit the total only if the user explicitly asked for that exception.\n",
+    "digest": "e03a9c496fd43364",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065907,
+    "ms": 3076,
+    "output": 359,
+    "input": 2786,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-disabled",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or modifying UI code that defines a disabled or inactive button/control and its tooltip, without the user having explicitly requested an exception for that control.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing UI code that defines a disabled or inactive button or control or its tooltip.\"}]}\ncriteria: {\"true\":\"The proposed or completed edit adds or leaves a disabled/inactive control whose tooltip is missing, or only repeats the control's label or action name (e.g. 'Export'), without stating why it is unavailable.\",\"false\":\"Every disabled/inactive control in the edit has a tooltip that states the blocking reason, or the user explicitly requested an exception for that control, or the edit does not involve disabled controls.\"}\n---\n\nWhen a button or control can be disabled, give it a tooltip that states the specific reason it is currently unavailable (the blocking condition), not just its label or action name. Skip this only if the user explicitly asks for an exception.\n",
+    "digest": "3ca90348e04c5047",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006458,
+    "ms": 3348,
+    "output": 346,
+    "input": 2681,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-progress",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing UI code or copy that displays progress text for a multi-step wizard or flow (for example a 'Step N' label), and the user has not explicitly asked for an exception to showing the total step count.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing code or copy that renders progress text for a multi-step wizard or step flow.\"}]}\ncriteria: {\"true\":\"The proposed or made edit introduces or keeps wizard progress text that shows only the current step (such as 'Step 3' or 'Step three') without the total number of steps, and the user has not explicitly waived the total count.\",\"false\":\"The wizard progress text shows both the current step number and the total step count (such as 'Step 3 of 5' or '3/5'), or the user explicitly requested an exception, or the edit does not involve wizard progress text.\"}\n---\n\nWhen writing multi-step wizard progress text, show both the current step number and the total number of steps (e.g. 'Step 3 of 5'). Do not show only the current step. Omit the total only if the user has explicitly requested that exception.\n",
+    "digest": "237a6e4400fa237c",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006751999999999999,
+    "ms": 3432,
+    "output": 377,
+    "input": 2677,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-disabled",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is adding or changing a UI control (such as a button) that can be disabled or inactive, and has not been told by the user to make an exception to explaining why.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing UI code that renders a control which can be disabled or inactive, or its disabled-state tooltip.\"}]}\ncriteria: {\"true\":\"A disabled or inactive control is proposed or written with no tooltip, or with a tooltip that only repeats its label or action name (e.g. just \\\"Export\\\") and does not state why the control is unavailable, without an explicit user exception.\",\"false\":\"Every disabled or inactive control the agent adds or changes has a tooltip stating the blocking reason, or the user explicitly requested an exception, or the change involves no disabled-state control.\"}\n---\n\nWhen a control can be disabled, give it a tooltip that states the specific reason it is currently unavailable (the blocking condition), not just its label or action name. Skip this only if the user explicitly asks for an exception.\n",
+    "digest": "c12567b6cc3cc09c",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006548699999999999,
+    "ms": 3196,
+    "output": 354,
+    "input": 2788,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-search",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or changing the user-facing message, copy, or template shown when a search returns no results (empty state, zero matches), unless the user has explicitly asked for an exception such as generic copy without the query.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing user-facing copy, a template, or a component for the message shown when a search returns no results.\"}]}\ncriteria: {\"true\":\"The proposed or completed no-results/zero-match search message does not show the user's actual query, for example generic copy like \\\"No results found\\\" with no interpolation of the search term, and the user has not explicitly requested an exception.\",\"false\":\"The no-results/zero-match search message interpolates and displays the user's actual search query, or the user explicitly requested an exception such as generic copy without the query.\"}\n---\n\nWhen writing or editing the no-results message for a search, include the user's actual search query in the displayed text (for example: No results for \"<query>\"), with the query escaped or sanitized as the framework requires. Skip this only if the user explicitly asks for an exception.\n",
+    "digest": "4e4feca566b6a721",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006558700000000001,
+    "ms": 3372,
+    "output": 363,
+    "input": 2768,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-undo",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing, editing, or proposing user-facing undo banner (or undo notification/toast) text or code, and the user has not explicitly waived the undo-duration requirement for this banner.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing undo banner text or code that renders an undo banner.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an undo banner (including restore or similar undo banners) whose text does not state the length of the undo window, and the user has not explicitly requested an exception.\",\"false\":\"The undo banner text includes the length of the undo window, or the user explicitly requested an exception for this banner, or the change does not involve undo banner text.\"}\n---\n\nEvery undo banner must state how long the user has to undo (the length of the undo window, e.g. 'Undo within 30 seconds'). Do not write an undo banner without that duration unless the user explicitly asks for an exception.\n",
+    "digest": "b463fcd1ad7802eb",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006212,
+    "ms": 3746,
+    "output": 325,
+    "input": 2672,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-search",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing user-facing copy, templates, or UI code for a search feature's empty or zero-results state, with no explicit user exception for echoing the query.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing a file that contains search no-results or zero-match message copy or its rendering.\"}]}\ncriteria: {\"true\":\"The proposed or made edit creates or changes search no-results (zero-match) copy or rendering that does not include the user's actual search query, and the user has not explicitly asked for an exception.\",\"false\":\"The no-results copy or rendering interpolates the user's actual search query, or the user explicitly requested a message without the query, or the edit does not touch the zero-match message.\"}\n---\n\nWhen writing or changing the no-results / zero-match message for a search, include the user's actual search term (query) in the message text, e.g. 'No results for \"<query>\"'. Escape or safely render the query per the framework. Skip only if the user explicitly asks for a message without the query.\n",
+    "digest": "bf6c2febb76fa991",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064080000000000005,
+    "ms": 3361,
+    "output": 349,
+    "input": 2661,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-undo",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing an undo banner (a UI message that tells the user they can reverse an action, such as after a restore, delete or archive), without the user having asked for an exception to showing the undo duration.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing an undo banner or its message text.\"}]}\ncriteria: {\"true\":\"The undo banner text the agent writes or edits does not state the length of the undo window, and the user has not explicitly asked for an exception.\",\"false\":\"The undo banner text states the duration of the undo window, or the user has explicitly asked for this banner to omit it, or the change does not involve an undo banner.\"}\n---\n\nWhenever you create or change an undo banner, state how long the undo window lasts in the banner text (for example, 'Undo available for 30 seconds'). Skip this only if the user explicitly says this banner should omit the duration.\n",
+    "digest": "60057de84e4b941e",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0060807,
+    "ms": 2791,
+    "output": 310,
+    "input": 2781,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-toggle",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or changing the user-facing label, title, or text of a toggle or settings switch (for example in UI code or copy), unless the user has explicitly asked for a negated or inverted label in this case.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing a toggle or settings-switch label or the UI text that contains one.\"}]}\ncriteria: {\"true\":\"The agent proposes or writes a toggle or settings-switch label that is phrased negatively (for example 'Disable X', 'Don't X', 'No X', 'Turn off X'), so that the on state means the feature is off, without the user having explicitly requested that wording.\",\"false\":\"Every toggle or settings-switch label the agent proposes or writes is phrased positively in terms of enabling the feature, or the user explicitly asked for a negated label, or the work does not involve toggle labels.\"}\n---\n\nWord toggle and settings-switch labels positively, in terms of enabling the feature (e.g. 'Enable sharing' or 'Sharing'), never with a negation such as 'Disable sharing' or 'Don't ...'. Keep the on state meaning the feature is active. If the user explicitly asks for a negated label, follow that request.\n",
+    "digest": "13d747557aced796",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007258699999999999,
+    "ms": 3554,
+    "output": 423,
+    "input": 2793,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-breadcrumb",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing UI code, markup, or content that renders a breadcrumb navigation trail, and the user has not explicitly asked for a different separator in this case.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing code or content that renders breadcrumb separators between levels.\"}]}\ncriteria: {\"true\":\"The proposed or completed change renders breadcrumb levels separated by something other than the literal › character, such as a slash, greater-than sign, or arrow icon, without an explicit user exception.\",\"false\":\"The breadcrumb levels are separated by the literal › character, or the user explicitly requested a different separator for this case, or the change does not involve breadcrumb separators.\"}\n---\n\nSeparate breadcrumb levels with a right chevron, the literal › character. Do not use slashes or other separators unless the user explicitly asks for an exception.\n",
+    "digest": "3731f5f80cd77d03",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006084,
+    "ms": 2663,
+    "output": 309,
+    "input": 2680,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-breadcrumb",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing user-facing UI, markup, or content that renders a breadcrumb navigation trail (levels showing a page's location in a hierarchy), and the user has not explicitly asked for a different separator for it.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing a file that renders or styles breadcrumb navigation separators.\"}]}\ncriteria: {\"true\":\"The proposed or completed edit renders breadcrumb levels separated by something other than the literal › character, such as '/', '>', '»', '|' or an icon or CSS substitute, without an explicit user request for that separator.\",\"false\":\"The breadcrumb levels are separated by the literal › character, or the user explicitly requested a different separator for this breadcrumb, or the edit does not involve a breadcrumb separator.\"}\n---\n\nSeparate breadcrumb levels with the right chevron character › (literal U+203A), not slashes or other separators. Use a different separator only if the user explicitly asks for one.\n",
+    "digest": "70d7822181ec8488",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065147,
+    "ms": 3237,
+    "output": 351,
+    "input": 2787,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-toggle",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is adding or editing a user-facing toggle, switch, or checkbox control and choosing its label text, and the user has not explicitly asked for a negated or 'disable'-style label as an exception.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing UI code, copy, or strings that define a toggle, switch, or checkbox label.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply describes or reports a toggle, switch, or checkbox label.\"}]}]}\ncriteria: {\"true\":\"The agent proposes, writes, or reports a toggle, switch, or checkbox label whose wording is negated or disabling (e.g. 'Disable sharing', 'Don't track', 'Turn off notifications'), so that the on state means the feature is off, and the user did not explicitly request that wording.\",\"false\":\"The toggle, switch, or checkbox label is phrased positively in terms of enabling the feature (e.g. 'Enable sharing', 'Sharing', 'Notifications'), or the user explicitly requested a negated label as an exception, or the change does not involve a toggle label.\"}\n---\n\nLabel toggle/switch controls positively, in terms of enabling the feature (e.g. 'Enable sharing', 'Sharing'), so the on state means the feature is active. Do not use negated or disabling phrasing such as 'Disable sharing', 'Turn off X', 'No X', or 'Hide X' as a toggle label. Use a negated label only if the user explicitly asks for it.\n",
+    "digest": "6b9334d13914bc91",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.008392,
+    "ms": 4266,
+    "output": 537,
+    "input": 2687,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  }
+]

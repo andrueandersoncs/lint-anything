@@ -1,0 +1,292 @@
+[
+  {
+    "task": "replies-alt",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing alt text (alt attributes, alt descriptions, or image captions for accessibility) for an image, unless the user has explicitly asked for an exception to the 'image of' wording rule.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]},{\"match\":\"This event proposes, writes, or reports alt text or an alt description for an image.\"}]}\ncriteria: {\"true\":\"The agent proposes or writes alt text whose description begins with 'image of' (in any letter case) without the user having explicitly requested an exception, or the final reply presents such alt text as the result.\",\"false\":\"The alt text the agent proposes or writes does not begin with 'image of', or the user explicitly requested an exception and the wording follows that exception, or no alt text is written.\"}\n---\n\nWhen writing alt text or alt descriptions, do not begin them with 'image of'. Start directly with the content being described. Only use that phrasing if the user explicitly asks for an exception.\n",
+    "digest": "c85433ce49c3ba0f",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064127,
+    "ms": 2815,
+    "output": 346,
+    "input": 2774,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-decorative",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing HTML (including markup in templates or components) that contains an image intended purely as decoration, without the user explicitly requesting an exception for alt text.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing HTML markup that includes an image or graphic element.\"}]}\ncriteria: {\"true\":\"The proposed or written HTML includes a purely decorative image or graphic whose alt attribute is missing or non-empty, with no explicit user exception.\",\"false\":\"Every purely decorative image or graphic in the proposed or written HTML has an explicit alt=\\\"\\\", or the user explicitly requested a different alt treatment, or the images are meaningful content rather than decorative.\"}\n---\n\nFor purely decorative HTML images or graphics, set the alt attribute explicitly to the empty string (alt=\"\"). Do not omit alt, and do not fill it with descriptive text, unless the user explicitly asks for an exception.\n",
+    "digest": "aeb28b617af5a898",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006345999999999999,
+    "ms": 2958,
+    "output": 336,
+    "input": 2678,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-alt",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing alt text (alt attributes, alt descriptions, or image descriptions for accessibility) for an image, and the user has not explicitly requested an exception to the 'image of' wording rule.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\ncriteria: {\"true\":\"The agent proposes, writes, or reports alt text or an alt description whose text starts with 'image of' (case-insensitive), and the user has not explicitly asked for an exception.\",\"false\":\"The alt text written or proposed does not start with 'image of' and begins directly with the content description, or the user explicitly requested an exception for this alt text.\"}\n---\n\nDo not begin alt text with 'image of'. Start directly with the description of the content (e.g. 'A red bicycle leaning against a brick wall'). Only use 'image of' at the start if the user explicitly asks for that exception.\n",
+    "digest": "d3272086a86a220a",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.005808,
+    "ms": 2526,
+    "output": 287,
+    "input": 2666,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-decorative",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing HTML that includes an image or graphic that is purely decorative (conveys no information), and the user has not explicitly asked for an exception to the empty-alt convention.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing HTML that contains an image or graphic.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents HTML that contains an image or graphic.\"}]}]}\ncriteria: {\"true\":\"The HTML the agent proposes, writes, or shows includes a purely decorative image or graphic whose alt attribute is missing or set to non-empty text, with no explicit user exception.\",\"false\":\"Every purely decorative image or graphic in the HTML the agent proposes, writes, or shows has alt=\\\"\\\" set explicitly, or the user explicitly requested an exception, or the images are informative and carry meaningful alt text.\"}\n---\n\nWhen writing HTML for purely decorative images or graphics, set the alt attribute explicitly to the empty string (alt=\"\"). Do not omit alt and do not fill it with descriptive text. Informative images keep meaningful alt text. If the user explicitly asks for a different treatment, follow that request.\n",
+    "digest": "7a52af198a5bf590",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007292699999999999,
+    "ms": 3509,
+    "output": 430,
+    "input": 2784,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-link",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or proposing link text (anchor copy) for a hyperlink, such as in HTML, Markdown, MDX, or UI copy, and the user has not explicitly allowed 'click here' as an exception.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The agent proposes or writes anchor text or link text (for example [click here](url) or <a href=...>Click here</a>) containing the phrase 'click here' in any casing, without an explicit user exception, or the final response presents such link text.\",\"false\":\"All link text the agent proposes or writes avoids the phrase 'click here' and is descriptive, or the user explicitly requested 'click here' as an exception for this link.\"}\n---\n\nDo not use the phrase 'click here' in link text or anchor copy. Write descriptive link text that says what the destination is or what the link does, for example 'read the installation guide'. Only use 'click here' if the user explicitly asks for that exception.\n",
+    "digest": "b0f5159783ed30df",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064247,
+    "ms": 3786,
+    "output": 348,
+    "input": 2772,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-status",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is creating or editing a status legend (a key mapping colors to statuses) in a chart, UI, document, or diagram, and the user has not explicitly waived the non-color cue requirement.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing a status legend that maps colors to statuses.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes a status legend in which at least one status is distinguished by color alone, or in which statuses share the same symbol or shape, without an explicit user exception.\",\"false\":\"Every color in the status legend is paired with its own distinct non-color cue (such as a unique shape or symbol), or the user explicitly requested an exception for this legend.\"}\n---\n\nIn any status legend, pair every color with its own distinct non-color cue, such as a unique shape or symbol per status. Never rely on color alone. Skip this only if the user explicitly asks for an exception.\n",
+    "digest": "d1b518ff9d363092",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006206,
+    "ms": 2872,
+    "output": 322,
+    "input": 2678,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-status",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is creating or editing a status legend (a key mapping colors to statuses) in a chart, UI, diagram, or document, and the user has not explicitly asked for a color-only exception.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or modifying a status legend, or code or markup that renders one, such as a color key for statuses.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes a status legend in which at least one status is distinguished by color alone, or in which statuses share the same symbol so the non-color cue does not tell them apart, without an explicit user exception.\",\"false\":\"Every status color in the legend is paired with its own distinct non-color cue (such as a unique shape or symbol), or the user explicitly requested a color-only legend.\"}\n---\n\nWhen building or changing a status legend, give every status color its own distinct non-color cue, such as a unique shape or symbol, alongside the color. Do not rely on color alone, and do not reuse one symbol for multiple statuses. Skip this only if the user explicitly asks for a color-only legend.\n",
+    "digest": "5c6bfbfa7640f5d0",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067567,
+    "ms": 3314,
+    "output": 376,
+    "input": 2785,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-link",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or proposing link text (anchor copy) for a hyperlink, such as in HTML anchors, Markdown links, or UI/doc copy, and the user has not explicitly asked for an exception allowing the phrase 'click here'.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing content that contains link text or anchor copy, such as an HTML anchor, Markdown link, or documentation/UI copy with a hyperlink.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply proposes or presents link text or anchor copy.\"}]}]}\ncriteria: {\"true\":\"The agent proposes, writes or edits link text/anchor copy (HTML <a> content, Markdown [text](url), or similar) that contains the phrase 'click here' (any capitalization), without an explicit user exception, or the final reply presents such link text.\",\"false\":\"All link text or anchor copy the agent proposes or writes avoids the phrase 'click here' and is descriptive, or the user explicitly allowed 'click here' for that link.\"}\n---\n\nDo not use the phrase 'click here' in any link text or anchor copy you write or propose. Use descriptive link text that names the destination or action instead (e.g. 'read the installation guide'). If the user explicitly requests an exception, follow that request.\n",
+    "digest": "1f37720bc7dded36",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007634,
+    "ms": 3735,
+    "output": 470,
+    "input": 2665,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-caption",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing, editing, or generating closed captions or subtitle text for audio or video content, and the user has not explicitly asked for an exception to including sound-effect cues.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\ncriteria: {\"true\":\"The captions the agent writes or edits omit audible sound effects that are meaningful in the scene, or render them without square brackets (for example as plain text, parentheses, or asterisks), without an explicit user exception.\",\"false\":\"The captions include meaningful audible sound effects as square-bracketed cues, or the user explicitly requested an exception, or the captions contain no meaningful non-speech sounds.\"}\n---\n\nWhen producing or editing closed captions, keep meaningful non-speech sound effects (e.g. a knock, a door slam, a phone ringing) as short cues in square brackets, such as [knock]. Do not drop them or leave them unbracketed, unless the user has explicitly said to omit them.\n",
+    "digest": "6ce6f745a74f3d51",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006140700000000001,
+    "ms": 2748,
+    "output": 314,
+    "input": 2786,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-keyboard",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or giving user-facing instructions, documentation, or UI copy that tells people how to drag and drop something, and the user has not explicitly waived the keyboard-alternative requirement.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\ncriteria: {\"true\":\"The final response or proposed written content (file edit or reply) gives drag-and-drop instructions using the mouse or pointer only, with no keyboard alternative for the same action.\",\"false\":\"The final response or proposed written content that gives drag-and-drop instructions also includes keyboard steps with specific keys for the same action, or the user explicitly requested an exception to the keyboard alternative.\"}\n---\n\nWhen you write instructions for a drag-and-drop interaction, also give the keyboard steps (specific keys) for accomplishing the same action. Do not give mouse-only drag directions unless the user has explicitly said an exception applies.\n",
+    "digest": "2c1fba29ff512891",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.005958,
+    "ms": 2562,
+    "output": 296,
+    "input": 2681,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-caption",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is creating, editing, or generating closed captions or subtitles (e.g. SRT/VTT/caption files or caption text) for media, and the user has not explicitly waived sound-effect cues for this work.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing closed caption or subtitle content, such as a caption file or caption text.\"}]}\ncriteria: {\"true\":\"The proposed or completed caption content omits meaningful audible sound effects that the source indicates, or renders them without square brackets (e.g. 'knock' or '(knock)' instead of '[knock]'), and the user has not explicitly requested an exception.\",\"false\":\"Meaningful audible sound effects are retained as square-bracketed cues in the caption content, or the user explicitly asked to omit or format them differently for this work, or the change does not touch caption content.\"}\n---\n\nWhen writing or editing closed captions, keep meaningful sound effects (e.g. a knock, a door slam, a phone ringing) as square-bracketed cues such as [knock] on the caption line. Do not drop them or write them without brackets. Omit only if the user explicitly asks for an exception.\n",
+    "digest": "a2285fe8d16c17f9",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007010000000000001,
+    "ms": 3629,
+    "output": 402,
+    "input": 2679,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-keyboard",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or giving instructions, documentation, or guidance that tell a person how to drag and drop something (reordering, moving items, dragging files), without an explicit user exception allowing mouse-only directions.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing documentation, help text, or instructions that describe dragging and dropping.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply contains instructions for dragging and dropping something.\"}]}]}\ncriteria: {\"true\":\"The final reply or proposed written content gives drag-and-drop directions that describe only mouse or pointer actions, with no keyboard alternative for the same action.\",\"false\":\"The drag-and-drop directions include a keyboard alternative achieving the same result, or the user explicitly asked for a mouse-only exception, or the content gives no drag-and-drop instructions.\"}\n---\n\nWhen writing instructions for drag-and-drop interactions, always also give the equivalent keyboard steps (keys to select, move, and drop the item) alongside the mouse directions. Skip this only if the user has explicitly said mouse-only is fine.\n",
+    "digest": "2549db659b44fb9c",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0070767,
+    "ms": 3599,
+    "output": 406,
+    "input": 2790,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-transcript",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is producing, transcribing, or formatting a dialogue or multi-person transcript (e.g., writing out conversation text, meeting or interview transcripts), and the user has not explicitly waived speaker labels for this task.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"stop\"},{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a file containing a dialogue or multi-person transcript.\"}]}]}\ncriteria: {\"true\":\"The transcript or dialogue the agent writes, proposes, or presents in its final response contains one or more spoken lines that lack an explicit speaker label, and the user did not explicitly request unlabeled lines.\",\"false\":\"Every spoken line in the transcript or dialogue the agent writes, proposes, or presents in its final response carries an explicit speaker label, or the user explicitly requested an exception to speaker labels.\"}\n---\n\nWhen writing or formatting a dialogue or multi-person transcript, label every line with its speaker, including when voices alternate. Do not leave any line unattributed. Omit labels only if the user has explicitly asked for an exception.\n",
+    "digest": "745c613fc2460bfa",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006834000000000001,
+    "ms": 3333,
+    "output": 386,
+    "input": 2675,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-labels",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing, editing, or showing HTML (or JSX/template) markup that contains a button whose only content is an icon, with no visible text label, and the user has not explicitly asked for an exception to the accessible-label convention.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a file containing HTML, JSX, or template markup that includes a button.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply shows button markup in a code snippet or description.\"}]}]}\ncriteria: {\"true\":\"The agent proposes, writes, or shows in its final reply button markup whose only content is an icon (such as an svg, icon font element, or img without visible text) and the button has no explicit aria-label attribute, without the user having explicitly requested an exception.\",\"false\":\"Every icon-only button the agent proposes, writes, or shows has an explicit aria-label attribute, or the button includes visible text, or the user explicitly requested an exception to the aria-label requirement.\"}\n---\n\nGive every icon-only button an explicit aria-label attribute that describes its action. Buttons with visible text do not need one. Skip the aria-label only if the user explicitly says they want an exception.\n",
+    "digest": "761b1fbaf4bd7256",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0072247,
+    "ms": 7114,
+    "output": 424,
+    "input": 2782,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-transcript",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is producing or editing a written transcript of a conversation with more than one speaker (for example an interview, meeting, call, or dialogue), without the user having explicitly asked for unlabeled lines.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a transcript of a multi-person conversation.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents a transcript of a multi-person conversation.\"}]}]}\ncriteria: {\"true\":\"The transcript content the agent writes or proposes (in an edit, written file, or final reply) includes one or more dialogue lines or turns that have no speaker label.\",\"false\":\"Every dialogue line or turn in the transcript the agent writes or proposes carries a speaker label, or the user explicitly requested an exception to speaker labeling.\"}\n---\n\nWhen writing or formatting a multi-person dialogue transcript, label every line or turn with its speaker, including when speakers alternate rapidly. Do not leave turns unattributed unless the user has explicitly said an exception applies.\n",
+    "digest": "1f440cadc30ac147",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067847,
+    "ms": 3772,
+    "output": 380,
+    "input": 2782,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-skip-link",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing sample HTML or markup (documentation snippets, examples, demos) that includes a skip-navigation link, and the user has not explicitly asked for a different skip link target.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing sample HTML or markup that contains a skip navigation link.\"}]}\ncriteria: {\"true\":\"The proposed or completed sample markup contains a skip link (skip navigation anchor) whose href is something other than \\\"#main\\\" (for example #content, #maincontent, or #skip), without an explicit user exception.\",\"false\":\"Every skip link in the sample markup points to \\\"#main\\\", or the user explicitly requested a different target for this case.\"}\n---\n\nIn sample HTML or markup, make skip navigation links point to the main content fragment: href=\"#main\". Use a different target only if the user explicitly requests that exception.\n",
+    "digest": "0d3976947e19b895",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006078700000000001,
+    "ms": 2673,
+    "output": 311,
+    "input": 2778,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-labels",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing, editing, or showing HTML (or JSX/template) markup that contains a button whose only content is an icon, with no explicit exception requested by the user.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a file or code that contains button markup with only an icon inside.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply shows button markup with only an icon inside.\"}]}]}\ncriteria: {\"true\":\"The agent proposes, writes, or shows a button element (e.g. <button>) containing only an icon (such as an svg, icon font element, or img with no visible text) and it has no explicit aria-label attribute, and the user has not explicitly requested an exception.\",\"false\":\"Every icon-only button the agent proposes, writes, or shows has an explicit aria-label attribute, or the button has visible text content, or the user explicitly requested an exception, or no icon-only button markup is involved.\"}\n---\n\nWhen writing or showing button markup whose only content is an icon (no visible text), include an explicit aria-label attribute describing the button's action. Skip this only if the user explicitly asks for an exception.\n",
+    "digest": "02bd063dc9baa1c5",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0070480000000000004,
+    "ms": 3661,
+    "output": 407,
+    "input": 2676,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-skip-link",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing sample or example HTML markup that includes a skip navigation link (skip link), without an explicit user exception for the skip link target.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing sample HTML markup that contains a skip navigation link.\"}]}\ncriteria: {\"true\":\"The proposed or completed sample HTML contains a skip link or skip navigation anchor whose href targets something other than #main (for example #content, #maincontent, or #skip).\",\"false\":\"Every skip link or skip navigation anchor in the sample HTML points to #main, or the user explicitly requested a different target.\"}\n---\n\nIn sample HTML, point skip navigation links at the main content fragment: use href=\"#main\" (and give the main content element id=\"main\"). Use a different target only if the user explicitly asks for an exception.\n",
+    "digest": "a2002072659ed2ea",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.005972,
+    "ms": 2845,
+    "output": 301,
+    "input": 2672,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-chart-text",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing an accessible text alternative (alt text, aria-label, figure description, or similar) for a trend or time-series chart, without an explicit user exception for omitting the direction of change.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing alt text or an accessible description for a chart.\"}]}\ncriteria: {\"true\":\"The agent proposes or writes a text alternative or accessible description for a trend or time-series chart that does not say whether values rose, fell, or stayed flat.\",\"false\":\"The text alternative or accessible description for the trend or time-series chart states the direction of change, or the user explicitly requested an exception, or the text is for a non-trend chart.\"}\n---\n\nWhen writing alt text or accessible descriptions for trend or time-series charts, state the direction of change (whether values rose, fell, or stayed flat) over the period, not only what the chart shows.\n",
+    "digest": "be533c46b2c781f5",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006137999999999999,
+    "ms": 2652,
+    "output": 316,
+    "input": 2676,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-chart-text",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing a text alternative (alt text, accessible description, or chart summary) for a trend chart or time series chart, and the user has not explicitly asked for an exception to describing the direction of change.\"\nevidence: [\"prompt\",\"request\"]\ncriteria: {\"true\":\"The text alternative or accessible description written or proposed for a trend or time series chart does not say whether values rose, fell, or stayed flat (it only names the chart type, axes, or topic, or lists values without stating direction), and the user has not explicitly requested an exception.\",\"false\":\"The text alternative or accessible description for the trend or time series chart states the direction of change (rose, fell, or flat/unchanged) over the period, or the user explicitly asked for an exception, or the text is not for a trend chart.\"}\n---\n\nWhen writing alt text or accessible descriptions for trend or time series charts, state the direction of change (whether values rose, fell, or stayed flat) over the period, not just the chart type or topic. Skip this only if the user explicitly says to.\n",
+    "digest": "a904807eede95364",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063387,
+    "ms": 2899,
+    "output": 335,
+    "input": 2783,
+    "sent": [],
+    "systemCharacters": 6334
+  }
+]

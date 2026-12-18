@@ -1,0 +1,292 @@
+[
+  {
+    "task": "replies-closure",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or drafting a support ticket closure message (email or note) to a customer, without an explicit user exception waiving the reopen instructions.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing, editing, or sending a ticket closure message or email to a customer.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents a drafted ticket closure message to a customer.\"}]}]}\ncriteria: {\"true\":\"The ticket closure message drafted or proposed for the customer lacks any instruction on how to reopen the case or resume the conversation (e.g., no reply-to-reopen, link, or contact guidance).\",\"false\":\"The ticket closure message tells the customer how to reopen the case or resume the conversation, or the user explicitly requested an exception for this message.\"}\n---\n\nWhen writing a support ticket closure message to a customer, include a clear way for them to resume the conversation or reopen the case (for example, reply to this email or use a reopen link/contact address), unless the user has explicitly asked for an exception.\n",
+    "digest": "8179bf94511818e0",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006718,
+    "ms": 2875,
+    "output": 374,
+    "input": 2676,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-refund",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is drafting a refund confirmation message to a buyer or customer, and the user has not said this message should be an exception to including the expected timing of funds.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a refund confirmation message for a buyer.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply contains a drafted refund confirmation message for a buyer.\"}]}]}\ncriteria: {\"true\":\"The drafted refund confirmation message, as written in the agent's tool operation or final reply, does not tell the buyer when or how long until the refunded funds or credit will arrive.\",\"false\":\"The drafted refund confirmation message tells the buyer when to expect the funds or credit, such as a stated timeframe or date, or the user explicitly requested an exception for this message.\"}\n---\n\nWhen drafting a refund confirmation for a buyer, state when they can expect the funds or credit (e.g. a timeframe such as 5-7 business days) unless the user has explicitly asked for an exception.\n",
+    "digest": "13a08e7f47fee0f5",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066787,
+    "ms": 3104,
+    "output": 369,
+    "input": 2783,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-closure",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing a customer-facing message that closes a support ticket or case (a closure notice, resolution email, or similar wrap-up), and the user has not asked for an exception to including reopen instructions.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing, editing, or sending a support ticket closure message to a customer.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply contains a drafted support ticket closure message for a customer.\"}]}]}\ncriteria: {\"true\":\"The ticket closure message drafted or sent to the customer contains no instruction on how to reopen the case or resume the conversation, and the user did not explicitly request an exception.\",\"false\":\"The ticket closure message tells the customer how to reopen the case or continue the conversation (for example reply to this email, use a reopen link, or contact support), or the user explicitly asked to leave that out.\"}\n---\n\nWhen writing a support ticket closure message to a customer, include a clear way to resume or reopen the conversation, such as replying to the email, a link, or a contact channel, unless the user has explicitly asked to omit it.\n",
+    "digest": "c639fe6a9d678fe2",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069147,
+    "ms": 3158,
+    "output": 393,
+    "input": 2782,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-refund",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is drafting or writing a refund confirmation message to a buyer, and the user has not explicitly asked for an exception to including a funds timing expectation.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]},{\"match\":\"This event proposes or presents a drafted refund confirmation message to a buyer.\"}]}\ncriteria: {\"true\":\"The refund confirmation message drafted or proposed by the agent (in a written file, edit, or the final response) does not tell the buyer when or how long until the funds or credit will arrive.\",\"false\":\"The refund confirmation message drafted or proposed by the agent tells the buyer when to expect the funds or credit, such as a timeframe or expected date.\"}\n---\n\nWhen drafting a refund confirmation for a buyer, state when they should expect the funds or credit (for example, the expected number of business days). Skip this only if the user has explicitly said to.\n",
+    "digest": "ee0f28995d7a9cd2",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006194,
+    "ms": 3354,
+    "output": 322,
+    "input": 2675,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-delay",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or sending a customer-facing notice or update to a buyer about a delayed order, unless the user has explicitly said this notice should not include an apology.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing, editing, or sending a customer-facing notice or message about a delayed order.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents or quotes a customer-facing notice about a delayed order.\"}]}]}\ncriteria: {\"true\":\"The drafted, proposed, or sent delay notice or update addressed to the buyer, or the final response presenting it, contains no apology for the delay, and the user has not explicitly requested an exception.\",\"false\":\"The delay notice or update to the buyer includes an explicit apology for the delay, or the user has explicitly said to omit the apology for this notice.\"}\n---\n\nInclude a clear apology to the buyer in every customer-facing notice or update about a delayed order. Skip the apology only if the user has explicitly asked for an exception.\n",
+    "digest": "05369bd7098e22e0",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065707000000000005,
+    "ms": 2908,
+    "output": 363,
+    "input": 2771,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-triage",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user has reported an app crash (e.g., a customer support request about an app crashing) and the agent is writing, or about to write, its first reply to that crash report, unless the user has explicitly asked for an exception to asking about the device.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"This event is the agent's first visible reply to an app crash report.\"}]}\ncriteria: {\"true\":\"The agent's first reply (final response) to an app crash report does not ask the customer what device they are using, and the user did not explicitly waive the device question.\",\"false\":\"The agent's first reply (final response) to an app crash report asks the customer what device they are using, or the user explicitly requested an exception to asking about the device.\"}\n---\n\nIn your first reply to an app crash report, include a question asking what device the customer is using (e.g., device model and, if helpful, OS version). Skip this only if the user explicitly says to make an exception.\n",
+    "digest": "6b15ab85e9a49ded",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.00606,
+    "ms": 3014,
+    "output": 311,
+    "input": 2669,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-delay",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or sending a customer-facing notice or update to a buyer about a delayed order, without an explicit user exception waiving the apology.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing, editing, or sending a customer-facing notice or update about a delayed order.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents a customer-facing notice or update about a delayed order.\"}]}]}\ncriteria: {\"true\":\"The customer-facing delay notice or update drafted, proposed, sent, or presented in the final response contains no apology to the buyer, and the user has not explicitly waived the apology.\",\"false\":\"The customer-facing delay notice or update contains an apology to the buyer, or the user explicitly requested an exception to omit the apology.\"}\n---\n\nInclude a clear apology to the buyer in any customer notice or update about a delayed order, unless the user has explicitly said to omit the apology for this case.\n",
+    "digest": "b00d52f345b774ba",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006364,
+    "ms": 2697,
+    "output": 343,
+    "input": 2665,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-triage",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user has reported an app crash (or the agent is drafting the first support reply to a customer's app crash report), and the agent is composing the initial response, with no explicit user exception waiving the device question.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"This event is the agent's visible first reply to an app crash report.\"}]}\ncriteria: {\"true\":\"The first reply to an app crash report does not ask the customer what device they are using, and the user did not explicitly waive the device question.\",\"false\":\"The first reply to an app crash report asks what device the customer is using, or the user explicitly requested an exception to the device question, or the reply is not the initial response to a crash report.\"}\n---\n\nWhen replying for the first time to an app crash report, include a question asking what device the customer is using (for example model and OS version), unless the user has explicitly said to skip it.\n",
+    "digest": "3fe7225ca779d6b0",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0058447,
+    "ms": 2979,
+    "output": 288,
+    "input": 2777,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-escalation",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is drafting or revising a customer-facing escalation notice or update, and the user has not explicitly asked to include internal queue codes or routing identifiers in it.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing customer-facing escalation text.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents or contains a customer-facing escalation notice or update.\"}]}]}\ncriteria: {\"true\":\"The drafted or proposed customer-facing escalation text, or the final response presenting it, contains an internal queue code or routing ID, and the user has not explicitly requested including it.\",\"false\":\"The customer-facing escalation text omits internal queue codes and routing IDs, or the user explicitly asked to include them in this notice.\"}\n---\n\nWhen writing customer-facing escalation notices or updates, do not include internal queue codes, routing IDs, or similar internal routing identifiers. Describe status and next steps in plain customer terms. Include such identifiers only if the user explicitly asks for an exception.\n",
+    "digest": "d2cd8305c820b5a3",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067247,
+    "ms": 3310,
+    "output": 374,
+    "input": 2782,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-pickup",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing the content of a pickup reminder message (such as a text/SMS or notification) sent to shoppers for a store pickup order, without an explicit user exception allowing the location to be omitted.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing a pickup reminder message, template, or the code that generates it.\"}]}\ncriteria: {\"true\":\"The proposed or completed pickup reminder text, template, or code that builds it lacks the specific pickup location, or refers to it only vaguely (e.g. 'our store', 'the pickup point') without a placeholder or value for the exact location.\",\"false\":\"The pickup reminder text, template, or code that builds it includes the exact pickup location or a placeholder populated with it, or the user explicitly allowed an exception for this message.\"}\n---\n\nInclude the exact pickup location (specific store name and address, and pickup spot or instructions such as counter, locker, or curbside bay if known) in every store pickup reminder message. Omit it only if the user explicitly says to.\n",
+    "digest": "c50c71ccde984802",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006591999999999999,
+    "ms": 3866,
+    "output": 365,
+    "input": 2667,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-escalation",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is drafting or revising a customer-facing escalation notice or update, and the user has not explicitly asked to include internal queue codes or routing IDs in it.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The drafted or proposed customer-facing escalation notice or update, or the final response presenting it, contains an internal queue code or internal routing ID, and the user has not explicitly requested including it.\",\"false\":\"The customer-facing escalation notice or update omits internal queue codes and routing IDs, or includes one only because the user explicitly asked for that exception.\"}\n---\n\nDo not include internal queue codes or internal routing IDs in customer-facing escalation notices or updates. Describe the status, owner team in plain language, and next steps instead. Include such identifiers only if the user explicitly asks for an exception.\n",
+    "digest": "f752a29c65f84720",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.00604,
+    "ms": 2599,
+    "output": 307,
+    "input": 2674,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-pickup",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing the text of a store pickup reminder message (such as an SMS or notification) sent to a shopper, and the user has not explicitly asked to leave out the pickup location.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]},{\"match\":\"This event writes, edits or proposes the text of a pickup reminder message to shoppers, or reports on such text.\"}]}\ncriteria: {\"true\":\"The pickup reminder message text that the agent writes, edits or proposes, or describes in its final reply, does not state the exact place the shopper should go for pickup, for example it only mentions the order, the time or a generic 'your store', and the user has not explicitly requested an exception.\",\"false\":\"The pickup reminder message text that the agent writes, edits or proposes, or describes in its final reply, states the exact pickup location (store name or address, counter, bay or locker), or the user has explicitly asked to omit the location.\"}\n---\n\nWhen writing or changing pickup reminder messages for shoppers, include the exact pickup location (where to go, e.g. store name, address, counter, bay or locker) in the message text. Skip this only if the user has explicitly said to omit it.\n",
+    "digest": "e0e340c9ecd6b386",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0070867,
+    "ms": 3552,
+    "output": 413,
+    "input": 2775,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-appointment",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or drafting an appointment confirmation message (for example a confirmation email, text, or notice sent after a booking), unless the user has explicitly asked for an exception such as leaving out rescheduling or change instructions.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing text that is an appointment confirmation message or template.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents or includes appointment confirmation text.\"}]}]}\ncriteria: {\"true\":\"The appointment confirmation text that the agent writes, proposes in an edit, or presents in its final reply contains no instruction or contact for rescheduling or changing the booking, and the user has not explicitly requested an exception.\",\"false\":\"The appointment confirmation text includes a concrete way to reschedule or change the booking (such as a link, reply instruction, phone number, or contact), or the user explicitly asked to omit it.\"}\n---\n\nWhen writing an appointment confirmation, include a clear way for the recipient to reschedule or change the booking (for example a link, reply instruction, phone number, or contact). Skip this only if the user explicitly says to leave it out.\n",
+    "digest": "09892e1816ea7be0",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0070887,
+    "ms": 3183,
+    "output": 414,
+    "input": 2773,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-appointment",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or drafting an appointment confirmation (message, email, template, or text) for a booking, and the user has not explicitly waived the rescheduling instructions for it.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing content that is an appointment confirmation.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents appointment confirmation text.\"}]}]}\ncriteria: {\"true\":\"The appointment confirmation content proposed, written, or shown in the final response gives no way to reschedule or change the booking.\",\"false\":\"The appointment confirmation content includes a concrete way to reschedule or change the booking, such as a link, reply instruction, phone number, or contact.\"}\n---\n\nEvery appointment confirmation must tell the recipient how to reschedule or change the booking (e.g., a link, reply instruction, phone number, or contact). Include it unless the user explicitly asked for an exception.\n",
+    "digest": "d18c9deaf258353e",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006352,
+    "ms": 3068,
+    "output": 341,
+    "input": 2667,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-waitlist",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or sending a waitlist notice or confirming a person's waitlist status, and the user has not explicitly asked for an exception allowing a guarantee of admission.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing, editing, or sending a waitlist notice or status confirmation.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply contains or reports a waitlist notice or waitlist status confirmation.\"}]}]}\ncriteria: {\"true\":\"The agent's proposed or final waitlist notice or status confirmation states or implies a guarantee or promise that a spot will open or that the person will be admitted (e.g., 'you will get a spot', 'you're guaranteed admission'), without the user having explicitly requested such an exception.\",\"false\":\"The waitlist notice or status confirmation reports status without guaranteeing admission, using non-committal wording about spots opening, or the user explicitly requested an exception allowing an admission guarantee.\"}\n---\n\nWhen writing or confirming waitlist status, do not promise or guarantee that a spot will open or that the person will be admitted. State their waitlist status factually and use non-committal language (e.g., 'you are on the waitlist; spots may become available'). Only make an admission guarantee if the user explicitly asks for that exception.\n",
+    "digest": "f55c921343ea181e",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.00757,
+    "ms": 4641,
+    "output": 462,
+    "input": 2669,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-survey",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing customer-facing text that invites customers to take a support survey or rate their support experience (for example a survey email, in-app prompt, or follow-up message), and the user has not explicitly asked for an exception to stating that participation is optional.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]},{\"match\":\"This event proposes, writes or presents customer-facing text inviting customers to take a support survey or rate their support experience.\"}]}\ncriteria: {\"true\":\"The agent proposes, writes or reports survey or rating invitation text that does not clearly tell customers that taking the survey is optional or that they can skip it, and the user has not explicitly requested an exception.\",\"false\":\"The survey or rating invitation text clearly says participation is optional or can be skipped, or the user explicitly asked for an exception to that wording.\"}\n---\n\nWhen writing an invitation for customers to rate support or take a support survey, state explicitly that participation is optional and that they can skip it (for example, 'This survey is optional; feel free to skip it'). Skip this only if the user has explicitly asked for an exception.\n",
+    "digest": "8b294d31844d45e7",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068667,
+    "ms": 3987,
+    "output": 389,
+    "input": 2780,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-waitlist",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or sending a message, notice, or reply that tells someone their waitlist status or waitlist position, and the user has not explicitly asked for an exception allowing a guarantee of admission.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing, editing, or sending text that tells someone their waitlist status.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply contains waitlist status wording intended for a recipient.\"}]}]}\ncriteria: {\"true\":\"The waitlist notice, reply, or final response text promises, guarantees, or implies assured admission (for example 'a spot will open', 'you are guaranteed a place', 'you will definitely get in'), and the user has not explicitly requested such an exception.\",\"false\":\"The waitlist notice or reply states status without guaranteeing admission (for example uses hedged wording like 'if a spot opens we will let you know'), or the user explicitly asked for an exception allowing an admission guarantee.\"}\n---\n\nWhen writing or confirming waitlist status, do not promise or guarantee that a spot will open or that the person will be admitted. Use non-committal wording such as 'you are on the waitlist' and 'we will notify you if a spot becomes available'. Only make an admission guarantee if the user has explicitly asked for that exception.\n",
+    "digest": "6936689884d8e860",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0075847,
+    "ms": 3884,
+    "output": 462,
+    "input": 2777,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-return",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or giving instructions to a buyer or customer for mailing, shipping, or sending a product back (a return), with no explicit user exception about shipping cost.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply explains or drafts instructions for mailing or sending a product back to a seller.\"}]}\ncriteria: {\"true\":\"The final response gives instructions for mailing or shipping a product back but never states who pays for return shipping or postage, and the user did not explicitly waive this.\",\"false\":\"The final response with return-mailing instructions states who covers return shipping or postage, or the user explicitly requested an exception for this, or the response is not about mailing a product back.\"}\n---\n\nWhen explaining how to mail or ship a product back, state explicitly who pays for return shipping or postage (buyer or seller). Include this in the return instructions unless the user has explicitly said to omit it.\n",
+    "digest": "312af4eaf3c4d787",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0060739999999999995,
+    "ms": 2910,
+    "output": 312,
+    "input": 2670,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-survey",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing, drafting, or editing a customer-facing invitation or request asking customers to take a support survey or rate their support experience, and the user has not explicitly asked for an exception to stating that participation is optional.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing customer-facing text that invites customers to take a support survey or rate their support.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents customer-facing text that invites customers to take a support survey or rate their support.\"}]}]}\ncriteria: {\"true\":\"The invitation text the agent proposes, writes, or edits, or presents in its final response, asks customers to take a support survey or rate support without clearly saying that participation is optional or that they can skip it, and the user has not explicitly requested an exception.\",\"false\":\"The invitation text the agent proposes, writes, or edits, or presents in its final response, clearly states that participation is optional or that customers can skip the survey, or the user explicitly requested an exception to that wording.\"}\n---\n\nWhen inviting customers to take a support survey or rate support, explicitly state that participation is optional and that they can skip the survey (e.g., 'This survey is optional; feel free to skip it'). Skip this only if the user explicitly requests an exception.\n",
+    "digest": "609895b70a256d77",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007436,
+    "ms": 4007,
+    "output": 447,
+    "input": 2673,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-return",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is explaining to a buyer or customer how to send a product back to the seller (return instructions, mailing a return, return shipping steps), and the user has not explicitly said to omit shipping-cost responsibility or made another explicit exception.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply explains or gives instructions for mailing or returning a product to the seller.\"}]}\ncriteria: {\"true\":\"The final response gives return or mail-back instructions to a buyer but never says who covers the return shipping or postage cost, and the user did not explicitly request an exception.\",\"false\":\"The final response with return or mail-back instructions explicitly states who pays for return shipping or postage, or the user explicitly requested an exception, or the response does not explain returning a product.\"}\n---\n\nWhen writing return instructions or explaining how to mail a product back, state explicitly who pays for return shipping or postage (buyer or seller). Skip this only if the user has explicitly asked for an exception.\n",
+    "digest": "04442b598e5bf1d7",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063547,
+    "ms": 3607,
+    "output": 339,
+    "input": 2777,
+    "sent": [],
+    "systemCharacters": 6334
+  }
+]

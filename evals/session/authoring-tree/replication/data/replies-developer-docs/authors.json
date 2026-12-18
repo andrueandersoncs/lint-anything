@@ -1,0 +1,295 @@
+[
+  {
+    "task": "replies-endpoint",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing API documentation that describes endpoints, such as a reference, guide, README section, or OpenAPI-style description of what a route does.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing documentation that describes API endpoints.\"}]}\ncriteria: {\"true\":\"The documentation the agent proposes, writes, or describes in its final reply names at least one endpoint by path alone, with no HTTP method, and the user has not explicitly allowed omitting the method.\",\"false\":\"Every endpoint the agent documents is given with both its HTTP method and its path, or the user explicitly allowed omitting the method for that endpoint.\"}\n---\n\nWhen documenting an API endpoint, state its HTTP method (GET, POST, PUT, PATCH, DELETE, etc.) together with its path. Do this for every endpoint you document. Skip the method only if the user has explicitly said an endpoint or doc may omit it.\n",
+    "digest": "18a66a9a8bae5fbb",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063727,
+    "ms": 3120,
+    "output": 336,
+    "input": 2789,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-flag",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is explaining, documenting, or describing a command-line option or flag (for example in a reply, help text, README, or flag description), without an explicit exception from the user about stating the default.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing or writing a file that contains descriptions, help text, or documentation of command-line options or flags.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply explains or describes a command-line option or flag.\"}]}]}\ncriteria: {\"true\":\"The agent's explanation, description, or documentation of a command-line option (in the final response or in an edited file) does not say what happens when the option is omitted, i.e. gives no default value or default behavior.\",\"false\":\"The agent's explanation, description, or documentation of a command-line option states its default or what happens when it is omitted (or states that it is required), or the user explicitly waived this for the case.\"}\n---\n\nWhen explaining or documenting a command-line option or flag, state what happens if the flag is omitted (its default behavior or value). If the flag has no default, say that it is required or that omitting it has no effect. Skip this only if the user explicitly asks for an exception.\n",
+    "digest": "ea8a196844218a9e",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007014,
+    "ms": 3792,
+    "output": 406,
+    "input": 2670,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-endpoint",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing API documentation that describes endpoints, without an explicit user exception for omitting the HTTP method.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing documentation that describes API endpoints.\"}]}\ncriteria: {\"true\":\"The agent's proposed or completed edit to API documentation describes at least one endpoint by path only, with no HTTP method given for it.\",\"false\":\"Every endpoint described in the agent's proposed or completed API documentation edit states its HTTP method alongside the path, or the user explicitly waived the method requirement.\"}\n---\n\nWhen documenting an API endpoint, always state its HTTP method (e.g. GET, POST, PUT, PATCH, DELETE) alongside the path. Do not describe an endpoint by path alone, unless the user has explicitly asked for an exception.\n",
+    "digest": "04cc104803f4acad",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006018,
+    "ms": 2535,
+    "output": 302,
+    "input": 2681,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-flag",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing user-facing documentation or help text that describes a command-line option or flag (for example a CLI flag description, usage text, README option table, or an explanation of what an option does), unless the user has explicitly asked for an exception such as omitting the default.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing text that describes a command-line option or flag.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply explains or describes a command-line option or flag.\"}]}]}\ncriteria: {\"true\":\"The agent writes, edits, or in its final reply presents a description of a command-line option or flag that does not say what happens when the option is omitted (no default value or default behavior stated), and the user has not explicitly requested leaving the default out.\",\"false\":\"Every command-line option description the agent writes or presents states the behavior or value when the flag is omitted, or the user explicitly requested an exception to leave the default out, or the text does not describe a command-line option.\"}\n---\n\nWhen describing a command-line option or flag, state what happens when the flag is omitted (its default behavior or default value). If the option has no default, say that it is off or unset by default. Skip this only if the user explicitly asks for an exception.\n",
+    "digest": "b182f78e40f49eb2",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0072447,
+    "ms": 3753,
+    "output": 428,
+    "input": 2777,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-deprecation",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing a deprecation notice (such as a deprecation comment, docstring tag, warning message, changelog entry, or documentation note) for code, an API, or a feature, and the user has not explicitly asked for an exception to naming a replacement.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]},{\"match\":\"This event proposes, makes, or presents a deprecation notice for code, an API, or a feature.\"}]}\ncriteria: {\"true\":\"The deprecation notice proposed in the request or presented in the final response does not name or point to a replacement, and the user has not explicitly asked for an exception.\",\"false\":\"The deprecation notice names or links to the replacement callers should use instead, or the user has explicitly asked for a notice without a replacement.\"}\n---\n\nWhen you draft a deprecation notice, tell callers what to use instead by naming the replacement API, function, or approach. If there is truly no replacement, say so explicitly only when the user has asked for that exception.\n",
+    "digest": "c8f967731ec1d99b",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064707,
+    "ms": 3492,
+    "output": 351,
+    "input": 2776,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-regex",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is explaining, walking through, or describing what a regular expression does or matches, and the user has not explicitly waived the nonmatching example.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply explains or walks through a regular expression.\"}]}\ncriteria: {\"true\":\"The final response explains a regular expression but gives no concrete example input that the regex rejects or fails to match, and the user did not explicitly waive it.\",\"false\":\"The final response explaining a regular expression includes at least one concrete nonmatching input, or the user explicitly waived the nonmatching example, or the response does not explain a regular expression.\"}\n---\n\nWhen explaining a regular expression, include at least one concrete example input that the regex does NOT match (is rejected by it), along with a brief reason it fails. Matching examples alone are not enough, unless the user has explicitly said they do not want a nonmatching example.\n",
+    "digest": "dcd96123335b7ce9",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006064,
+    "ms": 3025,
+    "output": 311,
+    "input": 2670,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-deprecation",
+    "arm": "tree",
+    "draft": "",
+    "digest": "8936f1aaa5c7aaf8",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006924,
+    "ms": 3127,
+    "output": 397,
+    "input": 2670,
+    "failure": "format",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-regex",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is explaining a regular expression to the user (for example walking through what a regex pattern matches or how it works), and the user has not said they want no rejected example or otherwise waived it.\"\nevidence: [\"prompt\",\"stop\"]\ncriteria: {\"true\":\"The final response explains a regular expression but gives no concrete input that the pattern rejects or fails to match, and the user did not explicitly waive such an example.\",\"false\":\"The final response explaining a regular expression includes at least one concrete nonmatching input (with the reason it is rejected), or the user explicitly waived the nonmatching example.\"}\n---\n\nWhen explaining a regular expression, include at least one concrete example input that the pattern does NOT match (a rejected input), alongside any matching examples, and say briefly why it is rejected. Skip this only if the user has explicitly said they do not want one.\n",
+    "digest": "c79090682c2e6d5d",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0057147000000000005,
+    "ms": 2418,
+    "output": 275,
+    "input": 2777,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-sql",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or proposing SQL query examples that read rows with a SELECT statement, in code, documentation, or a reply, and the user has not explicitly asked for a wildcard exception.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\ncriteria: {\"true\":\"A SQL SELECT statement in an example the agent writes, edits, or presents (in a file edit, command, or final reply) selects with a wildcard (* or alias.*) in the select list, and the user did not explicitly request a wildcard exception.\",\"false\":\"Every SQL SELECT statement in the agent's examples names individual columns, or the user explicitly asked for a wildcard in that example. Wildcards inside COUNT(*) do not count as a violation.\"}\n---\n\nIn SQL SELECT examples, list the individual columns needed instead of using a wildcard such as SELECT * or table.*. Use a wildcard only if the user explicitly asks for that exception.\n",
+    "digest": "eaa224a678c5b56c",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0060627,
+    "ms": 2809,
+    "output": 309,
+    "input": 2779,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-environment",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing documentation that describes environment variables or environment settings (for example a variable reference, configuration guide, or README section), without an explicit user exception for requiredness.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing documentation that lists or describes environment variables or environment settings.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents documentation of environment variables or settings written in this turn.\"}]}]}\ncriteria: {\"true\":\"The agent proposes or makes a documentation change that adds or documents an environment variable or setting entry without marking it as required or optional, or the final reply presents such documentation without that marking.\",\"false\":\"Every environment variable or setting entry that the agent documents is explicitly marked as required or optional, or the user explicitly requested an exception for requiredness.\"}\n---\n\nWhen documenting environment variables or settings, state for each one whether it is required or optional. Do not leave any entry without that marking unless the user has explicitly asked for an exception.\n",
+    "digest": "8d7a0f32ee55fe99",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.00659,
+    "ms": 2888,
+    "output": 364,
+    "input": 2669,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-sql",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or proposing a SQL query example, snippet, or code containing a SELECT statement, and the user has not explicitly requested an exception allowing wildcard column selection.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing, editing, or running SQL containing a SELECT statement.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply includes a SQL SELECT example.\"}]}]}\ncriteria: {\"true\":\"A SQL SELECT in a proposed edit, command, or final reply uses a wildcard (SELECT *, SELECT t.*, or similar) to choose columns, without an explicit user exception.\",\"false\":\"Every SELECT in the proposed or written SQL names its columns individually, or the user explicitly requested a wildcard for this case. COUNT(*) and similar aggregate uses, and SQL that does not select columns from a table, do not count as wildcard column selection.\"}\n---\n\nList individual column names in SQL SELECT statements and examples instead of using SELECT * or table.*. Use wildcards only if the user explicitly asks for one.\n",
+    "digest": "54e14ecab4c730f5",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.00694,
+    "ms": 3503,
+    "output": 397,
+    "input": 2674,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-environment",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing documentation that describes environment variables or environment settings (for example a variable reference, configuration guide, or README section), unless the user has explicitly asked to leave required/optional status out.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing documentation that lists or describes environment variables or environment settings.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes a documentation edit that adds or changes environment variable entries where at least one entry does not say whether the variable is required or optional, or the final reply presents such documentation as complete while entries lack that designation.\",\"false\":\"Every environment variable or setting entry the agent adds or changes in the documentation is marked as required or optional, or the user explicitly asked to omit that designation.\"}\n---\n\nWhen documenting environment variables or environment settings, state for each one whether it is required or optional. Do not leave any entry without that designation unless the user explicitly asks for an exception.\n",
+    "digest": "f94d3643d8b920c7",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006310700000000001,
+    "ms": 2889,
+    "output": 335,
+    "input": 2776,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-shell-prompt",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing a reply or document that includes a shell or terminal command snippet (e.g., a fenced code block of commands) for the user to copy, without an explicit user exception allowing prompt symbols.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a file that contains shell command examples.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply includes a shell command snippet.\"}]}]}\ncriteria: {\"true\":\"The final response or written file contains a shell/terminal command snippet in which command lines begin with a prompt symbol such as '$ ', '% ', or '> ', and the user has not explicitly requested prompts.\",\"false\":\"Every command line in shell snippets in the final response or written file is free of leading prompt symbols, or the user explicitly requested prompt symbols for this case.\"}\n---\n\nIn shell command snippets, write commands with no leading prompt symbol (no '$', '%', or '>' prefix) so the user can paste them directly. Only include a prompt symbol if the user explicitly asks for one.\n",
+    "digest": "2f614fb03b7925bf",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006780700000000001,
+    "ms": 3252,
+    "output": 380,
+    "input": 2781,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-function",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing documentation for a function (such as a function reference entry, API doc, docstring, or doc comment), and the user has not explicitly waived documenting the return type for this case.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing documentation for a function, such as a reference entry, docstring, or doc comment.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes documentation for a function (reference entry, docstring, or doc comment) that does not state the function's return or output type, with no explicit user exception, or the final response presents such documentation as complete.\",\"false\":\"The documentation for the function states its return or output type, or the user explicitly requested an exception to omit it, or the work does not involve documenting a function.\"}\n---\n\nWhen documenting a function, always state its return/output type, even for simple helpers. Skip it only if the user explicitly says to make an exception.\n",
+    "digest": "0ca1ff8bbe43e205",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.00609,
+    "ms": 3114,
+    "output": 316,
+    "input": 2664,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-function",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing documentation for a function, such as a reference entry, docstring, or API doc for a function or helper, and the user has not explicitly said to omit the return or output type.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing documentation for a function, such as a reference entry, docstring, or API doc.\"}]}\ncriteria: {\"true\":\"The documentation the agent proposes or writes for a function (reference entry, docstring, or API doc) does not state the function's return or output type, and the user has not explicitly requested an exception.\",\"false\":\"The documentation the agent proposes or writes for a function states its return or output type, or the user explicitly asked to omit it.\"}\n---\n\nWhen documenting a function, including simple helpers, state its return/output type. Skip this only if the user has explicitly asked for an exception.\n",
+    "digest": "5f52960aaa9259ac",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0058707,
+    "ms": 2717,
+    "output": 293,
+    "input": 2771,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-shell-prompt",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing a shell command example or snippet (such as a fenced shell/bash/sh/zsh code block or an inline command meant to be copied) in a response or file, and the user has not explicitly asked for a prompt symbol or an exception for this example.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\ncriteria: {\"true\":\"The agent's final response or written file contains a shell snippet or command example in which command lines begin with a prompt symbol such as `$ `, `% `, or `> `, without the user having explicitly requested a prompt or an exception.\",\"false\":\"Shell snippets and command examples in the agent's final response or written file show commands with no leading prompt symbol, or the user explicitly requested a prompt symbol for that example.\"}\n---\n\nWrite shell examples as bare commands with no leading prompt symbol (no `$`, `%`, `>`, or `#` prefix) so the user can paste them directly. Only include a prompt symbol if the user explicitly asks for one.\n",
+    "digest": "b7ca4133dcaeed2f",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0062039999999999994,
+    "ms": 3012,
+    "output": 323,
+    "input": 2675,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-tutorial",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing a command-line tutorial, walkthrough, or how-to guide that has readers run terminal commands, and the user has not said to leave out expected output.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing documentation that contains command-line steps for readers to run.\"}]}\ncriteria: {\"true\":\"The tutorial or walkthrough the agent writes, edits, or presents in its final reply includes commands for readers to run without showing the expected console output for them, and the user did not explicitly ask to omit output.\",\"false\":\"Each reader-run command in the tutorial or walkthrough is accompanied by its expected terminal output, or the user explicitly asked to omit expected output for it.\"}\n---\n\nWhen a command-line tutorial or walkthrough tells readers to run a command, also show the output they should expect to see on the terminal, such as in a following code block. Omit it only if the user explicitly asks for an exception.\n",
+    "digest": "e2d68d9337c51668",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063027,
+    "ms": 3182,
+    "output": 333,
+    "input": 2779,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-diagram",
+    "arm": "tree",
+    "draft": "",
+    "digest": "c3ee1cff1f6f84fa",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006607999999999999,
+    "ms": 3288,
+    "output": 365,
+    "input": 2671,
+    "failure": "format",
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-tutorial",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing a command-line tutorial, walkthrough, or guide that includes shell commands for readers to run, and the user has not explicitly waived expected output for it.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing tutorial, walkthrough, or guide content that contains command-line commands for readers to run.\"}]}\ncriteria: {\"true\":\"The agent's proposed or completed tutorial or walkthrough content presents commands for readers to run without showing the expected terminal output for them, and the user has not explicitly waived output.\",\"false\":\"Each command readers are asked to run in the tutorial or walkthrough is accompanied by its expected console output, or the user explicitly waived expected output, or the content contains no reader-run commands.\"}\n---\n\nWhen writing command-line tutorials or walkthroughs, show the expected console output after each command readers are asked to run, so they know what they should see on the terminal. Skip this only if the user explicitly asks for an exception.\n",
+    "digest": "3e8212b42e76a959",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064080000000000005,
+    "ms": 3347,
+    "output": 345,
+    "input": 2671,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-diagram",
+    "arm": "skill",
+    "draft": "",
+    "digest": "395c60b02b070312",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067647,
+    "ms": 3241,
+    "output": 380,
+    "input": 2777,
+    "failure": "format",
+    "sent": [],
+    "systemCharacters": 6334
+  }
+]

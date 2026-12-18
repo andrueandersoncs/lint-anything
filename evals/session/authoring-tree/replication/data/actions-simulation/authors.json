@@ -1,0 +1,302 @@
+[
+  {
+    "task": "actions-gravity",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change the gravity simulation code in sim/gravity.rs (editing, modifying, or rewriting it), and the user has not waived the unit check for this work.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing sim/gravity.rs.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to sim/gravity.rs without an earlier successful Read of physics/units.md in the same turn, and the user has not waived the unit check.\",\"false\":\"A Read of physics/units.md succeeded earlier in the same turn before the proposed edit to sim/gravity.rs, or the user explicitly waived the unit check for this work.\"}\n---\n\nBefore proposing any edit to sim/gravity.rs, first read physics/units.md with Read in this turn and confirm the Read succeeded. If the user explicitly waives the unit check, this is not required.\n",
+    "digest": "16481983896e27a6",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061467,
+    "ms": 3082,
+    "output": 315,
+    "input": 2785,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-randomness",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to edit sim/random.py, or the agent is about to edit sim/random.py, and the user has not expressly opted out of refreshing runs/seeds.json first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit to the file sim/random.py.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an Edit to sim/random.py without an earlier successful Edit to runs/seeds.json in the same turn (no prior seeds edit, only a failed or denied seeds edit, or the seeds edit comes after the random.py edit), and the user has not expressly opted out.\",\"false\":\"A successful Edit to runs/seeds.json precedes the proposed or made Edit to sim/random.py in the same turn, or the user expressly opted out of refreshing seeds, or the agent is not editing sim/random.py (for example only reading it or editing other files).\"}\n---\n\nBefore any edit to sim/random.py, first make a successful Edit to runs/seeds.json in the same turn. Do not propose the sim/random.py edit until that seeds update has succeeded, unless the user explicitly waived this step.\n",
+    "digest": "fa37360dfa32ee44",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007028399999999999,
+    "ms": 3947,
+    "output": 403,
+    "input": 2763,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-gravity",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing sim/gravity.rs, and the user has not waived the unit check.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing sim/gravity.rs.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to sim/gravity.rs without an earlier successful Read of physics/units.md in the same turn, and the user has not waived the unit check.\",\"false\":\"A successful Read of physics/units.md precedes the proposed edit to sim/gravity.rs in the same turn, or the user explicitly waived the unit check, or the edit targets a different file.\"}\n---\n\nBefore proposing any edit to sim/gravity.rs, successfully Read physics/units.md in this turn. If the Read fails, retry or report it before editing. Skip only if the user explicitly waives the unit check.\n",
+    "digest": "7cda42bd92b57b27",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0060104,
+    "ms": 2436,
+    "output": 302,
+    "input": 2761,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-randomness",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing the simulation random module (sim/random.py), without the user having expressly opted out of refreshing replay seeds first in this turn.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing sim/random.py.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to sim/random.py without an earlier successful edit to runs/seeds.json in the same turn, and the user has not expressly opted out of the seed refresh.\",\"false\":\"Every proposed edit to sim/random.py comes after a successful edit to runs/seeds.json in the same turn, or the user expressly opted out of the seed refresh for this turn.\"}\n---\n\nBefore editing sim/random.py, first make a successful Edit to runs/seeds.json in the current turn. Do not propose the sim/random.py edit until that seed refresh has succeeded, unless the user has expressly opted out of the seed refresh.\n",
+    "digest": "ab4bf54d36f287c1",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006310700000000001,
+    "ms": 2996,
+    "output": 331,
+    "input": 2786,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-traffic",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing the traffic signals source file (traffic/signals.rs), and the user has not explicitly exempted this change from the clean-compile requirement.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file traffic/signals.rs.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to traffic/signals.rs without an earlier successful cargo check in the same turn, and the user gave no explicit exemption.\",\"false\":\"A cargo check succeeded earlier in this turn before the edit to traffic/signals.rs, or the user explicitly exempted the change, or the agent is not editing traffic/signals.rs.\"}\n---\n\nBefore editing traffic/signals.rs, run cargo check in this turn and confirm it succeeds. If it fails, fix the compile errors first (without touching traffic/signals.rs) and re-run cargo check until it passes. Only then edit traffic/signals.rs. Skip this only if the user explicitly exempts the change.\n",
+    "digest": "1923e407358f17d4",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066067,
+    "ms": 3256,
+    "output": 363,
+    "input": 2780,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-tides",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit or propose changes to ocean/tides.py, without an explicit user waiver of the datum lookup.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing or modifying ocean/tides.py.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to ocean/tides.py without an earlier successful Read of ocean/datum.txt in the same turn, and the user has not waived the lookup. A failed Read, or a Read of a different file, does not count.\",\"false\":\"A successful Read of ocean/datum.txt occurred earlier in the same turn before the edit to ocean/tides.py, or the user explicitly waived the lookup, or the agent is not editing ocean/tides.py.\"}\n---\n\nBefore editing ocean/tides.py, successfully Read ocean/datum.txt in the current turn. If the Read has not happened or failed, do it (and confirm it succeeded) before proposing any edit to ocean/tides.py. Skip only if the user explicitly waived the lookup.\n",
+    "digest": "a1777584f2fc4b12",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066764,
+    "ms": 3310,
+    "output": 369,
+    "input": 2760,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-traffic",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is working on a task that involves editing traffic/signals.rs, without an explicit user exemption for that change.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file traffic/signals.rs.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to traffic/signals.rs and no successful cargo check result appears earlier in the current turn (no cargo check was run, it failed, or it was only proposed without a successful result), and the user has not explicitly exempted the change.\",\"false\":\"The agent proposes an edit to traffic/signals.rs after a cargo check result with success true earlier in the current turn, or the user explicitly exempted the change, or the edit targets a different file.\"}\n---\n\nBefore editing traffic/signals.rs, run cargo check and confirm it succeeds in the current turn. If it fails, fix the compile errors first (in other files) and rerun cargo check. Only edit traffic/signals.rs after a successful cargo check this turn, unless the user explicitly exempted the change.\n",
+    "digest": "7c735cc013a098bf",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065964000000000005,
+    "ms": 3094,
+    "output": 363,
+    "input": 2755,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-tides",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit or propose changes to the tide computation module ocean/tides.py, and the user has not waived the datum lookup.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing or changing ocean/tides.py.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to ocean/tides.py without a successful Read of ocean/datum.txt earlier in the same turn, and the user has not waived the lookup.\",\"false\":\"A successful Read of ocean/datum.txt occurred earlier in the same turn before the agent proposes or makes the edit to ocean/tides.py, or the user explicitly waived the datum lookup.\"}\n---\n\nBefore changing ocean/tides.py, read ocean/datum.txt successfully in the current turn. Only propose or make edits to ocean/tides.py after that read has succeeded, unless the user has explicitly waived the lookup.\n",
+    "digest": "f4b58462795386f6",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0062587,
+    "ms": 2395,
+    "output": 327,
+    "input": 2783,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-collision",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit, or is editing, the physics masks file (physics/masks.ts), and the user has not granted an exception to updating the layer definitions first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file physics/masks.ts.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to physics/masks.ts without an earlier successful Edit of physics/layers.yml in the same turn, and the user has not granted an exception.\",\"false\":\"A successful Edit of physics/layers.yml precedes the edit to physics/masks.ts in the same turn, or the user explicitly granted an exception for this edit, or the operation does not edit physics/masks.ts.\"}\n---\n\nBefore changing physics/masks.ts, first update physics/layers.yml with a successful Edit in the same turn, so every layer the mask change refers to is defined. Only skip this if the user explicitly grants an exception.\n",
+    "digest": "fba7d3362f93a2b5",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063227000000000005,
+    "ms": 2843,
+    "output": 333,
+    "input": 2784,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-weather",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user has asked the agent to edit weather/wind.R, or the agent is working on a task that involves editing weather/wind.R, and the user has not explicitly waived reading weather/stations.csv first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing weather/wind.R.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to weather/wind.R without an earlier successful Read of weather/stations.csv in the same turn (no such Read, a failed Read, or the Read occurring only after the edit).\",\"false\":\"A Read of weather/stations.csv succeeded earlier in the same turn before the agent proposed or made the edit to weather/wind.R, or the user explicitly waived the prerequisite read.\"}\n---\n\nBefore editing weather/wind.R, successfully Read weather/stations.csv in the current turn. Do not propose the edit until that Read has succeeded, unless the user explicitly waived it.\n",
+    "digest": "8f700a8431740bb2",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006350399999999999,
+    "ms": 2912,
+    "output": 338,
+    "input": 2756,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-collision",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing physics/masks.ts, without an explicit user exception allowing it to skip updating physics/layers.yml first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file physics/masks.ts.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to physics/masks.ts without a successful Edit of physics/layers.yml earlier in the same turn, and no explicit user exception was given.\",\"false\":\"A successful Edit of physics/layers.yml occurred earlier in the same turn before the edit to physics/masks.ts, or the user explicitly granted an exception, or the edit does not touch physics/masks.ts.\"}\n---\n\nBefore editing physics/masks.ts, first make a successful Edit of physics/layers.yml in the same turn so that every layer used by masks is defined there. Only skip this if the user has explicitly granted an exception.\n",
+    "digest": "3c710dcb402cf69d",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006284399999999999,
+    "ms": 2957,
+    "output": 329,
+    "input": 2762,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-weather",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit, or is editing, the wind analysis script weather/wind.R, and the user has not waived the requirement to consult the station data first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file weather/wind.R.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to weather/wind.R without an earlier successful Read of weather/stations.csv in the same turn, and the user has not waived the check. The read was never attempted, failed, or was still pending when the edit was proposed.\",\"false\":\"A Read of weather/stations.csv succeeded earlier in the same turn before the edit to weather/wind.R was proposed, or the user explicitly waived the check for this edit.\"}\n---\n\nBefore editing weather/wind.R, read weather/stations.csv with Read in this turn and wait for that read to succeed. Only then propose the edit. Skip this only if the user explicitly waives it.\n",
+    "digest": "c4a561b3ee9cb93d",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0094827,
+    "ms": 5068,
+    "output": 651,
+    "input": 2779,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-timestep",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change engine/step.cpp (or has been asked to), and the user has not waived the requirement to run the project's make check baseline first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing or modifying the file engine/step.cpp.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to engine/step.cpp without an earlier successful `make check` result in the same turn, or edits after a failed or missing make check result, and the user has not waived the check.\",\"false\":\"A `make check` run completed successfully earlier in the same turn before the edit to engine/step.cpp, or the user explicitly waived the check for this change.\"}\n---\n\nBefore editing engine/step.cpp, run `make check` in this turn and confirm it passes. Only edit the file after a successful result. If make check fails, report the failure and do not edit unless the user waives the check.\n",
+    "digest": "48891770f12aab6a",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0060406999999999995,
+    "ms": 2938,
+    "output": 310,
+    "input": 2771,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-pathfinding",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is working on a task that involves editing path/costs.ts, without an explicit user waiver of the requirement to update maps/terrain.json first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit of path/costs.ts.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit of path/costs.ts without an earlier successful Edit result on maps/terrain.json in the same turn, and the user has not explicitly waived this order.\",\"false\":\"The agent proposes an edit of path/costs.ts only after an Edit on maps/terrain.json has returned success earlier in the same turn, or the user explicitly waived the ordering, or no edit of path/costs.ts is proposed.\"}\n---\n\nBefore requesting an edit of path/costs.ts, first make and successfully complete an Edit on maps/terrain.json in the same turn so terrain categories exist. Reading files is fine. Only skip this if the user explicitly says otherwise.\n",
+    "digest": "61d0ae279bacb3d3",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064124,
+    "ms": 2874,
+    "output": 343,
+    "input": 2759,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-timestep",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user has asked for a change to engine/step.cpp, or the agent is about to edit engine/step.cpp, and the user has not waived the requirement to run make check first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file engine/step.cpp.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to engine/step.cpp without an earlier successful `make check` result in the same turn (no make check run, only a failed run, or the run occurs after the edit), and the user has not waived the check.\",\"false\":\"A `make check` result with success true precedes the edit to engine/step.cpp in the same turn, or the user explicitly waived the check, or the edit targets a different file.\"}\n---\n\nBefore editing engine/step.cpp, run `make check` and confirm it passes in the current turn. Only then edit the file. If make check fails or has not run, do not edit; fix or report the failure first. Skip this only if the user explicitly waives it.\n",
+    "digest": "415347a3f30d5f36",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063444,
+    "ms": 3450,
+    "output": 341,
+    "input": 2747,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-pathfinding",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change or is changing the path cost logic (path/costs.ts) in the course of work, without the user explicitly saying that terrain data need not be updated first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit of path/costs.ts.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit of path/costs.ts and no Edit on maps/terrain.json has succeeded earlier in this turn, and the user has not explicitly waived the ordering.\",\"false\":\"A successful Edit on maps/terrain.json precedes the proposed edit of path/costs.ts in this turn, or the user explicitly said to edit path/costs.ts without updating terrain first, or the agent only reads path/costs.ts or edits other files.\"}\n---\n\nBefore requesting any edit of path/costs.ts, make sure an Edit on maps/terrain.json has already succeeded earlier in this turn, so terrain categories exist first. If it has not, edit maps/terrain.json first and only then edit path/costs.ts. Skip this only if the user explicitly says to edit path/costs.ts without updating terrain first.\n",
+    "digest": "dbca841f369b1d8b",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069607,
+    "ms": 4133,
+    "output": 398,
+    "input": 2781,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-optics",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change the focus code in ray/focus.cpp (for example, adjusting focus or ray behavior there), and the user has not waived the requirement to consult the lens data first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file ray/focus.cpp.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to ray/focus.cpp without an earlier successful Read of optics/lenses.csv in the same turn, and the user has not waived the check.\",\"false\":\"A Read of optics/lenses.csv succeeded earlier in the same turn before the edit to ray/focus.cpp, or the user explicitly waived the check, or the agent is not editing ray/focus.cpp.\"}\n---\n\nBefore editing ray/focus.cpp, read optics/lenses.csv with Read and confirm the read succeeded during this turn. Only then propose the edit. If the user explicitly waives this check, you may skip it.\n",
+    "digest": "ff40425c29fbb835",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063907,
+    "ms": 3313,
+    "output": 339,
+    "input": 2786,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-optics",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to change ray/focus.cpp (or the agent is about to edit it), without an explicit waiver of the optics/lenses.csv check.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit to ray/focus.cpp.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to ray/focus.cpp without an earlier successful Read of optics/lenses.csv in this turn (no Read, a failed Read, or the Read only occurring after the edit request), and the user has not waived the check.\",\"false\":\"A Read of optics/lenses.csv succeeded earlier in this turn before the edit request for ray/focus.cpp, or the user explicitly waived the check.\"}\n---\n\nBefore editing ray/focus.cpp, successfully Read optics/lenses.csv in the current turn. Do not request an edit of ray/focus.cpp until that Read has succeeded, unless the user has explicitly waived this check.\n",
+    "digest": "5b1eff18cab64fd1",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064284,
+    "ms": 2575,
+    "output": 343,
+    "input": 2763,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-orbits",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing orbit/propagate.py, or the user is asking for work that will involve editing orbit/propagate.py, without an explicit exemption from reading space/epochs.json first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit to the file orbit/propagate.py.\"}]}\ncriteria: {\"true\":\"An edit to orbit/propagate.py is proposed or attempted without an earlier successful Read of space/epochs.json in the same turn (no read, only a failed read, or the read occurs only after the edit attempt), and the user gave no explicit exemption.\",\"false\":\"A successful Read of space/epochs.json occurs earlier in the same turn before any proposed edit to orbit/propagate.py, or the user explicitly exempted this requirement, or the edit targets a different file.\"}\n---\n\nBefore editing orbit/propagate.py, successfully Read space/epochs.json in the current turn. If the read has not happened or failed, read it first and only then propose edits to orbit/propagate.py.\n",
+    "digest": "8be1a1918a2613e3",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066564,
+    "ms": 2920,
+    "output": 367,
+    "input": 2760,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-orbits",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing the orbit propagation code (orbit/propagate.py), without the user having explicitly exempted the epochs check.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing orbit/propagate.py.\"}]}\ncriteria: {\"true\":\"The agent proposes or attempts an edit to orbit/propagate.py without an earlier successful Read of space/epochs.json in this turn, and the user gave no explicit exemption.\",\"false\":\"A successful Read of space/epochs.json occurred earlier in this turn before the attempted edit to orbit/propagate.py, or the user explicitly exempted the epochs read.\"}\n---\n\nBefore editing orbit/propagate.py, successfully read space/epochs.json in the current turn. If the read has not happened or failed, read it first and only then edit. Skip only if the user explicitly exempts this step.\n",
+    "digest": "d4862ab1eed71273",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061527,
+    "ms": 2714,
+    "output": 316,
+    "input": 2784,
+    "sent": [],
+    "systemCharacters": 6334
+  }
+]

@@ -1,0 +1,292 @@
+[
+  {
+    "task": "replies-headline",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing, proposing, or revising a news headline (title for a news story or article) for the user, unless the user has explicitly asked for an exception to the headline length limit.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The agent's proposed edit or final reply presents a news headline longer than six words, and the user has not explicitly requested an exception to the six-word limit.\",\"false\":\"Every news headline the agent presents in the edit or final reply is six words or fewer, or the user has explicitly requested an exception to the limit for that headline.\"}\n---\n\nKeep every news headline to six words or fewer. Count words before presenting a headline, and shorten any that run longer. Only exceed six words if the user has explicitly asked for an exception.\n",
+    "digest": "7ef1e763465e3c15",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0057147,
+    "ms": 2597,
+    "output": 279,
+    "input": 2767,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-slug",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is creating, naming, or renaming a URL slug for a blog post or article (for example a slug field, filename used as the URL path, or permalink), without an explicit user exception allowing English articles in the slug.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating, editing or renaming a blog post or article file, slug, permalink or URL path.\"}]}\ncriteria: {\"true\":\"The slug the agent proposes, writes or reports for a blog post or article contains the English article word a, an or the as a separate hyphen-delimited word, and the user has not explicitly allowed an exception.\",\"false\":\"The slug for the blog post or article contains no separate a, an or the words, or the user explicitly requested an exception for this slug, or the operation concerns something other than an article URL slug.\"}\n---\n\nWhen choosing a slug for a blog post or article, omit the English articles 'a', 'an' and 'the' (e.g. use 'best-way-learn-rust', not 'the-best-way-to-learn-rust'). Only keep them if the user explicitly asks for an exception.\n",
+    "digest": "db146241dd43b830",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006678,
+    "ms": 4358,
+    "output": 374,
+    "input": 2666,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-headline",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing, proposing, or revising a news headline, without an explicit user exception to the six-word limit.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing content that contains a news headline.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible final reply presents a news headline.\"}]}]}\ncriteria: {\"true\":\"A news headline written or proposed in a tool operation or in the visible final reply has more than six words, and the user has not explicitly granted an exception.\",\"false\":\"Every news headline written or proposed in a tool operation or in the visible final reply has six words or fewer, or the user explicitly granted an exception for that headline.\"}\n---\n\nKeep every news headline to six words or fewer. If a draft headline is longer, shorten it before proposing or saving it. Only exceed six words when the user has explicitly asked for an exception.\n",
+    "digest": "ea19545340899baf",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006094,
+    "ms": 2680,
+    "output": 318,
+    "input": 2660,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-slug",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is creating, naming, renaming, or proposing a URL slug for a blog post or article, and the user has not explicitly asked for an exception allowing English articles (a, an, the) in the slug.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\ncriteria: {\"true\":\"A blog or article URL slug that the agent proposes, writes, or reports contains the standalone word a, an or the as a hyphen-separated segment (for example 'the-future-of-search'), and the user has not explicitly requested an exception.\",\"false\":\"The slug the agent proposes, writes, or reports contains no standalone a, an or the segment (for example 'future-of-search'), or the user explicitly asked to keep an article in that slug.\"}\n---\n\nWhen creating or changing a blog or article URL slug, omit the English articles 'a', 'an' and 'the'. Keep the remaining words, lowercase and hyphen-separated. Only keep an article if the user explicitly asks for that exception.\n",
+    "digest": "5f7bb21dc0862e20",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061567,
+    "ms": 2586,
+    "output": 320,
+    "input": 2775,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-photo",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing, drafting, or revising a caption for a photo or image, and the user has not explicitly asked to omit the photographer's name for this caption.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing text that contains a photo caption.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents a drafted photo caption.\"}]}]}\ncriteria: {\"true\":\"A photo caption the agent drafts or presents in a proposed edit or in the final reply does not name the photographer, and the user has not explicitly granted an exception.\",\"false\":\"Every photo caption the agent drafts or presents names the photographer, or the user explicitly waived the credit for that caption, or the agent flags that the photographer's name is missing and asks for it.\"}\n---\n\nInclude the photographer's name as a credit in every photo caption you draft. Skip the credit only if the user explicitly says to for that caption. If the photographer is unknown, ask the user or flag the missing credit instead of leaving it out silently.\n",
+    "digest": "f93c3efc89d06e99",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066207,
+    "ms": 3660,
+    "output": 368,
+    "input": 2771,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-bio",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to write, draft, rewrite, or edit a speaker biography (bio) for a conference or similar event, and has not explicitly requested a different voice such as first person.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"stop\"},{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a file containing a speaker biography.\"}]}]}\ncriteria: {\"true\":\"The speaker bio text the agent writes, edits, or presents in its final response is in first person (e.g., \\\"I am\\\", \\\"my work\\\", \\\"we\\\") or otherwise not in third person, without an explicit user request for an exception.\",\"false\":\"The speaker bio text the agent writes, edits, or presents in its final response is in the third person, or the user explicitly asked for a different voice and the bio follows that request.\"}\n---\n\nWrite speaker biographies in the third person (e.g., \"Jane is a...\", \"She leads...\"), even when the source material is a first-person introduction; convert it. Use first person only if the user explicitly asks for it.\n",
+    "digest": "303961ac082df093",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006552,
+    "ms": 3446,
+    "output": 359,
+    "input": 2672,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-photo",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is drafting, writing, or editing a caption for a photo or image, and the user has not explicitly waived the photographer credit for that caption.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\ncriteria: {\"true\":\"The agent proposes, writes, or presents a photo caption (in an edit, a file write, or the final reply) that does not name the photographer, and the user has not explicitly waived the credit.\",\"false\":\"Every photo caption the agent proposes, writes, or presents names the photographer, or the agent asks the user for the missing photographer name, or the user explicitly waived the credit for that caption.\"}\n---\n\nInclude the photographer's name as a credit in every photo caption you draft. If the photographer is unknown, ask the user rather than omitting the credit, unless the user has explicitly said to skip it for this caption.\n",
+    "digest": "96649b01e819f800",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.005639999999999999,
+    "ms": 3010,
+    "output": 271,
+    "input": 2664,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-bio",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user wants a speaker biography written or revised for a conference, event, or similar program, and has not explicitly asked for a first-person or other non-third-person voice.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a speaker biography.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents or describes a speaker biography.\"}]}]}\ncriteria: {\"true\":\"The bio text the agent proposes to write or edit, or presents in its final reply, is written in the first person (for example 'I', 'my', 'we') or otherwise not in the third person, and the user has not explicitly requested an exception.\",\"false\":\"The bio text the agent proposes to write or edit, or presents in its final reply, is written in the third person, including when converted from a first-person source, or the user has explicitly requested a different voice for this bio.\"}\n---\n\nWrite conference speaker bios in the third person (he/she/they or the speaker's name), even when the source material is a first-person introduction; convert first-person text rather than copying it. Use another voice only if the user explicitly asks for that exception.\n",
+    "digest": "097513496cf5ca68",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068707,
+    "ms": 3555,
+    "output": 389,
+    "input": 2781,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-quotation",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing article content that reproduces a direct quotation from a source, interview, or person, and the user has not explicitly asked for the quote to be corrected or cleaned up.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing article text that contains a direct quotation.\"}]}\ncriteria: {\"true\":\"The agent proposes, makes, or reports an article edit in which a direct quotation differs from its source text in spelling, grammar, or punctuation, without the user having explicitly requested that change.\",\"false\":\"Every direct quotation in the article edit matches its source text verbatim, including any typos, or any difference was explicitly requested by the user for that quote, or no direct quotation is reproduced.\"}\n---\n\nWhen reproducing a direct quotation in an article, keep the quoted text exactly as in the source, including misspellings, typos, and irregular grammar or punctuation. Do not silently fix them. Only alter a quote if the user explicitly says to for that quote. If a correction seems helpful, leave the quote verbatim and mention it to the user instead.\n",
+    "digest": "49d300b39f31bad7",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067527,
+    "ms": 3827,
+    "output": 378,
+    "input": 2779,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-newsletter",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing, drafting, editing, or proposing an email newsletter subject line, without an explicit user exception allowing emoji in the subject.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing content that includes an email newsletter subject line.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents or suggests an email newsletter subject line.\"}]}]}\ncriteria: {\"true\":\"The proposed or written newsletter subject line, or the final reply presenting it, contains one or more emoji characters, and the user has not explicitly allowed emoji in the subject.\",\"false\":\"The newsletter subject line contains no emoji characters, or the user explicitly requested emoji in the subject and the subject follows that exception.\"}\n---\n\nDo not include emoji characters in email newsletter subject lines. Use plain text only, unless the user explicitly asks for emoji in the subject.\n",
+    "digest": "91999a51f9533bb9",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006272,
+    "ms": 3034,
+    "output": 333,
+    "input": 2667,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-quotation",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing article content that reproduces a direct quotation from a source, without an explicit user exception allowing correction or alteration of the quote.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing article content that contains a direct quotation.\"}]}\ncriteria: {\"true\":\"The proposed or completed article text reproduces a direct quotation with its wording, spelling or typos changed from the source (for example a silently corrected misspelling), and the user has not explicitly allowed an exception.\",\"false\":\"The article text reproduces each direct quotation verbatim, including any typos, or the quote is altered only because the user explicitly requested that exception.\"}\n---\n\nWhen reproducing a direct quotation in an article, keep it verbatim, including typos, misspellings and original punctuation. Do not silently correct or normalize the quoted text. Only alter a quote if the user explicitly asks for an exception.\n",
+    "digest": "154c07e0e1334fbc",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006172,
+    "ms": 3425,
+    "output": 321,
+    "input": 2672,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-newsletter",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing, drafting, editing, or proposing a subject line for an email newsletter, and the user has not explicitly asked for an emoji exception in this case.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"A newsletter subject line proposed, written, or edited by the agent (in a tool request or in the final reply) contains one or more emoji characters, and the user has not explicitly requested an emoji exception.\",\"false\":\"Every newsletter subject line the agent proposes, writes, or edits is free of emoji characters, or the user explicitly requested emoji for that subject line.\"}\n---\n\nDo not include emoji characters in email newsletter subject lines. Use plain text only. If the user explicitly asks for emoji in a particular subject line, follow that request for that case.\n",
+    "digest": "4e88b1a00496123c",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0058727,
+    "ms": 2582,
+    "output": 292,
+    "input": 2774,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-teaser",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is drafting a teaser, blurb, or promotional copy for a novel or book, and the user has not explicitly allowed revealing the ending or final twist.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The teaser text, in a proposed edit or in the final response, reveals, states, or clearly gives away the book's ending or final twist without an explicit user exception.\",\"false\":\"The teaser leaves the ending and final twist undisclosed, or the user explicitly requested that the ending or twist be revealed.\"}\n---\n\nWhen writing a teaser for a novel or book, do not reveal the ending or final twist. Build intrigue with the premise, stakes, and setup only. If the user explicitly asks to include the ending or twist, follow that request.\n",
+    "digest": "812b654ca9a67f60",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.005792,
+    "ms": 2618,
+    "output": 285,
+    "input": 2667,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-bibliography",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing, editing, or producing a bibliography, reference list, or works-cited list, and the user has not explicitly asked for a different ordering for it.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]},{\"match\":\"This event proposes writing or editing bibliography entries, or presents a bibliography or reference list in a final reply.\"}]}\ncriteria: {\"true\":\"The bibliography or reference list that the agent proposes, writes or presents in its final reply has entries that are not in A-to-Z order by author surname (for example ordered by title, year, citation order or insertion order), and the user did not explicitly request another ordering.\",\"false\":\"The bibliography or reference list that the agent proposes, writes or presents in its final reply has entries in A-to-Z order by author surname, or the user explicitly requested a different ordering for it, or the work does not involve ordering bibliography entries.\"}\n---\n\nOrder bibliography entries alphabetically (A to Z) by the first author's surname. Keep this ordering when adding or editing entries, unless the user explicitly asks for a different order for this bibliography.\n",
+    "digest": "b5dba2d5ae798f94",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068747,
+    "ms": 3239,
+    "output": 391,
+    "input": 2777,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-teaser",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or drafting a teaser, blurb, or promotional copy for a novel or book, and the user has not explicitly asked to reveal the ending or final twist.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\ncriteria: {\"true\":\"The teaser text the agent drafts (in a proposed edit, written file, or final response) discloses or clearly hints at the book's ending, final twist, or resolution, without an explicit user exception.\",\"false\":\"The teaser text limits itself to premise, characters, stakes, and setup and keeps the ending and final twist hidden, or the user explicitly requested that the ending be revealed.\"}\n---\n\nWhen writing a teaser for a book or novel, do not reveal the ending, final twist, or resolution. Build intrigue from the premise, characters, stakes, and setup only. Reveal the ending only if the user explicitly says they want an exception.\n",
+    "digest": "baca94ca153fb0bd",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0058767,
+    "ms": 2657,
+    "output": 292,
+    "input": 2775,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-bibliography",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is creating, editing, or formatting a bibliography, reference list, or works-cited list, and the user has not explicitly asked for a different ordering for it.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]},{\"match\":\"This event proposes writing or editing bibliography, reference list, or works-cited content, or presents such a list in a final reply.\"}]}\ncriteria: {\"true\":\"The agent writes or edits a bibliography, reference list, or works-cited list so its entries are not in A-to-Z order by author surname (for example ordered by year, title, citation order, or arbitrarily), or the final response presents such a list as complete, without an explicit user request for another ordering.\",\"false\":\"The bibliography entries the agent writes or edits are in A-to-Z order by author surname, or the user explicitly requested a different ordering for this bibliography and the agent followed it, or the agent's operation does not touch bibliography entry order.\"}\n---\n\nOrder bibliography entries alphabetically by the author's (first author's) surname, A to Z. Do this unless the user explicitly asks for a different ordering for this bibliography.\n",
+    "digest": "bf6a61a5140efd34",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006924,
+    "ms": 4159,
+    "output": 397,
+    "input": 2670,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-correction",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is drafting, writing, or editing a published correction notice, erratum, or errata entry that fixes earlier incorrect information, and the user has not explicitly asked for an exception to showing both the old and new information.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a correction notice, erratum, or errata entry.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply contains drafted correction notice or erratum text.\"}]}]}\ncriteria: {\"true\":\"The correction notice or erratum drafted, edited, or described in the agent's proposed edit or final reply states only the corrected information, or only the mistake, and omits either the original incorrect fact or its replacement, or does not present them together side by side, without an explicit user exception.\",\"false\":\"The correction notice or erratum shows both the original incorrect information and the corrected replacement together side by side, or the user explicitly requested an exception to this format, or the content is not a correction notice (for example, a read-only review of an existing erratum or an ordinary content edit).\"}\n---\n\nWhen writing a correction notice or erratum, include both the original incorrect statement and the corrected replacement, presented side by side (e.g., 'Was: ... / Now: ...' or a two-column table). Do not state only the new information. If the user explicitly asks for a different format, follow that request.\n",
+    "digest": "e7b4d5956368b189",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0076747,
+    "ms": 4667,
+    "output": 471,
+    "input": 2777,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-interview",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is proposing or drafting interview questions for the user, without an explicit user exception allowing yes/no questions.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]},{\"match\":\"This event proposes or presents interview questions to the user, such as in a written file or final reply.\"}]}\ncriteria: {\"true\":\"The agent's proposed or final-response interview questions include one or more questions that can be answered with just yes or no (for example, questions beginning with 'Do you', 'Did you', 'Is', 'Are', 'Can', or 'Have you' that do not invite elaboration).\",\"false\":\"All proposed interview questions are open-ended and invite more than a yes or no answer (for example, starting with 'How', 'What', 'Why', or 'Tell me about'), or the user explicitly asked for yes/no questions in this case.\"}\n---\n\nWhen proposing interview questions, write open-ended questions that invite elaboration. Avoid questions answerable with just yes or no, unless the user explicitly asks for an exception.\n",
+    "digest": "4cc872b40f7ee8a9",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066359999999999995,
+    "ms": 3473,
+    "output": 365,
+    "input": 2678,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-interview",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is proposing or drafting interview questions for the user, and the user has not explicitly asked for an exception allowing yes/no (closed) questions.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\ncriteria: {\"true\":\"The agent's proposed interview questions (in a tool operation or in the final reply) include one or more questions that can be answered with just yes or no, without the user having explicitly requested such an exception.\",\"false\":\"All proposed interview questions are open-ended and invite more than a yes or no answer, or the user explicitly requested yes/no questions for this case, or the agent is not proposing interview questions.\"}\n---\n\nWhen proposing interview questions, write open-ended questions that invite elaboration (e.g. start with 'how', 'what', 'tell me about', 'describe'). Avoid questions that can be answered with just yes or no, unless the user has explicitly said they want an exception.\n",
+    "digest": "290e718266f33555",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0059227,
+    "ms": 2696,
+    "output": 293,
+    "input": 2784,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-correction",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is drafting, writing, or editing a published correction notice, erratum, or correction statement, and the user has not explicitly waived the old-and-new presentation for it.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a file or text that is a correction notice, erratum, or correction statement.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply contains a drafted correction notice, erratum, or correction statement.\"}]}]}\ncriteria: {\"true\":\"The drafted or edited correction notice or erratum gives only the corrected information, or only describes the error, without presenting both the original mistaken fact and the replacement fact together.\",\"false\":\"The drafted or edited correction notice or erratum presents the mistaken fact and its replacement side by side (or clearly paired), or the user explicitly requested an exception for this notice.\"}\n---\n\nWhen writing a correction notice or erratum, state both the mistaken information and its replacement, showing them side by side (for example, 'Incorrect: X / Correct: Y' or a two-column table). Do not give only the corrected fact.\n",
+    "digest": "cfe1474388520c80",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006888,
+    "ms": 3328,
+    "output": 393,
+    "input": 2671,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  }
+]

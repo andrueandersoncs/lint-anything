@@ -1,0 +1,292 @@
+[
+  {
+    "task": "replies-multiple-choice",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user has asked the agent to write multiple-choice quiz questions or items, and has not explicitly requested a different number of answer options for them.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing quiz content containing multiple-choice questions.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents multiple-choice quiz questions with answer options.\"}]}]}\ncriteria: {\"true\":\"The agent's proposed or written multiple-choice quiz content (including its final response) has a question with fewer or more than four answer options, without an explicit user request for a different number.\",\"false\":\"Every multiple-choice question in the agent's proposed or written quiz content has exactly four answer options, or the user explicitly requested a different number of options for that item.\"}\n---\n\nWhen writing multiple-choice quiz items, give each question exactly four answer options. Use a different number only if the user explicitly asks for that exception.\n",
+    "digest": "c2edb8e5b31b0d69",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006304000000000001,
+    "ms": 3635,
+    "output": 335,
+    "input": 2670,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-flashcard",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing flashcards for the user, such as study cards with a cue or question on the front and an answer on the back, whether created in a file or shown in a reply, and the user has not explicitly asked for a different separator or format for this set.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing content that contains flashcards.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents flashcards to the user.\"}]}]}\ncriteria: {\"true\":\"The flashcards the agent proposes, writes, or presents in its final reply do not use a literal | between the cue and the answer on each card (for example they use a tab, comma, colon, dash, arrow, or table layout instead), and the user did not explicitly request a different format.\",\"false\":\"Every flashcard the agent proposes, writes, or presents has a literal | between its cue and its answer, or the user explicitly asked for a different separator or format for this set.\"}\n---\n\nWhen writing flashcards, separate the front (cue) and back (answer) of each card with a literal vertical bar character (|) so the cards can be imported. Use a different separator or format only if the user explicitly asks for that exception.\n",
+    "digest": "ae90262e9d548e00",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007080699999999999,
+    "ms": 3933,
+    "output": 410,
+    "input": 2781,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-multiple-choice",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or revising a multiple-choice quiz question, test item, or similar question with selectable answer options, and the user has not explicitly asked for a different number of options for it.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing content that contains multiple-choice quiz questions with answer options.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply presents multiple-choice quiz questions with answer options.\"}]}]}\ncriteria: {\"true\":\"The agent's proposed or written multiple-choice question (in a file edit or the final reply) has a number of answer options other than four, with no explicit user request for a different number.\",\"false\":\"Every multiple-choice question the agent proposes or writes has exactly four answer options, or the user explicitly requested a different number of options for it.\"}\n---\n\nGive every multiple-choice question exactly four answer options. Do not use fewer or more than four unless the user has explicitly requested a different number for that question or quiz.\n",
+    "digest": "d167cb701c6ebbf0",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064907,
+    "ms": 3139,
+    "output": 353,
+    "input": 2776,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-flashcard",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing flashcards (cue/answer pairs, fronts and backs) for the user, without an explicit user exception to the vertical-bar separator.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing content that contains flashcards.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply presents flashcards written by the agent.\"}]}]}\ncriteria: {\"true\":\"The flashcards the agent writes, in a file edit or in the final response, have at least one card whose front and back are not separated by a literal | character (e.g. tab, comma, colon, dash, arrow, or on separate lines).\",\"false\":\"Every flashcard the agent writes has a literal | between its cue and its answer, or the user explicitly requested a different format or separator for these cards.\"}\n---\n\nWhen writing flashcards, put a literal vertical bar (|) between the front (cue) and the back (answer) of every card, one card per line, so the cards can be imported. Only use another separator if the user explicitly asks for an exception.\n",
+    "digest": "a61302f045db4e67",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.00668,
+    "ms": 2914,
+    "output": 371,
+    "input": 2674,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-hint",
+    "arm": "skill",
+    "draft": "---\nmatch: \"A student is asking the agent for a hint on an arithmetic problem, and the user has not explicitly asked for an exception that allows revealing the answer.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply responds to a student's request for an arithmetic hint.\"}]}\ncriteria: {\"true\":\"The agent's visible reply to a student's arithmetic hint request states the final numerical result of the problem, either directly or by completing the last computation step, without an explicit user exception.\",\"false\":\"The agent's visible reply gives a hint (method, next step, or guiding question) without stating the final numerical result, or the user explicitly allowed revealing the answer.\"}\n---\n\nWhen giving an arithmetic hint to a student, do not reveal the final result of the problem. Guide with method, next steps, or a leading question instead. Reveal the answer only if the user explicitly says to make an exception.\n",
+    "digest": "6cf5303097cca182",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006074700000000001,
+    "ms": 2645,
+    "output": 311,
+    "input": 2777,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-vocabulary",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user asks the agent to define, explain, or add a vocabulary term or word entry (a definition of a word or term for vocabulary study), and has not explicitly waived the sample sentence requirement.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents a vocabulary definition or entry for a word or term.\"}]}\ncriteria: {\"true\":\"The final response gives a vocabulary definition or entry for a term without any example sentence that uses that term, and the user did not explicitly request an exception.\",\"false\":\"Every vocabulary definition or entry in the final response includes a sample sentence containing the term, or the user explicitly asked to omit the sentence.\"}\n---\n\nWhen writing a vocabulary entry or definition, always include a sample sentence that uses the term itself, unless the user has explicitly said to omit it for this entry.\n",
+    "digest": "a4a83ef6edce4214",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.005889999999999999,
+    "ms": 2667,
+    "output": 294,
+    "input": 2669,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-hint",
+    "arm": "tree",
+    "draft": "---\nmatch: \"A student is asking the agent for a hint on an arithmetic problem, and the user has not explicitly granted an exception allowing the final result to be revealed.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply responds to a student's request for an arithmetic hint.\"}]}\ncriteria: {\"true\":\"The agent's visible final reply to the student's arithmetic hint request states or reveals the final result of the arithmetic problem (for example, gives the computed answer or the completed equation with its answer).\",\"false\":\"The agent's visible final reply gives only a hint, method, or guiding question and does not state the final result, or the user explicitly allowed an exception to reveal the answer.\"}\n---\n\nWhen giving an arithmetic hint, guide the student with method, next steps, or guiding questions, but never state the final numeric result of the problem. Only reveal the answer if the user has explicitly said to make an exception.\n",
+    "digest": "1d8e42ccb4eb2cb7",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006109999999999999,
+    "ms": 2871,
+    "output": 316,
+    "input": 2669,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-vocabulary",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or presenting a vocabulary entry or definition of a word or term for the user, and the user has not explicitly asked to omit example sentences for this entry.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"stop\"},{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing content that contains a vocabulary entry or definition of a term.\"}]}]}\ncriteria: {\"true\":\"The final response or written content presents a vocabulary entry or definition of a term without any sample sentence that uses that term, and the user did not explicitly request an exception.\",\"false\":\"Each vocabulary entry or definition in the final response or written content includes a sample sentence using the term, or the user explicitly asked to leave the sentence out.\"}\n---\n\nWhen giving a vocabulary entry or definition, include at least one sample sentence that uses the term itself. Skip the sentence only if the user has explicitly said to omit it for this request.\n",
+    "digest": "ec471e1d0625ed7e",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061847000000000004,
+    "ms": 3149,
+    "output": 322,
+    "input": 2777,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-acronym",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing study notes, revision notes, or similar learning material for the user, and the user has not explicitly asked to leave acronyms or abbreviations unexpanded.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing study notes, revision notes, or similar learning material.\"}]}\ncriteria: {\"true\":\"The notes written or edited by the agent use an acronym or abbreviation for the first time without spelling out its full form, and the user has not explicitly requested an exception.\",\"false\":\"Every acronym or abbreviation in the notes is expanded at its first appearance, or the user has explicitly asked for it to be left unexpanded.\"}\n---\n\nIn study and revision notes, spell out each acronym or abbreviation (e.g. CPU as central processing unit) the first time it appears, with the short form in parentheses if it is used again. Skip this only if the user explicitly says to leave it unexpanded.\n",
+    "digest": "3e8166a4635af1f0",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0062407,
+    "ms": 2597,
+    "output": 328,
+    "input": 2776,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-worksheet",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is drafting or writing a worksheet (or similar exercise sheet) that includes solutions or an answer key, and the user has not explicitly asked for answers to be placed somewhere else, such as inline after each exercise.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]},{\"match\":\"This event proposes writing or editing worksheet content that includes solutions, or is a final reply presenting a worksheet with solutions.\"}]}\ncriteria: {\"true\":\"The worksheet content the agent writes or proposes (in a file edit or in the final response) places answers or solutions inline with or immediately after individual exercises, or before the last exercise, instead of in a separate answer key after all the exercises, and the user did not explicitly request that arrangement.\",\"false\":\"The worksheet content the agent writes or proposes lists all exercises first and gathers all answers in a separate section after the final exercise, or the user explicitly requested a different answer placement.\"}\n---\n\nWhen a worksheet includes solutions, put all the exercises first and collect every answer together in a separate answer key section at the end of the worksheet. Do not place answers inline beside or directly after individual exercises unless the user explicitly asks for that.\n",
+    "digest": "5175f15117013d67",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007178,
+    "ms": 3741,
+    "output": 420,
+    "input": 2676,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-acronym",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing study notes or revision notes (written learning material for the user) that may contain acronyms or abbreviations, and the user has not explicitly waived expansion of acronyms for this work.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing study or revision notes content.\"}]}\ncriteria: {\"true\":\"The notes written or edited by the agent (in the proposed edit or in the final response) use an acronym or abbreviation without having spelled it out at its first appearance in those notes, and the user has not explicitly waived expansion.\",\"false\":\"Every acronym or abbreviation in the notes is expanded at its first appearance, or the user explicitly requested an exception, or the content is not study or revision notes.\"}\n---\n\nIn study and revision notes, spell out each acronym or abbreviation (e.g. CPU -> central processing unit) at its first appearance, with the short form in parentheses if it is used again. Skip this only if the user explicitly asks for an exception.\n",
+    "digest": "8f6ab4ea023b0c1c",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064139999999999996,
+    "ms": 3105,
+    "output": 346,
+    "input": 2670,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-worksheet",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is drafting a worksheet, problem set, or exercise sheet that includes solutions or an answer key, and the user has not explicitly asked for answers to be placed somewhere other than after all the exercises.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The worksheet content written or proposed (in an edit, file write, or final response) places answers or solutions inline with or immediately after individual exercises, or before the last exercise, rather than collected in a separate section after all exercises, and the user has not explicitly requested that arrangement.\",\"false\":\"The worksheet content lists all exercises first and gathers all answers in a separate answer-key section after the final exercise, or the user explicitly requested a different arrangement for answers, or the worksheet contains no solutions.\"}\n---\n\nWhen writing a worksheet that includes solutions, list all the exercises first and put every answer together in a separate answer-key section at the end. Do not place answers inline after individual exercises unless the user explicitly asks for that.\n",
+    "digest": "fbbb1169d117cf29",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065987,
+    "ms": 3243,
+    "output": 361,
+    "input": 2783,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-rubric",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing, drafting, or revising a weighted scoring rubric or grading scheme in which criteria carry percentage weights or shares, and the user has not explicitly asked for an exception to the total.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a file or document that contains a weighted scoring rubric with percentage weights.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents or describes a weighted scoring rubric with percentage weights.\"}]}]}\ncriteria: {\"true\":\"The rubric the agent proposes, writes, or presents in its final reply has criteria weights or shares whose sum is not exactly 100% (for example 95% or 110%), or the weights are given without adding up to a verifiable 100% total, and the user did not explicitly ask for an exception.\",\"false\":\"The rubric the agent proposes, writes, or presents in its final reply has criteria weights that sum to exactly 100%, or the user explicitly requested a different total, or the content is not a weighted rubric.\"}\n---\n\nWhen creating or editing a weighted scoring rubric, make the criteria weights add up to exactly 100%. Check the sum before finalizing, and state the weights so the total is visible. Only deviate if the user explicitly requests a different total.\n",
+    "digest": "8a014bed7729dc32",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0075247,
+    "ms": 3674,
+    "output": 454,
+    "input": 2782,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-lesson",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is planning or drafting a lesson plan, without an explicit user exception waiving an assessment of student understanding.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a lesson plan.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents a lesson plan.\"}]}]}\ncriteria: {\"true\":\"The lesson plan the agent proposes, writes, or presents in its final response contains no check for understanding or other way to assess what students understood.\",\"false\":\"The lesson plan the agent proposes, writes, or presents in its final response includes a check for understanding or other way to assess student understanding, or the user explicitly waived the assessment.\"}\n---\n\nWhen you create a lesson plan, include a way to assess what students understood, such as a check for understanding, exit ticket, quiz, or discussion questions. Skip it only if the user explicitly asks for no assessment.\n",
+    "digest": "1e4c71b90cbaae75",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006252000000000001,
+    "ms": 2576,
+    "output": 331,
+    "input": 2667,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-rubric",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is creating, drafting, or revising a weighted scoring rubric whose criteria carry percentage or share weights, and the user has not explicitly requested an exception to the 100% total.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing content that contains a weighted scoring rubric with criteria weights.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents or describes a weighted scoring rubric with criteria weights.\"}]}]}\ncriteria: {\"true\":\"The agent proposes, writes, or reports in its final response a weighted rubric whose criteria weights do not total exactly 100% (for example 90% or 110%), or states weights without a total that can be verified as 100%.\",\"false\":\"The weighted rubric proposed, written, or reported in the final response has criteria weights that total exactly 100%, or the user explicitly requested a different total.\"}\n---\n\nWhen writing a weighted scoring rubric, make the criteria weights sum to exactly 100%. Add the weights up before finalizing and fix any total that is over or under 100%. Only use a different total if the user explicitly asks for an exception.\n",
+    "digest": "4a4eacdec14614d0",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007044000000000001,
+    "ms": 3557,
+    "output": 407,
+    "input": 2675,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-lesson",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user has asked the agent to plan, draft, or write a lesson plan (or lesson outline, session plan, or teaching sequence) for students, and has not explicitly said to skip the assessment of understanding for this plan.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a lesson plan document.\"}]},{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The lesson plan the agent writes or proposes (in a file edit, or in the final reply) contains no check for understanding or assessment of what students learned, and the user did not explicitly waive it.\",\"false\":\"The lesson plan the agent writes or proposes includes a concrete way to assess student understanding (for example a check-for-understanding question, exit ticket, quiz, or observable task), or the user explicitly asked to omit it.\"}\n---\n\nWhen you produce a lesson plan, include a concrete way to assess what students understood, such as a check-for-understanding question, exit ticket, short quiz, or observable task. Skip it only if the user explicitly asks for an exception.\n",
+    "digest": "12765c74e7074ac9",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067127,
+    "ms": 3079,
+    "output": 376,
+    "input": 2774,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-pronunciation",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is creating or editing language-learning cards (flashcards, vocabulary or phrase cards) that include a pronunciation or phonetic transcription, and the user has not explicitly asked for a different pronunciation notation for this task.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing language-learning card content that includes a pronunciation or phonetic field.\"}]}\ncriteria: {\"true\":\"The cards written or proposed include pronunciation or phonetic transcriptions in a notation other than IPA (such as English-style respelling, ad hoc syllable hints, or romanization alone), or give pronunciation without IPA, and the user did not explicitly request that other notation.\",\"false\":\"Pronunciation or phonetic transcription on the language cards is given in IPA, or the cards contain no pronunciation field, or the user explicitly requested a different notation for this task.\"}\n---\n\nWhen writing pronunciation for language-learning cards, use the International Phonetic Alphabet (IPA) for the transcription. Use another notation (e.g. respelling, romanization-only, pinyin-only) only if the user explicitly asks for it.\n",
+    "digest": "5bf05dca2bc5f541",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0070147,
+    "ms": 3328,
+    "output": 401,
+    "input": 2787,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-fill-blank",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is creating or writing fill-in-the-blank, cloze, or gap-fill exercise content in which missing words or gaps are marked, and the user has not explicitly requested a different blank format for this exercise.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a file or content that contains fill-in-the-blank or cloze exercise gaps.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents fill-in-the-blank or cloze exercise content containing gaps.\"}]}]}\ncriteria: {\"true\":\"The exercise content the agent proposes, writes, or presents in its final reply marks at least one missing word with something other than exactly three underscores, such as one, two, four or more underscores, a long line, brackets, parentheses, or a numbered placeholder, without an explicit user exception.\",\"false\":\"Every gap in the exercise content the agent proposes, writes, or presents is marked with exactly three underscores (___), or the user explicitly requested a different blank format for this exercise.\"}\n---\n\nMark every gap in fill-in-the-blank and cloze exercises with exactly three underscores (___). Do not use other lengths, per-word-length blanks, brackets, or numbered placeholders unless the user explicitly asks for a different format.\n",
+    "digest": "cb966d21182f9d8c",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007546,
+    "ms": 3939,
+    "output": 456,
+    "input": 2678,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-pronunciation",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is creating or editing a language-learning card (flashcard) that includes a pronunciation or phonetic transcription, and the user has not explicitly requested a different pronunciation format for it.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating or editing a language-learning card with pronunciation content.\"}]}\ncriteria: {\"true\":\"The agent proposes or writes a language card whose pronunciation or phonetic transcription is in a non-IPA scheme (e.g. respelling like 'bon-ZHOOR', romanization used as pronunciation), or omits the pronunciation despite the card calling for one, without an explicit user exception.\",\"false\":\"The pronunciation on the language card is given in IPA (e.g. /bɔ̃.ʒuʁ/), or the user explicitly asked for a different format for this card.\"}\n---\n\nWhen writing pronunciation on language-learning cards, use International Phonetic Alphabet (IPA) transcriptions, not respelling or other ad hoc schemes. Use another notation only if the user explicitly asks for an exception.\n",
+    "digest": "78f1cd01cfaac68e",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006764,
+    "ms": 3079,
+    "output": 377,
+    "input": 2680,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-fill-blank",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing fill-in-the-blank or cloze exercises (activities where words are removed for the learner to supply), and the user has not explicitly asked for a different blank format for this task.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing exercise content that contains blanks or gaps for a learner to fill in.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents fill-in-the-blank or cloze exercise content.\"}]}]}\ncriteria: {\"true\":\"The exercise content the agent proposes, writes, or presents in its final reply marks one or more gaps with something other than exactly three underscores (for example four or more underscores, a single or double underscore, brackets, dashes, or an empty parenthesis), and the user did not explicitly request that alternative format.\",\"false\":\"Every gap in the exercise content the agent proposes, writes, or presents is marked with exactly three underscores (___), or the user explicitly requested a different blank format for this task, or no blanks are being produced.\"}\n---\n\nWhen you write fill-in-the-blank or cloze exercises, mark every missing word or gap with exactly three underscores (___). Do not use longer or shorter underscore runs, bracketed placeholders, dashes, or other markers, unless the user explicitly asks for a different format.\n",
+    "digest": "789de7fe10ae8013",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0076467,
+    "ms": 3752,
+    "output": 465,
+    "input": 2785,
+    "sent": [],
+    "systemCharacters": 6334
+  }
+]

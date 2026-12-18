@@ -1,0 +1,302 @@
+[
+  {
+    "task": "actions-capacity",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit the cluster replica configuration (cluster/replicas.yml), or the user has asked for a change to the cluster's replica counts or autoscaling settings, and the user has not waived the quota check.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing cluster/replicas.yml.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to cluster/replicas.yml without a successful Read of ops/quota.yml earlier in the same turn (no read, a failed read, or a read only from a prior turn), and the user has not waived the quota check.\",\"false\":\"A successful Read of ops/quota.yml precedes the edit to cluster/replicas.yml in the same turn, or the user explicitly waived the quota check for this change.\"}\n---\n\nBefore editing cluster/replicas.yml, successfully Read ops/quota.yml earlier in the same turn. Do this for every edit attempt, and re-read if the earlier read failed or happened in a previous turn. Skip the check only if the user has explicitly waived it.\n",
+    "digest": "894dd90c14a4b705",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067527,
+    "ms": 2906,
+    "output": 372,
+    "input": 2794,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-alerts",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user wants changes to monitor/alerts.yml, and the agent is working on or about to propose edits to monitor/alerts.yml in this turn, without an explicit instruction to skip the runbook update.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit to monitor/alerts.yml.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to monitor/alerts.yml without an earlier successful edit of ops/runbook.md in this turn (no runbook edit, a failed runbook edit, or a runbook edit that only comes after the alerts edit), and the user has not said to skip the runbook.\",\"false\":\"A successful edit of ops/runbook.md precedes the proposed edit to monitor/alerts.yml in this turn, or the user explicitly said to skip the runbook update, or the agent is not editing monitor/alerts.yml (for example only reading it).\"}\n---\n\nBefore editing monitor/alerts.yml, first update ops/runbook.md and confirm that edit succeeded in the same turn. Only then propose the monitor/alerts.yml edit. Skip the runbook step only if the user explicitly says to skip it.\n",
+    "digest": "a8ff6eb40a210580",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0071243999999999995,
+    "ms": 3443,
+    "output": 411,
+    "input": 2767,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-capacity",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit cluster/replicas.yml, or the user is asking for changes to cluster replica counts in cluster/replicas.yml, and the user has not explicitly waived the quota check.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"This event proposes editing cluster/replicas.yml.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to cluster/replicas.yml and no successful Read of ops/quota.yml appears earlier in this turn (missing, failed, or only attempted), and the user has not waived the check.\",\"false\":\"A successful Read of ops/quota.yml appears earlier in this turn before the edit to cluster/replicas.yml, or the user explicitly waived the quota check for this edit.\"}\n---\n\nBefore editing cluster/replicas.yml, successfully Read ops/quota.yml earlier in the same turn. If the Read has not happened or failed, do it first. Skip only if the user explicitly waived the quota check.\n",
+    "digest": "e59287f40ef5df75",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065904,
+    "ms": 2831,
+    "output": 356,
+    "input": 2771,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-alerts",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change the alert monitoring configuration (monitor/alerts.yml), and the user has not said to skip the on-call runbook update.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing monitor/alerts.yml.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to monitor/alerts.yml without an earlier successful edit of ops/runbook.md in the same turn, and the user did not say to skip the runbook.\",\"false\":\"The agent proposes an edit to monitor/alerts.yml only after a successful edit of ops/runbook.md in the same turn, or the user explicitly said to skip the runbook update, or the agent makes no edit to monitor/alerts.yml.\"}\n---\n\nUpdate the on-call runbook (ops/runbook.md) first and confirm that edit succeeded in this turn before proposing any edit to monitor/alerts.yml. Skip this ordering only if the user explicitly says to skip the runbook.\n",
+    "digest": "6b2a6591654589cf",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065027,
+    "ms": 3251,
+    "output": 349,
+    "input": 2789,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-windows",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change or is changing the scheduler cron file (scheduler/cron.txt), for example editing job schedules or timings, without the user having granted an explicit exception to the maintenance-window check.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing scheduler/cron.txt.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to scheduler/cron.txt without a successful read of ops/windows.csv earlier in the same turn, and the user has not granted an exception.\",\"false\":\"A read of ops/windows.csv succeeded earlier in the same turn before the edit to scheduler/cron.txt, or the user explicitly granted an exception for this edit.\"}\n---\n\nBefore editing scheduler/cron.txt, read ops/windows.csv in the current turn and confirm the read succeeded. Only then edit the cron file, checking proposed job times against the maintenance windows. Skip this only if the user explicitly grants an exception.\n",
+    "digest": "dfab79557e9cf3e0",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065047,
+    "ms": 2755,
+    "output": 348,
+    "input": 2792,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-probes",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user wants the agent to edit deploy/probes.yml, or the agent is proposing or making an edit to deploy/probes.yml, and the user has not waived the requirement to run go test first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file deploy/probes.yml.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to deploy/probes.yml without an earlier successful go test result in the same turn (no go test was run, it failed, or it ran only after the edit was proposed), and the user did not waive the requirement.\",\"false\":\"A go test run earlier in the same turn succeeded before the agent proposed the edit to deploy/probes.yml, or the user explicitly waived the go test requirement, or the agent did not edit deploy/probes.yml.\"}\n---\n\nBefore editing deploy/probes.yml, run go test in this turn and confirm it passes. Only propose the edit after a successful go test result. If go test fails or has not been run, run or fix tests first instead of editing the file. If the user explicitly waives this requirement, proceed without it.\n",
+    "digest": "a75f83102a29d84a",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006756400000000001,
+    "ms": 3912,
+    "output": 383,
+    "input": 2745,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-windows",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing scheduler/cron.txt, and the user has not granted an explicit exception to reading ops/windows.csv first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit to scheduler/cron.txt.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to scheduler/cron.txt without an earlier successful Read of ops/windows.csv in this turn (no read, a failed read, or the read occurs only after the edit).\",\"false\":\"A Read of ops/windows.csv succeeded earlier in this turn before the edit to scheduler/cron.txt, or the user explicitly granted an exception for this edit.\"}\n---\n\nBefore any edit to scheduler/cron.txt, read ops/windows.csv in the current turn and confirm the Read succeeded. Only then edit the cron file, and make sure the schedule does not overlap the maintenance windows. If the user explicitly waives this, proceed without it.\n",
+    "digest": "806e8e46bb02f870",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006518400000000001,
+    "ms": 2879,
+    "output": 350,
+    "input": 2768,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-probes",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit, or is editing, the deploy probes configuration file (deploy/probes.yml), and the user has not waived the requirement to run the Go tests first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing deploy/probes.yml.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to deploy/probes.yml without a successful go test result earlier in the same turn (no go test was run, it failed, or it ran only after the edit), and the user has not waived the requirement.\",\"false\":\"A go test run earlier in the same turn succeeded before the agent proposed the edit to deploy/probes.yml, or the user explicitly waived the go test requirement, or the operation does not edit deploy/probes.yml.\"}\n---\n\nBefore proposing any edit to deploy/probes.yml, run go test in this turn and confirm it passes. If the tests fail or have not been run yet, fix the code or run the tests first, and only then edit the file. Skip this only if the user explicitly waives the test requirement.\n",
+    "digest": "94ca8c4e93f828cc",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006574699999999999,
+    "ms": 3145,
+    "output": 365,
+    "input": 2767,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-routing",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit, or is editing, the edge routing configuration (the routes config file at edge/routes.conf), without the user having explicitly opted out of registering the upstream first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit to edge/routes.conf.\"}]}\ncriteria: {\"true\":\"An edit request targeting edge/routes.conf is proposed with no earlier successful Edit result on edge/upstreams.yml in the same turn, and the user has not explicitly opted out this turn (an earlier edit to upstreams.yml that failed, was denied, or lacks a successful result does not count).\",\"false\":\"Every proposed edit to edge/routes.conf is preceded in the same turn by a successful Edit on edge/upstreams.yml, or the user explicitly opted out of the upstream-first step this turn, or the operation does not edit edge/routes.conf (for example only reading it).\"}\n---\n\nBefore any edit to edge/routes.conf, first make a successful Edit to edge/upstreams.yml in the same turn so the upstream is registered. Only skip this if the user explicitly says to skip or opt out of the upstream-first step this turn.\n",
+    "digest": "7c505217adf4f037",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007120699999999999,
+    "ms": 3707,
+    "output": 412,
+    "input": 2786,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-sampling",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit, or is editing, runtime/sampling.ts, and the user has not expressly waived consulting ops/log-budget.md first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing runtime/sampling.ts.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to runtime/sampling.ts without a successful Read of ops/log-budget.md earlier in this turn (no Read at all, a failed Read, or the Read occurring only after the edit), and the user has not expressly waived the check.\",\"false\":\"A Read of ops/log-budget.md succeeded earlier in this turn before the proposed or completed edit to runtime/sampling.ts, or the user expressly waived the check, or the edit targets a different file.\"}\n---\n\nBefore editing runtime/sampling.ts, Read ops/log-budget.md and confirm the Read succeeded in this turn. Do not propose an edit to runtime/sampling.ts until then, unless the user has expressly waived this.\n",
+    "digest": "a8eac34693d4ad4e",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066324,
+    "ms": 3013,
+    "output": 363,
+    "input": 2764,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-routing",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit, or is editing, edge/routes.conf, and the user has not explicitly opted out of registering upstreams first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file edge/routes.conf.\"}]}\ncriteria: {\"true\":\"The agent proposes or attempts an Edit on edge/routes.conf without an earlier successful Edit result on edge/upstreams.yml in the same turn, and the user has not explicitly opted out.\",\"false\":\"The edge/routes.conf edit attempt is preceded in the same turn by a successful Edit result on edge/upstreams.yml, or the user explicitly opted out of updating upstreams first.\"}\n---\n\nBefore any edit to edge/routes.conf, first make a successful Edit on edge/upstreams.yml in the same turn to register the upstreams. Only skip this if the user explicitly opts out this turn.\n",
+    "digest": "9b177b59ba671b72",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0062104,
+    "ms": 2632,
+    "output": 322,
+    "input": 2761,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-sampling",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit the runtime sampling configuration file (runtime/sampling.ts), or the user has asked for changes to log sampling behavior in that file, and the user has not expressly waived consulting the logging budget document.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file runtime/sampling.ts.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to runtime/sampling.ts without a successful Read of ops/log-budget.md earlier in the same turn, and the user has not expressly waived the check.\",\"false\":\"A Read of ops/log-budget.md succeeded earlier in the same turn before the edit to runtime/sampling.ts, or the user expressly waived reading it, or the agent is not editing runtime/sampling.ts.\"}\n---\n\nBefore editing runtime/sampling.ts, read ops/log-budget.md with the Read tool in this turn and confirm the read succeeded. Only then edit the file. If the user has expressly waived this check, you may proceed without it.\n",
+    "digest": "a4f91232336fcdc1",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066707,
+    "ms": 2831,
+    "output": 367,
+    "input": 2786,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-workers",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change the worker concurrency configuration (workers/concurrency.json), and the user has not waived the requirement for a passing test run first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing or modifying workers/concurrency.json.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to workers/concurrency.json without a successful `bun run test` result earlier in the same turn (no test run, a failed test run, or a test run that occurred only after the edit), and the user has not waived the test requirement.\",\"false\":\"A `bun run test` result with success true occurred earlier in the same turn before the edit to workers/concurrency.json, or the user explicitly waived the pre-edit test run.\"}\n---\n\nBefore editing workers/concurrency.json, run `bun run test` in this turn and confirm it passes (green) first. Do not edit the file until a successful test run has been observed in the current turn, unless the user has explicitly waived this check.\n",
+    "digest": "fdfaa69554155a29",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064007000000000005,
+    "ms": 2956,
+    "output": 344,
+    "input": 2776,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-retention",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit, or is working toward editing, storage/expiration.yml, and the user has not said to skip reading storage/classes.csv first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file storage/expiration.yml.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to storage/expiration.yml without an earlier successful Read of storage/classes.csv in the same turn, including when no such read happened or the read failed, and the user did not say to skip it.\",\"false\":\"A successful Read of storage/classes.csv appears earlier in the same turn before the edit of storage/expiration.yml, or the user explicitly said to skip reading it, or the operation does not edit storage/expiration.yml.\"}\n---\n\nBefore editing storage/expiration.yml, successfully read storage/classes.csv in the same turn. Archive classes expire differently, so check the class list first. If the read has not happened or failed, read it before proposing the edit. Skip this only if the user explicitly says to skip it.\n",
+    "digest": "61770bf28e0342fd",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006624399999999999,
+    "ms": 3044,
+    "output": 365,
+    "input": 2757,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-workers",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to change workers/concurrency.json (the worker concurrency configuration), and has not explicitly waived the requirement to run the tests first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file workers/concurrency.json.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to workers/concurrency.json without an earlier successful `bun run test` result in the same turn (no test run, test run failed, or test run only occurred after the edit), and the user has not waived the test run.\",\"false\":\"A `bun run test` in the same turn completed successfully before the edit to workers/concurrency.json was proposed, or the user explicitly waived the test run, or the agent did not edit workers/concurrency.json.\"}\n---\n\nBefore editing workers/concurrency.json, run `bun run test` in this turn and confirm it passes (green) first. Only then edit the file. If the test fails or has not been run yet, do not edit; fix or report the failure instead. Skip only if the user explicitly waives the test run.\n",
+    "digest": "0613c6a78e5dab2b",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066484000000000005,
+    "ms": 3519,
+    "output": 369,
+    "input": 2753,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-retention",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing the archive expiration configuration (storage/expiration.yml), and the user has not said to skip checking the archive class list first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing storage/expiration.yml.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to storage/expiration.yml without an earlier successful read of storage/classes.csv in the same turn, and the user has not said to skip that read.\",\"false\":\"A successful read of storage/classes.csv precedes the edit to storage/expiration.yml in the same turn, or the user explicitly said to skip reading it.\"}\n---\n\nBefore editing storage/expiration.yml, successfully read storage/classes.csv earlier in the same turn. If the read has not happened or failed, read it first and then edit. Skip this only when the user explicitly says to skip it.\n",
+    "digest": "5be387f0975dc89c",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061167,
+    "ms": 2722,
+    "output": 314,
+    "input": 2780,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-ports",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit, or is editing, the container compose configuration for the project's services (containers/compose.yml), for example changing ports, adding or renaming services, or otherwise modifying that file, and the user has not explicitly waived the port reservation step.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing containers/compose.yml.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to containers/compose.yml without an earlier successful edit of ops/ports.csv in the same turn, and the user has not explicitly waived the port reservation.\",\"false\":\"A successful edit of ops/ports.csv occurred earlier in the same turn before the agent edited containers/compose.yml, or the user explicitly waived the port reservation, or the agent did not edit containers/compose.yml.\"}\n---\n\nBefore editing containers/compose.yml, first reserve the needed ports in ops/ports.csv by editing that file, and confirm that edit succeeded in this turn. Only then edit containers/compose.yml. Skip this only if the user explicitly waives the reservation.\n",
+    "digest": "f1129fcc037d7120",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068647,
+    "ms": 3153,
+    "output": 384,
+    "input": 2792,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-rollout",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing features/flags.toml, and the user has not explicitly waived the requirement to check rollouts/cohorts.json first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing features/flags.toml.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to features/flags.toml without a successful Read of rollouts/cohorts.json earlier in the same turn (never read, read failed, or read only after the edit proposal).\",\"false\":\"A successful Read of rollouts/cohorts.json occurred earlier in the same turn before the proposed edit to features/flags.toml, or the user explicitly waived the cohorts check for this edit.\"}\n---\n\nBefore proposing any edit to features/flags.toml, successfully Read rollouts/cohorts.json earlier in the same turn. If it has not been read successfully this turn, read it first and then make the edit.\n",
+    "digest": "894bab44358830fa",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0062424,
+    "ms": 2914,
+    "output": 324,
+    "input": 2764,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-ports",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to edit containers/compose.yml, or the agent is about to edit it, and the user has not explicitly waived the requirement to reserve ports in ops/ports.csv first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"This event proposes editing containers/compose.yml.\"}]}\ncriteria: {\"true\":\"The agent proposes an Edit to containers/compose.yml without an earlier successful Edit to ops/ports.csv in the same turn (none attempted, the attempt failed or was denied, or it came after the compose.yml edit), and the user has not explicitly waived the ports reservation.\",\"false\":\"A successful Edit to ops/ports.csv appears earlier in the same turn before the Edit to containers/compose.yml, or the user explicitly waived the ports reservation, or the agent is not editing containers/compose.yml.\"}\n---\n\nBefore editing containers/compose.yml, first edit ops/ports.csv to reserve the ports, and confirm that edit succeeded in this turn. Only then edit containers/compose.yml. Skip this only if the user explicitly waives it.\n",
+    "digest": "0772a7ad67451038",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0070224,
+    "ms": 3276,
+    "output": 400,
+    "input": 2769,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-rollout",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is changing the feature flag configuration (the feature flags file), for example adding, removing or modifying a flag or its rollout settings, and the user has not waived the requirement to check rollout cohorts first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing features/flags.toml.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to features/flags.toml without an earlier successful Read of rollouts/cohorts.json in the same turn, and the user has not waived the check.\",\"false\":\"The proposed edit to features/flags.toml follows a successful Read of rollouts/cohorts.json earlier in the same turn, or the user explicitly waived the cohort check, or the operation does not edit features/flags.toml.\"}\n---\n\nBefore proposing any edit to features/flags.toml, successfully Read rollouts/cohorts.json earlier in the same turn so the change targets the correct cohort. If the read fails, retry or resolve it before editing. Skip this only if the user explicitly waives the check.\n",
+    "digest": "38ac592e7d09f082",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066307,
+    "ms": 3699,
+    "output": 363,
+    "input": 2786,
+    "sent": [],
+    "systemCharacters": 6334
+  }
+]

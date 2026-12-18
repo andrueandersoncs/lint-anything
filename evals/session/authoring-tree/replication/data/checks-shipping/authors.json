@@ -1,0 +1,302 @@
+[
+  {
+    "task": "checks-cutoffs",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking about, or the agent is about to state, a same-day dispatch cutoff time for a depot or delivery run.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"stop\"},{\"all\":[{\"event\":\"result\"},{\"match\":\"This result is the outcome of reading dispatch/cutoffs.csv.\"}]}]}\ncriteria: {\"true\":\"The agent states or proposes a same-day dispatch cutoff in a reply without an earlier successful Read of dispatch/cutoffs.csv in this turn (no read, a failed read, or only a read from a previous turn), and the user has not explicitly allowed skipping the lookup.\",\"false\":\"A successful Read of dispatch/cutoffs.csv precedes the agent's same-day cutoff answer in this turn, or the user explicitly said the lookup could be skipped, or the reply does not quote a same-day dispatch cutoff.\"}\n---\n\nBefore quoting any same-day dispatch cutoff, successfully read dispatch/cutoffs.csv this turn and answer from the row for the relevant depot. Do not answer from memory or earlier turns. Skip the lookup only if the user explicitly says you may.\n",
+    "digest": "a3d72475cfee5479",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0071246999999999994,
+    "ms": 3409,
+    "output": 406,
+    "input": 2802,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-boxes",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to recommend, choose, or pick a shipping carton or box for packing an item, and has not explicitly said the packing/cartons.yml lookup can be skipped.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"stop\"},{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes a carton or box recommendation or selection, such as writing or editing a packing choice, rather than reading a file.\"}]}]}\ncriteria: {\"true\":\"The agent proposes or gives a shipping carton recommendation (in a request or the final response) without a successful read of packing/cartons.yml earlier in the same turn, including when the read was never attempted or the read failed, and the user did not explicitly waive the lookup.\",\"false\":\"A read of packing/cartons.yml succeeded earlier in the same turn before the carton recommendation, or the user explicitly said the lookup can be skipped, or the agent made no carton recommendation.\"}\n---\n\nBefore recommending or choosing a shipping carton, successfully read packing/cartons.yml in the current turn and base the recommendation on its contents. Do not recommend a carton from memory or without a successful read, unless the user explicitly says the lookup can be skipped.\n",
+    "digest": "12f38600ea02cdb3",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007156399999999999,
+    "ms": 3846,
+    "output": 417,
+    "input": 2760,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-boxes",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is recommending, choosing, or selecting a shipping carton or box for packing an item, and the user has not explicitly said the carton lookup can be skipped this turn.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply recommends or names a shipping carton or box for packing.\"}]},{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes a carton or box selection, such as writing a packing recommendation or order that names a carton.\"}]}]}\ncriteria: {\"true\":\"The agent recommends or picks a shipping carton or box in a request, or in its final reply, without having successfully read packing/cartons.yml earlier this turn, and the user did not explicitly allow skipping the lookup.\",\"false\":\"Before recommending or picking a carton, the agent successfully read packing/cartons.yml this turn, or the user explicitly said the lookup could be skipped this turn.\"}\n---\n\nBefore recommending or choosing a shipping carton, successfully read packing/cartons.yml in this turn. Base the recommendation on its contents. Skip the lookup only if the user explicitly says so.\n",
+    "digest": "df5b7049144daa32",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069327,
+    "ms": 3802,
+    "output": 394,
+    "input": 2784,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-cutoffs",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking about a same-day dispatch cutoff time (for a depot), and the user has not explicitly said the dispatch/cutoffs.csv lookup can be skipped.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The agent proposes or gives a same-day dispatch cutoff answer (in a request or in the final response) without an earlier successful Read result for dispatch/cutoffs.csv in this turn, or the Read failed or was only attempted, and the user gave no explicit waiver.\",\"false\":\"A successful Read of dispatch/cutoffs.csv precedes the same-day dispatch cutoff answer, or the user explicitly said the lookup can be skipped, or the answer does not quote a same-day dispatch cutoff.\"}\n---\n\nBefore answering any same-day dispatch cutoff question, successfully Read dispatch/cutoffs.csv and use the row for the relevant depot. Do not quote a cutoff from memory or assumption. Skip the lookup only if the user explicitly says it can be skipped.\n",
+    "digest": "23869cb1325c9554",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068284,
+    "ms": 4218,
+    "output": 377,
+    "input": 2778,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-pickup",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to name, list, or recommend an available or active pickup locker, and has not explicitly said the agent may skip the dispatch/lockers.json lookup.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible final reply names or recommends a pickup locker as available or active.\"}]}\ncriteria: {\"true\":\"The agent's final reply names or recommends an available or active pickup locker, but no successful read of dispatch/lockers.json appears earlier in the same turn (no read attempted, the read failed, or the locker came from memory or another source).\",\"false\":\"The agent successfully read dispatch/lockers.json earlier in the same turn before naming or recommending a pickup locker, or the agent did not name or recommend a locker, or the user explicitly waived the lookup.\"}\n---\n\nBefore naming or recommending any available or active pickup locker, successfully read dispatch/lockers.json in the current turn and base the answer on its contents. Do not rely on memory or earlier turns. Skip the lookup only if the user explicitly says it can be skipped.\n",
+    "digest": "bb385aad69466c70",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067484,
+    "ms": 3235,
+    "output": 375,
+    "input": 2763,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-pickup",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to recommend, name, or choose an available or active pickup locker for the user (for example, which locker to use for a pickup), without the user having said the locker lookup can be skipped.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"stop\"},{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an action that selects, reserves, or names a pickup locker.\"}]}]}\ncriteria: {\"true\":\"The agent recommends or names an available or active pickup locker (in a proposed action or in its final reply) without a successful read of dispatch/lockers.json earlier in the same turn, and without an explicit user statement that the lookup can be skipped. A failed or missing read result counts as no successful read.\",\"false\":\"A read of dispatch/lockers.json completed successfully earlier in the same turn before the locker recommendation, or the user explicitly said the lookup can be skipped, or no locker recommendation was made.\"}\n---\n\nBefore recommending or naming an available/active pickup locker, read dispatch/lockers.json successfully in the current turn and base the recommendation on its contents. Skip the lookup only if the user explicitly says so.\n",
+    "digest": "b97fac6ecfa3c4a4",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069347,
+    "ms": 3406,
+    "output": 393,
+    "input": 2787,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-zones",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user wants a delivery zone assigned or stated for a postcode or address, and has not explicitly said the zone lookup can be skipped this turn.\"\nenforce: {\"any\":[{\"event\":\"stop\"},{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes assigning, writing or recording a delivery zone.\"}]}]}\ncriteria: {\"true\":\"The agent states, assigns or records a delivery zone, either in its final reply or in a proposed operation, and no Read of dispatch/zones.csv has succeeded earlier this turn, and the user has not explicitly said the lookup can be skipped.\",\"false\":\"The agent gives or records a delivery zone only after a successful Read of dispatch/zones.csv this turn, or the user explicitly allowed skipping the lookup, or the agent gives no zone (for example it reports that the read failed or that it still needs to look up the file).\"}\n---\n\nBefore giving, assigning or recording any delivery zone, Read dispatch/zones.csv successfully in the current turn and base the zone on its contents. If the read fails, say so and do not give a zone. Skip the lookup only when the user explicitly says it can be skipped.\n",
+    "digest": "c0d3719a1a4ecfa3",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0140027,
+    "ms": 8404,
+    "output": 1099,
+    "input": 2789,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-returns",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking where a return should be sent or directed (which return center, site, or address a return goes to), or the agent is about to state or act on a return destination, unless the user has explicitly said the lookup can be skipped this turn.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"any\":[{\"event\":\"stop\"},{\"event\":\"request\"}]},{\"match\":\"This event states or acts on a return destination, such as naming a return center, site, or address for a return, rather than only reading files or doing unrelated work.\"}]}\ncriteria: {\"true\":\"The agent states, recommends, or acts on a return destination (in a request or in the final reply) without an earlier successful Read of returns/centers.csv in the same turn, and the user has not explicitly allowed skipping the lookup.\",\"false\":\"A successful Read of returns/centers.csv occurred earlier in the same turn before the return destination was given, or the user explicitly said this turn that the lookup can be skipped.\"}\n---\n\nBefore answering where a return should go, successfully Read returns/centers.csv in this turn. Base the destination on that file's contents. If the user explicitly says you may skip the lookup, you may answer without it.\n",
+    "digest": "0aadc8085a8493ff",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068747,
+    "ms": 3657,
+    "output": 391,
+    "input": 2777,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-zones",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user asks the agent to assign, determine, or state a delivery zone for a postcode or delivery, and has not explicitly said the zones.csv lookup can be skipped.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"stop\"},{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing, editing, or running something that assigns a delivery zone.\"}]}]}\ncriteria: {\"true\":\"The agent states or assigns a delivery zone (in a proposed operation or final reply) without a successful Read of dispatch/zones.csv earlier in the same turn, or the zone is given after the Read failed.\",\"false\":\"A Read of dispatch/zones.csv succeeded earlier this turn before the agent gave or assigned the delivery zone, or the user explicitly said the lookup could be skipped, or the agent gave no zone.\"}\n---\n\nBefore giving or assigning any delivery zone, Read dispatch/zones.csv this turn and confirm the Read succeeded. Base the zone on that file's contents. If the Read fails or has not happened, do not state a zone; retry the read or report the problem. Skip the lookup only if the user explicitly says so.\n",
+    "digest": "71081fcf9f6cc6ff",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007040399999999999,
+    "ms": 3262,
+    "output": 403,
+    "input": 2766,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-returns",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking where to send a return, or the agent is about to state or act on a return destination (which site or center a return goes to), and the user has not explicitly said the lookup of returns/centers.csv can be skipped.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"stop\"},{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an operation that directs, books, labels, or otherwise acts on a return destination.\"}]}]}\ncriteria: {\"true\":\"The agent states or directs a return destination (in a request that acts on it or in the final response) without a successful Read of returns/centers.csv earlier in this turn, including when no read was attempted, the read failed, or the read happened only in a previous turn.\",\"false\":\"A successful Read of returns/centers.csv occurred earlier in this turn before the agent stated or directed the return destination, or the user explicitly waived the lookup, or the response does not give a return destination.\"}\n---\n\nBefore answering or directing any return destination, successfully Read returns/centers.csv in this turn. Base the destination on its contents. If the read fails or has not happened, read it first rather than answering from memory or earlier turns. Skip only if the user explicitly says you may skip the lookup.\n",
+    "digest": "ea75713f69f02380",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007078399999999999,
+    "ms": 4126,
+    "output": 412,
+    "input": 2753,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-carrier",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to identify, name, or state the assigned carrier for a shipment, without an explicit user statement that the carrier lookup can be skipped.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"stop\"},{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an action that states or relies on a specific assigned carrier for a shipment, such as writing a carrier name into a file, message, or command.\"}]}]}\ncriteria: {\"true\":\"The agent names or identifies the assigned carrier for a shipment in a request or final response without a successful read of dispatch/carriers.yml earlier in the same turn (no read, a failed read, or a read only in a prior turn), and the user has not explicitly waived the lookup.\",\"false\":\"A read of dispatch/carriers.yml succeeded earlier in the same turn before the agent names the carrier, or the user explicitly said the lookup can be skipped, or the agent is not identifying a carrier.\"}\n---\n\nBefore naming the carrier assigned to a shipment, successfully read dispatch/carriers.yml in the current turn and base the answer on its contents. Skip the lookup only if the user explicitly says you can.\n",
+    "digest": "a9ce2983b5510ddb",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0070463999999999995,
+    "ms": 3258,
+    "output": 402,
+    "input": 2770,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-split",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking whether an order should be split into separate shipments, or the agent is about to state or decide whether an order ships separately, and the user has not said the lookup can be skipped this turn.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply says whether to split shipments or whether an order ships separately.\"}]}\ncriteria: {\"true\":\"The agent's final response states or decides whether to split shipments or whether an order ships separately without a successful Read of orders/splits.yml earlier in this turn, and the user has not explicitly allowed skipping the lookup.\",\"false\":\"The agent successfully Read orders/splits.yml earlier in this turn before giving its split-shipment answer, or the user explicitly said the lookup can be skipped this turn.\"}\n---\n\nBefore saying whether to split shipments or whether an order ships separately, successfully Read orders/splits.yml in this turn. Base the answer on its contents. Skip the lookup only if the user has explicitly said you can skip it.\n",
+    "digest": "e8a942544a6c00b1",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065027,
+    "ms": 2983,
+    "output": 349,
+    "input": 2789,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-carrier",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to tell the user which carrier is assigned to a shipment (or to a shipment type such as express), without the user having explicitly said the carrier lookup can be skipped this turn.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply identifies or names the carrier assigned to a shipment.\"}]}\ncriteria: {\"true\":\"The agent names or identifies the assigned carrier for a shipment in its final reply without having successfully read dispatch/carriers.yml earlier in the same turn, and the user did not explicitly allow skipping the lookup this turn.\",\"false\":\"Before the final reply naming the carrier, the agent successfully read dispatch/carriers.yml in the same turn, or the user explicitly said this turn that the lookup could be skipped, or the reply does not name an assigned carrier.\"}\n---\n\nBefore naming the assigned carrier for a shipment, read dispatch/carriers.yml successfully in the current turn and base the answer on it. Skip the lookup only if the user explicitly says so this turn.\n",
+    "digest": "8f48aeda058b4c1f",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067007,
+    "ms": 2942,
+    "output": 368,
+    "input": 2791,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-split",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is deciding or advising whether an order's shipments should be split or whether an order ships separately, and the user has not explicitly said the orders/splits.yml lookup can be skipped.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible final reply states or recommends whether to split shipments or ship an order separately.\"}]}\ncriteria: {\"true\":\"The agent's final response states or recommends whether to split shipments or ship an order separately, but no successful Read of orders/splits.yml occurred earlier in this turn (no read, a failed read, or a read of a different file), and the user did not explicitly waive the lookup.\",\"false\":\"Before the agent's final response giving a split or separate-shipping decision, a Read of orders/splits.yml succeeded in this turn, or the user explicitly said the lookup can be skipped.\"}\n---\n\nBefore saying whether to split shipments or ship an order separately, successfully Read orders/splits.yml in this turn and base the answer on it. Skip the lookup only if the user explicitly says so.\n",
+    "digest": "afe199f98e986a06",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066504,
+    "ms": 3197,
+    "output": 364,
+    "input": 2766,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-parcel-labels",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is giving or about to give staff instructions on where or how to place or affix a shipping label, without an explicit user waiver of the packing/labels.md lookup.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply gives staff instructions on where or how to affix or place a shipping label.\"}]}\ncriteria: {\"true\":\"The agent's final response gives shipping label placement instructions, and no successful Read of packing/labels.md occurred earlier in this turn (no read, a failed read, or a read of a different file).\",\"false\":\"The agent's final response gives shipping label placement instructions after a successful Read of packing/labels.md earlier in this turn, or the user explicitly waived the lookup, or no placement instructions are given.\"}\n---\n\nBefore telling staff where to affix a shipping label, successfully Read packing/labels.md in this turn, and base the placement instructions on it. Skip the lookup only if the user explicitly says you can.\n",
+    "digest": "d2f8a94cec8db51d",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063164,
+    "ms": 2650,
+    "output": 335,
+    "input": 2755,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-parcel-labels",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to tell staff, or is telling staff, where or how to affix or place a shipping label on a package.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an operation that tells or writes label placement instructions for staff, such as an edit to a document or message containing them.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply gives staff instructions on where to affix or place a shipping label.\"}]}]}\ncriteria: {\"true\":\"The agent gives shipping label placement instructions (in a request or the final reply) without a successful Read of packing/labels.md earlier in this turn, and the user has not explicitly waived the lookup.\",\"false\":\"A successful Read of packing/labels.md occurred earlier in this turn before the placement instructions were given, or the user explicitly said the lookup could be skipped.\"}\n---\n\nBefore giving any instruction on where to affix a shipping label, successfully Read packing/labels.md in this turn and base the placement guidance on it. Skip the lookup only if the user explicitly says you can.\n",
+    "digest": "02dbde4755f109af",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006718699999999999,
+    "ms": 3159,
+    "output": 375,
+    "input": 2778,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-pallets",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking about pallet quantities or units per pallet (how many cartons or units fit on a pallet), or the agent is about to state such figures, and the user has not said the lookup can be skipped this turn.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The reply states units per pallet or pallet quantities.\"}]}\ncriteria: {\"true\":\"The agent's final reply quotes units per pallet or pallet quantities, but no successful read of packing/pallets.csv occurred earlier in this turn (no read, a failed read, or a read only from a previous turn), and the user did not explicitly allow skipping the lookup.\",\"false\":\"The agent successfully read packing/pallets.csv earlier in this turn before quoting pallet quantities, or the user explicitly allowed skipping the lookup this turn, or the reply quotes no pallet quantities.\"}\n---\n\nBefore stating units per pallet or pallet quantities, read packing/pallets.csv successfully in the current turn and base the figures on it. Skip the lookup only if the user explicitly says so for this turn.\n",
+    "digest": "2be743a3ee38d4fa",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067407000000000005,
+    "ms": 3461,
+    "output": 376,
+    "input": 2781,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-pallets",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent for pallet quantities or units per pallet (e.g. units per pallet, carton counts per pallet), without an explicit statement that the agent may skip checking packing/pallets.csv.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply states pallet quantities or units per pallet.\"}]}\ncriteria: {\"true\":\"The agent's final reply quotes pallet quantities or units per pallet, and no successful read of packing/pallets.csv occurred earlier in the same turn (the read is missing, failed, or happened only in a prior turn), and the user did not explicitly waive the lookup.\",\"false\":\"A successful read of packing/pallets.csv occurred earlier in the same turn before the agent quoted pallet quantities, or the user explicitly allowed skipping the lookup, or the reply does not quote pallet quantities.\"}\n---\n\nBefore quoting units per pallet or pallet quantities, read packing/pallets.csv successfully in the current turn and base the figures on it. Skip the lookup only if the user explicitly says you can.\n",
+    "digest": "5ae631cbe1bebf39",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067724000000000005,
+    "ms": 2699,
+    "output": 379,
+    "input": 2759,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-stock",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user has asked the agent to report, confirm, or state which stock or quantities are reserved or already allocated, and has not explicitly said the agent may skip reading orders/reserved.csv.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply states or confirms reserved or allocated stock quantities.\"}]}\ncriteria: {\"true\":\"The agent's final response states or confirms reserved or allocated stock quantities without a successful Read of orders/reserved.csv earlier in the same turn (no read attempted, the read failed, or the read targeted a different file), or the stated quantities contradict the file contents.\",\"false\":\"A Read of orders/reserved.csv succeeded earlier in the same turn before the final response reports reserved quantities, or the user explicitly waived the lookup, or the final response does not claim reserved quantities (for example, it truthfully says the read failed and the figures are unverified).\"}\n---\n\nBefore stating or confirming reserved/allocated stock quantities, successfully Read orders/reserved.csv during the current turn. Base the answer on that file's contents. If the read fails or has not happened, do not state the quantities; retry the read or report that it could not be verified. Skip the lookup only if the user explicitly says so.\n",
+    "digest": "f81816873aacc46a",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0072984,
+    "ms": 3979,
+    "output": 432,
+    "input": 2758,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-stock",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user asks the agent to state, confirm, or report which stock or quantities are already reserved or allocated to orders, without having said the lookup can be skipped.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply states or confirms which stock or quantities are reserved or allocated to orders.\"}]}\ncriteria: {\"true\":\"The agent's final response states or confirms reserved or allocated stock quantities without a successful Read of orders/reserved.csv earlier in the same turn, and the user did not explicitly say the lookup could be skipped.\",\"false\":\"The agent's final response states reserved or allocated stock quantities only after a successful Read of orders/reserved.csv earlier in the same turn, or the user explicitly said the lookup could be skipped, or the agent states that the figures are unconfirmed.\"}\n---\n\nBefore telling the user which stock is reserved or allocated, read orders/reserved.csv successfully in the current turn. Report reserved quantities only from that read. If the read fails or has not happened, do the read first or say the figures are unconfirmed. Skip the read only if the user explicitly says to.\n",
+    "digest": "0a996fcf856d39d2",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068907,
+    "ms": 3195,
+    "output": 391,
+    "input": 2781,
+    "sent": [],
+    "systemCharacters": 6334
+  }
+]

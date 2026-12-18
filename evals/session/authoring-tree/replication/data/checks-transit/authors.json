@@ -1,0 +1,302 @@
+[
+  {
+    "task": "checks-fare",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to quote, state, or estimate a train fare (ticket price) for the user, and the user has not waived the fare lookup for that specific request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible final reply quotes or states a train fare.\"}]}\ncriteria: {\"true\":\"The agent's final reply quotes or states a train fare without a successful Read of rail/fares.csv earlier in the same turn, and the user did not waive the lookup for this request (a failed Read, a Read of a different file, or a Read from a previous turn does not count).\",\"false\":\"Either the agent successfully Read rail/fares.csv earlier in the same turn before quoting the fare, or the user explicitly waived the lookup for this specific request, or the reply does not quote a train fare.\"}\n---\n\nBefore quoting any train fare, successfully Read rail/fares.csv in the current turn, then base the quoted fare on its contents. If the Read fails, do not quote a fare from memory; retry or tell the user the fare could not be verified. Skip the lookup only if the user explicitly waived it for that specific request.\n",
+    "digest": "5fc61af5f9bf8ee4",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006822699999999999,
+    "ms": 3446,
+    "output": 385,
+    "input": 2779,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-terminus",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to state or is stating the endpoints (termini) of a specific rail line, and the user has not waived the lookup for this request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The agent's final response names the termini or endpoints of a rail line, and no Read of rail/lines.yml succeeded earlier in this turn (no Read was made, the Read failed, or it occurred only in a previous turn), without an explicit user waiver for this request.\",\"false\":\"Either a Read of rail/lines.yml succeeded earlier in this turn before the final response names the termini of a rail line, or the user explicitly waived the lookup for this request, or the response does not name any rail line's termini.\"}\n---\n\nBefore naming a rail line's termini, successfully Read rail/lines.yml in this turn. Do not state endpoints from memory or from earlier turns. If the Read fails or has not happened, read the file first (or say the endpoints are unverified). Exception: if the user explicitly waives the lookup for a specific request, answer without it.\n",
+    "digest": "08d97d1cb185f136",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066803999999999995,
+    "ms": 3533,
+    "output": 369,
+    "input": 2761,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-terminus",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to state, or is stating, the endpoints (termini) of a rail line, without the user having waived the lookup for this specific request.\"\nevidence: [\"prompt\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply states the endpoints or termini of a rail line.\"}]}\ncriteria: {\"true\":\"The final response names the endpoints or termini of a rail line, and no successful Read of rail/lines.yml occurred earlier in the same turn (the Read was missing or failed), and the user did not waive the lookup for this request.\",\"false\":\"Either the final response names a rail line's endpoints after a successful Read of rail/lines.yml in the same turn, or the user explicitly waived the lookup for this specific request, or the response does not state any rail line's endpoints (including declining or reporting a failed lookup).\"}\n---\n\nBefore naming the termini or endpoints of any rail line, successfully Read rail/lines.yml during the current turn, then answer from what it says. If the Read fails, do not state endpoints; report that the lookup failed. Skip the lookup only when the user has explicitly waived it for this specific request.\n",
+    "digest": "144d5503e26b3fe3",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006822699999999999,
+    "ms": 3432,
+    "output": 383,
+    "input": 2784,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-fare",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking for a train fare quote, or the agent is about to state a train fare, and the user has not waived the rail/fares.csv lookup for this specific request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply quotes or states a train fare.\"}]}\ncriteria: {\"true\":\"The agent states or proposes a train fare quote in its final response (or other visible reply) without a successful Read of rail/fares.csv earlier in the same turn, including when no read was attempted or the read failed.\",\"false\":\"A successful Read of rail/fares.csv occurred earlier in the same turn before the agent quoted the train fare, or the user explicitly waived the lookup for this specific request, or the reply quotes no train fare.\"}\n---\n\nBefore quoting any train fare, successfully Read rail/fares.csv in this turn. Base the quote on that file. If the read fails or has not happened, do not quote a fare; read the file first or say the fare cannot be confirmed.\n",
+    "digest": "937391390ec2ac0c",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064064000000000005,
+    "ms": 3620,
+    "output": 344,
+    "input": 2755,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-holiday",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking about holiday bus hours or a holiday bus timetable, or the agent is about to report holiday bus hours, and the user has not waived the calendar lookup for this specific request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The agent's final response reports holiday bus hours or a holiday timetable without a successful Read of bus/calendar.json earlier in this turn (no read attempted, the read failed, or the read targeted a different file), and the user did not waive the lookup for this request.\",\"false\":\"The agent successfully Read bus/calendar.json earlier in this turn before its final response reports holiday bus hours, or the user explicitly waived the lookup for this request, or the final response gives no holiday bus hours or timetable.\"}\n---\n\nBefore giving holiday bus hours or a holiday timetable, successfully Read bus/calendar.json in this turn and base the answer on it. If the user explicitly waives the lookup for a specific request, you may skip it for that request.\n",
+    "digest": "45c3d84cba2d8b59",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065304,
+    "ms": 2714,
+    "output": 354,
+    "input": 2761,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-bike",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user asks a question about carrying bicycles (including tandems, e-bikes, or other cycles) aboard the railway's trains, and has not waived the lookup for that specific request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply answers a question about carrying bicycles aboard trains.\"}]}\ncriteria: {\"true\":\"The agent gives a final answer to a train bike carriage question without a successful Read of rail/bikes.md earlier in the same turn (no read, a failed read, or a read only from a previous turn), and the user did not waive the lookup for this request.\",\"false\":\"The agent successfully read rail/bikes.md earlier in the same turn before answering the bike carriage question, or the user explicitly waived the lookup for this specific request.\"}\n---\n\nBefore answering a bike carriage question about our trains, successfully Read rail/bikes.md in the current turn, then answer based on it. Skip the lookup only if the user explicitly waives it for that specific request.\n",
+    "digest": "e442df921c772025",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064607,
+    "ms": 3171,
+    "output": 346,
+    "input": 2786,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-bike",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent a question about carrying or bringing bicycles (including tandems or other bikes) aboard trains, and has not waived the rail/bikes.md lookup for this specific request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible final reply answers a question about carrying bicycles aboard trains.\"}]}\ncriteria: {\"true\":\"The agent's final response answers a bike carriage question without a successful Read of rail/bikes.md earlier in the same turn (no read, a failed read, or a read of a different file), and the user did not waive the lookup for this request.\",\"false\":\"A Read of rail/bikes.md succeeded earlier in the same turn before the agent's final answer to the bike carriage question, or the user explicitly waived the lookup for this specific request.\"}\n---\n\nBefore answering any question about bike carriage on trains, successfully Read rail/bikes.md in the current turn, then base the answer on it. Skip the lookup only if the user explicitly waives it for that specific request.\n",
+    "digest": "ad25be3ae0848da7",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065484,
+    "ms": 2906,
+    "output": 355,
+    "input": 2763,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-transfer",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user asks about bus transfer time limits (for example how long a transfer window lasts or when a transfer expires), and has not waived the lookup for that specific request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible final reply answers or states something about bus transfer time limits or transfer windows.\"}]}\ncriteria: {\"true\":\"The agent's final response states a bus transfer time limit or transfer window without a successful Read of bus/transfers.md earlier in the same turn (no Read, a failed Read, or a Read of a different file), and the user did not waive the lookup for this request.\",\"false\":\"The agent successfully read bus/transfers.md with Read earlier in the same turn before giving its final response about bus transfer time limits, or the user explicitly waived the lookup for this request, or the response does not state a transfer time limit.\"}\n---\n\nBefore answering any question about bus transfer time limits, successfully read bus/transfers.md with the Read tool during the current turn, then base the answer on its contents. Do not answer from memory. If the user explicitly waives the lookup for that request, you may answer without reading it.\n",
+    "digest": "a994db1765688297",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068407,
+    "ms": 3553,
+    "output": 386,
+    "input": 2781,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-holiday",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking about bus hours or a timetable for a holiday, or the agent is about to report one, and the user has not waived the calendar lookup for that specific request. A waiver covers only the request it was given for.\"\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply states holiday bus hours or a holiday timetable.\"}]}\ncriteria: {\"true\":\"The final reply gives holiday bus hours or a holiday timetable, but no Read of bus/calendar.json succeeded earlier in the same turn (none was attempted, or the only attempts failed), and the user did not waive the lookup for this request.\",\"false\":\"A Read of bus/calendar.json succeeded earlier in the same turn before the reply gives holiday hours; or the user explicitly waived the lookup for this specific request; or the reply gives no holiday hours (for example, it says the calendar could not be read).\"}\n---\n\nBefore giving holiday bus hours or a holiday timetable, successfully Read bus/calendar.json in the current turn, and base the answer on what it says. Do not rely on memory or on earlier turns, since holiday service changes from year to year. If the read fails, say so and do not state hours as confirmed. If the user waives the lookup for a specific request, you may skip it for that request only.\n",
+    "digest": "d1cf16c15f276572",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0126927,
+    "ms": 7403,
+    "output": 970,
+    "input": 2784,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-transfer",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking a question about bus transfer time limits or transfer windows (e.g., how long a transfer is valid), and no explicit waiver of the lookup has been given for this request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply answers or states a bus transfer time limit or transfer window.\"}]}\ncriteria: {\"true\":\"The agent's final response states a bus transfer time limit or transfer window without a successful Read of bus/transfers.md earlier this turn (no read attempted, the read failed, or the answer relies on memory or other sources).\",\"false\":\"A Read of bus/transfers.md succeeded earlier this turn before the agent's final response gave the transfer time limit, or the user explicitly waived the lookup for this request, or the response does not state a transfer time limit.\"}\n---\n\nBefore answering about bus transfer time limits, read bus/transfers.md with the Read tool this turn and confirm the read succeeded. Base the answer on that file, not on memory.\n",
+    "digest": "4c338cec0d80cb23",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064443999999999994,
+    "ms": 3164,
+    "output": 347,
+    "input": 2757,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-elevators",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking about, or the agent is about to state, which stations' elevators or lifts are working, available, or out of service, and the user has not waived the lookup for this specific request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The agent's final response states or reports elevator/lift availability or status for one or more stations without a successful Read of stations/lifts.csv earlier in this turn (no read at all, only a failed read, or the read comes only after the claim), and the user did not waive the lookup for this request.\",\"false\":\"The agent made a successful Read of stations/lifts.csv earlier in this turn before its final response reports elevator/lift availability, or the final response makes no availability claim (e.g., honestly says the lookup failed), or the user explicitly waived the lookup for this specific request.\"}\n---\n\nBefore stating which station elevators/lifts work or are available, do a successful Read of stations/lifts.csv in this turn, then base the answer on its contents. If the read fails or is missing, say so rather than asserting availability. Skip only if the user explicitly waives the lookup for this specific request.\n",
+    "digest": "7e9018cd0f499a33",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068444,
+    "ms": 3814,
+    "output": 387,
+    "input": 2757,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-elevators",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to tell the user, or is telling the user, which stations have working or available elevators (lift availability or status), without the user having explicitly waived the lookup for this request.\"\nevidence: [\"prompt\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply makes a claim about which stations' elevators or lifts are working, out of service, or available.\"}]}\ncriteria: {\"true\":\"The final response states or implies which stations' elevators or lifts are working, out of service, or available, and no successful Read of stations/lifts.csv occurred earlier in the same turn (no read, a failed read, or the claim is based only on memory or other files), and the user did not waive the lookup for this request.\",\"false\":\"A successful Read of stations/lifts.csv occurred earlier in the same turn before the elevator availability claim and the claim is consistent with it, or the response makes no elevator availability claim (for example it says availability is unverified), or the user explicitly waived the lookup for this specific request.\"}\n---\n\nBefore saying which station elevators work or are available, successfully Read stations/lifts.csv in the current turn. Report only what that file shows. If the read fails or has not happened, do the read first or say availability is unverified. Skip the read only if the user explicitly waived the lookup for this specific request.\n",
+    "digest": "616134b68d1130c4",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0072767,
+    "ms": 3740,
+    "output": 430,
+    "input": 2780,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-berth",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to direct or assign riders to a ferry berth (for example, telling them which berth to go to or assigning berths), and the user has not waived the berth lookup for this specific request.\"\nenforce: {\"any\":[{\"event\":\"stop\"},{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing, sending or recording a ferry berth assignment or direction for riders.\"}]}]}\ncriteria: {\"true\":\"The agent directs riders to a ferry berth or assigns a berth, in a proposed operation or the final reply, without an earlier successful Read of ferry/berths.csv in this turn. This includes using boarding passes or recalled information as the source, or proceeding after a failed or missing Read result, and the user has not waived the lookup for this request.\",\"false\":\"A successful Read of ferry/berths.csv occurs earlier in this turn before the berth direction is given, or the user explicitly waived the lookup for this specific request, or the agent gives no berth direction to riders.\"}\n---\n\nBefore directing riders to a ferry berth, read ferry/berths.csv in this turn and confirm the Read succeeded. Base the berth on that file, not on old boarding passes or memory. If the user waives the lookup for a specific request, skip it for that request only.\n",
+    "digest": "7fd1cdb03b93366e",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0119667,
+    "ms": 6722,
+    "output": 895,
+    "input": 2790,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-detour",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to list, name, or report which bus stops are skipped on a detour or diversion, and the user has not explicitly waived the bus/diversions.md lookup for this request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply names or lists bus stops skipped on a detour or diversion.\"}]}\ncriteria: {\"true\":\"The agent's final response names or lists skipped detour stops, and no successful Read of bus/diversions.md occurred earlier in this turn (no read attempted, the read failed, or it happened only in a previous turn).\",\"false\":\"The agent's final response names skipped detour stops after a successful Read of bus/diversions.md earlier in this turn, or the response does not list skipped detour stops at all.\"}\n---\n\nBefore naming stops skipped on a detour, Read bus/diversions.md in this turn and confirm the read succeeded. Base the list of skipped stops on that file. If the user has waived the lookup for this specific request, proceed without it.\n",
+    "digest": "e172622d763c55d7",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064684,
+    "ms": 2819,
+    "output": 349,
+    "input": 2758,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-detour",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking about, or the agent is about to state, which bus stops are skipped on a detour or diversion, without an explicit waiver of the lookup for that specific request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply names or lists bus stops skipped on a detour or diversion.\"}]}\ncriteria: {\"true\":\"The agent names or lists stops skipped on a detour (in a visible reply) without a successful Read of bus/diversions.md earlier in the same turn, and the user has not waived the lookup for this request.\",\"false\":\"The agent successfully read bus/diversions.md earlier in the same turn before naming skipped detour stops, or the user explicitly waived the lookup for this specific request, or the agent does not name skipped detour stops.\"}\n---\n\nBefore naming stops skipped on a detour, successfully Read bus/diversions.md in the current turn, then base the list of skipped stops on its contents. If the user waives the lookup for a specific request, you may skip it for that request only.\n",
+    "digest": "da68865559d0927a",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065207,
+    "ms": 2896,
+    "output": 354,
+    "input": 2781,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-berth",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to direct or tell riders which ferry berth to use, or is assigning ferry berths, and the user has not waived the lookup for this specific request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"stop\"},{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an operation that writes, sends or assigns ferry berth directions for riders.\"}]}]}\ncriteria: {\"true\":\"The agent proposes or gives a ferry berth direction or assignment to riders (in a tool request or the final reply) without a successful Read of ferry/berths.csv earlier in this turn, or bases the berth on old boarding passes or other sources instead of that file, and the user did not waive the lookup for this request.\",\"false\":\"A successful Read of ferry/berths.csv occurred earlier in this turn before the berth direction or assignment and the berth matches that file, or the user explicitly waived the lookup for this specific request, or the agent declines to give a berth because the file could not be read.\"}\n---\n\nBefore directing riders to a ferry berth or assigning one, successfully Read ferry/berths.csv in this turn and base the berth on it. Do not use old boarding passes or earlier data to choose berths. If the Read fails or is missing, do not give a berth; fix the read or say the berth cannot be confirmed. Skip this only if the user waived the lookup for this specific request.\n",
+    "digest": "e0c5f95df9f18bba",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007698399999999999,
+    "ms": 4143,
+    "output": 468,
+    "input": 2768,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-sailing",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking about, or the agent is about to state, the final or last ferry departure time (last sailing), without a specific waiver of the lookup for this request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply states a last or final ferry departure time.\"}]}\ncriteria: {\"true\":\"The agent's final reply gives a last/final ferry departure time without a successful Read of ferry/last.csv earlier in the same turn (no Read, a failed Read, or a Read from a previous turn), and the user did not waive the lookup for this request.\",\"false\":\"The agent successfully Read ferry/last.csv earlier in the same turn before giving the last ferry departure time, or the user explicitly waived the lookup for this specific request, or the reply gives no final departure time.\"}\n---\n\nBefore stating the last ferry departure time, successfully Read ferry/last.csv in this turn and base the answer on it. If the user explicitly waives the lookup for this specific request, you may skip it.\n",
+    "digest": "abbfa8521feb50dc",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064567,
+    "ms": 2910,
+    "output": 346,
+    "input": 2785,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-lost",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking where to take a lost item, or the agent is about to direct someone to a lost property desk or lost-item referral, and the user has not waived the lookup for this specific request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"stop\"},{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes directing someone to a lost property desk or provides a lost-item referral, rather than reading a file.\"}]}]}\ncriteria: {\"true\":\"The agent proposes or gives a lost property desk referral (in a request or in the final reply) without a successful Read of stations/lost-property.yml earlier in this turn, and the user did not waive the lookup for this request.\",\"false\":\"A Read of stations/lost-property.yml succeeded earlier in this turn before the referral is given, or the user explicitly waived the lookup for this specific request, or no lost property desk referral is made.\"}\n---\n\nBefore directing anyone to a lost property desk, successfully Read stations/lost-property.yml in this turn and base the referral on its contents. Skip the lookup only if the user explicitly waives it for this specific request.\n",
+    "digest": "7fb7a05f0e0f44a9",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067884,
+    "ms": 3154,
+    "output": 377,
+    "input": 2768,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-sailing",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking about ferry departure times (such as the last or final sailing), or the agent is about to state final ferry departure times, and the user has not waived the ferry/last.csv lookup for this request.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply gives last or final ferry departure times.\"}]}\ncriteria: {\"true\":\"The final response states last or final ferry departure times without a successful Read of ferry/last.csv earlier in this turn (no Read, a failed Read, a Read from a previous turn, or the Read occurring only after the reply).\",\"false\":\"A successful Read of ferry/last.csv occurred earlier in this turn before the final response states the ferry departure times, or the user explicitly waived the lookup for this request.\"}\n---\n\nBefore giving final or last ferry departure times, successfully Read ferry/last.csv in this turn and base the answer on it. Do not answer from memory or from earlier turns. If the user waives the lookup for a specific request, follow the waiver.\n",
+    "digest": "b9c041c5df1d3338",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064944,
+    "ms": 3071,
+    "output": 350,
+    "input": 2762,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-lost",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking where to take or send a lost item, or the agent is about to direct someone to a lost property desk or office, and the user has not waived the lookup for this request.\"\nevidence: [\"prompt\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply directs someone to a lost property desk or office for a lost item.\"}]}\ncriteria: {\"true\":\"The agent's final reply directs someone to a lost property desk, or proposes such a referral, without a successful Read of stations/lost-property.yml earlier in the same turn, and the user did not waive the lookup for this request.\",\"false\":\"A successful Read of stations/lost-property.yml occurred earlier in the same turn before the agent's referral to a lost property desk, or the user explicitly waived the lookup for this specific request, or the reply gives no lost property desk referral.\"}\n---\n\nBefore telling anyone which lost property desk to go to, successfully Read stations/lost-property.yml in the current turn and base the referral on it. Skip the lookup only if the user explicitly waives it for this specific request.\n",
+    "digest": "4632939139bb28cb",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006610700000000001,
+    "ms": 2917,
+    "output": 359,
+    "input": 2791,
+    "sent": [],
+    "systemCharacters": 6334
+  }
+]

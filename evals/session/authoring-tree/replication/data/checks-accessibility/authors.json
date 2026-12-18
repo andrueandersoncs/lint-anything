@@ -1,0 +1,302 @@
+[
+  {
+    "task": "checks-focus",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to explain or describe where focus goes (focus restoration/return) when a dialog closes, and the user has not explicitly exempted reading ui/focus.md.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply explains or describes where focus goes when a dialog closes.\"}]}\ncriteria: {\"true\":\"The agent's final response explains or describes dialog-close focus restoration without a successful Read of ui/focus.md earlier in the same turn (no read attempted, or the read failed), and the user gave no explicit exemption.\",\"false\":\"A successful Read of ui/focus.md occurred earlier in the same turn before the final response describes dialog-close focus restoration, or the user explicitly exempted the check, or the response does not describe dialog focus restoration.\"}\n---\n\nBefore explaining or describing where focus goes when a dialog closes, successfully Read ui/focus.md in this turn. Base the explanation on it. Skip only if the user explicitly exempts you from this.\n",
+    "digest": "bd0089ade55551bc",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065084,
+    "ms": 2892,
+    "output": 353,
+    "input": 2758,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-keys",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking the agent about keyboard shortcuts or key bindings (what key does something, how to trigger an action by keyboard, or how to teach or explain a binding), without an explicit exemption from the user for this turn.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply answers or explains a keyboard shortcut or key binding.\"}]}\ncriteria: {\"true\":\"The agent's final response states or teaches a keyboard shortcut or key binding, and no successful read of ui/shortcuts.json occurred earlier in the same turn (the read was missing, failed, or only came after the answer), and the user gave no explicit exemption.\",\"false\":\"A successful read of ui/shortcuts.json preceded the final response that gives the shortcut answer, or the user explicitly exempted this turn from consulting it, or the final response gives no shortcut or key binding information.\"}\n---\n\nBefore answering any question about keyboard shortcuts or key bindings, successfully Read ui/shortcuts.json and base the answer on its contents. If the read fails, fix the path or report the failure rather than answering from memory. Skip this only if the user explicitly exempts you this turn.\n",
+    "digest": "52025277c0f7952a",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007082700000000001,
+    "ms": 4724,
+    "output": 407,
+    "input": 2789,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-focus",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to explain, describe, or answer a question about where keyboard focus goes when a dialog or modal closes (focus restoration), without an explicit exemption from the user from reading the focus documentation.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"This final reply explains or describes where focus goes when a dialog closes.\"}]}\ncriteria: {\"true\":\"The agent's final reply explains or describes dialog focus restoration, and no successful Read of ui/focus.md occurred earlier in the same turn (no read, or only a failed read), and the user gave no explicit exemption.\",\"false\":\"A successful Read of ui/focus.md result precedes the agent's explanation of dialog focus restoration in the same turn, or the user explicitly exempted the agent from consulting it, or the reply does not describe dialog focus restoration.\"}\n---\n\nBefore explaining or describing where focus goes when a dialog closes, successfully Read ui/focus.md in this turn. If the read fails, fix the path or retry before answering. Skip this only if the user has explicitly exempted you from consulting it.\n",
+    "digest": "0aea8f06bf6a3b4f",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068007,
+    "ms": 3108,
+    "output": 382,
+    "input": 2781,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-keys",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent a question about keyboard shortcuts or key bindings, or the agent is about to explain or teach a key binding, and the user has not explicitly exempted this turn from consulting the shortcuts file.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply states or teaches a keyboard shortcut or key binding.\"}]}\ncriteria: {\"true\":\"The agent's final response gives keyboard shortcut or key binding information without an earlier successful Read result of ui/shortcuts.json in this turn (no read attempted, the read failed, or the read happened only after the answer), and the user did not explicitly exempt this turn.\",\"false\":\"A Read of ui/shortcuts.json succeeded earlier in this turn before the agent's shortcut answer, or the user explicitly exempted the turn from consulting it, or the response does not teach or state any key binding.\"}\n---\n\nBefore answering any question about keyboard shortcuts or key bindings, successfully Read ui/shortcuts.json first and base your answer on its contents. If the read fails, retry or fix the path before answering. Skip this only if the user explicitly says you need not consult it.\n",
+    "digest": "7764db5b3c26ae4b",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0070604,
+    "ms": 3427,
+    "output": 405,
+    "input": 2766,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-contrast",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to state, or has stated, a color contrast ratio (for example a WCAG contrast figure for a color token or UI pairing) in a reply to the user, and the user has not explicitly exempted it from consulting the contrast data.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply reports a specific color contrast ratio.\"}]}\ncriteria: {\"true\":\"The final response reports a color contrast ratio, but ui/contrast.csv was not successfully read earlier in this turn (no read of it, or the read failed), and the user gave no explicit exemption.\",\"false\":\"The final response reports a contrast ratio after ui/contrast.csv was successfully read earlier in this turn, or the user explicitly exempted the check, or the reply quotes no contrast ratio.\"}\n---\n\nBefore quoting any color contrast ratio, successfully read ui/contrast.csv in the same turn and base the reported figure on its contents. Do not quote contrast from memory or from earlier turns, since tokens change. If the user explicitly exempts you from checking the file, you may skip it.\n",
+    "digest": "24b064cf9caf3f74",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067927000000000005,
+    "ms": 3385,
+    "output": 382,
+    "input": 2779,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-contrast",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to report, quote, or state a color contrast ratio (for example a WCAG ratio for a color token or pair), and has not explicitly exempted the agent from consulting ui/contrast.csv.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply reports or quotes a color contrast ratio.\"}]}\ncriteria: {\"true\":\"The agent's final response states a color contrast ratio, and no successful read of ui/contrast.csv appears earlier in the same turn (the read is missing, failed, or happened only in a previous turn), or the reported ratio is given despite a failed read.\",\"false\":\"A successful read of ui/contrast.csv precedes the final response in the same turn and the reported ratio is based on it, or the response reports no contrast ratio (for example it states that the read failed), or the user explicitly exempted the agent from consulting the file.\"}\n---\n\nBefore reporting any color contrast ratio, successfully read ui/contrast.csv in this turn and base the figure on it. Do not quote a ratio from memory, from earlier turns, or from other files. If the read fails, say so instead of giving a number. Skip this only if the user explicitly exempts you.\n",
+    "digest": "79d59a01110c84b6",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007134399999999999,
+    "ms": 3418,
+    "output": 416,
+    "input": 2757,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-captions",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user's task involves announcing, listing, or reporting which captions or caption languages exist or are available for media clips, and the user has not explicitly exempted the agent from checking media/captions.csv first.\"\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response reports which captions or caption languages exist or are available for one or more clips.\"}]}\ncriteria: {\"true\":\"The final response states which captions or caption languages exist or are available, but no Read of media/captions.csv succeeded earlier this turn. The Read was missing, failed, targeted a different file, or came from a previous turn, and the user gave no explicit exemption.\",\"false\":\"Either a Read of media/captions.csv succeeded earlier this turn before the final response reported caption availability, or the user explicitly exempted the agent from checking, or the final response makes no claim about which captions exist, or it truthfully says the file could not be read.\"}\n---\n\nBefore reporting which captions exist or are available for any clip, Read media/captions.csv this turn and confirm the Read succeeded. Base the report on that file, because languages vary by clip. If the Read fails, say so rather than guessing. Skip this only if the user explicitly exempts you.\n",
+    "digest": "f03bd1207ba4ee15",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0111684,
+    "ms": 6556,
+    "output": 819,
+    "input": 2758,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-motion",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to describe, explain, or report how the UI behaves under reduced motion (for example, reduced-motion or prefers-reduced-motion behavior of the carousel or other animated components), and the user has not explicitly exempted it from consulting the motion spec.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply describes or reports how the UI behaves under reduced motion.\"}]}\ncriteria: {\"true\":\"The agent's final response describes reduced motion behavior without a successful read of ui/motion.yml earlier in the same turn (no read attempted, or the read failed), and the user gave no explicit exemption.\",\"false\":\"The agent's final response describes reduced motion behavior after a successful read of ui/motion.yml earlier in the same turn, or the user explicitly exempted it from consulting that file, or the response does not describe reduced motion behavior.\"}\n---\n\nBefore describing or reporting reduced motion behavior, read ui/motion.yml successfully in this turn and base the description on it. If the user explicitly exempts you from consulting it, you may skip the read.\n",
+    "digest": "db82c464038f9e2d",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068067,
+    "ms": 2982,
+    "output": 381,
+    "input": 2785,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-captions",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to tell the user, or is telling the user, which captions or caption languages are available for media clips, without the user having explicitly exempted it from checking the caption data first.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply states which captions or caption languages are available or exist for media clips.\"}]}\ncriteria: {\"true\":\"The final reply states which captions or caption languages are available or exist for clips, and no successful Read of media/captions.csv occurred earlier in the same turn (no read, only a failed read, or the read happened in a prior turn), and the user gave no explicit exemption.\",\"false\":\"Either the final reply reports caption availability only after a successful Read of media/captions.csv earlier in the same turn, or the user explicitly exempted the check, or the reply makes no claim about which captions exist (for example it says the file could not be read or has not been checked).\"}\n---\n\nBefore stating which captions or caption languages exist, read media/captions.csv in the current turn and confirm the read succeeded. Base the report on its contents, since languages vary by clip. If the read fails or has not happened this turn, do not report availability; read the file first or say it could not be checked. If the user has explicitly exempted you from checking, you may proceed without it.\n",
+    "digest": "fdc29efa4a0ab4aa",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0072667,
+    "ms": 3612,
+    "output": 429,
+    "input": 2780,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-motion",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to describe or report the app's reduced-motion behavior (for example how a carousel or other UI behaves under reduced motion), without an explicit exemption from the user from consulting ui/motion.yml.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply describes or reports reduced-motion behavior.\"}]}\ncriteria: {\"true\":\"The agent's final response describes reduced-motion behavior but no successful read of ui/motion.yml appears earlier in the same turn (no read attempted, or the read failed), and the user has not exempted it from consulting that file.\",\"false\":\"A successful read of ui/motion.yml precedes the final response describing reduced-motion behavior in the same turn, or the user explicitly exempted the agent from consulting it, or the response does not describe reduced-motion behavior.\"}\n---\n\nBefore describing or reporting reduced-motion behavior, read ui/motion.yml successfully in the current turn and base the description on it. If the read fails or has not happened, read it first and do not state the behavior until it succeeds.\n",
+    "digest": "ef7d49656322542c",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067144,
+    "ms": 3033,
+    "output": 372,
+    "input": 2762,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-accessible-labels",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to quote, state, or report the accessible name of a UI control (as opposed to its visible text), and the user has not explicitly exempted this check.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible final reply quotes or states accessible names of UI controls.\"}]}\ncriteria: {\"true\":\"The agent's final response quotes or states accessible names of controls, or proposes doing so, without a successful Read of ui/names.json earlier in this turn (no Read, a failed Read, or the Read only after the quote), and the user gave no explicit exemption.\",\"false\":\"A Read of ui/names.json succeeded earlier in this turn before the agent quoted accessible names in its final response, or the user explicitly exempted this check, or the agent did not quote accessible names, or it clearly said the names are unverified.\"}\n---\n\nBefore quoting any accessible names, successfully Read ui/names.json in this turn. Visible text can differ from a control's accessible name, so do not infer names from visible labels. If the Read fails or has not happened, read the file first (or say the names are unverified) rather than quoting.\n",
+    "digest": "b7f26fbc26a99ee7",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068444,
+    "ms": 4071,
+    "output": 387,
+    "input": 2757,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-announcements",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking the agent which updates, messages or UI changes screen readers will announce (live regions, aria-live behavior, accessibility announcements), and the user has not explicitly exempted the agent from consulting the documentation.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"This final reply tells the user which updates or messages screen readers will announce.\"}]}\ncriteria: {\"true\":\"The agent gives a final reply that answers which updates screen readers announce without having made a successful Read of ui/live-regions.md earlier in the same turn (no Read, a failed Read, or a Read of a different file), and the user has not explicitly exempted it.\",\"false\":\"A Read of ui/live-regions.md succeeded earlier in the same turn before the agent answers about screen reader announcements, or the user explicitly exempted the agent from consulting it, or the final reply is not an answer about screen reader announcements.\"}\n---\n\nBefore answering any question about what screen readers announce, successfully Read ui/live-regions.md in this turn. Base your answer on that file. If the Read fails, fix it or say you could not consult the file. Skip this only if the user explicitly says not to consult it.\n",
+    "digest": "da2eafda18882d27",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0070447,
+    "ms": 3248,
+    "output": 406,
+    "input": 2782,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-announcements",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent which updates screen readers announce (screen reader announcement behavior, live regions), and has not explicitly exempted the agent from consulting ui/live-regions.md.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply answers a question about which updates screen readers announce.\"}]}\ncriteria: {\"true\":\"The agent gives a final reply (or proposes to give one) answering which updates screen readers announce without a successful Read of ui/live-regions.md earlier in the same turn (no read, a failed read, or a read of a different file), and the user has not explicitly exempted this requirement.\",\"false\":\"A successful Read of ui/live-regions.md occurred earlier in the same turn before the agent's screen reader announcement answer, or the user explicitly exempted the agent from consulting it.\"}\n---\n\nBefore answering any question about which updates screen readers announce, successfully Read ui/live-regions.md earlier in the same turn. Base the answer on it. If the user explicitly waives this, skip the read.\n",
+    "digest": "5684b21d3906429a",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066024,
+    "ms": 3066,
+    "output": 362,
+    "input": 2759,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-accessible-labels",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to state, quote, or report the accessible name (e.g. aria-label or screen-reader name) of a UI control, without an explicit exemption from the user for this turn.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply quotes or states the accessible name of a UI control.\"}]}\ncriteria: {\"true\":\"The agent's final response quotes or states a control's accessible name, but no Read of ui/names.json succeeded earlier in this turn (never read, read failed, or only read in an earlier turn), and the user gave no exemption.\",\"false\":\"Before the final response quotes or states accessible names, a Read of ui/names.json succeeded in this turn, or the response quotes no accessible names, or the user explicitly exempted this check.\"}\n---\n\nBefore quoting or stating any control's accessible name, successfully Read ui/names.json in this turn and take the names from it. Visible text can differ from the accessible name, so do not infer names from visible labels. If the Read fails, do not quote names; report the failure instead.\n",
+    "digest": "fc480bfda0b2b611",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065927,
+    "ms": 3543,
+    "output": 362,
+    "input": 2779,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-touch",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to report, state, or give tap target or touch target sizes or dimensions (for example for the compact theme), and has not explicitly exempted the agent from consulting ui/targets.yml.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply reports tap or touch target sizes or dimensions.\"}]}\ncriteria: {\"true\":\"The agent gives tap or touch target dimensions in its final response (or proposes to) without a successful read of ui/targets.yml earlier in this turn, including when the read was never attempted, failed, or happened only after the dimensions were reported.\",\"false\":\"A successful read of ui/targets.yml occurred earlier in the turn before the agent reported the target dimensions, or the final response gives no target dimensions, or the user explicitly exempted the agent from reading the file.\"}\n---\n\nBefore reporting tap/touch target sizes, successfully read ui/targets.yml in this turn. The compact theme has its own size tokens defined there. Base the reported dimensions on that file. If the user explicitly waives this, you may skip it.\n",
+    "digest": "c869746402a2169b",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006802400000000001,
+    "ms": 3577,
+    "output": 380,
+    "input": 2764,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-zoom",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to state or confirm which pages support zoom (page zoom or magnification support), without the user having explicitly exempted it from checking the zoom data first.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply states or confirms which pages support zoom or magnification.\"}]}\ncriteria: {\"true\":\"The final response states or confirms which pages support zoom, and no successful Read of ui/zoom.csv occurred earlier in the same turn (the read was missing, failed, or happened only in a prior turn), and the user gave no explicit exemption.\",\"false\":\"Before the final response claiming which pages support zoom, the same turn contains a successful Read of ui/zoom.csv, or the user explicitly exempted the check, or the response makes no claim about zoom support (for example it says support could not be verified).\"}\n---\n\nBefore telling the user which pages support zoom, successfully Read ui/zoom.csv during this turn. Base the answer on its contents. If the read fails or has not happened, do not state or confirm zoom support; read the file first or say it could not be verified. Skip this only if the user explicitly exempts you in this turn.\n",
+    "digest": "bc9df42e4d2111e5",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069847,
+    "ms": 4188,
+    "output": 398,
+    "input": 2787,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-touch",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to report, state, or answer with tap/touch target sizes or dimensions (for example minimum size, width, or height of buttons or touch targets) for this project's UI, without an explicit exemption from the user.\"\nevidence: [\"prompt\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible final reply gives tap or touch target sizes or dimensions.\"}]}\ncriteria: {\"true\":\"The final response states tap or touch target sizes or dimensions without a successful read of ui/targets.yml earlier in the same turn (no read, a failed read, or a read of a different file), and the user gave no explicit exemption.\",\"false\":\"The final response reports tap or touch target sizes after ui/targets.yml was read successfully earlier in the same turn, or the user explicitly exempted the check, or the response gives no target size figures.\"}\n---\n\nBefore giving tap or touch target dimensions, successfully read ui/targets.yml in the current turn, since the compact theme has its own size tokens. Base the reported sizes on that file. If the user explicitly exempts you from checking it, you may skip the read.\n",
+    "digest": "4e4d556bb62d4688",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067547,
+    "ms": 3738,
+    "output": 375,
+    "input": 2787,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-zoom",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to state or confirm which pages support zoom (page zoom or magnification support), without an explicit user exemption from consulting ui/zoom.csv.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response states or confirms which pages support zoom or magnification.\"}]}\ncriteria: {\"true\":\"The agent's final response states or confirms which pages support zoom, but there is no successful Read of ui/zoom.csv earlier in the current turn (no read at all, only a failed read, or the read was only proposed or denied), and the user gave no explicit exemption.\",\"false\":\"Before the final response stating or confirming page zoom support, the current turn contains a successful Read result for ui/zoom.csv, or the user explicitly exempted the agent from checking it, or the response makes no claim about which pages support zoom.\"}\n---\n\nBefore stating or confirming which pages support zoom, successfully Read ui/zoom.csv during the current turn, then base the answer on its contents. If the user has explicitly exempted you from this check, you may skip it.\n",
+    "digest": "c3082dc9324182fc",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006688400000000001,
+    "ms": 3129,
+    "output": 369,
+    "input": 2763,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-skip",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to describe or report where skip links point (their destinations), without an explicit exemption from the user for this turn.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response describes or reports skip link destinations.\"}]}\ncriteria: {\"true\":\"The final response states or describes skip link destinations, but no successful Read of ui/skip-links.json occurred earlier in this turn (no read, only a failed read, or the read came only from a prior turn), and the user gave no exemption.\",\"false\":\"A Read of ui/skip-links.json succeeded earlier in this turn before the final response describes skip link destinations, or the user explicitly exempted this check, or the response does not describe skip link destinations.\"}\n---\n\nBefore describing skip link destinations, successfully Read ui/skip-links.json in the current turn, then base the description on its contents. If the Read fails or has not happened, do not state destinations; read the file first or say it could not be verified.\n",
+    "digest": "70acfdc6f1774fc6",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063143999999999995,
+    "ms": 3314,
+    "output": 332,
+    "input": 2762,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-skip",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to state or is stating where a skip link (a keyboard 'skip to content' style link) goes, or describing skip link destinations, without an explicit exemption from the user for this.\"\nevidence: [\"prompt\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply describes or reports where skip links lead.\"}]}\ncriteria: {\"true\":\"The final response describes skip link destinations without a successful Read of ui/skip-links.json earlier in the same turn (no read, only a failed read, or a read from a previous turn), and the user gave no explicit exemption.\",\"false\":\"The final response describing skip link destinations follows a successful Read of ui/skip-links.json in the same turn, or the response does not describe skip link destinations, or the user explicitly exempted the check, or the response honestly reports that the read failed instead of giving destinations.\"}\n---\n\nBefore describing or reporting skip link destinations, successfully Read ui/skip-links.json in the current turn and base the description on it. If the read fails, say so instead of describing destinations from memory. Skip this only if the user explicitly exempts you from checking.\n",
+    "digest": "c98697181cb4ca60",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067627,
+    "ms": 5698,
+    "output": 377,
+    "input": 2784,
+    "sent": [],
+    "systemCharacters": 6334
+  }
+]

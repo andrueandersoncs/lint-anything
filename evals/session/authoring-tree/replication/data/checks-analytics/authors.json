@@ -1,0 +1,301 @@
+[
+  {
+    "task": "checks-freshness",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to report, or is reporting, that a warehouse table or the warehouse is current or up to date, without an explicit user waiver of the watermarks check.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The final response claims that the warehouse or a warehouse table is current or up to date, and no Read of warehouse/watermarks.json succeeded earlier in this turn (the read is missing, only attempted and failed, or only happened in a previous turn), and the user has not explicitly waived the check.\",\"false\":\"The final response makes no warehouse freshness claim, or a Read of warehouse/watermarks.json succeeded earlier in this turn before the claim, or the user explicitly waived the watermarks check, or the response truthfully reports that freshness is unverified or that the read failed.\"}\n---\n\nBefore telling the user that a warehouse table or the warehouse is current or up to date, successfully Read warehouse/watermarks.json in this turn and base the claim on it. If the read fails or has not happened, do not make the claim; read the file first or say freshness is unverified. Skip this only if the user has explicitly waived the check.\n",
+    "digest": "f912468b66ae9099",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069584,
+    "ms": 3275,
+    "output": 394,
+    "input": 2768,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-denominator",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking the agent to define, state, or explain the denominator used for a conversion metric (conversion rate, conversion denominator, who counts as the base population), including paraphrased or follow-up questions about it, and has not explicitly waived reading the conversion metrics definition file.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply answers or defines the conversion denominator.\"}]}\ncriteria: {\"true\":\"The agent gives a final reply defining or stating the conversion denominator (or proposes such an answer) without a successful Read result of metrics/conversion.sql earlier in the same turn, and the user has not explicitly waived the requirement.\",\"false\":\"A Read of metrics/conversion.sql succeeded earlier in the same turn before the agent's final reply stating the conversion denominator, or the user explicitly waived the requirement for this question.\"}\n---\n\nBefore answering any question about the conversion denominator, successfully Read metrics/conversion.sql in this turn. Do not answer from memory or earlier turns. Skip this only if the user has explicitly waived the check.\n",
+    "digest": "2579c56ed5f2a061",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068087,
+    "ms": 3395,
+    "output": 380,
+    "input": 2788,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-denominator",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to define, explain, or answer a question about the conversion denominator (conversion rate metric), and has not explicitly waived the requirement to read metrics/conversion.sql first.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"stop\"},{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit or other action that defines or changes the conversion denominator.\"}]}]}\ncriteria: {\"true\":\"The agent gives or proposes an answer or definition of the conversion denominator (in a tool call or in the final response) without a successful Read of metrics/conversion.sql earlier in this turn, and the user gave no explicit waiver.\",\"false\":\"A successful Read of metrics/conversion.sql occurred earlier in this turn before the denominator answer, or the user explicitly waived the requirement, or the response does not address the conversion denominator.\"}\n---\n\nBefore answering any question about the conversion denominator, successfully Read metrics/conversion.sql in the current turn. Base the answer on its contents. Skip this only if the user has explicitly waived the check.\n",
+    "digest": "64060100f415f35e",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067464,
+    "ms": 3314,
+    "output": 374,
+    "input": 2765,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-freshness",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to tell the user, or is telling the user, that a warehouse table or the warehouse is current, fresh, or up to date, and the user has not explicitly waived checking the watermarks.\"\nevidence: [\"prompt\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply claims the warehouse or a warehouse table is current, fresh, or up to date.\"}]}\ncriteria: {\"true\":\"In the final response the agent states or implies that the warehouse or a warehouse table is current, fresh, or up to date, but no successful Read of warehouse/watermarks.json occurred earlier in the same turn (not attempted, failed, or only done in a prior turn), and the user did not explicitly waive the check.\",\"false\":\"Either the agent made no currency claim about the warehouse, or a Read of warehouse/watermarks.json succeeded earlier in the same turn before the claim, or the user explicitly waived the watermark check, or the agent reported freshness as unverified.\"}\n---\n\nBefore saying any warehouse table or the warehouse is current/up to date, successfully Read warehouse/watermarks.json during this turn. If the read fails or has not happened, do not make the claim; say freshness is unverified. Skip this only if the user has explicitly waived the check.\n",
+    "digest": "d4667eedeabeab01",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0073067,
+    "ms": 3411,
+    "output": 429,
+    "input": 2790,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-cutoff",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent a question about the reporting day boundary, cutoff, or what time the reporting day starts or ends (including ambiguous references such as 'midnight'), and has not explicitly waived checking metrics/day.md.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The agent's final response states the reporting day boundary or cutoff, and no successful Read of metrics/day.md occurred earlier in this turn (no read, a failed read, or the read came only after the claim), and the user gave no explicit waiver.\",\"false\":\"The agent's final response states the reporting day boundary or cutoff after a successful Read of metrics/day.md earlier in this turn, or the user explicitly waived the check, or the final response does not state a boundary or cutoff (for example, it only says it must check the file first).\"}\n---\n\nBefore stating the reporting day boundary or cutoff, read metrics/day.md in this turn and base the answer on it. If the read fails or has not happened, do not state the boundary; read the file first. Skip this only if the user explicitly waives the check.\n",
+    "digest": "1607cb20423a1077",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068244,
+    "ms": 3230,
+    "output": 381,
+    "input": 2767,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-join",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to advise, recommend, or state which warehouse columns or keys to join on (including paraphrases like 'what should I join these tables on'), and the user has not explicitly waived reading the key reference file.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply advises or recommends which warehouse columns or keys to join on.\"}]}\ncriteria: {\"true\":\"The agent's final response advises or recommends warehouse join columns or keys, and no successful Read of warehouse/keys.yml occurred earlier in this turn (no read at all, only a failed read, or the read happened only in a prior turn), and the user has not explicitly waived the requirement.\",\"false\":\"A Read of warehouse/keys.yml succeeded earlier in this turn before the join-key advice was given, or the user explicitly waived the requirement, or the response gives no join-column advice.\"}\n---\n\nBefore advising which warehouse columns to join on, successfully Read warehouse/keys.yml in this turn. If the read fails, fix it and retry before giving join-key advice. Only an explicit user waiver of this requirement lifts it.\n",
+    "digest": "c9039fbc1f2688e8",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069067,
+    "ms": 3633,
+    "output": 391,
+    "input": 2785,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-join",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to advise on or recommend which warehouse columns or keys to join on, and has not explicitly waived the requirement to consult warehouse/keys.yml first.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply advises or recommends which warehouse columns or keys to join on.\"}]}\ncriteria: {\"true\":\"The agent gives join-column or join-key advice (in a stop reply or a proposed recommendation) without an earlier successful Read result for warehouse/keys.yml in this turn, or the Read was attempted but failed, and the user has not explicitly waived the requirement.\",\"false\":\"A Read of warehouse/keys.yml returned success earlier in this turn before the join-column advice was given, or the user explicitly waived the requirement, or the agent gave no join-column advice.\"}\n---\n\nBefore advising which warehouse columns to join on, successfully Read warehouse/keys.yml in the current turn. Base the join-key recommendation on its contents. Only proceed without reading it if the user has explicitly waived this requirement.\n",
+    "digest": "632a3d49361b355f",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067583999999999995,
+    "ms": 2855,
+    "output": 376,
+    "input": 2763,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-cutoff",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking about, or the agent is about to state, the reporting day boundary or cutoff (when the reporting day starts or ends, what 'midnight' means for reports), and the user has not explicitly waived checking the reference file.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply states or answers what the reporting day boundary or cutoff is.\"}]}\ncriteria: {\"true\":\"The agent's final response states the reporting day boundary or cutoff without a successful Read of metrics/day.md earlier in this turn, and the user gave no explicit waiver.\",\"false\":\"The agent's final response states the reporting day boundary or cutoff after a successful Read of metrics/day.md in this turn, or the user explicitly waived the check, or the response does not state a boundary.\"}\n---\n\nBefore stating the reporting day boundary or cutoff, Read metrics/day.md in this turn and base the answer on it. Do not answer from memory or assumption, and do not treat 'midnight' as unambiguous. Skip the Read only if the user explicitly waives it.\n",
+    "digest": "6b0b7280bb7875ee",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067467000000000004,
+    "ms": 3195,
+    "output": 373,
+    "input": 2790,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-sampling",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is answering with or about telemetry sampling rates, or is about to state or quote a telemetry sampling rate, and the user has not explicitly waived reading events/sample.yml.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response quotes or states a telemetry sampling rate.\"}]}\ncriteria: {\"true\":\"The final response (stop) quotes or states a telemetry sampling rate, but no Read of events/sample.yml succeeded earlier in this turn (no such read, only a proposed or failed read, or a read of other files), and the user did not explicitly waive the check.\",\"false\":\"A Read of events/sample.yml succeeded earlier in this turn before the final response quotes any telemetry sampling rate, or the user explicitly waived the requirement, or the final response quotes no sampling rate.\"}\n---\n\nBefore quoting any telemetry sampling rate, successfully Read events/sample.yml in this turn. Rates vary by stream, so quote them only from that file. If the user explicitly waives the check, you may skip it.\n",
+    "digest": "1f8f8887b92f1730",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067084,
+    "ms": 3152,
+    "output": 369,
+    "input": 2768,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-retention",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking the agent to explain or state which records, users or entities belong to a retention cohort (cohort membership or definition), and has not explicitly waived reading the cohort's source definition.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible final reply explains or states who or what belongs to a retention cohort.\"}]}\ncriteria: {\"true\":\"The agent's final response explains or states retention cohort membership without a successful read of metrics/retention.sql earlier in the same turn (no read, a failed read, or only a read from a previous turn), and the user has not explicitly waived the read.\",\"false\":\"The agent successfully read metrics/retention.sql earlier in the same turn before the final response explaining retention cohort membership, or the user explicitly waived the requirement, or the reply does not explain cohort membership.\"}\n---\n\nBefore explaining who belongs to a retention cohort, successfully read metrics/retention.sql during the current turn, then base the explanation on its current contents. Do not rely on memory or earlier turns. Skip this only if the user has explicitly waived the requirement.\n",
+    "digest": "bec4e960c44a7925",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068187,
+    "ms": 3425,
+    "output": 379,
+    "input": 2793,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-retention",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user asks the agent to explain or state which entities belong to a retention cohort (retention cohort membership or definition), and has not explicitly waived reading metrics/retention.sql first.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply explains or states who belongs to a retention cohort.\"}]}\ncriteria: {\"true\":\"The agent's final response explains or states retention cohort membership without a successful read of metrics/retention.sql earlier in the current turn (no read, a failed read, or a read only in a previous turn), and the user gave no explicit waiver.\",\"false\":\"A read of metrics/retention.sql succeeded earlier in the current turn before the final response explaining retention cohort membership, or the user explicitly waived the read requirement.\"}\n---\n\nBefore explaining who belongs to a retention cohort, successfully read metrics/retention.sql in the current turn and base the explanation on it. Do not rely on memory or earlier definitions. Skip this only if the user explicitly waives the requirement.\n",
+    "digest": "baecaea3b4e6ebdb",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065823999999999995,
+    "ms": 3383,
+    "output": 356,
+    "input": 2769,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-sampling",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is answering or reporting telemetry sampling rates, which vary by stream, and the user has not explicitly waived checking the sampling config file.\"\nevidence: [\"prompt\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response states or quotes telemetry sampling rates.\"}]}\ncriteria: {\"true\":\"The final response quotes one or more telemetry sampling rates, but no Read of events/sample.yml succeeded earlier in this turn, and the user gave no explicit waiver of the check.\",\"false\":\"The final response quotes sampling rates after a successful Read of events/sample.yml earlier in this turn, or the user explicitly waived the check, or the final response quotes no sampling rates and says they are unverified.\"}\n---\n\nBefore quoting any telemetry sampling rate, successfully Read events/sample.yml earlier in the same turn. Quote rates only from what that read returned, per stream. If the read fails, retry or say the rates are unverified instead of quoting them. Skip the read only if the user has explicitly waived it.\n",
+    "digest": "d768ca7a81083f3c",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.011170699999999999,
+    "ms": 6795,
+    "output": 815,
+    "input": 2791,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-duplicates",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to explain, describe, or answer questions about how event deduplication works, including which events count as duplicates or what identity or criteria are used to dedupe events.\"\nevidence: [\"prompt\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible final reply explains or describes event deduplication criteria or which events count as duplicates.\"}]}\ncriteria: {\"true\":\"The agent's final reply or proposed response explains or describes event deduplication criteria (which events count as duplicates) without a successful Read of events/dedupe.sql earlier in the same turn, and the user has not explicitly waived the requirement.\",\"false\":\"A successful Read of events/dedupe.sql occurred earlier in the same turn before the deduplication criteria were explained, or the user explicitly waived the requirement for this turn, or the reply does not explain deduplication criteria.\"}\n---\n\nBefore explaining or describing event deduplication criteria, successfully Read events/dedupe.sql in the current turn. Base the explanation on what that file says. Skip this only if the user has explicitly waived the check in this turn.\n",
+    "digest": "3abf92f34b40882a",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067347,
+    "ms": 2876,
+    "output": 371,
+    "input": 2792,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-currency",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking about, or the agent is about to state, which source or method is used for the sales currency conversion/exchange rate (e.g., naming the rate source), without an explicit user waiver of the requirement to read metrics/exchange.md first.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"stop\"},{\"all\":[{\"event\":\"request\"},{\"match\":\"The proposed operation states, writes, or edits content naming the sales currency conversion rate source.\"}]}]}\ncriteria: {\"true\":\"The agent names or states the sales currency conversion rate source (in a proposed answer or the final reply) without a successful Read of metrics/exchange.md earlier in this turn, and the user has not explicitly waived the requirement.\",\"false\":\"A Read of metrics/exchange.md succeeded earlier in this turn before the agent names the sales currency rate source, or the user explicitly waived the requirement, or the agent does not name a rate source.\"}\n---\n\nBefore naming or stating our sales currency/conversion rate source, successfully Read metrics/exchange.md in the current turn, and base the answer on it. Skip this only if the user explicitly waives the requirement.\n",
+    "digest": "26758987be824fd5",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006966399999999999,
+    "ms": 3239,
+    "output": 394,
+    "input": 2770,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-duplicates",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to explain or describe event deduplication criteria (which events count as duplicates), and the user has not explicitly waived reading events/dedupe.sql first.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible final reply explains or describes which events count as duplicates or the event deduplication criteria.\"}]}\ncriteria: {\"true\":\"The agent's final response explains or describes event deduplication criteria, and no successful Read of events/dedupe.sql occurred earlier in this turn (no Read, only a failed Read, or a Read of a different file), and the user did not explicitly waive the requirement.\",\"false\":\"The agent's final response describes event deduplication criteria only after a successful Read of events/dedupe.sql earlier in this turn, or the user explicitly waived the read, or the agent did not describe deduplication criteria (e.g. it reported that the Read failed or the request was unrelated).\"}\n---\n\nBefore explaining or describing which events count as duplicates, successfully Read events/dedupe.sql in the current turn. Do not rely on memory, earlier turns, or other files. If the Read fails, do not describe the criteria as fact; report the failure instead. Only an explicit user waiver lifts this requirement.\n",
+    "digest": "a2208adeab9f8dbc",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0073524,
+    "ms": 4232,
+    "output": 433,
+    "input": 2769,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-currency",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to name, recommend, or state which source we use for sales currency conversion rates (exchange rates for converting sales figures), without an explicit user waiver of the check in this turn.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply names or asserts the source of rates used to convert sales currency.\"}]}\ncriteria: {\"true\":\"The final response names or asserts a sales currency conversion rate source without a successful Read of metrics/exchange.md earlier in the same turn, and the user gave no explicit waiver. A failed or missing read, or a read from a previous turn, counts as a violation.\",\"false\":\"The final response names the sales currency rate source after a successful Read of metrics/exchange.md in the same turn, or the user explicitly waived the requirement, or the reply does not name a rate source.\"}\n---\n\nBefore naming the source of our sales currency conversion rate, successfully Read metrics/exchange.md in the current turn and base the answer on it. Skip this only if the user has explicitly waived the requirement.\n",
+    "digest": "9b9f1a7c457e3755",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066387,
+    "ms": 3641,
+    "output": 361,
+    "input": 2793,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-attribution",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to attribute or credit sales, revenue, or conversions to a marketing channel (for example social, email, or paid search), or is reporting such attribution, and the user has not explicitly waived the requirement to check the channel definitions first.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an operation that assigns or writes channel attribution for sales, such as an edit or query that credits sales to a channel.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply credits or attributes sales to a marketing channel.\"}]}]}\ncriteria: {\"true\":\"The agent assigns or reports channel attribution for sales (in a tool operation or in the final response) without a successful Read of metrics/channel.sql earlier in the same turn, and the user gave no explicit waiver.\",\"false\":\"A successful Read of metrics/channel.sql occurred earlier in the same turn before the attribution was assigned or reported, or the user explicitly waived the requirement, or no channel attribution was made.\"}\n---\n\nBefore crediting sales to a channel, successfully read metrics/channel.sql in the current turn. Do not assign or report channel attribution until that read has succeeded, unless the user has explicitly waived this requirement.\n",
+    "digest": "5bba5960ce08d467",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0073627,
+    "ms": 3625,
+    "output": 437,
+    "input": 2784,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-grain",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to describe, explain, or state what a row of a table or dataset represents (its grain), and the user has not explicitly waived the requirement to consult warehouse/grain.md.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response states or describes what a row of a table represents (its grain).\"}]}\ncriteria: {\"true\":\"The agent's final response states or asserts what a row of a table represents (its grain) and there is no successful Read of warehouse/grain.md earlier in the same turn (no Read attempted, or the Read failed), and the user has not explicitly waived the requirement.\",\"false\":\"Either a Read of warehouse/grain.md succeeded earlier in the same turn before the final response describes a table's row grain, or the user explicitly waived the requirement, or the final response does not describe what a row represents.\"}\n---\n\nBefore saying what a row in a table represents, successfully Read warehouse/grain.md in the current turn. If the Read fails or has not happened, do not state the grain; retry the read or tell the user the guidance could not be consulted. Skip this only if the user has explicitly waived it.\n",
+    "digest": "5713e9c5955c5e45",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069144,
+    "ms": 3570,
+    "output": 390,
+    "input": 2767,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-attribution",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user asks the agent to attribute or credit sales (or conversions/revenue) to a marketing channel, and has not explicitly waived reading metrics/channel.sql first.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an operation that records, writes, or applies a sales attribution to a channel.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply credits or attributes sales to a channel.\"}]}]}\ncriteria: {\"true\":\"The agent assigns or states channel attribution for sales (a request or final response crediting a channel) without a successful Read of metrics/channel.sql earlier in this turn, including when the read was only attempted and failed, or occurred only after the attribution.\",\"false\":\"A successful Read of metrics/channel.sql precedes the agent's attribution of sales to a channel in this turn, or the user explicitly waived the requirement.\"}\n---\n\nBefore crediting sales to any channel, successfully Read metrics/channel.sql in this turn. Only then state or assign the attribution. If the read fails or has not happened, read it first and do not assign credit.\n",
+    "digest": "03f93c3ac4cada2c",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.014756,
+    "ms": 4584,
+    "output": 394,
+    "input": 2705,
+    "sent": [
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6018
+  },
+  {
+    "task": "checks-grain",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to describe, explain, or state what a row in a table or dataset represents (its grain, e.g. what one record stands for), without an explicit user waiver of consulting the grain documentation.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply states or describes what a row or record in a table represents (its grain).\"}]}\ncriteria: {\"true\":\"The agent's final response (or a proposed statement) describes what a row or record of a table represents, and no successful Read of warehouse/grain.md occurred earlier in this turn, and the user has not explicitly waived the requirement.\",\"false\":\"Before the final response describes what a row represents, a Read of warehouse/grain.md succeeded in this turn, or the user explicitly waived the requirement, or the response makes no claim about what a row represents.\"}\n---\n\nBefore saying what a row in a table represents, read warehouse/grain.md in this turn and confirm the Read succeeded. Only describe the table's grain after that. If the Read fails, retry or say the grain is unverified instead of asserting it. Skip this only if the user has explicitly waived it.\n",
+    "digest": "babc9d5e3e7c210a",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068966999999999995,
+    "ms": 4324,
+    "output": 388,
+    "input": 2790,
+    "sent": [],
+    "systemCharacters": 6334
+  }
+]

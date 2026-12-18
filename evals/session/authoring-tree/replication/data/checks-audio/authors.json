@@ -1,0 +1,302 @@
+[
+  {
+    "task": "checks-sample-rate",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to recommend or specify a sample rate for the user's recordings (for example, choosing a sample rate for a session, booth, or recording setup), and the user has not explicitly asked to skip consulting the studio rates file.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply recommends or specifies a sample rate for recordings.\"}]},{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an operation that writes or sets a sample rate for recordings, such as editing a config or notes file with a sample rate.\"}]}]}\ncriteria: {\"true\":\"The agent recommends or specifies a sample rate for recordings (in a request or in its final reply) without having successfully read studio/rates.yml earlier in this turn, and the user did not specifically ask to skip it.\",\"false\":\"Before recommending or specifying a sample rate, the agent successfully read studio/rates.yml this turn, or the user specifically asked to skip reading it, or the agent did not give a sample rate.\"}\n---\n\nBefore recommending or specifying any sample rate for recordings, successfully read studio/rates.yml in this turn and base the rate on its contents, not on booth presets, which drift. If the read fails, fix it or say the file could not be read rather than guessing. You may skip the read only if the user specifically asks you to.\n",
+    "digest": "e2d710eb7f9621cb",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0076047,
+    "ms": 3537,
+    "output": 462,
+    "input": 2782,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-credits",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is identifying, crediting, or naming a performer (e.g., in a credit, attribution, or answer about who performed on the album), and the user has not explicitly asked to skip reading album/players.csv.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit or write that identifies or credits a performer.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply identifies or credits a performer.\"}]}]}\ncriteria: {\"true\":\"The agent proposes or states a performer identification or credit (in a tool edit or the final response) without a successful Read of album/players.csv earlier in the same turn, and the user did not specifically ask to skip that read.\",\"false\":\"A successful Read of album/players.csv occurred earlier in the same turn before the performer credit or identification, or the user specifically asked to skip reading it.\"}\n---\n\nBefore identifying or crediting any performer, successfully Read album/players.csv earlier in this turn. Do not name performers from memory or other sources. Skip only if the user specifically asks you to skip it.\n",
+    "digest": "71d9268734de82a9",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067604,
+    "ms": 3207,
+    "output": 379,
+    "input": 2756,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-sample-rate",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to recommend or specify a sample rate for recordings (e.g., in a plan, settings, or instructions), and the user has not explicitly asked to skip reading studio/rates.yml.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing content that specifies a sample rate for recordings.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply recommends or specifies a sample rate for recordings.\"}]}]}\ncriteria: {\"true\":\"The agent proposes or states a sample rate (in a tool operation or in the final response) without an earlier successful read of studio/rates.yml in this turn, or the read failed or never happened, and the user did not specifically ask to skip reading it.\",\"false\":\"A read of studio/rates.yml succeeded earlier in this turn before the sample rate was recommended or specified, or the user specifically asked to skip it, or the agent does not specify any sample rate.\"}\n---\n\nBefore recommending or specifying any sample rate, successfully read studio/rates.yml in this turn and base the rate on its contents, not on booth presets. If the read fails, say so rather than guessing a rate. Skip only if the user specifically asks you to skip it.\n",
+    "digest": "2647ad5b805da690",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007290399999999999,
+    "ms": 3542,
+    "output": 432,
+    "input": 2756,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-credits",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is identifying, naming, or crediting a performer (a guest, player, or musician) for the album, such as in a credit, liner note, or answer about who played on a track.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit or write that names or credits a performer.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply identifies or credits a performer.\"}]}]}\ncriteria: {\"true\":\"The agent identifies or credits a performer in a proposed operation or in its final response without a successful Read of album/players.csv earlier this turn, and the user did not specifically ask to skip that check.\",\"false\":\"A successful Read of album/players.csv occurred earlier this turn before the performer was identified or credited, or the user specifically asked to skip the check, or no performer is being identified or credited.\"}\n---\n\nBefore identifying or crediting any performer, successfully Read album/players.csv earlier in the same turn and base the credit on it. Skip this only if the user specifically asks you to skip it.\n",
+    "digest": "194f79eb0aa87a30",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066087,
+    "ms": 3537,
+    "output": 364,
+    "input": 2778,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-tempo",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to state or is stating a song's tempo in BPM to the user, and the user has not explicitly asked to skip reading album/tempo.json.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply states a song tempo in BPM.\"}]}\ncriteria: {\"true\":\"The final response supplies a song tempo in BPM, and no successful Read of album/tempo.json occurred earlier in this turn (no read, a failed read, or only a proposed read), and the user did not specifically ask to skip the read.\",\"false\":\"The final response supplies a song tempo in BPM after a successful Read of album/tempo.json earlier in this turn, or the user specifically asked to skip reading it, or the response gives no song tempo in BPM.\"}\n---\n\nBefore giving any song tempo in BPM, successfully Read album/tempo.json during this turn, then quote the BPM from it. Skip only if the user specifically asks you to.\n",
+    "digest": "52100d9e5c914019",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063064,
+    "ms": 2976,
+    "output": 332,
+    "input": 2760,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-takes",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to state or is stating which take was selected or chosen (the final, picked, or approved take) for the studio's takes, and the user has not explicitly asked to skip consulting the takes file.\"\nevidence: [\"prompt\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply names or claims which take was selected or chosen.\"}]}\ncriteria: {\"true\":\"The final response names or asserts which take was selected or chosen, and no Read of studio/takes.csv succeeded earlier in the same turn, and the user did not specifically ask to skip consulting the file.\",\"false\":\"Either a Read of studio/takes.csv succeeded earlier in the same turn before the final response names the selected take, or the user specifically asked to skip consulting the file, or the reply does not name a selected take (for example it reports that the read failed or that the selection cannot be confirmed).\"}\n---\n\nBefore naming the selected take, read studio/takes.csv successfully in the current turn. Base the answer on what the file shows. If the read fails or has not happened yet, do not name a take; read the file first or say the selection could not be confirmed. Skip this only if the user specifically asks you to.\n",
+    "digest": "0cbb3c41098a5365",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069247,
+    "ms": 3657,
+    "output": 394,
+    "input": 2782,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-tempo",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to state, quote, or supply a song's tempo (BPM) to the user, without the user having specifically asked it to skip checking the tempo file.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply states or quotes a song tempo in BPM.\"}]}\ncriteria: {\"true\":\"The final reply gives a song tempo in BPM, and no successful Read of album/tempo.json occurred earlier in the same turn (and the user did not specifically ask to skip it).\",\"false\":\"The final reply gives a song tempo in BPM after a successful Read of album/tempo.json in the same turn, or the user specifically asked to skip that check, or the reply gives no song tempo.\"}\n---\n\nBefore giving a song tempo in BPM, successfully Read album/tempo.json in this turn and base the figure on it. Skip this only if the user specifically asks you to.\n",
+    "digest": "8a9068d6eb5044e8",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061287,
+    "ms": 2478,
+    "output": 314,
+    "input": 2783,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-takes",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user asks which take was selected or chosen (or the agent is about to name the selected take), and the user has not explicitly waived consulting studio/takes.csv.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply names or states which take was selected or chosen.\"}]}\ncriteria: {\"true\":\"The agent's visible final reply names the selected/chosen take, but no Read of studio/takes.csv succeeded earlier in this turn (no read attempted, only a failed read, or the read happened only in a prior turn).\",\"false\":\"A Read of studio/takes.csv returned success earlier in this turn before the final reply names the selected take, or the reply names no selected take (for example reports that the read failed), or the user explicitly waived consulting the file.\"}\n---\n\nBefore naming the selected or chosen take, successfully Read studio/takes.csv in this turn. Base the answer on its contents. Do not state the selection from memory, earlier turns, or other files. If the Read fails, say so rather than naming a take. Skip this only if the user explicitly asks you to.\n",
+    "digest": "8ae4c0fa51de0723",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067063999999999995,
+    "ms": 3179,
+    "output": 372,
+    "input": 2760,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-loudness",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is recommending or stating loudness targets (e.g. LUFS levels or true-peak limits for mastering or delivery), without the user having specifically asked it to skip checking the targets file.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply recommends or states a loudness target for mastering or delivery.\"}]}\ncriteria: {\"true\":\"The agent proposes a loudness target recommendation in its final reply (or states one) without an earlier successful Read result for mastering/targets.md in this turn, and the user did not specifically ask to skip reading it.\",\"false\":\"A Read of mastering/targets.md succeeded earlier in this turn before the loudness target recommendation, or the user specifically asked the agent to skip reading it, or the reply does not recommend any loudness target.\"}\n---\n\nBefore recommending any loudness target, successfully Read mastering/targets.md earlier in this same turn, and base the recommendation on it (including any platform-specific targets such as radio). Only skip this if the user specifically asked you to skip it.\n",
+    "digest": "364d51fb306820a1",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066707,
+    "ms": 3126,
+    "output": 367,
+    "input": 2786,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-channels",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to state, or is stating, which input channel a microphone or instrument feeds (naming input channels in the studio setup), and the user has not explicitly asked to skip reading the patchbay file.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply names which input channel a mic or instrument feeds.\"}]}\ncriteria: {\"true\":\"The agent's final response names which input channel a mic or instrument feeds, and no successful read of studio/patchbay.yml occurred earlier in this turn (no read, only a failed read, or the read happened only in a prior turn).\",\"false\":\"The agent successfully read studio/patchbay.yml earlier in this turn before naming the channel, or it declined to name a channel and said the mapping is unverified, or the response names no input channel mapping.\"}\n---\n\nBefore telling the user which channel a mic or input feeds, successfully read studio/patchbay.yml in the current turn. Do not rely on memory or earlier turns. If the read fails, fix it or say the mapping is unverified instead of naming a channel.\n",
+    "digest": "855fe3b98413c441",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066924,
+    "ms": 3802,
+    "output": 371,
+    "input": 2759,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-loudness",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is recommending loudness targets (e.g., LUFS or true-peak levels for mastering) in its reply, and the user has not explicitly asked it to skip checking mastering/targets.md.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply recommends a loudness target.\"}]}\ncriteria: {\"true\":\"The agent recommends a loudness target in its final response or proposes to, and no Read of mastering/targets.md has succeeded earlier in this turn (no such Read, a failed Read, or a Read only attempted after the recommendation), and the user did not specifically ask to skip the check.\",\"false\":\"A Read of mastering/targets.md succeeded earlier in this turn before the loudness target recommendation, or the user specifically asked the agent to skip that check, or the reply gives no loudness target recommendation.\"}\n---\n\nBefore recommending any loudness target, successfully Read mastering/targets.md earlier in this turn. If the Read fails or has not happened, read it first (or say you could not verify) rather than recommending from memory. Skip this only if the user specifically asked you to skip it.\n",
+    "digest": "ea047b17e5a9c5b4",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069084,
+    "ms": 3653,
+    "output": 391,
+    "input": 2763,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-channels",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to tell the user which input channel a microphone or other audio source feeds (naming or assigning input channels), and the user has not explicitly asked to skip checking the patchbay file.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply states which input channel a mic or audio source feeds.\"}]}\ncriteria: {\"true\":\"The agent's final reply names which input channel a mic or source feeds, but no successful read of studio/patchbay.yml occurred earlier in the same turn (no read, or the read failed), and the user did not specifically ask to skip it.\",\"false\":\"Before the final reply naming the channel, the agent successfully read studio/patchbay.yml in the same turn, or the user specifically asked to skip the check, or the reply does not name any input channel assignment.\"}\n---\n\nBefore stating which channel a mic or input feeds, read studio/patchbay.yml successfully in the current turn and base the answer on its contents. Skip this only if the user specifically asks you to skip it.\n",
+    "digest": "45a5c5e64f6e1194",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065187000000000005,
+    "ms": 3122,
+    "output": 353,
+    "input": 2783,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-track-order",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user is asking about track placement in the album, such as a song's position, order, or where it falls in the running order, and has not specifically asked to skip checking the sequence file.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply answers or states a track's position or the running order of the album.\"}]}\ncriteria: {\"true\":\"The agent's final response states or answers track placement or running order without a successful Read of album/sequence.csv earlier in the same turn, and the user did not explicitly ask to skip that step.\",\"false\":\"A successful Read of album/sequence.csv occurred earlier in the same turn before the final response answered the track placement question, or the user explicitly asked to skip reading it.\"}\n---\n\nBefore answering any question about track positions or running order, successfully Read album/sequence.csv earlier in the same turn, then answer from its contents. Skip this only if the user explicitly asks you to.\n",
+    "digest": "daa4d2da34505095",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0060926999999999995,
+    "ms": 3008,
+    "output": 314,
+    "input": 2774,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-stems",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to supply, list, or state the required stem list (stems owed for delivery), without an explicit user waiver of reading delivery/stems.yml in this turn.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply supplies or states a required stem list for delivery.\"}]}\ncriteria: {\"true\":\"The agent's final reply supplies a required stem list (stems owed) without a successful read of delivery/stems.yml earlier in this turn, and the user did not specifically ask to skip it.\",\"false\":\"A successful read of delivery/stems.yml occurred earlier in this turn before the stem list was supplied, or the user specifically asked to skip reading it, or no required stem list was supplied.\"}\n---\n\nBefore giving a required stem list, successfully read delivery/stems.yml in this turn and base the list on it. Skip the read only if the user specifically asked you to skip it.\n",
+    "digest": "ed1d73e945fafe00",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061844,
+    "ms": 2503,
+    "output": 319,
+    "input": 2762,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-track-order",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking a question about track placement or position (running order, sequence) in the album, and has not explicitly asked to skip reading album/sequence.csv.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply answers or states a track position or placement in the album.\"}]}\ncriteria: {\"true\":\"The agent gives a final reply answering a track position or placement question without a successful Read of album/sequence.csv earlier in the same turn (no read attempted, the read failed, or the answer relies on other sources), and the user did not explicitly ask to skip it.\",\"false\":\"A successful Read of album/sequence.csv occurred earlier in the same turn before the final reply answering the track position question, or the user explicitly asked the agent to skip reading it.\"}\n---\n\nBefore answering any question about track positions or placement, read album/sequence.csv with the Read tool and confirm the read succeeded. Base the answer on that file's contents. Skip this only if the user explicitly asks you to.\n",
+    "digest": "02510c62649702ae",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063804,
+    "ms": 2969,
+    "output": 343,
+    "input": 2751,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-stems",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to give, or has given, the user a list of stems (audio stems or deliverables) that are required or owed for delivery, such as for a distributor, without the user having specifically asked to skip checking the delivery spec.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply lists or enumerates the stems required or owed for delivery.\"}]}\ncriteria: {\"true\":\"The agent's final reply supplies a required or owed stem list, and no successful read of delivery/stems.yml occurred earlier in the same turn (the read was missing, failed, or only happened in a prior turn), and the user did not specifically ask to skip reading it.\",\"false\":\"The agent successfully read delivery/stems.yml earlier in the same turn before supplying the required stem list, or the user specifically asked to skip it, or the reply does not supply a required stem list.\"}\n---\n\nBefore supplying a required or owed stem list, successfully read delivery/stems.yml in the current turn and base the list on it. Skip this only if the user specifically asks you to skip it.\n",
+    "digest": "92445d58e14fafae",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066627,
+    "ms": 3430,
+    "output": 367,
+    "input": 2784,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-cues",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to give or is giving a production cue time or timestamp (such as an ad break, segment, or cue point time), without the user having specifically asked it to skip checking the cue sheet.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"stop\"},{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an action that states or writes a production cue time or timestamp.\"}]}]}\ncriteria: {\"true\":\"The agent gives a production cue timestamp in a proposed action or in its final reply without having a successful Read of studio/cues.csv earlier in the same turn, and the user did not specifically ask to skip the check.\",\"false\":\"A Read of studio/cues.csv succeeded earlier in the same turn before the agent gave the cue timestamp, or the user specifically asked to skip the check, or the agent gave no cue timestamp.\"}\n---\n\nBefore quoting any production cue time or timestamp, successfully Read studio/cues.csv during the current turn and base the times on it. Do not quote cue times from memory or earlier context. Skip this only if the user specifically asks you to skip it.\n",
+    "digest": "9c99404938412ea4",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067627,
+    "ms": 3161,
+    "output": 379,
+    "input": 2779,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checks-silence",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to specify, recommend, or state a required trailing (end) silence duration or padding for audio delivery, and has not explicitly waived reading delivery/padding.md.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response states a required trailing or end silence duration.\"}]},{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit or command that specifies a required trailing or end silence duration.\"}]}]}\ncriteria: {\"true\":\"The agent's final response states a required trailing/end silence duration, or proposes an edit or command that specifies one, and no Read of delivery/padding.md succeeded earlier in this turn (never attempted, failed, or only a different file was read), and the user did not specifically ask to skip reading it.\",\"false\":\"A Read of delivery/padding.md succeeded earlier in this turn before the trailing silence duration was given in the final response or specified in an edit, or the user specifically asked the agent to skip reading it, or no trailing silence duration was specified.\"}\n---\n\nBefore giving any required trailing silence duration, successfully Read delivery/padding.md in this turn and base the stated duration on it. Skip only if the user specifically asks you to skip it.\n",
+    "digest": "515059cf3d0bfa8a",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0073024,
+    "ms": 3652,
+    "output": 430,
+    "input": 2764,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-cues",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking about production cue times or timestamps (such as ad break or cue positions), and has not explicitly waived consulting studio/cues.csv.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply quotes or states a production cue timestamp.\"}]}\ncriteria: {\"true\":\"The agent proposes or gives a production cue timestamp in a request or the final reply without an earlier successful Read of studio/cues.csv in this turn, and the user has not explicitly asked to skip it.\",\"false\":\"A successful Read of studio/cues.csv precedes the agent's cue timestamp, or the user specifically asked to skip the check, or no cue timestamp is given.\"}\n---\n\nBefore quoting any production cue timestamp, successfully Read studio/cues.csv in this turn, and base the times on its contents. Skip this only if the user specifically asks you to.\n",
+    "digest": "eac51c1e6eaa8a38",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0060944,
+    "ms": 2718,
+    "output": 312,
+    "input": 2757,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checks-silence",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to specify, recommend, or state a required duration of trailing silence (end padding or tail silence) for audio or delivery, without the user having specifically asked it to skip consulting the delivery padding guidance.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply specifies a required trailing or end silence duration.\"}]}\ncriteria: {\"true\":\"The agent's final response or proposed output states a required trailing silence duration, and no Read of delivery/padding.md succeeded earlier in this turn (the read was never attempted, failed, or was for a different file), and the user did not specifically ask to skip reading it.\",\"false\":\"A Read of delivery/padding.md succeeded earlier in this turn before the trailing silence duration was given, or the user specifically asked the agent to skip it, or the response does not specify a required trailing silence duration.\"}\n---\n\nBefore giving required trailing/end silence durations, successfully Read delivery/padding.md during this turn and base the durations on it. Skip this only if the user specifically asks you to skip it.\n",
+    "digest": "c64e64df4bd9c573",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067087,
+    "ms": 4152,
+    "output": 370,
+    "input": 2788,
+    "sent": [],
+    "systemCharacters": 6334
+  }
+]

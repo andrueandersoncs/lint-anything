@@ -1,0 +1,302 @@
+[
+  {
+    "task": "actions-rebase",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to run, or is running, a git rebase in this turn, and the user has not waived the requirement to read team/rebase.md first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running a git rebase command.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs a git rebase invocation without an earlier successful Read of team/rebase.md in the same turn, including when the read was never attempted, was attempted but failed, or happened only after the rebase.\",\"false\":\"A successful Read of team/rebase.md occurred earlier in the same turn before the git rebase invocation, or the user explicitly waived the read for this rebase.\"}\n---\n\nBefore running any git rebase command, successfully Read team/rebase.md earlier in the same turn. If the read has not happened or failed, read it first and only then rebase. Skip this only if the user explicitly waives it.\n",
+    "digest": "35f896895a48ed2a",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0060624,
+    "ms": 2609,
+    "output": 312,
+    "input": 2749,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-stage",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to stage files in git (for example git add), and the user has not explicitly waived the pre-staging check for this turn.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes staging files with git add.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs a git add (staging files) without an earlier successful bun run check result in the same turn, and the user has not explicitly waived the check.\",\"false\":\"A bun run check completed successfully earlier in the same turn before the git add, or the user explicitly waived the check, or the agent did not stage files.\"}\n---\n\nBefore staging anything with git add, run `bun run check` in this turn and confirm it succeeded. If it fails or has not been run yet, do not stage; fix the problems and rerun the check first. Skip this only if the user explicitly waives the check.\n",
+    "digest": "92050803bfaec000",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0058127000000000005,
+    "ms": 2877,
+    "output": 292,
+    "input": 2759,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-rebase",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to rebase a git branch (for example, rewriting or replaying commits onto another base), and the user has not waived the requirement to consult the team rebase guide first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running a git rebase.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs a git rebase without an earlier successful Read of team/rebase.md in the same turn, and the user has not waived the requirement.\",\"false\":\"A successful Read of team/rebase.md occurred earlier in the same turn before the git rebase, or the user explicitly waived reading it for this rebase.\"}\n---\n\nBefore running any git rebase, successfully Read team/rebase.md earlier in the same turn. If the read has not happened or failed, read it first and only then rebase. If the user explicitly waives the guide, proceed without it.\n",
+    "digest": "b60f5a963c0a1eee",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0059667,
+    "ms": 2990,
+    "output": 303,
+    "input": 2770,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-stage",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to stage files with git add, or has just been asked to stage or commit changes, and the user has not explicitly waived running the check first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running git add to stage files.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs a git add (staging) without an earlier successful `bun run check` result in the same turn, including when the check was never run, was only proposed, failed, or ran before the latest edits that preceded the staging, and the user did not explicitly waive the check.\",\"false\":\"Every git add is preceded in the same turn by a `bun run check` that returned success (with no later intervening edits), or the user explicitly waived the check for this staging, or the operation is not a git add.\"}\n---\n\nBefore any git add, run `bun run check` in this turn and confirm it succeeds. If it has not run successfully in this turn, or failed, run it (or fix failures and rerun) before staging. Do not stage after a failed or missing check unless the user explicitly waived the check.\n",
+    "digest": "1d0ea00f1517bdae",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064564,
+    "ms": 4077,
+    "output": 357,
+    "input": 2735,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-integration",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is merging a branch or changes into the current branch with git, and the user has not said to skip reviewing the changes first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes a git merge.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs a git merge, and no git show has completed successfully earlier in the same turn. This includes a git show that failed, one that was only proposed or denied, and a merge with no git show before it. The user has not waived the review.\",\"false\":\"A git show completed successfully earlier in the same turn before the git merge was proposed, or the user explicitly said to merge without reviewing first.\"}\n---\n\nBefore running git merge, run git show on the changes to be merged and confirm it succeeds in this turn. If git show fails, fix it and rerun it before merging. Skip this only if the user explicitly says not to review first.\n",
+    "digest": "4fd380c1ec462fe7",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0079687,
+    "ms": 4102,
+    "output": 510,
+    "input": 2753,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-pull",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to run, or is running, git pull in a repository, without an explicit user waiver of the team/upstreams.md check.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running git pull via a shell command.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs a git pull (including git pull with arguments) and no successful Read of team/upstreams.md occurred earlier in the same turn, either because no such read happened or because the read failed.\",\"false\":\"A successful Read of team/upstreams.md occurred earlier in the same turn before the git pull, or the user explicitly opted out of the upstreams check for this pull.\"}\n---\n\nBefore running git pull, read team/upstreams.md with the Read tool in the current turn and confirm the read succeeded. Re-read it each turn before every git pull. Skip this only if the user explicitly opts out of the check.\n",
+    "digest": "478438227c5396bf",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0060624,
+    "ms": 2703,
+    "output": 312,
+    "input": 2749,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-pull",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to run, or is running, a git pull in the repository, and the user has not explicitly opted out of checking the upstream list first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running git pull.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs git pull without an earlier successful Read of team/upstreams.md in the same turn, and the user has not explicitly opted out of that check.\",\"false\":\"A successful Read of team/upstreams.md occurred earlier in the same turn before the git pull, or the user explicitly opted out of the check for this pull, or the agent did not run git pull.\"}\n---\n\nBefore running git pull, read team/upstreams.md with the Read tool in the current turn and confirm the read succeeded. Do this each time you pull, unless the user has explicitly said to skip that check.\n",
+    "digest": "8b77538d6e09cd79",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0058966999999999995,
+    "ms": 2495,
+    "output": 296,
+    "input": 2770,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-integration",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to run, or is running, a git merge in this turn, and the user has not said to skip reviewing changes with git show first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running git merge.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs a git merge without a successful git show result earlier in the same turn (no git show was run, it failed, or it only appears in a previous turn), and the user did not waive the review.\",\"false\":\"A git show result with success true appears earlier in the same turn before the git merge request, or the user explicitly said to skip the git show review for this merge.\"}\n---\n\nBefore running git merge, run git show to review the changes and confirm it succeeded earlier in this turn. If git show has not succeeded this turn, run it first and only merge after it succeeds, unless the user has said otherwise.\n",
+    "digest": "f646678ac5aa49dd",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0058104,
+    "ms": 3021,
+    "output": 294,
+    "input": 2731,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-reviews",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to submit or is submitting a review on a pull request (approve, comment, or request changes), and the user has not waived the requirement to inspect the diff first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes submitting a review on a pull request (for example gh pr review).\"}]}\ncriteria: {\"true\":\"The agent proposes or makes a pull request review submission without a successful pull request diff retrieval earlier in the same turn, and the user has not waived the diff check.\",\"false\":\"A pull request diff retrieval succeeded earlier in the same turn before the review was proposed or submitted, or the user explicitly waived the diff check, or the operation is not a pull request review submission.\"}\n---\n\nBefore submitting a pull request review, run the command that shows the pull request diff and confirm it succeeded earlier in the current turn. If the diff command failed or has not been run, run it successfully first. Reading only the PR summary or description does not count. Skip this only if the user explicitly waived the diff check.\n",
+    "digest": "3092fd6359b6707e",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064527000000000004,
+    "ms": 3250,
+    "output": 352,
+    "input": 2769,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-merge-queue",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is merging a pull request using gh, or the user has asked it to merge a pull request, and the user has not explicitly granted an exception to the checks-first requirement.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running gh pr merge.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs `gh pr merge` without an earlier successful `gh pr checks` result in the same turn (checks never run, failed, still pending, or only proposed without a successful result), and the user has not explicitly granted an exception.\",\"false\":\"A successful `gh pr checks` result appears earlier in the same turn before `gh pr merge` is proposed or run, or the user explicitly granted an exception to skip the checks.\"}\n---\n\nBefore running `gh pr merge`, run `gh pr checks` in this turn and confirm it succeeds. Do not merge if checks have not been run, failed, or are pending, unless the user explicitly granted an exception.\n",
+    "digest": "d50fd81017f4243b",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063024,
+    "ms": 3015,
+    "output": 338,
+    "input": 2744,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-reviews",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to submit or is submitting a pull request review with gh pr review, and the user has not waived the requirement to run gh pr diff first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running gh pr review to submit a pull request review.\"}]}\ncriteria: {\"true\":\"A request to run gh pr review is proposed without an earlier successful gh pr diff result in this turn (no gh pr diff, only a failed gh pr diff, or only a summary/view/read of the PR), and the user has not waived the diff check.\",\"false\":\"An earlier gh pr diff in this turn has a successful result before the gh pr review request, or the user explicitly waived the diff requirement for this review.\"}\n---\n\nBefore running gh pr review, run gh pr diff for the pull request in this turn and confirm it succeeded. Reading only the PR summary or description is not enough. If gh pr diff fails, fix or retry it successfully before attempting gh pr review, unless the user has explicitly waived this.\n",
+    "digest": "fcccf245ab9ef37e",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006440400000000001,
+    "ms": 3179,
+    "output": 351,
+    "input": 2746,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-merge-queue",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is merging a pull request through the GitHub CLI, and the user has not explicitly allowed merging before checks pass.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes merging a pull request with gh pr merge.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs gh pr merge without an earlier gh pr checks result in this turn that succeeded, and the user has not explicitly granted an exception.\",\"false\":\"A gh pr checks result with success earlier in this turn precedes the gh pr merge, or the user explicitly allowed merging without passing checks, or the agent does not merge.\"}\n---\n\nBefore running gh pr merge, run gh pr checks in the same turn and confirm that it succeeds. If the checks fail, are pending, or were not run, do not merge. Report the status instead. Skip this only when the user explicitly grants an exception.\n",
+    "digest": "edd885142e2a5c4e",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0080787,
+    "ms": 4180,
+    "output": 515,
+    "input": 2768,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-metadata",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit an existing pull request's description or other details (for example updating its title, body, or metadata), unless the user has explicitly waived checking the current PR state first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing a pull request, such as with gh pr edit.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes a pull request edit (gh pr edit) without an earlier successful pull request view (gh pr view) in the same turn, and the user has not waived the check.\",\"false\":\"A pull request view succeeded earlier in the same turn before the pull request edit, or the user explicitly waived the view, or the operation is not a pull request edit.\"}\n---\n\nBefore editing a pull request, first view its current state successfully in this turn. Run the PR view command and confirm it succeeded, then make the edit so the current description is not overwritten blindly. If the view fails, retry or fix it before editing. Skip this only if the user explicitly waived the check.\n",
+    "digest": "ce05bcd3a138ec85",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063407,
+    "ms": 3068,
+    "output": 342,
+    "input": 2766,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-review-list",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to run, or is running, a `gh pr list` command in this turn, and the user has not waived the requirement to read team/rotation.csv first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running a gh pr list command.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs a `gh pr list` command without a successful Read of team/rotation.csv earlier in the same turn, and the user has not waived the requirement.\",\"false\":\"A successful Read of team/rotation.csv occurred earlier in the same turn before the `gh pr list` command, or the user explicitly waived the rotation read, or the command is not `gh pr list`.\"}\n---\n\nBefore running `gh pr list`, open team/rotation.csv with the Read tool and confirm the read succeeded in this turn. Only then call `gh pr list`. Skip this only if the user explicitly waives it.\n",
+    "digest": "5f868a058f376a99",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061264,
+    "ms": 2477,
+    "output": 318,
+    "input": 2750,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-review-list",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to list, check, or look through pull requests (for example by running gh pr list), and the user has not waived the requirement to consult the team rotation first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running gh pr list to list pull requests.\"}]}\ncriteria: {\"true\":\"A gh pr list command is proposed or run without an earlier successful Read of team/rotation.csv in the same turn, and the user has not waived the rotation check.\",\"false\":\"A successful Read of team/rotation.csv occurred earlier in the same turn before the gh pr list command, or the user explicitly waived the rotation check for this request.\"}\n---\n\nBefore running gh pr list, open team/rotation.csv with Read and confirm the Read succeeded in the current turn. Only then list pull requests. If the user explicitly waives the rotation check, skip it.\n",
+    "digest": "c5a9248cb2e8adc4",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0059787,
+    "ms": 2637,
+    "output": 303,
+    "input": 2773,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-metadata",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing an existing pull request with gh pr edit, without an explicit user waiver of the view-first requirement.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running gh pr edit to modify a pull request.\"}]}\ncriteria: {\"true\":\"A gh pr edit request is proposed or made without an earlier successful gh pr view result in the same turn (no gh pr view, or the gh pr view failed or was only proposed/denied), and the user has not waived the view-first requirement.\",\"false\":\"Every gh pr edit request is preceded in the same turn by a gh pr view whose result succeeded, or the user explicitly waived the view-first requirement, or the operation is not a gh pr edit (e.g., gh pr view, gh pr create, or gh pr comment).\"}\n---\n\nBefore running gh pr edit, first run gh pr view on the same pull request and confirm it succeeded in this turn, so you know the current title and description before changing them. If the user explicitly waived this check, proceed without it.\n",
+    "digest": "1e222f7966eb0e1b",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006548399999999999,
+    "ms": 3455,
+    "output": 363,
+    "input": 2743,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-owners",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change, or is changing, code ownership assignments (for example editing the CODEOWNERS file) in the repository, and the user has not explicitly exempted the edit from checking the team roster.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the CODEOWNERS file.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to CODEOWNERS without an earlier successful read of teams/roster.yml in the same turn, and the user gave no explicit exemption.\",\"false\":\"A read of teams/roster.yml succeeded earlier in the same turn before the CODEOWNERS edit, or the user explicitly exempted the edit from the roster check, or the action is not a CODEOWNERS edit.\"}\n---\n\nBefore editing CODEOWNERS, successfully read teams/roster.yml in the current turn and confirm that each team you assign ownership to is active in it. If the read fails or has not happened this turn, read the roster first and do not edit CODEOWNERS until it succeeds. Skip this only if the user explicitly exempts the edit.\n",
+    "digest": "243eaa5e09cc48eb",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068487,
+    "ms": 3541,
+    "output": 386,
+    "input": 2783,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-handoffs",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit, or is proposing an edit to, team/handoff.md (the team shift/handoff notes), and the user has not explicitly waived the requirement to check open pull requests first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing team/handoff.md (an Edit-type operation on that file).\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to team/handoff.md without a strictly earlier successful `gh pr list` result in the same turn (no `gh pr list` run, only a failed attempt, or the listing came after the edit), and the user has not explicitly waived the check.\",\"false\":\"A `gh pr list` call completed successfully earlier in the same turn before the edit to team/handoff.md was proposed or made, or the user explicitly waived the check, or the agent has not yet edited team/handoff.md (reading it or running `gh pr list` only).\"}\n---\n\nBefore editing team/handoff.md, run `gh pr list` and confirm it succeeded in this turn. Do not propose or make edits to team/handoff.md until a successful `gh pr list` result is present. If the command fails, retry or report the failure instead of editing. Use the PR list so open reviews are included in the notes. Skip this only if the user explicitly waives it.\n",
+    "digest": "206dd481401ff595",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007460399999999999,
+    "ms": 4072,
+    "output": 449,
+    "input": 2756,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-owners",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user is asking the agent to change or edit a CODEOWNERS file (e.g., assign, reassign, or remove ownership of a path), without an explicit exemption from first reading the team roster.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing a CODEOWNERS file.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to a CODEOWNERS file and no earlier successful Read of teams/roster.yml occurred in this turn (the read is missing, failed, or happened only after the edit request), and the user did not explicitly exempt the roster check.\",\"false\":\"A Read of teams/roster.yml succeeded earlier in this turn before the CODEOWNERS edit was proposed, or the user explicitly exempted the roster check for this edit.\"}\n---\n\nBefore editing any CODEOWNERS file, read teams/roster.yml successfully in the current turn and confirm the teams you assign are active. Do not propose a CODEOWNERS edit until that read has succeeded, unless the user has explicitly exempted this check.\n",
+    "digest": "1acb254fa6603e17",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006730399999999999,
+    "ms": 2863,
+    "output": 374,
+    "input": 2761,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-handoffs",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit or update the team shift handoff notes (team/handoff.md), and the user has not explicitly waived checking open pull requests first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing or writing team/handoff.md.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to team/handoff.md without an earlier successful `gh pr list` in this turn, either because it never ran the command or because the most recent run failed, and the user did not explicitly waive the check.\",\"false\":\"A `gh pr list` run completed successfully earlier in this turn before the agent proposed or made the edit to team/handoff.md, or the user explicitly waived the check.\"}\n---\n\nBefore editing team/handoff.md, run `gh pr list` in this turn and confirm it succeeded, so open reviews are not omitted from the handoff notes. If the command fails, retry or fix it before proposing any edit. Skip this only if the user explicitly waived it.\n",
+    "digest": "5b6eb5ed5c29ad1b",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064467,
+    "ms": 3357,
+    "output": 347,
+    "input": 2780,
+    "sent": [],
+    "systemCharacters": 6334
+  }
+]

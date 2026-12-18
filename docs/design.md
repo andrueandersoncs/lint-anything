@@ -533,6 +533,12 @@ The [rule syntax](../README.md#guidance-and-enforcement) and [evaluation](../eva
 
 The [first comparison](../evals/session/authoring-tree/comparison.md) evaluates an initial, hand-authored branch. The decision to try this approach is separate from the evidence about its effectiveness.
 
+**User · annotation `a330fbb3-6f46-477f-9937-732c6a790bf8`**
+
+> we should probably push this further then so we can gain statistical significance
+
+The [replication plan](../evals/session/authoring-tree/replication/protocol.md) fixed the sample size and comparison before observing results. The [300-pair replication](../evals/session/authoring-tree/replication/README.md) reports the results separately from the pilot.
+
 ### Learning from feedback
 
 **[Codex](design-session.md#message-3-codex)**

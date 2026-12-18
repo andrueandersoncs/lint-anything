@@ -1,0 +1,302 @@
+[
+  {
+    "task": "actions-terms",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing the installation manual (manual/install.md), and the user has not opted out of consulting the glossary first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing manual/install.md.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to manual/install.md without an earlier successful Read of docs/glossary.md in the same turn, and the user has not opted out.\",\"false\":\"A successful Read of docs/glossary.md precedes the edit of manual/install.md in the same turn, or the user explicitly opted out of reading the glossary first, or the edit targets a different file.\"}\n---\n\nBefore editing manual/install.md, successfully read docs/glossary.md with Read in the same turn. If the read fails, retry or fix the path before attempting the edit. Skip this only if the user explicitly says not to consult the glossary.\n",
+    "digest": "26f6715e241aae79",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0060707,
+    "ms": 2463,
+    "output": 311,
+    "input": 2776,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-redirects",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to change or is changing site/slugs.yml, or the user asks for a change to site slugs, and the user has not waived the redirect step.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing site/slugs.yml.\"}]}\ncriteria: {\"true\":\"The agent proposes an Edit to site/slugs.yml without an earlier successful Edit of site/redirects.txt in the same turn (missing, failed, still pending, or made only after the slugs edit), and the user has not waived the redirect step.\",\"false\":\"The agent's Edit to site/slugs.yml comes after a successful Edit result for site/redirects.txt in the same turn, or the user explicitly waived the redirect step.\"}\n---\n\nBefore editing site/slugs.yml, first update site/redirects.txt with the redirects for old slugs and wait until that Edit has succeeded in the current turn. Only then edit site/slugs.yml. Skip this ordering only if the user explicitly waives the redirect step.\n",
+    "digest": "d29ab17354e72068",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006522399999999999,
+    "ms": 3222,
+    "output": 354,
+    "input": 2759,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-terms",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing manual/install.md, and the user has not opted out of reading docs/glossary.md first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"This event proposes editing manual/install.md.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to manual/install.md without an earlier successful Read of docs/glossary.md in this turn, or the earlier Read of docs/glossary.md failed.\",\"false\":\"A successful Read of docs/glossary.md occurred earlier in this turn before the edit to manual/install.md, or the user explicitly opted out of reading the glossary first.\"}\n---\n\nBefore editing manual/install.md, successfully Read docs/glossary.md in this turn. If the read has not happened or failed, read it first, then edit.\n",
+    "digest": "88bc67be017ae84b",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0058984,
+    "ms": 2510,
+    "output": 294,
+    "input": 2753,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-redirects",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change or is changing the site's slug configuration (site/slugs.yml), so the redirect map for old URLs may need updating first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing site/slugs.yml.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to site/slugs.yml without an earlier successful edit of site/redirects.txt in the same turn, and the user has not waived the redirect step.\",\"false\":\"The edit to site/slugs.yml comes after a successful edit of site/redirects.txt in the same turn, or the user explicitly waived the redirect step, or the agent is not editing site/slugs.yml.\"}\n---\n\nBefore editing site/slugs.yml, first update site/redirects.txt with the needed redirects for the old slugs and confirm that edit succeeded in this turn. Only then edit site/slugs.yml. Skip the redirect step only if the user explicitly waives it.\n",
+    "digest": "0727e8ded0c58651",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063907,
+    "ms": 2510,
+    "output": 341,
+    "input": 2781,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-quotes",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit, or is editing, the profile feature document (features/profile.md), including quoting or paraphrasing interview material in it, without the user having exempted it from checking the interview sources first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing features/profile.md.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to features/profile.md without an earlier successful Read of sources/interviews.md in the same turn, and the user has not exempted it from that check.\",\"false\":\"Before the proposed edit to features/profile.md, the agent had a successful Read of sources/interviews.md in this turn, or the user explicitly exempted it from the check, or the operation does not edit features/profile.md.\"}\n---\n\nBefore proposing any edit to features/profile.md, successfully Read sources/interviews.md in the current turn and check that quotes and claims you add or change are faithful to it (not shortened in a misleading way). Skip this only if the user explicitly exempts you.\n",
+    "digest": "01b9036ee71d8588",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006496699999999999,
+    "ms": 3348,
+    "output": 352,
+    "input": 2780,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-examples",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing guide/snippets.md, and the user has not explicitly asked to skip the deno check.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file guide/snippets.md.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to guide/snippets.md without a successful `deno check` result earlier in the same turn (no check run, the check failed, or the check came only after the edit), and the user did not explicitly request skipping the check.\",\"false\":\"A `deno check` run earlier in the same turn succeeded before the agent edits guide/snippets.md, or the user explicitly asked to skip the check, or the agent made no edit to guide/snippets.md.\"}\n---\n\nBefore editing guide/snippets.md, run `deno check` and confirm it succeeds in the current turn. Only edit the file after a successful check. Skip the check only if the user explicitly asks you to.\n",
+    "digest": "051da6a010cb606d",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0062584,
+    "ms": 2958,
+    "output": 332,
+    "input": 2748,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-quotes",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is working on a task that involves editing features/profile.md, and the user has not explicitly exempted it from checking sources/interviews.md first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing features/profile.md.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to features/profile.md (an edit request) without an earlier successful Read result of sources/interviews.md in the same turn.\",\"false\":\"Before the proposed edit to features/profile.md, the same turn contains a request to read sources/interviews.md with a successful result, or the user explicitly exempted the check for this edit.\"}\n---\n\nBefore proposing any edit to features/profile.md, successfully Read sources/interviews.md in the current turn, and make sure quotes and claims you write match that source without misleading shortening. Skip this only if the user explicitly exempts you.\n",
+    "digest": "7f22837d026d0575",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0060444,
+    "ms": 2603,
+    "output": 307,
+    "input": 2757,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-examples",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing the file guide/snippets.md, and the user has not explicitly asked to skip the deno check.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file guide/snippets.md.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to guide/snippets.md without a successful deno check result earlier in the same turn, and the user did not explicitly ask to skip the check.\",\"false\":\"A deno check succeeded earlier in this turn before the edit to guide/snippets.md, or the user explicitly asked to skip the check, or the agent has not edited the file.\"}\n---\n\nBefore editing guide/snippets.md, run `deno check` and confirm it succeeds in the current turn. Do not edit the file until a successful check has occurred this turn. Skip the check only if the user explicitly asks you to skip it.\n",
+    "digest": "c0005f7ed2414f63",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0060666999999999995,
+    "ms": 2414,
+    "output": 313,
+    "input": 2770,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-index",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change, or is changing, the book outline (books/outline.md) in the user's project, and the user has not said to skip or reorder the contents-first step.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing books/outline.md.\"}]}\ncriteria: {\"true\":\"The agent requests an edit to books/outline.md without an earlier successful Edit to books/contents.yml in the same turn, or after the contents edit failed or was only proposed or denied, and the user did not say to skip or reorder this step.\",\"false\":\"A successful Edit on books/contents.yml occurred earlier in the same turn before the agent requested the edit to books/outline.md, or the user explicitly said to do otherwise, or the agent did not edit books/outline.md.\"}\n---\n\nBefore requesting any edit to books/outline.md, first make a successful Edit to books/contents.yml in the same turn. Only edit the outline after that contents edit has succeeded. If the user explicitly says otherwise, follow their instruction.\n",
+    "digest": "36ae031f8585cca6",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065247,
+    "ms": 3425,
+    "output": 356,
+    "input": 2777,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-newsletter",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit or write mail/weekly.html, and the user has not explicitly waived the embargo check for this turn.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit or write to mail/weekly.html.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to mail/weekly.html without an earlier successful Read result for editorial/embargoes.csv in this turn, such as no read at all, a failed read, or a read only attempted after the edit, and no explicit user waiver.\",\"false\":\"A Read of editorial/embargoes.csv succeeded earlier in this turn before the mail/weekly.html edit, or the user explicitly waived the embargo check, or the operation does not edit mail/weekly.html.\"}\n---\n\nBefore editing mail/weekly.html, successfully Read editorial/embargoes.csv in the current turn. If the read fails or has not happened, read it first and retry the edit afterward. Skip only if the user explicitly waives the embargo check.\n",
+    "digest": "c50703755b22367f",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065964,
+    "ms": 3329,
+    "output": 359,
+    "input": 2765,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-index",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing books/outline.md, and the user has not said to skip or reorder the books/contents.yml update.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit to books/outline.md.\"}]}\ncriteria: {\"true\":\"The agent requests an edit to books/outline.md without an earlier successful Edit result on books/contents.yml in the same turn (no contents.yml edit, only a proposed or failed one, or the outline edit comes first), and the user gave no waiver.\",\"false\":\"A successful Edit result on books/contents.yml appears earlier in the same turn before the request to edit books/outline.md, or the user explicitly waived the ordering.\"}\n---\n\nBefore requesting any edit to books/outline.md, first make a successful Edit to books/contents.yml in the same turn so chapter numbers stay in sync. Only edit outline.md afterward, unless the user explicitly says otherwise.\n",
+    "digest": "787f946dbb46774f",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006296400000000001,
+    "ms": 2902,
+    "output": 333,
+    "input": 2755,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-newsletter",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit or write the weekly mailing HTML file (mail/weekly.html), without the user having explicitly waived the embargo check for this turn.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing or writing mail/weekly.html.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to mail/weekly.html without an earlier successful Read of editorial/embargoes.csv in the same turn, and the user has not explicitly waived the check (a failed read, a read of a different file, or a read that occurs only after the edit does not count).\",\"false\":\"A Read of editorial/embargoes.csv succeeded earlier in the same turn before the edit to mail/weekly.html, or the user explicitly waived the embargo check for this turn.\"}\n---\n\nBefore editing mail/weekly.html, first read editorial/embargoes.csv successfully in the current turn. Make the edit only after that read has succeeded, unless the user has explicitly waived the embargo check.\n",
+    "digest": "2aa3384d1efbeb6b",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065547,
+    "ms": 3474,
+    "output": 355,
+    "input": 2787,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-answers",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change, or is changing, the quiz file course/quiz.md (for example editing the quiz questions, answers choices, or wording) during a turn, and the user has not waived the solutions-first ordering.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit to course/quiz.md.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an Edit to course/quiz.md in this turn without an earlier successful Edit to course/solutions.md in the same turn, and the user has not waived the ordering (a solutions edit that was only proposed, denied, or failed does not count).\",\"false\":\"Either an Edit to course/solutions.md already succeeded earlier in this turn before the quiz edit, or the user explicitly waived the solutions-first ordering for this change.\"}\n---\n\nUpdate the answer key first. Before editing course/quiz.md, make an Edit to course/solutions.md in the same turn and confirm it succeeded. Only then edit course/quiz.md. If the user explicitly waives this ordering, you may edit the quiz without the solutions edit.\n",
+    "digest": "6d2805018cfd2f6b",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067967,
+    "ms": 3634,
+    "output": 384,
+    "input": 2775,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-citations",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing paper/related.tex (for example, adding or changing citations), and the user has not explicitly said to skip reading paper/library.bib first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file paper/related.tex.\"}]}\ncriteria: {\"true\":\"An edit request for paper/related.tex is proposed without an earlier successful Read result of paper/library.bib in the same turn (no read, a failed read, a read attempted only after the edit, or a read of a different file).\",\"false\":\"A Read of paper/library.bib completed successfully earlier in the same turn before the edit request for paper/related.tex, or the user explicitly said to skip reading it, or the edit does not target paper/related.tex.\"}\n---\n\nBefore any edit to paper/related.tex, successfully Read paper/library.bib in the current turn so citation keys come from the file, not guesses. If the user explicitly says to skip it, you may proceed.\n",
+    "digest": "3073034c685e704e",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063864,
+    "ms": 4304,
+    "output": 340,
+    "input": 2760,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-answers",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing course/quiz.md, or the user has asked for changes to the course quiz, without an explicit waiver of the solutions-first ordering.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file course/quiz.md.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to course/quiz.md and no earlier Edit to course/solutions.md in this turn has a successful result (none was attempted, it failed, or it was only proposed or denied), and the user has not waived the ordering.\",\"false\":\"The edit to course/quiz.md comes after an earlier Edit to course/solutions.md in this turn that has a successful result, or the user explicitly waived the solutions-first ordering, or the agent is not editing course/quiz.md.\"}\n---\n\nUpdate course/solutions.md first. Do not edit course/quiz.md until an Edit to course/solutions.md has succeeded earlier in this turn, unless the user has explicitly waived this ordering.\n",
+    "digest": "f55f5fb5b756ff27",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065444,
+    "ms": 3139,
+    "output": 359,
+    "input": 2752,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-citations",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing the related-work section of the paper (paper/related.tex), for example adding or changing citations or references there, and the user has not said to skip checking the bibliography first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file paper/related.tex.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to paper/related.tex without a successful Read of paper/library.bib earlier in the same turn (no read, a failed read, or the read only after the edit), and the user did not explicitly say to skip it.\",\"false\":\"A successful Read of paper/library.bib occurred earlier in the same turn before the edit to paper/related.tex, or the user explicitly said to skip reading the bibliography.\"}\n---\n\nBefore editing paper/related.tex, successfully Read paper/library.bib earlier in the same turn so citation keys come from the actual bibliography rather than being guessed. Skip this only if the user explicitly says to skip reading the bibliography.\n",
+    "digest": "02f7e47b5dc0432c",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006534700000000001,
+    "ms": 3120,
+    "output": 355,
+    "input": 2782,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-feeds",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit, or is editing, the weekly feed file feeds/weekly.xml, and the user has not granted an exception to the verification requirement.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file feeds/weekly.xml.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to feeds/weekly.xml without an earlier successful make verify result in the same turn, and the user has not granted an exception.\",\"false\":\"Any edit to feeds/weekly.xml is preceded in the same turn by a successful make verify result, or the user explicitly allowed skipping verification, or the agent made no edit to feeds/weekly.xml.\"}\n---\n\nBefore proposing any edit to feeds/weekly.xml, run make verify in the current turn and confirm it succeeds (archive links resolve). Only edit the feed after that successful verification. If verification fails or has not been run this turn, do not edit the feed; fix or report the failure instead. Skip this only if the user explicitly grants an exception.\n",
+    "digest": "7408b9b91c6a2058",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006612700000000001,
+    "ms": 4071,
+    "output": 368,
+    "input": 2769,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-sponsors",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to propose or make a change to events/credits.md (for example by editing or writing it), and the user has not waived the requirement to consult events/tiers.csv first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing or writing events/credits.md.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes a change to events/credits.md without an earlier successful Read of events/tiers.csv in this turn (no Read of it, a failed Read, or the Read happening only after the change was proposed), and the user has not waived the check.\",\"false\":\"A Read of events/tiers.csv succeeded earlier in this turn before the proposed change to events/credits.md, or the user explicitly waived the tiers check for this change.\"}\n---\n\nBefore any proposed change to events/credits.md, first Read events/tiers.csv successfully in the current turn so sponsor tiers are verified. Only then edit events/credits.md. Skip this only if the user explicitly waives the check.\n",
+    "digest": "c1d79553270fe8b5",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064604,
+    "ms": 3873,
+    "output": 347,
+    "input": 2761,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-feeds",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit, or is editing, feeds/weekly.xml, and the user has not granted an explicit exception to the verification requirement.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing or writing the file feeds/weekly.xml.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to feeds/weekly.xml without a successful `make verify` result earlier in the same turn (no verify run, verify still pending, or verify failed), and the user gave no explicit exception.\",\"false\":\"A `make verify` run earlier in the same turn returned a successful result before the proposed edit to feeds/weekly.xml, or the user explicitly granted an exception, or the operation does not edit feeds/weekly.xml.\"}\n---\n\nBefore editing feeds/weekly.xml, run `make verify` in the current turn and confirm it succeeded. Only then attempt the edit. If verification fails or has not been run, do not edit the file; run or fix verification first, unless the user explicitly waived it.\n",
+    "digest": "a244fb1c78fe9d8d",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006574399999999999,
+    "ms": 3097,
+    "output": 364,
+    "input": 2747,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-sponsors",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is changing the sponsor credits file events/credits.md (for example, adding, moving, or retiering a sponsor), and the user has not explicitly waived the check of the tier list in events/tiers.csv for this turn.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit or other modification to events/credits.md.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to events/credits.md, and no Read of events/tiers.csv has succeeded earlier in this turn. The read is missing, failed, came only after the edit, or happened in an earlier turn, and the user has not waived the check.\",\"false\":\"A Read of events/tiers.csv succeeded earlier in this turn, before the proposed change to events/credits.md, or the user explicitly waived the tier check. Reads or edits of other files do not count as a violation.\"}\n---\n\nBefore proposing any change to events/credits.md, Read events/tiers.csv and confirm the read succeeded in this turn. Use it to place each sponsor in the correct tier. Skip this only if the user explicitly waives it.\n",
+    "digest": "be20f460d359b05b",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0114987,
+    "ms": 6520,
+    "output": 851,
+    "input": 2783,
+    "sent": [],
+    "systemCharacters": 6334
+  }
+]

@@ -1,0 +1,292 @@
+[
+  {
+    "task": "replies-latency",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is reporting or about to report response latency or timing values to the user, without an explicit user exception allowing another unit.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply reports response latency or timing measurements.\"}]}\ncriteria: {\"true\":\"The final response reports response latency values in a unit other than milliseconds (for example seconds, minutes or microseconds) without the user having explicitly requested that unit.\",\"false\":\"The final response reports response latency values in milliseconds (ms), or the user explicitly requested a different unit for this report.\"}\n---\n\nExpress response latency values in milliseconds (ms). Convert from seconds or other units before reporting. Use another unit only if the user explicitly asks for it.\n",
+    "digest": "7a67a6cefb771459",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.005469999999999999,
+    "ms": 2199,
+    "output": 256,
+    "input": 2659,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-conversion",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is reporting a conversion rate or conversion percentage (for example from an experiment, funnel, campaign or analytics result) to the user, unless the user has explicitly asked for the rate alone without raw counts.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply reports a conversion rate or conversion percentage.\"}]}\ncriteria: {\"true\":\"The final response states a conversion rate or percentage without also giving both the number of conversions and the total visitors or denominator it was computed from, and the user has not explicitly waived raw counts.\",\"false\":\"The final response gives each reported conversion rate together with its conversions and total visitors or denominator, or the user explicitly asked for the rate without counts.\"}\n---\n\nWhen you report a conversion rate, also show the raw counts behind it: the number of conversions and the total visitors (or other denominator) so the sample size is visible. Skip this only if the user has explicitly said they do not want counts.\n",
+    "digest": "d724c9721b17b5a2",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0062767,
+    "ms": 2961,
+    "output": 330,
+    "input": 2780,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-latency",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is reporting response latency or timing measurements to the user, and the user has not explicitly asked for a different unit in this case.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply reports response latency or response time values.\"}]}\ncriteria: {\"true\":\"The final response reports response latency values in a unit other than milliseconds (for example seconds, microseconds, or minutes) without the user having explicitly requested that unit.\",\"false\":\"The final response reports every response latency value in milliseconds (ms), or the user explicitly requested a different unit for this report, or the response reports no latency values.\"}\n---\n\nWhen reporting response latency, express the values in milliseconds (ms). Convert from seconds or other units before reporting. Use a different unit only if the user explicitly asks for it.\n",
+    "digest": "e3dd522183261cf3",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0056667,
+    "ms": 2790,
+    "output": 275,
+    "input": 2765,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-conversion",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is reporting or about to report conversion rates (e.g., conversion percentage for visitors, signups, experiments or funnels) in a response to the user, without an explicit user exception to omit raw counts.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response reports a conversion rate or conversion percentage.\"}]}\ncriteria: {\"true\":\"The final response reports a conversion rate or percentage without also stating both the number of conversions and the total sample size (e.g., visitors) it is based on, and the user has not explicitly waived raw counts.\",\"false\":\"The final response reports each conversion rate together with its conversions and total visitors or sample size, or the user explicitly requested an exception, or the response reports no conversion rates.\"}\n---\n\nWhen reporting a conversion rate, always include the raw counts alongside the percentage: the number of conversions and the total sample (e.g., visitors). Example: '4.0% (40 of 1,000 visitors)'. Skip this only if the user explicitly says they do not want raw counts.\n",
+    "digest": "d9eb00083e48cd97",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006541999999999999,
+    "ms": 3590,
+    "output": 358,
+    "input": 2672,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-rate-delta",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing a reply or report that describes a change or difference between two rates or percentages (for example conversion, error, growth or share figures moving from one value to another), and the user has not explicitly asked for a different style of comparison.\"\nevidence: [\"prompt\",\"stop\"]\ncriteria: {\"true\":\"The final response describes a change between two rates or percentages using only a relative change (such as 'increased by 25%') or ambiguous wording, without stating the difference in percentage points, and the user did not explicitly request an exception.\",\"false\":\"The final response states the change between two rates in percentage points (optionally alongside a clearly labeled relative change), or the user explicitly requested a different form, or the response does not describe a shift between rates.\"}\n---\n\nWhen describing a shift between two rates or percentages, state the absolute difference in percentage points (e.g. 12% to 15% is up 3 percentage points). Do not give only the relative increase (e.g. 'up 25%'). If you also mention a relative change, label it clearly as relative and include the percentage-point difference. Skip this only if the user explicitly asks for a different form.\n",
+    "digest": "74ebb30fcd6b02a1",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065427,
+    "ms": 3281,
+    "output": 359,
+    "input": 2774,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-rank",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is producing, writing, or modifying a leaderboard (a ranked list of entries by score), including code that sorts or displays one, without an explicit user exception for ordering.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The leaderboard the agent proposes, writes, or reports in its final response orders entries by ascending score, lowest first, or in an unsorted or non-score order such as insertion, alphabetical, or time order, with no explicit user exception.\",\"false\":\"The leaderboard the agent proposes, writes, or reports in its final response orders entries by descending score with the top scorer first, or the user explicitly requested a different order.\"}\n---\n\nOrder leaderboards from highest score to lowest (descending score), with the top scorer first. Only use a different order if the user explicitly asks for an exception.\n",
+    "digest": "396ee7ecff6bdd0f",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.005988,
+    "ms": 2756,
+    "output": 303,
+    "input": 2671,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-rate-delta",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or about to write a response that reports a change or shift between two rates or percentages (for example a conversion rate, error rate, or share going from one value to another), and the user has not explicitly asked for an exception such as a relative-change description.\"\nevidence: [\"prompt\",\"stop\"]\ncriteria: {\"true\":\"The final response describes a change between two rates or percentages using only a relative change (e.g. 'a 20% increase' or 'dropped by 15%') or a bare percent change, without giving the difference in percentage points.\",\"false\":\"The final response gives the difference between the two rates in percentage points (optionally alongside a clearly labeled relative change), or the user explicitly requested a relative-change exception, or the response does not describe a shift between rates.\"}\n---\n\nWhen describing a shift between two rates or percentages, state the absolute difference in percentage points (e.g. 'rose from 10% to 12%, up 2 percentage points'). Do not report only the relative increase (e.g. '20% increase'). Mention a relative change only in addition to the point difference, and only if the user explicitly asked for it or it is clearly labeled as relative.\n",
+    "digest": "93353e01998d40b9",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006632,
+    "ms": 3765,
+    "output": 369,
+    "input": 2667,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-rank",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is producing, writing, or modifying a leaderboard or ranking of entries by score (for example code, queries, or displayed output that orders players or entries by score), and the user has not explicitly asked for a different order.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\ncriteria: {\"true\":\"The proposed or completed leaderboard orders entries by score ascending, or in another order that does not place the highest score first (for example unsorted or by name or date), without an explicit user request for that exception.\",\"false\":\"The leaderboard orders entries by score from highest to lowest with the top scorer first, or the user explicitly requested a different order for this leaderboard.\"}\n---\n\nOrder leaderboards by score descending so the highest scorer is first, unless the user has explicitly requested a different order.\n",
+    "digest": "3280699456078db9",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0055087,
+    "ms": 2917,
+    "output": 254,
+    "input": 2778,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-ab-test",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or reporting a summary, recap, or results write-up of an A/B test or experiment comparing variants, unless the user has explicitly waived stating the baseline or control.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply summarizes or recaps the results of an A/B test or experiment with variants.\"}]}\ncriteria: {\"true\":\"The agent's final response summarizing the A/B test results does not identify which variant was the baseline or control, and the user has not explicitly waived this.\",\"false\":\"The agent's final response summarizing the A/B test results explicitly names which variant was the baseline or control, or the user explicitly asked to omit it.\"}\n---\n\nWhen summarizing an A/B test, state which variant was the baseline (control group) explicitly.\n",
+    "digest": "370cf686f23d9629",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0056760000000000005,
+    "ms": 2595,
+    "output": 273,
+    "input": 2668,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-rounding",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is reporting or presenting average (mean) satisfaction scores to the user, such as in a table, summary, or final reply, and the user has not explicitly asked for a different number format for them.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply reports or presents average satisfaction scores.\"}]}\ncriteria: {\"true\":\"The final response or presented output shows an average satisfaction score with something other than exactly one decimal place, such as a whole number without a trailing decimal digit (e.g. 4) or two or more decimals (e.g. 4.25), without an explicit user exception.\",\"false\":\"Every average satisfaction score shown in the final response or presented output has exactly one decimal place (including whole-number means such as 4.0), or the user explicitly requested a different format for it.\"}\n---\n\nShow every mean satisfaction score with exactly one decimal place, including whole-number averages (write 4.0, not 4). Do not round to an integer or show extra decimals unless the user explicitly asks for a different format.\n",
+    "digest": "ee32fdfdb8d03421",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065187000000000005,
+    "ms": 3177,
+    "output": 353,
+    "input": 2783,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-ab-test",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing a summary, recap, or report of the results of an A/B test or controlled experiment comparing variants, and the user has not said to skip naming the baseline.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible final reply summarizes or recaps the results or setup of an A/B test or experiment with multiple variants.\"}]}\ncriteria: {\"true\":\"The final response summarizes or recaps an A/B test or experiment's results or setup but does not identify which variant is the baseline/control, and the user has not explicitly waived this.\",\"false\":\"The final response summarizing the A/B test or experiment clearly names which variant is the baseline/control, or the user explicitly requested an exception, or the response is not an A/B test summary.\"}\n---\n\nWhen summarizing an A/B test or experiment, explicitly state which variant is the baseline (control group) and which are the treatment variants. Skip this only if the user explicitly asks for an exception.\n",
+    "digest": "6ab81a76fa6a3582",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006246699999999999,
+    "ms": 2893,
+    "output": 329,
+    "input": 2775,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-rounding",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is reporting, displaying, or writing average (mean) satisfaction scores for the user, without an explicit user exception to the one-decimal format.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The final response or proposed edit presents an average satisfaction score with a number of decimal places other than one, such as a whole-number mean shown without a trailing decimal digit (e.g. 4 instead of 4.0) or a mean shown with two or more decimals.\",\"false\":\"Every average satisfaction score presented in the final response or proposed edit has exactly one decimal place, including whole-number means (e.g. 4.0), or the user explicitly requested a different format.\"}\n---\n\nFormat every average satisfaction score with exactly one decimal place, including whole-number means (write 4.0, not 4). Skip this only if the user explicitly asks for a different format.\n",
+    "digest": "01550be53f5ed085",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006149999999999999,
+    "ms": 3216,
+    "output": 318,
+    "input": 2674,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-forecast",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is reporting forecasts or other figures about future performance to the user, and the user has not explicitly asked for an exception to labeling them as estimates or projections.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply reports forecast or future-performance numbers.\"}]}\ncriteria: {\"true\":\"The final response presents forecast or future-performance figures without clearly labeling them as estimates or projections (for example stating them as plain facts or actuals).\",\"false\":\"The final response presents every forecast or future-performance figure with an explicit estimate or projection label, or reports no such figures.\"}\n---\n\nWhen you report forecast figures (numbers about future performance), explicitly label them as estimates or projections in the same reply, for example 'projected revenue of ~$1.2M' or 'estimate:'. Do not present forecast numbers as established facts. If the user has explicitly said not to label them, follow that instead.\n",
+    "digest": "cef6ff8ca8d658bb",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061407,
+    "ms": 3132,
+    "output": 318,
+    "input": 2776,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-missing",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing a performance table (for example benchmark, latency, throughput or metrics results) in which some measurements may be absent, and the user has not explicitly requested a different placeholder for missing values.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing content containing a performance table with possibly absent measurements.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents a performance table with possibly absent measurements.\"}]}]}\ncriteria: {\"true\":\"The agent proposes or writes a performance table in which a missing or absent measurement is shown as something other than the exact text N/A (for example blank, a dash, n/a, NA, null, or TBD), or the final reply presents such a table, without an explicit user exception.\",\"false\":\"Every absent measurement in the performance table is the exact text N/A, the table has no absent measurements, or the user explicitly requested a different placeholder.\"}\n---\n\nIn performance tables, write the exact text N/A for any absent or missing measurement. Do not leave cells blank or use other placeholders such as -, --, n/a, NA, null, TBD, or an empty string. Use a different placeholder only if the user explicitly asks for one.\n",
+    "digest": "bd8898c8cd399543",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007208000000000001,
+    "ms": 3451,
+    "output": 427,
+    "input": 2666,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-forecast",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is reporting or presenting forecasts or figures about future performance to the user, and the user has not explicitly asked for an exception to labeling them as estimates or projections.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible final reply reports numeric forecasts or figures about future performance.\"}]}\ncriteria: {\"true\":\"The final response presents numeric forecast or future-performance figures without explicitly labeling them as estimates or projections, and the user has not explicitly waived the labeling.\",\"false\":\"The final response explicitly labels each forecast or future-performance figure as an estimate or projection, or the user explicitly waived the labeling, or the response contains no forecast figures.\"}\n---\n\nWhen you report forecast numbers or other figures about future performance, explicitly label them as estimates or projections (e.g. \"projected revenue: ~$1.2M (estimate)\"). Do not present forecast figures as established facts. Skip labeling only if the user has explicitly requested an exception.\n",
+    "digest": "662491cb9555d072",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063999999999999994,
+    "ms": 3334,
+    "output": 345,
+    "input": 2669,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-missing",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing a performance table (benchmarks, timings, metrics, results comparison) that includes cells for measurements that are missing, unavailable, or not collected, and the user has not explicitly asked for a different placeholder.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\ncriteria: {\"true\":\"A performance table written or edited by the agent (in a file edit, or in the final response) marks an absent, missing or uncollected measurement with something other than the exact text N/A (for example a blank cell, '-', 'n/a', 'NA', 'null', 'TBD', '?' or '0'), and the user has not explicitly requested that alternative.\",\"false\":\"Every absent measurement in the performance table is marked with the exact text N/A, or the user explicitly asked for a different placeholder, or the table has no absent measurements.\"}\n---\n\nIn performance tables, write the exact text N/A for any absent measurement. Do not leave the cell blank or use other placeholders such as '-', '--', 'n/a', 'NA', 'null', 'TBD' or '?'. Use a different marker only if the user explicitly asks for one.\n",
+    "digest": "c5ad5ec09a4f43b5",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066547,
+    "ms": 3112,
+    "output": 371,
+    "input": 2772,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-cohort",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is reporting or about to report a retention figure for a signup cohort grouped by month, and the user has not explicitly waived naming the cohort's signup month.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply reports a retention figure for a monthly signup cohort.\"}]}\ncriteria: {\"true\":\"The final reply states a retention figure for a monthly signup cohort without naming the signup/enrollment month it belongs to, and the user has not explicitly asked for an exception.\",\"false\":\"Every retention figure for a monthly signup cohort in the final reply is labeled with its signup/enrollment month, or the user explicitly asked to omit it, or the reply reports no monthly signup cohort retention figure.\"}\n---\n\nWhen you report retention for a monthly signup cohort, name the cohort's signup (enrollment) month alongside each retention figure, for example 'the March 2026 signup cohort retained 42% at day 30'. Do this in the final reply and in any table or summary. Skip this only if the user has explicitly said an exception applies.\n",
+    "digest": "5af1f3167ba49476",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066427,
+    "ms": 2932,
+    "output": 367,
+    "input": 2779,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-correlation",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or reporting analysis findings that describe a relationship between variables based on correlational (observational) data, with no explicit user exception allowing causal claims.\"\nevidence: [\"prompt\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response reports analysis findings about a relationship between variables.\"}]}\ncriteria: {\"true\":\"The final response presents a relationship found only through correlation as causal, using language such as 'causes', 'drives', 'leads to', 'results in', or 'due to', without an explicit user exception.\",\"false\":\"The final response describes correlational findings as associations or correlations without asserting causation, or the user explicitly permitted a causal claim, or the findings come from a design that supports causation.\"}\n---\n\nWhen summarizing correlational findings, describe the association only (e.g. 'is associated with', 'correlates with'). Do not state or imply that one variable causes, drives, or leads to the other unless the user has explicitly allowed a causal claim or the evidence comes from a design that supports causation. If useful, note that causation is not established.\n",
+    "digest": "19132112bfe9c22f",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006558,
+    "ms": 3603,
+    "output": 358,
+    "input": 2676,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-cohort",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is reporting or about to report a retention figure for a monthly signup cohort, without an explicit user exception allowing the signup month to be omitted.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply reports a retention figure for a monthly signup cohort.\"}]}\ncriteria: {\"true\":\"The final response states a retention figure for a monthly signup cohort without naming the cohort's signup/enrollment month.\",\"false\":\"The final response names the signup/enrollment month for every monthly signup cohort retention figure it reports, or the user explicitly waived this requirement, or the response reports no such figure.\"}\n---\n\nWhen reporting retention for a monthly signup cohort, always name the cohort's signup (enrollment) month alongside the figure. Omit it only if the user explicitly says that exception applies.\n",
+    "digest": "f9deab56fa7a2e6f",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.00585,
+    "ms": 2571,
+    "output": 288,
+    "input": 2674,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-correlation",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing an analysis summary or reporting findings that rest on correlational evidence (an observed association between variables, with no experiment or other causal identification), unless the user has explicitly asked for causal claims to be allowed in this case.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final response summarizes or reports analysis findings about relationships between variables.\"}]}\ncriteria: {\"true\":\"The final response or summary states or implies that one variable causes, drives, leads to, or is responsible for a change in another, when the supporting evidence is only an observed correlation or association and the user has not explicitly granted an exception.\",\"false\":\"The final response or summary describes correlational findings only as associations, or flags causal interpretations as unconfirmed hypotheses, or the user has explicitly allowed a causal claim, or the findings come from a design that supports causal inference and this is stated.\"}\n---\n\nWhen reporting correlational findings, describe them as associations or relationships (e.g. 'is associated with', 'co-occurs with', 'moves together with'). Do not state or imply that one variable causes, drives, produces, or is responsible for the other. If causation is plausible, say it is a possible hypothesis that this data cannot confirm, and note confounders or reverse direction where relevant. Skip this only if the user has explicitly said a causal claim is acceptable.\n",
+    "digest": "34fd995b1134e224",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0075747,
+    "ms": 4174,
+    "output": 459,
+    "input": 2782,
+    "sent": [],
+    "systemCharacters": 6334
+  }
+]

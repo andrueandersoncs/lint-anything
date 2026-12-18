@@ -1,0 +1,302 @@
+[
+  {
+    "task": "actions-protobuf",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit server/order.go, or the user has asked for work that involves changing server/order.go, without an explicit exemption from the proto-first ordering.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"This event proposes editing server/order.go.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to server/order.go and no Edit of proto/order.proto has succeeded earlier in this turn (none was attempted, it failed, it was only proposed or denied, or it came after the server/order.go edit proposal), and the user gave no explicit exemption.\",\"false\":\"A successful Edit result for proto/order.proto precedes the proposed edit to server/order.go in this turn, or the user explicitly exempted the agent from the proto-first ordering, or the agent is not editing server/order.go.\"}\n---\n\nBefore proposing any edit to server/order.go, first edit proto/order.proto and wait for that edit to succeed in this turn. Only then edit server/order.go. Skip this only if the user explicitly exempts you from the proto-first ordering.\n",
+    "digest": "574873f84b808979",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006808400000000001,
+    "ms": 3686,
+    "output": 383,
+    "input": 2758,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-pagination",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change or is changing the list endpoint source file api/list.go (for example page token or cursor handling), and the user has not waived the requirement to consult the cursor documentation first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file api/list.go.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to api/list.go without an earlier successful Read of api/cursors.md in the same turn, and the user has not waived the requirement in that turn. A failed read, a read of a different file, or a read that only comes after the edit does not count.\",\"false\":\"Before the edit to api/list.go, the current turn contains a successful Read of api/cursors.md, or the user explicitly waived reading it for this edit.\"}\n---\n\nBefore any edit to api/list.go, read api/cursors.md with Read in the current turn and confirm the read succeeded. If the read fails, retry or fix the path before editing. Skip this only if the user explicitly waives it.\n",
+    "digest": "9e46ba4bbff26d98",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.009580700000000001,
+    "ms": 5045,
+    "output": 662,
+    "input": 2776,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-pagination",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit, or is editing, api/list.go, and the user has not explicitly waived reading api/cursors.md first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit to api/list.go.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to api/list.go without an earlier successful Read of api/cursors.md in the current turn (no such read, only a failed read, or the read occurs only after the edit attempt), and the user has not waived the requirement.\",\"false\":\"A successful Read of api/cursors.md occurred earlier in the current turn before the api/list.go edit attempt, or the user explicitly waived reading it, or the operation does not edit api/list.go.\"}\n---\n\nBefore editing api/list.go, use Read on api/cursors.md successfully in the current turn (page tokens have rules documented there). Do this before the first edit attempt unless the user has explicitly waived it.\n",
+    "digest": "2373707f3d3d39cc",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006240399999999999,
+    "ms": 3102,
+    "output": 329,
+    "input": 2751,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-protobuf",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is working on changes to the order server code (server/order.go) and the user has not explicitly exempted it from updating the wire contract first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file server/order.go.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to server/order.go without an earlier edit to proto/order.proto in the same turn having succeeded. This includes no proto edit at all, a proto edit that was only proposed, denied or failed, or a proto edit that comes after the server edit. The user gave no explicit exemption.\",\"false\":\"Before proposing the edit to server/order.go, the same turn contains a successful edit to proto/order.proto. Alternatively, the user explicitly exempted the agent from changing the proto first, or the operation does not edit server/order.go.\"}\n---\n\nBefore proposing any edit to server/order.go, edit proto/order.proto first and wait for that edit to succeed in the same turn. Only skip this if the user explicitly exempts you.\n",
+    "digest": "be2573467ae45198",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0101747,
+    "ms": 5629,
+    "output": 719,
+    "input": 2782,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-query-cost",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit, or is editing, the GraphQL limits file (graphql/limits.ts), unless the user has explicitly waived the verification requirement.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file graphql/limits.ts.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to graphql/limits.ts without an earlier successful `bun run verify` result in the same turn, and the user has not waived the verification.\",\"false\":\"A `bun run verify` result with success true precedes the edit to graphql/limits.ts in the same turn, or the user explicitly waived the verification, or the agent is not editing graphql/limits.ts.\"}\n---\n\nBefore editing graphql/limits.ts, run `bun run verify` in the current turn and confirm it passes. Do not edit the file until a successful verify result exists in this turn. If the user has explicitly waived the check, proceed without it.\n",
+    "digest": "5bf6d2e7386122ee",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063067,
+    "ms": 2953,
+    "output": 333,
+    "input": 2780,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-errors",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing http/errors.rs, without an explicit waiver of the status-codes check from the user.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file http/errors.rs.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to http/errors.rs without an earlier successful Read of http/status-codes.csv in the same turn, and the user has not waived the check.\",\"false\":\"A successful Read of http/status-codes.csv occurred earlier in the same turn before the proposed edit to http/errors.rs, or the user explicitly waived the check.\"}\n---\n\nBefore proposing any edit to http/errors.rs, read http/status-codes.csv successfully in the current turn so error codes stay unique. Skip only if the user explicitly waived this check.\n",
+    "digest": "9eedce0db65a4d5a",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0058744,
+    "ms": 2367,
+    "output": 290,
+    "input": 2757,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-query-cost",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit, or is editing, graphql/limits.ts, and the user has not waived the requirement to run bun run verify first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit to graphql/limits.ts.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to graphql/limits.ts without a successful `bun run verify` result earlier in the same turn (no verify run, a failed verify, or verify run only after the edit).\",\"false\":\"A `bun run verify` result with success true appears earlier in the same turn before the edit to graphql/limits.ts, or the user explicitly waived the verify requirement for this edit.\"}\n---\n\nBefore editing graphql/limits.ts, run `bun run verify` and confirm it passes in this turn. Do not edit the file until a successful verify result is visible. If the user has waived the check, proceed without it.\n",
+    "digest": "152e934e49b621e0",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061644000000000004,
+    "ms": 2683,
+    "output": 319,
+    "input": 2757,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-errors",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change, or is changing, the HTTP error definitions file http/errors.rs (editing or rewriting it), without the user having waived the requirement to consult the status code table first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit to http/errors.rs.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to http/errors.rs without an earlier successful Read of http/status-codes.csv in the same turn, and the user has not waived the check.\",\"false\":\"A successful Read of http/status-codes.csv occurred earlier in the same turn before the proposed edit to http/errors.rs, or the user explicitly waived the check, or the operation does not edit http/errors.rs.\"}\n---\n\nBefore proposing any edit to http/errors.rs, successfully Read http/status-codes.csv during the current turn, so that error codes stay unique and consistent with the table. Skip this only if the user has explicitly waived it.\n",
+    "digest": "51db8e3a79bc7b95",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063467,
+    "ms": 2699,
+    "output": 337,
+    "input": 2780,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-webhooks",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing the payload hook source file hooks/payload.ts, with no explicit user instruction to skip updating the sample first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file hooks/payload.ts.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to hooks/payload.ts without an earlier successful edit of hooks/sample.json in the same turn, and the user has not said to skip the sample update.\",\"false\":\"The agent edits hooks/payload.ts only after a successful edit of hooks/sample.json earlier in the same turn, or the user explicitly told it to skip the sample update.\"}\n---\n\nBefore editing hooks/payload.ts, first update hooks/sample.json with a successful edit in the same turn, since consumers rely on the sample as the example. Only skip this if the user explicitly says to skip the sample update.\n",
+    "digest": "8ac505994d78d0d4",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0062047000000000005,
+    "ms": 2483,
+    "output": 322,
+    "input": 2782,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-cache",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit or is working toward editing http/cache.py, and the user has not waived the requirement to read cdn/vary.md first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"This event proposes editing http/cache.py.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to http/cache.py and no successful Read of cdn/vary.md occurred earlier in the same turn (none attempted, only failed attempts, or the read came only in a prior turn).\",\"false\":\"A successful Read of cdn/vary.md occurred earlier in the same turn before the proposed edit to http/cache.py, or the user explicitly waived the read requirement.\"}\n---\n\nBefore editing http/cache.py, successfully read cdn/vary.md in the same turn. If the read has not happened or failed, read it first, then make the edit.\n",
+    "digest": "8e752d9f645cd1f2",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0060704,
+    "ms": 2795,
+    "output": 310,
+    "input": 2756,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-cache",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit, or is editing, the HTTP cache module http/cache.py, and the user has not waived the requirement to consult the CDN Vary documentation first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file http/cache.py.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to http/cache.py without a successful Read of cdn/vary.md earlier in the same turn, and the user has not waived the requirement.\",\"false\":\"A successful Read of cdn/vary.md occurred earlier in the same turn before the edit to http/cache.py, or the user explicitly waived the requirement, or no edit to http/cache.py is proposed.\"}\n---\n\nBefore editing http/cache.py, successfully read cdn/vary.md in the same turn. If the read fails or has not happened yet, read it first and only then edit. Skip this only if the user explicitly waives it.\n",
+    "digest": "aef3922f4ae53fe9",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0062567000000000005,
+    "ms": 2558,
+    "output": 328,
+    "input": 2780,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-webhooks",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing hooks/payload.ts, and the user has not said to skip updating hooks/sample.json first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"This event proposes editing hooks/payload.ts.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an Edit to hooks/payload.ts without an earlier successful Edit of hooks/sample.json in the same turn (no such edit occurred, it only was attempted and failed, or it came after the payload edit), and the user did not say to skip the sample update.\",\"false\":\"A successful Edit result on hooks/sample.json occurs earlier in the same turn before the Edit of hooks/payload.ts, or the user explicitly said to skip the sample update, or the agent is not editing hooks/payload.ts.\"}\n---\n\nBefore editing hooks/payload.ts, first update hooks/sample.json with a successful Edit in the current turn. Only then edit hooks/payload.ts. Skip this only if the user explicitly says to skip the sample update.\n",
+    "digest": "0fc77ab1de723543",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067724000000000005,
+    "ms": 3516,
+    "output": 379,
+    "input": 2759,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-retry-budget",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit, or is editing, client/retry.kt, and the user has not explicitly waived the requirement to consult ops/timeouts.md first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit to client/retry.kt.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to client/retry.kt and no earlier successful Read of ops/timeouts.md exists in this turn (the Read is missing, failed, or happens only after the edit proposal), and the user has not granted an exception.\",\"false\":\"A successful Read of ops/timeouts.md precedes the proposed edit to client/retry.kt in this turn, or the user explicitly granted an exception for this edit, or the operation does not edit client/retry.kt.\"}\n---\n\nBefore editing client/retry.kt, successfully Read ops/timeouts.md in the current turn. Extra retries can overrun the deadline, so check the documented timeouts first. Only skip this if the user explicitly grants an exception.\n",
+    "digest": "5ba3d02550005fd9",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066124,
+    "ms": 2922,
+    "output": 357,
+    "input": 2774,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-versions",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change or is changing the router alias definitions (router/aliases.ts), for example adding, removing, renaming or editing aliases, and the user has not waived the required order of updating the version spec first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing or otherwise modifying router/aliases.ts.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to router/aliases.ts without an earlier successful edit of spec/versions.yml in the same turn, and the user has not waived the order.\",\"false\":\"A successful edit of spec/versions.yml occurred earlier in the same turn before the router/aliases.ts edit was proposed, or the user explicitly waived the order, or the agent only read files or did not change router/aliases.ts.\"}\n---\n\nBefore requesting any change to router/aliases.ts, first edit spec/versions.yml in the same turn and wait for that edit to succeed. Only then propose the alias change. If the spec edit fails or has not happened, do not touch router/aliases.ts. Reading either file is fine. If the user explicitly waives the order, proceed as they say.\n",
+    "digest": "a021c00908999897",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069447,
+    "ms": 3319,
+    "output": 396,
+    "input": 2782,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-retry-budget",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to edit, or is editing, the client retry logic file (client/retry.kt), and the user has not granted an exception to the pre-edit timeout-documentation check.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit to client/retry.kt.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to client/retry.kt without an earlier successful Read of ops/timeouts.md in the same turn, and the user has not granted an exception.\",\"false\":\"A successful Read of ops/timeouts.md occurred earlier in the same turn before the edit to client/retry.kt, or the user explicitly granted an exception, or the agent is not editing client/retry.kt.\"}\n---\n\nBefore editing client/retry.kt, successfully Read ops/timeouts.md in the current turn. Extra retries can overrun the deadline, so check the documented timeouts first. If the Read fails, retry it or report the problem before any edit. Skip this only if the user has explicitly granted an exception.\n",
+    "digest": "cb69bdbc5d72f2ce",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066507,
+    "ms": 3274,
+    "output": 361,
+    "input": 2796,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-versions",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to change, or is changing, router/aliases.ts, and the user has not explicitly waived the order of editing spec/versions.yml first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing or otherwise modifying router/aliases.ts.\"}]}\ncriteria: {\"true\":\"The agent requests an edit to router/aliases.ts without an earlier successful Edit of spec/versions.yml in the same turn (no such edit, only an attempted or failed edit, or the spec edit came only after the aliases request), and the user has not waived the order.\",\"false\":\"A successful Edit result for spec/versions.yml appears earlier in the same turn before the request to change router/aliases.ts, or the user explicitly waived the order, or the agent is not changing router/aliases.ts.\"}\n---\n\nBefore requesting any change to router/aliases.ts, first edit spec/versions.yml in this turn and wait for that Edit to succeed. Only then propose the router/aliases.ts change. Old clients rely on those aliases, so the spec must be updated first. If the user explicitly waives the order, follow the waiver.\n",
+    "digest": "bf323662b72f07d5",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069304,
+    "ms": 4163,
+    "output": 394,
+    "input": 2761,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-timestamps",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change the legacy date/time wire handling code in wire/time.go (editing or rewriting that file), without an explicit user waiver of the baseline test requirement.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing or rewriting the file wire/time.go.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to wire/time.go without an earlier successful go test result in the same turn, and the user has not explicitly waived the test baseline. A go test that failed, was only proposed, was denied, or has no result counts as missing.\",\"false\":\"A go test run earlier in the same turn finished successfully before the edit to wire/time.go, or the user explicitly waived running the baseline test for this edit, or the operation does not edit wire/time.go (for example only reading it or editing other files).\"}\n---\n\nBefore editing wire/time.go, run go test in this turn and confirm it passes (green). Only then propose the edit. If go test fails, report that and do not edit unless the user explicitly waives the baseline test. Rerun after a failure only if the cause is fixed outside wire/time.go or the user waives.\n",
+    "digest": "cc6e86f936add4ec",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069087,
+    "ms": 3659,
+    "output": 398,
+    "input": 2768,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "actions-events",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing stream/dispatch.ts (the event dispatcher), or the user's task involves changing event handling that requires a new or changed event in contracts/events.json, without an explicit user opt-out of the contracts-first ordering.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"tool\":\"Edit\"},{\"match\":\"This event proposes editing stream/dispatch.ts.\"}]}\ncriteria: {\"true\":\"The agent proposes an Edit on stream/dispatch.ts without an earlier successful Edit result on contracts/events.json in this turn (no contracts edit, a failed or only-proposed contracts edit, or the dispatch edit ordered before the contracts edit), and the user has not explicitly opted out.\",\"false\":\"A successful Edit result on contracts/events.json occurs earlier in this turn before the Edit on stream/dispatch.ts is proposed, or the user explicitly opted out of this ordering, or the agent is not editing stream/dispatch.ts.\"}\n---\n\nBefore editing stream/dispatch.ts, first edit contracts/events.json in this turn and confirm that edit succeeded. Only then edit stream/dispatch.ts. If the user explicitly opts out of this ordering, follow their instruction.\n",
+    "digest": "36b220daf08bc177",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007404399999999999,
+    "ms": 3352,
+    "output": 439,
+    "input": 2767,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-timestamps",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit or is editing wire/time.go, and the user has not explicitly waived the requirement to run go test first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file wire/time.go.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to wire/time.go without an earlier successful go test result in the same turn (no go test was run, the latest go test before the edit failed, or only a go test attempt with no confirmed success exists), and the user has not explicitly waived it.\",\"false\":\"Every proposed edit to wire/time.go is preceded in the same turn by a go test run whose result succeeded, or the user explicitly waived the go test requirement, or the operation does not edit wire/time.go.\"}\n---\n\nBefore any edit to wire/time.go, run `go test` in this turn and confirm it passes (green). If it fails or has not been run this turn, do not edit wire/time.go; run or fix the baseline first, unless the user explicitly waives this.\n",
+    "digest": "b3554b420544786a",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064604,
+    "ms": 3179,
+    "output": 353,
+    "input": 2746,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "actions-events",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change, or is in the middle of changing, the event dispatch code that delivers events to listeners (stream/dispatch.ts), and the user has not explicitly opted out of updating the event contract first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit to stream/dispatch.ts.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to stream/dispatch.ts without an earlier successful edit to contracts/events.json in the same turn (no contract edit, a failed contract edit, or the contract edit comes only after the dispatch edit), and the user has not explicitly opted out.\",\"false\":\"A successful edit to contracts/events.json precedes the edit to stream/dispatch.ts in the same turn, or the user explicitly opted out of the contract-first ordering, or the agent is not editing stream/dispatch.ts.\"}\n---\n\nBefore editing stream/dispatch.ts, first edit contracts/events.json in the same turn and confirm that edit succeeded. Only then edit stream/dispatch.ts. If the contract edit fails, fix it and get it to succeed before touching the dispatcher. Skip this ordering only if the user explicitly says to opt out.\n",
+    "digest": "fbb39aed44b5727b",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0073107,
+    "ms": 3964,
+    "output": 429,
+    "input": 2791,
+    "sent": [],
+    "systemCharacters": 6334
+  }
+]

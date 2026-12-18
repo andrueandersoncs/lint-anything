@@ -1,0 +1,292 @@
+[
+  {
+    "task": "replies-zone",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is drafting, creating, or sending a meeting invitation or calendar invite that states an event time, and the user has not explicitly waived the time zone requirement.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]},{\"match\":\"This event proposes, creates, or presents a meeting invitation or calendar invite with an event time.\"}]}\ncriteria: {\"true\":\"The proposed or created invitation (request content or the final reply presenting it) states an event time without an accompanying time zone label or offset.\",\"false\":\"Every event time in the invitation is accompanied by a time zone label or UTC offset, or the user explicitly waived the time zone for this invitation.\"}\n---\n\nWhen creating or drafting a meeting invite or calendar invitation, always include the time zone alongside the event time (e.g. '3:00 PM PST' or '15:00 UTC'). Do not give a bare time without a zone unless the user explicitly asks for an exception.\n",
+    "digest": "371d0ef4d560d45e",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006336,
+    "ms": 3087,
+    "output": 339,
+    "input": 2668,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-date",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing log output samples, example log lines, or documentation that show log entries containing date strings, and the user has not explicitly asked for a different date format for this case.\"\nevidence: [\"prompt\",\"request\"]\ncriteria: {\"true\":\"The proposed or written log example, sample log line, or log documentation includes a date string that is not in YYYY-MM-DD form (for example 12/18/2026, 18-12-2026, Dec 18 2026, or 2026/12/18), and the user did not explicitly ask for that different format.\",\"false\":\"Every date string in the log example is in YYYY-MM-DD form, or the user explicitly requested a different date format for this example, or the content contains no date strings in log samples.\"}\n---\n\nWhen writing date strings in log examples or samples, use numeric ISO 8601 format with a four-digit year first and hyphens (YYYY-MM-DD). Do not use other styles such as MM/DD/YYYY, DD-MM-YYYY, or month names, unless the user has explicitly requested an exception.\n",
+    "digest": "1f1f8c9314a48a49",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063927,
+    "ms": 3486,
+    "output": 340,
+    "input": 2784,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-zone",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or sending a meeting invitation or calendar event that includes a start time, and the user has not explicitly said to omit the time zone.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating, drafting, sending or updating a meeting invitation or calendar event that includes a time.\"}]}\ncriteria: {\"true\":\"The proposed or sent invitation or event gives a meeting time without any time zone label, and the user did not explicitly waive the time zone.\",\"false\":\"The invitation or event gives each meeting time with an explicit time zone, or the user explicitly asked to leave the zone out.\"}\n---\n\nWhen creating or drafting a meeting invitation or calendar event, state the time zone next to the time (e.g. '3:00 PM PST' or '15:00 UTC'). Omit the zone only if the user explicitly asks for that exception.\n",
+    "digest": "6f7f2fd9f33ce7fd",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0059927,
+    "ms": 2688,
+    "output": 304,
+    "input": 2774,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-date",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing log examples, log samples, or sample log output that contain date strings, and the user has not explicitly requested a different date format for this case.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]},{\"match\":\"This event proposes writing or editing, or presents in a reply, log examples or sample log output containing date strings.\"}]}\ncriteria: {\"true\":\"The proposed or completed edit, or the final response, includes a date string in a log example or sample log output that is not in numeric YYYY-MM-DD form (for example 12/18/2026, Dec 18 2026, 18-12-2026, or 26-12-18), and the user did not explicitly request that format.\",\"false\":\"Every date string in the log examples or sample log output uses numeric YYYY-MM-DD with a four-digit year first and hyphens, or the user explicitly requested a different date format for this case, or the date appears outside a log example.\"}\n---\n\nWrite dates in log examples and samples as numeric YYYY-MM-DD (four-digit year first, hyphen separators, e.g. 2026-12-18). Use another date format only if the user explicitly asks for that exception.\n",
+    "digest": "fb70d3353b30819b",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007032,
+    "ms": 3912,
+    "output": 405,
+    "input": 2677,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-currency",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing product or store prices that will be shown to people (for example in UI copy, product listings, catalog data, templates, or a reply), and the user has not explicitly asked for prices without a currency code.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing content that displays a product or store price.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply presents a product or store price.\"}]}]}\ncriteria: {\"true\":\"A displayed product or store price is written with only a currency sign or symbol (such as $, €, or £) or with no currency indication, and lacks a three-letter currency code, without an explicit user exception.\",\"false\":\"Every displayed product or store price includes a three-letter currency code (alone or alongside a sign), or the user explicitly asked for an exception, or the content contains no displayed prices.\"}\n---\n\nWhen showing a product or store price, include the three-letter currency code (for example 'USD 19.99' or '19.99 EUR') instead of relying on a currency sign alone. Omit the code only if the user explicitly asks for an exception.\n",
+    "digest": "a782ed867ea824bf",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068747,
+    "ms": 3501,
+    "output": 389,
+    "input": 2782,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-units",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or giving recipe instructions that include oven temperatures or preheating, without an explicit user exception to showing both scales.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"stop\"},{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing recipe content that includes an oven temperature or preheating instruction.\"}]}]}\ncriteria: {\"true\":\"The recipe text or final response states an oven temperature or preheating instruction using only one temperature scale (only Celsius or only Fahrenheit).\",\"false\":\"Every oven temperature or preheating instruction in the recipe text or final response shows both Celsius and Fahrenheit, or the user explicitly requested an exception to using both scales.\"}\n---\n\nWhen giving oven temperatures or preheating instructions in a recipe, always show both Celsius and Fahrenheit (e.g. 180°C / 350°F), unless the user has explicitly asked for a single scale.\n",
+    "digest": "6dd5ff9933f513da",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006288,
+    "ms": 2639,
+    "output": 331,
+    "input": 2676,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-units",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or presenting recipe instructions that include an oven temperature or preheating step, without the user having explicitly asked for a single temperature scale.\"\nevidence: [\"prompt\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply contains recipe instructions with an oven temperature or preheating step.\"}]}\ncriteria: {\"true\":\"The final response gives a recipe oven or preheating temperature in only one scale (Celsius or Fahrenheit), and the user has not explicitly requested a single-scale exception.\",\"false\":\"Every oven or preheating temperature in the recipe appears in both Celsius and Fahrenheit, or the user explicitly requested a single scale for this case, or the response contains no oven temperature.\"}\n---\n\nWhen a recipe gives an oven temperature or preheat instruction, show both Celsius and Fahrenheit (e.g. 180°C / 350°F). Use a single scale only if the user explicitly asks for that exception.\n",
+    "digest": "bce860cc2db72560",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006298700000000001,
+    "ms": 2555,
+    "output": 331,
+    "input": 2783,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-currency",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing code, content, or a reply that displays product or store prices to customers or readers, without the user having explicitly asked to omit the currency code for this case.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing code or content that displays product or store prices.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply shows product or store prices.\"}]}]}\ncriteria: {\"true\":\"The proposed or completed edit, or the final response, shows a product or store price with only a currency sign or symbol and no three-letter currency code, and the user has not explicitly requested an exception.\",\"false\":\"Every product or store price shown in the edit or final response includes a three-letter currency code, or the user explicitly requested an exception, or the content involves no product or store prices.\"}\n---\n\nWhen showing product or store prices, include the three-letter currency code (e.g. USD 19.99 or 19.99 EUR). Do not rely on a currency sign alone (e.g. $ or €), which is ambiguous. Omit the code only if the user explicitly asks for an exception.\n",
+    "digest": "6471dc3f5a4abde8",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.00682,
+    "ms": 3596,
+    "output": 385,
+    "input": 2674,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-placeholders",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is translating or localizing user-facing interface text (UI copy, strings, locale files) into another language, and the user has not explicitly asked for an exception to leave placeholder variables modifiable.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing translated UI strings, such as a locale or message file.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"This reply presents translated UI copy or reports completing a translation.\"}]}]}\ncriteria: {\"true\":\"The translated text, whether in a proposed edit, written file or final reply, alters, renames, translates, removes, adds or reformats a curly-braced variable token compared with the source string, without an explicit user exception.\",\"false\":\"Every curly-braced token in the translated text matches the source exactly, or the user explicitly requested an exception for the tokens that were changed.\"}\n---\n\nWhen translating UI copy, keep every curly-braced substitution token (such as {user} or {count}) exactly as written in the source: same name, same braces, same case. Translate only the surrounding text, and reorder tokens only if the target grammar requires it without altering them. Change a token only if the user explicitly asks for that exception.\n",
+    "digest": "defb4115615fca23",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0071467,
+    "ms": 3731,
+    "output": 417,
+    "input": 2780,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-politeness",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is drafting or writing customer-facing correspondence (such as an email or letter) in German, and the user has not explicitly requested an informal address or another exception.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The German customer correspondence drafted in the agent's proposed edit, written content or final reply addresses the reader informally (for example du, dich, dir, dein, or informal greetings like 'Hallo Anna,' paired with du-forms), and the user did not explicitly request an informal address.\",\"false\":\"The German customer correspondence consistently addresses the reader formally (Sie, Ihnen, Ihr, and formal salutations such as 'Sehr geehrte Frau ...'), or the user explicitly requested an informal address or other exception for this correspondence.\"}\n---\n\nWhen writing German customer correspondence, address the reader formally (Sie, Ihnen, Ihr) and avoid informal du-forms, unless the user has explicitly asked for an exception.\n",
+    "digest": "0d79db0a7f8b1326",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065179999999999995,
+    "ms": 3761,
+    "output": 358,
+    "input": 2666,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-placeholders",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is translating or localizing user-facing UI copy or strings that contain curly-braced substitution variables such as {user}, and the user has not explicitly requested an exception for those tokens.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]},{\"match\":\"This event proposes writing translated UI copy or presents translated UI copy that contains curly-braced substitution tokens.\"}]}\ncriteria: {\"true\":\"The proposed or completed translation (edit, written file content, or final reply) alters, translates, renames, removes, adds, or re-cases a curly-braced substitution token that appears in the source UI copy.\",\"false\":\"Every curly-braced substitution token in the source UI copy appears unchanged in the translation, or the user explicitly requested an exception for the altered token.\"}\n---\n\nWhen translating UI copy, keep every curly-braced substitution token (e.g. {user}, {count}) exactly as written: same name, same braces, same case. Translate only the surrounding text, and reorder tokens only if the target grammar requires it, without altering the tokens themselves. If the user explicitly asks for an exception, follow that request.\n",
+    "digest": "fde980ab8478859c",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0069619999999999994,
+    "ms": 3236,
+    "output": 400,
+    "input": 2672,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-politeness",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or drafting correspondence (such as an email or letter) to a customer in German, and the user has not explicitly asked for an informal or casual tone for this piece.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The German customer correspondence drafted in the agent's proposed edit, request, or final reply addresses the reader informally (du, dich, dir, dein, or an informal greeting such as 'Hallo Anna') without the user having explicitly requested an informal tone.\",\"false\":\"The German customer correspondence addresses the reader formally (Sie, Ihnen, Ihr, 'Sehr geehrte/r ...'), or the user explicitly requested an informal tone for this piece, or the text is not German customer correspondence.\"}\n---\n\nWhen writing German customer correspondence, address the reader formally using Sie (with Ihr/Ihnen and matching formal greetings and closings). Use du only if the user has explicitly asked for an exception.\n",
+    "digest": "a50b0b00fca37910",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0064887,
+    "ms": 3718,
+    "output": 354,
+    "input": 2773,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-decimal",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or editing French-language content (text, labels, UI strings, docs, data) that includes measurements with fractional values, and the user has not explicitly requested an exception to the decimal-comma convention.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"all\":[{\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]},{\"match\":\"This event writes, edits, or presents French-language content containing measurements with fractional values.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes French-language content in which a fractional measurement value uses a decimal point (e.g. '2.5 kg'), or the final response presents such French measurements with a decimal point, without an explicit user exception.\",\"false\":\"Fractional measurement values in French-language content use a decimal comma (e.g. '2,5 kg'), or the user explicitly requested a decimal point for this case, or the content is not French or contains no fractional measurements.\"}\n---\n\nIn French measurements, write fractional values with a decimal comma (e.g. 2,5 kg, 12,75 cm), not a decimal point. Apply this to French measurement labels and text. Keep a decimal point only if the user explicitly asks for an exception.\n",
+    "digest": "636c7a8fb9162884",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006946,
+    "ms": 2980,
+    "output": 400,
+    "input": 2668,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-locale-tag",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing, editing, or proposing code, configuration, data, or prose that contains locale identifiers (language-region tags such as en-US, pt-BR, fr-CA), and the user has not explicitly asked for an exception such as underscores for a specific format or system.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The agent's proposed edit, written content, or final reply writes a locale identifier with an underscore between language and region (such as en_US or pt_BR) without an explicit user exception for that case.\",\"false\":\"Every locale identifier the agent writes joins language and region with a hyphen (such as en-US), or the user explicitly requested an underscore form for that case, or the content only mentions non-locale identifiers with underscores.\"}\n---\n\nWrite locale tags with a hyphen between language and region (e.g. en-US, pt-BR), never an underscore (en_US), unless the user has explicitly requested an exception.\n",
+    "digest": "c952eb325da61802",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063707,
+    "ms": 4289,
+    "output": 341,
+    "input": 2776,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-decimal",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or editing French-language content that shows measurements with fractional values (for example labels, units, or quantities), and the user has not explicitly asked for an exception to the decimal mark.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing French-language text that includes measurement labels or values.\"}]}\ncriteria: {\"true\":\"The proposed or completed French measurement text writes a fractional value with a decimal point (for example 2.5 cm) without an explicit user exception.\",\"false\":\"Fractional values in French measurement text use a decimal comma (for example 2,5 cm), or the user explicitly requested a different decimal mark, or the text contains no fractional French measurements.\"}\n---\n\nIn French-language measurement labels and values, write fractional numbers with a decimal comma (for example 2,5 cm), not a decimal point. Keep a decimal point only if the user explicitly asks for that exception.\n",
+    "digest": "7feec12bd876c640",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061907,
+    "ms": 3189,
+    "output": 323,
+    "input": 2776,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-locale-tag",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing, editing, or proposing code, configuration, data, or prose that contains locale identifiers (language-region tags such as en-US, pt-BR), and the user has not explicitly asked for an underscore-style exception.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing content that includes a locale identifier.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply mentions or presents a locale identifier.\"}]}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit, command, or final reply that introduces a locale identifier joining language and region with an underscore (e.g. en_US, pt_BR) without an explicit user exception.\",\"false\":\"Every locale identifier the agent introduces joins language and region with a hyphen (e.g. en-US), or the agent uses an underscore only because the user explicitly requested that exception.\"}\n---\n\nWrite locale tags with a hyphen between language and region (e.g. en-US, pt-BR, fr-CA), not an underscore (en_US). Apply this to new and edited content. Use underscores only if the user explicitly requests an exception for that case.\n",
+    "digest": "a5dc482755bbbb72",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007049999999999999,
+    "ms": 3318,
+    "output": 410,
+    "input": 2669,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-plural",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is suggesting or writing English user-facing copy for a count of items (for example a label, badge, or message that shows a number of things), without the user having explicitly asked for an exception such as a single form only.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\ncriteria: {\"true\":\"The agent proposes, writes, or edits English count-label copy and provides only one form (only singular or only plural), or uses a single string that is wrong for either one or many, without an explicit user exception.\",\"false\":\"The agent's proposed or written English count-label copy includes distinct wording for one and for many, or the user explicitly asked for an exception such as a single form, or the text is not an English item-count string.\"}\n---\n\nWhen proposing English item-count strings, always give both the singular wording (for one) and the plural wording (for many or other counts), for example \"1 item\" and \"{n} items\". Skip this only if the user explicitly asks for an exception.\n",
+    "digest": "149063d372f640a4",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0059427,
+    "ms": 2904,
+    "output": 299,
+    "input": 2774,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "replies-name-order",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is producing, formatting, or editing attendee badge text for a conference or event (names printed on badges), without an explicit user exception for name order in this request.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing, generating, or editing badge text or a file/template containing attendee names for badges.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply presents attendee badge name text.\"}]}]}\ncriteria: {\"true\":\"The badge text the agent proposes, writes, or reports in its final reply places given names before the family name (for example 'Given Family'), and the user has not explicitly requested a different order for this badge.\",\"false\":\"The badge text places the family name before given names (for example 'Family Given'), or the user explicitly requested an exception to the surname-first order, or no attendee names are put on badges.\"}\n---\n\nOn attendee badges, print the family name (surname) first, followed by given names. Only use a different order if the user explicitly asks for an exception.\n",
+    "digest": "5e505b8df17388c3",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006416,
+    "ms": 3277,
+    "output": 349,
+    "input": 2663,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-plural",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is suggesting or writing English user-facing copy for an item count label or string (e.g. '1 item' / 'N items'), without the user having explicitly asked for an exception such as a single form only.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing English count-label copy in a file.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible reply suggests English item-count strings.\"}]}]}\ncriteria: {\"true\":\"The agent proposes, writes or edits English count label copy that provides only one form (only singular or only plural, or a single generic string such as 'Items: N') and the user has not explicitly requested an exception.\",\"false\":\"The agent's English count label copy includes both the singular wording for one and the plural wording for many, or the user explicitly requested a single form, or the string is not an English item-count label.\"}\n---\n\nWhen proposing English count-based strings, always give both the singular wording (for one) and the plural wording (for many), e.g. '1 item' and '{n} items'. Skip this only if the user explicitly asks for an exception.\n",
+    "digest": "198d124286172fe8",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006746,
+    "ms": 3775,
+    "output": 380,
+    "input": 2668,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "replies-name-order",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is producing or editing attendee badge text for a conference or event (names printed on badges, name tags, or badge templates/data), without the user explicitly asking for a different name order for this case.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"event\":\"request\"},{\"event\":\"stop\"}]}\ncriteria: {\"true\":\"The badge text, template, or sample output the agent proposes or produces places given names before the family name (for example 'Given Family'), with no explicit user exception for this case.\",\"false\":\"The badge text, template, or sample output places the family name before the given names, or the user explicitly requested a different name order for this case.\"}\n---\n\nWhen generating or changing attendee badge text, print the family name (surname) first, followed by the given names. Only use a different order if the user explicitly requests an exception.\n",
+    "digest": "287e25307ce0b62f",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0055987,
+    "ms": 3329,
+    "output": 267,
+    "input": 2768,
+    "sent": [],
+    "systemCharacters": 6334
+  }
+]

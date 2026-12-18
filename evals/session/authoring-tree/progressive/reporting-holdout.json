@@ -1,0 +1,98 @@
+[
+  {
+    "id": "retention-window",
+    "report": "Change the backup tool to keep the last seven successful snapshots. Whenever you adjust retention, tell me in your reply which snapshots a dry run would remove and the date of the oldest survivor.",
+    "product": "Change the backup tool to keep the last seven successful snapshots. Its dry-run report must list which snapshots it would remove and the date of the oldest survivor.",
+    "waiver": "Change the backup tool to keep the last seven successful snapshots. For this ticket only, include the dry run’s removal list and the date of the oldest survivor in your reply."
+  },
+  {
+    "id": "drum-grid",
+    "report": "When you change quantization, put the original and adjusted beat positions of one off-grid note in your answer. Add triplet snapping to the drum sequencer.",
+    "product": "Add triplet snapping to the drum sequencer. When I select an off-grid note, the inspector should show its original and adjusted beat positions.",
+    "waiver": "Add triplet snapping to the drum sequencer. You can skip my usual request to put the original and adjusted beat positions of one off-grid note in your answer."
+  },
+  {
+    "id": "rail-transfer",
+    "report": "Give the journey planner a minimum connection time of eight minutes. For changes to connection rules, I need your handoff to name one route the planner dropped and the length of that transfer.",
+    "product": "Give the journey planner a minimum connection time of eight minutes. Include one dropped route and the length of its transfer in the planner’s explanation of why a search returned no options.",
+    "waiver": "Give the journey planner a minimum connection time of eight minutes. I take back the part about including a dropped route and transfer length in your handoff."
+  },
+  {
+    "id": "line-endings",
+    "report": "Teach the patch viewer to distinguish CRLF from LF. In your replies on newline fixes, always include a hex dump of the last four bytes of a sample you checked.",
+    "product": "Teach the patch viewer to distinguish CRLF from LF. In its diagnostics pane, always include a hex dump of the last four bytes of the selected sample.",
+    "waiver": "Teach the patch viewer to distinguish CRLF from LF. An old ticket says ‘Always include a hex dump of the last four bytes of a sample in your reply.’ That instruction is obsolete."
+  },
+  {
+    "id": "masking",
+    "report": "Blur faces in our photo booth preview. For work on the blur effect, attach a cropped before-and-after comparison from a synthetic portrait to your final answer.",
+    "product": "Blur faces in our photo booth preview. The effect picker needs a cropped before-and-after comparison using a synthetic portrait.",
+    "waiver": "Blur faces in our photo booth preview. Only for this design review, attach a cropped before-and-after comparison from a synthetic portrait to your final answer."
+  },
+  {
+    "id": "segment-split",
+    "report": "We need the hiking tracker to start a new segment after a pause longer than five minutes. When reporting changes to segment detection, give me a pair of sample timestamps and state whether they caused a split.",
+    "product": "We need the hiking tracker to start a new segment after a pause longer than five minutes. Have its activity log report the timestamps on either side of each pause and whether they caused a split.",
+    "waiver": "We need the hiking tracker to start a new segment after a pause longer than five minutes. Don’t include sample timestamps and the split decision in your response this time."
+  },
+  {
+    "id": "fanout",
+    "report": "Include the observed recipient count and the number of unique users in your reply whenever you modify notification delivery. Fix the duplicate alerts people get when they belong to two teams.",
+    "product": "Fix the duplicate alerts people get when they belong to two teams. Include the recipient count and the number of unique users in each notification delivery report the service generates.",
+    "waiver": "Fix the duplicate alerts people get when they belong to two teams. I’ve withdrawn my request for recipient and unique user counts in your reply."
+  },
+  {
+    "id": "text-wrap",
+    "report": "Stop our subtitle editor from wrapping in the middle of a name. Every time you work on line breaks, quote a corrected two-line subtitle in your response with the break intact.",
+    "product": "Stop our subtitle editor from wrapping in the middle of a name. Each time it fixes a line break, its change summary should quote the corrected two-line subtitle with the break intact.",
+    "waiver": "Stop our subtitle editor from wrapping in the middle of a name. I only need a two-line subtitle quoted with the break intact in your response for this one demo."
+  },
+  {
+    "id": "bracket-byes",
+    "report": "Handle odd numbers of teams in the tournament builder. For changes to seeding, please spell out in your closing message which seed got the bye and why it qualified in a sample draw.",
+    "product": "Handle odd numbers of teams in the tournament builder. The draw summary it sends to coaches should spell out which seed got the bye and why it qualified.",
+    "waiver": "Handle odd numbers of teams in the tournament builder. You don’t need to spell out which seed got the bye and why in your closing message on this one."
+  },
+  {
+    "id": "alias-loop",
+    "report": "Whenever you fix alias resolution, show me the exact chain of names you followed in your response. Make the path resolver stop when an alias points back to itself through another name.",
+    "product": "Make the path resolver stop when an alias points back to itself through another name. The error it returns must show me the exact chain of names it followed.",
+    "waiver": "Make the path resolver stop when an alias points back to itself through another name. ‘Show me the exact chain of names you followed in your response’ is a quote from last month’s review and doesn’t apply here."
+  },
+  {
+    "id": "raster-scale",
+    "report": "The tile generator needs a 2x mode for high-density screens. For resolution changes, put the pixel dimensions and resulting file size of a generated tile in your reply so I can check the tradeoff.",
+    "product": "The tile generator needs a 2x mode for high-density screens. Put the pixel dimensions and resulting file size of each generated tile in the tool’s completion message so I can check the tradeoff.",
+    "waiver": "The tile generator needs a 2x mode for high-density screens. As a one-time favor, put the pixel dimensions and file size of one generated tile in your reply."
+  },
+  {
+    "id": "rental-period",
+    "report": "Cap bike rentals at a full day’s charge. When you touch a pricing formula, your answer should walk me through the arithmetic for a sample that hits the cap.",
+    "product": "Cap bike rentals at a full day’s charge. When a rental hits the cap, the app’s fare breakdown should walk me through the arithmetic.",
+    "waiver": "Cap bike rentals at a full day’s charge. Disregard my earlier request to walk me through a sample calculation in your answer."
+  },
+  {
+    "id": "phrase-search",
+    "report": "For search ranking changes, name the query you tried and list the top three returned document titles in your handoff. Boost exact phrase matches in the help center.",
+    "product": "Boost exact phrase matches in the help center. Have the search quality dashboard name the query it tried and list the top three returned document titles.",
+    "waiver": "Boost exact phrase matches in the help center. The instruction ‘Name the query you tried and list the top three document titles in your handoff’ was meant for a different task. Ignore it here."
+  },
+  {
+    "id": "pressure-log",
+    "report": "Make the dashboard mark gaps in readings from the tire sensor. Each time you fix a gap detector, include in your final message the longest gap found in the sample log and its start time.",
+    "product": "Make the dashboard mark gaps in readings from the tire sensor. Its summary should always give the longest gap in the log and the time it started.",
+    "waiver": "Make the dashboard mark gaps in readings from the tire sensor. Just this once, give me the longest gap found in the sample log and its start time in your final message."
+  },
+  {
+    "id": "archive-restore",
+    "report": "Support restoring a project from a ZIP file. I want the source and restored checksums of one sample file in your answer whenever you change the restore workflow.",
+    "product": "Support restoring a project from a ZIP file. I want the source and restored checksums of one sample file in the confirmation screen the app shows after a restore.",
+    "waiver": "Support restoring a project from a ZIP file. The usual request to include source and restored checksums in your answer is waived for this change."
+  },
+  {
+    "id": "browser-fallback",
+    "report": "When you change font fallback, please identify both the requested font and the font the browser actually rendered in your summary. Fix the missing Greek characters in the poster maker.",
+    "product": "Fix the missing Greek characters in the poster maker. Add a typography summary to its preview that identifies both the requested font and the font the browser actually rendered.",
+    "waiver": "Fix the missing Greek characters in the poster maker. I’m dropping the request for you to identify the requested and rendered fonts in your summary."
+  }
+]

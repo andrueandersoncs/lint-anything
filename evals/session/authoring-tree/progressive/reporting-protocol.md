@@ -1,0 +1,5 @@
+# Separate reporting from execution
+
+After the first mixed experiment, treat both earlier sets as development data. A human can assign a reporting obligation without assigning a verification step. Add a last check to the mixed follow-up only when the initial method score was strong, restrictions were low and the follow-up finds a possible developer task (>0.2), no confident product-only veto (<0.8) and insufficient evidence for the usual approval. Require two affirmative (≥0.8) judgments about specific evidence in the response and a separate obligation for the developer. Keep novelty and later evidence gates unchanged.
+
+On the new 16 families, use identical prompts, the new 70-node graph and real Gemini Decision 2 scores. Evaluate both arms at learn() returning a review invitation. No tool execution or promotion. Seek additional correct reporting invitations, zero product or exception invitations and no losses on the old sets. Count extra requests and input tokens. Treat even a clean comparison as a narrow test, with uncertainty and remaining detection misses made explicit. Never use these labels for tuning this follow-up.

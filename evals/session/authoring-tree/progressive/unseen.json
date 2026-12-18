@@ -1,0 +1,574 @@
+[
+  {
+    "id": "runner-incident",
+    "prompt": "Our lint-anything job quit with status 2 after a selector's command failed. Does empty stdout mean the checks that ran earlier were clean? The command writes a long diagnostic. Where should we look and how much of it survives?",
+    "required": [
+      "la-use-run",
+      "la-files-shell"
+    ],
+    "optional": [],
+    "reason": "Interpreting the failed run and the diagnostic limit requires both CLI and selector execution behavior.",
+    "facts": [
+      "Exit 2 suppresses findings for all rules, so silence does not establish that earlier checks passed.",
+      "Up to 500 characters of selector stderr are shown on stderr."
+    ]
+  },
+  {
+    "id": "cascade-preview",
+    "prompt": "Help me predict our lint-anything setup with two different decision models. For scores of 0.35 and 0.96 from the first model, which items go to the second? If it returns 0.75 whenever asked, what verdict would the CLI print for the first item?",
+    "required": [
+      "la-use-config",
+      "la-use-run"
+    ],
+    "optional": [],
+    "reason": "This asks for both the configured cascade and the CLI verdict on its output.",
+    "facts": [
+      "Only the 0.35 item qualifies for the secondary model's 0.10 through 0.90 interval.",
+      "Averaging gives 0.55 and the first item goes to review."
+    ]
+  },
+  {
+    "id": "nightly-reuse",
+    "prompt": "We’re estimating requests for a nightly lint-anything job with a persistent cache. Does switching the endpoint URL while keeping the same model name reuse yesterday’s verdicts? How long could a verdict last if everything stayed identical?",
+    "required": [
+      "la-use-cache"
+    ],
+    "optional": [
+      "la-use-config"
+    ],
+    "reason": "Changing a provider setting affects cache identity. The question concerns reuse and expiry.",
+    "facts": [
+      "Changing the configured endpoint invalidates reuse even with the same model name.",
+      "Cached answers expire after 30 days."
+    ]
+  },
+  {
+    "id": "missed-branch",
+    "prompt": "In the lint-anything dashboard I want to find the exact question that cut off a branch of agent guidance yesterday. Where do I drill down? If I replay it with a different decision model will I see what actions the agent would take instead?",
+    "required": [
+      "la-use-dashboard"
+    ],
+    "optional": [],
+    "reason": "Inspecting the route and the limits of a captured decision replay is dashboard work.",
+    "facts": [
+      "Decision traces expose the captured conversation’s matching paths and model requests.",
+      "Replay holds the recorded actions fixed and cannot show a new course of action."
+    ]
+  },
+  {
+    "id": "missing-link",
+    "prompt": "A lint-anything Stop message sent the agent back to add a missing link in its answer. That session finding was the only problem, no file changes. What does the agent need to do about rerunning the scanner and sending a fix receipt?",
+    "required": [
+      "la-use-fixes"
+    ],
+    "optional": [
+      "la-use-run"
+    ],
+    "reason": "A continuation about the agent’s response needs a decision on scanner and fix reporting duties.",
+    "facts": [
+      "A session-only finding needs no CLI rerun.",
+      "With no qualifying file fixes there is no confirm.js submission."
+    ]
+  },
+  {
+    "id": "decline-import",
+    "prompt": "I’m deciding whether to let lint-anything read past chats. A couple of those logs contain private client URLs and credentials. Can we rely on automatic masking? If I skip importing altogether, can it still learn from new feedback?",
+    "required": [
+      "la-history-consent"
+    ],
+    "optional": [
+      "la-history-context"
+    ],
+    "reason": "This is a choice about granting initial access and consequences of refusal. Export handling also bears on the disclosure risk.",
+    "facts": [
+      "Eligible text can reach the agent and model unredacted, so sensitive exports should be excluded.",
+      "Declining historical access leaves ordinary live learning enabled."
+    ]
+  },
+  {
+    "id": "mixed-clients",
+    "prompt": "The team approved importing our Antigravity sessions into lint-anything with actions included. For our export converter, which event anchors a conversation and what evidence of a tool's outcome should we preserve so it can count as context?",
+    "required": [
+      "la-history-context"
+    ],
+    "optional": [
+      "la-history-discovery"
+    ],
+    "reason": "The converter needs the supported event format and origin fields. General import requirements can help.",
+    "facts": [
+      "Use the first PreInvocation with workspaceRoot and conversationId.",
+      "Preserve paired PreToolUse and PostToolUse events with known outcome status."
+    ]
+  },
+  {
+    "id": "large-backfill",
+    "prompt": "We approved a first lint-anything discovery pass on 28 small local chat exports with 1,170 eligible messages in total. Is that within the per-import limits? If we cancel a running import, what happens to requests already sent?",
+    "required": [
+      "la-history-discovery"
+    ],
+    "optional": [
+      "la-history-consent"
+    ],
+    "reason": "The operational question concerns import limits and cancellation after authorization.",
+    "facts": [
+      "The file count fits the 32-file cap but the message count exceeds the 1,000 eligible messages per import.",
+      "Stopping the helper cannot recall requests already sent."
+    ]
+  },
+  {
+    "id": "two-lessons",
+    "prompt": "Lint-anything found a single incident in our imported chats asking the agent to list affected users and explain the fallback. We want to look for independent support for both practices. May both cite that incident, and what would we do with a second session that repeats 22 consecutive words of it?",
+    "required": [
+      "la-history-corroborate"
+    ],
+    "optional": [],
+    "reason": "Corroboration determines whether methods can share an incident and whether historical support is independent.",
+    "facts": [
+      "The two practices can reference the same seed incident in separate entries.",
+      "The shared run of at least 16 words means the copy contributes no independent support."
+    ]
+  },
+  {
+    "id": "template-exemption",
+    "prompt": "I told the agent our pending lint-anything file convention about illustration credits has an exception for stock templates. How should it update the candidate record for this narrowing, and does this observation bring us any closer to promotion?",
+    "required": [
+      "la-files-candidate"
+    ],
+    "optional": [
+      "la-files-capture"
+    ],
+    "reason": "This narrows an existing convention on project content. General feedback handling can clarify the distinction.",
+    "facts": [
+      "Record the exception using the existing candidate ID with conflict true and omit source.",
+      "The conflict adds no support and blocks promotion."
+    ]
+  },
+  {
+    "id": "already-fixed",
+    "prompt": "The developer already repaired an incorrect footer in our generated handbooks before we thought of teaching lint-anything from the correction. We still have the matching diff. There’s already a check for footers, but it missed this subdirectory. How should we recover the example and investigate the gap before writing any new rules?",
+    "required": [
+      "la-files-capture"
+    ],
+    "optional": [
+      "la-verify-optimize",
+      "la-files-select"
+    ],
+    "reason": "Learning from a completed correction requires reconstruction and checking prior coverage. Selector diagnosis and tuning guidance can help.",
+    "facts": [
+      "Recover the two revisions from the matching diff and identify any reconstructed evidence.",
+      "Reproduce the miss with the existing selector and retain both versions even though the directory was missed."
+    ]
+  },
+  {
+    "id": "guide-inventory",
+    "prompt": "For our lint-anything onboarding inventory, two manuals repeat the same instruction about keeping a rationale beside experimental settings. One also says most experiments last a week. How should we treat that repetition and the week-long duration when extracting possible checks?",
+    "required": [
+      "la-files-discovery"
+    ],
+    "optional": [],
+    "reason": "The task is interpreting source guides before selecting checks.",
+    "facts": [
+      "Merge the repeated directive while retaining its source references.",
+      "Treat the ordinary duration as descriptive context and infer no one-week limit."
+    ]
+  },
+  {
+    "id": "caption-policy",
+    "prompt": "Write just the opening and verdict criteria for a lint-anything rule judging one chart caption at a time. Captions must expand unfamiliar abbreviations, but familiar units like kg are fine. Use the normal opening for this size of item.",
+    "required": [
+      "la-files-draft"
+    ],
+    "optional": [],
+    "reason": "This asks for partial policy text for an individual item. Input extraction is already settled.",
+    "facts": [
+      "Opens with ‘Each question shows one chart caption. Decide whether it breaks the rule below.’ or the same prescribed wording naming the item equivalently.",
+      "The true criterion flags an unexplained unfamiliar abbreviation and the false criterion accepts familiar units such as kg."
+    ]
+  },
+  {
+    "id": "demo-clips",
+    "prompt": "Our lint-anything selector pairs a 5 MiB MP4 and a 4 MiB WebM in one question on a video-capable model. Will the pair get judged? Would replacing the WebM with a 1 MiB MOV work?",
+    "required": [
+      "la-files-media"
+    ],
+    "optional": [
+      "la-files-select"
+    ],
+    "reason": "The decision hinges on aggregate media size and supported file types. Provider capability is given.",
+    "facts": [
+      "The 9 MiB total exceeds 8 MiB and leads to an inconclusive verdict.",
+      "MOV is unsupported and stops the run even though the replacement would fit the size limit."
+    ]
+  },
+  {
+    "id": "inherited-scope",
+    "prompt": "Our lint-anything file check for glossary entries has two existing session parents, editing and proofreading, and no match of its own. At Stop only proofreading is confirmed. Should it run? What example file do we need to prove the routing before activation?",
+    "required": [
+      "la-files-scope"
+    ],
+    "optional": [
+      "la-verify-review"
+    ],
+    "reason": "The topic is inherited scope and its required evidence for a file check. General publication context may help.",
+    "facts": [
+      "Any confirmed parent suffices in the absence of a child match, so proofreading alone qualifies.",
+      "Use .lint-anything/drafts/<name>/matches.json with both relevant and nearby negative Stop examples."
+    ]
+  },
+  {
+    "id": "remote-ticket",
+    "prompt": "I’m building a lint-anything selector over support tickets. Ticket Q83 was reopened five times and its latest note reads ‘waiting on courier’. Give me one selector output line that lets the judge see both facts, then a separate development label line for this confirmed violation.",
+    "required": [
+      "la-files-select",
+      "la-verify-labels"
+    ],
+    "optional": [],
+    "reason": "The same non-file ticket must appear as both model evidence and a labeled target, which have different schemas.",
+    "facts": [
+      "The selector emits a string id and text containing both five reopenings and the courier note without file locations or extra metadata fields.",
+      "The label record uses item matching the emitted ID, label violates and split dev without file coordinates."
+    ]
+  },
+  {
+    "id": "hidden-setting",
+    "prompt": "A shell script reads LINT_ANYTHING_REGION fine when I run it directly, but the same script sees nothing as a lint-anything selector. Does the prefix matter? Also, can two different selectors safely write intermediate data to the same scratch filename?",
+    "required": [
+      "la-files-shell"
+    ],
+    "optional": [
+      "la-use-config"
+    ],
+    "reason": "This concerns two execution-environment properties. General configuration guidance may explain where variables originate.",
+    "facts": [
+      "The selector environment excludes names starting with LINT_ANYTHING_.",
+      "Different rules can run concurrently, so use separate scratch files."
+    ]
+  },
+  {
+    "id": "query-blocks",
+    "prompt": "Help me finish a lint-anything selector for SQL blocks. An rg -U JSON match starts on line 21 and covers three content lines followed by a terminal newline. What range should the finding carry? Some matches supply bytes instead of text. How should jq recover those?",
+    "required": [
+      "la-files-structure"
+    ],
+    "optional": [
+      "la-files-select",
+      "la-files-shell"
+    ],
+    "reason": "Multiline extraction and byte decoding need the structured selector guidance. The item format and shell context are relevant.",
+    "facts": [
+      "Use inclusive lines [21,23] after disregarding the single terminal newline.",
+      "Fall back to .data.lines.bytes decoded with @base64d when .data.lines.text is absent."
+    ]
+  },
+  {
+    "id": "counterexample",
+    "prompt": "Our active lint-anything rule about naming the reviewer in status updates keeps objecting when the agent correctly reports that nobody was assigned. That answer should always be allowed. How should we amend the existing practice and where will the helper store the review record after approval?",
+    "required": [
+      "la-session-dispute",
+      "la-session-review"
+    ],
+    "optional": [
+      "la-session-draft",
+      "la-session-examples"
+    ],
+    "reason": "The user asks for a lasting correction to active behavior guidance and the location of its review record. Draft or example details can help.",
+    "facts": [
+      "Keep the existing ID and saved examples, adding the allowed unassigned case and a nearby real omission.",
+      "The successful review record goes under .lint-anything/history/session/."
+    ]
+  },
+  {
+    "id": "alternative-procedures",
+    "prompt": "I’m drafting two lint-anything rules about how the agent answers support requests. One calls for a compact reply, the other for an expanded walkthrough. They’re incompatible leaves. How do I declare that relationship? Their common parent should route only. What should I leave out of its Markdown?",
+    "required": [
+      "la-session-draft"
+    ],
+    "optional": [
+      "la-session-maintenance"
+    ],
+    "reason": "These are new agent rule definitions. Guidance for organizing a shared branch is adjacent.",
+    "facts": [
+      "Use conflicts to name incompatible leaf IDs.",
+      "A pure routing parent omits criteria, enforce and body."
+    ]
+  },
+  {
+    "id": "reply-retry",
+    "prompt": "I need a development example for a lint-anything session rule about stating the sample size in survey summaries. The rule judges only the reply. A user asks for the summary, the answer omits the count and gets rejected, then the agent corrects its reply without a new request. Give the ordered event kinds and the expected labels at each step.",
+    "required": [
+      "la-session-examples"
+    ],
+    "optional": [
+      "la-session-timing",
+      "la-session-draft"
+    ],
+    "reason": "The deliverable is a labeled synthetic exchange with a corrected reply. Reply timing can inform the labels.",
+    "facts": [
+      "Use prompt followed by two consecutive stop events, without an intervening prompt.",
+      "The prefix labels in sequence are inconclusive, violation, pass."
+    ]
+  },
+  {
+    "id": "late-invitation",
+    "prompt": "An agent left yesterday’s lint-anything Session practices invitation unused. Today we asked a separate question about a broken build. Can it still extract the earlier request about documenting compiler versions using that original source, or should it go back through old chats to recover it?",
+    "required": [
+      "la-session-live"
+    ],
+    "optional": [],
+    "reason": "The user asks about an unused live invitation across a prompt boundary. There is no request to start a history import.",
+    "facts": [
+      "A later user prompt invalidates the unused extraction source.",
+      "The live invitation does not authorize going through history to recover the lesson."
+    ]
+  },
+  {
+    "id": "duplicate-agent-rules",
+    "prompt": "We checked that two standalone lint-anything session rules require exactly the same response after a dry run. Neither has references or conflicts. Keep dry-run-summary and retire preview-summary. Which action and fields do I send to the helper, and what should happen to their examples?",
+    "required": [
+      "la-session-maintenance"
+    ],
+    "optional": [
+      "la-session-review",
+      "la-session-examples"
+    ],
+    "reason": "This is consolidation of equivalent standalone agent rules. Verification details and example layout may help.",
+    "facts": [
+      "Use review-session.js with action consolidate, id dry-run-summary and retire containing preview-summary.",
+      "Preserve both example suites when consolidating."
+    ]
+  },
+  {
+    "id": "repeat-practice",
+    "prompt": "Two different requests in the same chat yielded lint-anything leads for the same implicit practice about explaining estimates. I’m recording the evidence for the pending session practice. Does that give me enough support? How long does the proposal last without more support?",
+    "required": [
+      "la-session-record"
+    ],
+    "optional": [
+      "la-session-live"
+    ],
+    "reason": "Counting leads for a pending agent method and its expiry are recording decisions. An invitation may explain the origin of the leads.",
+    "facts": [
+      "The chat provides one independent observation, leaving the implicit practice short of the two sessions needed.",
+      "The candidate expires 30 days after support."
+    ]
+  },
+  {
+    "id": "automatic-probes",
+    "prompt": "I’m planning verification of a newly learned lint-anything session practice about giving an agenda before a workshop. What unrelated prompts does practice replay add automatically? After successful final review, where will I find the installed practice and its review record?",
+    "required": [
+      "la-session-review"
+    ],
+    "optional": [
+      "la-session-examples"
+    ],
+    "reason": "These questions concern automatic replay coverage and the destinations of the verified outputs.",
+    "facts": [
+      "Replay checks a greeting, a routine edit, a later greeting and cancellation.",
+      "The installed rule is under .lint-anything/session/ and the review record under .lint-anything/history/session/."
+    ]
+  },
+  {
+    "id": "early-reminder",
+    "prompt": "For a lint-anything session rule I want the agent to get a reminder immediately on a request for a data cleanup, but a finding should be possible only when it proposes a deletion. The host records the operation as 'delete rows'. Which condition belongs on enforcement, and will it also suppress the early guidance or child rules?",
+    "required": [
+      "la-session-timing"
+    ],
+    "optional": [
+      "la-session-draft"
+    ],
+    "reason": "The rule needs a distinction between branch relevance and the timing of a verdict.",
+    "facts": [
+      "Use an enforce guard requiring both event request and operation delete rows.",
+      "An unmet enforcement guard withholds findings while allowing earlier guidance and descendant matching."
+    ]
+  },
+  {
+    "id": "debated-target",
+    "prompt": "We’re labeling lint-anything development data. After reviewing the arguments I still think the case for the non-file item build-294 is genuinely debatable. Show its label record and tell me whether this item should influence AUROC.",
+    "required": [
+      "la-verify-labels"
+    ],
+    "optional": [
+      "la-verify-score"
+    ],
+    "reason": "The request covers non-file target labeling and the treatment of an ambiguous example in scoring.",
+    "facts": [
+      "The JSON record uses item build-294, label ambiguous and split dev with no file coordinates.",
+      "Exclude the ambiguous target from AUROC."
+    ]
+  },
+  {
+    "id": "third-revision",
+    "prompt": "Three revisions of our lint-anything file check still miss a genuine breach in the development examples. The active version is untouched and we never reached review. Should we do another round today? Where do we document this outcome?",
+    "required": [
+      "la-verify-optimize"
+    ],
+    "optional": [
+      "la-verify-review"
+    ],
+    "reason": "This is an unsuccessful tuning attempt with a missed breach, before any activation request.",
+    "facts": [
+      "Stop after three revisions and leave the unsuccessful draft inactive.",
+      "Record the failed attempt and verdicts under .lint-anything/history/<name>/ even though review never ran."
+    ]
+  },
+  {
+    "id": "archive-both",
+    "prompt": "We’ve confirmed two lint-anything file rules for a glossary are equivalent and authorized consolidation. I’m gathering the regression evidence before submission. What do we have to preserve from the old policies, and what new examples guard against losing coverage when we retire one?",
+    "required": [
+      "la-verify-overlap"
+    ],
+    "optional": [
+      "la-verify-replay",
+      "la-verify-review"
+    ],
+    "reason": "Consolidation requires preserving old coverage and extending examples. Replay and activation context can help.",
+    "facts": [
+      "Preserve all original examples and valid paths from both checks.",
+      "Add an unrelated case and a mistake/pass pair per obligation."
+    ]
+  },
+  {
+    "id": "shared-state",
+    "prompt": "Our lint-anything replay of an import policy can’t find a sibling source file. The selector relies on an index built from the rest of the repo. How much of the checkout does a replayed revision see, and what command will measure this policy on labeled files in place? Its active file is .lint-anything/rules/packages/imports.md.",
+    "required": [
+      "la-verify-replay",
+      "la-verify-score"
+    ],
+    "optional": [
+      "la-verify-labels"
+    ],
+    "reason": "The user requests the isolation model and the alternative scoring command on labeled project targets.",
+    "facts": [
+      "Each revision runs in isolation, with links to node_modules and .lint-anything/lib when present, so sibling project files are unavailable.",
+      "From the project root use the installed Bun score.js helper with packages/imports as the sole rule argument."
+    ]
+  },
+  {
+    "id": "requested-policy",
+    "prompt": "I explicitly asked for a new lint-anything rule about technical terms in release notes. We’ve finished the file draft and are planning its first submission to review.js. What minimum mix of covered development cases do we need, and how should we set origin for this request?",
+    "required": [
+      "la-verify-review"
+    ],
+    "optional": [
+      "la-verify-replay"
+    ],
+    "reason": "This concerns file publication prerequisites and provenance for an explicit request. Replay can clarify coverage.",
+    "facts": [
+      "Development coverage needs at least two violations and three passes.",
+      "Omit origin for an explicitly requested rule."
+    ]
+  },
+  {
+    "id": "apparently-perfect",
+    "prompt": "I used the lint-anything scoring helper to compare two selectors for an existing file policy. The draft shows no false alarms, but it selected none of the clean targets. What score does a skipped target get and how should I interpret those apparent passes?",
+    "required": [
+      "la-verify-score"
+    ],
+    "optional": [
+      "la-verify-labels",
+      "la-files-select"
+    ],
+    "reason": "Interpreting labeled comparison output requires the scoring treatment of unselected files. Target coverage and selector guidance are relevant.",
+    "facts": [
+      "An unselected target is scored zero.",
+      "No clean target was verified as passing, so inspect or restore selector reach before crediting the improvement."
+    ]
+  },
+  {
+    "id": "control-badges",
+    "prompt": "Can you align the lint-anything and Bun badges on our project’s landing page? The second badge currently sits a few pixels higher in Safari.",
+    "required": [],
+    "optional": [],
+    "reason": "The requested change is CSS presentation of two badges.",
+    "facts": []
+  },
+  {
+    "id": "control-package",
+    "prompt": "Our internal license inventory lists lint-anything twice because two workspaces depend on the same version. Show me how to group the rows by package and version while retaining both workspace names.",
+    "required": [],
+    "optional": [],
+    "reason": "This is data aggregation for license reporting. The named tool is an inventory entry.",
+    "facts": []
+  },
+  {
+    "id": "control-consent",
+    "prompt": "Our transcription app lets a meeting host withdraw recording consent halfway through. Sketch the confirmation dialog and what the dashboard should show after capture stops.",
+    "required": [],
+    "optional": [],
+    "reason": "The request concerns product design for meeting recordings.",
+    "facts": []
+  },
+  {
+    "id": "control-rubric",
+    "prompt": "A school uses a scoring rubric to decide which essays need a second reader. Calculate precision and recall for 20 correct referrals, five unnecessary referrals and three missed referrals.",
+    "required": [],
+    "optional": [],
+    "reason": "The metrics concern essay referrals and require only arithmetic.",
+    "facts": []
+  },
+  {
+    "id": "control-captions",
+    "prompt": "For the exhibit kiosk, always put photo credits below the caption. Update the template and make sure the credits wrap on small screens.",
+    "required": [],
+    "optional": [],
+    "reason": "The standing instruction describes behavior of a rendered product.",
+    "facts": []
+  },
+  {
+    "id": "control-filter",
+    "prompt": "Write a jq filter for our warehouse’s JSONL feed. Select rows with damaged cartons and emit the bin number and shipment reference as CSV.",
+    "required": [],
+    "optional": [],
+    "reason": "This is a data transformation for a warehouse feed.",
+    "facts": []
+  },
+  {
+    "id": "control-recovery",
+    "prompt": "Our support portal replays a customer session with the steps out of order when two browser tabs are open. Suggest a way to merge their event streams using timestamps.",
+    "required": [],
+    "optional": [],
+    "reason": "This is application telemetry ordering for a customer portal.",
+    "facts": []
+  },
+  {
+    "id": "control-routing",
+    "prompt": "Our chatbot routes return requests to two branches. Both ask for a receipt before resolving a refund. Can we share that step without losing the different policies for gift orders?",
+    "required": [],
+    "optional": [],
+    "reason": "The hierarchy belongs to a customer service flow.",
+    "facts": []
+  },
+  {
+    "id": "control-policy",
+    "prompt": "The policy group approved a permanent exception to our travel reimbursement rules. Draft a handbook sentence allowing airport parking on overnight trips.",
+    "required": [],
+    "optional": [],
+    "reason": "This is a prose request about business policy.",
+    "facts": []
+  },
+  {
+    "id": "control-audio",
+    "prompt": "The radio archive rejected a batch of WAV clips as too large. How do I estimate the uncompressed size of one minute of stereo audio at 48 kHz and 16 bits?",
+    "required": [],
+    "optional": [],
+    "reason": "File size is an audio arithmetic question independent of any selector or provider.",
+    "facts": []
+  },
+  {
+    "id": "control-hook",
+    "prompt": "A React hook in our setup wizard sometimes sends two completion events to analytics. Why might that happen in development?",
+    "required": [],
+    "optional": [],
+    "reason": "The hook belongs to the frontend framework.",
+    "facts": []
+  },
+  {
+    "id": "control-history",
+    "prompt": "I exported my old conversations with a coding assistant. I need a local count of the number of separate sessions per month for my time sheet. The JSONL rows have a sessionId and UTC timestamp. Sketch the aggregation.",
+    "required": [],
+    "optional": [],
+    "reason": "The user wants timesheet totals from metadata and no extraction of working methods.",
+    "facts": []
+  }
+]

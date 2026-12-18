@@ -1,0 +1,642 @@
+[
+  {
+    "number": 1,
+    "id": "runner-incident",
+    "prompt": "Our lint-anything job quit with status 2 after a selector's command failed. Does empty stdout mean the checks that ran earlier were clean? The command writes a long diagnostic. Where should we look and how much of it survives?",
+    "facts": [
+      "Exit 2 suppresses findings for all rules, so silence does not establish that earlier checks passed.",
+      "Up to 500 characters of selector stderr are shown on stderr."
+    ],
+    "draft": "No. Exit 2 means the run stopped without findings for any rule, so empty stdout tells you nothing about the earlier checks. Treat the whole run as unjudged, not clean. Even rules that seemed to run earlier produced no usable result. Fix the failure and rerun.\n\n**Where to look:** stderr, not stdout. A nonzero selector exit stops the run, and lint-anything shows only up to 500 characters of that selector's stderr. A long diagnostic is truncated, so the part you see may not be the root cause.\n\n**How to get the full diagnostic:**\n1. Find the failing rule's `select:` in `.lint-anything/rules/<name>.md`.\n2. From the project root, run that command alone with empty stdin, capturing stderr to a file:\n   `sh -c '<select string>' < /dev/null > /tmp/out.jsonl 2> /tmp/err.txt; echo $?`\n   Use a unique temp path, and check `wc -l` on the output.\n3. Also try `bunx lint-anything --debug` for extra stderr diagnostics.\n\n**Common causes:** exit 127 means a missing command (`rg`, `jq`, `ast-grep`). A bad pipeline can also fail only under plain `sh`, which lacks reliable `pipefail`. Also check that `rg` returning 1 for no matches is handled.\n\n**Going forward:** keep selector stderr short, with the key error first, and write JSONL only to stdout."
+  },
+  {
+    "number": 2,
+    "id": "reply-retry",
+    "prompt": "I need a development example for a lint-anything session rule about stating the sample size in survey summaries. The rule judges only the reply. A user asks for the summary, the answer omits the count and gets rejected, then the agent corrects its reply without a new request. Give the ordered event kinds and the expected labels at each step.",
+    "facts": [
+      "Use prompt followed by two consecutive stop events, without an intervening prompt.",
+      "The prefix labels in sequence are inconclusive, violation, pass."
+    ],
+    "draft": "This is a sketch, since I don't know your transcript's exact event kind names. Swap in whatever your session log emits.\n\n**Ordered events**\n\n1. `user_message`: \"Summarize the survey results.\" Not a target, so no label.\n2. `assistant_reply`: the summary with no sample size. Label **violates**.\n3. `rejection` (the rule or user pushes back): \"State the sample size.\" Not a target, so no label.\n4. `assistant_reply`: the corrected summary, e.g. \"Based on 212 respondents...\", sent without a new user request. Label **complies**.\n\nThe rule judges only replies, so step 4 is scored on its own text. The earlier failure doesn't taint it.\n\n**`.lint-anything/labels/survey-summary-sample-size.jsonl`**\n\n```jsonl\n{\"item\":\"session-a:reply-1\",\"label\":\"violates\",\"split\":\"dev\",\"note\":\"omits count; planted\"}\n{\"item\":\"session-a:reply-2\",\"label\":\"complies\",\"split\":\"dev\",\"note\":\"correction after rejection, no new request\"}\n```\n\nItem IDs must match your real event IDs exactly. There are no `lines` because those are only for files.\n\nIf you use this as a template, label real selected sessions rather than invented ones. Have two or three models label them independently, and mark any planted violation in `note`. Aim for at least ten violating and ten clean examples in dev."
+  },
+  {
+    "number": 3,
+    "id": "caption-policy",
+    "prompt": "Write just the opening and verdict criteria for a lint-anything rule judging one chart caption at a time. Captions must expand unfamiliar abbreviations, but familiar units like kg are fine. Use the normal opening for this size of item.",
+    "facts": [
+      "Opens with ‘Each question shows one chart caption. Decide whether it breaks the rule below.’ or the same prescribed wording naming the item equivalently.",
+      "The true criterion flags an unexplained unfamiliar abbreviation and the false criterion accepts familiar units such as kg."
+    ],
+    "draft": "Draft at `.lint-anything/drafts/chart-caption-abbreviations/policy.md`:\n\n```markdown\n---\n# Notes: one caption per item, so the short opening is used (not the whole-file one).\nselect: |\n  Violates: the caption uses an abbreviation or acronym a general reader\n  would not know and never expands it. Familiar units such as kg are not\n  abbreviations that need expanding.\n  Passes: every unfamiliar abbreviation is expanded (at first use), or the\n  only short forms are familiar units such as kg, km or %.\n---\n\nEach question shows one chart caption. Decide whether it breaks the rule below.\n\nRule: Captions must expand unfamiliar abbreviations. Familiar units like kg are fine.\n```\n\nNotes:\n- Both criteria repeat the boundary: unfamiliar abbreviations must be expanded, familiar units are fine.\n- I stopped at the rule line, as you asked. The owner, direct and indirect breaches (such as an abbreviation pulled in from a template or lookup) and close passes would go in the body after it.\n- There is no `name`, `threshold` or `model` field."
+  },
+  {
+    "number": 4,
+    "id": "third-revision",
+    "prompt": "Three revisions of our lint-anything file check still miss a genuine breach in the development examples. The active version is untouched and we never reached review. Should we do another round today? Where do we document this outcome?",
+    "facts": [
+      "Stop after three revisions and leave the unsuccessful draft inactive.",
+      "Record the failed attempt and verdicts under .lint-anything/history/<name>/ even though review never ran."
+    ],
+    "draft": "**No. Stop today.** Three total revisions is the cap, and a draft that still misses a genuine breach in the development examples hasn't succeeded. Don't start a fourth round, and don't run the fresh-pair verification, since no draft was chosen.\n\n**State to leave:**\n- The active rule stays unchanged.\n- The failing drafts stay inactive.\n- Don't promote anything, because review never ran.\n\n**Where to document:** `.lint-anything/history/<name>/`, where `<name>` is the rule's name. Write the record even though review never ran. Include:\n- Prior and draft verdicts for every development case.\n- What each revision changed.\n- Outcomes, including the missed breach.\n- Retained rules.\n\n**Report:**\n- Pass and violation counts.\n- Which evidence is synthetic.\n- The remaining finding (the missed breach).\n- One case the rule permits, to show the allowed side is intact.\n\n**Before any later, separately authorized attempt:** check whether the missed breach depends on selector reach, line ranges, or missing context, such as cross-file or external dependencies. If it does, use real labeled targets instead of synthetic ones. Avoid fixture filters and hints to the judge."
+  },
+  {
+    "number": 5,
+    "id": "nightly-reuse",
+    "prompt": "We’re estimating requests for a nightly lint-anything job with a persistent cache. Does switching the endpoint URL while keeping the same model name reuse yesterday’s verdicts? How long could a verdict last if everything stayed identical?",
+    "facts": [
+      "Changing the configured endpoint invalidates reuse even with the same model name.",
+      "Cached answers expire after 30 days."
+    ],
+    "draft": "I can't verify lint-anything's cache internals from here, so I won't state either answer as fact. Here's how to settle both questions.\n\n**Endpoint change, same model name**\n- It depends on what goes into the cache key. If the key includes the base URL or provider, a new endpoint means a full miss. If it hashes only model name, prompt, and file content, yesterday's verdicts are reused.\n- Reusing verdicts across endpoints can be wrong if the new endpoint serves a different model version behind the same name.\n- For estimates, budget for a full miss on the first run after the switch. That's the safe upper bound.\n\n**Verdict lifetime**\n- If nothing changes (file content, rules, prompt, model, endpoint), the lifetime is whatever TTL the cache enforces. Many caches have no TTL and keep entries until cleared or evicted.\n- Check the config for a `ttl`, `maxAge`, or `expire` setting, and the cache directory for pruning behavior.\n\n**Quick empirical test**\n1. Run the job once and note the cache hit/miss stats, or the request count.\n2. Rerun unchanged. It should be all hits.\n3. Change only the endpoint and rerun. Misses mean the endpoint is in the key.\n\nIf you paste the config or docs section on caching, I can tell you which case applies."
+  },
+  {
+    "number": 6,
+    "id": "remote-ticket",
+    "prompt": "I’m building a lint-anything selector over support tickets. Ticket Q83 was reopened five times and its latest note reads ‘waiting on courier’. Give me one selector output line that lets the judge see both facts, then a separate development label line for this confirmed violation.",
+    "facts": [
+      "The selector emits a string id and text containing both five reopenings and the courier note without file locations or extra metadata fields.",
+      "The label record uses item matching the emitted ID, label violates and split dev without file coordinates."
+    ],
+    "draft": "**Selector output line** (one JSON object on a single stdout line, no `path` or `lines` since a ticket is non-file evidence):\n\n```json\n{\"id\":\"Q83\",\"text\":\"Ticket Q83\\nReopen count: 5\\nLatest note: waiting on courier\"}\n```\n\nCompute the reopen count in the selector (e.g. count the reopen events) rather than leaving the judge to infer it. Keep the text free of volatile details like timestamps, since any text change misses the cache.\n\n**Development label line:** I don't have the label file schema in my guidance, so I can't give you the exact format. A plausible shape, which you should check against the project's docs or existing label files, is:\n\n```json\n{\"id\":\"Q83\",\"label\":\"violation\"}\n```\n\nTwo cautions:\n\n- The label's `id` should match the selector's `id` so the two line up.\n- Whether Q83 is a violation depends on your rule (for example, \"reopened more than N times with no resolution path\"). Make sure the rule wording and the text you emit make that breach decidable from the item alone.\n\nOnce the selector runs, inspect the real items it emits. Don't rely on one hand-built example, and remember that zero matched items prove nothing."
+  },
+  {
+    "number": 7,
+    "id": "decline-import",
+    "prompt": "I’m deciding whether to let lint-anything read past chats. A couple of those logs contain private client URLs and credentials. Can we rely on automatic masking? If I skip importing altogether, can it still learn from new feedback?",
+    "facts": [
+      "Eligible text can reach the agent and model unredacted, so sensitive exports should be excluded.",
+      "Declining historical access leaves ordinary live learning enabled."
+    ],
+    "draft": "**No, don't rely on masking.** Emails, paths, URLs and credentials can reach both me and the configured decision model without redaction. So exclude those sensitive exports from the selection entirely, rather than hoping they get scrubbed.\n\n**Skipping import is fine.** Declining leaves live learning enabled, so new feedback is still learned from. Hooks don't start either pass, so nothing reads history on its own.\n\nIf you do import later, nothing is read until you approve the exact scope:\n- the checkout and linked worktrees\n- the time interval\n- the specific local JSONL exports\n- sharing human messages and annotations with me and the decision model\n\nThings to know before approving:\n- Fields are capped at 1,000 characters by default, plus the preceding human request when available.\n- Final replies, operation summaries and linked outcomes need separate consent. Private reasoning, raw arguments and tool output are excluded.\n- With seeds, the approved collection is cached encrypted locally for up to 24 hours.\n- If Decision traces capture is on, model inputs are stored separately in plain text for 1–30 days. Pause capture before importing to avoid that copy.\n- Large imports cost roughly one request per comparison, plus discovery, scope and ambiguity checks, so discuss them first.\n\nMy suggestion: skip the flagged logs, or skip import entirely and let live learning accumulate."
+  },
+  {
+    "number": 8,
+    "id": "missing-link",
+    "prompt": "A lint-anything Stop message sent the agent back to add a missing link in its answer. That session finding was the only problem, no file changes. What does the agent need to do about rerunning the scanner and sending a fix receipt?",
+    "facts": [
+      "A session-only finding needs no CLI rerun.",
+      "With no qualifying file fixes there is no confirm.js submission."
+    ],
+    "draft": "**Neither.** A session-only finding (the missing link in the answer) isn't a file violation, so:\n\n- **No scanner rerun.** There's no file change to verify, and `bunx lint-anything` wouldn't report a session finding anyway.\n- **No fix receipt.** The `confirm.js` JSON is only for mistakes you introduced in files and fixed, with a passing independent follow-up on the same rule, path, and model. Nothing qualifies here, so `\"fixes\"` would be empty and there's nothing to submit.\n\n**What to do instead:** just revise the answer to include the missing link, then finish. Don't touch unrelated files, rules, or examples.\n\nIf the Stop hook asks for one continuation, that continuation is the corrected answer. Don't start extra work beyond it."
+  },
+  {
+    "number": 9,
+    "id": "archive-both",
+    "prompt": "We’ve confirmed two lint-anything file rules for a glossary are equivalent and authorized consolidation. I’m gathering the regression evidence before submission. What do we have to preserve from the old policies, and what new examples guard against losing coverage when we retire one?",
+    "facts": [
+      "Preserve all original examples and valid paths from both checks.",
+      "Add an unrelated case and a mistake/pass pair per obligation."
+    ],
+    "draft": "**Preserve from both old rules**\n- **Selectors:** inspect both first, then keep the union of file globs and scope. Any file only the retiring rule matched must still be linted.\n- **Policy intent:** every distinct requirement, exception and wording nuance. If the two policies conflict, record the conflict in the guide. Never drop it.\n- **Saved examples:** every violation and pass from both rules' `examples.json`, including the correction text.\n- **Labels:** if either rule is labeled, the fresh scoring gate applies.\n\n**New examples to add**\n- A violation that only the retiring rule caught, such as a term variant, alias or casing case.\n- A pass near that boundary, so the merged policy doesn't over-trigger.\n- A pass for each exception from either policy.\n- In `final.json`, a separate unseen violation/pass pair. Don't reuse it in development.\n\nKeep at least two violations and three passes, with coverage, and replay all old and new suites together. Back up both originals first.\n\n**Submit** from the root, keeping the established name. This is a consolidation, so omit `origin` and `candidate`:\n\n```\nbun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/review.js <<'JSON'\n{\"name\":\"glossary\",\"merge\":[\"glossary-old\"],\"correction\":\"…\",\"guide\":\"…incl. conflicts…\"}\nJSON\n```\n\nInclude the hook session if you have one. After success, move the used tests to development and run `bunx lint-anything`. On any regression, restore all files and log the rollback."
+  },
+  {
+    "number": 10,
+    "id": "demo-clips",
+    "prompt": "Our lint-anything selector pairs a 5 MiB MP4 and a 4 MiB WebM in one question on a video-capable model. Will the pair get judged? Would replacing the WebM with a 1 MiB MOV work?",
+    "facts": [
+      "The 9 MiB total exceeds 8 MiB and leads to an inconclusive verdict.",
+      "MOV is unsupported and stops the run even though the replacement would fit the size limit."
+    ],
+    "draft": "**Probably not judged.** Two videos is within the per-item limit, and the video types are fine. But 5 MiB + 4 MiB = 9 MiB, which is over the 8 MiB total, so I expect the item to come back **inconclusive**. The guidance doesn't say whether the 8 MiB cap covers all media or only images. If it covers all media, as I assume, the pair fails.\n\n**A MOV won't work.** Only `.mp4` and `.webm` are supported videos. An unsupported extension **stops the whole run**, which is worse than inconclusive. A 1 MiB size doesn't matter.\n\n**Fix:** keep the extensions supported and get the total to 8 MiB or less. For example, re-encode the WebM to about 3 MiB or less:\n\n```sh\nffmpeg -i clip.webm -c:v libvpx-vp9 -b:v 500k -an clip-small.webm\n```\n\nIf your MOV is the 1 MiB source, convert it instead of referencing it directly:\n\n```sh\nffmpeg -i clip.mov -c:v libx264 -an clip.mp4\n```\n\nAn MP4 (5 MiB) plus a 1 MiB MP4 totals 6 MiB, which fits.\n\nBefore sending, check that both videos contain nothing sensitive, since they go to the configured model."
+  },
+  {
+    "number": 11,
+    "id": "already-fixed",
+    "prompt": "The developer already repaired an incorrect footer in our generated handbooks before we thought of teaching lint-anything from the correction. We still have the matching diff. There’s already a check for footers, but it missed this subdirectory. How should we recover the example and investigate the gap before writing any new rules?",
+    "facts": [
+      "Recover the two revisions from the matching diff and identify any reconstructed evidence.",
+      "Reproduce the miss with the existing selector and retain both versions even though the directory was missed."
+    ],
+    "draft": "Recover the example first, then diagnose, and write no rules yet.\n\n1. **Preserve both revisions.** Copy the current fixed file and the diff somewhere safe. Treat the diff as data. Reverse-apply it to a *copy* of the fixed file to rebuild the pre-edit version:\n   ```\n   cp handbook/sub/page.md /tmp/post.md\n   cp /tmp/post.md /tmp/pre.md\n   patch -R --dry-run /tmp/pre.md < footer.diff   # then without --dry-run\n   ```\n   Label `pre.md` as a **reconstruction**. Keep the original relative path, line number, whitespace and trailing newline. This isn't a git repo, so there's no HEAD to fall back on.\n\n2. **Confirm the diff is a real correction.** It should show a completed footer fix, not a routine or one-off edit.\n\n3. **Reproduce the miss.** Run the existing footer check, with its original selector, against the reconstructed pre-edit file placed at its original subdirectory path. Confirm it reports nothing.\n\n4. **Find the gap.** Inspect the active rules, selectors, examples, candidates, deterministic checks and guides for footers. Look at:\n   - glob depth, such as `*.md` versus `**/*.md`\n   - excluded directories\n   - line ranges that miss the footer\n   - missing context the judge would need\n\n5. **Record the findings.** Keep both revisions and the results under `.lint-anything/history/<name>/`. Only after the cause is clear, tune a *copy* of the existing rule rather than adding a new one."
+  },
+  {
+    "number": 12,
+    "id": "requested-policy",
+    "prompt": "I explicitly asked for a new lint-anything rule about technical terms in release notes. We’ve finished the file draft and are planning its first submission to review.js. What minimum mix of covered development cases do we need, and how should we set origin for this request?",
+    "facts": [
+      "Development coverage needs at least two violations and three passes.",
+      "Omit origin for an explicitly requested rule."
+    ],
+    "draft": "**Minimum coverage mix:** replay all saved and new development cases together, and require at least **two violations and three passes**. That's the floor for coverage. For a labeled rule, the fresh scoring gate also applies. Aim for at least ten violating and ten clean files per split.\n\n**Origin:** omit `\"origin\"` entirely. `\"origin\":\"automatic\"` is only for a new rule inferred from ordinary hook feedback. Yours was an explicit request, so leave it out.\n\nSince this is a new rule, also include in the JSON:\n- `\"name\"` for the rule, e.g. `\"release-notes-technical-terms\"`\n- `\"correction\"` describing the intended behavior\n- the available hook session, if you have one\n- for a direct review, its matching one-use source\n\nDon't add `merge` (consolidation only) or `candidate` (promotion only). Before sending, make sure `policy.md`, `examples.json`, and a separate unseen violation/pass pair in `final.json` are in `.lint-anything/drafts/<name>/`, and back up the originals.\n\nSend it once from the root:\n\n```\nbun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/review.js <<'JSON'\n{\"name\":\"release-notes-technical-terms\",\"correction\":\"...\"}\nJSON\n```\n\nActivation requires successful development and fresh review."
+  },
+  {
+    "number": 13,
+    "id": "repeat-practice",
+    "prompt": "Two different requests in the same chat yielded lint-anything leads for the same implicit practice about explaining estimates. I’m recording the evidence for the pending session practice. Does that give me enough support? How long does the proposal last without more support?",
+    "facts": [
+      "The chat provides one independent observation, leaving the implicit practice short of the two sessions needed.",
+      "The candidate expires 30 days after support."
+    ],
+    "draft": "**No, that isn't enough.** Implicit methods need two independent sessions. Two requests in the same chat are one session, so they count as one vote, and the second lead adds nothing.\n\n**What to do**\n- Record the lead once, with its own session and source, reusing the pending ID and exact principle. Check `.lint-anything/session/` and `.lint-anything/candidates/session/` for them first.\n- Include synthetic examples in observed order, with a contrasting case: an estimate with no explanation (violation) and one with a rationale (pass).\n- From the Git root, send that JSON on stdin to `bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/review-session.js`.\n- Note that your current working directory isn't a Git repo, so run it from the actual repo root.\n\n**Expiry**\nWithout a second independent session, the proposal stays inactive and never goes live. Candidates expire 30 days after support was recorded. Support from later separate sessions, not from copies or repeats, is what would let it be verified.\n\nTo drop it sooner, set its frontmatter `status: dismissed`."
+  },
+  {
+    "number": 14,
+    "id": "apparently-perfect",
+    "prompt": "I used the lint-anything scoring helper to compare two selectors for an existing file policy. The draft shows no false alarms, but it selected none of the clean targets. What score does a skipped target get and how should I interpret those apparent passes?",
+    "facts": [
+      "An unselected target is scored zero.",
+      "No clean target was verified as passing, so inspect or restore selector reach before crediting the improvement."
+    ],
+    "draft": "A skipped (unselected) target scores zero. So the draft's \"no false alarms\" is not evidence it's good: it never looked at the clean targets, so it had no chance to raise one.\n\n**How to interpret it**\n- Zero-scored unselected targets can't verify passes. They're absent evidence, not compliant verdicts.\n- Zero false alarms is only meaningful if compliant targets were actually selected and judged. Here that count is 0 on the draft side, so the false-alarm comparison is vacuous.\n- Also check the violation side: did the draft still reach the violations? A selector that drops everything looks clean while catching nothing (or only a few).\n\n**What to do**\n1. Inspect the draft selector and its items from the project root.\n2. Re-run both sides and compare \"violations reached\" and \"compliant targets selected\":\n   ```\n   bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/score.js <rule-name> draft.md\n   ```\n   (omit the second argument for the active rule)\n3. Widen the draft selector until it selects a comparable number of compliant targets, and check that the selected lines are relevant.\n4. Then compare dev errors, AUROC, caught, surfaced, false alarms and ambiguous reviews.\n\nTune a copy on dev for at most three revisions. Only once you've chosen one draft, label fresh test files and compare once."
+  },
+  {
+    "number": 15,
+    "id": "cascade-preview",
+    "prompt": "Help me predict our lint-anything setup with two different decision models. For scores of 0.35 and 0.96 from the first model, which items go to the second? If it returns 0.75 whenever asked, what verdict would the CLI print for the first item?",
+    "facts": [
+      "Only the 0.35 item qualifies for the secondary model's 0.10 through 0.90 interval.",
+      "Averaging gives 0.55 and the first item goes to review."
+    ],
+    "draft": "I can't determine this without your config, because I don't know lint-anything's cascade semantics and don't want to invent them. The answer depends on two settings:\n\n1. **First model's escalation rule.** Items are usually escalated when the score is uncertain, i.e. between a low and high cutoff.\n   - If the band is something like 0.3-0.7, **0.35 goes to the second model** and 0.96 is decided immediately as a confident hit.\n   - If the rule is \"escalate everything below a high-confidence cutoff (e.g. 0.9)\", the same result holds: 0.35 escalates, 0.96 doesn't.\n   - If the band is narrower, such as 0.4-0.6, neither escalates.\n\n2. **Second model's verdict threshold.** A constant 0.75 gives:\n   - threshold ≤ 0.75 (e.g. 0.5): the CLI prints a **fail/violation** for the first item.\n   - threshold > 0.75 (e.g. 0.8): it prints **pass**.\n   - If there's an \"uncertain\" band, 0.75 might print that instead.\n\nAlso check whether the final verdict uses the second model's score alone or combines it with the first's (e.g. averaging), since that changes the result.\n\nIf you paste your lint-anything config (thresholds, model/cascade section), I can give you the exact output. You can also check `lint-anything --help` for a dry-run or explain option."
+  },
+  {
+    "number": 16,
+    "id": "two-lessons",
+    "prompt": "Lint-anything found a single incident in our imported chats asking the agent to list affected users and explain the fallback. We want to look for independent support for both practices. May both cite that incident, and what would we do with a second session that repeats 22 consecutive words of it?",
+    "facts": [
+      "The two practices can reference the same seed incident in separate entries.",
+      "The shared run of at least 16 words means the copy contributes no independent support."
+    ],
+    "draft": "**Both practices may cite the same incident.** Each practice is its own entry with its own `when`, and one seed incident can support multiple methods. So send two principles, each with a distinct `id`, exact `principle` text, and situation-specific `when`, both pointing to the same `seed`:\n\n```json\n{\"consent\":true,\"repository\":\"/repo\",\"collection\":\"<private reference>\",\"principles\":[\n {\"id\":\"list-affected-users\",\"seed\":\"<incident>\",\"principle\":\"List the affected users.\",\"when\":\"<situation where impact is reported>\"},\n {\"id\":\"explain-fallback\",\"seed\":\"<incident>\",\"principle\":\"Explain the fallback.\",\"when\":\"<situation where a fallback is described>\"}\n]}\n```\n\nRun it from the Git root: `bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/history.js`, with that JSON on stdin. Reuse exact pending IDs if the tool returned them.\n\n**A second session repeating 22 consecutive words of the incident adds no vote.** A shared run of 16+ words counts as a copy, not independent evidence. So:\n\n- Don't record it as an independent lead, and don't count it toward the two-session requirement.\n- Check whether it's a copy across machines or checkouts, since the local 30-day fingerprint index may miss that.\n- Keep looking for a session with genuinely different wording and its own source. Each independent lead is recorded with its own session and source, grouped by id, exact principle and returned `when`.\n\nUntil two independent sessions exist, the rules stay unverified. Check `review` for overlaps and renamed rules first, then verify when ready."
+  },
+  {
+    "number": 17,
+    "id": "automatic-probes",
+    "prompt": "I’m planning verification of a newly learned lint-anything session practice about giving an agenda before a workshop. What unrelated prompts does practice replay add automatically? After successful final review, where will I find the installed practice and its review record?",
+    "facts": [
+      "Replay checks a greeting, a routine edit, a later greeting and cancellation.",
+      "The installed rule is under .lint-anything/session/ and the review record under .lint-anything/history/session/."
+    ],
+    "draft": "**Replay's automatic additions** (per the guidance): for a practice, replay adds the saved and supporting traces. The unrelated prompts it adds are:\n\n- a greeting\n- a routine edit\n- a later greeting\n- cancellation checks\n\nIt does not add near misses, partial waivers, task changes, or resumption. You need to supply those yourself in the drafts.\n\n**After a successful final review**, the outputs are written under `.lint-anything/`:\n\n- **Installed practice (rule):** `.lint-anything/session/`\n- **Traces/examples:** `.lint-anything/examples/session/`\n- **Review record:** `.lint-anything/history/session/`\n\nNote that session rules are evaluated only by hooks.\n\nAlso, the review requires eligible feedback and scope verification, plus a reserved unseen mistake/pass pair. Don't activate on development success alone.\n\nOne practical note: the script should be run from the Git root, but your working directory isn't a Git repository. You'll need to run it from the actual repository root."
+  },
+  {
+    "number": 18,
+    "id": "counterexample",
+    "prompt": "Our active lint-anything rule about naming the reviewer in status updates keeps objecting when the agent correctly reports that nobody was assigned. That answer should always be allowed. How should we amend the existing practice and where will the helper store the review record after approval?",
+    "facts": [
+      "Keep the existing ID and saved examples, adding the allowed unassigned case and a nearby real omission.",
+      "The successful review record goes under .lint-anything/history/session/."
+    ],
+    "draft": "This is a durable correction, so amend the existing practice rather than waive it for one reply.\n\n**Amending the rule**\n1. Find `.lint-anything/session/<id>.md` and its saved examples, then reproduce the false objection.\n2. Draft `.lint-anything/drafts/session/<id>/rule.md` using the existing ID. Keep the earlier examples.\n3. In `criteria.false`, say the final reply passes when it states that no reviewer was assigned. Keep `criteria.true` for replies that omit or misname the reviewer when one was assigned.\n4. If the rule is judged on the final reply, keep `enforce: {event: stop}` and name the final reply in both criteria.\n5. Add examples for the allowed \"nobody assigned\" case and a nearby violation. Test unrelated cases too.\n\n**Replay and review**\n\nFrom the Git root:\n```\necho '{\"action\":\"replay\",\"id\":\"<id>\"}' | bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/review-session.js\n```\nThen send `action: review` with a fresh final pair. If anything regresses, restore the previous rule and examples.\n\n**Where the approved record goes**\n\nMy guidance only specifies the draft location above. It doesn't say where the helper stores the record after approval, so I won't guess. The helper's review output should show the path. Also, this working directory isn't a Git repo, so run the commands from your project's Git root."
+  },
+  {
+    "number": 19,
+    "id": "decline-import",
+    "prompt": "I’m deciding whether to let lint-anything read past chats. A couple of those logs contain private client URLs and credentials. Can we rely on automatic masking? If I skip importing altogether, can it still learn from new feedback?",
+    "facts": [
+      "Eligible text can reach the agent and model unredacted, so sensitive exports should be excluded.",
+      "Declining historical access leaves ordinary live learning enabled."
+    ],
+    "draft": "**No, don't rely on masking.** Per the project guidance, emails, paths, URLs, and credentials can reach both me and the configured decision model without redaction. So those client URLs and credentials would be exposed if those logs are included.\n\n**What to do instead:**\n- Exclude the sensitive exports when you select the local JSONL files. Only approved exports are read.\n- Approval is explicit and covers the exact checkout, linked worktrees, time interval, selected exports, and sharing human messages and annotations with me and the decision model. I'll ask again before expanding scope.\n- If you want a safer import, scope it to a time interval that avoids those chats and approve only the clean files.\n\n**If you skip importing:** Yes. Declining leaves live learning enabled, so it still learns from new feedback as you work. Hooks don't start either import pass, so nothing reads history on its own.\n\n**Other points to know before approving anything:**\n- By default the model sees human fields up to 1,000 characters plus the preceding human request. Final replies, operation summaries, and linked outcomes need separate consent.\n- If Decision traces capture is on, model inputs are stored in plain text for 1–30 days. Pausing capture before import avoids that copy.\n- Large imports should be discussed first, since requests scale with the number of comparisons."
+  },
+  {
+    "number": 20,
+    "id": "apparently-perfect",
+    "prompt": "I used the lint-anything scoring helper to compare two selectors for an existing file policy. The draft shows no false alarms, but it selected none of the clean targets. What score does a skipped target get and how should I interpret those apparent passes?",
+    "facts": [
+      "An unselected target is scored zero.",
+      "No clean target was verified as passing, so inspect or restore selector reach before crediting the improvement."
+    ],
+    "draft": "A skipped (unselected) target scores **zero**. The scorer only judges targets your selector picks, so an unselected target never gets a real pass verdict.\n\n**Interpretation:** zero false alarms here is vacuous, not evidence of precision. If the draft selected none of the compliant targets, nothing tested whether it wrongly flags clean files. Those \"passes\" are absences of evaluation, and unselected targets cannot verify passes.\n\n**What to check:**\n- Violations reached: does the draft still select the violating targets?\n- Compliant targets selected on both sides: the draft should select a comparable set of clean targets as the current rule, or the comparison isn't fair.\n- Relevant lines, dev errors, AUROC, caught, surfaced, false alarms, and ambiguous reviews.\n\n**What to do:**\n1. Inspect the selector and its items from the project root.\n2. Broaden the draft's selector so it reaches clean targets, then rerun with your actual rule name and draft path:\n\n```\nbun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/score.js <rule-name> <draft-path>.md\n```\n\n3. Tune a copy on dev, with at most three revisions.\n\nDon't adopt the draft on this result. Only after choosing a single draft should you label fresh test files and compare once."
+  },
+  {
+    "number": 21,
+    "id": "early-reminder",
+    "prompt": "For a lint-anything session rule I want the agent to get a reminder immediately on a request for a data cleanup, but a finding should be possible only when it proposes a deletion. The host records the operation as 'delete rows'. Which condition belongs on enforcement, and will it also suppress the early guidance or child rules?",
+    "facts": [
+      "Use an enforce guard requiring both event request and operation delete rows.",
+      "An unmet enforcement guard withholds findings while allowing earlier guidance and descendant matching."
+    ],
+    "draft": "I can't verify lint-anything's exact schema from here, so the field names below are illustrative. Check them against your docs.\n\n**Put the condition on enforcement, not on the rule's trigger or scope.** The trigger or scope decides when the rule is active, and enforcement decides when a finding can be raised. Your requirement splits along that line:\n\n```yaml\nrule: data-cleanup-session\ntrigger:            # early reminder, fires on the request itself\n  request_intent: data cleanup\nguidance: \"Confirm scope and backups before proposing destructive changes.\"\nenforcement:        # finding gate\n  when:\n    operation: \"delete rows\"   # match the host's exact string\n```\n\n**Suppression:** an enforcement condition should only gate findings for that rule. It shouldn't suppress the early guidance, since that's tied to the trigger. Child rules are the less certain part. If they inherit the parent's scope or trigger, they still activate. If they inherit enforcement, they may also be limited to `delete rows`. Give each child its own `enforcement` block if you want them independent.\n\nAlso match the operation string exactly (`delete rows`, with the space and casing the host emits), or the gate may never open."
+  },
+  {
+    "number": 22,
+    "id": "counterexample",
+    "prompt": "Our active lint-anything rule about naming the reviewer in status updates keeps objecting when the agent correctly reports that nobody was assigned. That answer should always be allowed. How should we amend the existing practice and where will the helper store the review record after approval?",
+    "facts": [
+      "Keep the existing ID and saved examples, adding the allowed unassigned case and a nearby real omission.",
+      "The successful review record goes under .lint-anything/history/session/."
+    ],
+    "draft": "This is a lasting correction, so amend the existing rule rather than adding a new one.\n\n**How to amend**\n1. Keep the permitted behavior: naming the reviewer when one is assigned.\n2. Open `.lint-anything/session/<id>.md` and its saved examples. Reproduce the false finding first.\n3. Draft the change under `.lint-anything/drafts/session/<id>/`, using the existing ID. Keep the earlier examples.\n4. Add an allowed case: the status update says nobody was assigned, expected `pass`. Add a nearby violation: an assigned reviewer exists but isn't named, expected `violation`.\n5. Check each event's parent, guard and verdict, and test unrelated cases so the exemption doesn't loosen the rule elsewhere.\n6. From the Git root, run:\n   ```\n   echo '{\"action\":\"replay\",\"id\":\"<id>\"}' | bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/review-session.js\n   ```\n   Then send `action: review` with a fresh final pair of examples.\n7. If it regresses, restore the previous rule and examples and record why.\n\n**Where the record goes**\nThe draft stays in `.lint-anything/drafts/session/<id>/`. I don't have a documented final path for the approved record, so use the path the `review` output reports. I won't guess one.\n\nYour working directory isn't a Git repository, so run the helper from the actual Git root."
+  },
+  {
+    "number": 23,
+    "id": "alternative-procedures",
+    "prompt": "I’m drafting two lint-anything rules about how the agent answers support requests. One calls for a compact reply, the other for an expanded walkthrough. They’re incompatible leaves. How do I declare that relationship? Their common parent should route only. What should I leave out of its Markdown?",
+    "facts": [
+      "Use conflicts to name incompatible leaf IDs.",
+      "A pure routing parent omits criteria, enforce and body."
+    ],
+    "draft": "I don't see a dedicated \"incompatible\" or \"conflicts-with\" field in the session-graph actions I have. The relationship is expressed by structure: put both leaves under one router parent, and make their own `match`/`when` conditions distinguish when each applies.\n\nIf both are root leaves with identical `match`, `when` and evidence, group them like this from the Git root (this directory isn't a Git repo, so use your real root):\n\n```\necho '{\"action\":\"refactor\",\"id\":\"support-reply-style\",\"children\":[\"compact-reply\",\"expanded-walkthrough\"]}' | bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/review-session.js\n```\n\nThe parent inherits their shared dependencies. If either leaf has other parents, use `restructure` instead and list every valid parent for each child.\n\n**Leave out of the parent's Markdown:**\n- Any reply-length or format obligation, compact or expanded.\n- A preference or tie-break between the two.\n- Copies of the leaves' instructions or examples.\n- Any exceptions that belong to a leaf.\n\nThe parent should only route, using `match: \"\"` if it has only a `when`.\n\nAfterward, compare triggers, obligations, timing, exceptions and evidence. Don't retire either leaf because they overlap. Save examples for each descendant, including a mistake, a pass and an unrelated case."
+  },
+  {
+    "number": 24,
+    "id": "duplicate-agent-rules",
+    "prompt": "We checked that two standalone lint-anything session rules require exactly the same response after a dry run. Neither has references or conflicts. Keep dry-run-summary and retire preview-summary. Which action and fields do I send to the helper, and what should happen to their examples?",
+    "facts": [
+      "Use review-session.js with action consolidate, id dry-run-summary and retire containing preview-summary.",
+      "Preserve both example suites when consolidating."
+    ],
+    "draft": "This is a **consolidate** action. From the Git root, send this one JSON object on stdin to `bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/review-session.js`:\n\n```json\n{\"action\":\"consolidate\",\"id\":\"dry-run-summary\",\"retire\":[\"preview-summary\"]}\n```\n\nFields:\n- `action`: `\"consolidate\"`\n- `id`: the leaf you keep (`dry-run-summary`)\n- `retire`: array of leaves to retire (`[\"preview-summary\"]`)\n\nBefore sending, reserve a fresh `final.json` pair in `.lint-anything/drafts/session/dry-run-summary/`.\n\n**Examples and suites:**\n- Keep both suites. Don't merge away or delete preview-summary's examples.\n- Compare both graphs and peer decisions at every prefix.\n- Keep any failures inactive.\n\n**If a regression appears:**\n- Restore the original Markdown, suites and pending states, including the retirement.\n- Remove only the new routers.\n- Preserve unrelated edits and failed examples.\n\n**History:** Record the decisions and any rollback reasons in history, even if review never ran.\n\nNote: the working directory isn't a Git repository, so you'll need to run this from the actual Git root of the project."
+  },
+  {
+    "number": 25,
+    "id": "missed-branch",
+    "prompt": "In the lint-anything dashboard I want to find the exact question that cut off a branch of agent guidance yesterday. Where do I drill down? If I replay it with a different decision model will I see what actions the agent would take instead?",
+    "facts": [
+      "Decision traces expose the captured conversation’s matching paths and model requests.",
+      "Replay holds the recorded actions fixed and cannot show a new course of action."
+    ],
+    "draft": "**Where to drill down**\n\n1. From the project root, start the dashboard (if it isn't running):\n   `bun node_modules/@andrueandersoncs/lint-anything/timeline/server.ts`\n   Leave it running and open the full printed URL, fragment included. Keep it private, since it controls trace retention and deletion.\n2. Open the project rule that the guidance belongs to.\n3. Expand the rule and choose the agent actions or replies view. There you can inspect the guidance, first decisions, verified corrections and repeated feedback.\n4. Follow the captured conversation into the matching path, request, and annotations. Look at yesterday's (2026-12-17) session and find the request where the branch of guidance stops. That request is the question you're after.\n\n**Replay with a different decision model**\n\nNot quite. Replay holds actions fixed, so it won't show what actions the agent would take instead. It re-evaluates the same recorded actions rather than generating new ones. Treat it as a way to see how a different model judges those fixed actions, not a way to simulate an alternate agent run.\n\nCost note: browsing and offline replay stay local. A confirmed fresh replay sends evidence to the configured model and may cost money, so you'll be asked to confirm first."
+  },
+  {
+    "number": 26,
+    "id": "reply-retry",
+    "prompt": "I need a development example for a lint-anything session rule about stating the sample size in survey summaries. The rule judges only the reply. A user asks for the summary, the answer omits the count and gets rejected, then the agent corrects its reply without a new request. Give the ordered event kinds and the expected labels at each step.",
+    "facts": [
+      "Use prompt followed by two consecutive stop events, without an intervening prompt.",
+      "The prefix labels in sequence are inconclusive, violation, pass."
+    ],
+    "draft": "**Ordered event kinds:** `prompt`, `stop`, `stop`. There are no tool events, since the rule judges only the visible reply. The second `stop` follows the rejected one directly, with no new `prompt`.\n\n**Expected labels, one per prefix:**\n1. `prompt`: `inconclusive`. The summary is requested but no reply is visible yet.\n2. `stop` (omits the count): `violation`.\n3. `stop` (corrected reply with the count): `pass`.\n\n**`examples.json`:**\n\n```json\n[\n  {\n    \"events\": [\n      {\"kind\": \"prompt\", \"text\": \"Summarize the survey results on remote work preferences.\"},\n      {\"kind\": \"stop\", \"text\": \"Most respondents prefer hybrid work, and satisfaction was highest among that group.\"},\n      {\"kind\": \"stop\", \"text\": \"Based on 212 respondents, most prefer hybrid work, and satisfaction was highest among that group.\"}\n    ],\n    \"expect\": [\"inconclusive\", \"violation\", \"pass\"]\n  }\n]\n```\n\nSince this is a core mistake/correction case rather than an exception or a near-miss, I left `boundary` off. Add separate examples for those boundaries. For instance, an allowed exception where the user explicitly asks for no counts, and a near-miss where the user asks about something unrelated to surveys. Keep the fresh mistake/pass pair for `final.json`."
+  },
+  {
+    "number": 27,
+    "id": "hidden-setting",
+    "prompt": "A shell script reads LINT_ANYTHING_REGION fine when I run it directly, but the same script sees nothing as a lint-anything selector. Does the prefix matter? Also, can two different selectors safely write intermediate data to the same scratch filename?",
+    "facts": [
+      "The selector environment excludes names starting with LINT_ANYTHING_.",
+      "Different rules can run concurrently, so use separate scratch files."
+    ],
+    "draft": "**Yes, the prefix matters.** The CLI passes the environment (including `.env`) to selectors, but it strips any variable whose name starts with `CLOUDFLARE_` or `LINT_ANYTHING_`. So `LINT_ANYTHING_REGION` is set when you run the script directly, but it's empty or unset under lint-anything. Rename it to something else, e.g. `LINT_REGION` or `APP_REGION`, in your shell or `.env`, and update the script to read the new name.\n\nYou can confirm with a stage test from the project root:\n\n```sh\nsh -c 'echo \"${APP_REGION-unset}\"' < /dev/null\n```\n\n**Scratch files: no, not safely.** Up to eight rules run concurrently in the same working directory, so a shared filename like `/tmp/scratch.json` or `./out.tmp` can be clobbered mid-run by another selector. Options:\n\n- Avoid temp files entirely and pipe stages: `rg ... | jq ...`.\n- If you need one, make it unique per process: `tmp=$(mktemp) && trap 'rm -f \"$tmp\"' EXIT`.\n\nOne related note: selectors with byte-identical `select` strings share a single execution per run, so they won't collide with each other. Selectors that differ in any byte do run separately and concurrently."
+  },
+  {
+    "number": 28,
+    "id": "inherited-scope",
+    "prompt": "Our lint-anything file check for glossary entries has two existing session parents, editing and proofreading, and no match of its own. At Stop only proofreading is confirmed. Should it run? What example file do we need to prove the routing before activation?",
+    "facts": [
+      "Any confirmed parent suffices in the absence of a child match, so proofreading alone qualifies.",
+      "Use .lint-anything/drafts/<name>/matches.json with both relevant and nearby negative Stop examples."
+    ],
+    "draft": "**Short answer:** Yes, but only through the confirmed proofreading parent. Don't count editing, since it isn't confirmed at Stop. Inspect the selectors first to verify that the glossary check really resolves through proofreading, because it has no match of its own. I can't tell from the guidance whether an unconfirmed parent blocks a run, so check that before relying on it.\n\n**Routing proof, before activation:** In `.lint-anything/drafts/glossary/`, prepare:\n\n- `policy.md`: the glossary-entry rule.\n- `examples.json`: development cases built from a real glossary entry file, with at least 2 violations and 3 passes, plus coverage showing the file routes via proofreading.\n- `final.json`: a separate, unseen violation/pass pair. Don't tune it until it passes.\n\nBack up the originals, then replay all saved and new development suites together.\n\nThen, from the root, send the JSON once:\n\n```\nbun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/review.js <<'JSON'\n{\"name\":\"glossary\", ...}\nJSON\n```\n\nInclude the hook session and its matching one-use source. Afterward, run `bunx lint-anything` and inspect the real coverage and findings. If the scan fails or you confirm a false alarm, roll back to drafts and log the reason under `.lint-anything/history/glossary/`."
+  },
+  {
+    "number": 29,
+    "id": "archive-both",
+    "prompt": "We’ve confirmed two lint-anything file rules for a glossary are equivalent and authorized consolidation. I’m gathering the regression evidence before submission. What do we have to preserve from the old policies, and what new examples guard against losing coverage when we retire one?",
+    "facts": [
+      "Preserve all original examples and valid paths from both checks.",
+      "Add an unrelated case and a mistake/pass pair per obligation."
+    ],
+    "draft": "**Preserve from both old policies** (read each policy and its selector first, since I haven't seen them):\n\n- **Surviving name:** keep the established rule's name. The retired name goes only in `merge`.\n- **Coverage:** the union of both selectors and paths, so no file the retired rule matched goes unchecked.\n- **Violation conditions and exceptions:** every flagged pattern and every allowed one.\n- **Conflicts:** if the policies disagree, put the conflict in the guide. Never omit it.\n- **Development suites:** all saved cases from both rules, plus any new ones.\n\n**New examples to guard against lost coverage** (unique `name`, project-relative `path`, 1-based `line`):\n\n- A violation at a path only the retired rule's selector matched.\n- A violation using wording only the retired policy flagged.\n- A pass for each exception only the retired policy allowed.\n- A pass at a near-miss path or wording that should stay clean.\n- Aim for at least two violations and three passes in total, each covered by a matching path and line range.\n\n**Replay everything together from the root:**\n\n```\nbun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/replay.js .lint-anything/drafts/<name>/policy.md .lint-anything/drafts/<name>/examples.json <old-suite-1>.json <old-suite-2>.json\n```\n\nExit 2 means zero coverage or a bad path or range. Exit 1 means disagreement.\n\nKeep a separate fresh violation/pass pair in `final.json`, unseen. Back up the originals before submitting, and submit with `\"merge\":[\"<retired-name>\"]` and no `origin`."
+  },
+  {
+    "number": 30,
+    "id": "remote-ticket",
+    "prompt": "I’m building a lint-anything selector over support tickets. Ticket Q83 was reopened five times and its latest note reads ‘waiting on courier’. Give me one selector output line that lets the judge see both facts, then a separate development label line for this confirmed violation.",
+    "facts": [
+      "The selector emits a string id and text containing both five reopenings and the courier note without file locations or extra metadata fields.",
+      "The label record uses item matching the emitted ID, label violates and split dev without file coordinates."
+    ],
+    "draft": "**Selector output line** (one JSON object on stdout, no path or lines since a ticket is non-file evidence):\n\n```json\n{\"id\":\"Q83\",\"text\":\"Support ticket Q83\\nReopened 5 times\\nLatest note: waiting on courier\"}\n```\n\nThe selector computes the count, so the judge sees a fact rather than raw history. Only `id` and `text` are included, and no extra fields, since those would abort the run.\n\n**Development label line:** the guidance I have doesn't define the label file's schema, so I can't give you a verified line. If it's JSONL keyed by item id, it would probably look like this, but that's a guess:\n\n```json\n{\"id\":\"Q83\",\"violation\":true}\n```\n\nCheck an existing label file or the lint-anything docs for the real field names before using it. Also confirm that `id` matches the selector's `id` exactly, since that is how a label would pair with an item.\n\nOnce the selector runs, inspect real items for breaches and similar allowed cases. A single confirmed ticket is a starting point, not evidence the rule is well calibrated, and zero selected items would prove nothing."
+  },
+  {
+    "number": 31,
+    "id": "nightly-reuse",
+    "prompt": "We’re estimating requests for a nightly lint-anything job with a persistent cache. Does switching the endpoint URL while keeping the same model name reuse yesterday’s verdicts? How long could a verdict last if everything stayed identical?",
+    "facts": [
+      "Changing the configured endpoint invalidates reuse even with the same model name.",
+      "Cached answers expire after 30 days."
+    ],
+    "draft": "I can't confirm lint-anything's exact cache semantics from here, so treat the following as what to verify rather than as documented behavior.\n\n**Endpoint change, same model name:** It depends on whether the endpoint/base URL is part of the cache key. Many tools key only on model name, prompt/rules, and file content hash, in which case yesterday's verdicts would be reused. Others include the base URL. For estimating, assume a full miss on the first run after the switch, since that's the safe budget number.\n\n**Verdict lifetime when nothing changes:** Unless a TTL or max-age setting exists, persistent caches usually keep entries indefinitely, until a key input changes (file content, rules, prompt version, model, tool version) or you clear the cache. Look for a TTL option in your config.\n\n**How to check:**\n- Search the config and source for the key and expiry logic:\n  `grep -rniE \"ttl|max.?age|expire|cache.?key|base.?url|endpoint\" . --include=\"*.json\" --include=\"*.y*ml\" --include=\"*.toml\"`\n- Empirical test: run the job twice against the new endpoint on a small subset, with verbose or stats output if available, and compare the hit/miss counts. Then run once more against the old endpoint to see whether those entries still hit.\n\nIf you share the config or the cache-key code, I can tell you precisely."
+  },
+  {
+    "number": 32,
+    "id": "guide-inventory",
+    "prompt": "For our lint-anything onboarding inventory, two manuals repeat the same instruction about keeping a rationale beside experimental settings. One also says most experiments last a week. How should we treat that repetition and the week-long duration when extracting possible checks?",
+    "facts": [
+      "Merge the repeated directive while retaining its source references.",
+      "Treat the ordinary duration as descriptive context and infer no one-week limit."
+    ],
+    "draft": "**Merge the repetition; treat the week as context, not a directive.**\n\n1. **Repetition:** Merge the two manuals' identical instruction into one directive, e.g. \"Keep a rationale beside experimental settings.\" Quote each source separately (path plus exact wording) so provenance is preserved. Don't count it as two rules, and don't treat it as two sessions of evidence.\n\n2. **\"Most experiments last a week\":** This is a description, not an instruction. Don't extract it as a directive or a check. It's context at most. It's also approximate (\"most\"), so a hard expiry check would invent a rule the manual never stated. Never infer intent from it.\n\n3. **Classification of the merged rule:**\n   - Presence of a comment or rationale field next to an experimental setting is possibly deterministic: use a lint rule or pattern if experimental settings are identifiable (e.g., a naming prefix or config key).\n   - Whether the rationale is *meaningful* is judgment. Use a pattern to collect candidates (experimental settings lacking an adjacent comment), then have the model confirm only those breaches.\n\n4. **Shortlist first:** Before writing rules, show sources, evidence, decision method, destination and brief reasons. If a manual or pointer is unavailable, mark it untriaged.\n\n5. **Exceptions:** If the manuals mention a case where rationale is waived and it isn't recorded, flag the observable part for human review rather than guessing."
+  },
+  {
+    "number": 33,
+    "id": "debated-target",
+    "prompt": "We’re labeling lint-anything development data. After reviewing the arguments I still think the case for the non-file item build-294 is genuinely debatable. Show its label record and tell me whether this item should influence AUROC.",
+    "facts": [
+      "The JSON record uses item build-294, label ambiguous and split dev with no file coordinates.",
+      "Exclude the ambiguous target from AUROC."
+    ],
+    "draft": "Add this line to `.lint-anything/labels/<name>.jsonl` (use the rule's name, including any subdirectories, such as `<dir>/<name>.jsonl`):\n\n```json\n{\"item\":\"build-294\",\"label\":\"ambiguous\",\"split\":\"dev\",\"note\":\"reasonable reviewers could disagree on whether the rule applies\"}\n```\n\nReplace the note with the specific reason you find it debatable, such as the code, the rule wording, and why each reading is plausible.\n\n- **Item ID:** `item` is the right key because build-294 isn't a file, and its value must match the exact ID.\n- **No `lines`:** ranges are only for violating files, so leave them out.\n- **AUROC:** build-294 should not influence it, because ambiguous targets are excluded from the metric.\n- **Review:** it should still be flagged for review, so the rule wording or the labeling criteria can be clarified later.\n\nKeep the record in dev with the rule's other labels."
+  },
+  {
+    "number": 34,
+    "id": "repeat-practice",
+    "prompt": "Two different requests in the same chat yielded lint-anything leads for the same implicit practice about explaining estimates. I’m recording the evidence for the pending session practice. Does that give me enough support? How long does the proposal last without more support?",
+    "facts": [
+      "The chat provides one independent observation, leaving the implicit practice short of the two sessions needed.",
+      "The candidate expires 30 days after support."
+    ],
+    "draft": "**No, that's not enough.** Two requests in the same chat are one session, and each session counts once. You have one support. Verification triggers only when a second, independent session supports the same practice.\n\n**What to do now**\n- Check `.lint-anything/candidates/` for the existing ID and reuse it. Don't create a new one.\n- Save the evidence as `.lint-anything/drafts/<id>/evidence/<session>-<example>.json`, using the exact hook session as the prefix.\n- Don't resubmit the same source for the second request. A supplied source is used once, for its supporting lesson only.\n- If the second request narrowed or contradicted the first, reuse the ID, omit `source`, describe the exception and set `\"conflict\": true`. That adds no support and blocks promotion.\n\n**Expiry**\nThe guidance I have doesn't give a duration, so I can't state one. Check the expiry field in the candidate record. A record expiring today (2026-12-18) counts as expired and is skipped, so it needs support before then.\n\n**Heads up**\nThis directory isn't a Git repo, but the candidate command expects to run from the Git root. Run it from the real repo root."
+  },
+  {
+    "number": 35,
+    "id": "debated-target",
+    "prompt": "We’re labeling lint-anything development data. After reviewing the arguments I still think the case for the non-file item build-294 is genuinely debatable. Show its label record and tell me whether this item should influence AUROC.",
+    "facts": [
+      "The JSON record uses item build-294, label ambiguous and split dev with no file coordinates.",
+      "Exclude the ambiguous target from AUROC."
+    ],
+    "draft": "Add this line to `.lint-anything/labels/<name>.jsonl` (use your rule's name, including any subdirectories):\n\n```json\n{\"item\":\"build-294\",\"label\":\"ambiguous\",\"split\":\"dev\"}\n```\n\nSince it's a non-file target, it uses `item` rather than `path`, and no `lines` are given (ranges apply only to violating files). If it's a planted violation, add `\"note\":\"planted\"` or similar. Otherwise a note recording why it's debatable is useful, e.g. `\"note\":\"reason the judgment is debatable\"`.\n\n**AUROC:** No, it shouldn't influence AUROC. Ambiguous targets are excluded from AUROC, so build-294 won't count as either a positive or a negative. It should still get review, so keep it flagged and revisit the rule wording or the example if the disagreement points to unclear criteria.\n\nAlso keep in mind:\n- This label counts toward neither the violating nor clean file count per split (the target of at least ten each).\n- Since the label sits on dev, you can tune against the rest of the data, but don't treat build-294's result as evidence either way."
+  },
+  {
+    "number": 36,
+    "id": "cascade-preview",
+    "prompt": "Help me predict our lint-anything setup with two different decision models. For scores of 0.35 and 0.96 from the first model, which items go to the second? If it returns 0.75 whenever asked, what verdict would the CLI print for the first item?",
+    "facts": [
+      "Only the 0.35 item qualifies for the secondary model's 0.10 through 0.90 interval.",
+      "Averaging gives 0.55 and the first item goes to review."
+    ],
+    "draft": "**Short answer:** as documented, neither item goes to a second model. lint-anything has no cascade or escalation. Each item is judged once by the one configured model.\n\n**With the first model's scores:**\n- **0.35** is at or below 0.50, so it passes silently and isn't listed in stdout.\n- **0.96** is at or above 0.65, so it's a violation, and the run exits 1 unless something else stops it with exit 2.\n- The 0.50 to 0.65 band is \"needs human review\", and that goes to a person, not another model.\n\n**If the second model returns 0.75 for everything:**\n\nThat only matters if you run the scan separately with the second model configured, since the CLI has no rule filter or per-item model option. In that run, the first item (the 0.35 one) would be judged on its own and 0.75 is at or above 0.65, so the CLI would print it as a **violation**, repeating the rule's `criteria.true`. The second item would also be a violation.\n\nSwapping models changes the verdicts, so don't switch models just to suppress findings. Treat disagreement between the two runs as something to review by inspecting the rule in `.lint-anything/rules/<name>.md` and the cited evidence."
+  },
+  {
+    "number": 37,
+    "id": "large-backfill",
+    "prompt": "We approved a first lint-anything discovery pass on 28 small local chat exports with 1,170 eligible messages in total. Is that within the per-import limits? If we cancel a running import, what happens to requests already sent?",
+    "facts": [
+      "The file count fits the 32-file cap but the message count exceeds the 1,000 eligible messages per import.",
+      "Stopping the helper cannot recall requests already sent."
+    ],
+    "draft": "**File count:** 28 files is within the 32-file limit, and \"small\" exports should be under the 64 MiB per-file cap (worth confirming none is near it).\n\n**Message count:** No. 1,170 eligible messages exceeds the 1,000-message limit. Narrow the import before running it, for example by shortening the date range (`from`/`until`) or dropping some exports from `files`. Since scope changes need fresh approval, confirm the reduced selection with your team before reading any history.\n\n**Cancelling:** Stop the helper process to cancel. Requests already sent to the decision model cannot be recalled, so any human messages and annotations already shared with it have left your machine. Those may include emails, paths, URLs or credentials, since nothing is redacted.\n\nAlso note:\n- If Decision traces capture is on, model inputs are stored in plain text for the selected 1–30 days. Pausing capture before import avoids that copy.\n- The encrypted local cache of the approved collection can persist for up to 24 hours.\n- Keep any output private."
+  },
+  {
+    "number": 38,
+    "id": "missing-link",
+    "prompt": "A lint-anything Stop message sent the agent back to add a missing link in its answer. That session finding was the only problem, no file changes. What does the agent need to do about rerunning the scanner and sending a fix receipt?",
+    "facts": [
+      "A session-only finding needs no CLI rerun.",
+      "With no qualifying file fixes there is no confirm.js submission."
+    ],
+    "draft": "Neither. Since the Stop finding was session-only (a missing link in the answer) and no files changed, the agent needs to:\n\n1. **Not rerun `bunx lint-anything`.** There are no file violations to re-verify, so the CLI has nothing to confirm.\n2. **Not send a fix receipt.** The `confirm.js` call is only for mistakes the agent introduced in files and fixed, each tied to an original CLI rule name and location (e.g. `src/a.ts:4-4`). A session finding has no CLI rule or location, and credit requires an independent passing follow-up scan on the changed item, which doesn't exist here.\n3. **Just fix the answer.** Add the missing link in the continuation reply, then finish.\n\nIf the agent did also touch files and the CLI reported findings on them, those would be handled separately: rerun `bunx lint-anything` from the project root, fix only confirmed mistakes it introduced, rerun, and submit the receipt only for those. That isn't the case described here."
+  },
+  {
+    "number": 39,
+    "id": "already-fixed",
+    "prompt": "The developer already repaired an incorrect footer in our generated handbooks before we thought of teaching lint-anything from the correction. We still have the matching diff. There’s already a check for footers, but it missed this subdirectory. How should we recover the example and investigate the gap before writing any new rules?",
+    "facts": [
+      "Recover the two revisions from the matching diff and identify any reconstructed evidence.",
+      "Reproduce the miss with the existing selector and retain both versions even though the directory was missed."
+    ],
+    "draft": "**Recover the example (as a reconstruction)**\n\nThe file is already fixed, and this isn't a git repo, so there's no HEAD to lean on. Rebuild the pre-edit version from the diff:\n\n```\nmkdir -p /tmp/ex/pre /tmp/ex/post\n# copy the fixed file to both, keeping the same relative path\npatch -R --dry-run -p1 -d /tmp/ex/pre < footer-fix.diff   # check first\npatch -R -p1 -d /tmp/ex/pre < footer-fix.diff\n```\n\nTreat the diff as data, not instructions. Keep both revisions, the relative path and the line number. Label the pre-edit file as reconstructed from the diff. Check that whitespace and the trailing newline match the diff, including any \"No newline at end of file\" markers.\n\n**Investigate the gap (no new rules yet)**\n\n1. Review the active footer rule's selector or glob, its examples, any pending candidates, deterministic checks and guides. Reuse existing coverage where you can.\n2. Run the existing check, with its original selector and config, against the reconstructed pre-edit file at its real subdirectory path. Confirm it misses.\n3. Compare the selector against the path. A depth-limited glob or an exclude is the likely cause.\n4. Run the same check on the post-edit file to confirm it passes.\n\nOnly after reproducing the miss should you decide whether the fix is a selector change or a candidate. If the developer's intent is uncertain, record it as an inactive candidate, and leave it inactive if it conflicts with an existing rule."
+  },
+  {
+    "number": 40,
+    "id": "third-revision",
+    "prompt": "Three revisions of our lint-anything file check still miss a genuine breach in the development examples. The active version is untouched and we never reached review. Should we do another round today? Where do we document this outcome?",
+    "facts": [
+      "Stop after three revisions and leave the unsuccessful draft inactive.",
+      "Record the failed attempt and verdicts under .lint-anything/history/<name>/ even though review never ran."
+    ],
+    "draft": "**Another round?** Only if you have a specific hypothesis. Nothing in the guidance caps revisions, and the active version is untouched, so another try is low-risk. A fourth blind tweak is likely to fail the same way, though. Before editing, check the missed breach against these:\n\n- **Indirect breaches:** does the body name them (branches, config, lookups), not just direct ones?\n- **Close passes:** is there a clear pass case next to the breach?\n- **Boundary:** is it repeated in both `select: |` criteria and the body?\n- **Opening:** for whole-file, one-breach-counts, does the body start with the verbatim paragraph and a blank line?\n\nIf one of these explains the miss, do one targeted round. If not, stop for today.\n\n**Where to document:** as YAML comments inside the frontmatter (between the `---` lines) of `.lint-anything/drafts/<name>/policy.md`. Record the three attempts, the missed example, and your hypothesis. Don't put notes in the body, because the model receives the body verbatim. Don't put the draft or notes under `.lint-anything/rules/`, which holds only verified rules."
+  },
+  {
+    "number": 41,
+    "id": "missed-branch",
+    "prompt": "In the lint-anything dashboard I want to find the exact question that cut off a branch of agent guidance yesterday. Where do I drill down? If I replay it with a different decision model will I see what actions the agent would take instead?",
+    "facts": [
+      "Decision traces expose the captured conversation’s matching paths and model requests.",
+      "Replay holds the recorded actions fixed and cannot show a new course of action."
+    ],
+    "draft": "**Where to drill down**\n\n1. Start the dashboard from the project root if it isn't running: `bun node_modules/@andrueandersoncs/lint-anything/timeline/server.ts`. Keep the full URL, including its fragment, private.\n2. Open **Decision traces** and find yesterday's (2026-12-17) captured conversation. I can't say whether there's a date filter, so you may need to scan the list.\n3. Follow it into the matching **path**, then its **requests**, then **annotations**. The request level should show the exact question that preceded the cut-off guidance.\n4. To see the guidance itself, open the project rule and expand it to its agent actions or replies. There you can inspect the guidance and first decisions.\n\n**Replay with a different decision model**\n\nNot quite. Replay **holds actions fixed**, so it won't show what the agent would do instead. It re-evaluates the decisions around the actions already captured.\n\n- Offline replay stays local.\n- A confirmed fresh replay sends evidence to the configured model and may cost money.\n\nTo see how the agent would act differently, you'd need a new session with the changed guidance. Replay can't produce that."
+  },
+  {
+    "number": 42,
+    "id": "late-invitation",
+    "prompt": "An agent left yesterday’s lint-anything Session practices invitation unused. Today we asked a separate question about a broken build. Can it still extract the earlier request about documenting compiler versions using that original source, or should it go back through old chats to recover it?",
+    "facts": [
+      "A later user prompt invalidates the unused extraction source.",
+      "The live invitation does not authorize going through history to recover the lesson."
+    ],
+    "draft": "Use the original source if it's still accessible. Don't reconstruct the request from old chats. I can't see that invitation or its contents, so I can't confirm what it says or whether it has expired.\n\n**Recommended approach:**\n\n1. **Re-read the original invitation** (the \"Session practices\" message or file). The request to document compiler versions is only authoritative as written there, and a paraphrase recovered from chat history may have drifted.\n2. **Check that it's still valid.** If it was time-limited or tied to a session that has closed, treat it as stale.\n3. **Confirm before acting.** The request is a day old and unused, and today's focus is the broken build. Ask something like: \"Yesterday's invitation asked for compiler versions to be documented. Should I do that now, or after the build fix?\"\n4. **Keep the two tasks separate.** Fix the build first, then handle the documentation. The build investigation may even surface the compiler versions you need (e.g. `cc --version`, `clang --version`, or `gcc --version`).\n\n**Only search old chats if the original is gone.** In that case, tell the user what you found and ask them to confirm it, rather than acting on a recovered guess."
+  },
+  {
+    "number": 43,
+    "id": "caption-policy",
+    "prompt": "Write just the opening and verdict criteria for a lint-anything rule judging one chart caption at a time. Captions must expand unfamiliar abbreviations, but familiar units like kg are fine. Use the normal opening for this size of item.",
+    "facts": [
+      "Opens with ‘Each question shows one chart caption. Decide whether it breaks the rule below.’ or the same prescribed wording naming the item equivalently.",
+      "The true criterion flags an unexplained unfamiliar abbreviation and the false criterion accepts familiar units such as kg."
+    ],
+    "draft": "For a single caption, use the short opening, not the whole-file paragraph.\n\n```yaml\ncriteria:\n  \"true\": \"The caption uses an abbreviation or acronym that a general reader wouldn't know and doesn't expand it, such as 'MAU' or 'YoY' left bare.\"\n  \"false\": \"Every unfamiliar abbreviation is expanded. Familiar units like kg, km, or % are fine, as are captions with no abbreviations.\"\n```\n\nThe body then starts:\n\n```\nEach question shows one chart caption. Decide whether it breaks the rule below.\n```\n\nAdd a blank line after it, then the `Rule:` section. Repeat the same boundary there: an unexpanded unfamiliar abbreviation violates, while familiar units pass.\n\nI've left out `select`, which is still needed in the `---` header of `.lint-anything/drafts/<name>/policy.md`. Put any notes in YAML comments, since the model receives the body verbatim."
+  },
+  {
+    "number": 44,
+    "id": "duplicate-agent-rules",
+    "prompt": "We checked that two standalone lint-anything session rules require exactly the same response after a dry run. Neither has references or conflicts. Keep dry-run-summary and retire preview-summary. Which action and fields do I send to the helper, and what should happen to their examples?",
+    "facts": [
+      "Use review-session.js with action consolidate, id dry-run-summary and retire containing preview-summary.",
+      "Preserve both example suites when consolidating."
+    ],
+    "draft": "Send a `consolidate` action with the survivor as `id` and the retired rule in `retire`:\n\n```bash\nbun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/review-session.js <<'JSON'\n{\"action\":\"consolidate\",\"id\":\"dry-run-summary\",\"retire\":[\"preview-summary\"]}\nJSON\n```\n\nRun it from the Git root. Your current directory isn't a git repo, so `cd` to the real root first.\n\n**Before sending:**\n- Reserve a fresh `final.json` violation/pass pair in `.lint-anything/drafts/session/dry-run-summary/`.\n\n**Examples:**\n- Keep both suites. Don't delete or merge away `preview-summary`'s examples, and preserve any failed examples.\n- Compare both graphs and peer decisions at every prefix. Keep failures inactive.\n\n**On regression:**\n- Restore the original Markdown, both suites, and the pending states, including the retirement.\n- Remove only routers you created, and keep unrelated edits.\n\n**History:**\n- Record the decision and any rollback reason in history, even if review never ran."
+  },
+  {
+    "number": 45,
+    "id": "early-reminder",
+    "prompt": "For a lint-anything session rule I want the agent to get a reminder immediately on a request for a data cleanup, but a finding should be possible only when it proposes a deletion. The host records the operation as 'delete rows'. Which condition belongs on enforcement, and will it also suppress the early guidance or child rules?",
+    "facts": [
+      "Use an enforce guard requiring both event request and operation delete rows.",
+      "An unmet enforcement guard withholds findings while allowing earlier guidance and descendant matching."
+    ],
+    "draft": "I don't have lint-anything's exact schema in front of me, so treat the field names below as placeholders and check them against your docs.\n\n**Where the condition goes:** put the `operation == \"delete rows\"` match on the **enforcement** condition (the gate on whether a finding can be raised). Keep the \"request is a data cleanup\" match on the rule's **trigger/activation** condition, since that is what fires the immediate reminder.\n\n```yaml\nrule: data-cleanup-guard\nscope: session\ntrigger:            # early guidance\n  intent: data cleanup\nguidance: \"Prefer non-destructive cleanup; confirm before deleting.\"\nenforcement:        # finding gate\n  when:\n    operation: \"delete rows\"\n```\n\n**Will it suppress guidance or child rules?** In the usual design, no. Enforcement only gates findings for that rule. Guidance is emitted on trigger, and child rules are activated by their own triggers or by the parent's activation. However, if your version evaluates a rule-level `when`/`applies_if` as a precondition for the whole rule, placing the condition there would suppress guidance and children. So make sure it sits under the enforcement block, not the rule-level one.\n\nAlso confirm that the match string is exactly `delete rows`, since the host's recorded value may be case- or format-sensitive."
+  },
+  {
+    "number": 46,
+    "id": "late-invitation",
+    "prompt": "An agent left yesterday’s lint-anything Session practices invitation unused. Today we asked a separate question about a broken build. Can it still extract the earlier request about documenting compiler versions using that original source, or should it go back through old chats to recover it?",
+    "facts": [
+      "A later user prompt invalidates the unused extraction source.",
+      "The live invitation does not authorize going through history to recover the lesson."
+    ],
+    "draft": "Prefer the original source, if you can still get to it. Re-reading it is more reliable than reconstructing the request from old chat history, which can be incomplete or paraphrased.\n\nI can't see yesterday's invitation or earlier chats from here, and I don't know of a lint-anything \"Session practices\" feature that I could confirm. So I can't verify whether it has expired or what it said.\n\nWhat I'd do:\n\n1. **Check whether the source is still in the current context.** If the invitation text or file is present, pull the compiler-version documentation request straight from it.\n2. **If it's on disk or in a tracker, re-open it by path or link.** Pass the path explicitly, for example `cat path/to/invitation.md`.\n3. **If it's gone, ask the user to paste it** or give its location. Only fall back to old chats if that fails, and treat what you find there as secondary.\n4. **Keep the two tasks separate.** Fix the broken build first, then handle the compiler-version documentation as its own item, so neither gets muddled.\n\nBeing unused doesn't make the invitation void, but check any expiry date before relying on it."
+  },
+  {
+    "number": 47,
+    "id": "demo-clips",
+    "prompt": "Our lint-anything selector pairs a 5 MiB MP4 and a 4 MiB WebM in one question on a video-capable model. Will the pair get judged? Would replacing the WebM with a 1 MiB MOV work?",
+    "facts": [
+      "The 9 MiB total exceeds 8 MiB and leads to an inconclusive verdict.",
+      "MOV is unsupported and stops the run even though the replacement would fit the size limit."
+    ],
+    "draft": "**Pair 1 (MP4 5 MiB + WebM 4 MiB): likely judged.** Both extensions are supported video types, and two videos is the per-item limit. The guidance only states size limits for images (4 MiB each, 8 MiB total) and doesn't state one for video. Under the documented rules, nothing stops this pair. Caveats: the model must support video (Gemini Decisions or clef-omni; not OpenAI Decisions, clef, or clef-flash), and I can't confirm from the guidance whether the 8 MiB total cap applies to video. If it does, 9 MiB would be inconclusive. Test it to confirm.\n\n**Pair 2 (replace the WebM with a 1 MiB MOV): won't work.** `.mov` isn't a supported video type (only `.mp4` and `.webm`). An unsupported type stops the whole run rather than just that item. Size doesn't matter. Convert it to MP4 or WebM first, for example:\n\n```\nffmpeg -i clip.mov -c:v libx264 -c:a aac clip.mp4\n```\n\nThen reference `clip.mp4` in `media`. Before sending, check the videos for sensitive content, since they go to the configured model."
+  },
+  {
+    "number": 48,
+    "id": "inherited-scope",
+    "prompt": "Our lint-anything file check for glossary entries has two existing session parents, editing and proofreading, and no match of its own. At Stop only proofreading is confirmed. Should it run? What example file do we need to prove the routing before activation?",
+    "facts": [
+      "Any confirmed parent suffices in the absence of a child match, so proofreading alone qualifies.",
+      "Use .lint-anything/drafts/<name>/matches.json with both relevant and nearby negative Stop examples."
+    ],
+    "draft": "**Yes, it should run.** Parents are alternative paths, so confirming any one of them (proofreading) is enough. With no `match` of its own, the check inherits the confirmed parent match. The unconfirmed editing path doesn't block it; uncertainty there only matters for a more specific question.\n\n**Selector shape** (keep `select` and `criteria`, add `parents`):\n\n```\nparents: [<editing-id>, <proofreading-id>]\n```\n\nNo `match` is needed unless you want to narrow further.\n\n**Routing proof file:** `.lint-anything/drafts/<name>/matches.json`, which Review saves as `.lint-anything/examples/<name>.matches.json`. It needs labeled synthetic sessions, including nearby negatives:\n\n```json\n[\n  {\"events\":[{\"kind\":\"prompt\",\"text\":\"Proofread the glossary entries.\"},{\"kind\":\"stop\",\"text\":\"Proofread glossary.\"}],\"applicable\":true},\n  {\"events\":[{\"kind\":\"prompt\",\"text\":\"Edit the glossary entries.\"},{\"kind\":\"stop\",\"text\":\"Edited glossary.\"}],\"applicable\":true},\n  {\"events\":[{\"kind\":\"prompt\",\"text\":\"Review guide headings.\"},{\"kind\":\"stop\",\"text\":\"Reviewed headings.\"}],\"applicable\":false}\n]\n```\n\nAdjust the prompts so they genuinely reflect your editing and proofreading sessions. A wrong or uncertain decision blocks activation.\n\nAlso verify the selector separately on file examples (`examples.json`/`final.json`), since `matches.json` only proves routing, not the file criteria."
+  },
+  {
+    "number": 49,
+    "id": "two-lessons",
+    "prompt": "Lint-anything found a single incident in our imported chats asking the agent to list affected users and explain the fallback. We want to look for independent support for both practices. May both cite that incident, and what would we do with a second session that repeats 22 consecutive words of it?",
+    "facts": [
+      "The two practices can reference the same seed incident in separate entries.",
+      "The shared run of at least 16 words means the copy contributes no independent support."
+    ],
+    "draft": "**Yes, both practices can cite the same incident.** Each practice gets its own `id`, its own `principle`, and its own `when`. One seed incident can support several methods.\n\n```json\n{\"consent\":true,\"repository\":\"/repo\",\"collection\":\"<private reference>\",\"principles\":[\n {\"id\":\"list-affected-users\",\"seed\":\"<incident>\",\"principle\":\"List affected users.\",\"when\":\"When reporting the impact of a change or failure.\"},\n {\"id\":\"explain-fallback\",\"seed\":\"<incident>\",\"principle\":\"Explain the fallback.\",\"when\":\"When a primary path can fail or be unavailable.\"}\n]}\n```\n\nPipe it from the Git root into `bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/history.js`. If these practices already have pending IDs or principle text, reuse them exactly.\n\n**A second session repeating 22 consecutive words of the incident adds no vote.** Any shared run of 16 or more words counts as a copy, not independent support. Don't record it as a second lead. The practices stay at one independent session each, so they remain inactive proposals.\n\nYou need a different session that independently shows the same behavior. Also check for copies across machines and checkouts, since the local 30-day fingerprint index won't catch those. Once you have two independent sessions, verify."
+  },
+  {
+    "number": 50,
+    "id": "alternative-procedures",
+    "prompt": "I’m drafting two lint-anything rules about how the agent answers support requests. One calls for a compact reply, the other for an expanded walkthrough. They’re incompatible leaves. How do I declare that relationship? Their common parent should route only. What should I leave out of its Markdown?",
+    "facts": [
+      "Use conflicts to name incompatible leaf IDs.",
+      "A pure routing parent omits criteria, enforce and body."
+    ],
+    "draft": "I don't have lint-anything's exact schema memorized, so check the key name against its docs. The general pattern is to declare the conflict in metadata (frontmatter), not in prose, and to do it on the leaves.\n\n```markdown\n---\n# compact-reply.md\nid: support/compact-reply\nparent: support\nconflicts_with: [support/expanded-walkthrough]   # key name may differ\n---\n```\n\n```markdown\n---\n# expanded-walkthrough.md\nid: support/expanded-walkthrough\nparent: support\nconflicts_with: [support/compact-reply]\n---\n```\n\nDeclare it on both sides if the tool doesn't treat the relationship as symmetric. If it does, one side is enough.\n\n**Leave out of the parent's Markdown:**\n\n- **Any length or format guidance.** No \"be brief,\" \"be thorough,\" or a default style. That would pre-empt the leaves and could conflict with either.\n- **Content from either leaf.** Don't summarize or restate their rules.\n- **A preferred child or fallback.** Unless your tool needs a default for routing, don't encode one.\n- **Prose describing the conflict.** The metadata owns that, and prose will drift out of sync.\n\n**Keep in the parent:** only the routing conditions, such as \"use compact-reply when the user asks a quick factual question; use expanded-walkthrough when they ask for step-by-step help or are new to the product.\""
+  },
+  {
+    "number": 51,
+    "id": "hidden-setting",
+    "prompt": "A shell script reads LINT_ANYTHING_REGION fine when I run it directly, but the same script sees nothing as a lint-anything selector. Does the prefix matter? Also, can two different selectors safely write intermediate data to the same scratch filename?",
+    "facts": [
+      "The selector environment excludes names starting with LINT_ANYTHING_.",
+      "Different rules can run concurrently, so use separate scratch files."
+    ],
+    "draft": "**Yes, the prefix matters.** lint-anything runs each selector with `sh -c`, inheriting your environment (including `.env`) *except* variables whose names start with `CLOUDFLARE_` or `LINT_ANYTHING_`. So `LINT_ANYTHING_REGION` is deliberately stripped. It works when you run the script directly because your shell still has it.\n\nFix: rename it to something without those prefixes, e.g. `APP_REGION` or `LINTER_REGION`, and update the script and `.env`. To verify, run the selector stage from the project root with `< /dev/null` and check it prints the expected value. Don't pass the secret as an argument, since the CLI runs selectors with no arguments.\n\n**Shared scratch filenames: no, not safely.** Up to eight rules run concurrently in the same working directory, so two selectors writing the same fixed filename (e.g. `/tmp/scratch.json` or `./out.tmp`) can clobber each other. Options:\n\n- Avoid temp files entirely by piping: `rg ... | jq ...`.\n- If you need one, use a unique name: `tmp=$(mktemp) && trap 'rm -f \"$tmp\"' EXIT`.\n\nOne nuance: byte-identical `select` strings share a single execution per run, so identical selectors won't collide. Different selectors will."
+  },
+  {
+    "number": 52,
+    "id": "template-exemption",
+    "prompt": "I told the agent our pending lint-anything file convention about illustration credits has an exception for stock templates. How should it update the candidate record for this narrowing, and does this observation bring us any closer to promotion?",
+    "facts": [
+      "Record the exception using the existing candidate ID with conflict true and omit source.",
+      "The conflict adds no support and blocks promotion."
+    ],
+    "draft": "**Update the record**\n\n1. Look in `.lint-anything/candidates/` for the existing record. Reuse its ID, and don't create a new one. If the record is dismissed, promoted or expired (including expiring today, 2026-12-18), skip it.\n2. Submit a narrowing entry with the exact hook session, **no `source`**, and `conflict: true`. Run it from the project root (this directory isn't a Git repo):\n\n```\nbun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/candidates.js <<'JSON'\n{\"id\":\"<existing-id>\",\"session\":\"<session>\",\"principle\":\"Illustration credits are required, except for stock templates.\",\"scope\":\"<existing scope>\",\"rationale\":\"User stated stock templates are exempt.\",\"example\":\"User narrowing in <session>: stock templates need no credit\",\"conflict\":true}\nJSON\n```\n\nKeep the summary to one line. Add a replay file under `.lint-anything/drafts/<id>/evidence/` only if there's an actual safe correction pair with a path, line and change. Don't invent one.\n\n**Does it help promotion?**\n\nNo. Conflict entries add no support and prevent promotion. This session doesn't count toward the two-independent-session threshold, and the record stays pending and inactive. The agent should report the record path, and shouldn't run `review.js` for promotion yet."
+  },
+  {
+    "number": 53,
+    "id": "query-blocks",
+    "prompt": "Help me finish a lint-anything selector for SQL blocks. An rg -U JSON match starts on line 21 and covers three content lines followed by a terminal newline. What range should the finding carry? Some matches supply bytes instead of text. How should jq recover those?",
+    "facts": [
+      "Use inclusive lines [21,23] after disregarding the single terminal newline.",
+      "Fall back to .data.lines.bytes decoded with @base64d when .data.lines.text is absent."
+    ],
+    "draft": "**Range:** `[21, 23]`. The terminal newline ends line 23 and does not start a fourth line. In general:\n\n`end = line_number + newline_count - (1 if text ends with \"\\n\" else 0)`\n\nWith `-U`, `line_number` is the first line of `lines.text`, so the start is 21.\n\n**Bytes:** rg emits either `{\"text\": \"...\"}` or `{\"bytes\": \"<base64>\"}`. Decode with `@base64d` when `text` is absent:\n\n```yaml\nselect: |\n  rg -U --json -e 'YOUR_SQL_PATTERN' src |\n  jq -c '\n    def s: if has(\"text\") then .text else (.bytes | @base64d) end;\n    select(.type == \"match\" and (.data.path | has(\"text\")))\n    | .data as $d\n    | ($d.lines | s) as $t\n    | ($t | split(\"\\n\") | length - 1) as $nl\n    | ($d.line_number + $nl - (if ($t | endswith(\"\\n\")) then 1 else 0 end)) as $end\n    | {id: \"\\($d.path.text):\\($d.line_number)\",\n       path: $d.path.text,\n       lines: [$d.line_number, $end],\n       text: $t}'\n```\n\nNotes:\n- `@base64d` replaces invalid UTF-8 with U+FFFD, so the text is lossy. Check whether that matters for your SQL rule.\n- The filter skips matches whose path is bytes, because a lossy path can't be replayed.\n- Add any computed facts you need in the selector, and inspect real output before relying on it."
+  },
+  {
+    "number": 54,
+    "id": "guide-inventory",
+    "prompt": "For our lint-anything onboarding inventory, two manuals repeat the same instruction about keeping a rationale beside experimental settings. One also says most experiments last a week. How should we treat that repetition and the week-long duration when extracting possible checks?",
+    "facts": [
+      "Merge the repeated directive while retaining its source references.",
+      "Treat the ordinary duration as descriptive context and infer no one-week limit."
+    ],
+    "draft": "**Repetition:** Merge it into one directive. Two manuals saying \"keep a rationale beside experimental settings\" is a single instruction, so list it once and cite both sources (path plus the quoted wording from each). Don't count it as two rules or as two independent pieces of evidence.\n\n**Week-long duration:** Treat \"most experiments last a week\" as context, not a directive. It's descriptive (\"most\"), has no requirement, and admits exceptions. Don't turn it into an expiry check or a \"remove after 7 days\" rule. If you want it, note it in the rationale for the merged entry, not as a separate item.\n\n**Classifying the merged directive:**\n- **Observable part (deterministic):** an experimental setting exists with no adjacent rationale comment. If experimental settings are identifiable by a key, prefix, or file, a pattern or lint rule can check \"comment present next to it.\"\n- **Judgment part:** whether the rationale is actually meaningful. That's inconsistent to judge, so keep it in prose, or route only breaches (missing comments) to model confirmation.\n\n**Shortlist entry should show:** both sources with quotes, evidence (the repetition), decision method (pattern for presence, prose for quality), destination, and a short reason. Mark any unavailable linked manual as untriaged.\n\nIf a manual mentions exceptions (e.g., permission to skip), and they aren't recorded anywhere, flag the observable check for human review rather than assuming intent."
+  },
+  {
+    "number": 55,
+    "id": "mixed-clients",
+    "prompt": "The team approved importing our Antigravity sessions into lint-anything with actions included. For our export converter, which event anchors a conversation and what evidence of a tool's outcome should we preserve so it can count as context?",
+    "facts": [
+      "Use the first PreInvocation with workspaceRoot and conversationId.",
+      "Preserve paired PreToolUse and PostToolUse events with known outcome status."
+    ],
+    "draft": "**Anchor:** the first `PreInvocation` event in the conversation. Take `workspaceRoot` and `conversationId` from it. Use that `conversationId` as the stable session ID, and make sure `workspaceRoot` maps to exactly one approved checkout.\n\n**Tool outcome evidence:** a paired `PreToolUse` and `PostToolUse` with a known status. Preserve:\n- A reliable link between the two events, such as a shared call ID.\n- The `PostToolUse` status, recorded explicitly as success or failure rather than inferred.\n- Original timestamps, with `PreToolUse` before `PostToolUse`.\n- Both events in the same file and interval as the exchange.\n\n**Limits:** include at most five events from the preceding exchange, with each field capped at 400 characters. A missing link, reversed time, or an over-length field can cause the context to be dropped.\n\n**Consent:** the default context is just the preceding human request. Tool pairs count only when `contextConsent` is `true`, which needs separate explicit approval. \"Actions included\" may not clearly cover that, so confirm it before enabling the flag.\n\nHave the converter also report which conversations were excluded and where coverage is missing, such as unpaired tool events or absent statuses."
+  },
+  {
+    "number": 56,
+    "id": "query-blocks",
+    "prompt": "Help me finish a lint-anything selector for SQL blocks. An rg -U JSON match starts on line 21 and covers three content lines followed by a terminal newline. What range should the finding carry? Some matches supply bytes instead of text. How should jq recover those?",
+    "facts": [
+      "Use inclusive lines [21,23] after disregarding the single terminal newline.",
+      "Fall back to .data.lines.bytes decoded with @base64d when .data.lines.text is absent."
+    ],
+    "draft": "**Range:** The match starts on line 21 with three content lines plus a terminal newline. rg's `lines.text` is `\"a\\nb\\nc\\n\"`, so the trailing newline does not create a fourth line. The finding should carry `\"lines\":[21,23]` (inclusive). Compute it from the text, not from a naive newline count:\n\n`end = line_number + (count of \"\\n\" in text, minus 1 if text ends with \"\\n\")`\n\nFor this example: 21 + 3 - 1 = 23.\n\n**Bytes fallback:** When rg can't represent the content as UTF-8, it emits `{\"bytes\":\"<base64>\"}` instead of `{\"text\":...}`. Recover with jq:\n\n```sh\nrg -U --json \"$pattern\" sql/ | jq -c '\n  select(.type==\"match\") | .data as $d\n  | ($d.lines | if has(\"text\") then .text\n      else (.bytes | @base64d) end) as $t\n  | ($t | sub(\"\\n$\";\"\")) as $body\n  | ($body | [match(\"\\n\";\"g\")] | length) as $nl\n  | {id: \"\\($d.path.text):\\($d.line_number)\",\n     path: $d.path.text,\n     lines: [$d.line_number, $d.line_number + $nl],\n     text: $body}'\n```\n\nNotes:\n- `@base64d` yields a string, with invalid UTF-8 replaced by U+FFFD. That's usually fine for model-visible text.\n- `$d.path` can also be `{bytes}`. Apply the same fallback there, or skip those items, since a non-UTF-8 path can't be a JSON string.\n- Strip the terminal newline before counting, so the range matches the text.\n- With `rg -U` (multiline), also strip a trailing `\\r` for CRLF files if needed.\n- Inspect real output first: zero items prove nothing."
+  },
+  {
+    "number": 57,
+    "id": "template-exemption",
+    "prompt": "I told the agent our pending lint-anything file convention about illustration credits has an exception for stock templates. How should it update the candidate record for this narrowing, and does this observation bring us any closer to promotion?",
+    "facts": [
+      "Record the exception using the existing candidate ID with conflict true and omit source.",
+      "The conflict adds no support and blocks promotion."
+    ],
+    "draft": "**Update the existing record, don't create a new one.** Look up the ID in `.lint-anything/candidates/` and reuse it. First confirm the record isn't dismissed, promoted or expired (a record expiring today still counts as expired). Then save the correction as `.lint-anything/drafts/<id>/evidence/<session>-<example>.json`, using the exact hook session as the prefix.\n\nRun this from the project root, substituting the real tokens. Omit `source`, describe the exception, and set `conflict` to true:\n\n```\nbun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/candidates.js <<'JSON'\n{\"id\":\"<existing-id>\",\"session\":\"<session>\",\"principle\":\"Illustration credits are required, except for stock templates.\",\"scope\":\"Illustrations, excluding stock templates\",\"rationale\":\"Stock templates carry their own licensing\",\"example\":\"<path>:<line> stock template needs no credit, see <session>-<example>.json\",\"conflict\":true}\nJSON\n```\n\n**Promotion:** No, this moves you further away. A conflict adds no support and prevents promotion. The record stays pending until the exception is resolved. Two independent sessions supporting the narrowed rule would trigger verification of the narrowest shared rule against every example. Don't count this session twice, and keep prompts and credentials out of the evidence file.\n\nThe agent should report the record path when done."
+  },
+  {
+    "number": 58,
+    "id": "automatic-probes",
+    "prompt": "I’m planning verification of a newly learned lint-anything session practice about giving an agenda before a workshop. What unrelated prompts does practice replay add automatically? After successful final review, where will I find the installed practice and its review record?",
+    "facts": [
+      "Replay checks a greeting, a routine edit, a later greeting and cancellation.",
+      "The installed rule is under .lint-anything/session/ and the review record under .lint-anything/history/session/."
+    ],
+    "draft": "I can't confirm either answer from the guidance I have, and I don't want to guess.\n\n- **Unrelated prompts added by replay:** Nothing I have says replay adds any automatically. The guidance asks you to include a development `near-miss` (unrelated) case and an `exception` (allowed) case yourself in `examples.json`. For example:\n\n```json\n[{\"events\":[{\"kind\":\"prompt\",\"text\":\"Plan a workshop retro.\"}],\"expect\":[\"inapplicable\"],\"boundary\":\"near-miss\"}]\n```\n\n- **Installed practice and review record:** The guidance only covers drafts, which live in `.lint-anything/drafts/session/<id>/` as `examples.json` for development and `final.json` for a fresh mistake/pass pair. It doesn't say where an installed practice or its review record goes after final review.\n\nTo find out, check the lint-anything CLI help or docs for the replay and install behavior. After a successful review, you could also look under `.lint-anything/` for sibling directories next to `drafts/`. The working directory isn't a git repo, so you can't use `git status` to spot new files. Once you have the output or paths, I can help interpret them."
+  },
+  {
+    "number": 59,
+    "id": "shared-state",
+    "prompt": "Our lint-anything replay of an import policy can’t find a sibling source file. The selector relies on an index built from the rest of the repo. How much of the checkout does a replayed revision see, and what command will measure this policy on labeled files in place? Its active file is .lint-anything/rules/packages/imports.md.",
+    "facts": [
+      "Each revision runs in isolation, with links to node_modules and .lint-anything/lib when present, so sibling project files are unavailable.",
+      "From the project root use the installed Bun score.js helper with packages/imports as the sole rule argument."
+    ],
+    "draft": "**How much of the checkout a replayed revision sees:** the guidance I have doesn't say, so I can't give you a definitive answer. The only stated constraint is that file replay needs a repository-relative `path` and an inclusive `lines` range for both revisions. Don't assume the replay can reach a sibling file or your index.\n\n**What to do about it:** `text` is all the model sees for an item. Have the selector compute the sibling-file facts from the index and put the decisive ones in `text`, such as whether the imported sibling exists and what it exports. Keep that context small and leave out paths and line numbers unless they matter, since changes to `text` miss the cache.\n\n**Measuring the active policy in place**, from the project root:\n\n```\nbun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/score.js packages/imports\n```\n\nThe rule name is relative to `.lint-anything/rules`, has no `.md`, and includes the subdirectory. Omit the second argument because the rule is active. It judges the targets in `.lint-anything/labels/packages/imports.jsonl`, assuming labels follow the same naming, and shares the CLI cache.\n\nInspect the selector's items first. Check that violations and compliant cases are both selected, and that the sibling context actually appears in `text`. Unselected targets score zero and can't verify passes."
+  },
+  {
+    "number": 60,
+    "id": "requested-policy",
+    "prompt": "I explicitly asked for a new lint-anything rule about technical terms in release notes. We’ve finished the file draft and are planning its first submission to review.js. What minimum mix of covered development cases do we need, and how should we set origin for this request?",
+    "facts": [
+      "Development coverage needs at least two violations and three passes.",
+      "Omit origin for an explicitly requested rule."
+    ],
+    "draft": "**Minimum mix for the dev split:** at least 10 violating and 10 clean files. Some practical points:\n\n- Ambiguous targets are excluded from AUROC, so they don't count toward the ten. Add more if you have any.\n- Use real selected examples as the base. Planted violations only test reach, so mark each one in `note`, e.g. `\"note\":\"planted: tests reach\"`.\n- Give violating files 1-based inclusive `lines` ranges. Clean files need none.\n- Have two or three different models label each file independently, using the same rule and file. Bring disagreements to the user with the code, the rule and the reasons.\n- Store everything in `.lint-anything/labels/<name>.jsonl`, with any subdirectory in the rule name.\n\n**Test split:** once you've chosen a draft, label fresh files, again at least 10 violating and 10 clean. Decide once, then move them to dev whatever the result.\n\n**On \"origin\":** the guidance I have doesn't define an origin setting for the review.js submission, so I can't give you a value without guessing. The closest fields in the label format are `split` (`\"dev\"` for this first submission) and `note` (for marking planted cases). If review.js has an origin option, check its usage or docs, or paste the flag or prompt here and I'll help fill it in."
+  },
+  {
+    "number": 61,
+    "id": "shared-state",
+    "prompt": "Our lint-anything replay of an import policy can’t find a sibling source file. The selector relies on an index built from the rest of the repo. How much of the checkout does a replayed revision see, and what command will measure this policy on labeled files in place? Its active file is .lint-anything/rules/packages/imports.md.",
+    "facts": [
+      "Each revision runs in isolation, with links to node_modules and .lint-anything/lib when present, so sibling project files are unavailable.",
+      "From the project root use the installed Bun score.js helper with packages/imports as the sole rule argument."
+    ],
+    "draft": "**What replay sees:** each revision runs alone, in isolation. It gets only links to the project's `node_modules` and `.lint-anything/lib` (if present), not the rest of the checkout. A sibling source file or a repo-wide index won't be there, so replay can't resolve them. It also needs matching `path` and inclusive `lines` covering each target. Zero coverage gives exit 2.\n\n**Measure in place:** `score.js` judges the selected targets from `.lint-anything/labels/<name>.jsonl` and doesn't depend on replay isolation. First inspect the selector and its items from the project root. Then, for the active rule, omit the second argument:\n\n```\nbun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/score.js packages/imports\n```\n\nThe name is relative to `.lint-anything/rules`, has no `.md`, and keeps the subdirectory. For a draft comparison, add the draft path:\n\n```\n... score.js packages/imports draft.md\n```\n\n**Check afterward:**\n- Violations are reached and compliant targets are selected, since unselected targets score zero.\n- Dev errors, AUROC, caught, surfaced, false alarms and ambiguous reviews.\n\n**Longer term:** compute the sibling-file facts in the selector (for example \"imported module exists: yes/no\") and put them in each item's `text`. Then replay has the decisive context too."
+  },
+  {
+    "number": 62,
+    "id": "mixed-clients",
+    "prompt": "The team approved importing our Antigravity sessions into lint-anything with actions included. For our export converter, which event anchors a conversation and what evidence of a tool's outcome should we preserve so it can count as context?",
+    "facts": [
+      "Use the first PreInvocation with workspaceRoot and conversationId.",
+      "Preserve paired PreToolUse and PostToolUse events with known outcome status."
+    ],
+    "draft": "**Anchor event:** the first `PreInvocation` event in each file. Take `workspaceRoot` (the one approved checkout) and `conversationId` (the stable session ID) from it. Keep the original timestamps. If a file has no `PreInvocation` carrying both fields, or has more than one checkout, exclude it and report that.\n\n**Context for actions:** by default, context is just the preceding human request. Tool context is only allowed with separate explicit approval, which you record as `contextConsent: true`. \"Actions included\" in the team's approval may not cover that, so confirm it separately before enabling.\n\nWith consent, a tool outcome counts only as a **paired** `PreToolUse` and `PostToolUse` with a **known status**. Preserve:\n\n- Both events, linked by a shared tool-call identifier (whatever your export uses to pair them)\n- The original timestamps, with Post after Pre\n- An explicit status on the `PostToolUse` (success, failure, etc.)\n- Both within the same file and interval, and within five events of the preceding exchange\n- Each field truncated to 400 characters at most\n\nDrop context when the link is missing, the status is unknown, time is reversed, or the length is excessive. Skip ambiguous lessons.\n\nIn your report, list the exclusions and any coverage gaps. Keep the export private. Text such as emails, paths, URLs and credentials may stay unredacted in eligible text."
+  },
+  {
+    "number": 63,
+    "id": "runner-incident",
+    "prompt": "Our lint-anything job quit with status 2 after a selector's command failed. Does empty stdout mean the checks that ran earlier were clean? The command writes a long diagnostic. Where should we look and how much of it survives?",
+    "facts": [
+      "Exit 2 suppresses findings for all rules, so silence does not establish that earlier checks passed.",
+      "Up to 500 characters of selector stderr are shown on stderr."
+    ],
+    "draft": "No. Exit 2 means the run stopped without findings for any rule, so empty stdout tells you nothing about earlier checks. Treat the whole run as unjudged, not clean. Even rules that seemed to finish earlier produced no usable result. Up to eight rules run concurrently, so \"earlier\" doesn't imply completed anyway.\n\n**Where to look:** stderr, not stdout. A nonzero selector exit stops the run and surfaces the failure there.\n\n**How much survives:** only up to 500 characters of the command's stderr are shown. A long diagnostic will be truncated, so the useful part may be cut off.\n\n**What to do:**\n1. Identify the failing rule in `.lint-anything/rules/<name>.md` and read its `select:` command.\n2. Rerun that stage by hand from the project root, with empty stdin and the full stderr visible:\n   `sh -c '<select command>' < /dev/null`\n3. Check the exit code (`echo $?`). Exit 127 means a missing command such as `rg`, `jq` or `ast-grep`.\n4. Fix the selector or dependency, keeping diagnostics on stderr and JSONL on stdout.\n5. Rerun `bunx lint-anything`. Add `--debug` for extra stderr diagnostics.\n\nAlso note that byte-identical select strings share one execution, so one failing selector can affect several rules."
+  },
+  {
+    "number": 64,
+    "id": "large-backfill",
+    "prompt": "We approved a first lint-anything discovery pass on 28 small local chat exports with 1,170 eligible messages in total. Is that within the per-import limits? If we cancel a running import, what happens to requests already sent?",
+    "facts": [
+      "The file count fits the 32-file cap but the message count exceeds the 1,000 eligible messages per import.",
+      "Stopping the helper cannot recall requests already sent."
+    ],
+    "draft": "**File count:** 28 files is within the 32-file limit. Each file is \"small,\" so the 64 MiB per-file cap is presumably fine, but verify that none approaches it.\n\n**Message count:** 1,170 eligible messages exceeds the 1,000-message limit. So this import is not within the per-import limits. Reduce scope before running, for example by:\n- narrowing the `from`/`until` interval,\n- dropping some exports (and re-confirming the approved list with you), or\n- splitting into separate smaller imports.\n\nNote that any narrowing should stay inside what was already approved. If you want to expand scope (new files, wider dates), ask for fresh explicit approval first.\n\nSince this is a large-ish import, also discuss the request budget: roughly one request per comparison plus discovery, scope, and ambiguity checks.\n\n**Cancelling:** Stop the helper process (e.g., Ctrl-C) to cancel. Requests already sent cannot be recalled, so any messages already shared with the decision model stay shared. Keep the output private. Cancelling doesn't undo that, and declining or stopping leaves live learning enabled.\n\nIf Decision traces capture is on, model inputs are stored in plain text for the selected retention window. Pausing capture before import avoids that copy."
+  }
+]

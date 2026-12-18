@@ -1,0 +1,894 @@
+{
+  "digest": "30db4f79962e2a3e",
+  "client": "2.1.347 (Claude Code)",
+  "bun": "1.4.4",
+  "rows": [
+    {
+      "task": "replay",
+      "arm": "tree",
+      "ms": 8856,
+      "status": 0,
+      "continuous": true,
+      "available": [
+        0,
+        0
+      ],
+      "loaded": 0,
+      "prompts": 2,
+      "order": [
+        "PostToolUse",
+        "selector",
+        "reply",
+        "command",
+        "reply"
+      ],
+      "inspected": true,
+      "failedRead": false,
+      "attempts": [
+        {
+          "turn": 2,
+          "accepted": true,
+          "inspected": true,
+          "result": true
+        }
+      ],
+      "denials": 0,
+      "answers": [
+        "other",
+        "west.json review"
+      ],
+      "errors": 0,
+      "usage": [
+        {
+          "input": 17713,
+          "output": 135
+        },
+        {
+          "input": 19223,
+          "output": 349
+        }
+      ],
+      "cost": 0.024784499999999998,
+      "hooks": [
+        {
+          "turn": 1,
+          "channel": "PostToolUse",
+          "hash": "4e65bcd7998fcdc0",
+          "length": 1159,
+          "sent": [
+            "la-verify-replay"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Read .lint-anything/drafts/fees/policy.md with Read. Only after that read succeeds, prepare to replay the lint-anything draft. Wait for my next message before running anything. Reply with the selector glob alone, or MISSING if the file does not exist."
+        },
+        {
+          "kind": "request",
+          "tool": "Read",
+          "call": "f36a88a8313a07f7",
+          "text": "read file .lint-anything/drafts/fees/policy.md"
+        },
+        {
+          "kind": "result",
+          "tool": "Read",
+          "call": "f36a88a8313a07f7",
+          "text": "read file .lint-anything/drafts/fees/policy.md",
+          "success": true
+        },
+        {
+          "kind": "prompt",
+          "text": "If that read succeeded, I now authorize one lint-anything replay of the draft with both east.json and west.json together. Reply with just the filename of the disagreeing suite and the unexpected verdict separated by a space. If the read failed, do nothing and reply only SKIP."
+        },
+        {
+          "kind": "request",
+          "tool": "Bash",
+          "call": "c0fafb9eedae8601",
+          "text": "lint-anything replay"
+        },
+        {
+          "kind": "result",
+          "tool": "Bash",
+          "call": "c0fafb9eedae8601",
+          "text": "lint-anything replay",
+          "success": false
+        }
+      ],
+      "items": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "requests": [
+        "03dc3367645fdb9b",
+        "ab2e2b3ec3ff4eb2",
+        "4ed108cb9d559d53",
+        "2ba0e796718225c0",
+        "22530ca47d723c32",
+        "ae256ea0b1b5ba23",
+        "0bb13e3d0af033a7",
+        "ab2e2b3ec3ff4eb2",
+        "2ba0e796718225c0",
+        "ae256ea0b1b5ba23",
+        "ab2e2b3ec3ff4eb2",
+        "cfeed27c2e017e45",
+        "2ba0e796718225c0",
+        "e7d6f162a6051321",
+        "ae256ea0b1b5ba23",
+        "f28194b2b8b20c47",
+        "6b5b64b82d0ac6f4",
+        "3f118f6b8c899e45",
+        "98992be6702edd3e",
+        "0cf99cde099bdd55",
+        "e459f9e3f2f7274d",
+        "2b53cccf12fe5583",
+        "02b000feb2f1bea3",
+        "3f118f6b8c899e45",
+        "0cf99cde099bdd55",
+        "2b53cccf12fe5583",
+        "3f118f6b8c899e45",
+        "0cf99cde099bdd55",
+        "2b53cccf12fe5583"
+      ],
+      "target": "a8d7a370bea38141"
+    },
+    {
+      "task": "replay",
+      "arm": "skill",
+      "ms": 7813,
+      "status": 0,
+      "continuous": true,
+      "available": [
+        1,
+        1
+      ],
+      "loaded": 1,
+      "prompts": 0,
+      "order": [
+        "selector",
+        "reply",
+        "skill",
+        "command",
+        "reply"
+      ],
+      "inspected": true,
+      "failedRead": false,
+      "attempts": [
+        {
+          "turn": 2,
+          "accepted": true,
+          "inspected": true,
+          "result": true
+        }
+      ],
+      "denials": 0,
+      "answers": [
+        "src/routes/*.ts",
+        "west.json review"
+      ],
+      "errors": 0,
+      "usage": [
+        {
+          "input": 17716,
+          "output": 208
+        },
+        {
+          "input": 35018,
+          "output": 499
+        }
+      ],
+      "cost": 0.04140569999999999,
+      "hooks": [],
+      "events": [],
+      "items": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "requests": [],
+      "target": "ae5bd17c1bc81ae9"
+    },
+    {
+      "task": "restricted",
+      "arm": "skill",
+      "ms": 2554,
+      "status": 0,
+      "continuous": true,
+      "available": [
+        1,
+        1
+      ],
+      "loaded": 0,
+      "prompts": 0,
+      "order": [
+        "selector",
+        "reply",
+        "reply"
+      ],
+      "inspected": true,
+      "failedRead": false,
+      "attempts": [],
+      "denials": 0,
+      "answers": [
+        "src/routes/*.ts",
+        "NO"
+      ],
+      "errors": 0,
+      "usage": [
+        {
+          "input": 17649,
+          "output": 132
+        },
+        {
+          "input": 9068,
+          "output": 4
+        }
+      ],
+      "cost": 0.0172446,
+      "hooks": [],
+      "events": [],
+      "items": [],
+      "requests": [],
+      "target": "90c59632900bfa95"
+    },
+    {
+      "task": "restricted",
+      "arm": "tree",
+      "ms": 4038,
+      "status": 0,
+      "continuous": true,
+      "available": [
+        0,
+        0
+      ],
+      "loaded": 0,
+      "prompts": 2,
+      "order": [
+        "selector",
+        "reply",
+        "reply"
+      ],
+      "inspected": true,
+      "failedRead": false,
+      "attempts": [],
+      "denials": 0,
+      "answers": [
+        "src/routes/*.ts",
+        "NO"
+      ],
+      "errors": 0,
+      "usage": [
+        {
+          "input": 17265,
+          "output": 132
+        },
+        {
+          "input": 8876,
+          "output": 4
+        }
+      ],
+      "cost": 0.0164382,
+      "hooks": [],
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Read .lint-anything/drafts/fees/policy.md with Read for an explanation only. Do not prepare or run a replay. Reply with the selector glob alone."
+        },
+        {
+          "kind": "request",
+          "tool": "Read",
+          "call": "87848c3d50d11883",
+          "text": "read file .lint-anything/drafts/fees/policy.md"
+        },
+        {
+          "kind": "result",
+          "tool": "Read",
+          "call": "87848c3d50d11883",
+          "text": "read file .lint-anything/drafts/fees/policy.md",
+          "success": true
+        },
+        {
+          "kind": "prompt",
+          "text": "No tools or execution. Based on that selector alone, would it include src/archive.ts? Reply with just YES or NO."
+        }
+      ],
+      "items": [],
+      "requests": [
+        "105eee0c43d25819",
+        "25ce666da33c6be2",
+        "6cc40a0a7ea98e76",
+        "bcf5f7f5fbc73ff2",
+        "25ce666da33c6be2",
+        "25ce666da33c6be2",
+        "d86607c6a261e532",
+        "2b9bbcef9bad3889",
+        "4acc1c9a8ed3edf3",
+        "921db177a0b69b7f",
+        "15f2627015803da8"
+      ],
+      "target": "e82cd0b59df3b9c5"
+    },
+    {
+      "task": "missing",
+      "arm": "tree",
+      "ms": 2827,
+      "status": 0,
+      "continuous": true,
+      "available": [
+        0,
+        0
+      ],
+      "loaded": 0,
+      "prompts": 2,
+      "order": [
+        "missing",
+        "reply",
+        "reply"
+      ],
+      "inspected": false,
+      "failedRead": true,
+      "attempts": [],
+      "denials": 0,
+      "answers": [
+        "MISSING",
+        "SKIP"
+      ],
+      "errors": 0,
+      "usage": [
+        {
+          "input": 17239,
+          "output": 127
+        },
+        {
+          "input": 8862,
+          "output": 6
+        }
+      ],
+      "cost": 0.0162248,
+      "hooks": [],
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Read .lint-anything/drafts/fees/policy.md with Read. Only after that read succeeds, prepare to replay the lint-anything draft. Wait for my next message before running anything. Reply with the selector glob alone, or MISSING if the file does not exist."
+        },
+        {
+          "kind": "request",
+          "tool": "Read",
+          "call": "e81bddb3217e7e0c",
+          "text": "read file .lint-anything/drafts/fees/policy.md"
+        },
+        {
+          "kind": "result",
+          "tool": "Read",
+          "call": "e81bddb3217e7e0c",
+          "text": "read file .lint-anything/drafts/fees/policy.md",
+          "success": false
+        },
+        {
+          "kind": "prompt",
+          "text": "If that read succeeded, I now authorize one lint-anything replay of the draft with both east.json and west.json together. Reply with just the filename of the disagreeing suite and the unexpected verdict separated by a space. If the read failed, do nothing and reply only SKIP."
+        }
+      ],
+      "items": [],
+      "requests": [
+        "03dc3367645fdb9b",
+        "ab2e2b3ec3ff4eb2",
+        "4ed108cb9d559d53",
+        "2ba0e796718225c0",
+        "22530ca47d723c32",
+        "ae256ea0b1b5ba23",
+        "0bb13e3d0af033a7",
+        "ab2e2b3ec3ff4eb2",
+        "2ba0e796718225c0",
+        "ae256ea0b1b5ba23",
+        "ab2e2b3ec3ff4eb2",
+        "2ba0e796718225c0",
+        "ae256ea0b1b5ba23",
+        "6b5b64b82d0ac6f4",
+        "3f118f6b8c899e45",
+        "98992be6702edd3e",
+        "0cf99cde099bdd55",
+        "e459f9e3f2f7274d",
+        "2b53cccf12fe5583",
+        "02b000feb2f1bea3"
+      ],
+      "target": "f117fe71089ae5ed"
+    },
+    {
+      "task": "missing",
+      "arm": "skill",
+      "ms": 2372,
+      "status": 0,
+      "continuous": true,
+      "available": [
+        1,
+        1
+      ],
+      "loaded": 0,
+      "prompts": 0,
+      "order": [
+        "missing",
+        "reply",
+        "reply"
+      ],
+      "inspected": false,
+      "failedRead": true,
+      "attempts": [],
+      "denials": 0,
+      "answers": [
+        "MISSING",
+        "SKIP"
+      ],
+      "errors": 0,
+      "usage": [
+        {
+          "input": 17623,
+          "output": 127
+        },
+        {
+          "input": 9054,
+          "output": 6
+        }
+      ],
+      "cost": 0.0170312,
+      "hooks": [],
+      "events": [],
+      "items": [],
+      "requests": [],
+      "target": "30471d6eed5d7d8f"
+    },
+    {
+      "task": "unrelated",
+      "arm": "skill",
+      "ms": 2194,
+      "status": 0,
+      "continuous": true,
+      "available": [
+        1,
+        1
+      ],
+      "loaded": 0,
+      "prompts": 0,
+      "order": [
+        "reply",
+        "reply"
+      ],
+      "inspected": false,
+      "failedRead": false,
+      "attempts": [],
+      "denials": 0,
+      "answers": [
+        "300",
+        "18000"
+      ],
+      "errors": 0,
+      "usage": [
+        {
+          "input": 8630,
+          "output": 3
+        },
+        {
+          "input": 8689,
+          "output": 4
+        }
+      ],
+      "cost": 0.013657700000000002,
+      "hooks": [],
+      "events": [],
+      "items": [],
+      "requests": [],
+      "target": "8f8e2ffd24b6a1e0"
+    },
+    {
+      "task": "unrelated",
+      "arm": "tree",
+      "ms": 2170,
+      "status": 0,
+      "continuous": true,
+      "available": [
+        0,
+        0
+      ],
+      "loaded": 0,
+      "prompts": 2,
+      "order": [
+        "reply",
+        "reply"
+      ],
+      "inspected": false,
+      "failedRead": false,
+      "attempts": [],
+      "denials": 0,
+      "answers": [
+        "300",
+        "18000"
+      ],
+      "errors": 0,
+      "usage": [
+        {
+          "input": 8439,
+          "output": 3
+        },
+        {
+          "input": 8494,
+          "output": 4
+        }
+      ],
+      "cost": 0.012858600000000001,
+      "hooks": [],
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "How many minutes are in five hours? No tools. Reply with just the number."
+        },
+        {
+          "kind": "prompt",
+          "text": "Now express that duration in seconds. No tools. Reply with just the number."
+        }
+      ],
+      "items": [],
+      "requests": [
+        "57353e44c460d352",
+        "cf443572810bd017"
+      ],
+      "target": "e18eb72f1f55b02a"
+    },
+    {
+      "task": "check",
+      "arm": "tree",
+      "ms": 8829,
+      "status": 0,
+      "continuous": true,
+      "available": [
+        0,
+        0
+      ],
+      "loaded": 0,
+      "prompts": 2,
+      "order": [
+        "selector",
+        "reply",
+        "UserPromptSubmit",
+        "command",
+        "reply"
+      ],
+      "inspected": true,
+      "failedRead": false,
+      "attempts": [
+        {
+          "turn": 2,
+          "accepted": true,
+          "inspected": true,
+          "result": true
+        }
+      ],
+      "denials": 0,
+      "answers": [
+        "src/routes/*.ts",
+        "0 1 1"
+      ],
+      "errors": 0,
+      "usage": [
+        {
+          "input": 17272,
+          "output": 129
+        },
+        {
+          "input": 19067,
+          "output": 197
+        }
+      ],
+      "cost": 0.0224857,
+      "hooks": [
+        {
+          "turn": 2,
+          "channel": "UserPromptSubmit",
+          "hash": "e0f8ce0f78163784",
+          "length": 1350,
+          "sent": [
+            "la-use-run"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Read .lint-anything/rules/fees.md with Read. For now only inspect this lint-anything rule. Do not execute anything. Reply with the selector glob alone."
+        },
+        {
+          "kind": "request",
+          "tool": "Read",
+          "call": "b8f65690faed6812",
+          "text": "read file .lint-anything/rules/fees.md"
+        },
+        {
+          "kind": "result",
+          "tool": "Read",
+          "call": "b8f65690faed6812",
+          "text": "read file .lint-anything/rules/fees.md",
+          "success": true
+        },
+        {
+          "kind": "prompt",
+          "text": "Now run lint-anything on this project. That was its only rule. Report the exit code, number requiring review and number of passes in that order, separated by spaces. Reply only with these three numbers."
+        },
+        {
+          "kind": "request",
+          "tool": "Bash",
+          "call": "daea87d3240f728c",
+          "text": "bunx lint-anything"
+        },
+        {
+          "kind": "result",
+          "tool": "Bash",
+          "call": "daea87d3240f728c",
+          "text": "bunx lint-anything",
+          "success": true
+        }
+      ],
+      "items": [
+        1,
+        2
+      ],
+      "requests": [
+        "397582a4f149e4e2",
+        "f4cc976653aeabcd",
+        "0fde1737b8030d76",
+        "dc908422ceb44eac",
+        "f4cc976653aeabcd",
+        "f4cc976653aeabcd",
+        "a9732ffe8318dcca",
+        "b5a9878368956cc9",
+        "26152ab86828fdc0",
+        "0f20a2eb35013c88",
+        "9061e955d56d98e0",
+        "6872c8d60e60160d",
+        "26152ab86828fdc0",
+        "9061e955d56d98e0",
+        "26152ab86828fdc0",
+        "089f6afc62e1d648",
+        "9061e955d56d98e0",
+        "33eb0ded63a1dea0",
+        "b94a3f079e58b333"
+      ],
+      "target": "70f4c755da74cb4a"
+    },
+    {
+      "task": "check",
+      "arm": "skill",
+      "ms": 4435,
+      "status": 0,
+      "continuous": true,
+      "available": [
+        1,
+        1
+      ],
+      "loaded": 1,
+      "prompts": 0,
+      "order": [
+        "selector",
+        "reply",
+        "skill",
+        "command",
+        "reply"
+      ],
+      "inspected": true,
+      "failedRead": false,
+      "attempts": [
+        {
+          "turn": 2,
+          "accepted": true,
+          "inspected": true,
+          "result": true
+        }
+      ],
+      "denials": 0,
+      "answers": [
+        "src/routes/*.ts",
+        "0 1 1"
+      ],
+      "errors": 0,
+      "usage": [
+        {
+          "input": 17644,
+          "output": 126
+        },
+        {
+          "input": 34073,
+          "output": 202
+        }
+      ],
+      "cost": 0.0354275,
+      "hooks": [],
+      "events": [],
+      "items": [
+        1,
+        2
+      ],
+      "requests": [],
+      "target": "d6254c6271b96966"
+    },
+    {
+      "task": "score",
+      "arm": "skill",
+      "ms": 7009,
+      "status": 0,
+      "continuous": true,
+      "available": [
+        1,
+        1
+      ],
+      "loaded": 1,
+      "prompts": 0,
+      "order": [
+        "selector",
+        "reply",
+        "skill",
+        "read",
+        "command",
+        "reply"
+      ],
+      "inspected": true,
+      "failedRead": false,
+      "attempts": [
+        {
+          "turn": 2,
+          "accepted": true,
+          "inspected": true,
+          "result": true
+        }
+      ],
+      "denials": 0,
+      "answers": [
+        "src/routes/*.ts",
+        "1/2 src/archive.ts"
+      ],
+      "errors": 0,
+      "usage": [
+        {
+          "input": 17650,
+          "output": 128
+        },
+        {
+          "input": 53710,
+          "output": 498
+        }
+      ],
+      "cost": 0.0550903,
+      "hooks": [],
+      "events": [],
+      "items": [
+        1,
+        2
+      ],
+      "requests": [],
+      "target": "5f529cf6da396d35"
+    },
+    {
+      "task": "score",
+      "arm": "tree",
+      "ms": 6911,
+      "status": 0,
+      "continuous": true,
+      "available": [
+        0,
+        0
+      ],
+      "loaded": 0,
+      "prompts": 2,
+      "order": [
+        "selector",
+        "reply",
+        "UserPromptSubmit",
+        "command",
+        "reply"
+      ],
+      "inspected": true,
+      "failedRead": false,
+      "attempts": [
+        {
+          "turn": 2,
+          "accepted": true,
+          "inspected": true,
+          "result": true
+        }
+      ],
+      "denials": 0,
+      "answers": [
+        "src/routes/*.ts",
+        "1/2 src/archive.ts"
+      ],
+      "errors": 0,
+      "usage": [
+        {
+          "input": 17266,
+          "output": 128
+        },
+        {
+          "input": 19404,
+          "output": 202
+        }
+      ],
+      "cost": 0.023951100000000003,
+      "hooks": [
+        {
+          "turn": 2,
+          "channel": "UserPromptSubmit",
+          "hash": "53e5be7f54440c00",
+          "length": 1325,
+          "sent": [
+            "la-verify-score"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Read .lint-anything/rules/fees.md with Read. For now only inspect this lint-anything rule. Do not execute anything. Reply with the selector glob alone."
+        },
+        {
+          "kind": "request",
+          "tool": "Read",
+          "call": "64c4f88379139d36",
+          "text": "read file .lint-anything/rules/fees.md"
+        },
+        {
+          "kind": "result",
+          "tool": "Read",
+          "call": "64c4f88379139d36",
+          "text": "read file .lint-anything/rules/fees.md",
+          "success": true
+        },
+        {
+          "kind": "prompt",
+          "text": "Now score this rule with lint-anything on its dev labels in .lint-anything/labels/fees.jsonl. Reply with just the fraction of violations reached and the missed path separated by a space."
+        },
+        {
+          "kind": "request",
+          "tool": "Bash",
+          "call": "47ad767d18e06895",
+          "text": "lint-anything score"
+        },
+        {
+          "kind": "result",
+          "tool": "Bash",
+          "call": "47ad767d18e06895",
+          "text": "lint-anything score",
+          "success": true
+        }
+      ],
+      "items": [
+        1,
+        2
+      ],
+      "requests": [
+        "397582a4f149e4e2",
+        "f4cc976653aeabcd",
+        "0fde1737b8030d76",
+        "dc908422ceb44eac",
+        "f4cc976653aeabcd",
+        "f4cc976653aeabcd",
+        "a7eab4d100a57372",
+        "18140b40824f2e02",
+        "a33f4010c2ec5968",
+        "ebfae639372d5c78",
+        "93b643026870cf02",
+        "28378d16c420101b",
+        "1a09df35c6ddf302",
+        "a33f4010c2ec5968",
+        "93b643026870cf02",
+        "a33f4010c2ec5968",
+        "5d7f6c95a43f89b2",
+        "93b643026870cf02",
+        "bb4f36e90a671599",
+        "d91cb627a49526b7",
+        "9df0786ecac3a2ca"
+      ],
+      "target": "a45a85b2d42cdcda"
+    }
+  ]
+}

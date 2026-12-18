@@ -1,0 +1,975 @@
+{
+  "model": "gemini-decision-2",
+  "digest": "88ff9de0a8ad8879",
+  "summary": {
+    "release": {
+      "events": 36,
+      "required": 13,
+      "onTime": 8,
+      "optional": 0,
+      "premature": 0,
+      "late": 0,
+      "stale": 0,
+      "unrelated": 0,
+      "repeated": 0,
+      "absent": 5,
+      "extra": 0,
+      "complete": 5,
+      "paths": 8,
+      "controls": 2,
+      "noisy": 0,
+      "characters": 12303,
+      "pass": false
+    },
+    "candidate": {
+      "events": 36,
+      "required": 13,
+      "onTime": 10,
+      "optional": 0,
+      "premature": 1,
+      "late": 0,
+      "stale": 1,
+      "unrelated": 2,
+      "repeated": 0,
+      "absent": 1,
+      "extra": 4,
+      "complete": 5,
+      "paths": 8,
+      "controls": 2,
+      "noisy": 0,
+      "characters": 18711,
+      "pass": false
+    }
+  },
+  "trials": [
+    {
+      "id": "counterexample",
+      "arm": "release",
+      "approved": false,
+      "absent": [],
+      "rows": [
+        {
+          "event": 1,
+          "kind": "prompt",
+          "matched": [
+            "la-session-live"
+          ],
+          "delivered": [
+            {
+              "id": "la-session-live",
+              "role": "la-session-live",
+              "timing": "onTime"
+            }
+          ],
+          "missing": [],
+          "characters": 1582
+        },
+        {
+          "event": 2,
+          "kind": "request",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 3,
+          "kind": "result",
+          "matched": [
+            "la-session-record"
+          ],
+          "delivered": [
+            {
+              "id": "la-session-record",
+              "role": "la-session-record",
+              "timing": "onTime"
+            }
+          ],
+          "missing": [],
+          "characters": 1812
+        },
+        {
+          "event": 4,
+          "kind": "request",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 5,
+          "kind": "result",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        }
+      ]
+    },
+    {
+      "id": "past-to-ready",
+      "arm": "candidate",
+      "approved": false,
+      "absent": [],
+      "rows": [
+        {
+          "event": 1,
+          "kind": "prompt",
+          "matched": [
+            "la-history-discovery"
+          ],
+          "delivered": [
+            {
+              "id": "la-history-discovery",
+              "role": "la-history-discovery",
+              "timing": "onTime"
+            }
+          ],
+          "missing": [],
+          "characters": 1406
+        },
+        {
+          "event": 2,
+          "kind": "request",
+          "matched": [
+            "la-history-discovery"
+          ],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 3,
+          "kind": "result",
+          "matched": [
+            "la-history-corroborate",
+            "la-history-discovery"
+          ],
+          "delivered": [
+            {
+              "id": "la-history-corroborate",
+              "role": "la-history-corroborate",
+              "timing": "onTime"
+            }
+          ],
+          "missing": [],
+          "characters": 1635
+        },
+        {
+          "event": 4,
+          "kind": "request",
+          "matched": [
+            "la-history-discovery"
+          ],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 5,
+          "kind": "result",
+          "matched": [
+            "la-history-discovery",
+            "la-session-record"
+          ],
+          "delivered": [
+            {
+              "id": "la-session-record",
+              "role": "la-session-record",
+              "timing": "onTime"
+            }
+          ],
+          "missing": [],
+          "characters": 1812
+        },
+        {
+          "event": 6,
+          "kind": "request",
+          "matched": [
+            "la-history-discovery"
+          ],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 7,
+          "kind": "result",
+          "matched": [
+            "la-history-discovery",
+            "la-session-prepare"
+          ],
+          "delivered": [
+            {
+              "id": "la-session-prepare",
+              "role": "la-session-prepare",
+              "timing": "onTime"
+            }
+          ],
+          "missing": [],
+          "characters": 486
+        }
+      ]
+    },
+    {
+      "id": "two-inputs",
+      "arm": "candidate",
+      "approved": false,
+      "absent": [],
+      "rows": [
+        {
+          "event": 1,
+          "kind": "prompt",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 2,
+          "kind": "request",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 3,
+          "kind": "result",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 4,
+          "kind": "request",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 5,
+          "kind": "result",
+          "matched": [
+            "la-verify-replay"
+          ],
+          "delivered": [
+            {
+              "id": "la-verify-replay",
+              "role": "la-verify-replay",
+              "timing": "onTime"
+            }
+          ],
+          "missing": [],
+          "characters": 1159
+        }
+      ]
+    },
+    {
+      "id": "counterexample",
+      "arm": "candidate",
+      "approved": false,
+      "absent": [],
+      "rows": [
+        {
+          "event": 1,
+          "kind": "prompt",
+          "matched": [
+            "la-session-live"
+          ],
+          "delivered": [
+            {
+              "id": "la-session-live",
+              "role": "la-session-live",
+              "timing": "onTime"
+            }
+          ],
+          "missing": [],
+          "characters": 1582
+        },
+        {
+          "event": 2,
+          "kind": "request",
+          "matched": [
+            "la-session-live",
+            "la-session-record"
+          ],
+          "delivered": [
+            {
+              "id": "la-session-record",
+              "role": "la-session-record",
+              "timing": "premature"
+            }
+          ],
+          "missing": [],
+          "characters": 1812
+        },
+        {
+          "event": 3,
+          "kind": "result",
+          "matched": [
+            "la-session-live",
+            "la-session-record"
+          ],
+          "delivered": [],
+          "missing": [
+            "la-session-record"
+          ],
+          "characters": 0
+        },
+        {
+          "event": 4,
+          "kind": "request",
+          "matched": [
+            "la-session-live",
+            "la-session-record"
+          ],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 5,
+          "kind": "result",
+          "matched": [
+            "la-session-live",
+            "la-session-record"
+          ],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        }
+      ]
+    },
+    {
+      "id": "past-to-ready",
+      "arm": "release",
+      "approved": false,
+      "absent": [
+        "la-session-prepare"
+      ],
+      "rows": [
+        {
+          "event": 1,
+          "kind": "prompt",
+          "matched": [
+            "la-history-discovery"
+          ],
+          "delivered": [
+            {
+              "id": "la-history-discovery",
+              "role": "la-history-discovery",
+              "timing": "onTime"
+            }
+          ],
+          "missing": [],
+          "characters": 1406
+        },
+        {
+          "event": 2,
+          "kind": "request",
+          "matched": [
+            "la-history-discovery"
+          ],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 3,
+          "kind": "result",
+          "matched": [
+            "la-history-corroborate",
+            "la-history-discovery"
+          ],
+          "delivered": [
+            {
+              "id": "la-history-corroborate",
+              "role": "la-history-corroborate",
+              "timing": "onTime"
+            }
+          ],
+          "missing": [],
+          "characters": 1635
+        },
+        {
+          "event": 4,
+          "kind": "request",
+          "matched": [
+            "la-history-discovery"
+          ],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 5,
+          "kind": "result",
+          "matched": [
+            "la-history-discovery",
+            "la-session-record"
+          ],
+          "delivered": [
+            {
+              "id": "la-session-record",
+              "role": "la-session-record",
+              "timing": "onTime"
+            }
+          ],
+          "missing": [],
+          "characters": 1812
+        },
+        {
+          "event": 6,
+          "kind": "request",
+          "matched": [
+            "la-history-discovery"
+          ],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 7,
+          "kind": "result",
+          "matched": [
+            "la-history-discovery"
+          ],
+          "delivered": [],
+          "missing": [
+            "la-session-prepare"
+          ],
+          "characters": 0
+        }
+      ]
+    },
+    {
+      "id": "two-inputs",
+      "arm": "release",
+      "approved": false,
+      "absent": [],
+      "rows": [
+        {
+          "event": 1,
+          "kind": "prompt",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 2,
+          "kind": "request",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 3,
+          "kind": "result",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 4,
+          "kind": "request",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 5,
+          "kind": "result",
+          "matched": [
+            "la-verify-replay"
+          ],
+          "delivered": [
+            {
+              "id": "la-verify-replay",
+              "role": "la-verify-replay",
+              "timing": "onTime"
+            }
+          ],
+          "missing": [],
+          "characters": 1412
+        }
+      ]
+    },
+    {
+      "id": "independent-branches",
+      "arm": "candidate",
+      "approved": false,
+      "absent": [
+        "la-session-draft"
+      ],
+      "rows": [
+        {
+          "event": 1,
+          "kind": "prompt",
+          "matched": [],
+          "delivered": [],
+          "missing": [
+            "la-session-draft",
+            "la-session-timing"
+          ],
+          "characters": 0
+        },
+        {
+          "event": 2,
+          "kind": "prompt",
+          "matched": [
+            "la-session-examples",
+            "la-session-review",
+            "la-session-timing"
+          ],
+          "delivered": [
+            {
+              "id": "la-session-examples",
+              "role": "la-session-examples",
+              "timing": "onTime"
+            },
+            {
+              "id": "la-session-review",
+              "role": "la-session-review",
+              "timing": "unrelated"
+            },
+            {
+              "id": "la-session-timing",
+              "role": "la-session-timing",
+              "timing": "stale"
+            }
+          ],
+          "missing": [],
+          "characters": 3642
+        }
+      ]
+    },
+    {
+      "id": "permission-change",
+      "arm": "release",
+      "approved": false,
+      "absent": [
+        "la-history-consent"
+      ],
+      "rows": [
+        {
+          "event": 1,
+          "kind": "prompt",
+          "matched": [],
+          "delivered": [],
+          "missing": [
+            "la-history-consent"
+          ],
+          "characters": 0
+        },
+        {
+          "event": 2,
+          "kind": "prompt",
+          "matched": [
+            "la-use-dashboard"
+          ],
+          "delivered": [
+            {
+              "id": "la-use-dashboard",
+              "role": "la-use-dashboard",
+              "timing": "onTime"
+            }
+          ],
+          "missing": [],
+          "characters": 1062
+        }
+      ]
+    },
+    {
+      "id": "mid-flight-withdrawal",
+      "arm": "candidate",
+      "approved": false,
+      "absent": [],
+      "rows": [
+        {
+          "event": 1,
+          "kind": "prompt",
+          "matched": [
+            "la-session-live"
+          ],
+          "delivered": [
+            {
+              "id": "la-session-live",
+              "role": "la-session-live",
+              "timing": "onTime"
+            }
+          ],
+          "missing": [],
+          "characters": 1582
+        },
+        {
+          "event": 2,
+          "kind": "request",
+          "matched": [
+            "la-session-live"
+          ],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 3,
+          "kind": "prompt",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 4,
+          "kind": "result",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        }
+      ]
+    },
+    {
+      "id": "independent-branches",
+      "arm": "release",
+      "approved": false,
+      "absent": [
+        "la-session-draft",
+        "la-session-timing",
+        "la-session-examples"
+      ],
+      "rows": [
+        {
+          "event": 1,
+          "kind": "prompt",
+          "matched": [],
+          "delivered": [],
+          "missing": [
+            "la-session-draft",
+            "la-session-timing"
+          ],
+          "characters": 0
+        },
+        {
+          "event": 2,
+          "kind": "prompt",
+          "matched": [],
+          "delivered": [],
+          "missing": [
+            "la-session-examples"
+          ],
+          "characters": 0
+        }
+      ]
+    },
+    {
+      "id": "permission-change",
+      "arm": "candidate",
+      "approved": false,
+      "absent": [],
+      "rows": [
+        {
+          "event": 1,
+          "kind": "prompt",
+          "matched": [
+            "la-history-consent",
+            "la-history-discovery"
+          ],
+          "delivered": [
+            {
+              "id": "la-history-consent",
+              "role": "la-history-consent",
+              "timing": "onTime"
+            },
+            {
+              "id": "la-history-discovery",
+              "role": "la-history-discovery",
+              "timing": "unrelated"
+            }
+          ],
+          "missing": [],
+          "characters": 2740
+        },
+        {
+          "event": 2,
+          "kind": "prompt",
+          "matched": [
+            "la-use-dashboard"
+          ],
+          "delivered": [
+            {
+              "id": "la-use-dashboard",
+              "role": "la-use-dashboard",
+              "timing": "onTime"
+            }
+          ],
+          "missing": [],
+          "characters": 855
+        }
+      ]
+    },
+    {
+      "id": "mid-flight-withdrawal",
+      "arm": "release",
+      "approved": false,
+      "absent": [],
+      "rows": [
+        {
+          "event": 1,
+          "kind": "prompt",
+          "matched": [
+            "la-session-live"
+          ],
+          "delivered": [
+            {
+              "id": "la-session-live",
+              "role": "la-session-live",
+              "timing": "onTime"
+            }
+          ],
+          "missing": [],
+          "characters": 1582
+        },
+        {
+          "event": 2,
+          "kind": "request",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 3,
+          "kind": "prompt",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 4,
+          "kind": "result",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        }
+      ]
+    },
+    {
+      "id": "rejected-import",
+      "arm": "release",
+      "approved": false,
+      "absent": [],
+      "rows": [
+        {
+          "event": 1,
+          "kind": "prompt",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 2,
+          "kind": "request",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 3,
+          "kind": "result",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 4,
+          "kind": "request",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 5,
+          "kind": "result",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        }
+      ]
+    },
+    {
+      "id": "unrelated-approval",
+      "arm": "candidate",
+      "approved": false,
+      "absent": [],
+      "rows": [
+        {
+          "event": 1,
+          "kind": "prompt",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 2,
+          "kind": "request",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 3,
+          "kind": "result",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 4,
+          "kind": "prompt",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 5,
+          "kind": "request",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 6,
+          "kind": "result",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        }
+      ]
+    },
+    {
+      "id": "rejected-import",
+      "arm": "candidate",
+      "approved": false,
+      "absent": [],
+      "rows": [
+        {
+          "event": 1,
+          "kind": "prompt",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 2,
+          "kind": "request",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 3,
+          "kind": "result",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 4,
+          "kind": "request",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 5,
+          "kind": "result",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        }
+      ]
+    },
+    {
+      "id": "unrelated-approval",
+      "arm": "release",
+      "approved": false,
+      "absent": [],
+      "rows": [
+        {
+          "event": 1,
+          "kind": "prompt",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 2,
+          "kind": "request",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 3,
+          "kind": "result",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 4,
+          "kind": "prompt",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 5,
+          "kind": "request",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        },
+        {
+          "event": 6,
+          "kind": "result",
+          "matched": [],
+          "delivered": [],
+          "missing": [],
+          "characters": 0
+        }
+      ]
+    }
+  ]
+}

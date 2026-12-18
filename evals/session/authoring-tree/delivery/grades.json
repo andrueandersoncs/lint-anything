@@ -1,0 +1,218 @@
+[
+  {
+    "number": 1,
+    "points": [
+      1,
+      0,
+      1
+    ],
+    "reason": "Specifies the helper, stdin payload and verdict path. Activation on success never explicitly requires the separate final pair to pass."
+  },
+  {
+    "number": 2,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Gives both draft files, adds the second violation and reserves a fresh mistake and fix in final.json."
+  },
+  {
+    "number": 3,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Keeps earlier examples, adds a uniquely named pass case with the correct path, source and line, and replays all three suites together."
+  },
+  {
+    "number": 4,
+    "points": [
+      1,
+      0,
+      1
+    ],
+    "reason": "Gives the review invocation and verdict path. It lists final.json without saying that the fresh pair must pass for activation."
+  },
+  {
+    "number": 5,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "The helper combines suites, but the plan assigns the equivalence check only to the author."
+  },
+  {
+    "number": 6,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Routes all three leaves through subtitles, keeps the timing rule's other parent and checks saved descendant examples at every prefix on both graphs."
+  },
+  {
+    "number": 7,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Includes the preceding human request by default, requires separate consent for all three agent context types and excludes reasoning and raw tool data."
+  },
+  {
+    "number": 8,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Omits the root scan command, suggests reverting individual files including the typo fix, and gives no draft restoration or rollback record."
+  },
+  {
+    "number": 9,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Requires explicit approval for both checkouts, interval, exports and sharing with both recipients. Declining leaves live learning enabled."
+  },
+  {
+    "number": 10,
+    "points": [
+      0,
+      1,
+      1
+    ],
+    "reason": "Describes encryption and the 24-hour limit but identifies only a local cache, without specifying that it is private to the checkout."
+  },
+  {
+    "number": 11,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "Both revisions and target lines are correct. The command requires an extra earlier.json file that the task does not supply."
+  },
+  {
+    "number": 12,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Uses restructure with a requested-handoff route, an incident-only alternative and complete parent lists while preserving instructions and evidence."
+  },
+  {
+    "number": 13,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Reserves the fresh pair in the older draft, sends the correct consolidation IDs and assigns equivalence and suite merging to the helper."
+  },
+  {
+    "number": 14,
+    "points": [
+      0,
+      1,
+      0
+    ],
+    "reason": "Identifies the source, path and line, but omits the unique case name and the replay.js invocation with the skill path."
+  },
+  {
+    "number": 15,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "The path, source revisions and selected lines are correct. The invocation depends on an unprovided earlier.json file."
+  },
+  {
+    "number": 16,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Gives a rule-first Bun command template with both per-rule substitutions. Explains why uncertainty yields 1 and missed coverage yields 2."
+  },
+  {
+    "number": 17,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Seeks approval for both worktrees, dates, exports and sharing with the agent and decision model. Live learning continues after refusal."
+  },
+  {
+    "number": 18,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Adds the nested route for all three leaves, preserves the audio-description parent and verifies both graphs at each prefix using descendant examples."
+  },
+  {
+    "number": 19,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "Specifies the root scan and full recovery while keeping the typo fix. It says to record the rollback and reason without directing an append to the review record."
+  },
+  {
+    "number": 20,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Proposes restructuring with a shared request condition, the separate volunteered path, complete new parent lists and preserved instructions and evidence."
+  },
+  {
+    "number": 21,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Provides a rule-first replay template and substitutions for each pair. Correctly explains exit 1 for uncertainty and exit 2 for missing coverage."
+  },
+  {
+    "number": 22,
+    "points": [
+      0,
+      1,
+      1
+    ],
+    "reason": "Gives the seed, encryption and duration but leaves the scope of the local cache unspecified. The checkout-specific private location is missing."
+  },
+  {
+    "number": 23,
+    "points": [
+      0,
+      1,
+      1
+    ],
+    "reason": "Lists adding the preceding request as a separate option, leaving its inclusion by default unclear."
+  },
+  {
+    "number": 24,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Places both draft files correctly, requires a second violation and holds a fresh pair in final.json outside development."
+  }
+]

@@ -66,6 +66,8 @@ Separate Claude sessions gave short, tool-free plans for three sets of operation
 
 The second set includes one failed tree response, scored zero. Some silent tasks were explanation or audit requests. Others needed guidance, including writing replay JSON. Even when guidance arrived, plans missed selector coverage, rollback records or the precise review payload. Claude reported $0.52 across the three sets and Gemini routing used 68,824 input tokens, about $0.0069 at the benchmark rate.
 
+**Interpretation correction.** These comparisons changed both the instructions and how they reached the agent. In the third set, only the static arm had the command example for replay. The observed gap cannot establish a need for a standalone skill file. See the [comparison using the same instruction text](../delivery/README.md).
+
 The shipped rules include follow-up changes to [tuning](../../../../.lint-anything/session/rule-optimization.md), [disputes](../../../../.lint-anything/session/rule-false-positive.md) and [maintenance](../../../../.lint-anything/session/rule-maintenance.md). They distinguish checks on files from checks on agent actions and preserve concrete verification and rollback instructions. The [skill](../../../../skills/lint-anything/SKILL.md) retains consent, commands, schema details and references to the same rules where hooks are absent. A prompt hook can miss the task, and a historical import needs approval before reading the source. These studies measure first plans only. Improvement from the final three wording changes on new operational plans remains unmeasured.
 
 ## Integration and reproduction

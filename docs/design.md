@@ -557,6 +557,12 @@ The [replication plan](../evals/session/authoring-tree/replication/protocol.md) 
 
 The [follow-up studies](../evals/session/authoring-tree/continuity/README.md) test rule authoring without a skill excerpt and separately measure whether targeted instructions suffice for other parts of the workflow.
 
+**User · annotation on how to compare instruction delivery · `d1437264-400f-41bb-a385-c07f24603ae0`**
+
+> please explain, I don't know what you mean? this phrasing makes it seem like the options you considered were "keep them" or "delete them" - the options that you were supposed to be weighing were "keep them as a literal skill markdown file" or "let them be absorbed into rule trees and injected through lint-anything's autonomous system"
+
+The [delivery comparison](../evals/session/authoring-tree/delivery/README.md) uses the same source text for both methods. It separates the question of which instructions arrive from whether the agent applies them correctly.
+
 ### Learning from feedback
 
 **[Codex](design-session.md#message-3-codex)**

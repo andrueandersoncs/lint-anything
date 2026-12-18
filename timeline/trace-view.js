@@ -1,7 +1,7 @@
 import { exportDialog } from "./trace-export.js"
 import { el, icon } from "./dom.js"
 import {
-  button, empty, expand, field, heading, hint, muted,
+  button, empty, expand, field, heading, hint, hosts, muted,
   pair, panel, pre, row, tabs
 } from "./trace-dom.js"
 import { conversations, delivered, eventTitle, gap, message, task, transcript } from "./trace-conversations.js"
@@ -62,10 +62,11 @@ function settings(index, save) {
 
 function hookReply(event) {
   const response = event.steps.find(s => s.kind === "host")
-  const section = panel(heading("Combined hook response"),
-    muted("The host may not report delivery. Private handles are omitted."))
-  if (response) section.append(pre(response.output ?? "No host output"))
-  else section.append(muted("Host response unavailable for this event."))
+  const agent = hosts[event.host] ?? event.host
+  const section = panel(heading("Hook response to " + agent))
+  if (!response) section.append(muted("No hook response was recorded for this event."))
+  else if (response.output == null) section.append("The hook returned no output.")
+  else section.append(muted("Delivery may be unconfirmed. Private handles are omitted."), pre(response.output))
   if (event.reply) section.append(expand("Prepared guidance, block and warning", () => pre(event.reply)))
   if (event.sessionReply) section.append(expand("Agent actions and replies only", () => pre(event.sessionReply)))
   return section
@@ -213,7 +214,7 @@ export function traceExplorer(container, request) {
         family = "artifact"
         rule = batch.source
       }
-      return button([icon("flag"), q ? "Annotate question" : rule ? "Annotate rule" : "Annotate event"], () => {
+      return button([icon("flag"), q ? "Annotate check" : rule ? "Annotate rule" : "Annotate event"], () => {
         editor.replaceChildren(noteForm(event, rule, q, family ?? event.family, save, () => editor.replaceChildren()))
         editor.querySelector("select").focus({ preventScroll: true })
         editor.scrollIntoView({ block: "nearest" })
@@ -244,8 +245,11 @@ export function traceExplorer(container, request) {
         onSelect(key, initial) {
           inspected = key
           if (!initial) change({ node:key, family:undefined })
-        } }) : view === "requests" ? inspector(asks, annotate, location, event.rules,
-          (b, q) => change({ question:(b + 1) + "." + (q + 1) })) :
+        } }) : view === "requests" ? inspector(asks, annotate, location, event.rules, {
+          graph: event.graph,
+          onQuestion: (b, q) => change({ question:(b + 1) + "." + (q + 1) }),
+          openNode: key => jump(event.id, key, undefined, undefined, "graph")
+        }) :
         view === "response" ? hookReply(event) : view === "diagnostics" ? eventDiagnostics(event, jump) :
         view === "notes" ? noteList(notes, records, jump, remove, download) :
         evidence(event, openQuestions, annotate, openRule, records, jump))

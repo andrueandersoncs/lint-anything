@@ -62,11 +62,37 @@ Open pull requests ready for review.
 
 **Matching and checking are separate decisions.** The hook evaluates the current situation against `match` before checking observable behavior against the criteria. It asks the configured decision model for positive evidence on each side. A conclusive verdict requires at least 0.8 on one side and at most 0.2 on the other. A relevant rule can remain inconclusive. Missing evidence, uncertain answers and outages cannot justify intervention or correction credit. A prompt alone never violates a rule. These thresholds are provisional.
 
-- A filename gives a stable ID of up to 80 lowercase letters, digits, underscores or hyphens, starting with a letter or digit. Put files directly under `.lint-anything/session/`. Each instruction is the Markdown body. Session files have no shell selector.
-- **Multiple branches can match.** “Fix checkout and open a PR” can activate both debugging and publishing rules. A shared child with `parents: [debugging, publishing]` is checked once and remains reachable through either parent. It must still satisfy its own condition. A subtree is skipped only when all paths are confidently excluded. Uncertainty keeps a path open. Routing files have a `match` with no criteria or body. The review helper rejects cycles and missing parents.
-- **Incremental matching is automatic.** Declare `evidence: [prompt]` when only the human request determines relevance. Use `request`, `result` and `stop` for proposed operations, outcomes and final answers. Human messages and the evidence required by every ancestor are always included. A read can leave the PR match unchanged while an edit result activates a new verification step. Omit `evidence` when unsure. That branch will use the entire available history.
-- The hook reuses a complete group of match scores only when the model, ordered questions and their evidence are unchanged in the same turn. A new prompt, an incomplete history or a cascade triggers a fresh traversal. Compatibility and compliance are always checked afresh. Use `conflicts: [other-rule]` on a leaf for known conflicts. When both match, both are withheld.
-- Guidance is sent once per continuous match, including across follow-up prompts, within a 4,000-character budget per hook. A rejected attempt receives a reason. Repeated denied attempts get a short reminder. Stop combines session and artifact findings into at most one continuation and rechecks without a second block. Explicit user instructions and host permissions take precedence.
+A filename gives a stable ID of up to 80 lowercase letters, digits, underscores or hyphens, starting with a letter or digit. Put files directly under `.lint-anything/session/`. Each instruction is the Markdown body. Session files have no shell selector.
+
+### Pattern matching for functional programmers
+
+Think of the session so far as the value in a `match` expression. Each `match` field describes a pattern in natural language. The decision model judges how well the evidence fits that pattern. A rule's Markdown body plays the role of the case body, supplying guidance to the agent. **Overlapping cases can all match.** The first match never ends the search.
+
+Suppose you ask “Fix the checkout bug and open a PR.” Both top-level cases below can match immediately. The third can become relevant later.
+
+| File | When it matches | Guidance |
+| --- | --- | --- |
+| `debugging.md` | The agent is investigating a bug. | None. This condition groups more specific cases. |
+| `ready-pr.md` | You requested a new PR without asking for a draft. | Open pull requests ready for review. |
+| `report-tests.md` | A test run finished during debugging or PR work. | Report which tests passed or failed. |
+
+Nesting works through `parents`. Give `report-tests.md` the field `parents: [debugging, ready-pr]`. Either parent path is enough, and the child must still match its own condition. If both paths qualify, the hook evaluates the child once. The PR rule gives its own instruction **and** leads to a more specific case. A condition like `debugging` needs only a `match`, with no body or `criteria`.
+
+Shared children make the hierarchy a directed acyclic graph. The review helper rejects cycles and missing parents. The hook skips a child when all available parent paths are confidently excluded. An uncertain path stays open for a more specific match. See the [functional programming parallels in the design](docs/design.md#semantic-pattern-matching).
+
+### Incremental matching
+
+Full and incremental traversal use the same matcher. Full traversal scores reachable patterns afresh. Incremental matching automatically reuses a complete group of match scores only when the model, ordered questions and their evidence are unchanged in the same turn. A new prompt, an incomplete history or a cascade triggers a fresh traversal. Compatibility and compliance are always checked afresh.
+
+Declare `evidence: [prompt]` when only the human request determines relevance. Use `request`, `result` and `stop` for proposed operations, outcomes and final answers. Human messages and the evidence required by every ancestor are always included. A read can leave the PR match unchanged while an edit result activates a new verification step. Omit `evidence` when unsure. That branch will use the entire available history.
+
+### Guidance and enforcement
+
+Use `conflicts: [other-rule]` on a rule for known conflicts. When both match, both are withheld. A child of a withheld rule can still apply through another matching parent.
+
+Guidance is sent once per continuous match, including across follow-up prompts, within a 4,000-character budget per hook. A rejected attempt receives a reason. Repeated denied attempts get a short reminder. Stop combines session and artifact findings into at most one continuation and rechecks without a second block. Explicit user instructions and host permissions take precedence.
+
+### Learning during a session
 
 **Learning from feedback.** Say “Always open PRs ready for review.” The agent can take the instruction directly to verification. A local correction with uncertain scope needs support from two independent sessions. The [session workflow](skills/lint-anything/references/session.md) covers scoped proposals, one-use feedback references, synthetic examples, independent tuning of applicability and verdicts, fresh holdouts, exceptions, disputed findings and extracting repeated conditions. The agent writes the examples and draft. The review helper replays every labeled prefix through the same engine. Share verified Markdown and screened examples through Git. A fresh checkout needs no private cache to use a rule.
 

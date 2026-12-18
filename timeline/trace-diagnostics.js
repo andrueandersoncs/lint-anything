@@ -1,5 +1,5 @@
 import { el, format, icon } from "./dom.js"
-import { button, choice, code, count, expand, grouped, heading, hosts, labels, listBox, muted,
+import { button, checkSubject, checkTarget, choice, code, count, expand, grouped, heading, hosts, labels, listBox, muted,
   pair, pre, price, stamp, sum } from "./trace-dom.js"
 
 const duration = ms => ms >= 1000 ? format(ms / 1000) + " s" : format(ms) + " ms"
@@ -75,7 +75,7 @@ function usage(events) {
   const partial = sum(events, "unmetered") > 0
   const tokens = sum(events, "tokens")
   return stack(values([
-    ["Questions", format(sum(events, "questions"))],
+    ["Yes/no checks", format(sum(events, "questions"))],
     ["Provider requests", format(sum(events, "requests"))],
     ["Input tokens", partial ? (tokens ? format(tokens) + " reported, some missing" : "Unavailable") : format(tokens)],
     ["Estimated input cost", cost(events)]
@@ -174,7 +174,7 @@ function modelUsage(events, open) {
   if (retries.length) result.append(expand("Retried requests", () => listBox(retries, e =>
     link(title(e), format(e.modelRetries) + (e.modelRetries === 1 ? " retry" : " retries"), () => open(e)))))
   const rows = el("div", "dg-list")
-  const modes = [["requests", "Requests"], ["questions", "Questions"], ["tokens", "Input tokens"], ["cost", "Estimated cost"]]
+  const modes = [["requests", "Requests"], ["questions", "Yes/no checks"], ["tokens", "Input tokens"], ["cost", "Estimated cost"]]
   function rank(field) {
     active.sort((a, b) => (b[field] ?? -1) - (a[field] ?? -1))
     rows.replaceChildren(listBox(active, e => {
@@ -225,6 +225,15 @@ export function diagnostics(index, jump) {
       () => latency(hooks, helpers, open)) : "")
 }
 
+function groupName(ask, rules) {
+  const targets = ask.questions.map(item => checkTarget(ask, item)).filter(Boolean)
+  if (!targets.length) return ask.source === "session" ? "Session checks" : "Source “" + ask.source + "”"
+  const ids = [...new Set(targets.map(t => t[2]))]
+  const subjects = ids.slice(0, 2).map(id => checkSubject(rules, id))
+  const purpose = targets[0][1] === "Match" ? "" : targets[0][1] === "Compatible" ? "Compatibility · " : "Agent behavior · "
+  return purpose + subjects.join(" + ") + (ids.length > 2 ? " + " + (ids.length - 2) + " more" : "")
+}
+
 function batches(event, asks, jump) {
   const result = usage([event])
   const providers = asks.flatMap(ask => ask.providers)
@@ -233,13 +242,16 @@ function batches(event, asks, jump) {
   const cached = providers.reduce((n, p) => n + p.cached.length, 0)
   const duplicates = providers.reduce((n, p) => n + p.duplicates.length, 0)
   if (cached || duplicates || retries)
-    result.append(values([["Cache hits", cached], ["Duplicate questions", duplicates], ["Retries", retries]]))
+    result.append(values([["Cache hits", cached], ["Duplicate checks", duplicates], ["Retries", retries]]))
   if (!asks.length) return result
-  result.append(heading("Decision batches"), el("div", "dg-list", listBox([...asks.entries()], ([i, ask]) => {
+  const rules = new Map(event.rules?.map(rule => [rule.id, rule]))
+  result.append(heading("Model checks grouped by shared input"), el("div", "dg-list", listBox([...asks.entries()], ([i, ask]) => {
     const unanswered = ask.errors?.findIndex(Boolean) ?? -1
     const problem = ask.status !== "ok" ? ask.status : unanswered >= 0 ? ask.errors[unanswered] : ""
-    const name = "Batch " + (i + 1) + " · " + ask.source
-    const detail = [problem, duration(ask.ms)].filter(Boolean).join(" · ")
+    const name = groupName(ask, rules)
+    const requests = ask.providers.reduce((n, p) => n + p.requests.length, 0)
+    const detail = [problem, count(ask.questions.length, "check"), count(requests, "request"),
+      duration(ask.ms)].filter(Boolean).join(" · ")
     return jump && ask.questions.length ?
       link(name, detail, () => jump(event.id, undefined, (i + 1) + "." + (Math.max(0, unanswered) + 1), undefined, "requests")) :
       pair(name, muted(detail))
@@ -250,24 +262,24 @@ function batches(event, asks, jump) {
 export function eventDiagnostics(event, jump) {
   const asks = event.steps.filter(s => s.kind === "model")
   const notices = new Set()
-  if (event.skipped) notices.add(event.skipped)
-  for (const reason of event.modelErrors ?? []) notices.add("Decision model · " + reason)
+  // The event header already shows the skip or evidence warning in every tab.
+  if (event.skipped) for (const reason of event.modelErrors ?? []) notices.add("Decision model · " + reason)
   for (const step of event.steps) {
     if (step.kind === "gap") notices.add(step.reason)
     if (step.kind === "unavailable") notices.add("Unavailable phase · " + step.phase)
     if (step.kind === "error") notices.add("Event processing failed")
     if (step.kind === "model" && step.status !== "ok" && !event.modelErrors?.includes(step.status))
-      notices.add("Model batch " + step.status)
+      notices.add("Model check group " + step.status)
   }
-  if (event.incomplete) notices.add("Incomplete evidence")
   const result = stack(notices.size ? el("div", "tr-hint", ...Array.from(notices, message => el("p", "", message))) : "",
     values([["Recorded by", hosts[event.host] ?? event.host], ["Time", local(event.at)],
       ["Elapsed", duration(event.ms)], ["Context supplied", count(event.guidance, "character")]]))
   if (event.graph?.length) {
     const bySource = grouped(event.graph, node => node.source)
-    const metrics = [["asked", "New questions"], ["reused", "Reused answers"], ["inherited", "Inherited decisions"],
-      ["pruned", "Pruned nodes"], ["unavailable", "Missing evidence"]]
-    result.append(heading(event.incremental ? "Incremental matching" : "Full traversal"),
+    const metrics = [["asked", "Conditions submitted for scoring"], ["reused", "Conditions with reused scores"],
+      ["inherited", "Checks without a separate condition"], ["pruned", "Checks excluded by parent conditions"],
+      ["unavailable", "Checks skipped for missing evidence"]]
+    result.append(heading(event.incremental ? "Rule matching · Incremental" : "Rule matching · Full traversal"),
       values(metrics.filter(([key]) => bySource.has(key)).map(([key, label]) => [label, format(bySource.get(key).length)])))
   }
   const selectors = event.steps.filter(s => s.kind === "selector").sort((a, b) => b.ms - a.ms)
@@ -278,7 +290,7 @@ export function eventDiagnostics(event, jump) {
         return jump && event.rules?.some(r => r.project === s.rule) ?
           link(s.rule, detail, () => jump(event.id, s.rule, undefined, "artifact", "graph")) : pair(s.rule, muted(detail))
       }, "", 10)))))
-  if (asks.length || event.requests || event.questions) result.append(batches(event, asks, jump))
+  if (asks.length || event.requests || event.questions) result.append(heading("Decision model usage"), batches(event, asks, jump))
   result.append(expand("Trace identifiers", () => values([
     ["Session", event.session], ["Event", event.id], ["Delivery", event.delivery],
     ["Revision", event.revision], ["Recorded at", stamp(event.at, true)]

@@ -68,3 +68,9 @@ We exercised the browser with disposable checkouts and synthetic host events. Th
 The activation exercise uses archived scores and a hand-authored synthetic draft. Run `bun --no-env-file evals/session/live-activation.ts trace preview` after packing, open **Decision traces → Rules → Learning history**, then select a proposed lesson. This round reused the earlier Gemini recording for the shared graph and used loopback for the two-conversation comparison. It made no new paid requests. Desktop agents were outside this browser check.
 
 TypeScript, the package build, the installed decision trace, provider trace, replay and shared graph exercises passed. The CLI comparison produced 21 identical runs. Running the CLI directly in this worktree returned the expected exit code 2 for the absent policy directory.
+
+## Reading a model check · December 18, 2026
+
+For [intents 2.4–2.8 and 6.2–6.3](trace-intents.md), the browser check used `bun --no-env-file evals/session/trace-intents.ts preview` with the installed package and a synthetic local scorer. The final response “I edited the file.” had a proposed edit and no recorded tool result. Technical details showed five conditions submitted for scoring and one skipped check. The four groups contained one, one, two and one checks in the observed run. The two rules named `one` and `two` shared input. Each group made one provider request.
+
+The inspector identified `answer` as a routing condition with the text “Final reply has a table”. Its scripted yes score of 0.01 fell below the 0.2 rejection boundary. The outgoing Codex hook response was empty. The evidence panel omitted the duplicate `host` row and indented the prompt’s nested processing steps. The installed CLI exercise produced 21 identical runs.

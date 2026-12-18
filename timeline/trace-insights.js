@@ -6,7 +6,7 @@ import {
 } from "./trace-dom.js"
 
 const eventLabel = e => labels[e.kind] || e.kind
-const annotationLabel = a => [a.rule, a.rule && subjects[a.family], a.question && "Question " + a.question]
+const annotationLabel = a => [a.rule, a.rule && subjects[a.family], a.question && "Model check " + a.question]
   .filter(Boolean).join(" · ") || "Decision"
 
 export function noteForm(event, rule, question, family, save, cancel) {
@@ -38,7 +38,7 @@ export function noteForm(event, rule, question, family, save, cancel) {
       intervention: !intervention.hidden && assessment.value || undefined, tag: tag.value, note: note.value })
     send.disabled = false
   }, "tr-action")
-  return panel(pair(heading(question ? "Annotate question " + question : "Annotate decision"),
+  return panel(pair(heading(question ? "Annotate model check " + question : "Annotate decision"),
     button([icon("close"), "Cancel"], cancel, "tr-link")),
     row(field("Assessment", tag), field("What the rule checks", scope), field("Rule", id), verdict, intervention), field("Note", note),
     pair(muted("Private to this checkout. Removing the trace removes its annotations."), send))

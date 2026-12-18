@@ -188,6 +188,13 @@ export function gap(e) {
   if (errors.length) return "Model answer unavailable · " + [...new Set(errors)].join(", ")
   if (!e.incomplete) return
   if (e.steps.some(s => s.kind === "model" && s.status && s.status !== "ok")) return "Model request incomplete"
+  if (e.kind === "stop" && e.prefix?.length) {
+    const results = new Set(e.prefix.filter(step => step.kind === "result").map(step => step.call))
+    const pending = e.prefix.filter(step => step.kind === "request" && step.call && !step.denied && !results.has(step.call))
+    if (pending.length) return pending.length === 1 ?
+      "No result was recorded for " + (pending[0].tool ? "the " + pending[0].tool + " request." : "a tool request.") :
+      "No results were recorded for " + count(pending.length, "tool request") + "."
+  }
   return "Incomplete evidence"
 }
 

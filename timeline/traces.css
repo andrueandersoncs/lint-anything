@@ -103,7 +103,12 @@
 #traces .tr-more[open] > summary > svg { transform: rotate(90deg) }
 #traces .tr-more[open] > summary { margin-bottom: 7px }
 #traces .tr-current > summary { color: var(--accent) }
-#traces .tr-more > details { padding-left: 8px }
+#traces .tr-more > :is(.tr-list, .tr-stack):has(.tr-more),
+#traces .tr-more > details {
+  margin-inline-start: 7px;
+  padding-inline-start: 15px;
+  border-inline-start: 1px solid var(--edge);
+}
 #traces .tr-hint, #traces .tr-instruction {
   border-left: 3px solid var(--accent); padding: 11px 14px; border-radius: 0 8px 8px 0;
   background: var(--warm); display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; font-size: 13px;
@@ -132,7 +137,7 @@
 #traces .tr-node[data-state=Sent] span, #traces .tr-node[data-state=Matched] span { color: var(--green) }
 #traces .tr-node[data-state=Suppressed] span, #traces .tr-node[data-state=Uncertain] span, #traces .tr-node[data-state=Withheld] span { color: var(--accent) }
 #traces .tr-node[data-state=Pruned] { border-style: dashed }
-#traces .tr-node[data-state=Pruned] code, #traces .tr-node[data-state=Rejected] span { color: var(--muted) }
+#traces .tr-node[data-state=Pruned] code, #traces .tr-node[data-state="No match"] span { color: var(--muted) }
 #traces .tr-graph > svg { position: absolute; inset: 0; overflow: visible; pointer-events: none; width: 100%; height: 100%; stroke: #646c6f; stroke-width: 1.2 }
 #traces .tr-path { stroke: var(--accent); stroke-width: 1.65 }
 #traces .tr-checks { display: grid; gap: 0 }

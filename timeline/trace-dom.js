@@ -6,6 +6,17 @@ export const labels = {
 }
 export const hosts = { codex: "Codex", claude: "Claude Code", antigravity: "Antigravity", helper: "Helper" }
 export const subjects = { session: "Agent actions and replies", artifact: "Code and project data" }
+// Only session matching and verification use these tagged instructions.
+// Check against the definitions at the time of this event, including replay edits.
+export const isSession = ask => ["session", "replay"].includes(ask.source)
+export const checkTarget = (ask, item) => isSession(ask) &&
+  /^(Match|Compatible|Violation|Compliance|Resolved) \[([^\]]+)\]/.exec(item.instructions)
+export function checkSubject(rules, id) {
+  const rule = rules.get(id)
+  if (rule?.project) return "Project rule “" + rule.project + "”"
+  if (id === "@project") return "Project work condition"
+  return (rule && !rule.criteria ? "Routing condition" : "Rule") + " “" + id + "”"
+}
 export function learningTitle(e) {
   if (e.learned?.length) return "Verified and learned"
   if (e.repeats?.length) return "Feedback repeated"

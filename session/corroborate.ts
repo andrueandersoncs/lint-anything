@@ -46,7 +46,7 @@ async function scan<T>(prompts: Prompt[], signal: AbortSignal, run: (events: Eve
     }
     try { await Promise.all(Array.from({length:4}, worker)) }
     finally { stopped = true }
-  }, 120_000)
+  }, 120_000, signal)
   signal.throwIfAborted()
   return results
 }

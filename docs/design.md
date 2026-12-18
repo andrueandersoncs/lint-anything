@@ -626,6 +626,40 @@ These later instructions apply to the implementation. The original [experimental
 >
 > Chronologically held-out sessions would also provide a particularly compelling real-world evaluation dataset.
 
+### Dashboard placement · December 18, 2026
+
+**User · browser comment on “Learn from past sessions” in Project impact**
+
+> when did this get added? this is not where documentation belongs
+
+**User · browser comments on the two rule headings**
+
+> this is confusing, what is "session rules"?
+
+> what is "artifact rules"?
+
+**User · follow-up to removing the inline instructions · `dafc431e-3716-40e9-a4f4-3d35a23175b8`**
+
+> it should just be a button or something that pops a confirmation modal with details about what historical learning is and a confirmation button that kicks off the historical learning routine
+
+**User · follow-up to “Both belong to the same rule system. The distinction is simply the evidence being evaluated.” · `894aec21-9605-4e01-aedd-9f45775f7f5f`**
+
+> right, and I just want to confirm that these are literally the same thing, using the same rule enforcement paths? because from our discussions and from the design.md document, the way I understood it, "artifact rules" are just leaf nodes of the "match tree" (so to speak) and the implementation is extremely uniform and concise due to the fractal/recursive nature of enforcement now?
+
+**User · follow-up to the dashboard confirmation modal · `e260d4f5-31e0-45c8-bd66-b759577c1e05`**
+
+> I want to confirm before we proceed: does this learning from past sessions require the user's coding agent? If so, let's remove the modal part and instead just have the button copy a prompt to their clipboard which tells the agent how to kick off the process
+
+The [history instructions](../README.md#learn-from-past-sessions) stay in the documentation. The dashboard button copies a prompt for the coding agent, which handles consent and historical learning.
+
+**User · follow-up on shared enforcement · `b9298fe2-f9de-4c3b-862c-cdc44c2ba419`**
+
+> no I don't want you to document it and I don't want you to preserve it, that's absurd. i want you to realize the intended design immediately
+
+> ok let's go ahead and implement the intended architecture. I'm curious to see how matching will work!
+
+The [recursive matching design](design-session.md#2-the-same-mechanism-handles-enforcement) includes project selectors as leaves. See the [installed exercise](../evals/session/graph-leaves.md) for a shared check reached through two branches.
+
 ### Procedural discovery · December 17, 2026
 
 **User · follow-up during implementation**
@@ -710,9 +744,36 @@ The [discovery comparison](../evals/session/procedural-discovery.md), [blind aut
 
 > yes, I love it. commit everything we have right now and then proceed building exactly what you specified above verbatim
 
+### Designing traces around user intent
+
+**User · December 18, 2026 · dashboard review**
+
+> there are so many elements on these pages that don't see to have any *specific, targeted use case* - I want you to be intentional about the page design for these pages. Start from *user intent* and map everything back to a specific user intent. If anything on the page does not map back to a specific user intent then that's a good indicator that it shouldn't exist (or doesn't belong on the page). In fact, it might save us time if you enumerated all the "user intents" you're trying to service with this traces tool so we can get aligned up front on them
+
+**Follow-up decisions · selected proposals and verbatim user annotations**
+
+| Selected text | User annotation |
+| --- | --- |
+| My recommendation is yes. People remember the task they were working on. They rarely remember the underlying hook events. | yes |
+| The natural interface here is a conversation transcript with inline indications of lint-anything's involvement. | yes, exactly |
+| Each successive interaction answers a more specific question. | yes! precisely. |
+| This is where the interactive matching hierarchy and decision-model inspector belong. | agreed |
+| My recommendation is yes. Understanding what the system has learned, why it learned it and whether it was justified is arguably as important as understanding enforcement. | I would say yes |
+| This is where I'd reconsider the current Rule spam page. Rule spam is one symptom of poor rule quality. It probably doesn't warrant its own top-level destination. | agreed |
+| These are legitimate debugging questions. They deserve a dedicated diagnostics experience accessible when needed. | agreed |
+| My recommendation is yes, with contextual exceptions. For example, a failed model request is directly relevant when explaining a missed intervention. Its token count generally isn't. | agreed |
+
+**Exploratory idea · comparative evaluation**
+
+> This is the purpose of replay and comparative evaluation. Several of these capabilities extend beyond the current implementation, particularly replay across multiple sessions.
+
+**User**
+
+> interesting ideas for sure
+
 ### Implementation and verification
 
-The [dashboard](../README.md#decision-traces) connects impact counts to captured events, matching paths, model traffic, rule history, annotations and rule spam. Trace capture uses the inputs available to existing checks, without a second content classifier. Replay holds observed actions fixed and compares the system's decisions. It cannot establish what an agent would have done under different instructions. Checkout storage limits and replay budgets are engineering choices. The [installed checks](../evals/session/decision-traces.md) distinguish observations from simulated events. The original discovery study retains its predeclared bounds and measured outcome.
+The [dashboard](../README.md#decision-traces) connects impact counts to tasks. A recorded conversation shows where guidance appeared. An individual decision explains the matching paths and leads to the exact model questions and answers. Rule history connects learning evidence with enforcement and feedback about relevance. Diagnostics holds operational measurements. Trace capture uses the inputs available to existing checks, without a second content classifier. Replay holds observed actions fixed and compares the system's decisions. It cannot establish what an agent would have done under different instructions. Checkout storage limits and replay budgets are engineering choices. The [installed checks](../evals/session/decision-traces.md) distinguish observations from simulated events. The original discovery study retains its predeclared bounds and measured outcome.
 
 ## Local agents and onboarding
 

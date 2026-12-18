@@ -9,6 +9,9 @@
   <link rel="icon" href="../site/assets/mark.svg">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./traces.css">
+  <link rel="stylesheet" href="./trace-rules.css">
+  <link rel="stylesheet" href="./trace-inspector.css">
+  <link rel="stylesheet" href="./trace-diagnostics.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
@@ -17,7 +20,8 @@
       <div class="brand"><img src="../site/assets/mark.svg" alt="" width="31" height="29">lint-anything</div>
       <span class="project" id="project"></span>
       <div class="actions">
-      <a id="trace-link" class="trace-link" hidden>Decision traces</a>
+        <a id="trace-link" class="trace-link" hidden>Decision traces</a>
+        <button id="impact-link" class="trace-link" hidden>Project impact</button>
         <a id="example" href="?example">View example</a>
         <button class="icon-button" id="refresh" aria-label="Refresh project" title="Refresh project"></button>
         <button id="help" aria-label="How we count">How we count</button>
@@ -26,7 +30,10 @@
   </header>
   <main class="wrap" id="dashboard">
     <div class="intro">
-      <h1>Project impact</h1>
+      <div class="impact-title">
+        <h1>Project impact</h1>
+        <button id="learn-history" type="button" title="Copy a prompt for your coding agent" aria-label="Learn from past sessions. Copy a prompt for your coding agent" hidden>Learn from past sessions</button>
+      </div>
       <div id="ranges" role="group" aria-label="Reporting period">
         <button data-range="week">7 days</button>
         <button data-range="month">30 days</button>
@@ -34,13 +41,10 @@
         <button data-range="total" aria-pressed="true">All time</button>
       </div>
     </div>
-    <details id="history">
-      <summary>Learn from past sessions</summary>
-      <p>Ask your agent to “Learn from past sessions” with the lint-anything skill. Choose this repository, a date range and specific local JSONL exports before sharing screened human messages with your agent and decision model. Including final replies, operation summaries and outcomes requires separate approval. The dashboard never starts an import.</p>
-      <p>If trace capture is on, model inputs from the import can also remain in the local journal in plain text for 1–30 days. Pause capture first to avoid this separate copy.</p>
-    </details>
-    <section id="sessions" hidden aria-label="Session rules"></section>
-    <h2 id="artifacts" hidden>Artifact rules</h2>
+    <p id="history-status" role="status"></p>
+    <textarea id="history-prompt" aria-label="Prompt for your coding agent" rows="5" readonly hidden>Learn from past sessions in this project using the lint-anything skill. Follow the history workflow in references/session.md. Before reading history, explain what the decision model receives and how long traces are kept. Ask me to approve the checkout, dates, local exports and sharing screened human messages and annotations with you and the configured model. Ask separately before including final replies, operation summaries or outcomes. Then look for recurring lessons, check independent support and exceptions, and verify proposed rules. Summarize the results without quoting private conversations.</textarea>
+    <section id="sessions" hidden aria-label="Rules for agent actions and replies"></section>
+    <h2 id="artifacts" hidden>Rules for code and project data</h2>
     <div id="metrics" aria-live="polite"></div>
     <div class="message" role="status" id="message">Reading local data…</div>
     <section id="workspace" hidden>
@@ -93,12 +97,12 @@
   <dialog id="guide" aria-labelledby="about" closedby="any">
     <form method="dialog"><button class="icon-button" aria-label="Close"></button></form>
     <h2 id="about">How we count</h2>
-    <h3>Session rules</h3>
+    <h3>Rules for agent actions and replies</h3>
     <p>Each verified rule learned from live feedback counts once in this checkout. Recurrences count later independent sessions with a repeated correction. Historical imports earn no live credit.</p>
     <p>Each applicable opportunity belongs to the day it first matched. Guidance sent counts distinct opportunities where the hook supplied an instruction. Some hosts never report delivery. Initial compliance counts first passes among conclusive first decisions. It cannot tell us whether the guidance changed behavior.</p>
     <p>Verified corrections require an intervention and a later pass on the same obligation and rule version. The denominator includes unresolved interventions. We separate corrected interceptions from corrections after the action. A dash means there’s no denominator.</p>
     <p>Expand a rule version to inspect verified corrections, unresolved interventions and violations without intervention. Each group shows up to three examples from the last 90 UTC days, using event types and short fingerprints. An unresolved case means we lack evidence of a correction.</p>
-    <h3>Artifact rules</h3>
+    <h3>Rules for code and project data</h3>
     <p>Each rule counts once, when the agent first verifies and activates it after inferring a lesson from feedback or promoting a candidate. A failed draft, a revision or a rule with no record of automatic discovery adds nothing. A dash means there’s no recorded discovery date.</p>
     <h3>Agent mistakes caught and fixed</h3>
     <p>The Stop hook flags a violation. The agent reports that it introduced and corrected it in that turn. The follow-up must then pass the changed item under the same rule and model. Each verified finding counts once. Two rules can flag the same edit.</p>

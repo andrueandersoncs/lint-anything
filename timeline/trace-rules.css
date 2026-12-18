@@ -1,0 +1,30 @@
+#traces .tr-rule-library { scroll-margin-top: 160px }
+#traces .tr-rule-section { gap: 8px; margin-top: 10px }
+#traces .tr-rule-section > h3 { font-size: 17px }
+#traces .tr-rule-library > .tr-stack > .tr-pair > .tr-row:first-child { flex: 1 1 220px }
+#traces .tr-rule-library .search { width: min(100%, 420px) }
+#traces .tr-rule-rows > .tr-list { gap: 0; border-top: 1px solid var(--border) }
+#traces .tr-rule-rows > .tr-list > .tr-btn { margin-top: 12px }
+#traces .tr-rule-line, #traces .tr-rule-rows > .tr-list > .tr-more { border-bottom: 1px solid var(--border) }
+#traces .tr-rule-rows > .tr-list > .tr-more { padding-block: 10px }
+#traces .tr-rule-rows .tr-more .tr-stack { gap: 6px }
+#traces .tr-rule-line {
+  display: grid; grid-template-columns: minmax(120px, 24%) minmax(0, 1fr) auto;
+  width: 100%; min-width: 0; text-align: left; gap: 18px; padding: 16px 6px;
+}
+#traces .tr-rule-line > :first-child { font-weight: 570 }
+#traces .tr-rule-line > svg, #traces .tr-rule-line > .tr-preview { color: var(--muted) }
+#traces .tr-rule-line:hover { background: var(--soft) }
+#traces .tr-rule-line:hover svg { color: var(--accent) }
+#traces .tr-rule-summary { white-space: pre-wrap; max-width: 76ch; line-height: 1.65; font-size: 16px }
+#traces .tr-breakdown {
+  display: grid; grid-template-columns: minmax(0,1fr) auto; max-width: 34rem;
+  margin: 0; gap: 8px 18px; padding: 10px; font-size: 13px;
+}
+#traces .tr-breakdown dt { color: var(--muted) }
+#traces .tr-breakdown dd { margin: 0; text-align: right }
+@media (max-width: 680px) {
+  #traces .tr-rule-line { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding-block: 12px }
+  #traces .tr-rule-line > svg { grid-column: 2; grid-row: 1 / span 2 }
+  #traces .tr-rule-library .search { width: 100% }
+}

@@ -21,13 +21,13 @@
   font-size: 14px;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
-  margin-top: 30px;
+  margin-top: 14px;
   margin-bottom: 64px;
   display: grid;
-  gap: 18px;
+  gap: 28px;
   grid-template-columns: minmax(0,1fr);
 }
-#traces h1 { margin-bottom: 6px; font-size: clamp(26px, 3.3vw, 35px) }
+#traces .tr-accessible { position: absolute; height: 1px; width: 1px; overflow: hidden; clip-path: inset(50%) }
 #traces h3 { font-size: 15px; font-weight: 585; line-height: 1.4; letter-spacing: -.2px }
 #traces h3 > code { color: var(--accent) }
 #traces :is(.tr-stack, .tr-record, .tr-panel, .tr-list, .tr-detail) {
@@ -104,33 +104,25 @@
 #traces .tr-more[open] > summary { margin-bottom: 7px }
 #traces .tr-current > summary { color: var(--accent) }
 #traces .tr-more > details { padding-left: 8px }
-#traces .tr-hint, #traces .tr-instruction, #traces .tr-answer {
+#traces .tr-hint, #traces .tr-instruction {
   border-left: 3px solid var(--accent); padding: 11px 14px; border-radius: 0 8px 8px 0;
   background: var(--warm); display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; font-size: 13px;
 }
-#traces .tr-instruction, #traces .tr-answer { border-color: var(--green); background: var(--positive); font-size: 14px }
-#traces .tr-instruction { white-space: pre-wrap }
-#traces .tr-answer b { font-size: 12px; color: var(--green); font-weight: 580 }
-#traces .tr-answer.tr-alert { border-color: var(--accent); background: var(--warm) }
-#traces .tr-answer.tr-alert b { color: var(--accent) }
-#traces .tr-answer.tr-quiet { border-color: var(--edge); background: var(--surface) }
-#traces .tr-answer.tr-quiet b { color: var(--muted) }
+#traces .tr-instruction { border-color: var(--green); background: var(--positive); font-size: 14px; white-space: pre-wrap }
 #traces .tr-empty {
   border-radius: 12px; padding: 38px 20px; border: 1px dashed var(--edge); color: var(--muted);
   display: grid; justify-items: center; text-align: center; gap: 12px;
 }
 #traces .tr-empty h3 { font-size: 18px; color: var(--ink) }
 #traces .tr-empty p { max-width: 60ch }
-#traces .tr-card, #traces .tr-event, #traces .tr-node {
+#traces .tr-card, #traces .tr-node {
   border-radius: 9px; border: 1px solid var(--border); padding: 14px 16px;
   background: var(--surface); width: 100%; text-align: left; display: grid;
   grid-template-columns: minmax(0,1fr); gap: 5px; align-content: start;
 }
-#traces .tr-card:hover, #traces .tr-event:hover, #traces .tr-node:hover { background: var(--raised); border-color: var(--edge) }
-#traces :is(.tr-card,.tr-event,.tr-node)[aria-pressed=true] { background: var(--warm); border-color: var(--accent); box-shadow: inset 0 -2px var(--accent) }
-#traces .tr-events { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 3px 7px; position: relative }
-#traces .tr-event { flex: 1 0 165px; min-width: 0; font-size: 13px; padding: 12px; scroll-snap-align: start }
-#traces .tr-event code { color: var(--muted); margin-right: 5px }
+#traces .tr-card:hover, #traces .tr-node:hover { background: var(--raised); border-color: var(--edge) }
+#traces :is(.tr-card,.tr-node)[aria-pressed=true] { background: var(--warm); border-color: var(--accent); box-shadow: inset 0 -2px var(--accent) }
+
 #traces .tr-graph { display: grid; gap: 34px; position: relative; padding: 4px 3px; width: 100%; overflow: auto; max-height: 540px }
 #traces .tr-level { display: flex; justify-content: center; gap: 7px }
 #traces .tr-node { position: relative; width: auto; flex: 1 0 100px; max-width: 180px; gap: 2px; text-align: center; align-content: center; padding: 9px 5px; font-size: 12px }
@@ -170,4 +162,84 @@
 }
 @media(pointer: coarse) {
   #traces button, #traces summary, #traces select { min-height: 44px }
+}
+
+/* The conversation list is a task picker. All operational detail is opt-in. */
+#traces .tr-main-nav { flex-wrap: nowrap; gap: clamp(14px, 3vw, 36px); font-size: 16px }
+#traces .tr-main-nav button { padding: 13px 0; font-weight: 550 }
+#traces .tr-main-nav button[aria-pressed=true] { color: var(--ink) }
+#traces .tr-main-nav .icon-button { margin-left: auto; border: none; padding: 0; flex: none }
+#traces .tr-main-nav .icon-button svg { width: 21px; height: 21px }
+#traces .tr-settings { padding: 22px }
+#traces .tr-settings h2 { font-size: 19px }
+#traces .tr-settings > .tr-stack { gap: 18px }
+#traces .tr-settings .tr-checkbox { flex-basis: 100%; align-items: center }
+#traces .tr-settings .tr-link { flex-basis: 100%; margin-top: 12px }
+#traces .tr-settings .tr-hint { margin: 0 }
+#traces .tr-filters { display: flex; gap: 12px; align-items: center; flex-wrap: wrap }
+#traces .tr-filters .search { flex: 1 1 240px; border-radius: 9px; height: 42px; font-size: 14px; gap: 10px }
+#traces .tr-filters select { height: 42px; border-radius: 9px; padding-inline: 12px; font-size: 14px }
+#traces .tr-day { margin-block: 10px 30px }
+#traces .tr-day > h3 { color: var(--muted); margin-bottom: 8px; font-size: 14px }
+#traces .tr-conversation {
+  width: 100%; text-align: left; align-items: center; border-bottom: 1px solid var(--border);
+  font-size: 16px; font-weight: 500; gap: 14px; padding: 19px 8px;
+}
+#traces .tr-conversation .tr-task { min-width: 0; flex: 1 }
+#traces .tr-conversation .tr-preview { color: inherit }
+#traces .tr-conversation svg { color: var(--muted) }
+#traces .tr-conversation:hover, #traces .tr-conversation:focus-visible { background: var(--soft) }
+#traces .tr-conversation:hover svg { color: var(--accent) }
+#traces .tr-transcript { margin: 0 auto; width: min(100%, 800px); line-height: 1.58 }
+#traces .tr-message { position: relative; min-width: 0; padding: 12px 0 }
+#traces .tr-message.tr-located { border-radius: 12px; box-shadow: 0 0 0 2px var(--edge); padding-inline: 15px }
+#traces .tr-matches { margin-bottom: 10px }
+#traces .tr-message + .tr-prompt { border-top: 1px solid var(--border); padding-top: 25px; margin-top: 12px }
+#traces .tr-person { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; font-weight: 570 }
+#traces .tr-prompt .tr-utterance {
+  padding: 9px 18px 14px; background: var(--raised); border-radius: 14px;
+  width: fit-content; max-width: 88%; margin-left: auto;
+}
+#traces .tr-prompt .tr-person { color: var(--ink) }
+#traces .tr-utterance .tr-text { font-size: 16px }
+#traces .tr-person .tr-inspect { color: var(--muted); height: 30px; width: 30px }
+#traces .tr-inspect svg { width: 16px; height: 16px }
+#traces .tr-person .tr-inspect:hover { color: var(--accent) }
+#traces .tr-involvement:empty { display: none }
+#traces .tr-involvement { display: grid; gap: 6px; justify-items: start; margin-top: 12px }
+#traces .tr-effect {
+  gap: 10px; text-align: left; max-width: 100%; font-size: 14px; line-height: 1.5;
+  border-radius: 8px; color: var(--muted); padding: 6px 9px 6px 0;
+}
+#traces .tr-effect strong { font-weight: 520 }
+#traces .tr-effect .tr-preview { margin-top: 2px; white-space: pre-wrap }
+#traces .tr-effect svg:first-child { color: var(--accent); width: 16px; height: 16px }
+#traces .tr-effect svg:last-child { width: 15px; margin-left: auto }
+#traces .tr-effect:has(.tr-preview) {
+  width: 100%; padding: 12px 15px; gap: 12px; align-items: start; background: var(--soft); border: 1px solid var(--border)
+}
+#traces .tr-effect:has(.tr-preview) strong { color: var(--accent) }
+#traces .tr-effect:has(.tr-preview) svg { margin-top: 2px }
+#traces .tr-warning .tr-effect { background: var(--warm) }
+#traces .tr-effect:hover { color: var(--accent); border-color: var(--accent) }
+#traces .tr-operation-pair { margin-block: 10px; font-size: 14px; color: var(--muted) }
+#traces .tr-operation-pair summary { display: flex; align-items: center; gap: 10px; cursor: pointer; padding-block: 6px }
+#traces .tr-operation-pair summary span:first-of-type { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+#traces .tr-operation-pair summary svg { width: 16px }
+#traces .tr-operation-pair[open] summary svg:last-child { transform: rotate(90deg) }
+#traces .tr-operation-pair summary:hover, #traces .tr-failed { color: var(--accent) }
+#traces .tr-operation { padding: 6px 16px; border-left: 1px solid var(--edge); color: var(--ink) }
+#traces .tr-operation .tr-text { font-size: 14px }
+#traces .tr-decision-intro { display: grid; gap: 6px; line-height: 1.6; font-size: 15px }
+#traces .tr-decision-intro h3 { font-size: 16px }
+#traces .tr-decision-intro + :empty { display: none }
+@media (max-width: 620px) {
+  #traces .tr-main-nav { gap: 8px; justify-content: space-between; overflow: auto }
+  #traces .tr-main-nav button { font-size: clamp(11px, 3.35vw, 14px); white-space: nowrap }
+  #traces .tr-main-nav .icon-button { margin: 0; width: 24px }
+  #traces .tr-conversation { gap: 10px; padding: 15px 0; font-size: 15px }
+  #traces .tr-filters { gap: 8px }
+  #traces .tr-filters select { flex: 1; min-width: 0; max-width: 100% }
+  #traces .tr-filters .search { flex-basis: 100% }
+  #traces .tr-prompt .tr-utterance { max-width: 96% }
 }

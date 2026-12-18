@@ -5,6 +5,16 @@ export const labels = {
   start: "Session start", resume: "Resumed", cancel: "Canceled", history: "Import", review: "Review"
 }
 export const hosts = { codex: "Codex", claude: "Claude Code", antigravity: "Antigravity", helper: "Helper" }
+export const subjects = { session: "Agent actions and replies", artifact: "Code and project data" }
+export function learningTitle(e) {
+  if (e.learned?.length) return "Verified and learned"
+  if (e.repeats?.length) return "Feedback repeated"
+  if (e.offers) return "Learning suggested"
+  if (e.kind === "history") return "Past sessions"
+  if (e.kind === "candidate" || e.title?.startsWith("record · ")) return "Supporting evidence"
+  if (e.title === "extract") return "Proposed lesson"
+  return "Rule review"
+}
 export const tags = ["irrelevant", "duplicate", "mistimed", "incorrect", "missing", "trivial", "unrelated", "overlap", "useful"]
 export const count = (n, noun) => format(n) + " " + noun + (n === 1 ? "" : "s")
 export const sum = (list, field) => list.reduce((n, item) => n + (item[field] ?? 0), 0)
@@ -76,8 +86,8 @@ export function listBox(entries, build, none, size = 30) {
   if (!entries.length) return empty(none)
   let start = 0
   function append() {
-    for (const entry of entries.slice(start, start + size)) list.append(build(entry))
-    start += size
+    const end = Math.min(start + size, entries.length)
+    for (; start < end; start++) list.append(build(entries[start], start))
     if (start < entries.length) {
       const more = button("Show more · " + format(entries.length - start) + " remaining", () => {
         more.remove()

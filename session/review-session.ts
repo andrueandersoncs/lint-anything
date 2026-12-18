@@ -2,6 +2,8 @@
 // examples are ever run. Verification uses the same decision path as live hooks.
 import { Schema } from "effect"
 import { checkFeedbackScope } from "../learning/maintenance.ts"
+import { loadProjectRules } from "../learning/project-rules.ts"
+import { hasSavedMatches, replayMatches, reviewEvidence, savedMatches } from "../learning/project-review.ts"
 import { claim, peek, withCache } from "../timeline/private-cache.ts"
 import { sessionLearned } from "../timeline/sessions.ts"
 import { capture, eventFields, trace } from "../timeline/trace.ts"
@@ -16,7 +18,7 @@ import { withModel } from "./model.ts"
 import { screened } from "./privacy.ts"
 import { optimize, replay, reviewDraft, verifyFresh, type Suites } from "./replay.ts"
 import { Consolidate, equivalent, organize, Refactor, Restructure, revise, type Change } from "./restructure.ts"
-import { loadRules, parseRule, serialize } from "./rules.ts"
+import { loadRules, parseRule, projectNodes, serialize } from "./rules.ts"
 
 const Record = Schema.Struct({
   action: Schema.Literal("record"), id: Id, session: Session, source: Schema.String,
@@ -184,12 +186,16 @@ async function assess(request: Verification, report: string[], history: string) 
   const structural = action === "refactor" || action === "restructure" || action === "consolidate"
   const { updates, remove, aliases } = structural ? organize(before, request)
     : { updates: [parseRule(id, await snapshot(draft + "/rule.md") ?? "")], remove: [], aliases: new Map<string, string>() }
-  const { after, affected, versions } = revise(before, updates, remove)
-  if (structural && !affected.length) throw new Error("No affected obligations")
+  // Only the referenced session conditions enter scope equivalence checks.
+  const leaves = structural || (action === "review" && (original || hasSavedMatches()))
+    ? projectNodes(await loadProjectRules()) : undefined
+  const { after, affected, versions, dependencies, parents } = revise(before, updates, remove, leaves)
+  const checks = await savedMatches(leaves ?? [], snapshot)
+  if (structural && !affected.length && !dependencies.length) throw new Error("No affected obligations")
   for (const rule of updates) {
     if (structural && !before.some(r => r.id === rule.id) && await proposal(rule.id))
       throw new Error("Choose a routing ID without a proposal")
-    if (!rule.criteria && !after.some(r => r.parents?.includes(rule.id)))
+    if (!rule.criteria && !parents.has(rule.id) && !after.some(r => r.parents?.includes(rule.id)))
       throw new Error("A routing node must have a descendant")
     changes.set(ruleFile(rule.id), serialize(rule))
   }
@@ -236,20 +242,23 @@ async function assess(request: Verification, report: string[], history: string) 
     }
   }
   await withModel(async provider => {
-    const ask: typeof provider = async (state, questions) => {
-      const answers = await provider(state, questions)
-      if (answers.length !== questions.length || answers.some(p => p === undefined))
-        throw new Error("Unavailable review evidence")
-      return answers
-    }
+    const ask = reviewEvidence(provider)
     if (action === "optimize") {
       const selected = await optimize(before, after, updates[0]!, suites, ask, report, request)
       changes.clear()
       changes.set(draft + "/rule.md", serialize(selected))
       return
     }
+    const paths = structural && action !== "refactor" ? [...new Set([...affected, ...dependencies])] : dependencies
+    if (paths.length) await equivalent(before, after, paths, aliases, ask)
+    if (leaves && checks.size) {
+      const dependent = new Set(leaves.filter(leaf =>
+        leaf.parents?.some(parent => dependencies.some(r => r.id === parent))).map(leaf => leaf.project))
+      const baseline = new Map([...checks].filter(([name]) => dependent.has(name)))
+      await replayMatches([...before, ...leaves], baseline, ask, report, "Before")
+      await replayMatches([...after, ...leaves], checks, ask, report, "Draft")
+    }
     if (structural) {
-      if (action !== "refactor") await equivalent(before, after, affected, aliases, ask)
       const baseline = await replay(before, suites, ask, report, "Before")
       if (aliases.size) {
         suites.set(id, combine([...suites.get(id)!, ...remove.flatMap(key => suites.get(key)!)]))
@@ -286,6 +295,8 @@ async function assess(request: Verification, report: string[], history: string) 
     return
   }
   if (!Bun.deepEquals(before, await loadRules())) throw new Error("Active rules changed during replay")
+  if (leaves && !Bun.deepEquals(leaves, projectNodes(await loadProjectRules())))
+    throw new Error("Project routing changed during replay")
   if (action === "optimize") report.push("", "## Selected draft", "", "~~~~", changes.get(draft + "/rule.md")!, "~~~~")
   changes.set(history, [...report, "", action === "optimize" ? "Draft only. Final verification required." :
     "Verified and activated " + id, ""].join("\n"))

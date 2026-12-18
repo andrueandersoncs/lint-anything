@@ -131,6 +131,7 @@ export async function extract(path: string, repo: string, from: number, until: n
   const stat = await lstat(path)
   if (!stat.isFile() || stat.size > 64 * 1024 * 1024) throw new Error()
   const messages: Prompt[] = []
+  let excluded = 0
   let session: string | undefined
   let codex = false
   let currentTurn: string | undefined
@@ -165,6 +166,7 @@ export async function extract(path: string, repo: string, from: number, until: n
   for (const line of lines) {
     if (!line.trim()) continue
     const row = JSON.parse(line)
+    if (!row || typeof row !== "object" || Array.isArray(row)) throw new Error()
     const at = instant(row.timestamp)
     const eligible = at >= from && at < until
     const completedUser = userItem(row)
@@ -293,7 +295,7 @@ export async function extract(path: string, repo: string, from: number, until: n
     if (fields) prior.clear()
     for (const field of fields ?? [text]) {
       if (!eligible || !screened(field, 1000)) {
-        counts.excluded++
+        excluded++
         continue
       }
       // Preserve the original timestamp across exports and resumes. A copy
@@ -304,6 +306,7 @@ export async function extract(path: string, repo: string, from: number, until: n
     prior.events = eligible && screened(text, 400) ? [{ kind: "prompt", text }] : []
   }
   if (!session) throw new Error()
+  counts.excluded += excluded
   return messages
 }
 

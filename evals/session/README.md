@@ -1,5 +1,7 @@
 # Session linting evaluation
 
+**[Project checks in the matching graph](graph-leaves.md)** follows shared selector leaves across an edit, a greeting and a second task. The exercise counts shell invocations and compares the recorded path with a different parent in offline replay.
+
 **[Decision traces and replay](decision-traces.md)** follows a decision from the impact dashboard through the matching graph, the [request inspector](provider-traces.md) and a [comparison on the same events](trace-replay.md). The installed exercise includes live Gemini Decision 2 scoring, native CLI dispatch with recorded scores and a separate browser check.
 
 **Live practice learning** recovered the four misses from the [original comparison](live-discovery.md). The [first revision](mixed-known.md) lost two methods on [new examples](feature-holdout.md). The [second revision](mixed-actor-known.md) recovered both. On a [separate 96-prompt sample](actor-holdout.md), recognition improved from 16/32 to 24/32 methods with zero unwanted reviews on 60 controls. It missed the 29/32 target and the upper cost bound.

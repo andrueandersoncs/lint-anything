@@ -33,6 +33,9 @@ export interface Reply {
 
 export interface Rule {
   id: string
+  // Selector leaves carry a binding name. Shell commands stay outside the
+  // graph, including when a captured graph is replayed.
+  project?: string
   match: string
   parents?: string[]
   conflicts?: string[]
@@ -45,6 +48,7 @@ export interface Rule {
 export type Verdict = "pass" | "violation" | "inconclusive" | "inapplicable"
 export interface Decision {
   id: string
+  project?: string
   applicable: boolean | undefined
   verdict: Verdict
   // A confirmed result or final response resolves the earlier, intervened breach.

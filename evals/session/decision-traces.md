@@ -49,3 +49,22 @@ bun evals/session/decision-traces.ts live
 ```
 
 For a local interactive example, run `bun --no-env-file evals/session/decision-traces.ts preview` after packing. Open the printed private link, select **Decision traces**, then the timezone session. The example uses a temporary checkout, scripted loopback scores and no project history. Stop the preview with Ctrl+C.
+
+The [shared graph exercise](graph-leaves.md) follows a project check through multiple paths and changes its parents in offline replay.
+
+## Task-based trace navigation · December 18, 2026
+
+We exercised the browser with disposable checkouts and synthetic host events. The [design decisions](../../docs/design.md#designing-traces-around-user-intent) cover finding a task, investigating a decision, reviewing learning and isolating operational details.
+
+| User question | Observed result |
+| --- | --- |
+| Where did guidance appear? | The task list showed the timezone request under the local day. The conversation showed guidance on both edits and none for the intervening greeting. Filtering a separate loopback example to guidance found two messages. Next moved to the second message. |
+| Why did a project check run? | The first reply opened the shared `verify` selector through both `timezone` and `editing`. Selecting `constant` opened the recorded Gemini Decision 2 answer in batch 8, question 1, with a violation score of 0.0177. Browser Back restored the selected leaf. |
+| Why was a rule learned? | The recorded activation exercise connected two supporting sessions, one activation and four later disclosures across 18 events and 70 batches. The proposed lesson linked to its teaching conversation. The greeting scored 0.0222 and the rule stayed silent. |
+| Can I review a decision? | The loopback fixture saved a useful annotation on the `logs` match at question 5.1. The event and its conversation linked back to it. |
+| What changes with a new condition? | An unchanged offline replay reproduced four events and a separate one-event greeting. Changing the diagnosis question left the four and one comparisons unavailable. Switching between candidate and recorded graphs showed uncertain and matched respectively. Replacing an inherited project condition in the Gemini recording left seven comparisons unavailable and three unchanged. Reset restored all ten. |
+| Where did the requests go? | Diagnostics reported 31 requests and 13,835 input tokens for the shared graph recording. Selecting the first final reply and its eighth batch reached the same checked item as the graph. |
+
+The activation exercise uses archived scores and a hand-authored synthetic draft. Run `bun --no-env-file evals/session/live-activation.ts trace preview` after packing, open **Decision traces → Rules → Learning history**, then select a proposed lesson. This round reused the earlier Gemini recording for the shared graph and used loopback for the two-conversation comparison. It made no new paid requests. Desktop agents were outside this browser check.
+
+TypeScript, the package build, the installed decision trace, provider trace, replay and shared graph exercises passed. The CLI comparison produced 21 identical runs. Running the CLI directly in this worktree returned the expected exit code 2 for the absent policy directory.

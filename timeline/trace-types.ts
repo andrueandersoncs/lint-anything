@@ -1,4 +1,5 @@
 import type { Decision, Event, Host, Reply, Rule } from "../session/types.ts"
+import type { Match } from "../session/engine.ts"
 import type { Observation } from "./sessions.ts"
 
 export interface TraceSummary {
@@ -58,7 +59,7 @@ export interface TraceEvent extends TraceSummary {
   sessionReply?: Reply
   model?: string // opaque fingerprint
   incremental?: boolean
-  graph?: { id: string; score?: number; source: "asked" | "reused" | "pruned"; reason?: string; compatible?: number }[]
+  graph?: Match[]
   // steps include model (see src/decision-model), assessment, artifact, learning, maintenance, lifecycle, etc.
 }
 export interface Annotation {
@@ -78,4 +79,8 @@ export interface Life {
   at: number // mtime
   text: string // project file contents
   path: string // relative
+  condition?: string
+  parents?: string[]
+  status?: string
+  support?: number // distinct sessions listed in this proposal
 }

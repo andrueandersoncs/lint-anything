@@ -36,7 +36,7 @@ async function run(host: Host) {
     return questions.map(({instructions:q}) => {
       if (q.startsWith("Match [")) {
         if (q.includes("[verify]")) return !q.includes("explicitly asks to publish") && state.includes('"success":true') ? .967 : .02
-        if (/\[(logs|diagnosis|editing)\]/.test(q)) return state.includes("timezone bug") ? .962 : .03
+        if (/\[(logs|diagnosis|editing|@project)\]/.test(q)) return state.includes("timezone bug") ? .962 : .03
       }
       if (q.startsWith("Compatible")) return .984
       if (q.startsWith("Compliance") && state.includes('"kind":"stop"')) return .91

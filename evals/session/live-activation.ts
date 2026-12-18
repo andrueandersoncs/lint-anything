@@ -174,6 +174,17 @@ try {
     check(summary.events===18 && summary.sources===2 && summary.activations===1 &&
       summary.disclosures===4 && summary.models===run.batches.length && !summary.privateHandle &&
       ["candidate","examples","draft","attempts","review","active"].every(k=>summary.stages.includes(k)))
+    if (Bun.argv[3] === "preview") {
+      // The fixture has consumed its archived answers. The viewer only needs
+      // its own checkout and journal to browse the complete learning history.
+      const viewer = Bun.spawn([process.execPath, "--no-env-file", pkg + "/timeline/server.ts"], {
+        cwd:p.cwd, env:{ HOME:p.home, PATH:p.env.PATH }, stdout:"inherit", stderr:"inherit"
+      })
+      const stop = () => viewer.kill()
+      process.once("SIGINT", stop)
+      process.once("SIGTERM", stop)
+      await viewer.exited
+    }
   }
 } catch (e) {
   rejected = stage

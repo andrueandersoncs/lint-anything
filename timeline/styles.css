@@ -48,6 +48,18 @@ header { border-bottom: 1px solid var(--border); background: #17191a }
 .icon-button { justify-content: center; width: 32px; height: 32px; border-radius: 6px }
 .icon-button:hover, #pagination button:enabled:hover { background: #282b2c }
 .intro { margin: 38px 0 26px; justify-content: space-between }
+.impact-title { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 22px }
+#learn-history {
+  gap: 7px; background: var(--surface); font-size: 13px;
+  border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px;
+}
+#learn-history svg { color: var(--accent) }
+#learn-history:hover { border-color: var(--accent) }
+#history-status:not(:empty) { font-size: 14px; margin: -10px 0 16px; color: var(--muted) }
+#history-prompt {
+  width: 100%; padding: 12px; margin-bottom: 20px; color: var(--ink); font: inherit;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface); resize: vertical;
+}
 h1 { font-size: 36px; line-height: 1.15; font-weight: 630; letter-spacing: -1.4px }
 #ranges { background: #181b1c; padding: 3px; border-radius: 9px; border: 1px solid var(--border); font-size: 13px; color: var(--muted) }
 #ranges button { padding: 7px 15px; border-radius: 6px }
@@ -185,6 +197,7 @@ blockquote::after { content: "”" }
 .line.marked { color: var(--ink); background: color-mix(in srgb, var(--highlight) 12%, transparent); border-color: var(--highlight) }
 .marked .line-number { color: var(--highlight) }
 @media(max-width: 960px) {
+  .intro { flex-wrap: wrap; gap: 14px }
   .rule-body { gap: 4%; grid-template-columns: minmax(0, 1fr) 36% }
   #rule-impact { padding: 18px }
   .fix-head { padding: 16px }
@@ -250,9 +263,6 @@ blockquote::after { content: "”" }
   #pagination button { padding-inline: 8px }
 }
 
-#history { margin: -10px 0 24px; font-size: 14px; color: var(--muted) }
-#history summary { color: var(--accent); width: fit-content; cursor: pointer }
-#history p { max-width: 78ch; margin-top: 6px }
 #artifacts { margin: 0 0 16px }
 #sessions { margin-bottom: 32px; border: 1px solid var(--border); background: var(--surface); border-radius: 12px }
 #sessions > .unavailable { padding: 20px }
@@ -284,7 +294,6 @@ blockquote::after { content: "”" }
   .session-version summary { padding-inline: 16px }
 }
 @media(max-width: 750px) {
-  #history { margin-top: 0 }
   .observed { grid-template-columns: 1fr 1fr; padding-bottom: 14px }
   .observed strong { font-size: 22px }
   .session-version summary { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 8px }

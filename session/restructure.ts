@@ -63,14 +63,19 @@ export function organize(before: Rule[], change: Change) {
   return { updates, remove, aliases }
 }
 
-export function revise(before: Rule[], updates: Rule[], remove: string[] = []) {
+export function revise(before: Rule[], updates: Rule[], remove: string[] = [], leaves: Rule[] = []) {
   const after = [...before.filter(r => !updates.some(u => u.id === r.id) && !remove.includes(r.id)), ...updates]
   // Use the loader's filename order, including extensions. A change of
   // question order can change the provider's answers.
   after.sort((a, b) => ruleFile(a.id) < ruleFile(b.id) ? -1 : ruleFile(a.id) > ruleFile(b.id) ? 1 : 0)
-  const original = validate(before), versions = validate(after)
-  const affected = before.filter(r => r.criteria && original.get(r.id) !== versions.get(r.id))
-  return { after, affected, versions }
+  // Validate the proposed graph with all selector leaves attached. A parent
+  // version changes whenever any ancestor changes, including a moved route.
+  const original = validate(before), versions = validate([...after, ...leaves])
+  const changed = before.filter(r => original.get(r.id) !== versions.get(r.id))
+  const parents = new Set(leaves.flatMap(r => r.parents ?? []))
+  const dependencies = changed.filter(r => parents.has(r.id))
+  const affected = changed.filter(r => r.criteria)
+  return { after, affected, versions, dependencies, parents }
 }
 
 // A finite regression suite cannot prove that two scopes mean the same

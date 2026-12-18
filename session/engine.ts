@@ -1,7 +1,7 @@
 import type { Question } from "../src/decision-model.ts"
 import type { Item } from "../src/item.ts"
 import type { Ask } from "./model.ts"
-import { hash, validate } from "./rules.ts"
+import { hash, projectRoot, validate } from "./rules.ts"
 import type { Event, Kind, Rule, Decision } from "./types.ts"
 
 const yes = (p?: number, threshold = 0.8) => p !== undefined && p >= threshold
@@ -13,8 +13,20 @@ const stateOf = (events: Event[]) =>
   "Respect the latest human scope and exceptions. A request is a proposal, not proof it ran. " +
   "A denied attempt did not run. Evaluate the situation at the last event only.\n" + JSON.stringify(events)
 
+export interface Match {
+  id: string
+  score?: number
+  applicable?: boolean
+  source: "asked" | "reused" | "pruned" | "inherited" | "unavailable"
+  reason?: string
+  compatible?: number
+}
+
 export interface Options {
-  graph?: Map<string, { id: string; score?: number; source: "asked" | "reused" | "pruned"; reason?: string; compatible?: number }>
+  graph?: Map<string, Match>
+  // Live Stop supplies the selector capability. A replay can reproduce
+  // eligibility but has no way to execute a project command.
+  select?: (leaves: Decision[]) => Promise<void>
   // The dashboard can compare thresholds in memory. Hooks always use the defaults.
   thresholds?: { match: number; verdict: number }
   // Callers without a prior snapshot always perform a full traversal.
@@ -52,7 +64,12 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
   const byId = new Map(rules.map(rule => [rule.id, rule]))
   const matched = new Map<string, boolean | undefined>()
   const scopes = new Map<string, Set<Rule>>()
-  const incremental = incomplete(events) ? undefined : options.incremental
+  const missing = incomplete(events)
+  const incremental = missing ? undefined : options.incremental
+  // Some hosts omit the final reply. That alone need not invalidate a
+  // confirmed prompt or edit. Lost events, including a truncated prompt,
+  // must never start a command based on a possibly superseded request.
+  const gap = missing && incomplete(events, true)
   const next = new Map<string, number>()
   const states = new Map<string, string>()
   // A rejected path cannot hide a second path. Uncertain ancestors never prune.
@@ -67,18 +84,40 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
         for (const ancestor of scopes.get(p)!) ancestors.add(ancestor)
       }
       scopes.set(rule.id, ancestors)
+      if ((rule.id === projectRoot || rule.project && (parents.length || rule.match)) &&
+        (gap || missing && [rule, ...ancestors].some(r => r.evidence?.includes("stop")))) {
+        matched.set(rule.id, undefined)
+        options.graph?.set(rule.id, { id:rule.id, source:"unavailable", reason:"Incomplete session evidence" })
+        continue
+      }
       if (parents.length && parents.every(p => matched.get(p) === false)) {
         matched.set(rule.id, false)
         options.graph?.set(rule.id, { id: rule.id, source: "pruned", reason: "All parent paths excluded" })
         continue
       }
+      // A selector with no guard inherits the union of its parent paths.
+      // A bare Stop installation has no session evidence and uses root
+      // leaves for its existing, unconditional checks.
+      if (!rule.match) {
+        const applies = !parents.length || parents.some(p => matched.get(p) === true)
+        matched.set(rule.id, applies || undefined)
+        options.graph?.set(rule.id, { id:rule.id, source:"inherited",
+          reason: !parents.length ? "Standalone Stop" : applies ? "Parent matched" : "Parent match uncertain" })
+        continue
+      }
       // Keep different dependencies separate even at the first prompt when
       // their evidence happens to be identical. Later reads must not change
       // the provider peers of a prompt-only question.
-      const key = projection(rule, ancestors)
+      // Keep the project's current turn separate from cross-turn instructions.
+      // A greeting must not inherit the last task's completed edit.
+      const currentTurn = rule.id === projectRoot || rule.project && !parents.length
+      const evidence = projection(rule, ancestors)
+      const key = rule.id === projectRoot ? "project:" + evidence :
+        currentTurn ? "turn:" + evidence : rule.project ? "selector:" + evidence : evidence
       if (!states.has(key)) {
-        const selected = new Set(key.split(","))
-        states.set(key, stateOf(key === "*" ? events : events.filter(e => selected.has(e.kind))))
+        const selected = new Set(evidence.split(","))
+        const window = currentTurn ? events.slice(Math.max(0, events.findLastIndex(e => e.kind === "prompt"))) : events
+        states.set(key, stateOf(evidence === "*" ? window : window.filter(e => selected.has(e.kind))))
       }
       if (!batches.has(key)) batches.set(key, [])
       batches.get(key)!.push(rule)
@@ -89,7 +128,7 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
       // change. Reuse only a complete ordered batch, including uncertainty.
       // The version includes ordered transitive parent versions. Hits avoid
       // constructing even the provider questions for unaffected branches.
-      const group = incremental && key !== "*" ? hash(JSON.stringify([
+      const group = incremental && !key.endsWith("*") ? hash(JSON.stringify([
         incremental.model, state, batch.map(rule => [rule.id, versions.get(rule.id)])
       ])) : undefined
       const saved = group && incremental ? batch.map((_, i) => incremental.matches.get(group + ":" + i)) : undefined
@@ -147,6 +186,20 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
       }
     })
   }
+  // Compatibility can suppress a path after traversal. Walk in the same
+  // topological order and retain descendants with a surviving alternative.
+  const suppressed = new Set(selected.filter(r => !matched.get(r.id)).map(r => r.id))
+  if (suppressed.size) for (const id of scopes.keys()) {
+    const parents = byId.get(id)!.parents ?? []
+    if (!parents.some(p => suppressed.has(p)) ||
+        parents.some(p => !suppressed.has(p) && matched.get(p) === true)) continue
+    suppressed.add(id)
+    if (matched.get(id) === false) continue
+    matched.set(id, undefined)
+    const node = options.graph?.get(id)
+    if (node) node.reason = "Parent instruction suppressed"
+  }
+  if (options.graph) for (const node of options.graph.values()) node.applicable = matched.get(node.id)
   return matched
 }
 
@@ -173,7 +226,7 @@ function checks(rule: Rule, last: Event, intervention?: string): Question[] {
 
 // Apply the same completeness check to replayed prefixes and live evidence.
 // Proposals may still be in flight. A final claim requires settled operations.
-export function incomplete(events: Event[]) {
+export function incomplete(events: Event[], allowMissingReply = false) {
   const open = new Set<string>()
   const seen = new Set<string>()
   for (const e of events) {
@@ -184,7 +237,7 @@ export function incomplete(events: Event[]) {
       open.add(e.call ?? "")
     }
     if (e.kind === "result" && (e.success === undefined || !e.call || !open.delete(e.call))) return true
-    if (e.kind === "stop" && (!e.text || open.size)) return true
+    if (e.kind === "stop" && ((!allowMissingReply && !e.text) || open.size)) return true
   }
   return false
 }
@@ -192,8 +245,8 @@ export function incomplete(events: Event[]) {
 export async function evaluate(rules: Rule[], events: Event[], ask: Ask, options: Options = {}): Promise<Decision[]> {
   const versions = validate(rules)
   const matched = await matches(rules, events, ask, options, versions)
-  const decisions: Decision[] = rules.filter(rule => rule.criteria).map(({ id }) => ({
-    id, applicable: matched.get(id), verdict: matched.get(id) === false ? "inapplicable" : "inconclusive"
+  const decisions: Decision[] = rules.filter(rule => rule.criteria || rule.project).map(({ id, project }) => ({
+    id, ...(project ? {project} : {}), applicable: matched.get(id), verdict: matched.get(id) === false ? "inapplicable" : "inconclusive"
   }))
   return checkApplicable(rules, events, ask, decisions, options)
 }
@@ -201,19 +254,30 @@ export async function evaluate(rules: Rule[], events: Event[], ask: Ask, options
 export async function checkApplicable(rules: Rule[], events: Event[], ask: Ask, decisions: Decision[], options: Options = {}): Promise<Decision[]> {
   const last = events.at(-1)
   if (!last) throw new Error("Missing session evidence")
-  if (last.kind === "prompt" || incomplete(events)) return decisions
+  if (last.kind === "prompt") return decisions
 
   const item: Item = { id: "session", text: stateOf(events) }
   const byId = new Map(rules.map(rule => [rule.id, rule]))
   const questions: Question[] = []
   const offsets = new Map<Decision, number>()
+  const leaves: Decision[] = []
+  const missing = incomplete(events)
   for (const decision of decisions) {
     if (!decision.applicable) continue
+    if (decision.project) {
+      if (last.kind === "stop") leaves.push(decision)
+      continue
+    }
+    if (missing) continue
     offsets.set(decision, questions.length)
     questions.push(...checks(byId.get(decision.id)!, last, options.interventions?.get(decision.id)))
   }
-  if (!questions.length) return decisions
-  const answers = await ask(item.text, questions)
+  // Both evidence sources are reached through the same decisions. Batch
+  // sibling checks by evidence so repeated selectors execute only once.
+  const [answers] = await Promise.all([
+    questions.length ? ask(item.text, questions) : [],
+    leaves.length ? options.select?.(leaves) : undefined
+  ])
   const threshold = options.thresholds?.verdict
   for (const [decision, i] of offsets) {
     if (yes(answers[i], threshold) && no(answers[i + 1], threshold)) decision.verdict = "violation"

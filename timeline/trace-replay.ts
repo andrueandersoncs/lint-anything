@@ -4,7 +4,7 @@
 import { Effect, Option, Result } from "effect"
 import { incomplete, type Options } from "../session/engine.ts"
 import type { Ask } from "../session/model.ts"
-import { hash, validate } from "../session/rules.ts"
+import { hash, projectRoot, validate } from "../session/rules.ts"
 import { assess, header } from "../session/runtime.ts"
 import { advance, consumePending, type State } from "../session/state.ts"
 import type { Decision, Reply, Rule } from "../session/types.ts"
@@ -79,7 +79,7 @@ function prepare(records: TraceEvent[], input: unknown) {
   const replacements = new Map<string, Rule>()
   for (const rule of edits) {
     if (!rule || !ids.has(rule.id) || replacements.has(rule.id) ||
-        Object.keys(rule).some(k => !["id","match","body","parents","conflicts","evidence","criteria"].includes(k)))
+        Object.keys(rule).some(k => !["id","match","body","parents","conflicts","evidence","criteria","project"].includes(k)))
       throw new ReplayError("Edit each recorded rule at most once, keeping its original ID.")
     replacements.set(rule.id, rule)
   }
@@ -88,7 +88,15 @@ function prepare(records: TraceEvent[], input: unknown) {
   const graphs = new Map<string, Rule[]>()
   for (const record of records) {
     if (!record.rules) continue
-    const rules = record.rules.map(rule => replacements.get(rule.id) ?? rule)
+    const rules = record.rules.map(rule => {
+      const edit = replacements.get(rule.id)
+      if (edit && edit.project !== rule.project) throw new ReplayError("Cannot change a selector binding in replay.")
+      if (edit?.project && (rule.match || rule.parents?.length) && !edit.match && !edit.parents?.length)
+        throw new ReplayError("Choose a match condition or a parent for this selector.")
+      if (edit?.project && edit.parents?.includes(projectRoot) && (edit.match || edit.parents.length > 1))
+        throw new ReplayError("Use the default project work condition alone or replace it with a custom path.")
+      return edit ?? rule
+    })
     try { validate(rules) }
     catch { throw new ReplayError("Invalid session rule, missing parent, conflict or cycle in a captured graph.") }
     graphs.set(record.id, rules)
@@ -105,7 +113,11 @@ interface Outcome {
 }
 
 function outcome(decisions: Decision[], sent: string[], reply?: Reply): Outcome {
-  return { decisions, matched: decisions.filter(d => d.applicable).map(d => d.id),
+  // Selector results describe the actual checkout at that time. Compare
+  // reachability only. Never guess a file verdict or execute a command.
+  return { decisions: decisions.map(d => d.project && d.applicable ? { id:d.id, project:d.project,
+    applicable:true, verdict:"inconclusive" } : d),
+    matched: decisions.filter(d => d.applicable && !d.project).map(d => d.id),
     sent, guidance: reply?.guidance ?? "", block: reply?.block ?? "" }
 }
 

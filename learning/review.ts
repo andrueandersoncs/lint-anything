@@ -7,6 +7,11 @@ import { Effect, Schema } from "effect"
 import { DecisionModel } from "../src/decision-model.ts"
 import { decide, defaultThreshold, judge, select } from "../src/lint.ts"
 import { parsePolicy, type Policy } from "../src/policy.ts"
+import { exclusive, read as readEvidence } from "../session/learning-store.ts"
+import { withModel } from "../session/model.ts"
+import { loadRules, projectNodes, validate } from "../session/rules.ts"
+import { loadProjectRules } from "./project-rules.ts"
+import { hasSavedMatches, matchesFile, matchExamples, replayMatches, reviewEvidence, savedMatches } from "./project-review.ts"
 import { checkFeedbackScope, corroborate } from "./maintenance.ts"
 import { candidateFile, inactive, readCandidate, saveCandidate, supportingFeedback } from "./catalog.ts"
 import { readCases, targets, type ReplayCase } from "./examples.ts"
@@ -28,6 +33,16 @@ const rule = (name: string) => `.lint-anything/rules/${name}.md`
 const examples = (name: string) => `.lint-anything/examples/${name}.json`
 const read = async (path: string) => ((await Bun.file(path).exists()) ? Bun.file(path).text() : undefined)
 const cell = (value: string) => value.replaceAll("|", "\\|").replaceAll("\n", " ")
+
+// Preserve the same peer questions and filename order as a live Stop.
+async function proposedGraph(policy: Policy, merge: readonly string[], scoped: boolean) {
+  if (!scoped && !hasSavedMatches()) return
+  const peers = (await loadProjectRules()).filter(p => p.name !== policy.name && !merge.includes(p.name))
+  const policies = [...peers, policy].sort((a, b) => rule(a.name) < rule(b.name) ? -1 : 1)
+  const graph = [...await loadRules(), ...projectNodes(policies)]
+  validate(graph)
+  return graph
+}
 
 // Preserve the original pair, labels and case names. Give colliding names
 // from other suites a suffix, never silently overwrite an expectation.
@@ -105,6 +120,11 @@ async function review() {
     const source = await Bun.file(draft + "/policy.md").text()
     report.push("## Proposed policy", "", "~~~~", source, "~~~~", "")
     const policy = await Effect.runPromise(parsePolicy(name, source))
+    const writes = new Map<string, string | undefined>()
+    const labels = [...new Set([name, ...merge])].map(matchesFile)
+    const saved = await Promise.all(labels.map(async file => await Bun.file(file).exists() ? readEvidence(file) : undefined))
+    const scoped = !!(policy.match || policy.parents?.length || saved.some(text => text !== undefined))
+    const graph = await proposedGraph(policy, merge, scoped)
     const proposal = candidate ? await readCandidate(candidate) : undefined
     if (candidate) {
       if (
@@ -135,6 +155,28 @@ async function review() {
     if (dev.filter((c) => c.expect === "violation").length < 2 || dev.filter((c) => c.expect === "pass").length < 3) {
       throw new Error("Include another violation and two allowed boundary cases before final review")
     }
+    if (graph) {
+      const checks = await savedMatches(graph, async file => {
+        const data = await readEvidence(file)
+        originals.set(file, data)
+        return data
+      }, name)
+      originals.set(draft + "/policy.md", source)
+      labels.forEach((file, index) => originals.set(file, saved[index]))
+      if (scoped) {
+        const path = draft + "/matches.json"
+        originals.set(path, await readEvidence(path))
+        const cases = matchExamples(...saved, originals.get(path))
+        checks.set(name, cases)
+        writes.set(matchesFile(name), JSON.stringify(cases, null, 2) + "\n")
+        for (const file of labels.slice(1)) if (originals.get(file) !== undefined) writes.set(file, undefined)
+      }
+      if (checks.size) {
+        report.push("Graph | Rule | Example | Expected | Observed", "---|---|---|---|---")
+        await withModel(ask => replayMatches(graph, checks, reviewEvidence(ask), report, "Draft"), 120_000)
+        report.push("")
+      }
+    }
     const columns = ["Case", "Location", "Expected", ...previous.map((p) => p.name), "Draft"]
     report.push("| " + columns.join(" | ") + " |", "|" + "---|".repeat(columns.length))
     async function check(cases: ReplayCase[]) {
@@ -159,46 +201,58 @@ async function review() {
     const final = fresh.map((c) => ({ ...c, name: "final " + c.name }))
     await check(final)
     if (!(await Effect.runPromise(select(policy))).length) throw new Error("Draft selects no real items")
-    for (const [path, snapshot] of originals) {
-      if ((await read(path)) !== snapshot) throw new Error("File changed during review: " + path)
-    }
-    const writes = new Map<string, string | undefined>([
-      [examples(name), suite(combine([dev, final]))],
-      [rule(name), source]
-    ])
+    writes.set(examples(name), suite(combine([dev, final])))
+    writes.set(rule(name), source)
     for (const id of merge) {
       if (id === name) continue
       writes.set(rule(id), undefined)
       writes.set(examples(id), undefined)
     }
-    for (const [path, content] of writes) {
-      await replace(path, content)
-      changed.push(path)
+    const publish = async () => {
+      if (!Bun.deepEquals(graph, await proposedGraph(policy, merge, scoped)))
+        throw new Error("Matching graph changed during review")
+      for (const [path, snapshot] of originals) {
+        if ((await read(path)) !== snapshot) throw new Error("File changed during review: " + path)
+      }
+      for (const [path, content] of writes) {
+        await replace(path, content)
+        changed.push(path)
+      }
+      if (candidate && proposal) {
+        await saveCandidate(candidate, {
+          ...proposal,
+          status: "promoted",
+          body: proposal.body.replace(
+            /^Inactive · .*$/m,
+            `Promoted to ${name} with ${proposal.sessions.length} supporting sessions.`
+          )
+        })
+        changed.push(candidateFile(candidate))
+      }
+      // Candidate promotions already identify their source in the review.
+      if (origin === "automatic" && !candidate && !previous.length && !merge.length) {
+        report.push("", "Origin · automatic")
+      }
+      report.push("", "Verified and activated " + name)
+      await Bun.write(history, report.join("\n") + "\n")
+      trace("lifecycle", { family:"artifact", action:"activated", rule:name, history })
+      if (!previous.length && (origin === "automatic" || candidate)) eventFields({ learned:[name] })
+      if (!previous.length && !merge.length) {
+        rememberReview(name, at, { source: feedbackSource, session, candidate, sessions: proposal?.sessions })
+      }
     }
-    if (candidate && proposal) {
-      await saveCandidate(candidate, {
-        ...proposal,
-        status: "promoted",
-        body: proposal.body.replace(
-          /^Inactive · .*$/m,
-          `Promoted to ${name} with ${proposal.sessions.length} supporting sessions.`
-        )
-      })
-      changed.push(candidateFile(candidate))
+    // Use the graph review lock only while publishing scoped changes. A
+    // concurrent refactor must not remove a parent during commit or rollback.
+    const commit = async () => {
+      try { await publish() }
+      catch (error) {
+        for (const path of changed.reverse()) await replace(path, originals.get(path))
+        throw error
+      }
     }
-    // Candidate promotions already identify their source in the review.
-    if (origin === "automatic" && !candidate && !previous.length && !merge.length) {
-      report.push("", "Origin · automatic")
-    }
-    report.push("", "Verified and activated " + name)
-    await Bun.write(history, report.join("\n") + "\n")
-    trace("lifecycle", { family:"artifact", action:"activated", rule:name, history })
-    if (!previous.length && (origin === "automatic" || candidate)) eventFields({ learned:[name] })
-    if (!previous.length && !merge.length) {
-      rememberReview(name, at, { source: feedbackSource, session, candidate, sessions: proposal?.sessions })
-    }
+    if (graph || previous.some(p => p.parents?.length)) await exclusive(commit)
+    else await commit()
   } catch (error) {
-    for (const path of changed.reverse()) await replace(path, originals.get(path))
     trace("lifecycle", { family:"artifact", action:"rejected", rule:name, history })
     report.push(
       "",

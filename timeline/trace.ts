@@ -70,6 +70,7 @@ function finish(event: TraceEvent, epoch: string) {
   summary.overlap = [...wording.values()].filter(g => g.length>1)
   const artifacts = new Map<string,string>()
   const artifactRules = new Set<string>(summary.fixes)
+  for (const rule of rules ?? []) if (rule.project) artifactRules.add(rule.project)
   summary.artifactPasses = []
   summary.artifactViolations = []
   summary.artifactReviews = []
@@ -93,7 +94,7 @@ function finish(event: TraceEvent, epoch: string) {
   summary.artifacts = Array.from(artifacts.keys())
   summary.artifactRules = Array.from(artifactRules)
   summary.artifactVersions = Object.fromEntries(artifacts)
-  summary.sessionRules = graph?.map(n => n.id) ?? summary.matched
+  summary.sessionRules = graph?.map(n => n.id).filter(id => !id.startsWith("@")) ?? summary.matched
   summary.rulesTouched = [...new Set([...touched,...summary.sessionRules,...artifactRules])]
   summary.versions = versions ?? Object.fromEntries(observations.map(o => [o.rule,o.version]))
   summary.learning = !!summary.offers

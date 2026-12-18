@@ -1,9 +1,32 @@
 import { lstatSync, readdirSync } from "node:fs"
 import { safeText } from "./privacy.ts"
+import type { Policy } from "../src/policy.ts"
 import type { Rule } from "./types.ts"
 
 export const hash = (value: string) => new Bun.CryptoHasher("sha256").update(value).digest("hex").slice(0, 16)
 export const version = (rule: Rule) => hash(serialize(rule))
+export const selectorId = (name: string) => "@selector:" + hash(name)
+export const projectRoot = "@project"
+
+// Only the Stop adapter holds executable selectors. Matching and replay
+// see the named evidence source and its conditions, never the command.
+export function projectNodes(policies: readonly Policy[], standalone = false): Rule[] {
+  const nodes: Rule[] = []
+  let common = false
+  for (const { name, match, parents, evidence } of policies) {
+    const scoped = !!(match || parents?.length)
+    if (standalone && scoped) continue
+    const inherit = !standalone && !scoped
+    if (inherit && !common) {
+      nodes.push({ id: projectRoot, body: "", match:
+        "The user asked the agent to work on the project or the agent did so. This includes investigation and review even without edits." })
+      common = true
+    }
+    nodes.push({ id: selectorId(name), project: name, match: match ?? "", body: "",
+      parents: inherit ? [projectRoot] : parents, evidence })
+  }
+  return nodes
+}
 
 const identifier = /^[a-z0-9][a-z0-9_-]{0,79}$/
 const text = (value: unknown): value is string =>
@@ -11,10 +34,14 @@ const text = (value: unknown): value is string =>
 
 function check(rule: Rule) {
   const { id, match, parents, conflicts, evidence, body, criteria } = rule
-  if (typeof id !== "string" || !identifier.test(id) || !text(match) ||
+  const selector = rule.project !== undefined
+  const validId = selector ? typeof rule.project === "string" && !!rule.project && id === selectorId(rule.project) :
+    id === projectRoot ? !criteria && !parents?.length : typeof id === "string" && identifier.test(id)
+  if (!validId || selector && (criteria || conflicts) || !(selector && match === "" || text(match)) ||
     ![parents, conflicts, evidence].every(ids => ids === undefined ||
       Array.isArray(ids) && new Set(ids).size === ids.length &&
-        ids.every(value => typeof value === "string" && identifier.test(value))) ||
+        ids.every(value => typeof value === "string" && (identifier.test(value) ||
+          selector && ids === parents && value === projectRoot))) ||
     evidence && (!evidence.length || evidence.some(k => !["prompt", "request", "result", "stop"].includes(k))) ||
     typeof body !== "string" || (criteria === undefined ? body.trim() !== "" :
       !criteria || !text(body) || !text(criteria.true) || !text(criteria.false) || Object.keys(criteria).length !== 2)) {
@@ -23,6 +50,7 @@ function check(rule: Rule) {
 }
 
 export function parseRule(id: string, source: string): Rule {
+  if (!identifier.test(id)) throw new Error("Invalid session rule ID")
   const header = /^---\r?\n(.*?)\r?\n---(?:\r?\n|$)/s.exec(source)
   if (!header) throw new Error("Missing session rule frontmatter")
   const fields = Bun.YAML.parse(header[1]!) as Omit<Rule, "id" | "body">
@@ -65,7 +93,7 @@ export function validate(rules: Rule[]) {
     }
     visiting.delete(rule.id)
     const parents = rule.parents?.map(id => versions.get(id))
-    const own = version(rule)
+    const own = rule.project ? hash(JSON.stringify([rule.project, version(rule)])) : version(rule)
     versions.set(rule.id, parents?.length ? hash(JSON.stringify([own, parents])) : own)
   }
   rules.forEach(visit)

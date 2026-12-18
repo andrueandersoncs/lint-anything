@@ -159,25 +159,30 @@ export function fingerprint(trace: { events: readonly Event[] }) {
   })))
 }
 
-export function verifyTraces(traces: readonly Trace[], requirePair = true) {
-  safe(traces)
-  for (const { events, expect } of traces) {
-    if (events[0].kind !== "prompt" || events.length > 24 || events.length !== expect.length)
-      throw new Error("Start with a prompt and label each of at most 24 event prefixes")
-    const open = new Map<string, string>()
-    const seen = new Set<string>()
-    for (const e of events) {
-      if (e.kind === "request") {
-        if (!e.call || !e.tool || seen.has(e.call)) throw new Error("Give each request its own call ID and tool")
-        seen.add(e.call)
-        if (!e.denied) open.set(e.call, e.tool)
-      }
-      if (e.kind === "result" && !e.incomplete &&
-          (!e.call || !e.tool || e.tool !== open.get(e.call) || !open.delete(e.call)))
-        throw new Error("Link results by tool and call ID to earlier requests or mark them incomplete")
-      if (e.kind === "stop" && open.size && !e.incomplete)
-        throw new Error("Mark Stop incomplete when a result is missing")
+export function verifyEvents(events: Trace["events"]) {
+  safe(events)
+  if (events[0].kind !== "prompt" || events.length > 24)
+    throw new Error("Start with a prompt and include at most 24 events")
+  const open = new Map<string, string>()
+  const seen = new Set<string>()
+  for (const e of events) {
+    if (e.kind === "request") {
+      if (!e.call || !e.tool || seen.has(e.call)) throw new Error("Give each request its own call ID and tool")
+      seen.add(e.call)
+      if (!e.denied) open.set(e.call, e.tool)
     }
+    if (e.kind === "result" && !e.incomplete &&
+        (!e.call || !e.tool || e.tool !== open.get(e.call) || !open.delete(e.call)))
+      throw new Error("Link results by tool and call ID to earlier requests or mark them incomplete")
+    if (e.kind === "stop" && open.size && !e.incomplete)
+      throw new Error("Mark Stop incomplete when a result is missing")
+  }
+}
+
+export function verifyTraces(traces: readonly Trace[], requirePair = true) {
+  for (const { events, expect } of traces) {
+    verifyEvents(events)
+    if (events.length !== expect.length) throw new Error("Start with a prompt and label each of at most 24 event prefixes")
   }
   if (requirePair && !["pass", "violation"].every(label => traces.some(t => t.expect.at(-1) === label)))
     throw new Error("Include a mistake and a passing alternative")

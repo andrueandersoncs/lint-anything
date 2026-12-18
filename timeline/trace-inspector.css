@@ -1,0 +1,37 @@
+/* Keep the matching paths together. The selected rule explains the outcome. */
+#traces .tr-rule-graph .tr-graph { gap: 44px }
+#traces .tr-rule-graph .tr-level { gap: 12px }
+#traces .tr-rule-graph .tr-node { flex-basis: 110px; gap: 4px; padding: 12px 6px }
+#traces .tr-rule-graph .tr-node code { font-family: inherit; font-size: 14px }
+#traces .tr-rule-graph .tr-node[data-state=Passed] span,
+#traces .tr-rule-graph .tr-node[data-state=Corrected] span { color: var(--green) }
+#traces .tr-rule-graph .tr-node[data-state=Violation] span { color: var(--accent) }
+#traces .tr-rule-graph .tr-pair > select { max-width: min(100%, 350px) }
+#traces .tr-rule-graph .tr-pair > .tr-more { flex: 1 }
+#traces .tr-rule-graph .tr-check { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; padding-block: 11px }
+#traces .tr-rule-graph .tr-check:hover { color: var(--accent) }
+#traces .tr-rule-graph .tr-check code { color: var(--muted) }
+#traces .tr-rule-graph .tr-rule-content { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: 24px }
+#traces .tr-rule-graph .tr-rule-content > :only-child { grid-column: 1 / -1 }
+#traces .tr-rule-graph .tr-rule-content .tr-check:first-child { border-top: 0; padding-top: 0 }
+#traces .tr-interrogate { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) }
+#traces .tr-interrogate .search { width: 100% }
+#traces .tr-interrogate .tr-scroll { display: block; position: relative; max-height: clamp(225px, 42vh, 390px) }
+#traces .tr-interrogate .tr-list { gap: 0 }
+#traces .tr-question {
+  display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; width: 100%;
+  text-align: left; padding: 13px 12px; border-bottom: 1px solid var(--border);
+}
+#traces .tr-question:hover { background: var(--surface) }
+#traces .tr-question[aria-pressed=true] { color: var(--accent); background: var(--warm); border-radius: 7px }
+#traces .tr-question code { color: var(--muted); font-size: 12px }
+#traces .tr-interrogate .tr-criteria { line-height: 1.6 }
+#traces .tr-ordered { margin: 0; padding: 0; list-style: none }
+#traces .tr-ordered li { padding: 10px 0 }
+#traces .tr-ordered li + li { border-top: 1px solid var(--border) }
+#traces .tr-ordered p { margin-top: 5px; font-size: 14px }
+@media (max-width: 900px) {
+  #traces .tr-interrogate, #traces .tr-rule-graph .tr-rule-content { grid-template-columns: minmax(0, 1fr); gap: 14px }
+  #traces .tr-interrogate .tr-scroll { max-height: 230px }
+  #traces .tr-rule-graph .tr-level { gap: 7px }
+}

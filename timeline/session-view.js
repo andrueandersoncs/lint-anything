@@ -84,7 +84,7 @@ export function showSessions(container, sessions, period, start, open) {
   }
   const rows = sessions.versions[period]
   const sum = field => rows.reduce((total, row) => total + row[field], 0)
-  const heading = el("div", "tools", el("h2", "", "Session rules",
+  const heading = el("div", "tools", el("h2", "", container.getAttribute("aria-label"),
     el("span", "count", format(new Set(rows.map(row => row.rule)).size))))
   container.append(heading)
   if (!rows.length) {
@@ -109,12 +109,12 @@ export function showSessions(container, sessions, period, start, open) {
   function show(query) {
     const visible = rows.filter(row => (row.rule + " " + row.version).toLowerCase().includes(query))
     list.replaceChildren(...visible.map(row => version(row, samples.get(row.rule + ":" + row.version) ?? [], open)))
-    if (!visible.length) list.append(el("p", "empty", "No matching session rules."))
+    if (!visible.length) list.append(el("p", "empty", "No matching rules."))
   }
   if (rows.length > 5) {
     const search = el("input", "")
     search.type = "search"
-    search.placeholder = "Search session rules"
+    search.placeholder = "Search by rule or version"
     search.setAttribute("aria-label", search.placeholder)
     search.oninput = () => show(search.value.trim().toLowerCase())
     heading.append(el("div", "search", icon("search"), search))

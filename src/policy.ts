@@ -12,6 +12,10 @@ export interface Policy {
   readonly body: string
   readonly select: string
   readonly criteria: { readonly true: string; readonly false: string }
+  // Optional hook routing. Standalone lint runs always select every policy.
+  readonly match?: string
+  readonly parents?: string[]
+  readonly evidence?: Array<"prompt" | "request" | "result" | "stop">
 }
 
 export class PolicyError extends Schema.TaggedError<PolicyError>()("PolicyError", {
@@ -28,6 +32,14 @@ const Frontmatter = Schema.Struct({
   }))
 })
 
+// Decode hook fields separately to preserve the existing CLI diagnostics and
+// exact policy object shape for files with only select and criteria.
+const Routing = Schema.Struct({
+  match: Schema.optional(Schema.NonEmptyString.check(Schema.isMaxLength(2000), Schema.isPattern(/\S/))),
+  parents: Schema.optional(Schema.Array(Schema.String.check(Schema.isPattern(/^[a-z0-9][a-z0-9_-]{0,79}$/)))),
+  evidence: Schema.optional(Schema.NonEmptyArray(Schema.Literals(["prompt", "request", "result", "stop"])))
+})
+
 const frontmatterPattern = /^---\r?\n(.*?)\r?\n---(?:\r?\n|$)/s
 
 export const parsePolicy = Effect.fn("parsePolicy")(function*(name: string, source: string) {
@@ -42,7 +54,8 @@ export const parsePolicy = Effect.fn("parsePolicy")(function*(name: string, sour
   const parsed = yield* Effect.try(() => Bun.YAML.parse(match[1] ?? "")).pipe(
     Effect.mapError((error) => new PolicyError({ message: `${name}: invalid frontmatter: ${String(error.message ?? error)}` }))
   )
-  const unknown = Object.keys(typeof parsed === "object" && parsed !== null ? parsed : {}).filter((key) => !(key in Frontmatter.fields))
+  const fields = Object.keys(typeof parsed === "object" && parsed !== null ? parsed : {})
+  const unknown = fields.filter(key => !(key in Frontmatter.fields) && !(key in Routing.fields))
   if (unknown.length > 0) {
     return yield* new PolicyError({
       message: `${name}: unknown frontmatter ${unknown.join(", ")}; a policy has select and criteria, and its body is everything else the model reads`
@@ -59,11 +72,27 @@ export const parsePolicy = Effect.fn("parsePolicy")(function*(name: string, sour
       message: `${name}: frontmatter needs criteria with "true" (what an item that violates the rule is) and "false" (what one that follows it is)`
     })
   }
-  return {
+  const policy: Policy = {
     name,
     body,
     select,
     criteria: { true: criteria.true, false: criteria.false }
+  }
+  if (!fields.some(key => Object.hasOwn(Routing.fields, key))) return policy
+  const route = yield* Schema.decodeUnknownEffect(Routing)(parsed).pipe(
+    Effect.mapError(() => new PolicyError({ message: `${name}: invalid match, parents or evidence` }))
+  )
+  if (!route.match && !route.parents?.length) {
+    return yield* new PolicyError({ message: `${name}: hook routing needs a match condition or at least one parent` })
+  }
+  if ([route.parents, route.evidence].some(values => values && new Set(values).size !== values.length)) {
+    return yield* new PolicyError({ message: `${name}: list each parent and evidence kind only once` })
+  }
+  return {
+    ...policy,
+    ...(route.match === undefined ? {} : { match: route.match }),
+    ...(route.parents === undefined ? {} : { parents: [...route.parents] }),
+    ...(route.evidence === undefined ? {} : { evidence: [...route.evidence] })
   } satisfies Policy
 })
 

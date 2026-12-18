@@ -80,7 +80,9 @@ At startup, the hook can suggest reviewing repeated conditions or equivalent ins
 
 ### Learn from past sessions
 
-Ask your agent to **“Learn from past sessions”**. Setup, live learning and the dashboard never start an import. Approve the exact checkout, time range, local JSONL exports and sending screened human excerpts to your agent and configured decision model. By default each message can include the preceding human request. **Separate consent** lets the helper include short visible final replies, operation summaries and outcomes from that exchange. Keep sensitive exports out of the selection.
+In the [dashboard](#project-impact), select **Learn from past sessions** to copy a prompt. Paste it into your coding agent in this project. You can also ask the agent directly to **“Learn from past sessions”**. The button only copies text. Setup, live learning and the dashboard never start an import.
+
+Approve the exact checkout, time range, local JSONL exports and sharing screened human excerpts with the agent and configured decision model. By default each message can include the preceding human request. **Separate consent** lets the helper include short visible final replies, operation summaries and outcomes from that exchange. Keep sensitive exports out of the selection.
 
 The [history workflow](skills/lint-anything/references/session.md#learn-from-past-sessions) looks for how you ask agents to work, including instructions inside ordinary tasks. A request to compare approaches, explain tradeoffs and get an independent review can suggest several rules. Your agent drafts each practice separately. The decision model checks it against the approved collection, including messages that never triggered discovery. It looks for support from independent sessions, temporary exceptions and changes of policy. Each explicitly approved worktree must belong to the same Git repository.
 
@@ -116,9 +118,11 @@ bun node_modules/@andrueandersoncs/lint-anything/timeline/server.ts
 
 The dashboard opens with all-time totals. Choose 7, 30 or 90 days to narrow the report. Hover over the charts or use the arrow keys to inspect daily counts. Search, filter or sort the table to see which rules account for the most fixes. **View example** opens a separate fictional project. Refresh to load new data. Press Ctrl+C in the terminal to stop the viewer.
 
-**Session rules** shows applicability, guidance sent, initial compliance, interventions, verified corrections and repeated human feedback by rule version. A single instruction can cover several PR targets. Each identified target has its own opportunity and a retry can resolve only the matching one. First-attempt compliance counts only conclusive decisions. Abandoned and unresolved interventions stay in the correction denominator. A dash means no denominator. A sent instruction may lack a delivery receipt. Compliance after guidance alone cannot establish causation. Expand a version to inspect up to three recent examples each of verified corrections, unresolved interventions and violations without intervention over 90 UTC days. The checkout keeps counts, opaque keys and audit categories in `.lint-anything/cache/session-impact.sqlite` until you remove it. [Counting examples](evals/session/impact.md) explain the denominators.
+**Rules for agent actions and replies** use the sequence of events in a session. For example, did the agent run tests before claiming they passed? The dashboard shows applicability, guidance sent, initial compliance, interventions, verified corrections and repeated human feedback by rule version. A single instruction can cover several PR targets. Each identified target has its own opportunity and a retry can resolve only the matching one. First-attempt compliance counts only conclusive decisions. Abandoned and unresolved interventions stay in the correction denominator. A dash means no denominator. A sent instruction may lack a delivery receipt. Compliance after guidance alone cannot establish causation. Expand a version to inspect up to three recent examples each of verified corrections, unresolved interventions and violations without intervention over 90 UTC days. The checkout keeps counts, opaque keys and audit categories in `.lint-anything/cache/session-impact.sqlite` until you remove it. [Counting examples](evals/session/impact.md) explain the denominators.
 
-**Open an artifact rule** to read the feedback behind it and inspect the code. Use **Project impact** or your browser’s Back button to return to the same spot in the table.
+**Rules for code and project data** check what a selector returns, such as constant names in a file or changes in a diff. Open a rule to read the feedback behind it and inspect the code. Use **Project impact** or your browser’s Back button to return to the same spot in the table.
+
+Both sections report outcomes from [one matching graph](#what-gets-checked-at-the-end-of-a-turn). The first measures what the agent did or said. The second counts findings in the items selected for checking. Open **Decision traces** to follow a branch from the original request to either kind of check.
 
 Under **Recent fixes**, expand a file to compare the flagged code with what passed on recheck. The newest saved fix opens automatically. Highlights show what the agent edited. The model may have judged the whole file without pinpointing one line.
 
@@ -139,15 +143,14 @@ Fix counts start with the updated Stop hook in this checkout. The Git-ignored `.
 
 ### Decision traces
 
-Open **Project impact → Decision traces → Capture settings**. Turn on **Capture future events** in the checkout where the hooks run. Run a task, then refresh the dashboard. Capture starts off. Existing impact totals cannot reconstruct past decisions. For development, launch the viewer with `bun timeline/server.ts` from the checkout root.
+Open **Project impact → Decision traces** and select the **Capture settings** gear. Turn on **Capture future events** in the checkout where the hooks run. Run a task, then refresh the dashboard. Capture starts off. Existing impact totals cannot reconstruct past decisions. For development, launch the viewer with `bun timeline/server.ts` from the checkout root.
 
-- **Sessions** includes silent events. Select an event to see the evidence available then, the matching graph, the decision-model requests and the host response. Follow a shared child through all its parents. Check which scores were requested or reused, which paths were pruned and whether a reminder actually left the hook. A host response alone cannot prove the agent read it.
-- **Model requests** lets you inspect shared inputs, individual questions, yes and no criteria, scores, cache hits, provider batches, retries, timing and reported usage. Missing usage stays unknown. Estimates cover the decision model only. The Gemini Decision 2 estimate assumes $0.10 per million input tokens. Agent usage and account billing are separate.
-- **Rule lifecycle** links saved candidates, drafts, examples, review results and active rules to recorded decisions. Project files show their current contents and modification times. The viewer leaves unused final examples sealed.
-- **Rule spam** shows messages, repeated or overlapping guidance, learning offers, interventions and character counts. Select a turn and judge relevance in context. **Annotations** links a judgment to the original event, rule or question. Saving an evaluation example exports a private JSON file. Labels and replay edits never modify rules.
-- **Replay session** compares the captured session with proposed changes to rule text, matching conditions, parents, conflicts, evidence, thresholds or traversal. Offline replay uses recorded answers only when the questions and evidence match. Missing scores stay visible. For new answers, select a configured provider or supported model version and confirm sending the retained session evidence and proposed rules. Fresh scoring can incur charges and stops at 512 planned requests or two minutes. If the session changes, refresh and review the new events first.
+- **Conversations** groups tasks by day. Open a task to read the prompts, tool activity and replies the hooks saw. Guidance, corrections and learning suggestions appear at the point they occurred. Select one, or the graph icon beside a message, to investigate a decision even when the hook stayed silent. Follow any branch in **Matching graph** to see what matched, what was skipped and why. Select a question or checked item to inspect the exact input, criteria and score. **Hook response** shows what the hook returned. It cannot prove the agent read it.
+- **Rules** brings together the active definition, proposals, supporting cases, examples, review results and captured decisions for each rule. Project files reflect their current contents. Unused final examples stay sealed. Use **Review guidance** to find repeated, overlapping or mistimed instructions. Annotate an event, rule or question in context. Saving an evaluation example exports a private JSON file. Annotations and replay edits never modify rules.
+- **Experiments** compares recorded decisions with proposed changes to a rule, its parents, evidence, thresholds or traversal. **Compare offline** reuses answers only when the questions and evidence match. Missing scores stay visible. **Check another conversation** tries the same edits and settings on another compatible recording, one at a time. For fresh scores, choose a configured provider or supported model version and confirm sharing the selected conversation evidence and proposed rules. Each fresh comparison covers one conversation, can incur charges and stops at 512 planned requests or two minutes.
+- **Diagnostics** shows hook activity, gaps, decision model usage and slow events. Follow an event to inspect batches, cache hits, retries and timing. Missing usage stays unknown. The Gemini Decision 2 estimate assumes $0.10 per million input tokens when no rate was recorded. Agent usage and account billing are separate.
 
-Replay holds the observed agent actions fixed. It recomputes session decisions, including late guidance and interventions. It never executes tools or artifact selectors, reruns learning, predicts an alternate agent response or changes impact totals. See the [installed dashboard checks](evals/session/decision-traces.md).
+Replay holds the observed agent actions fixed. It recomputes session decisions, including late guidance, interventions and which project checks would run. A changed branch can change eligibility, but only a real run can tell you what the selector would return. It never executes tools or artifact selectors, reruns learning, predicts an alternate agent response or changes impact totals. See the [installed dashboard checks](evals/session/decision-traces.md).
 
 **Local retention.** Capture records future hook and supported helper runs, including learning and history checks. Manual CLI runs are outside its scope. Traces contain plain-text model inputs, potentially including code, prompts, replies and authorized historical excerpts. The recorder uses the existing evidence without another content-screening pass. It omits authorization headers, private handoff keys and attachment contents. Keep exported files private.
 
@@ -162,15 +165,27 @@ With the [project hooks enabled](#install-the-agent-skill), Codex, Claude Code a
 | A session starts | `SessionStart` | Marks expired candidate rules and compares active rule summaries for overlap. If two rules look redundant, the agent reviews their scope. Combining them requires passing both sets of examples and a fresh mistake and fix. |
 | You send a message | `UserPromptSubmit` or first `PreInvocation` | The decision model matches relevant instructions and looks for reusable feedback. It can ask the agent to draft a rule, record a candidate rule, or investigate a disputed or missed finding. For routine requests the hook adds no instructions to the agent’s context. |
 | The agent proposes or finishes a tool call | `PreToolUse` and `PostToolUse` | Check applicable instructions, intercept confirmed breaches where supported and associate outcomes with proposals. |
-| The agent tries to finish a turn | `Stop` | Runs the full linter if any active rules exist, even on a turn with no edits. A violation can keep the turn open once for investigation. |
+| The agent tries to finish a turn | `Stop` | Follows the matching branches to check the final response and run applicable project selectors. A violation can keep the turn open once for investigation. |
 
 ### What gets checked at the end of a turn?
 
-**Every active artifact rule runs at the end of each turn.** Session checks also run independently, including in projects without artifact rules. The session can stay open for more messages. The hook uses the same lint engine, rules and answer cache as `bunx lint-anything` at the Git root. The linter receives no transcript, tool output or list of changed files.
+**One graph decides which checks apply.** Conditions can lead to more conditions, instructions about the agent’s behavior, or checks on project data. At Stop the hook follows all relevant paths. It checks actions and replies against session evidence. For each applicable project rule it runs the selector and judges the returned items with the CLI’s lint engine, thresholds and answer cache. The selector receives no transcript or tool output.
+
+For example, add these optional fields alongside `select` and `criteria` in a project rule. Here `timezone` and `editing` refer to conditions defined in `.lint-anything/session/`.
+
+```yaml
+parents: [timezone, editing]
+match: A successful edit of src/offset.ts is visible in this turn.
+evidence: [result]
+```
+
+Either parent can lead to this check. The model evaluates the edit condition once, even when both paths match. Human requests and evidence needed by the parents remain visible. Without a local `match`, the rule inherits any confirmed parent match. An uncertain path alone cannot start a command. A child with its own condition can still confirm a complete path through an uncertain parent. See the [three-turn example](evals/session/graph-leaves.md) and [authoring guide](skills/lint-anything/references/policies.md).
+
+Rules with neither `match` nor `parents` share one question about project work in the current turn. A read-only review can qualify. A greeting after a fix should leave the selectors idle. Truncated evidence and unpaired tool results suspend project checks. A host that omits the final reply can still support checks based on the prompt or edits. A standalone Stop without a prompt can run only unscoped checks. Running `bunx lint-anything` directly still checks every project rule.
 
 Each [rule’s selector](#rules) is a shell command that chooses what to check. For example, the [pricing rule](skills/lint-anything/examples/thin-routes.md) selects nonempty files matching `src/routes/**/*.ts`. If you edit only `checkout.ts`, an untouched `shipping.ts` can still trigger a finding. A different selector could check commit history or an API. Identical selectors share a run, and unchanged questions can reuse [cached answers](#how-it-works).
 
-On a violation, the hook asks the agent to rerun the CLI, inspect the findings and fix only confirmed problems it introduced within the requested scope. It must respect read-only requests and leave unrelated code alone. The agent reports the findings it introduced and fixed through the bundled confirmation helper. On the next stop in that continuation, the hook silently rechecks only the reported rules once. This can rerun selectors and ask the model about changed inputs. It never blocks a second time. Reviews, inconclusive results and setup errors alone produce a notice. The hook has a 120-second timeout.
+On a violation, the hook asks the agent to rerun the CLI, inspect the findings and fix only confirmed problems it introduced within the requested scope. It must respect read-only requests and leave unrelated code alone. The agent reports the findings it introduced and fixed through the bundled confirmation helper. On the next stop in that continuation, the hook silently rechecks only the reported rules that still match and have unchanged definitions, parent paths and model. This can rerun selectors and ask the model about changed inputs. It never blocks a second time. Reviews, inconclusive results and setup errors alone produce a notice. The hook has a 120-second timeout.
 
 ### Where do candidate rules live?
 
@@ -390,7 +405,7 @@ Each question shows one comment. Decide whether it breaks the rule below.
 Rule: every `TODO` or `FIXME` comment must reference a tracking issue, written as `#123`, `ABC-123`, or a full issue URL.
 ````
 
-- Frontmatter holds `select` and `criteria` (`true` and `false`), both required. Any other key is an error.
+- Frontmatter requires `select` and `criteria` (`true` and `false`). Optional [hook conditions](#what-gets-checked-at-the-end-of-a-turn) use `match`, `parents` and `evidence`.
 - The body must not be empty.
 - The rule name is its path relative to the rules directory, without `.md` (for example `sub/todo-has-issue`).
 

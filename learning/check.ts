@@ -2,34 +2,69 @@ import { BunServices } from "@effect/platform-bun"
 import { Effect } from "effect"
 import { DecisionModel } from "../src/decision-model.ts"
 import { defaultThreshold, lintWith } from "../src/lint.ts"
-import { loadPolicies, type Policy } from "../src/policy.ts"
+import type { Policy } from "../src/policy.ts"
 import { killRunningSelectors } from "../src/select.ts"
-import { begin, credit, hash, reference, takeFollowUp, type Flag } from "../timeline/activity.ts"
+import { begin, credit, discardPending, hash, reference, takeFollowUp, type Flag } from "../timeline/activity.ts"
 import { keepFixes, stage, type Candidate } from "../timeline/samples.ts"
 import { trace, tracing, eventFields } from "../timeline/trace.ts"
-export { runHook } from "../session/runtime.ts"
-export { discardPending } from "../timeline/activity.ts"
+import { runHook, type ProjectLoader } from "../session/runtime.ts"
+import { projectNodes, selectorId, validate } from "../session/rules.ts"
+import type { Decision } from "../session/types.ts"
+import { withModel } from "../session/model.ts"
+import { loadProjectRules } from "./project-rules.ts"
 
-export async function check(event: { session_id?: string; stop_hook_active?: boolean }) {
-  const session = typeof event.session_id === "string" && event.session_id ? hash(event.session_id) : null
-  const followUp = Boolean(event.stop_hook_active)
+export const runStop = () => runHook("stop", undefined, bind)
+
+// Bind local selectors once. Neither a model answer nor replay input can
+// supply a command. Rechecks also require the original graph and item.
+const bind: ProjectLoader = async (hook, rules, standalone) => {
+  const session = hook.session ? hash(hook.session) : undefined
+  const followUp = !!hook.followUp
+  if (!followUp) discardPending(hook.session)
   const pending = followUp && session ? takeFollowUp(session) : undefined
   if (followUp && !pending?.length) return
+  const policies = await loadProjectRules()
+  const nodes = projectNodes(policies, standalone)
+  if (!nodes.length) return
+  const versions = validate([...rules, ...nodes])
+  const versionOf = (policy: Policy, model: string) =>
+    hash(JSON.stringify([policy, model, versions.get(selectorId(policy.name))]))
+  // A continuation may only reach previously reported, unchanged leaves.
+  // Filter before asking any match questions, including the shared parent.
+  const allowed = new Set(pending?.map(f => f.version))
+  const eligible = pending ? await withModel(async (_, key) =>
+    policies.filter(p => allowed.has(versionOf(p, key)))) : policies
+  if (!eligible.length) return
+  const byName = new Map(eligible.map(p => [p.name, p]))
+  return {
+    nodes: pending ? projectNodes(eligible, standalone) : nodes,
+    select: async leaves => {
+      const bindings = leaves.map(d => byName.get(d.project!)!)
+      return check(bindings, leaves, versionOf, session, pending)
+    }
+  }
+}
+
+async function check(policies: Policy[], leaves: Decision[], version: (policy: Policy, model: string) => string,
+  session?: string, pending?: Flag[]) {
+  const followUp = !!pending
   const versions = new Set(pending?.map(f => f.version))
+  const decisions = new Map(leaves.map(d => [d.project, d]))
   const originals = new Map(pending?.map(f => [f.key, f]))
   const candidates: Candidate[] = []
   const passed: (Candidate & { rule: string })[] = []
 
   const run = Effect.gen(function*() {
-    const policies = yield* loadPolicies(".lint-anything/rules")
     const model = yield* DecisionModel
-    const versionOf = (policy: Policy) => hash(JSON.stringify([policy, model.target.cacheKey]))
+    const versionOf = (policy: Policy) => version(policy, model.target.cacheKey)
     const rules = followUp ? policies.filter(p => versions.has(versionOf(p))) : policies
     return yield* lintWith(rules, defaultThreshold, (policy, items, findings) => {
       if (tracing()) trace("artifact", { rule: policy.name, version: versionOf(policy), selector: policy.select,
         threshold: defaultThreshold, findings, followUp })
       const violation = findings.some(f => f.verdict === "violation")
       const review = findings.some(f => f.verdict === "review" || f.verdict === "inconclusive")
+      const decision = decisions.get(policy.name)!
+      decision.verdict = violation ? "violation" : review || !findings.length ? "inconclusive" : "pass"
       const flags: Flag[] = []
       const fixed: string[] = []
       // No matching work for a clean rule on the ordinary Stop path.
@@ -70,25 +105,30 @@ export async function check(event: { session_id?: string; stop_hook_active?: boo
       killRunningSelectors()
       throw error
     })
-  if (followUp) {
-    const owner = credit(results.flatMap(r => r.fixed))
-    if (owner) {
-      eventFields({ fixes: results.flatMap(r => r.fixed) })
-      keepFixes(owner, passed)
+  return () => {
+    let token
+    try {
+      if (followUp) {
+        const fixed = results.flatMap(r => r.fixed)
+        const owner = credit(fixed)
+        if (owner) {
+          for (const name of fixed) {
+            const decision = decisions.get(name)!
+            if (decision.verdict === "pass") decision.resolves = true
+          }
+          eventFields({ fixes: fixed })
+          keepFixes(owner, passed)
+        }
+      } else if (session) {
+        const flags = results.flatMap(r => r.flags)
+        stage(candidates.filter(c => flags.includes(c.flag)))
+        token = begin(session, flags)
+      }
+    } catch {
+      // Storage failures must never suppress a lint finding.
     }
-    return
+    if (!followUp) return { review: results.some(r => r.review), token }
   }
-  let token
-  try {
-    if (session) {
-      const flags = results.flatMap(r => r.flags)
-      stage(candidates.filter(c => flags.includes(c.flag)))
-      token = begin(session, flags)
-    }
-  } catch {
-    // Metrics are best effort. Storage failures must never suppress a lint finding.
-  }
-  return { violation: results.some(r => r.violation), review: results.some(r => r.review), token }
 }
 
 for (const signal of ["SIGTERM", "SIGINT", "SIGHUP"] as const) {

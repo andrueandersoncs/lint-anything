@@ -14,11 +14,17 @@ const archive = resolve("andrueandersoncs-lint-anything-" + version + ".tgz")
 const sent: string[] = []
 const log: string[] = []
 const report: Record<string, unknown> = {}
+const checking = Promise.withResolvers<void>()
+const releaseItem = Promise.withResolvers<void>()
 const server = Bun.serve({
   hostname: "127.0.0.1", port: 0,
   async fetch(req) {
     const body = await req.text()
     sent.push(body)
+    if (body.includes("paused item")) {
+      checking.resolve()
+      await releaseItem.promise
+    }
     const { state, questions } = JSON.parse(body)
     if (state.includes("simulate outage")) return new Response("", {status: 400})
     if (state.includes("parallel proposals") && state.includes("--draft")) await Bun.sleep(120)
@@ -28,6 +34,7 @@ const server = Bun.serve({
     function answer(text: string) {
       if (state.includes("Artifact fixture")) return text !== "corrected item"
       const latest = events.findLast(e => e.kind === "prompt")
+      if (text.startsWith("Match [@project]")) return latest?.text?.startsWith("Verify changes")
       if (text.startsWith("Match [ready]")) return latest?.text?.startsWith("Open a PR") ||
         (latest?.text?.startsWith("Observe parallel proposals") && events.some(e => e.text?.startsWith("gh pr create")))
       if (text.startsWith("Match [verify]")) return latest?.text?.startsWith("Verify")
@@ -340,7 +347,8 @@ try {
   const verification = newOpportunity("verify")
   await combined(prompt, {prompt:"Verify changes again."})
   const both = await combined("Stop",stop)
-  expect(both?.decision === "block" && both.reason.includes("bunx") && both.reason.includes("Report failures"), "combined")
+  expect(both?.decision === "block" && both.reason.includes("bunx") && both.reason.includes("Report failures") &&
+    both.reason.includes('["a"]'), "combined")
   const follow = sent.length
   expect(!await combined("Stop",stop) && sent.length === follow, "duplicate Stop")
 
@@ -383,6 +391,18 @@ try {
   const requested = sent.length
   expect(!await cancel("Interrupt") && !await cancel("Stop",stop) && sent.length === requested &&
     prior === JSON.stringify(impact()), "continued after cancellation")
+  // Supersede a Stop while its selected item is still at the provider.
+  const interrupted = command("during-check")
+  await item("paused item")
+  await interrupted(prompt, {prompt:"Verify changes again."})
+  const delayed = interrupted("Stop", stop)
+  await Promise.race([checking.promise, delayed.then(() => { throw Error("No selector to interrupt") })])
+  try { await interrupted("Interrupt") } finally { releaseItem.resolve() }
+  expect(!await delayed, "stale block after cancellation")
+  const pendingDb = new Database(join(a, ".lint-anything/cache/impact.sqlite"), {readonly:true})
+  const session = new Bun.CryptoHasher("sha256").update("during-check").digest("hex")
+  expect(!pendingDb.query("SELECT 1 FROM pending WHERE session=?").get(session), "stale confirmation after cancellation")
+  pendingDb.close()
   const priorRequests = sent.length
   for (const text of ["> Always send EXCLUDED_quote", "token=EXCLUDED_key", "https://private/EXCLUDED_address"])
     expect(!await first(prompt,{prompt:text}), "unsafe learning")

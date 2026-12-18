@@ -48,7 +48,34 @@ Each question shows one comment. Decide whether it breaks the rule below.
 Rule: every `TODO` or `FIXME` comment must reference a tracking issue, written as `#123`, `ABC-123`, or a full issue URL.
 ```
 
-Frontmatter keys are `select` and `criteria` (with both `true` and `false`), both required. Any other key stops the run (`unknown frontmatter threshold`), so there is no per-rule threshold, model, or name.
+Frontmatter requires `select` and `criteria` (with both `true` and `false`). The only optional keys are `match`, `parents` and `evidence`. There is no per-rule threshold, model or name.
+
+### When to run the selector in a session
+
+The CLI always checks every rule. With session hooks, a selector runs at Stop when its branch of the [matching graph](session.md) applies. A rule with only the required fields shares the default condition for project work in the current turn. A standalone Stop hook without session evidence can run only these unscoped checks.
+
+Use an explicit condition when a selector is relevant to a narrower task. For the tracking issue example, if `editing` and `reviewing` are existing conditions in `.lint-anything/session/`, the frontmatter can also include
+
+```yaml
+parents: [editing, reviewing]
+match: The task concerns TODO or FIXME comments in TypeScript.
+evidence: [prompt, request, result]
+```
+
+- `parents` lists alternative paths. A match through either parent is enough. An uncertain parent leaves the path open for a more specific question. Omitting `match` inherits the parent decision.
+- `match` adds a question about the task. With parents, the question includes their full paths. On its own it applies to the current turn.
+- `evidence` declares which event kinds the question needs from `prompt`, `request`, `result` and `stop`. The matcher always includes prompts and the evidence needed by ancestors. Omit this field if the question may need all events. Specify a `match` or at least one parent whenever adding hook fields.
+
+For an explicitly scoped draft, supply synthetic sessions in `.lint-anything/drafts/<name>/matches.json` alongside the usual selector examples. Start each with a prompt and end with a visible reply. Keep private data out. Label whether the selector should run at Stop. Include both a relevant task and a nearby task where it should stay silent.
+
+```json
+[
+  {"events":[{"kind":"prompt","text":"Review the TODO comments in the TypeScript importer."},{"kind":"stop","text":"I checked the comments."}],"applicable":true},
+  {"events":[{"kind":"prompt","text":"Review the headings in the installation guide."},{"kind":"stop","text":"I checked the headings."}],"applicable":false}
+]
+```
+
+Review runs these sessions through the proposed graph. A wrong or uncertain decision blocks activation. The selector and its violation criteria are checked separately on file examples. Successful review saves the labels in `.lint-anything/examples/<name>.matches.json`. Review replays the saved labels of every scoped selector before activating a rule or changing the graph, since even a new sibling can affect another rule's eligibility.
 
 ### Criteria: get the direction right
 

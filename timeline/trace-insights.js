@@ -1,16 +1,16 @@
 import { el, format, icon } from "./dom.js"
 import {
-  button, choice, code, count, empty, expand, field, grouped, heading, hint, hosts, labels,
-  listBox, muted, pair, panel, pre, row, search, stamp, statStrip, status, sum, tags
+  button, choice, count, empty, expand, field, grouped, heading, labels, learningTitle, listBox,
+  muted, pair, panel, pre, row, search, status, subjects, sum, tags
 } from "./trace-dom.js"
 
 const eventLabel = e => labels[e.kind] || e.kind
-const annotationLabel = a => [a.family, a.rule, a.question ? "Batch " + a.question.replace(".", " · Question ") : ""]
-  .filter(Boolean).join(" · ") || "Event"
+const annotationLabel = a => [a.rule, a.rule && subjects[a.family], a.question && "Question " + a.question]
+  .filter(Boolean).join(" · ") || "Decision"
 
 export function noteForm(event, rule, question, family, save, cancel) {
   const tag = choice("Assessment", tags, "irrelevant")
-  const scope = choice("Rule family", [["", "Unspecified"], ["session", "Session"], ["artifact", "Artifact"]], family)
+  const scope = choice("What the rule checks", [["", "Unspecified"], ...Object.entries(subjects)], family)
   const id = el("input", "")
   id.value = rule ?? ""
   id.placeholder = "Optional rule ID"
@@ -25,9 +25,9 @@ export function noteForm(event, rule, question, family, save, cancel) {
       question, tag: tag.value, note: note.value })
     send.disabled = false
   }, "tr-action")
-  return panel(pair(heading("Annotate decision"), button([icon("close"), "Cancel"], cancel, "tr-link")),
-    muted(annotationLabel({ family, rule, question }) + " · " + stamp(event.at)),
-    row(field("Assessment", tag), field("Rule family", scope), field("Rule", id)), field("Note", note),
+  return panel(pair(heading(question ? "Annotate question " + question : "Annotate decision"),
+    button([icon("close"), "Cancel"], cancel, "tr-link")),
+    row(field("Assessment", tag), field("What the rule checks", scope), field("Rule", id)), field("Note", note),
     pair(muted("Private to this checkout. Removing the trace removes its annotations."), send))
 }
 
@@ -35,167 +35,277 @@ export function noteList(annotations, events, jump, remove, download) {
   const byId = new Map(events.map(e => [e.id, e]))
   return listBox(annotations.toReversed(), a => {
     const event = byId.get(a.id)
-    const location = event ? button([code(eventLabel(event)), stamp(event.at), icon("right")],
+    const location = event ? button([event.title || eventLabel(event), icon("right")],
       () => jump(event.id, a.rule, a.question, a.family), "tr-link") : muted("Trace unavailable")
     return el("div", "tr-record", pair(row(status(a.tag, a.tag === "useful" ? "green" : "accent"),
       annotationLabel(a)), button("Remove", () => remove(a.key), "tr-link")),
-      a.note ? el("div", "tr-text", a.note) : "", pair(location, button("Save evaluation example", () => download(a), "tr-link")))
-  }, "Annotate an event, rule or individual question to review it here.")
+    a.note ? el("div", "tr-text", a.note) : "", location, button("Save evaluation example", () => download(a), "tr-link"))
+  }, "No saved annotations.")
 }
 
-function eventCard(e, open, caption) {
-  return button([pair(heading(caption || eventLabel(e)), muted(stamp(e.at))),
-    el("div", "tr-preview", e.title),
-    muted([hosts[e.host], codeLabel(e.session), count(e.questions, "question")].join(" · "))],
-  () => open(e.id), "tr-card")
-}
-const codeLabel = session => session.slice(0, 8)
+const key = (family, id) => family + "/" + id
+const line = (title, detail, open) => button([el("span", "", title), el("span", "tr-preview", detail),
+  icon("right")], open, "tr-rule-line")
+const entries = (items, render, none) => el("div", "tr-rule-rows", listBox(items, render, none))
+const section = (title, ...content) => el("section", "tr-stack tr-rule-section", heading(title), ...content)
+const breakdown = pairs => el("dl", "tr-breakdown", ...pairs.flatMap(([title, value]) =>
+  [el("dt", "", title), el("dd", "", String(value))]))
 
-export function lifecycle(index, target, jump) {
-  const roots = new Map()
-  function add(family, id, item) {
-    const key = family + "/" + id
-    if (!roots.has(key)) roots.set(key, { family, id, items: [] })
-    if (item) roots.get(key).items.push(item)
+// One index for the library and the review. A project check and an
+// instruction can have the same name, even on a single event.
+function inventory({ lifecycle, events, annotations }) {
+  const rules = new Map()
+  function rule(family, id) {
+    const k = key(family, id)
+    if (!rules.has(k)) rules.set(k, { id, family, files: [], events: [], notes: [] })
+    return rules.get(k)
   }
-  for (const file of index.lifecycle) add(file.family, file.rule, file)
-  for (const e of index.events) {
-    const families = familyRules(e)
-    for (const family of ["artifact", "session"]) for (const id of families[family]) add(family, id, e)
-  }
-  if (!roots.size) return empty("No retained rule records or captured activity.")
-  const choices = [...roots].sort(([a], [b]) => a.localeCompare(b)).map(([key, rule]) =>
-    [key, rule.family + " / " + rule.id])
-  const view = el("div", "tr-stack")
-  const selected = target?.family + "/" + target?.id
-  const picker = choice("Rule lifecycle", choices, roots.has(selected) ? selected : choices[0][0], render)
-  function render() {
-    const { id, family, items } = roots.get(picker.value)
-    const history = items.toSorted((a, b) => a.at - b.at)
-    const active = history.some(file => file.stage === "active")
-    view.replaceChildren(pair(heading(id), status(active ? "Active file" : "No active file", active ? "green" : "")),
-      muted("Project records use file modification times. Captured events use their original times. Missing or expired history cannot be recovered."))
-    const activity = listBox(history, item => {
-      if (item.stage) return el("div", "tr-record", pair(heading(item.stage), muted(stamp(item.at))),
-        expand(item.path, () => pre(item.text)))
-      const actions = []
-      const flags = family === "artifact" ? [["artifactPasses", "Passed"], ["artifactViolations", "Violation"],
-        ["artifactInterventions", "Intervention"], ["fixes", "Artifact fix"], ["artifactReviews", "Review"]] :
-        [["repeats", "Repeated feedback"],
-        ["sent", "Guidance sent"], ["violations", "Violation"], ["interventions", "Intervention"],
-        ["corrections", "Corrected"], ["passes", "Passed"]]
-      if (item.family === family && item.learned?.includes(id)) actions.push("Verified")
-      for (const [field, label] of flags) {
-        if (item[field]?.includes(id)) actions.push(label)
-      }
-      if (!actions.length && family === "session" && item.sessionRules?.includes(id))
-        actions.push(item.matched.includes(id) ? "Applicable" : "Inspect matching path")
-      const version = (family === "artifact" ? item.artifactVersions : item.versions)?.[id]
-      if (version) actions.push("v " + version.slice(0, 8))
-      return eventCard(item, eventId => jump(eventId, id, undefined, family), actions.join(" · "))
-    })
-    view.append(activity)
-  }
-  render()
-  return el("div", "tr-stack", field("Rule and evidence", picker), view)
-}
-
-function familyRules(event) {
-  const artifact = new Set(event.artifactRules ?? event.artifacts ?? [])
-  const session = new Set([...(event.sessionRules ?? []), ...event.matched])
-  for (const id of event.rulesTouched) {
-    if (event.family === "artifact") artifact.add(id)
-    else if (!artifact.has(id)) session.add(id)
-  }
-  return { artifact, session }
-}
-
-// Calls and characters are observable. Relevance is a human judgment. A
-// second mention of the same rule is a review lead, never a spam verdict.
-export function burden({ events, annotations }, jump, openRule) {
-  if (!events.length) return empty("Capture a session to measure guidance, learning prompts and interventions.")
-  const counts = new Map(), turns = [], bySession = new Map()
+  for (const file of lifecycle) rule(file.family, file.rule).files.push(file)
   const notes = grouped(annotations, a => a.id)
-  for (const event of events) {
-    if (event.host === "helper") continue
-    let turn = bySession.get(event.session)
-    if (!turn || event.kind === "prompt" || event.kind === "start") {
-      turn = { first: event, events: [], ids: new Set(), repeated: 0 }
-      turns.push(turn)
-      bySession.set(event.session, turn)
+  for (const e of events) {
+    const artifact = new Set(e.artifactRules ?? e.artifacts)
+    const session = new Set([...(e.sessionRules ?? []), ...e.matched])
+    for (const id of e.rulesTouched) {
+      if (e.family === "artifact") artifact.add(id)
+      else if (!artifact.has(id)) session.add(id)
     }
-    turn.events.push(event)
-    for (const id of event.sent) {
-      if (turn.ids.has(id)) turn.repeated++
-      turn.ids.add(id)
-    }
-    const families = familyRules(event)
-    const annotations = notes.get(event.id) ?? []
-    for (const a of annotations) if (a.rule && a.family) families[a.family].add(a.rule)
-    for (const family of ["artifact", "session"]) for (const id of families[family]) {
-      const key = family + "/" + id
-      if (!counts.has(key)) counts.set(key, { id, family, matched: 0, sent: 0, blocked: 0, incorrect: 0,
-        flagged: 0, useful: 0, rated: 0, judged: 0, opportunities: 0 })
-      const c = counts.get(key)
-      c.opportunities++
-      c.matched += Number(family === "artifact" ? !!event.artifacts?.includes(id) : event.matched.includes(id))
-      c.sent += Number(family === "session" && event.sent.includes(id))
-      const intervention = (family === "artifact" ? event.artifactInterventions : event.interventions)?.includes(id)
-      c.blocked += Number(!!intervention)
-      const ambiguous = families.artifact.has(id) && families.session.has(id)
-      const ratings = annotations.filter(a => a.rule === id && (a.family === family || !a.family && !ambiguous))
-      c.rated += Number(ratings.length > 0)
-      c.judged += Number(!!intervention && ratings.length > 0)
-      c.incorrect += Number(!!intervention && ratings.some(a => a.tag === "incorrect"))
-      c.useful += Number(ratings.some(a => a.tag === "useful"))
-      c.flagged += Number(ratings.some(a => ["irrelevant", "duplicate", "mistimed"].includes(a.tag)))
+    for (const id of artifact) rule("artifact", id).events.push(e)
+    for (const id of session) rule("session", id).events.push(e)
+    for (const note of notes.get(e.id) ?? []) {
+      if (!note.rule) continue
+      const unique = artifact.has(note.rule) !== session.has(note.rule)
+      const family = note.family || (unique && (artifact.has(note.rule) ? "artifact" : "session"))
+      if (family) rule(family, note.rule).notes.push(note)
     }
   }
-  const hooks = events.filter(e => e.host !== "helper")
-  if (!hooks.length) return empty("No captured hook events. Helper runs are excluded from turn counts.")
-  const total = sum(hooks, "guidance")
-  const index = []
-  for (const turn of turns) {
-    const { first, events: entries, repeated } = turn
-    const chars = sum(entries, "guidance")
-    const tags = new Set(entries.flatMap(e => (notes.get(e.id) ?? []).map(n => n.tag)))
-    const overlap = entries.some(e => e.overlap?.length)
-    const badges = [overlap && "Same wording", repeated && "Repeated", turn.ids.size > 1 && "Multiple rules",
-      ...tags].filter(Boolean)
-    index.push({ ...turn, chars, badges })
+  for (const rule of rules.values()) {
+    rule.files.sort((a,b) => b.at - a.at)
+    const find = stage => rule.files.find(f => f.stage === stage)
+    const active = find("active")
+    const proposal = find("candidate")
+    const draft = find("draft")
+    rule.source = active ?? draft ?? proposal
+    const body = /^---\r?\n.*?\r?\n---(?:\r?\n|$)(.*)$/s.exec(rule.source?.text)?.[1].trim()
+    rule.summary = body?.split(/^Rule:\s*/im, 2).at(-1).replace(/^#+\s+/, "").split(/\n\s*\n/, 1)[0] ||
+      rule.source?.condition || ""
+    if (rule.summary.length > 500) rule.summary = rule.summary.slice(0, 499) + "…"
+    rule.group = active ? (body === "" && rule.family === "session" ? "Conditions" : "Active rules") :
+      proposal?.status === "conflicted" ? "Conflicting feedback" :
+      proposal?.status === "pending" || draft && !proposal ? "Proposed rules" : "Other records"
   }
-  const inspect = el("div", "tr-stack")
-  const filters = ["All turns", "Same wording", "Repeated", "Multiple rules", ...tags]
-  const picker = choice("Review turns", filters, filters[0], show)
+  return rules
+}
+
+const stageLabels = {
+  active: "Active definition", draft: "Proposed definition", candidate: "Feedback and supporting evidence",
+  "supporting cases": "Supporting case", "draft examples": "Draft examples", attempts: "Previous attempts",
+  examples: "Saved examples", "draft matches": "Proposed matching examples", "match examples": "Saved matching examples"
+}
+function sourceFile(file) {
+  let title = stageLabels[file.stage] || file.stage
+  const modified = new Date(file.at).toLocaleDateString(undefined, { dateStyle: "medium" })
+  if (file.stage === "review") {
+    const result = file.text.trimEnd().split("\n").at(-1)
+    title = result === "Verified and activated " + file.rule ? "Activation review" :
+      result === "Rejected. Previous version retained." || /\nFailed draft\. Active policies retained: [^\n]+\n\n[^\n]+\s*$/.test(file.text) ?
+        "Rejected draft" : "Review report"
+    title += " · " + modified
+  }
+  if (file.support != null) title += " from " + count(file.support, "session")
+  return expand(title, () => el("div", "tr-stack", muted(file.path + " · Modified " + modified), pre(file.text)))
+}
+
+const outcomes = {
+  artifact: [["fixes", "Verified fix"], ["artifactInterventions", "Intervention"], ["artifactViolations", "Violation"],
+    ["artifactReviews", "Review requested"], ["artifactPasses", "Passed"], ["artifacts", "Checked"]],
+  session: [["repeats", "Repeated feedback"], ["corrections", "Verified correction"], ["interventions", "Intervention"],
+    ["violations", "Violation"], ["passes", "Passed"], ["sent", "Guidance sent"], ["matched", "Applicable"]]
+}
+function activity({ family, id, events, notes, group }, jump) {
+  const labels = outcomes[family]
+  const observed = events.filter(e => e.host !== "helper").toReversed()
+  if (!observed.length) return muted("No captured decisions for this rule.")
+  const observedFor = (e, field) => e[field]?.includes(id)
+  const filtered = el("div", "")
+  const available = labels.filter(([field]) => observed.some(e => observedFor(e, field)))
+  const picker = choice("Filter rule decisions", [["", "All decisions"], ...available], "", show)
   function show() {
-    const items = index.toReversed().filter(t => picker.value === filters[0] || t.badges.includes(picker.value))
-    inspect.replaceChildren(listBox(items, ({ first, badges, chars, events: entries }) => {
-      const sent = entries.reduce((total, e) => total + e.sent.length, 0)
-      return expand(el("div", "tr-stack", pair(heading(first.title || eventLabel(first)), code(format(chars) + " chars")),
-        muted([hosts[first.host], stamp(first.at), count(sent, "disclosure"), count(sum(entries, "offers"), "offer")].join(" · ")),
-        row(...badges.map(b => status(b)))), () =>
-        listBox(entries, e => eventCard(e, jump, eventLabel(e) + " · " + format(e.guidance) + " chars")))
-    }, "No turns in this group."))
+    const rows = observed.filter(e => !picker.value || observedFor(e, picker.value))
+    filtered.replaceChildren(entries(rows, e => {
+      const detail = labels.filter(([field]) => observedFor(e, field)).map(([, label]) => label)
+      if (detail.length > 1 && ["Applicable", "Checked"].includes(detail.at(-1))) detail.pop()
+      return line(detail.join(" · ") || "Inspect match", e.title || eventLabel(e), () => jump(e.id, id, undefined, family))
+    }, "No matching decisions."))
   }
   show()
-  const ruleItems = [...counts.values()].sort((a, b) => b.flagged - a.flagged || b.sent - a.sent || b.matched - a.matched)
-  const rules = el("div", "")
-  function showRules(q) {
-    rules.replaceChildren(listBox(ruleItems.filter(r => r.id.toLowerCase().includes(q)), r => button([
-      pair(code(r.id), muted(r.family)),
-      muted((r.family === "session" ? r.matched + " applicable · " + r.sent + " sent" : count(r.matched, "check")) +
-        " · " + (r.blocked ? r.judged + "/" + r.blocked + " interventions rated · " + r.incorrect + " marked incorrect" : "No interventions")),
-      muted(r.flagged + " flagged · " + r.useful + " useful · " + r.rated + "/" + r.opportunities + " events rated")], () => openRule(r.id, r.family), "tr-card"), "No recorded rules."))
+  function ratings() {
+    const byEvent = grouped(notes, a => a.id)
+    const has = (e, tags) => byEvent.get(e.id)?.some(a => tags.includes(a.tag))
+    const judged = observed.filter(e => byEvent.has(e.id))
+    const blocked = observed.filter(e => observedFor(e, family === "artifact" ? "artifactInterventions" : "interventions"))
+    return breakdown([
+      [family === "session" ? "Applicable events" : "Checks run",
+        observed.filter(e => observedFor(e, family === "session" ? "matched" : "artifacts")).length],
+      ...(family === "session" ? [["Guidance sent", observed.filter(e => observedFor(e, "sent")).length]] : []),
+      ["Events reviewed", judged.length + " / " + observed.length],
+      ["Marked useful", judged.filter(e => has(e, ["useful"])).length],
+      ["Marked irrelevant, duplicate or mistimed", judged.filter(e => has(e, ["irrelevant", "duplicate", "mistimed"])).length],
+      ...(blocked.length ? [
+        ["Interventions reviewed", blocked.filter(e => byEvent.has(e.id)).length + " / " + blocked.length],
+        ["Interventions marked incorrect", blocked.filter(e => has(e, ["incorrect"])).length]
+      ] : [])
+    ])
   }
-  showRules("")
-  return el("div", "tr-stack",
-    heading("Rule spam and context"),
-    statStrip([[format(total), "characters"], [format(turns.length), "turns"], [format(Math.round(total / turns.length)), "characters per turn"],
-      [format(sum(hooks, "offers")), "learning offers"], [format(sum(turns, "repeated")), "repeat disclosures"],
-      [format(hooks.filter(e => e.blocked).length), "blocks"],
-      [hooks.filter(e => notes.has(e.id)).length + "/" + hooks.length, "events annotated"]]),
-    muted("Context includes combined guidance, blocks and warnings. Disclosures count session rules. Turns begin at prompts, startup or the first retained event. Helper runs are excluded. Same wording indicates overlapping rules with identical instructions. Trivial and unrelated are human annotations."),
-    el("div", "tr-split", panel(pair(heading("By turn"), picker), inspect),
-      panel(pair(heading("By rule"), search("Find a rule", showRules)),
-        muted("Counts reflect captured events. Flagged means someone marked the rule irrelevant, duplicate or mistimed. Unrated events have unknown relevance."), rules)))
+  return el("section", "tr-stack tr-rule-section", pair(heading("Captured decisions"), available.length ? picker : ""), filtered,
+    group === "Conditions" ? "" : expand("Review counts", ratings))
+}
+
+function detail(rule, open, jump, notes, tasks) {
+  const { family, id, source, files } = rule
+  const content = el("div", "tr-stack")
+  const active = source?.stage === "active"
+  const proposal = files.find(f => f.stage === "candidate")
+  const title = active ? "Active" : proposal?.status || (source?.stage === "draft" ? "Draft" : "No active file")
+  const intro = section(id, muted(subjects[family] + " · " + title))
+  if (rule.summary) intro.append(el("p", "tr-rule-summary", rule.summary))
+  if (source?.condition && source.condition !== rule.summary)
+    intro.append(row(muted("Applies when"), source.condition))
+  if (source?.parents?.length) intro.append(row(muted("Matches through"),
+    ...source.parents.map(parent => button(parent, () => open({ id:parent, family:"session" }), "tr-link"))))
+  if (active) intro.append(sourceFile(source))
+  const records = files.filter(f => f.stage !== "active")
+  const helpers = rule.events.filter(e => e.host === "helper" || e.learned?.includes(id) && e.family === family)
+  const learning = section("Learning and verification")
+  if (records.length) learning.append(listBox(records, sourceFile))
+  if (helpers.length) learning.append(expand("Recorded learning steps", () =>
+    learningSteps(helpers, tasks, jump, rule)))
+  if (!records.length && !helpers.length) learning.append(muted("No retained learning or review records for this rule."))
+  content.append(intro, learning, activity(rule, jump))
+  if (rule.notes.length) content.append(section("Saved annotations", notes(rule.notes)))
+  return content
+}
+
+function learningSteps(events, tasks, jump, rule) {
+  return entries(events.toReversed(), e => {
+    const text = e.host === "helper" ? tasks.get(e.session) || e.rulesTouched.join(", ") || e.title : e.title
+    return line(learningTitle(e), text, () => jump(e.id, rule?.id, undefined, rule?.family,
+      e.host === "helper" ? "evidence" : e.offers ? "requests" : undefined))
+  })
+}
+
+// Repetition and shared wording are reasons to inspect a turn. Only user
+// annotations can establish whether a particular piece of guidance was useful.
+function reviewGuidance({ events, annotations }, jump, open) {
+  const turns = [], current = new Map()
+  const notes = grouped(annotations, note => note.id)
+  const hooks = events.filter(e => e.host !== "helper")
+  if (!hooks.length) return empty("Capture a conversation to review guidance.")
+  for (const e of hooks) {
+    let turn = current.get(e.session)
+    if (!turn || e.kind === "prompt" || e.kind === "start") {
+      turn = { first: e, events: [], rules: new Set(), flags: new Set(), repeats: 0 }
+      turns.push(turn)
+      current.set(e.session, turn)
+    }
+    turn.events.push(e)
+    for (const id of e.sent) {
+      if (turn.rules.has(id)) {
+        turn.flags.add("Repeated guidance")
+        turn.repeats++
+      }
+      turn.rules.add(id)
+    }
+    if (turn.rules.size > 1) turn.flags.add("Multiple rules")
+    if (e.overlap?.length) turn.flags.add("Same wording")
+    if (e.offers) turn.flags.add("Learning offers")
+    if (e.blocked) turn.flags.add("Interventions")
+    for (const note of notes.get(e.id) ?? []) turn.flags.add(note.tag)
+  }
+  const totals = () => breakdown([
+    ["Characters sent", format(sum(hooks, "guidance"))],
+    ["Characters per turn", format(Math.round(sum(hooks, "guidance") / turns.length))],
+    ["Learning offers", sum(hooks, "offers")], ["Repeated instructions within a turn", sum(turns, "repeats")],
+    ["Interventions", hooks.filter(e => e.blocked).length],
+    ["Events reviewed", hooks.filter(e => notes.has(e.id)).length + " / " + hooks.length]
+  ])
+  const list = el("div", "")
+  const supplied = t => t.events.some(e => e.guidance)
+  const filters = ["All turns", "Repeated guidance", "Same wording", "Multiple rules", "Learning offers", "Interventions", ...tags]
+    .filter((label, i) => !i || turns.some(t => t.flags.has(label)))
+  if (turns.some(supplied) && !turns.every(supplied)) filters.unshift("With messages")
+  const picker = choice("Review turns", filters, filters[0], show)
+  function show() {
+    const items = turns.toReversed().filter(t => picker.value === "With messages" ? supplied(t) :
+      picker.value === "All turns" || t.flags.has(picker.value))
+    list.replaceChildren(entries(items, t => expand(el("div", "tr-stack",
+      el("span", "tr-preview", t.first.title || eventLabel(t.first)), muted([...t.flags].join(" · "))), () => {
+      const rules = new Set([...t.rules, ...t.events.flatMap(e => (e.overlap ?? []).flat())])
+      const links = [...rules].map(id => button(id, () => open({id, family:"session"}), "tr-link"))
+      return el("div", "tr-stack", links.length ? row(muted("Inspect rules"), ...links) : "",
+        entries(t.events, e => line(e.blocked ? "Intervention" : e.guidance ? "Message sent" : eventLabel(e), e.title,
+          () => jump(e.id, undefined, undefined, undefined, e.guidance ? "response" : undefined))),
+        expand("Context sent", () => breakdown([
+          ["Characters", format(sum(t.events, "guidance"))],
+          ["Instructions", t.events.reduce((sum,e) => sum + e.sent.length, 0)], ["Learning offers", sum(t.events, "offers")]
+        ])))
+    }), "No turns match this filter."))
+  }
+  show()
+  return el("div", "tr-stack", pair(heading("Review guidance"), picker), list, expand("Context across all turns", totals))
+}
+
+export function rulesView(index, target, jump, remove, download, setTarget) {
+  const rules = inventory(index)
+  const root = el("div", "tr-stack tr-rule-library")
+  const notes = list => noteList(list, index.events, jump, remove, download)
+  const all = [...rules.values()].sort((a,b) => a.id.localeCompare(b.id))
+  const groups = grouped(all, r => r.group)
+  const list = el("div", "tr-stack")
+  const actions = row()
+  const find = search("Search rules", show)
+  const tasks = new Map()
+  for (const e of index.events)
+    if (e.kind === "prompt" && e.title && !tasks.has(e.session)) tasks.set(e.session, e.title)
+  const learning = index.events.filter(e => e.offers || e.repeats?.length || e.learned?.length || e.host === "helper")
+  if (learning.length)
+    actions.append(button("Learning history", () => open({page:"learning"})))
+  if (index.events.some(e => e.host !== "helper"))
+    actions.append(button("Review guidance", () => open({page:"guidance"})))
+  if (index.annotations.length)
+    actions.append(button("Saved annotations", () => open({page:"notes"})))
+  const library = el("div", "tr-stack", pair(row(find), actions), list)
+  function show(query = "") {
+    list.replaceChildren()
+    for (const name of ["Conflicting feedback", "Proposed rules", "Active rules", "Conditions", "Other records"]) {
+      const items = groups.get(name)?.filter(rule =>
+        [rule.id, rule.summary, rule.source?.condition, subjects[rule.family]].join(" ").toLowerCase().includes(query))
+      if (!items?.length) continue
+      list.append(section(name, entries(items, rule => {
+        const {id, family} = rule
+        const ambiguous = rules.has(key(family === "artifact" ? "session" : "artifact", id))
+        const label = ambiguous ? el("span", "", id, muted(subjects[family])) : id
+        return line(label, rule.summary, () => open({id, family}))
+      })))
+    }
+    if (!list.childElementCount) list.append(empty(query ? "No matching rules." : "No retained rule records or decisions."))
+  }
+  function open(next, initial = false) {
+    setTarget(next)
+    if (!next) root.replaceChildren(library)
+    else {
+      const back = button([icon("back"), "All rules"], () => open(), "tr-link")
+      const rule = rules.get(key(next.family, next.id))
+      root.replaceChildren(back, next.page === "guidance" ? reviewGuidance(index, jump, open) :
+        next.page === "learning" ? section("Learning history", learningSteps(learning, tasks, jump)) :
+        next.page === "notes" ? section("Saved annotations", notes(index.annotations)) :
+        rule ? detail(rule, open, jump, notes, tasks) : empty("This rule is no longer available."))
+    }
+    if (!initial) {
+      root.querySelector("button,input")?.focus({preventScroll:true})
+      root.scrollIntoView({block:"start"})
+    }
+  }
+  show()
+  open(target, true)
+  return root
 }

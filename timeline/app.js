@@ -11,13 +11,15 @@ const viewer = viewerKey()
 const home = location.pathname + location.search + (viewer ? "#view=" + encodeURIComponent(viewer) : "")
 const ruleURL = name => home + (viewer ? "&rule=" : "#") + encodeURIComponent(name)
 const traceURL = home + "&traces=1"
-const traces = traceExplorer($("#traces"), request, () => {
-  if (history.state?.fromImpact) history.back()
+const traces = traceExplorer($("#traces"), request)
+$("#impact-link").prepend(icon("back"))
+$("#impact-link").onclick = () => {
+  if (history.state?.fromImpact) history.go(-1 - (history.state.depth ?? 0))
   else {
     history.replaceState(null, "", home)
     navigate()
   }
-})
+}
 // Keep the session selection, filters and any feedback text out of URLs.
 function openTrace(filter) {
   history.replaceState({ ...history.state, y: scrollY }, "")
@@ -285,6 +287,9 @@ function navigate() {
   const state = history.state
   const tracing = !isExample && url === traceURL
   $("#trace-link").hidden = isExample || tracing
+  $("#impact-link").hidden = !tracing
+  $("#example").hidden = tracing
+  $("#help").hidden = tracing
   $("#traces").hidden = !tracing
   $("#detail").hidden = !selected
   $("#dashboard").hidden = Boolean(selected) || tracing
@@ -332,10 +337,14 @@ $("#back").onclick = event => {
 
 const locked = new Error("Dashboard link missing or expired")
 function showLocked() {
+  $("#learn-history").hidden = true
+  $("#history-prompt").hidden = true
+  $("#history-status").textContent = ""
   data = null
   traces.close()
   $("#traces").hidden = true
   $("#trace-link").hidden = true
+  $("#impact-link").hidden = true
   $("#detail").hidden = true
   $("#dashboard").hidden = false
   $("#workspace").hidden = true
@@ -371,6 +380,7 @@ async function load() {
     if (!$("#traces").hidden) return await traces.refresh()
     const refreshingTable = data && !$("#dashboard").hidden
     data = isExample ? sample() : await request("/timeline")
+    $("#learn-history").hidden = isExample
     $("#project").replaceChildren(icon("repo"), el("span", "", data.project))
     if (isExample) $("#project").append(el("span", "sample", "Example data"))
     overview(page)
@@ -382,6 +392,27 @@ async function load() {
     message.textContent = "Could not refresh the report. Check the local server and project files, then try again."
   } finally {
     $("#refresh").disabled = false
+  }
+}
+
+// Copy only the static request. The coding agent handles consent and import.
+const learn = $("#learn-history")
+const promptText = $("#history-prompt")
+const copyStatus = $("#history-status")
+let resetCopy
+learn.prepend(icon("copy"))
+learn.onclick = async () => {
+  clearTimeout(resetCopy)
+  try {
+    await navigator.clipboard.writeText(promptText.value)
+    promptText.hidden = true
+    copyStatus.textContent = "Prompt copied. Paste it into your coding agent in this project."
+    resetCopy = setTimeout(() => { copyStatus.textContent = "" }, 4500)
+  } catch {
+    copyStatus.textContent = "Clipboard unavailable. Copy the selected prompt and paste it into your coding agent."
+    promptText.hidden = false
+    promptText.focus()
+    promptText.select()
   }
 }
 

@@ -1,0 +1,41 @@
+#traces .dg-sections { min-width: 0 }
+#traces .dg-section { border-bottom: 1px solid var(--border) }
+#traces .dg-section > summary { padding: 18px 0; gap: 12px; color: var(--ink) }
+#traces .dg-section > summary:hover,
+#traces .dg-section[open] > summary { color: var(--accent) }
+#traces .dg-section > summary .tr-muted { flex: none; font-size: 14px }
+#traces .dg-section > :last-child:not(summary) { margin: 0 0 22px 27px }
+#traces .dg-list .tr-list { gap: 0 }
+#traces .dg-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 16px;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 0;
+  font-size: 14px;
+  text-align: left;
+  border-top: 1px solid var(--border);
+}
+#traces .dg-list > .tr-muted { margin-bottom: 8px }
+#traces .dg-link svg { width: 16px; color: var(--muted) }
+#traces .dg-value { text-align: right }
+#traces .dg-link:hover > * { color: var(--accent) }
+#traces .dg-values {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 7px 14px;
+  padding: 16px;
+  background: var(--surface);
+  border-radius: 9px;
+  margin: 0;
+  font-size: 14px;
+}
+#traces .dg-values dt { color: var(--muted) }
+#traces .dg-values dd { text-align: right; margin: 0 }
+@media(max-width: 650px) {
+  #traces .dg-section > :last-child:not(summary) { margin-left: 0 }
+  #traces .dg-section > summary .tr-muted { font-size: 13px }
+  #traces .dg-link { grid-template-columns: minmax(0, 1fr) 16px; gap: 3px 10px }
+  #traces .dg-value { grid-column: 1; text-align: left; color: var(--muted); font-size: 13px }
+  #traces .dg-link svg { grid-column: 2; grid-row: 1 / span 2 }
+}

@@ -37,7 +37,7 @@ export interface Options {
 }
 
 function matchQuestion(rule: Rule, ancestors: Rule[]): Question {
-  const scope = ancestors.map(({ id, match, parents }) => ({ id, match, parents }))
+  const scope = ancestors.map(({ id, match, parents, when }) => ({ id, match, parents, satisfiedEntry: when }))
   return {
     instructions: `Match [${rule.id}] Does this condition apply now? ${rule.match}` +
       (scope.length ? ` Within at least one complete parent path from ${JSON.stringify(rule.parents)} through ${JSON.stringify(scope)}.` : "") +
@@ -76,6 +76,7 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
   // Restrict both the inherited matches and the question's parent paths to
   // those with available evidence, including through shared routing nodes.
   const unavailable = new Set<string>()
+  const trimmed = new Set<string>()
   const next = new Map<string, number>()
   const states = new Map<string, string>()
   // A rejected path cannot hide a second path. Uncertain ancestors never prune.
@@ -89,24 +90,27 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
     const conditions = await guardChecks(guarded.map(r => ({ ...r, enforce: r.when })),
       events, ask, options.thresholds?.match)
     for (const original of level) {
-      const parents = original.parents?.filter(id => !unavailable.has(id)) ?? []
+      // A closed path is not an alternative a model can choose. An uncertain
+      // semantic match can still be resolved by a more specific descendant.
+      const parents = original.parents?.filter(id => !unavailable.has(id) && matched.get(id) !== false) ?? []
       const rule = parents.length === (original.parents?.length ?? 0) ? original : { ...original, parents }
       if (rule !== original) byId.set(rule.id, rule)
+      if (rule !== original || parents.some(p => trimmed.has(p))) trimmed.add(rule.id)
       const ancestors = new Set<Rule>()
       for (const p of parents) {
         ancestors.add(byId.get(p)!)
         for (const ancestor of scopes.get(p)!) ancestors.add(ancestor)
       }
       scopes.set(rule.id, ancestors)
-      const excluded = parents.every(p => matched.get(p) === false)
-      const lostPath = rule !== original && excluded || missing && !gap && rule.evidence?.includes("stop")
+      const excluded = !!original.parents?.length && !parents.length
+      const lostPath = excluded && original.parents?.some(p => unavailable.has(p)) || missing && !gap && rule.evidence?.includes("stop")
       if (lostPath || gap && (rule.id === projectRoot || rule.project && (original.parents?.length || rule.match))) {
         unavailable.add(rule.id)
         matched.set(rule.id, undefined)
         options.graph?.set(rule.id, { id:rule.id, source:"unavailable", reason:"Incomplete session evidence" })
         continue
       }
-      if (parents.length && excluded) {
+      if (excluded) {
         matched.set(rule.id, false)
         options.graph?.set(rule.id, { id: rule.id, source: "pruned", reason: "All parent paths excluded" })
         continue
@@ -153,7 +157,9 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
       // The version includes ordered transitive parent versions. Hits avoid
       // constructing even the provider questions for unaffected branches.
       const group = incremental && !key.endsWith("*") ? hash(JSON.stringify([
-        incremental.model, state, batch.map(rule => [rule.id, versions.get(rule.id)])
+        incremental.model, state, batch.map(rule => trimmed.has(rule.id)
+          ? [rule.id, versions.get(rule.id), rule.parents, [...scopes.get(rule.id)!].map(a => [a.id, a.parents])]
+          : [rule.id, versions.get(rule.id)])
       ])) : undefined
       const saved = group && incremental ? batch.map((_, i) => incremental.matches.get(group + ":" + i)) : undefined
       const scores = saved?.every(p => p !== undefined) ? saved :

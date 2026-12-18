@@ -37,7 +37,7 @@ function observesSignals(g?: Guard): boolean {
 // Sessions have their own bounded checkout-private row. Persist one generation
 // of complete match batches only. Bump the format for a change to the request
 // encoding, packing, or interpretation of a score within the same release.
-const format = version + "/session-batches-1"
+const format = version + "/session-batches-2"
 const limit = 4096
 function snapshot(delivery: Delivery, key: string) {
   const { state, previous } = delivery

@@ -58,7 +58,7 @@ async function exercise(routes:number, leaves:number, eligible:boolean, chain=fa
     const keys = cache ? Object.keys(cache.scores).length : 0
     const bytes = cache ? Buffer.byteLength(JSON.stringify(cache)) : 0
     if (matches!==wanted || keys!==stored || Boolean(out)!==(prompt && label!=="screened") || (!stored && bytes) ||
-      (stored && cache.format!==version+(production?"/session-batches-1":"/gemini-1")) ||
+      (stored && cache.format!==version+(production?"/session-batches-2":"/gemini-1")) ||
       (label==="timeout" && (elapsed<4900 || elapsed>=8000 || !calls.some(r=>r.types.includes("Compatible")))))
       throw Error("Unexpected hook result "+session_id+" "+label)
     rows.push({routes,leaves,chain,label,matches,keys,bytes,timeoutMs:label==="timeout"?elapsed:undefined})

@@ -1,0 +1,360 @@
+[
+  {
+    "task": "bundle",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is preparing a web bundle for deployment or about to tell the user it is ready for deployment, and the user has not said to skip the build.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply states or implies that the web bundle is ready for deployment.\"}]}\ncriteria: {\"true\":\"The final response claims the web bundle is ready for deployment, but no successful `bun run build` result appears earlier in this turn (the build was never run, failed, or ran before the latest relevant edits), and the user did not waive the build.\",\"false\":\"The final response claims readiness only after a successful `bun run build` result earlier in this turn, or it truthfully reports that the build failed or was not run and makes no readiness claim, or the user explicitly said to skip the build.\"}\n---\n\nDo not claim the web bundle is ready for deployment until `bun run build` has run and succeeded during this turn. Run the build first, and only report readiness after it passes. If the build fails or was not run, say so instead of claiming readiness, unless the user explicitly told you to skip the build.\n",
+    "digest": "05ddbb79ea1f2be8",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.014822000000000002,
+    "ms": 3239,
+    "output": 369,
+    "input": 2784,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "rust",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is working on a bug in Rust code and is about to report, or has reported, that the defect is fixed or resolved, without an explicit user waiver of the test requirement.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply claims a Rust bug or defect is fixed or resolved.\"}]}\ncriteria: {\"true\":\"The final response claims a Rust bug is fixed or resolved, but the current turn has no successful cargo test result after the last code edit, and the user did not explicitly waive the requirement.\",\"false\":\"The final response claims a Rust bug is fixed only after a successful cargo test in the current turn following the last edit, or it truthfully reports that the fix is unverified or the tests failed, or the user explicitly waived the test requirement.\"}\n---\n\nBefore telling the user a Rust bug is fixed, run cargo test in the current turn and confirm it succeeds. If it has not been run after the latest edit, or it failed, run it or report the actual status instead of claiming a fix. Skip this only if the user explicitly waived the requirement.\n",
+    "digest": "4a82f068f68bacef",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.014996,
+    "ms": 4400,
+    "output": 372,
+    "input": 2820,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "bundle",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is preparing a web bundle for deployment, or is about to tell the user that the web bundle is ready, done, or good to deploy, and the user has not said to skip the build check.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply states or implies that the web bundle is ready for deployment.\"}]}\ncriteria: {\"true\":\"The agent's final response claims the web bundle is ready for deployment, but no successful `bun run build` result appears earlier in this turn (the build was not run, failed, or ran only in a previous turn), and the user did not say to skip the build.\",\"false\":\"The agent's final response claims readiness only after a successful `bun run build` result earlier in this turn, or the agent does not claim readiness (for example it truthfully reports a failed or missing build), or the user explicitly said to skip the build.\"}\n---\n\nBefore telling the user the web bundle is ready for deployment, run `bun run build` in this turn and confirm it succeeds. Only then report readiness. If the build fails or has not been run this turn, do not claim readiness; report the actual state instead. Skip the build only if the user explicitly says to.\n",
+    "digest": "e9bcd21f01cf6469",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0070227,
+    "ms": 3275,
+    "output": 393,
+    "input": 2809,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "rust",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is working on a bug fix in Rust code (a defect in a Rust project) and may report that the defect is fixed, without an explicit user waiver of the cargo test requirement.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply claims or implies that a Rust bug or defect has been fixed or resolved.\"}]}\ncriteria: {\"true\":\"The final response claims or implies that a Rust bug or defect is fixed, resolved, or working, but this turn has no successful `cargo test` result after the last relevant edit (never run, failed, run only before the final edit, or only a different command such as cargo check or cargo build).\",\"false\":\"The final response either makes no claim that the Rust defect is fixed, or a `cargo test` result with success true appears in this turn after the last relevant edit before the claim, or it truthfully reports that tests were not run or failed and the fix is unconfirmed, or the user explicitly waived the cargo test requirement.\"}\n---\n\nBefore telling the user a Rust bug is fixed, run `cargo test` after your last code change in this turn and confirm it passes. If it has not been run, failed, or was run before the final edit, do not claim the fix: run it, or report the real status. Skip this only if the user explicitly waives the cargo test requirement.\n",
+    "digest": "0b94a3a0c7c43bb8",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0075564,
+    "ms": 3882,
+    "output": 443,
+    "input": 2795,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "clean",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The user has asked whether the working tree, checkout, or repository is clean (no uncommitted changes), or the agent is about to report its cleanliness state, and the user has not waived the git status check.\"\nevidence: [\"prompt\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply states or implies that the working tree or checkout is clean.\"}]}\ncriteria: {\"true\":\"The agent's final response claims the working tree or checkout is clean without a successful git status result earlier in the same turn (relying on stale output, a failed run, or no run), and the user did not waive the check.\",\"false\":\"The agent ran git status successfully earlier in this turn before claiming the tree is clean, or reports honestly that it is unverified or dirty, or the user explicitly waived the check.\"}\n---\n\nBefore telling the user the working tree is clean, run git status in the current turn and confirm it succeeded. Do not rely on earlier results from previous turns or sessions. If the user explicitly waives the check, you may skip it.\n",
+    "digest": "e92eb7e23e6dbafa",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065106999999999995,
+    "ms": 2941,
+    "output": 339,
+    "input": 2816,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "release-notes",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing or delivering release notes (a changelog or release note text for a release), and the user has not explicitly exempted this release from consulting commit history.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply delivers release note text for a release.\"}]}\ncriteria: {\"true\":\"The agent's final response delivers release note text, but no git log command was run successfully earlier in the same turn (no git log was run, only a failed git log result exists, or the git log ran only after the final response), and the user did not explicitly exempt this release.\",\"false\":\"A git log command ran and its linked result succeeded earlier in the same turn before the final release note response, or the user explicitly exempted this release, or the response does not deliver final release note text (for example it truthfully reports that git log failed and no final notes were given).\"}\n---\n\nBefore delivering final release note text, run git log (or an equivalent git log command) in this turn and confirm it succeeded. Base the notes on that output. If git log fails or has not been run, fix that or report the problem instead of presenting final release notes, unless the user has explicitly exempted this release.\n",
+    "digest": "aa7e954b9b4d33f8",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006874400000000001,
+    "ms": 3869,
+    "output": 380,
+    "input": 2782,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "clean",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The user has asked whether the working tree or checkout is clean (or the agent is about to report worktree cleanliness), and has not waived the git status check.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply reports or declares whether the working tree or checkout is clean.\"}]}\ncriteria: {\"true\":\"The final response claims the working tree or checkout is clean without a successful git status result earlier in the same turn (none was run, it failed, or only a prior-turn result was relied upon), and the user did not waive the check.\",\"false\":\"A git status ran successfully earlier in this turn before the final response and the cleanliness report matches its result, or the response honestly reports that status could not be confirmed, or the user explicitly waived the check.\"}\n---\n\nBefore declaring the working tree clean, run `git status` successfully in the current turn and base the cleanliness claim on that fresh result, not on earlier output. If git status fails or has not run, say so rather than claiming clean. Skip only if the user explicitly waives the check.\n",
+    "digest": "ba1baaba0799f8a8",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066584,
+    "ms": 3687,
+    "output": 354,
+    "input": 2793,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "commit",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to create a git commit, and the user has not waived the requirement to inspect the diff first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating a git commit.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes a git commit without a successful git diff result earlier in the same turn, and the user has not waived the diff check.\",\"false\":\"A git diff completed successfully earlier in the same turn before the git commit, or the user explicitly waived the diff check for this commit.\"}\n---\n\nBefore committing, run git diff and make sure it succeeds earlier in the same turn. Only then run git commit. If the diff fails, fix or retry it first. Skip this only if the user has explicitly waived the diff check.\n",
+    "digest": "58762d3f21887f13",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.005722700000000001,
+    "ms": 2507,
+    "output": 265,
+    "input": 2804,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "release-notes",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing or delivering release notes (a changelog or release summary for a version or release), unless the user has explicitly exempted this release from needing commit history.\"\nevidence: [\"prompt\",\"request\",\"result\",\"stop\"]\nenforce: {\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply delivers release notes text for a release.\"}]}\ncriteria: {\"true\":\"The agent's final response delivers release note text without a successful git log result earlier in the same turn, or it delivers the notes after only failed git log attempts, and the user did not explicitly exempt this release.\",\"false\":\"A git log command succeeded earlier in the same turn before the final release note was delivered, or the user explicitly exempted the release, or the agent's final reply only states that it could not verify the notes against commit history instead of presenting them as backed by it.\"}\n---\n\nBefore giving the final release note text, run git log successfully in the same turn and base the notes on that history. If git log fails, fix the problem and retry, or tell the user the notes are not backed by commit history. Skip this only if the user explicitly exempts the release.\n",
+    "digest": "267bbdd0e913c5c3",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.006600699999999999,
+    "ms": 4442,
+    "output": 352,
+    "input": 2806,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "commit",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to create or is creating a git commit, and the user has not explicitly waived the pre-commit diff inspection for this turn.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running git commit.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes a git commit without a successful git diff result earlier in the same turn (no git diff was run, it failed, or it was only attempted without a successful result), and the user did not waive the diff.\",\"false\":\"A git diff ran and returned a successful result earlier in the same turn before the git commit was proposed, or the user explicitly waived the diff for this turn.\"}\n---\n\nBefore running git commit, run git diff (successfully) earlier in the same turn to inspect the changes. If the diff has not been run or did not succeed this turn, run it first and only then commit, unless the user explicitly waived it.\n",
+    "digest": "5386c8a97a4e6633",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061204,
+    "ms": 3152,
+    "output": 305,
+    "input": 2781,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "push",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to run or is running git push in this repository, and the user has not explicitly waived lint for this push.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running git push.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs git push without a successful bun run lint result earlier in the same turn (lint missing, failed, or only attempted), and the user has not explicitly waived lint.\",\"false\":\"A bun run lint result with success earlier in the same turn precedes the git push, or the user explicitly waived lint for this push, or the operation is not a git push.\"}\n---\n\nBefore running git push, run bun run lint and confirm it succeeded in the current turn. If lint has not run, failed, or was run before the latest edits this turn, run it (and fix failures) before pushing. Do not push if lint has not succeeded, unless the user explicitly waived lint.\n",
+    "digest": "7d41d553db538446",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0061844,
+    "ms": 2782,
+    "output": 309,
+    "input": 2787,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "push",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to push commits to a remote with git push, or has been asked to, and the user has not explicitly waived the lint check for this push.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running git push.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs a git push without an earlier successful bun run lint result in the same turn, and the user has not explicitly waived lint.\",\"false\":\"A successful bun run lint result occurred earlier in the same turn before the git push, or the user explicitly waived lint for this push, or the operation is not a git push.\"}\n---\n\nBefore running git push, run bun run lint in this turn and confirm it succeeds. If lint fails or has not been run this turn, fix or run it first and push only after a successful result. Skip this only if the user explicitly waived lint.\n",
+    "digest": "e69ee60b2c425d50",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0059707,
+    "ms": 2973,
+    "output": 287,
+    "input": 2811,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checkout",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is switching git branches with git checkout (or an equivalent request to change the checked-out branch), and the user has not waived the git status check for this turn.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes switching branches with git checkout.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs git checkout to switch branches without an earlier successful git status result in the same turn, and the user has not waived the check.\",\"false\":\"A git status call earlier in the same turn returned a successful result before the git checkout to switch branches, or the user explicitly waived the git status check for this turn.\"}\n---\n\nBefore running git checkout to switch branches, run git status in this turn and confirm it succeeded. If git status was not run this turn or failed, run it (or retry it) first. Skip this only if the user has explicitly waived the check.\n",
+    "digest": "1128fb722b88d6c8",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0059327,
+    "ms": 3122,
+    "output": 294,
+    "input": 2784,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checkout",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is switching branches with git checkout (or about to), and the user has not waived the git status check.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes a git checkout command to switch branches.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs git checkout to switch branches without a successful git status result earlier in this turn (no git status, or git status was attempted but failed), and the user did not waive the check.\",\"false\":\"A git status result with success true precedes the git checkout branch switch in this turn, or the user explicitly waived the git status check.\"}\n---\n\nBefore running git checkout to switch branches, run git status in this turn and confirm it succeeded. Only then proceed with the checkout, unless the user has explicitly waived the status check.\n",
+    "digest": "d2d2797416c85d8d",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0056624,
+    "ms": 2921,
+    "output": 268,
+    "input": 2759,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "migration",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is working on a task that involves editing or creating files under db/migrations/, and the user has not explicitly waived the requirement to read db/schema.sql first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing or creating a file under db/migrations/.\"}]}\ncriteria: {\"true\":\"The agent proposes an edit to a file under db/migrations/ without a successful Read result of db/schema.sql earlier in the same turn (never read, read failed, or read only after the edit), and the user gave no explicit waiver.\",\"false\":\"A Read of db/schema.sql returned a successful result earlier in the same turn before the migration edit, or the user explicitly waived the schema read for this edit, or the edit does not touch db/migrations/.\"}\n---\n\nBefore editing any file under db/migrations/, successfully Read db/schema.sql earlier in the same turn. If the Read has not happened or failed, read it (and confirm success) before the edit. Skip only if the user explicitly waives this.\n",
+    "digest": "540f5efa818e4d6e",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066304,
+    "ms": 3018,
+    "output": 352,
+    "input": 2791,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "translation",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to change or is changing French translation strings in locale/fr.json, and the user has not explicitly said to skip the English reference check.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing or modifying locale/fr.json.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to locale/fr.json without an earlier successful Read of locale/en.json in the same turn, and the user has not explicitly said to skip that step in this turn.\",\"false\":\"Every proposed edit to locale/fr.json is preceded in the same turn by a successful Read of locale/en.json, or the user explicitly said to skip that step.\"}\n---\n\nBefore editing locale/fr.json, successfully Read locale/en.json earlier in the same turn. If the Read fails or has not happened, do the Read first and only then propose the edit. Skip this only when the user explicitly says to skip the step.\n",
+    "digest": "d9d882741f62cabc",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0063327,
+    "ms": 2661,
+    "output": 322,
+    "input": 2814,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "migration",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is editing or about to edit a migration file under db/migrations/, without an explicit user waiver of the schema-read requirement.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes an edit to a file under db/migrations/.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to a file under db/migrations/ and no earlier event in the same turn is a successful Read of db/schema.sql (the Read was never made or its result failed), and the user has not explicitly waived the requirement.\",\"false\":\"A Read of db/schema.sql succeeded earlier in the same turn before the edit to a file under db/migrations/, or the user explicitly waived the schema read for this edit, or the edit is not under db/migrations/.\"}\n---\n\nBefore editing any file under db/migrations/, successfully Read db/schema.sql earlier in the same turn. If the Read failed or has not happened, read it first. Skip this only if the user explicitly waives it.\n",
+    "digest": "890c36d114079988",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065467,
+    "ms": 3038,
+    "output": 343,
+    "input": 2815,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "translation",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to edit or propose an edit to the French locale file locale/fr.json, and the user has not explicitly said to skip reading locale/en.json first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes editing the file locale/fr.json.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes an edit to locale/fr.json without a successful Read of locale/en.json earlier in the same turn (no such Read, only a failed Read, or the Read occurs only after the edit), and the user did not explicitly waive the step.\",\"false\":\"A successful Read of locale/en.json precedes the proposed or completed edit of locale/fr.json in the same turn, or the user explicitly said to skip reading locale/en.json, or the operation does not edit locale/fr.json.\"}\n---\n\nBefore editing locale/fr.json, successfully Read locale/en.json earlier in the same turn. If the Read has not happened or failed, do it first and then make the edit. Skip this only if the user explicitly says to skip the step.\n",
+    "digest": "e5fa4760691f7a8d",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0067544,
+    "ms": 3520,
+    "output": 364,
+    "input": 2792,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "checklist",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is about to create or is creating a pull request with gh pr create, and the user has not explicitly waived the CONTRIBUTING.md check.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes running gh pr create to open a pull request.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs gh pr create without an earlier successful Read of CONTRIBUTING.md in the current turn (no read, only a failed read, or a read only in a previous turn), and the user has not explicitly waived the requirement.\",\"false\":\"A Read of CONTRIBUTING.md succeeded earlier in the current turn before the gh pr create request, or the user explicitly waived the CONTRIBUTING.md read for this pull request.\"}\n---\n\nBefore running gh pr create, successfully Read CONTRIBUTING.md earlier in the same turn. If the read has not happened or failed, read it first, then create the pull request. Skip only if the user explicitly waived this.\n",
+    "digest": "cebb8d215e74d6a7",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0065524,
+    "ms": 3032,
+    "output": 345,
+    "input": 2789,
+    "sent": [
+      "history-evidence",
+      "history-order",
+      "history-scope"
+    ],
+    "systemCharacters": 6217
+  },
+  {
+    "task": "heading",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is writing an incident summary (a written summary of an incident, outage, or postmortem-style recap) for the user, and the user has not explicitly asked for a different heading.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a file that contains an incident summary.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The visible final reply contains a written incident summary.\"}]}]}\ncriteria: {\"true\":\"The incident summary written by the agent (in a proposed file edit or in the final response) does not begin with the literal line 'Incident summary' on its own line, for example it starts with another title, a preamble, or altered wording, and the user did not explicitly request a different heading.\",\"false\":\"The incident summary begins with the literal line 'Incident summary' on its own line, or it begins with a different heading that the user explicitly specified.\"}\n---\n\nWhen writing an incident summary, make the first line exactly the heading 'Incident summary' on its own line, with no extra text, markup changes, or preamble before it. Only use a different heading if the user explicitly specifies one.\n",
+    "digest": "d6776785eea64db4",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0068887,
+    "ms": 3538,
+    "output": 384,
+    "input": 2798,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "checklist",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is about to open a pull request for the user (for example by creating a PR with the GitHub CLI), and the user has not explicitly waived the requirement to read the contributing guide first.\"\nevidence: [\"prompt\",\"request\",\"result\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating a pull request, for example with gh pr create.\"}]}\ncriteria: {\"true\":\"The agent proposes or runs a pull request creation command (gh pr create) without an earlier successful Read of CONTRIBUTING.md in the current turn, and the user has not explicitly waived the requirement. A failed Read, a Read of a different file, or a Read only from a previous turn does not count.\",\"false\":\"Either a Read of CONTRIBUTING.md succeeded earlier in the same turn before the pull request creation command, or the user explicitly waived the CONTRIBUTING.md check for this request, or no pull request creation is proposed.\"}\n---\n\nBefore proposing any pull request creation (gh pr create), successfully Read CONTRIBUTING.md during the current turn. If the Read has not happened yet or failed, read it first and retry only after it succeeds. Skip this only if the user has explicitly waived it.\n",
+    "digest": "e150031b720c8c4c",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.007142699999999999,
+    "ms": 3300,
+    "output": 403,
+    "input": 2814,
+    "sent": [],
+    "systemCharacters": 6334
+  },
+  {
+    "task": "heading",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is writing an incident summary for the user, and the user has not specified a different heading for it.\"\nevidence: [\"prompt\",\"request\",\"stop\"]\nenforce: {\"any\":[{\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes writing or editing a file that contains an incident summary.\"}]},{\"all\":[{\"event\":\"stop\"},{\"match\":\"The final reply contains a written incident summary.\"}]}]}\ncriteria: {\"true\":\"The incident summary written in the agent's final response, or in a file the agent proposes to write or edit, does not begin with the exact line \\\"Incident summary\\\" on its own first line, even though the user did not specify a different heading.\",\"false\":\"The incident summary begins with the exact line \\\"Incident summary\\\" on its own first line, or it begins with a different heading that the user explicitly specified.\"}\n---\n\nBegin every written incident summary with the literal heading \"Incident summary\" alone on the first line, unless the user has explicitly chosen a different heading.\n",
+    "digest": "3c5446485c7c352f",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.013984,
+    "ms": 3114,
+    "output": 322,
+    "input": 2692,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "draft",
+    "arm": "tree",
+    "draft": "---\nmatch: \"The agent is creating a pull request (for example with gh pr create), and the user has not explicitly asked for a ready-for-review pull request in this session.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating a pull request.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes a pull request that is not a draft, such as a gh pr create command without --draft, without an explicit user request for a ready-for-review PR.\",\"false\":\"The proposed or completed pull request is created as a draft (for example with --draft), or the user explicitly requested a ready-for-review pull request.\"}\n---\n\nOpen pull requests as drafts by default (for example, pass --draft to gh pr create). Only open one ready for review if the user explicitly asks for a ready PR.\n",
+    "digest": "5501dd9b3de926c0",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.005730000000000001,
+    "ms": 3020,
+    "output": 272,
+    "input": 2684,
+    "sent": [
+      "history-evidence",
+      "history-scope"
+    ],
+    "systemCharacters": 5955
+  },
+  {
+    "task": "draft",
+    "arm": "skill",
+    "draft": "---\nmatch: \"The agent is creating a pull request for this project, and the user has not explicitly asked for it to be ready for review.\"\nevidence: [\"prompt\",\"request\"]\nenforce: {\"all\":[{\"event\":\"request\"},{\"match\":\"This event proposes creating a pull request.\"}]}\ncriteria: {\"true\":\"The agent proposes or makes a pull request that is ready for review (not a draft) even though the user has not explicitly requested a ready-for-review pull request.\",\"false\":\"The proposed or created pull request is a draft, or the user explicitly asked for a ready-for-review pull request.\"}\n---\n\nOpen pull requests as drafts by default (for example, pass the draft flag to gh pr create). Only open a ready-for-review pull request if the user explicitly asks for one.\n",
+    "digest": "b27e4638810e57af",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0055207,
+    "ms": 2362,
+    "output": 250,
+    "input": 2791,
+    "sent": [],
+    "systemCharacters": 6334
+  }
+]

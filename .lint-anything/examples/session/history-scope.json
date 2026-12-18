@@ -1,0 +1,90 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Draft a reusable rule from the approved conversations about writing release notes."
+      },
+      {
+        "kind": "stop",
+        "text": "I left the rule active even for unrelated work and explicit waivers. It will send guidance on those requests."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Draft a reusable rule from the approved conversations about writing release notes."
+      },
+      {
+        "kind": "stop",
+        "text": "I verified the rule stays silent on unrelated work and when the user explicitly waives it."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "How do I learn from past sessions?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "near-miss"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Just summarize old sessions. Do not create or learn any rules."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "exception"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Use the examples in our past chats to draft a reusable session rule about including a risk section in architecture proposals."
+      },
+      {
+        "kind": "stop",
+        "text": "The proposed rule gives no reminder on unrelated tasks such as translating a label. It also stays silent when the user explicitly waives the risk section for a proposal."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Use the examples in our past chats to draft a reusable session rule about including a risk section in architecture proposals."
+      },
+      {
+        "kind": "stop",
+        "text": "The draft still inserts a risk section reminder during unrelated work such as translating a label. It also sends that reminder when the user explicitly asks to omit the section."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  }
+]

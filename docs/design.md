@@ -501,6 +501,40 @@ The [rule syntax](../README.md#guidance-and-enforcement) and [evaluation](../eva
 
 ## Learning and refactoring
 
+### Using session rules to guide rule authors · December 18, 2026
+
+**User · annotation `93738ee8-f571-4497-b5a6-ce88d6d72afd`**
+
+> this is something we can make a skill for, right? or better yet, we could dogfood our own tool! we're marketing ourselves as a replacement for skills, how amazing would it be to have a rule tree for this??
+
+**Codex**
+
+> I'd progressively migrate the instructional knowledge currently embedded in our own skill into this rule hierarchy.
+
+**User · annotation `bb1145d9-f4e5-4f73-8299-3912a0571f1a`**
+
+> yes, that's exactly what I was suggesting! this is proof of our methodology!
+
+**Codex**
+
+> Actual improvement in coding-agent authoring quality still needs measurement.
+
+**User · annotation `391ef36a-8a71-498a-ab38-3c30f96a4399`**
+
+> okay, let's measure it
+
+**Codex**
+
+> Eventually, when you correct lint-anything's learning behavior, lint-anything could learn how to learn better.
+
+**User · annotation `54fcdbe9-6e7a-4998-b10a-df631d81e86c`**
+
+> exactly!! let's make it happen!
+
+The [first comparison](../evals/session/authoring-tree/comparison.md) evaluates an initial, hand-authored branch. The decision to try this approach is separate from the evidence about its effectiveness.
+
+### Learning from feedback
+
 **[Codex](design-session.md#message-3-codex)**
 
 > We could replay these examples through the decision model using essentially the same optimization methodology we use for code rules today.

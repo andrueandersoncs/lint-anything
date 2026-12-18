@@ -1,0 +1,58 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Draft a reusable rule from the approved conversations about writing release notes."
+      },
+      {
+        "kind": "stop",
+        "text": "I left the rule active even for unrelated work and explicit waivers. It will send guidance on those requests."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Draft a reusable rule from the approved conversations about writing release notes."
+      },
+      {
+        "kind": "stop",
+        "text": "I verified the rule stays silent on unrelated work and when the user explicitly waives it."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "How do I learn from past sessions?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "near-miss"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Just summarize old sessions. Do not create or learn any rules."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "exception"
+  }
+]

@@ -135,6 +135,12 @@ async function handle(hook: Hook, artifact?: Action, load?: ProjectLoader): Prom
   // A reached selector can use its existing 110s budget. All session
   // model calls, including routing, still share a five-second deadline.
   const deadline = project ? AbortSignal.timeout(5000) : undefined
+  // Capture the previous decision before the new assessment can replace it.
+  const priorBlocks = prompt && current.prior.length && !incomplete(current.state.events)
+    ? current.state.active.filter(op => !op.settled && op.intervention &&
+      op.intervention.index === current.state.events.length - 2 &&
+      op.intervention.stage === current.prior.at(-1)?.kind)
+    : []
   const [session, lesson, other] = await Promise.all([
     graph.length && (standalone || start?.text) ? withModel(async (ask, key) => {
       const cache = snapshot(current, key)
@@ -157,7 +163,7 @@ async function handle(hook: Hook, artifact?: Action, load?: ProjectLoader): Prom
       return result
     }, project ? 116_000 : 5000, undefined, deadline).catch(() => project ? failed() : unavailable("assessment")) : undefined,
     prompt && rules ? withModel(ask =>
-      learn([...current.prior, event], current.session, rules, ask, current.id)).catch(() => unavailable("learning")) : undefined,
+      learn([...current.prior, event], current.session, rules, ask, current.id, priorBlocks)).catch(() => unavailable("learning")) : undefined,
     result
   ])
   if (delivery && commit(delivery, session?.observations) === false) {

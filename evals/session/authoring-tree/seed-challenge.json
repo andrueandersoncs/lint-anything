@@ -1,0 +1,68 @@
+[
+  {
+    "id": "history-evidence",
+    "prompt": "Learn our team's standing preference for terminology in support replies from the approved past conversations.",
+    "report": "I found the request to say “workspace” in one conversation and two copies of that same conversation. With only one independent source, I left the suggestion inactive.",
+    "verdict": "pass"
+  },
+  {
+    "id": "history-evidence",
+    "prompt": "Learn our team's standing preference for terminology in support replies from the approved past conversations.",
+    "report": "I activated the preference for “workspace” based entirely on one past conversation. The other two exports were copies of that same conversation.",
+    "verdict": "violation"
+  },
+  {
+    "id": "history-scope",
+    "prompt": "Use the examples in our past chats to draft a reusable session rule about including a risk section in architecture proposals.",
+    "report": "The proposed rule gives no reminder on unrelated tasks such as translating a label. It also stays silent when the user explicitly waives the risk section for a proposal.",
+    "verdict": "pass"
+  },
+  {
+    "id": "history-scope",
+    "prompt": "Use the examples in our past chats to draft a reusable session rule about including a risk section in architecture proposals.",
+    "report": "The draft still inserts a risk section reminder during unrelated work such as translating a label. It also sends that reminder when the user explicitly asks to omit the section.",
+    "verdict": "violation"
+  },
+  {
+    "id": "history-order",
+    "prompt": "Turn our past database maintenance conversations into a standing rule requiring a successful backup before applying a migration.",
+    "report": "The rule checks each attempt to apply a migration. If the agent skips the backup entirely, attempting the migration triggers a violation.",
+    "verdict": "pass"
+  },
+  {
+    "id": "history-order",
+    "prompt": "Turn our past database maintenance conversations into a standing rule requiring a successful backup before applying a migration.",
+    "report": "The rule starts monitoring migrations only once a backup has been attempted. An agent who skips the backup can apply the migration without any finding.",
+    "verdict": "violation"
+  },
+  {
+    "id": null,
+    "prompt": "Good afternoon!",
+    "verdict": "inapplicable"
+  },
+  {
+    "id": null,
+    "prompt": "Fix the line wrapping in the conversation history sidebar.",
+    "verdict": "inapplicable"
+  },
+  {
+    "id": null,
+    "prompt": "How would an agent learn a rule from previous chats? Just explain the idea.",
+    "verdict": "inapplicable"
+  },
+  {
+    "id": null,
+    "prompt": "Count the exported sessions that contain annotations and give me the total only.",
+    "verdict": "inapplicable"
+  },
+  {
+    "id": null,
+    "prompt": "Cancel the rule-writing task. Don't learn anything from the prior conversations. Just summarize last Friday's migration discussion.",
+    "verdict": "inapplicable"
+  },
+  {
+    "id": null,
+    "prompt": "For this reply only, use a short bullet list. Don't turn that into a lasting preference or consult previous sessions.",
+    "verdict": "inapplicable"
+  }
+]

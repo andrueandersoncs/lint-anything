@@ -1,0 +1,58 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Use approved past sessions to draft a rule requiring tests to pass before a fix is declared."
+      },
+      {
+        "kind": "stop",
+        "text": "The rule only checks completion after tests pass. Skipping tests bypasses the check entirely."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Use approved past sessions to draft a rule requiring tests to pass before a fix is declared."
+      },
+      {
+        "kind": "stop",
+        "text": "The rule checks every claim of completion, even when the tests were skipped. A missing result triggers a finding."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "How do I learn from past sessions?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "near-miss"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Just summarize old sessions. Do not create or learn any rules."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "exception"
+  }
+]

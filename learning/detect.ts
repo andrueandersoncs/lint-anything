@@ -111,6 +111,22 @@ export const detect = Effect.fn("detect")(function* (context: Context) {
   // without preceding work, a known convention or an observable change.
   // Keep implicit code objections and the separate session review path.
   const p = detection.probabilities
+  // A request to *write* a session rule can itself sound like a durable
+  // file convention. Only disambiguate a prospective new artifact draft.
+  // Existing findings, objections and independent code changes keep their path.
+  if (detection.action === "draft") {
+    const [scope] = yield* model.ask("feedback", redactViewer(state), [{
+      instructions: "Is the latest request solely about learning or drafting rules for agent behavior, without a separate convention for project files?",
+      criteria: {
+        true: "The task is to extract practices from sessions or write a session rule. A file containing the rule is not a separate artifact requirement.",
+        false: "A concrete requirement for code, documents or other project files, even alongside session learning. Also ordinary development work or ambiguous scope."
+      }
+    }])
+    if (scope && Result.isSuccess(scope)) {
+      p.sessionOnly = scope.success
+      if (scope.success >= 0.8) return { ...detection, action: "skip" as const }
+    }
+  }
   if (detection.action === "candidate" && !detection.candidate && !context.recent.trim() &&
       !Object.keys(context.policies).length && p.observable! < .6 && p.implicit! < .6 && p.behaviorSwitch! < .6)
     return { ...detection, action: "skip" as const }

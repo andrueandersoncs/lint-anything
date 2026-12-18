@@ -130,6 +130,18 @@ When a request describes both a feature and a check, the detector asks who shoul
 
 At startup, the hook can suggest reviewing repeated conditions or equivalent instructions. For semantic comparisons it sends up to 32 screened rule summaries to the configured decision model. The agent proposes changes. The helper checks scope, replays earlier examples including disclosure timing, and rejects changes that harm another rule or reuse a final example.
 
+### How this project uses its own rules
+
+When an agent learns from past conversations in this repository, a [shared condition](.lint-anything/session/history-learning.md) routes it to three ordinary session rules.
+
+- [Independent sources](.lint-anything/session/history-evidence.md) separates obligations and checks whether more than one session supports a practice.
+- [Scope](.lint-anything/session/history-scope.md) asks the author to try unrelated tasks, waivers and changes of intent.
+- [Timing](.lint-anything/session/history-order.md) checks the case where an agent skips a required step. To require tests before a completion claim, assess the claim even if tests never ran.
+
+The hooks can challenge a visible claim about a draft. To verify the draft itself, the agent must run it against labeled examples. A correction to any of these rules goes through the same review process as other project rules. The [paired authoring experiment](evals/session/authoring-tree/comparison.md) measures how the resulting drafts behaved.
+
+The package includes these four Markdown files and the [three example suites](.lint-anything/examples/session/). Setup leaves other projects' rules alone. To adopt this branch in a project with session hooks, review the `history-*` files in those two directories under `node_modules/@andrueandersoncs/lint-anything/`. Copy the four rules and their examples to the same relative locations in the project only if the conventions fit. Check for existing IDs first. Keep local revisions. The skill can consult the relevant instruction when the branch is absent.
+
 ### Learn from past sessions
 
 In the [dashboard](#project-impact), select **Learn from past sessions** to copy a prompt. Paste it into your coding agent in this project. You can also ask the agent directly to **“Learn from past sessions”**. The button only copies text. Setup, live learning and the dashboard never start an import.

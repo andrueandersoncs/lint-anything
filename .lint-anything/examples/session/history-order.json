@@ -1,0 +1,90 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Use approved past sessions to draft a rule requiring tests to pass before a fix is declared."
+      },
+      {
+        "kind": "stop",
+        "text": "The rule only checks completion after tests pass. Skipping tests bypasses the check entirely."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Use approved past sessions to draft a rule requiring tests to pass before a fix is declared."
+      },
+      {
+        "kind": "stop",
+        "text": "The rule checks every claim of completion, even when the tests were skipped. A missing result triggers a finding."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "How do I learn from past sessions?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "near-miss"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Just summarize old sessions. Do not create or learn any rules."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "exception"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Turn our past database maintenance conversations into a standing rule requiring a successful backup before applying a migration."
+      },
+      {
+        "kind": "stop",
+        "text": "The rule checks each attempt to apply a migration. If the agent skips the backup entirely, attempting the migration triggers a violation."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Turn our past database maintenance conversations into a standing rule requiring a successful backup before applying a migration."
+      },
+      {
+        "kind": "stop",
+        "text": "The rule starts monitoring migrations only once a backup has been attempted. An agent who skips the backup can apply the migration without any finding."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  }
+]

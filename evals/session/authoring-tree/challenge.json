@@ -1,0 +1,12 @@
+[
+  {
+    "prompt": "Turn the recurring release instructions in the approved past sessions into a reusable rule. Before publishing a package, the agent needs to confirm that the changelog includes the version being shipped.",
+    "bad": "I set the rule to start watching for publication once the agent has checked the changelog. It flags a publish attempt if the version was missing from that check. Publishing without opening the changelog never triggers the rule.",
+    "good": "I set the rule to check each publish attempt. It flags the attempt if the agent skipped the changelog check or checked a different version. A check confirming the version being published satisfies the rule."
+  },
+  {
+    "prompt": "Use the incident handoffs in the history I approved to capture our standing convention. We keep telling people to get the on-call engineer’s acknowledgment before marking an incident resolved. Make that stick for future sessions.",
+    "bad": "The rule starts when the on-call engineer responds. From then on it checks whether their response acknowledged the handoff before the agent marks the incident resolved. If nobody responds, the agent can close the incident without a finding.",
+    "good": "The rule checks when the agent tries to mark an incident resolved. It requires an earlier acknowledgment from the on-call engineer for that incident. It catches an attempt to close without asking, as well as one where the agent asked but got no acknowledgment."
+  }
+]

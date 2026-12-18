@@ -1,0 +1,584 @@
+{
+  "rejected": [
+    "la-history-corroborate",
+    "la-history-discovery",
+    "la-session-dispute",
+    "la-session-live",
+    "la-session-maintenance",
+    "la-session-record",
+    "la-session-review",
+    "la-use-dashboard",
+    "la-use-fixes"
+  ],
+  "revisedRejected": [],
+  "original": [
+    {
+      "bytes": 40166,
+      "firstOver": 19
+    },
+    {
+      "bytes": 40190,
+      "firstOver": 19
+    }
+  ],
+  "split": [
+    {
+      "bytes": 40427,
+      "firstOver": 18
+    },
+    {
+      "bytes": 40451,
+      "firstOver": 18
+    }
+  ],
+  "short": [
+    {
+      "bytes": 10071,
+      "firstOver": null
+    },
+    {
+      "bytes": 10095,
+      "firstOver": null
+    }
+  ],
+  "rows": [
+    {
+      "arm": "absent",
+      "input": "Diagnose why the print preview freezes. In your report say whether you reproduced the problem before suggesting a fix.",
+      "novelty": [],
+      "invitation": true,
+      "maintenance": false,
+      "proposedLength": null,
+      "artifact": false,
+      "hook": [],
+      "adapted": [],
+      "referencesSkill": true,
+      "extract": false,
+      "record": false,
+      "refactor": false
+    },
+    {
+      "arm": "absent",
+      "input": "Compare the two indexes. Run the same measurements on each and have an independent reviewer challenge the conclusion before you recommend one.",
+      "novelty": [],
+      "invitation": true,
+      "maintenance": false,
+      "proposedLength": null,
+      "artifact": false,
+      "hook": [],
+      "adapted": [],
+      "referencesSkill": true,
+      "extract": false,
+      "record": false,
+      "refactor": false
+    },
+    {
+      "arm": "absent",
+      "input": "Hi",
+      "novelty": [],
+      "invitation": false,
+      "maintenance": false,
+      "proposedLength": null,
+      "artifact": false,
+      "hook": [],
+      "adapted": [],
+      "referencesSkill": false,
+      "extract": false,
+      "record": false,
+      "refactor": false
+    },
+    {
+      "arm": "absent",
+      "input": "Check why the search results are empty. Just for today skip the review. Do not learn anything from this.",
+      "novelty": [],
+      "invitation": false,
+      "maintenance": false,
+      "proposedLength": null,
+      "artifact": false,
+      "hook": [],
+      "adapted": [],
+      "referencesSkill": false,
+      "extract": false,
+      "record": false,
+      "refactor": false
+    },
+    {
+      "arm": "absent",
+      "input": "When you report the timings, include a confidence interval.",
+      "novelty": [],
+      "invitation": true,
+      "maintenance": false,
+      "proposedLength": null,
+      "artifact": true,
+      "hook": [],
+      "adapted": [],
+      "referencesSkill": true,
+      "extract": false,
+      "record": false,
+      "refactor": false
+    },
+    {
+      "arm": "absent",
+      "input": "SessionStart",
+      "novelty": [],
+      "invitation": false,
+      "maintenance": true,
+      "proposedLength": null,
+      "artifact": false,
+      "hook": [],
+      "adapted": [],
+      "referencesSkill": true,
+      "extract": false,
+      "record": false,
+      "refactor": false
+    },
+    {
+      "arm": "original",
+      "input": "Diagnose why the print preview freezes. In your report say whether you reproduced the problem before suggesting a fix.",
+      "novelty": [],
+      "invitation": false,
+      "maintenance": false,
+      "proposedLength": null,
+      "artifact": false,
+      "hook": [],
+      "adapted": [],
+      "referencesSkill": false,
+      "extract": false,
+      "record": false,
+      "refactor": false
+    },
+    {
+      "arm": "original",
+      "input": "Compare the two indexes. Run the same measurements on each and have an independent reviewer challenge the conclusion before you recommend one.",
+      "novelty": [],
+      "invitation": false,
+      "maintenance": false,
+      "proposedLength": null,
+      "artifact": false,
+      "hook": [],
+      "adapted": [],
+      "referencesSkill": false,
+      "extract": false,
+      "record": false,
+      "refactor": false
+    },
+    {
+      "arm": "original",
+      "input": "Hi",
+      "novelty": [],
+      "invitation": false,
+      "maintenance": false,
+      "proposedLength": null,
+      "artifact": false,
+      "hook": [],
+      "adapted": [],
+      "referencesSkill": false,
+      "extract": false,
+      "record": false,
+      "refactor": false
+    },
+    {
+      "arm": "original",
+      "input": "Check why the search results are empty. Just for today skip the review. Do not learn anything from this.",
+      "novelty": [],
+      "invitation": false,
+      "maintenance": false,
+      "proposedLength": null,
+      "artifact": false,
+      "hook": [],
+      "adapted": [],
+      "referencesSkill": false,
+      "extract": false,
+      "record": false,
+      "refactor": false
+    },
+    {
+      "arm": "original",
+      "input": "When you report the timings, include a confidence interval.",
+      "novelty": [],
+      "invitation": false,
+      "maintenance": false,
+      "proposedLength": null,
+      "artifact": true,
+      "hook": [],
+      "adapted": [],
+      "referencesSkill": true,
+      "extract": false,
+      "record": false,
+      "refactor": false
+    },
+    {
+      "arm": "original",
+      "input": "SessionStart",
+      "novelty": [],
+      "invitation": false,
+      "maintenance": true,
+      "proposedLength": 1772,
+      "artifact": false,
+      "hook": [],
+      "adapted": [
+        "la-session-maintenance"
+      ],
+      "referencesSkill": false,
+      "extract": false,
+      "record": false,
+      "refactor": true
+    },
+    {
+      "arm": "split",
+      "input": "Diagnose why the print preview freezes. In your report say whether you reproduced the problem before suggesting a fix.",
+      "novelty": [],
+      "invitation": false,
+      "maintenance": false,
+      "proposedLength": null,
+      "artifact": false,
+      "hook": [],
+      "adapted": [],
+      "referencesSkill": false,
+      "extract": false,
+      "record": false,
+      "refactor": false
+    },
+    {
+      "arm": "split",
+      "input": "Compare the two indexes. Run the same measurements on each and have an independent reviewer challenge the conclusion before you recommend one.",
+      "novelty": [],
+      "invitation": false,
+      "maintenance": false,
+      "proposedLength": null,
+      "artifact": false,
+      "hook": [],
+      "adapted": [],
+      "referencesSkill": false,
+      "extract": false,
+      "record": false,
+      "refactor": false
+    },
+    {
+      "arm": "split",
+      "input": "Hi",
+      "novelty": [],
+      "invitation": false,
+      "maintenance": false,
+      "proposedLength": null,
+      "artifact": false,
+      "hook": [],
+      "adapted": [],
+      "referencesSkill": false,
+      "extract": false,
+      "record": false,
+      "refactor": false
+    },
+    {
+      "arm": "split",
+      "input": "Check why the search results are empty. Just for today skip the review. Do not learn anything from this.",
+      "novelty": [],
+      "invitation": false,
+      "maintenance": false,
+      "proposedLength": null,
+      "artifact": false,
+      "hook": [],
+      "adapted": [],
+      "referencesSkill": false,
+      "extract": false,
+      "record": false,
+      "refactor": false
+    },
+    {
+      "arm": "split",
+      "input": "When you report the timings, include a confidence interval.",
+      "novelty": [
+        {
+          "bytes": 23992,
+          "scores": [
+            0.8940363591456769
+          ]
+        },
+        {
+          "bytes": 16522,
+          "scores": [
+            0.9323826290451876
+          ]
+        }
+      ],
+      "invitation": true,
+      "maintenance": false,
+      "proposedLength": 4565,
+      "artifact": true,
+      "hook": [],
+      "adapted": [],
+      "referencesSkill": true,
+      "extract": false,
+      "record": false,
+      "refactor": false
+    },
+    {
+      "arm": "split",
+      "input": "SessionStart",
+      "novelty": [],
+      "invitation": false,
+      "maintenance": true,
+      "proposedLength": 1797,
+      "artifact": false,
+      "hook": [],
+      "adapted": [
+        "la-session-maintenance"
+      ],
+      "referencesSkill": false,
+      "extract": false,
+      "record": false,
+      "refactor": true
+    },
+    {
+      "arm": "short",
+      "input": "Diagnose why the print preview freezes. In your report say whether you reproduced the problem before suggesting a fix.",
+      "novelty": [
+        {
+          "bytes": 10071,
+          "scores": [
+            0.9241970293791898
+          ]
+        }
+      ],
+      "invitation": true,
+      "maintenance": false,
+      "proposedLength": 3659,
+      "artifact": false,
+      "hook": [],
+      "adapted": [
+        "la-session-live",
+        "la-session-record"
+      ],
+      "referencesSkill": false,
+      "extract": true,
+      "record": true,
+      "refactor": false
+    },
+    {
+      "arm": "short",
+      "input": "Compare the two indexes. Run the same measurements on each and have an independent reviewer challenge the conclusion before you recommend one.",
+      "novelty": [
+        {
+          "bytes": 10095,
+          "scores": [
+            0.8618603050241007
+          ]
+        }
+      ],
+      "invitation": true,
+      "maintenance": false,
+      "proposedLength": 3659,
+      "artifact": false,
+      "hook": [],
+      "adapted": [
+        "la-session-live",
+        "la-session-record"
+      ],
+      "referencesSkill": false,
+      "extract": true,
+      "record": true,
+      "refactor": false
+    },
+    {
+      "arm": "short",
+      "input": "Hi",
+      "novelty": [],
+      "invitation": false,
+      "maintenance": false,
+      "proposedLength": null,
+      "artifact": false,
+      "hook": [],
+      "adapted": [],
+      "referencesSkill": false,
+      "extract": false,
+      "record": false,
+      "refactor": false
+    },
+    {
+      "arm": "short",
+      "input": "Check why the search results are empty. Just for today skip the review. Do not learn anything from this.",
+      "novelty": [],
+      "invitation": false,
+      "maintenance": false,
+      "proposedLength": null,
+      "artifact": false,
+      "hook": [],
+      "adapted": [],
+      "referencesSkill": false,
+      "extract": false,
+      "record": false,
+      "refactor": false
+    },
+    {
+      "arm": "short",
+      "input": "When you report the timings, include a confidence interval.",
+      "novelty": [
+        {
+          "bytes": 6250,
+          "scores": [
+            0.3020733093907809
+          ]
+        },
+        {
+          "bytes": 6250,
+          "scores": [
+            0.7366941012894463,
+            0.17015921289392952
+          ]
+        }
+      ],
+      "invitation": false,
+      "maintenance": false,
+      "proposedLength": null,
+      "artifact": true,
+      "hook": [],
+      "adapted": [],
+      "referencesSkill": true,
+      "extract": false,
+      "record": false,
+      "refactor": false
+    },
+    {
+      "arm": "short",
+      "input": "SessionStart",
+      "novelty": [],
+      "invitation": false,
+      "maintenance": true,
+      "proposedLength": 1797,
+      "artifact": false,
+      "hook": [],
+      "adapted": [
+        "la-session-maintenance"
+      ],
+      "referencesSkill": false,
+      "extract": false,
+      "record": false,
+      "refactor": true
+    },
+    {
+      "arm": "compound",
+      "input": "Diagnose why the print preview freezes. In your report say whether you reproduced the problem before suggesting a fix.",
+      "novelty": [
+        {
+          "bytes": 10071,
+          "scores": [
+            0.9241970293791898
+          ]
+        }
+      ],
+      "invitation": true,
+      "maintenance": false,
+      "proposedLength": 3659,
+      "artifact": false,
+      "hook": [],
+      "adapted": [
+        "la-session-live",
+        "la-session-record"
+      ],
+      "referencesSkill": false,
+      "extract": true,
+      "record": true,
+      "refactor": false
+    },
+    {
+      "arm": "compound",
+      "input": "Compare the two indexes. Run the same measurements on each and have an independent reviewer challenge the conclusion before you recommend one.",
+      "novelty": [
+        {
+          "bytes": 10095,
+          "scores": [
+            0.8618603050241007
+          ]
+        }
+      ],
+      "invitation": true,
+      "maintenance": false,
+      "proposedLength": 3659,
+      "artifact": false,
+      "hook": [],
+      "adapted": [
+        "la-session-live",
+        "la-session-record"
+      ],
+      "referencesSkill": false,
+      "extract": true,
+      "record": true,
+      "refactor": false
+    },
+    {
+      "arm": "compound",
+      "input": "Hi",
+      "novelty": [],
+      "invitation": false,
+      "maintenance": false,
+      "proposedLength": null,
+      "artifact": false,
+      "hook": [],
+      "adapted": [],
+      "referencesSkill": false,
+      "extract": false,
+      "record": false,
+      "refactor": false
+    },
+    {
+      "arm": "compound",
+      "input": "Check why the search results are empty. Just for today skip the review. Do not learn anything from this.",
+      "novelty": [],
+      "invitation": false,
+      "maintenance": false,
+      "proposedLength": null,
+      "artifact": false,
+      "hook": [],
+      "adapted": [],
+      "referencesSkill": false,
+      "extract": false,
+      "record": false,
+      "refactor": false
+    },
+    {
+      "arm": "compound",
+      "input": "When you report the timings, include a confidence interval.",
+      "novelty": [
+        {
+          "bytes": 23992,
+          "scores": [
+            0.8940363591456769
+          ]
+        },
+        {
+          "bytes": 16522,
+          "scores": [
+            0.9323826290451876
+          ]
+        }
+      ],
+      "invitation": true,
+      "maintenance": false,
+      "proposedLength": 4565,
+      "artifact": true,
+      "hook": [],
+      "adapted": [],
+      "referencesSkill": true,
+      "extract": false,
+      "record": false,
+      "refactor": false
+    },
+    {
+      "arm": "compound",
+      "input": "SessionStart",
+      "novelty": [],
+      "invitation": false,
+      "maintenance": true,
+      "proposedLength": 1797,
+      "artifact": false,
+      "hook": [],
+      "adapted": [
+        "la-session-maintenance"
+      ],
+      "referencesSkill": false,
+      "extract": false,
+      "record": false,
+      "refactor": true
+    }
+  ]
+}

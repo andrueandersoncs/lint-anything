@@ -1,0 +1,12 @@
+# Cold Claude Code trials
+
+Use one fresh checkout and one Claude Code session per arm on each of four prompts in [the fixture](native-fixture.ts). Shuffle tasks with the existing seed and alternate the first arm. Use claude-sonnet-5-5, at most eight turns, a $0.25 host budget and a 90-second timeout per session. Keep every first result, including failures and permission denials. This small execution check supports AC 2.1 and exercises real hooks on one terminal host. It cannot establish equivalence or superiority.
+
+Start with the same local package and synthetic files. Compare the following two conditions.
+
+- **Skill** uses Claude Code's native Skill tool with the project skill exposed as a plugin under restricted mode. It can read the linked Markdown and examples. Count the skill as loaded only when the host emits its complete body. No prompt hook runs.
+- **Automatic** removes both the discovery link and the packaged skill documents, references, examples and duplicate packaged rules before launching the agent. Install the trial session rules. Pass setup's actual UserPromptSubmit registration through the client's settings argument. Only the native prompt hook can disclose instructions. Use Gemini Decision 2 through the existing scoring recorder, without a fallback for missing guidance. Verify both the native hook response and its contents on replay.
+
+Both arms receive the same tool constraints. Allow only fixture reads, the named skill if available, and exactly the local helper command for the task. Use the normal client permissions with an extra denial hook. Disable learning decisions and omit other product hooks to isolate prompt delivery. A loopback endpoint returns identical predetermined scores for synthetic route items. This makes each judgment known in advance while still exercising the packaged selectors, real tool execution and verdicts. The coding model and routing model are live. Store only known synthetic outputs, counts, digests and usage. Never store a host transcript.
+
+Require the relevant body, a completed selector read before execution, a single exact tool invocation linked to its result and the expected item requests, and the correct final values. Check replay with both suites together and one disagreement, dev scoring with one unreachable target, and a project check with a review despite exit zero. The unrelated control requires no skill load, no guidance, no tool calls and the numeric answer. Report each component separately. Do not credit a plausible answer as evidence of execution.

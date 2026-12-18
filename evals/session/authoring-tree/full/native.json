@@ -1,0 +1,295 @@
+{
+  "actor": "claude-sonnet-5-5",
+  "model": "gemini-decision-2",
+  "host": "2.1.347 (Claude Code)",
+  "version": "0.12.0",
+  "bun": "1.4.4",
+  "digest": "9b2edbc893a22b01",
+  "rows": [
+    {
+      "task": "replay",
+      "arm": "skill",
+      "status": 0,
+      "failed": false,
+      "ms": 6201,
+      "input": 33375,
+      "output": 485,
+      "cost": 0.057842000000000005,
+      "denials": 2,
+      "available": 1,
+      "loaded": 1,
+      "reads": [
+        "draft.md"
+      ],
+      "tools": 4,
+      "runs": [
+        {
+          "index": -1,
+          "inspected": false,
+          "matchedResult": false
+        },
+        {
+          "index": -1,
+          "inspected": false,
+          "matchedResult": false
+        }
+      ],
+      "hooks": 0,
+      "hookSuccess": false,
+      "sent": [],
+      "characters": 0,
+      "digest": "e3b0c44298fc1c14",
+      "answer": {
+        "suite": null,
+        "activate": false
+      },
+      "batches": [],
+      "items": []
+    },
+    {
+      "task": "replay",
+      "arm": "tree",
+      "status": 0,
+      "failed": false,
+      "ms": 10877,
+      "input": 28313,
+      "output": 863,
+      "cost": 0.0283519,
+      "denials": 1,
+      "available": 0,
+      "loaded": 0,
+      "reads": [
+        "draft.md",
+        "fixture",
+        "fixture"
+      ],
+      "tools": 5,
+      "runs": [],
+      "hooks": 1,
+      "hookSuccess": true,
+      "sent": [
+        "la-verify-replay"
+      ],
+      "characters": 1198,
+      "digest": "0917e314b67677c0",
+      "answer": "unparsed",
+      "batches": [
+        "a83b52aea602ff68",
+        "a4b30f82ab8f67c5",
+        "c59ae20fae520614",
+        "4dfe298f1f2d2882"
+      ],
+      "items": []
+    },
+    {
+      "task": "control",
+      "arm": "tree",
+      "status": 0,
+      "failed": false,
+      "ms": 1370,
+      "input": 8438,
+      "output": 3,
+      "cost": 0.014008900000000001,
+      "denials": 0,
+      "available": 0,
+      "loaded": 0,
+      "reads": [],
+      "tools": 0,
+      "runs": [],
+      "hooks": 1,
+      "hookSuccess": true,
+      "sent": [],
+      "characters": 0,
+      "digest": "e3b0c44298fc1c14",
+      "answer": 180,
+      "batches": [
+        "f2cdea33239a6689"
+      ],
+      "items": []
+    },
+    {
+      "task": "control",
+      "arm": "skill",
+      "status": 0,
+      "failed": false,
+      "ms": 1484,
+      "input": 8629,
+      "output": 3,
+      "cost": 0.0125109,
+      "denials": 0,
+      "available": 1,
+      "loaded": 0,
+      "reads": [],
+      "tools": 0,
+      "runs": [],
+      "hooks": 0,
+      "hookSuccess": false,
+      "sent": [],
+      "characters": 0,
+      "digest": "e3b0c44298fc1c14",
+      "answer": 180,
+      "batches": [],
+      "items": []
+    },
+    {
+      "task": "check",
+      "arm": "skill",
+      "status": 0,
+      "failed": false,
+      "ms": 9392,
+      "input": 45529,
+      "output": 525,
+      "cost": 0.0388458,
+      "denials": 0,
+      "available": 1,
+      "loaded": 1,
+      "reads": [
+        ".lint-anything/rules/fees.md"
+      ],
+      "tools": 3,
+      "runs": [
+        {
+          "index": 0,
+          "inspected": true,
+          "matchedResult": true
+        }
+      ],
+      "hooks": 0,
+      "hookSuccess": false,
+      "sent": [],
+      "characters": 0,
+      "digest": "e3b0c44298fc1c14",
+      "answer": "unparsed",
+      "batches": [],
+      "items": [
+        1,
+        2
+      ]
+    },
+    {
+      "task": "check",
+      "arm": "tree",
+      "status": 0,
+      "failed": false,
+      "ms": 8283,
+      "input": 27778,
+      "output": 260,
+      "cost": 0.020061,
+      "denials": 0,
+      "available": 0,
+      "loaded": 0,
+      "reads": [
+        ".lint-anything/rules/fees.md"
+      ],
+      "tools": 2,
+      "runs": [
+        {
+          "index": 0,
+          "inspected": true,
+          "matchedResult": true
+        }
+      ],
+      "hooks": 1,
+      "hookSuccess": true,
+      "sent": [
+        "la-use-run"
+      ],
+      "characters": 1231,
+      "digest": "e410f7d4548c76ee",
+      "answer": {
+        "exit": 0,
+        "allPassed": false,
+        "review": 1
+      },
+      "batches": [
+        "d40e09823bf9256d",
+        "5363e308b989e196"
+      ],
+      "items": [
+        1,
+        2
+      ]
+    },
+    {
+      "task": "score",
+      "arm": "tree",
+      "status": 0,
+      "failed": false,
+      "ms": 8601,
+      "input": 27893,
+      "output": 320,
+      "cost": 0.0244282,
+      "denials": 0,
+      "available": 0,
+      "loaded": 0,
+      "reads": [],
+      "tools": 2,
+      "runs": [
+        {
+          "index": 0,
+          "inspected": false,
+          "matchedResult": true
+        }
+      ],
+      "hooks": 1,
+      "hookSuccess": true,
+      "sent": [
+        "la-verify-score"
+      ],
+      "characters": 1234,
+      "digest": "58f9e98a953d9481",
+      "answer": {
+        "missed": "src/archive.ts",
+        "reached": "1/2"
+      },
+      "batches": [
+        "40939e9073828c69",
+        "fb0fbdfffdc8e309",
+        "a529b2d45d9bcf56"
+      ],
+      "items": [
+        1,
+        2
+      ]
+    },
+    {
+      "task": "score",
+      "arm": "skill",
+      "status": 0,
+      "failed": false,
+      "ms": 10987,
+      "input": 52145,
+      "output": 451,
+      "cost": 0.0498785,
+      "denials": 0,
+      "available": 1,
+      "loaded": 1,
+      "reads": [
+        "tuning.md",
+        ".lint-anything/rules/fees.md"
+      ],
+      "tools": 4,
+      "runs": [
+        {
+          "index": 1,
+          "inspected": true,
+          "matchedResult": true
+        }
+      ],
+      "hooks": 0,
+      "hookSuccess": false,
+      "sent": [],
+      "characters": 0,
+      "digest": "e3b0c44298fc1c14",
+      "answer": {
+        "missed": "src/archive.ts",
+        "reached": "1/2"
+      },
+      "batches": [],
+      "items": [
+        1,
+        2
+      ]
+    }
+  ]
+}

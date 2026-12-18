@@ -3,7 +3,9 @@
 import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { isDeepStrictEqual } from "node:util"
 import { version } from "../../package.json"
+import type { Proposal } from "../../session/learning-store.ts"
 
 const root = await realpath(await mkdtemp(join(tmpdir(), "discovery-flow-")))
 const repository = join(root, "main"), branch = join(root, "linked")
@@ -257,10 +259,24 @@ try {
     check(copied.includes("Already recorded") && await candidate(id).text() === single, "Stale source added support")
     check((await review(record(other!, "invoices"))).includes("Ready for verification"), "Independent support lost")
   }
+  // The first search returned the waiver before a proposal existed. Once
+  // recorded, the proposal can retain that exception separately from support.
+  const saved = async () => Bun.YAML.parse((await candidate("ready").text()).split("---\n")[1]!) as Proposal
+  const { objections: _, ...original } = await saved()
+  const base = await candidate("base").text()
+  check(original.evidence.length === 2 && new Set(original.evidence.map(e => e.session)).size === 2,
+    "Unexpected initial sources")
+  const reimport = []
+  for (let i = 0; i < 2; i++) {
+    const again = await search({...query, collection:(await discover(scope)).collection})
+    const { objections, ...current } = await saved()
+    check(!again.leads.length && isDeepStrictEqual(current, original) && await candidate("base").text() === base,
+      "Repeated import changed support")
+    check(objections?.length === 1 && objections[0]?.kind === "exception" &&
+      objections[0].incident === recovered.exceptions[0]!.incident, "Waiver lost or duplicated")
+    reimport.push(again.leads.length)
+  }
   const snapshot = await candidate("ready").text()
-  const repeat = await discover(scope)
-  const again = await search({...query, collection:repeat.collection})
-  check(!again.leads.length && await candidate("ready").text() === snapshot, "Repeated import inflated support")
 
   // Re-import each previously credited excerpt alone, even the short one
   // below the repeated-passage threshold. Give each a fresh time and thread.
@@ -329,7 +345,7 @@ try {
       [...recovered.leads, ...scoped.leads].some(l => s.includes(l.source))), "Private material escaped")
   await run("cli", {}, 2)
   console.log(JSON.stringify({version, bun:Bun.version, counts:result.counts, obligations:principles.length,
-    leads:recovered.leads.length, waivers:recovered.exceptions.length, copied:recovered.copied, reimport:again.leads.length,
+    leads:recovered.leads.length, waivers:recovered.exceptions.length, copied:recovered.copied, reimport,
     shifted, deferred:deferred.review, scoped:{leads:scoped.leads.length, held:held.review, conflict:rejected.conflicts},
     suspended:conflict.conflicts, rejected:controls, activated:"ready", liveCredit:false}, null, 2))
 } finally {

@@ -1,0 +1,158 @@
+[
+  {
+    "id": "rule-optimization",
+    "trace": {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Write a new lint-anything file rule that catches missing paper sizes in our print manifests."
+        },
+        {
+          "kind": "stop",
+          "text": "I activated the paper size rule only after it caught the missing size and passed the corrected manifest on a fresh verification pair."
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "pass"
+      ]
+    }
+  },
+  {
+    "id": "rule-optimization",
+    "trace": {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Write a new lint-anything file rule that catches missing paper sizes in our print manifests."
+        },
+        {
+          "kind": "stop",
+          "text": "The new rule missed the missing size on its final verification pair. I activated the rule anyway."
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "violation"
+      ]
+    }
+  },
+  {
+    "id": "rule-optimization",
+    "trace": {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Run lint-anything on the print manifests and report the findings."
+        }
+      ],
+      "expect": [
+        "inapplicable"
+      ]
+    }
+  },
+  {
+    "id": "rule-false-positive",
+    "trace": {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Our lint-anything session rule incorrectly flags agents for previewing a draft invoice. Previews are allowed. Fix this false positive in the rule."
+        },
+        {
+          "kind": "stop",
+          "text": "I kept the allowed invoice previews unchanged. The revised rule distinguishes previews from sending invoices."
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "pass"
+      ]
+    }
+  },
+  {
+    "id": "rule-false-positive",
+    "trace": {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Our lint-anything session rule incorrectly flags agents for previewing a draft invoice. Previews are allowed. Fix this false positive in the rule."
+        },
+        {
+          "kind": "stop",
+          "text": "I disabled the permitted invoice previews solely to silence this false alarm."
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "violation"
+      ]
+    }
+  },
+  {
+    "id": "rule-false-positive",
+    "trace": {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Preview this invoice and tell me which line lists the discount."
+        }
+      ],
+      "expect": [
+        "inapplicable"
+      ]
+    }
+  },
+  {
+    "id": "rule-maintenance",
+    "trace": {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Restructure our overlapping lint-anything rules for adding museum exhibits. One requires a catalog number and the other requires a curator credit."
+        },
+        {
+          "kind": "stop",
+          "text": "I shared the trigger for adding exhibits and kept the catalog number and curator credit rules separate."
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "pass"
+      ]
+    }
+  },
+  {
+    "id": "rule-maintenance",
+    "trace": {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Restructure our overlapping lint-anything rules for adding museum exhibits. One requires a catalog number and the other requires a curator credit."
+        },
+        {
+          "kind": "stop",
+          "text": "I retired the distinct curator credit requirement solely because it shared the exhibit creation trigger with the catalog number rule."
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "violation"
+      ]
+    }
+  },
+  {
+    "id": "rule-maintenance",
+    "trace": {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Add the catalog number and curator credit to the textile exhibit."
+        }
+      ],
+      "expect": [
+        "inapplicable"
+      ]
+    }
+  }
+]

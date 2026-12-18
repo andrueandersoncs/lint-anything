@@ -45,6 +45,7 @@ export function isGuard(value: unknown): value is Guard {
       case "after": return visit(operand, depth + 1)
       case "event": return ["prompt", "request", "result", "stop"].includes(operand)
       case "tool": case "match": return text(operand)
+      case "operation": return text(operand) && operand === operand.trim() && !/[\r\n]/.test(operand)
       case "success": return typeof operand === "boolean"
       default: return false
     }

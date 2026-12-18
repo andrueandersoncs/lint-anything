@@ -539,6 +539,24 @@ The [first comparison](../evals/session/authoring-tree/comparison.md) evaluates 
 
 The [replication plan](../evals/session/authoring-tree/replication/protocol.md) fixed the sample size and comparison before observing results. The [300-pair replication](../evals/session/authoring-tree/replication/README.md) reports the results separately from the pilot.
 
+**User · annotation on migrating the remaining skill guidance · `5bb33add-986f-40bd-8b47-0ed9faf4db65`**
+
+> okay none of this is giving a good reason why though so.. this seems like the next thing we should work on
+
+**User · annotation on the replication · `b07057d9-4f99-4bc5-a6b8-a70aa34f1146`**
+
+> this experiment may not have proven statistical significance as an improvement but it definitely proves that a rule tree is capable of replacing a skill!
+
+**Codex**
+
+> Rules should remain applicable throughout relevant work, including when the agent produces an incorrect response.
+
+**User · annotation `107cd4b3-372a-4176-b056-c480f95ebe3a`**
+
+> yess, fantastic. that is a good concrete improvement target. let's focus in on that!
+
+The [follow-up studies](../evals/session/authoring-tree/continuity/README.md) test rule authoring without a skill excerpt and separately measure whether targeted instructions suffice for other parts of the workflow.
+
 ### Learning from feedback
 
 **[Codex](design-session.md#message-3-codex)**

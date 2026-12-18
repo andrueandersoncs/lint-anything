@@ -35,7 +35,7 @@ export interface Reply {
 // carries no executable operation or permission. Each node has one operator.
 export type Guard =
   | { all: Guard[] } | { any: Guard[] } | { after: Guard }
-  | { event: Kind } | { tool: string } | { success: boolean } | { match: string }
+  | { event: Kind } | { tool: string } | { operation: string } | { success: boolean } | { match: string }
 
 export interface Rule {
   id: string

@@ -87,7 +87,9 @@ criteria:
 Open pull requests ready for review.
 ```
 
-Each guard has one key. Combine conditions with nonempty `all` or `any` lists. Use `event` for an event kind, `tool` for an exact tool name, `success` for a boolean result outcome or `match` for a natural-language condition on the event. Prefer an event kind when it suffices. Keep the tree within 32 nodes and eight levels.
+Each guard has one key. Combine conditions with nonempty `all` or `any` lists. Use `event` for an event kind, `tool` for an exact tool name, `operation` for an exact recorded operation, `success` for a boolean result outcome or `match` for a natural-language condition on that event. Prefer an event kind when it suffices. Keep the tree within 32 nodes and eight levels.
+
+For a particular file or command, use the reduced summary visible in the trace. For example, `{"all":[{"event":"request"},{"operation":"edit file src/routes.ts"}]}` checks the proposal to edit that path. Try a different file under the same request. A recorded `git add` cannot tell you which file was staged. If a distinction is missing from the recorded operation, keep it undecided. Use the rule match to establish the task and consult the whole sequence in the verdict criteria.
 
 `after` requires a strictly earlier event in the same turn. For a report required only after a failed deployment, use `{"all":[{"event":"stop"},{"after":{"all":[{"success":false},{"match":"The operation attempted a deployment."}]}}]}`. Nest another `after` to look earlier than that event. For mandatory prerequisites see [timing](../../../.lint-anything/session/history-order.md).
 
@@ -124,7 +126,7 @@ Run the helper with `{"action":"replay","id":"ready-pr"}` on stdin, replacing th
 }
 ```
 
-The helper scores each match through the hierarchy and each criteria pair with each guard on known-applicable prefixes, even when a parent pruned them. For final-response checks that lose relevance despite a constant labeled scope between prompts in every development example, optimization can try matching the draft on user prompts alone while retaining all evidence for the verdict. It tries exact combinations against the full graph, preferring the original on ties. A successful optimization updates **only the draft**. Inspect the prefix failures and precision and recall counts. A pruned positive calls for checking the ancestor. For an early or missed verdict, check both the guard and the evidence. Keep the previous rule when no combination survives or the evidence is inconclusive. Never tune on the reserved pair or relax the expected answers.
+The helper scores each match through the hierarchy and each criteria pair with each guard on known-applicable prefixes, even when a parent pruned them. When the match fails and every development example keeps the same scope between prompts, the optimizer can try excluding final replies from the match. This requires both compliant and violating final replies. It preserves tool and parent evidence and the full sequence for the verdict. It tries exact combinations against the full graph, preferring the original on ties. A successful optimization updates **only the draft**. Inspect the prefix failures and precision and recall counts. A pruned positive calls for checking the ancestor. For an early or missed verdict, check both the guard and the evidence. Keep the previous rule when no combination survives or the evidence is inconclusive. Never tune on the reserved pair or relax the expected answers.
 
 On success send `{"action":"review","id":"ready-pr"}`. The helper verifies scope for new rules, replays saved and development examples, then checks the fresh pair. Choose new situations for that pair. The helper rejects cases already scored for any rule in this review, including a retired rule's examples or a prefix of a longer trace. Renaming call IDs cannot make an example fresh.
 

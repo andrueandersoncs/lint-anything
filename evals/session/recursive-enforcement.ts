@@ -180,6 +180,16 @@ ${guidance}
     // Narrow new judgments to proposals. A verified retry of the denied
     // target must still close its own obligation. The other PR cannot.
     const recorded = events[0]!.rules![0]!
+    // The same normalized edit is reported under different host tool
+    // names. Replaying a neighboring path must never match by substring.
+    for (const path of ["src/checkout.ts","src/checkout.tsx"]) {
+      const earlier = { after:{ all:[{success:true},{operation:"edit file "+path}] } }
+      const exact = await traces<Replay>({ ...settings, edits:[{ ...recorded,
+        enforce:{ all:[earlier,recorded.enforce] } }] })
+      const delta = exact.events.flatMap((row,i) => row.changed ? [expected[i]!.label] : [])
+      check(!exact.requests && before === asked.length && exact.pairs.every(pair => pair === "same") &&
+        Bun.deepEquals(delta,path.endsWith(".ts") ? [] : changed), host + " exact operation " + path + " " + delta)
+    }
     const proposals = await traces<Replay>({ ...settings, edits:[{ ...recorded,
       enforce:{ all:[{event:"request"}, recorded.enforce] } }] })
     const difference = proposals.events.flatMap((row, i) => row.changed ? [expected[i]!.label] : [])

@@ -23,6 +23,7 @@ export function describeGuard(g: Guard): string {
   if ("match" in g) return g.match
   if ("event" in g) return ({ prompt:"User message", request:"Tool proposal", result:"Tool result", stop:"Final response" })[g.event]
   if ("tool" in g) return "Tool is " + g.tool
+  if ("operation" in g) return "Recorded operation is “" + g.operation + "”"
   return g.success ? "Tool succeeded" : "Tool failed"
 }
 
@@ -64,6 +65,14 @@ function plan(rule: Rule, events: Event[], start: number,
     const event = events[i]!
     if ("event" in g) return fact(describeGuard(g), event.kind === g.event)
     if ("tool" in g) return fact(describeGuard(g), event.tool === g.tool)
+    if ("operation" in g) {
+      // Compare only the reduced operation. Neither a user quoting a command
+      // nor an agent claiming to have run it counts as a tool event.
+      const label = describeGuard(g)
+      if (event.kind !== "request" && event.kind !== "result") return fact(label, false)
+      if (event.incomplete || !event.text) return { label, result:"unknown", detail:"Missing operation" }
+      return fact(label, event.text === g.operation)
+    }
     if ("success" in g) return fact(describeGuard(g), event.kind === "result" && event.success === g.success)
     if ("match" in g) {
       const key = `Guard [${rule.id}] Does event ${i + 1} meet this condition? ${g.match}`

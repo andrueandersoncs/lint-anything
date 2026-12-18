@@ -110,6 +110,8 @@ Report failed deployments accurately.
 
 The two inner conditions must hold for **the same earlier event**. A failed test followed by a successful deployment doesn't qualify. Nest another `after` to require an even earlier event in the same turn. Combine alternatives with `any`. The hook checks event kinds, exact tool names and success flags locally. Only unresolved natural-language conditions need model scores. An uncertain condition cannot trigger a new intervention.
 
+Use `operation` for an exact comparison with the recorded tool summary. For example, `enforce: {all: [{event: request}, {operation: "edit file src/checkout.ts"}]}` checks a proposed edit to that path. A nearby file, a user quoting the operation and a report about the edit all stay outside this check. An operation alone can match either a proposal or a result. A command reduced to `git add` cannot establish which file the agent selected.
+
 A verified correction has its own path. If a rule only checks proposals and the hook denies a draft PR, the same rule can still recognize a successful retry for that PR. A different PR, an abandoned proposal or an unconfirmed outcome earns no credit. The runtime alone controls denials and requests for revisions. A rule cannot grant permission, execute a command or rewrite a tool call.
 
 Inspect the path in **Decision traces → Conversations → Matching graph**. Select a rule to see its conditions, the events that matched and the checks behind each decision. [Replay the conversation](#decision-traces) to see which outcomes a different condition would change. The [authoring guide](skills/lint-anything/references/session.md#draft-and-verify) covers the full syntax, optimization and verification on fresh examples.
@@ -138,9 +140,15 @@ When an agent learns from past conversations in this repository, a [shared condi
 - [Scope](.lint-anything/session/history-scope.md) asks the author to try unrelated tasks, waivers and changes of intent.
 - [Timing](.lint-anything/session/history-order.md) checks the case where an agent skips a required step. To require tests before a completion claim, assess the claim even if tests never ran.
 
-The hooks can challenge a visible claim about a draft. To verify the draft itself, the agent must run it against labeled examples. A correction to any of these rules goes through the same review process as other project rules. The [pilot](evals/session/authoring-tree/comparison.md) and [300-pair comparison](evals/session/authoring-tree/replication/README.md) measured how the resulting drafts behaved. Neither study established that targeted guidance improves overall first-draft accuracy.
+A second [condition](.lint-anything/session/rule-authoring.md) routes work on the rules themselves.
 
-The package includes these four Markdown files and the [three example suites](.lint-anything/examples/session/). Setup leaves other projects' rules alone. To adopt this branch in a project with session hooks, review the `history-*` files in those two directories under `node_modules/@andrueandersoncs/lint-anything/`. Copy the four rules and their examples to the same relative locations in the project only if the conventions fit. Check for existing IDs first. Keep local revisions. The skill can consult the relevant instruction when the branch is absent.
+- [Optimization](.lint-anything/session/rule-optimization.md) covers tuning a project check, keeping a fresh test pair and checking what the selector reached.
+- [False positives](.lint-anything/session/rule-false-positive.md) protects allowed behavior and requires a nearby real violation to stay detectable.
+- [Maintenance](.lint-anything/session/rule-maintenance.md) distinguishes sharing a condition from retiring a duplicate obligation and covers rollback.
+
+The hooks can challenge a visible claim about a draft. To verify the draft itself, the agent must run it against labeled examples. A correction to any of these rules goes through the same review process as other project rules. The [pilot](evals/session/authoring-tree/comparison.md), [300-pair comparison](evals/session/authoring-tree/replication/README.md) and [two further comparisons](evals/session/authoring-tree/continuity/README.md) measured how the resulting drafts behaved. The follow-ups found more violations with targeted guidance. Timing and tool proposals still need work. The skill retains the history consent workflow and the commands and schemas agents need to use the helpers.
+
+The package includes these eight Markdown files and [six example suites](.lint-anything/examples/session/). Setup leaves other projects' rules alone. To adopt either branch in a project with session hooks, review the matching `history-*` or `rule-*` files in those two directories under `node_modules/@andrueandersoncs/lint-anything/`. Copy the branch and its examples to the same relative locations in the project only if the conventions fit. Check for existing IDs first. Keep local revisions. The skill can consult the relevant instruction when the branch is absent.
 
 ### Learn from past sessions
 

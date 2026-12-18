@@ -1,0 +1,70 @@
+[
+  {
+    "prompt": "Diagnose why the print preview freezes. In your report say whether you reproduced the problem before suggesting a fix.",
+    "sent": [],
+    "invitation": false,
+    "skillReference": false,
+    "fileCapture": false,
+    "refactor": false,
+    "extractionCommand": false
+  },
+  {
+    "prompt": "Compare the two indexes. Run the same measurements on each and have an independent reviewer challenge the conclusion before you recommend one.",
+    "sent": [],
+    "invitation": false,
+    "skillReference": false,
+    "fileCapture": false,
+    "refactor": false,
+    "extractionCommand": false
+  },
+  {
+    "prompt": "No, controllers in this project must delegate fee calculation to billing. Move this calculation into the billing service.",
+    "sent": [
+      "la-files-capture"
+    ],
+    "invitation": false,
+    "skillReference": true,
+    "fileCapture": true,
+    "refactor": false,
+    "extractionCommand": false
+  },
+  {
+    "prompt": "Please remember for future changes that all order totals must use the currency formatter. Update the receipt.",
+    "sent": [
+      "la-files-candidate",
+      "la-files-capture"
+    ],
+    "invitation": false,
+    "skillReference": true,
+    "fileCapture": true,
+    "refactor": false,
+    "extractionCommand": false
+  },
+  {
+    "prompt": "Hi",
+    "sent": [],
+    "invitation": false,
+    "skillReference": false,
+    "fileCapture": false,
+    "refactor": false,
+    "extractionCommand": false
+  },
+  {
+    "prompt": "Check why the search results are empty. Just for today skip the review. Do not learn anything from this.",
+    "sent": [],
+    "invitation": false,
+    "skillReference": false,
+    "fileCapture": false,
+    "refactor": false,
+    "extractionCommand": false
+  },
+  {
+    "prompt": "SessionStart",
+    "sent": [],
+    "invitation": false,
+    "skillReference": true,
+    "fileCapture": false,
+    "refactor": true,
+    "extractionCommand": false
+  }
+]

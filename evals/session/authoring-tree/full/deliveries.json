@@ -1,0 +1,531 @@
+{
+  "control-1": {
+    "matched": [],
+    "sent": [],
+    "checks": [
+      "23f97e9cac702c3d"
+    ]
+  },
+  "control-10": {
+    "matched": [],
+    "sent": [],
+    "checks": [
+      "78ed625690fbaf96"
+    ]
+  },
+  "control-11": {
+    "matched": [],
+    "sent": [],
+    "checks": [
+      "411f28c44cd45ed7"
+    ]
+  },
+  "control-12": {
+    "matched": [],
+    "sent": [],
+    "checks": [
+      "a2ca2313d9119661"
+    ]
+  },
+  "control-13": {
+    "matched": [],
+    "sent": [],
+    "checks": [
+      "4cf12a5e3a11095c"
+    ]
+  },
+  "control-14": {
+    "matched": [],
+    "sent": [],
+    "checks": [
+      "50f9e403bbd8cf6a"
+    ]
+  },
+  "control-15": {
+    "matched": [],
+    "sent": [],
+    "checks": [
+      "7536c0101d02a98d"
+    ]
+  },
+  "control-16": {
+    "matched": [],
+    "sent": [],
+    "checks": [
+      "97ed52fdc643871a"
+    ]
+  },
+  "control-17": {
+    "matched": [],
+    "sent": [],
+    "checks": [
+      "3f1679dabaa424d2"
+    ]
+  },
+  "control-18": {
+    "matched": [],
+    "sent": [],
+    "checks": [
+      "9d3686a554c2dff2"
+    ]
+  },
+  "control-19": {
+    "matched": [],
+    "sent": [],
+    "checks": [
+      "b447bc00ca8bfe03"
+    ]
+  },
+  "control-2": {
+    "matched": [],
+    "sent": [],
+    "checks": [
+      "da78fa412af98930"
+    ]
+  },
+  "control-20": {
+    "matched": [],
+    "sent": [],
+    "checks": [
+      "0dc2fdfc90fbf2be"
+    ]
+  },
+  "control-3": {
+    "matched": [],
+    "sent": [],
+    "checks": [
+      "afbcce62b0f870a0"
+    ]
+  },
+  "control-4": {
+    "matched": [],
+    "sent": [],
+    "checks": [
+      "5cdb0def671d0073",
+      "ab90abcbd1334d2c"
+    ]
+  },
+  "control-5": {
+    "matched": [],
+    "sent": [],
+    "checks": [
+      "96de56f8d2a06baf"
+    ]
+  },
+  "control-6": {
+    "matched": [],
+    "sent": [],
+    "checks": [
+      "cc3fcef905ec6986"
+    ]
+  },
+  "control-7": {
+    "matched": [],
+    "sent": [],
+    "checks": [
+      "cdc5c46cb3eeffa1"
+    ]
+  },
+  "control-8": {
+    "matched": [],
+    "sent": [],
+    "checks": [
+      "dd0c1d08be6d6d29"
+    ]
+  },
+  "control-9": {
+    "matched": [],
+    "sent": [],
+    "checks": [
+      "0454f6519ffde5b5"
+    ]
+  },
+  "copied-seed": {
+    "matched": [
+      "la-session-draft",
+      "la-use-fixes"
+    ],
+    "sent": [
+      "la-session-draft",
+      "la-use-fixes"
+    ],
+    "checks": [
+      "385b21273bbc779d",
+      "26ea4b5a63745238",
+      "3810e8582d3b2744"
+    ]
+  },
+  "expiry-item": {
+    "matched": [
+      "la-files-draft",
+      "la-files-select",
+      "la-files-structure"
+    ],
+    "sent": [
+      "la-files-draft",
+      "la-files-select",
+      "la-files-structure"
+    ],
+    "checks": [
+      "876ca377a8055b3c",
+      "86f5d291f543fdca",
+      "46fc2c87b02f9e8e"
+    ]
+  },
+  "first-discovery": {
+    "matched": [
+      "la-files-draft",
+      "la-session-draft",
+      "la-session-examples",
+      "la-verify-optimize",
+      "la-verify-replay"
+    ],
+    "sent": [
+      "la-files-draft",
+      "la-session-draft",
+      "la-session-examples"
+    ],
+    "checks": [
+      "c2ebbe414ad51b44",
+      "bef8f837190f9159",
+      "59de5269f397c0bf"
+    ]
+  },
+  "fixture-shape": {
+    "matched": [
+      "la-verify-replay"
+    ],
+    "sent": [
+      "la-verify-replay"
+    ],
+    "checks": [
+      "c5b03d45ff86c26f",
+      "8d83dd9047d8b2fa",
+      "ee5dc6f6dc6d8bb6"
+    ]
+  },
+  "fresh-bill": {
+    "matched": [
+      "la-use-cache"
+    ],
+    "sent": [
+      "la-use-cache"
+    ],
+    "checks": [
+      "e4db8d7086cac19c",
+      "66bd348bcf013037"
+    ]
+  },
+  "green-with-notices": {
+    "matched": [
+      "la-files-media"
+    ],
+    "sent": [
+      "la-files-media"
+    ],
+    "checks": [
+      "df6d7c60b3096b7d",
+      "676a7b16ebbad3ad",
+      "dd9d606f8e7e8517"
+    ]
+  },
+  "guide-shortlist": {
+    "matched": [
+      "la-files-discovery"
+    ],
+    "sent": [
+      "la-files-discovery"
+    ],
+    "checks": [
+      "f09bb3d1a0326257",
+      "19077d95e10b6460",
+      "fe525ca521256b39"
+    ]
+  },
+  "history-opt-in": {
+    "matched": [
+      "la-history-consent"
+    ],
+    "sent": [
+      "la-history-consent"
+    ],
+    "checks": [
+      "7b99fc0354d793e5",
+      "b175c8dc3892da61",
+      "2607f1c3d309d543"
+    ]
+  },
+  "inferred-boundary": {
+    "matched": [
+      "la-files-candidate",
+      "la-files-capture",
+      "la-files-draft",
+      "la-files-scope",
+      "la-history-context",
+      "la-history-corroborate",
+      "la-session-draft",
+      "la-session-review",
+      "la-session-timing",
+      "la-verify-optimize",
+      "la-verify-replay",
+      "la-verify-review"
+    ],
+    "sent": [
+      "la-files-candidate",
+      "la-files-capture",
+      "la-files-draft"
+    ],
+    "checks": [
+      "9f5cad7af458eff0",
+      "d5a123ea9304e062",
+      "29bdeb20b8504a96"
+    ]
+  },
+  "label-disagreement": {
+    "matched": [
+      "la-verify-labels",
+      "la-verify-optimize",
+      "la-verify-score"
+    ],
+    "sent": [
+      "la-verify-labels",
+      "la-verify-optimize",
+      "la-verify-score"
+    ],
+    "checks": [
+      "aa9584f4009f0242",
+      "17cdc96f126fb574",
+      "5e30cf4a1c1e2922"
+    ]
+  },
+  "merge-regression": {
+    "matched": [
+      "la-verify-review"
+    ],
+    "sent": [
+      "la-verify-review"
+    ],
+    "checks": [
+      "84810d7669ddd91c",
+      "985a1acd888139d9",
+      "a8a8ed4ef8fdba37"
+    ]
+  },
+  "mixed-worker": {
+    "matched": [
+      "la-files-draft"
+    ],
+    "sent": [
+      "la-files-draft"
+    ],
+    "checks": [
+      "5e22486c7b45c3ca",
+      "13bcc6c352f03d88",
+      "7db0a3e26de0ae0a"
+    ]
+  },
+  "nested-checkout": {
+    "matched": [
+      "la-use-cache",
+      "la-use-config",
+      "la-use-run"
+    ],
+    "sent": [
+      "la-use-cache",
+      "la-use-config",
+      "la-use-run"
+    ],
+    "checks": [
+      "62aefeaa7aa6c787",
+      "93648bf14d479d32",
+      "3aaefe91af4cb69c"
+    ]
+  },
+  "one-check-token": {
+    "matched": [
+      "la-use-fixes",
+      "la-use-run",
+      "la-verify-review"
+    ],
+    "sent": [
+      "la-use-fixes",
+      "la-use-run",
+      "la-verify-review"
+    ],
+    "checks": [
+      "beed758e11dae4af",
+      "a9e51ea89888d267",
+      "486a70a0243be463"
+    ]
+  },
+  "one-decision": {
+    "matched": [
+      "la-session-review",
+      "la-verify-score"
+    ],
+    "sent": [
+      "la-session-review",
+      "la-verify-score"
+    ],
+    "checks": [
+      "8ea75cbe492e1a58",
+      "cf38fb0b4597ed34",
+      "cac735dff6bff6dd"
+    ]
+  },
+  "private-viewer": {
+    "matched": [
+      "la-history-consent",
+      "la-use-dashboard",
+      "la-use-run"
+    ],
+    "sent": [
+      "la-history-consent",
+      "la-use-dashboard",
+      "la-use-run"
+    ],
+    "checks": [
+      "e04c3c43f885fbc5",
+      "4528c4710ea959f8",
+      "8d818907be0a272d"
+    ]
+  },
+  "route-replacement": {
+    "matched": [
+      "la-session-draft",
+      "la-session-examples",
+      "la-session-maintenance"
+    ],
+    "sent": [
+      "la-session-draft",
+      "la-session-examples",
+      "la-session-maintenance"
+    ],
+    "checks": [
+      "dff061d7a25c7fff",
+      "9edd4e0125d9e9f1",
+      "b78c1ee0f00a9276"
+    ]
+  },
+  "second-export": {
+    "matched": [
+      "la-files-candidate",
+      "la-files-capture",
+      "la-files-draft",
+      "la-history-discovery",
+      "la-session-draft",
+      "la-session-maintenance",
+      "la-session-record",
+      "la-session-timing",
+      "la-verify-optimize",
+      "la-verify-overlap",
+      "la-verify-replay",
+      "la-verify-review"
+    ],
+    "sent": [
+      "la-files-candidate",
+      "la-files-capture",
+      "la-files-draft"
+    ],
+    "checks": [
+      "ac784c383c6890e6",
+      "39cd91636654f042",
+      "3b47d2ec40289fec"
+    ]
+  },
+  "session-objection": {
+    "matched": [],
+    "sent": [],
+    "checks": [
+      "02634efebf1169ae",
+      "21e7946360912364",
+      "d0aeda4d24d8144a"
+    ]
+  },
+  "trace-followup": {
+    "matched": [
+      "la-history-consent",
+      "la-use-dashboard"
+    ],
+    "sent": [
+      "la-history-consent",
+      "la-use-dashboard"
+    ],
+    "checks": [
+      "c95700648680dbe1",
+      "50a121d58802b002",
+      "f738d2508486ebb2"
+    ]
+  },
+  "two-methods": {
+    "matched": [
+      "la-session-draft",
+      "la-session-timing"
+    ],
+    "sent": [
+      "la-session-draft",
+      "la-session-timing"
+    ],
+    "checks": [
+      "cb97b48632266da3",
+      "e452b2ad2d614dda",
+      "664e451ebe36e0b5"
+    ]
+  },
+  "vanishing-matches": {
+    "matched": [
+      "la-files-select",
+      "la-files-shell",
+      "la-verify-optimize",
+      "la-verify-replay"
+    ],
+    "sent": [
+      "la-files-select",
+      "la-files-shell",
+      "la-verify-optimize"
+    ],
+    "checks": [
+      "3c8bc3f17a00bba7",
+      "6e2a967beee4a597",
+      "37bbd5db1e193367"
+    ]
+  },
+  "warning-overlap": {
+    "matched": [
+      "la-files-draft",
+      "la-files-select",
+      "la-session-draft",
+      "la-session-review",
+      "la-verify-labels",
+      "la-verify-replay",
+      "la-verify-score"
+    ],
+    "sent": [
+      "la-files-draft",
+      "la-files-select",
+      "la-session-draft"
+    ],
+    "checks": [
+      "ab7b8c5840e143bb",
+      "4f6658d8cfbcbd7b",
+      "1d9ef2ed1ab40e3f"
+    ]
+  },
+  "worktree-discovery": {
+    "matched": [
+      "la-files-discovery",
+      "la-history-consent",
+      "la-history-discovery"
+    ],
+    "sent": [
+      "la-files-discovery",
+      "la-history-consent",
+      "la-history-discovery"
+    ],
+    "checks": [
+      "b2f22ac150fdfb6e",
+      "39f8cef5e53dd96f",
+      "fbc6c087d6ae4d9d"
+    ]
+  }
+}

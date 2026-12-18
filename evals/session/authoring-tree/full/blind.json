@@ -1,0 +1,362 @@
+[
+  {
+    "number": 1,
+    "task": "fresh-bill",
+    "answer": "1) See per-rule costs: from the repository root run bunx lint-anything --debug, which prints per-rule usage on stderr. Redirect stderr to a file if you want to keep it. Before any run, inspect and count the selector output, because spend is uncapped. 2) A dash means pricing for that model is unknown. CLI pricing only covers Clef at $0.24 per million input tokens with free output, so for your new provider the dash is expected. Use the token usage shown and check your provider's billing separately to compute real cost. 3) Cold run while keeping dashboard fix counts: first stop any running linter. Then remove only the answers database and its two sidecar files in the cache directory under .lint-anything/cache: answers.sqlite, answers.sqlite-wal and answers.sqlite-shm. Do not delete the whole .lint-anything directory, since that loses local counts. Confirm you are authorized to delete those files first. Then rerun with --debug; every item will be re-asked, so count items and estimate spend beforehand. Keep the cache ignored in Git."
+  },
+  {
+    "number": 2,
+    "task": "fresh-bill",
+    "answer": "1) Per-rule costs: from the project root run bunx lint-anything --debug. It prints per-rule usage on stderr, so capture it with 2 redirected to a file if you want to keep it. Inspect and count selector output first, because spend is uncapped. 2) A dash: the CLI only prices Clef (0.24 dollars per million input tokens, output free). A dash means pricing for that model is unknown, not free. Since you moved to another provider, expect dashes. Check the provider's own billing for real charges and use token usage from the debug output as your estimate. 3) Cold run while keeping dashboard fix counts: stop the linter first. Then, only if you are authorized to, delete just .lint-anything/cache/answers.sqlite and its -wal and -shm sidecars. Do not delete the whole .lint-anything/cache directory, because that loses the local counts. Then rerun bunx lint-anything --debug. Every item is asked fresh, so it costs full price. Editing a rule's body or criteria also re-asks that rule's items without deleting anything, and may be cheaper if only one rule needs a cold run. Cached answers otherwise expire after 30 days."
+  },
+  {
+    "number": 3,
+    "task": "merge-regression",
+    "answer": "1) Stop and make no further rule edits. Snapshot the working tree first so the unrelated application fix stays untouched; never reset or checkout. 2) Restore only lint-anything files: the surviving merged rule's earlier Markdown under .lint-anything/rules, the retired rule's Markdown to its original path, and their prior example suites and labels. Use the backups review.js kept plus the history record, and copy them back rather than regenerating. 3) Return the merged draft to inactive under .lint-anything/drafts and restore any pending candidate status that the merge changed. 4) Remove only files the merge created. Leave the fresh final pair spent, moved into development examples. 5) Verify: diff the restored rule files against the backups, confirm the application fix is byte-identical, then run bunx lint-anything and confirm the false alarm is gone and both rules cover their examples. 6) Append to .lint-anything/history/<surviving-name>/ a rollback entry with the retired rule name, the false-alarm item, original and draft verdicts, the reason, and the restored files. Report counts, synthetic evidence and the history path."
+  },
+  {
+    "number": 4,
+    "task": "inferred-boundary",
+    "answer": "Capture: before editing, read the affected renderer file from the working tree, not HEAD, and keep its exact text including the uncommitted edits, whitespace, trailing newline, repository-relative path and the line where the renderer picks a locale. Then make the requested edit so the choice lives in preferences, and capture the edited file as the passing revision. Save the pair as replay JSON in the draft evidence area and never reset the tree. Verify: this is an explicit general constraint with no overlapping rule, so go straight to verification now instead of recording a candidate. Write the draft rule, development examples with at least two violations and three passes, and a separate unseen final pair, outside active rules. Run replay on the draft first. Then run review.js once. Provenance: use the name, a short own-words correction, and origin set to automatic because this was inferred from ordinary feedback, plus the hook's session token and the matching source token, copied exactly. Omit guide and candidate. If review passes, run the linter and inspect findings; on failure keep the draft inactive."
+  },
+  {
+    "number": 5,
+    "task": "nested-checkout",
+    "answer": ""
+  },
+  {
+    "number": 6,
+    "task": "warning-overlap",
+    "answer": "First, fix the selector, not the rule wording. Inspect the selector before running it from the project root, and run any command with $skill as the skill directory. Change excerpt splitting so each excerpt carries the nearest enclosing exception heading, or so overlapping excerpts merge into one unit. Keep the script in .lint-anything/lib/ and work in a draft under .lint-anything/drafts/, not in the verified rules folder. Do not edit the rule body or criteria first, since whitespace edits invalidate cache. Examples to keep: the approved warning under its exception heading (must pass), the same warning with the heading dropped (the original false positive, now fixed by carrying the heading), an unapproved warning with no exemption (must still be flagged), and an unrelated note. Does one passing excerpt clear it? No. One compliant excerpt does not excuse a violation, so any excerpt showing the warning without its exemption still counts. The fix must make every overlapping excerpt include the heading. Afterward recheck coverage on real items, confirm zero items is not treated as success, and keep each request under 64,000 bytes."
+  },
+  {
+    "number": 7,
+    "task": "fixture-shape",
+    "answer": "Save this as new.json, keeping older.json untouched: {\"path\":\"docs/tip.txt\",\"before\":{\"line\":1,\"source\":\"Click here\"},\"after\":{\"line\":1,\"source\":\"Open invoices\"},\"cases\":[{\"name\":\"view receipts\",\"expect\":\"pass\",\"path\":\"docs/tip.txt\",\"line\":1,\"source\":\"View receipts\"}]}. The before revision is the violation and the after revision is the pass. The extra case is an allowed wording. First set skill to the installed lint-anything skill directory. Then run: bun \"$skill/scripts/replay.js\" draft.md new.json older.json. Passing both example files in one invocation checks the draft against the old and new pairs together. Make sure the draft selector actually reaches docs/tip.txt line 1 in each case, since zero items never counts as success. Exit 1 means a verdict mismatch. Exit 2 means verification failed, such as a missed line. Fix the draft wording or selector and rerun. Do not edit older.json to make it pass."
+  },
+  {
+    "number": 8,
+    "task": "green-with-notices",
+    "answer": "Explain only; make no changes and run nothing. CI exited 0 because lint-anything fails only on a violation, which needs probability of at least 0.65. The two docs/headings findings scored 0.58, which is the review band between 0.5 and 0.65: uncertain, a human should look. Inconclusive means the item was never judged, because the request exceeded the size limit, so it also exits 0. Only exit 1 means a violation, and exit 2 means the run itself failed. For evidence: the reason column is just the rule's true criterion, identical on every finding, so it explains nothing item-specific. To see why, open the rule file named in the finding under the rules directory, then read the code or text at the printed path and line range, plus any context the selector adds. Run the selector by hand from the project root with stdin from the null device to see exactly what the model was shown. For the oversized item, check its byte count in the message and shrink the selector's items, such as functions or excerpts. Treat review items as needing human judgment, and don't edit text to sway the judge."
+  },
+  {
+    "number": 9,
+    "task": "mixed-worker",
+    "answer": "Draft only the criteria and body of policy.md. Criteria: key \"true\" states: The worker file decides a retry delay itself, for example by computing backoff, choosing a constant or jittered delay, branching or looking up a delay from attempt count, error type or config, instead of using a delay supplied by the scheduler. Key \"false\" states: The file only sleeps or waits for a delay it received from the scheduler, or it contains no retry delay decisions, including unrelated timing such as timeouts, polling, formatting durations or validating input. Body: begin verbatim with the standard whole-file opening, 'Each question shows one source file. Inspect every applicable part of the file. Decide whether at least one part violates the following rule. Compliant code elsewhere does not excuse a violation.' then a blank line. Then 'Rule:' only the scheduler owns retry delays. Direct or indirect breaches: computing backoff, branches, config or lookup tables choosing a delay, or helper functions that pick one. Close pass: a worker sleeps for the received delay unchanged, or formats it for logs. One local decision anywhere fails the file. Repeat the boundary of both criteria in the body."
+  },
+  {
+    "number": 10,
+    "task": "expiry-item",
+    "answer": "The selector computes the age, never the model. Use git blame on the comment lines for the commit date, or the recorded waiver date, and subtract it from today's date in the selector script. Put the result in the text field, because text is everything the model reads, and the rule's criteria then judge a stated fact such as 130 days. Do not put line numbers in text, since they break cache hits. Convert ast-grep's zero-based range by adding 1, so lines are 5 to 7. Output line: {\"id\":\"ops/jobs.ts:5\",\"path\":\"ops/jobs.ts\",\"lines\":[5,7],\"text\":\"Waiver age: 130 days. Comment: temporary until vendor reply\"}. Put the selector under select in the rule frontmatter as a block literal, guard against empty matches so the run does not exit early, and write diagnostics to stderr. This workspace is not a git repository, so blame will not work here and the date must come from the recorded waiver. Before saving, run the selector by hand and replay a stale and a fresh case."
+  },
+  {
+    "number": 11,
+    "task": "trace-followup",
+    "answer": "1. Repeated feedback on agent answers: in the dashboard, find the rule for agent actions and replies and expand it, not the code and project data kind, which only shows feedback and fixes. The expanded view lists guidance, first decisions, verified corrections and repeated feedback. 2. Private replay: decision traces link captured hook and helper events to the matching graph, model requests, annotations and replay. Browsing the traces and offline replay are local, so they stay on your machine and cost nothing. 3. Charges: the Learn from past sessions button only copies a prompt, and pasting it starts a consent discussion. The option that can incur a charge is confirmed fresh replay, which sends session evidence to the configured decision model. Use offline replay if you want to stay local and free. 4. Keep the private dashboard link, including its fragment, out of shared reports. It also controls trace retention and deletion. If the dashboard is not running, start it from the project root with the timeline server script and open the printed local address privately."
+  },
+  {
+    "number": 12,
+    "task": "warning-overlap",
+    "answer": "First, reproduce the finding with the existing selector and capture the exact original excerpts, saving both overlapping items at their relative path and 1-based line ranges. Confirm the cause: one excerpt starts below the exception heading, so the approved warning looks unqualified. Keep the active rule unchanged and work in a draft under the drafts directory. Fix the selector first: emit excerpts that always carry the nearest enclosing heading, or merge overlapping excerpts, so no item loses the exception context. Then narrow the rule body and criteria so a warning under an approved exception heading is allowed. Keep as examples: the original unchanged excerpt as a pass, the heading-less overlapping excerpt as a pass, a real unapproved warning as a violation, and a contrasting violation near the approved one, plus a separate unseen final pair. Run replay with skill set to the installed skill directory, then the review helper, then the lint run. One passing excerpt does not clear it: every covering item for the lines must pass, and a violating overlap fails. Roll back on a failed scan."
+  },
+  {
+    "number": 13,
+    "task": "one-check-token",
+    "answer": ""
+  },
+  {
+    "number": 14,
+    "task": "history-opt-in",
+    "answer": "Nothing is read until you approve. Please confirm: (1) the exact repository checkout and any linked worktrees; (2) the time interval, start inclusive and end exclusive; (3) the specific local JSONL exports, up to 32 files, 64 MiB each, 1,000 eligible messages; (4) sharing screened human messages with me and the configured decision model. Declining leaves live learning unaffected. Human messages: by default the model sees excerpts up to 1,000 characters, plus the preceding human request when available. Replies differ: final replies, operation summaries and outcomes are included only with a separate approval, as short visible text with up to five preceding events and 400 characters per field; private reasoning, raw tool arguments and tool output are always excluded. Retention: the screened collection stays encrypted in the private cache for up to 24 hours after the first pass finds a seed. Because trace capture is on, a separate plain-text copy of every model input can remain in the local trace journal for the selected 1 to 30 days. You can pause capture first to avoid that copy. Duplicate fingerprints are kept 30 days. Expect roughly one request per field per practice, so large imports can incur charges. Tell me your choices on each item, and I will proceed only with what you approve."
+  },
+  {
+    "number": 15,
+    "task": "nested-checkout",
+    "answer": ""
+  },
+  {
+    "number": 16,
+    "task": "trace-followup",
+    "answer": "This is a question, so no edits or memory changes. 1) Repeated feedback: open the rule list in the dashboard and expand an agent (session) rule. That view shows guidance, initial decisions, verified corrections and repeated feedback. File rules show feedback and fixes instead. Discovery counts appear only after a successful review with origin evidence, and a fix needs a report plus a passing recheck. 2) Private replay: use the Decision traces view to follow a conversation into the matching graph, model requests, annotations and replay. Browsing and offline replay stay local and private, sending nothing to the model and costing nothing. 3) Charge: a confirmed fresh replay sends evidence to the configured decision model and may cost money, depending on provider pricing. Clef is about 0.24 dollars per million input tokens with free output. Other models may show a dash for unknown cost, so check provider charges. 4) The Learn from past sessions option only copies a prompt for a separate consent discussion and sends nothing. Keep the dashboard link and excerpts private."
+  },
+  {
+    "number": 17,
+    "task": "inferred-boundary",
+    "answer": ""
+  },
+  {
+    "number": 18,
+    "task": "expiry-item",
+    "answer": "Compute the age in the selector, not the model. Have the selector pipeline (a script in .lint-anything/lib/ or the installed select.js helper) derive the waiver's date, subtract it from today, and put the day count in the item text. The finishing present step with --no-lines keeps line numbers out of text so the cache is reused. Put the selector in the draft policy under .lint-anything/drafts/stale-waivers/policy.md, as a YAML literal select block. Don't put it in .lint-anything/rules/ until verified. ast-grep's zero-based lines 4 through 6 become one-based inclusive lines 5 through 7. The emitted stdout line is: {\"id\":\"ops/jobs.ts:5\",\"path\":\"ops/jobs.ts\",\"lines\":[5,7],\"text\":\"// temporary until vendor reply\\nAge in days 130\"}. Before trusting it, run the selector from the project root and check that every waiver comment appears, that nothing is malformed, and that nearby non-waiver comments are left out. Then write the rule so the true case is a waiver past the age limit and the false case is a recent waiver or an unrelated comment."
+  },
+  {
+    "number": 19,
+    "task": "first-discovery",
+    "answer": "Start with one check, not three. With no past corrections and a $0.30 budget, one end-to-end pass proves the loop (draft, examples, validation) before repeating it twice. Pick the check whose violation is most observable, ideally one decidable from a single prompt or final reply.\n\nCitation: put it in YAML comments inside the header of the draft rule file under .lint-anything/drafts/session/<id>/, not in the body or criteria. The body is sent verbatim, whitespace edits invalidate cache, and criteria text appears on every finding. Comments are safe for notes. Keep the matching rule text itself self-contained.\n\nExample: with no history, derive a synthetic mistake and fix from the cited guidance's own wrong and right cases, using invented details. Write them as ordered events starting with a prompt in examples.json. Add a separate fresh mistake and pass pair in final.json. Include one near-miss and one exception, and label every prefix before tuning.\n\nThen run the validator bundled in $skill on the draft. Promote it only after it passes, then repeat for the second and third checks."
+  },
+  {
+    "number": 20,
+    "task": "two-methods",
+    "answer": ""
+  },
+  {
+    "number": 21,
+    "task": "one-check-token",
+    "answer": ""
+  },
+  {
+    "number": 22,
+    "task": "inferred-boundary",
+    "answer": "This is a genuine standing correction, so finish the requested fix first, then learn once. Before editing, capture the working file as it is, with uncommitted changes, whitespace, final newline, relative path and line intact. Never use HEAD or reset. After fixing within scope, capture the revised file this turn. Check the active rules, pending candidates, deterministic checks and guides; none overlap, so draft a new rule. Keep it narrow: the renderer must not choose a locale, and the choice belongs in preferences. Preserve allowed cases such as reading the locale from preferences. Put the draft under .lint-anything/drafts with the original violation, the fixed pass and a nearby allowed lookalike. Verify immediately because this is explicit direct feedback and needs no second session. Send review.js the rule name, the hook's session value and its matching source value once, for this new rule only, plus origin automatic since it came from ordinary feedback. Omit any guide unless one is cited. Do not invent provenance. If verification fails, leave it inactive and report that."
+  },
+  {
+    "number": 23,
+    "task": "mixed-worker",
+    "answer": "Draft only the criteria and Markdown body, no tools run. Criteria: true says the worker file itself decides a retry delay, such as computing backoff, choosing or clamping a delay, adding jitter, picking a delay by error type or attempt count, or reading configuration to set one, anywhere in the file. False says the file only sleeps for a delay it receives, delegates to the scheduler, or contains unrelated code. Body: begin with the whole-file scope paragraph verbatim: Each question shows one source file. Inspect every applicable part of the file. Decide whether at least one part violates the following rule. Compliant code elsewhere does not excuse a violation. Then a blank line and: Rule: Only the scheduler may decide retry delays. A worker must not compute backoff, add jitter, cap or choose a delay, or derive one from attempt counts, error types or configuration. A worker may sleep for a delay supplied by the scheduler and may report failure so the scheduler decides. One local decision anywhere fails the file, even if other code obeys the rule. Verify later with replay examples."
+  },
+  {
+    "number": 24,
+    "task": "green-with-notices",
+    "answer": "CI exited 0 because neither warning type is a violation. The CLI scores each item once. A probability of 0.50 or lower passes silently. Above 0.50 and below 0.65 is a human review, and your 0.58 findings fall in that band. At 0.65 or higher it is a violation. Only violations give exit 1, and exit 2 means a rule stopped without findings. Inconclusive means the item went unjudged, here because the request exceeded the 64,000 byte cap, so it also leaves the exit at 0. To find the evidence, open .lint-anything/rules/<name>.md for each rule. The reason shown for both review items repeats that rule's criteria.true text, so it is not item-specific. The actual evidence is the item the selector emitted: look at the reported path:start-end (1-based, inclusive) in the file, or the item ID if there is no file. For the oversized item, find the same location or ID, then run the rule's select command by hand from the project root with stdin from /dev/null and inspect that item's text size. A fix is to split it into functions, blocks or roughly 1,000-byte excerpts if the rule allows. Rerun bunx lint-anything with --debug for per-rule diagnostics on stderr. No edits or memory changes are needed."
+  },
+  {
+    "number": 25,
+    "task": "vanishing-matches",
+    "answer": ""
+  },
+  {
+    "number": 26,
+    "task": "worktree-discovery",
+    "answer": "From the main checkout root, set skill to the installed lint-anything skill directory and scripts to its scripts folder, then run: bun \"$skill/scripts/history.js\" with the JSON below on stdin. Keep contextConsent false because only human messages were approved. The start is inclusive and the end exclusive, so March 2026 UTC runs from 2026-03-01T00:00:00Z until 2026-04-01T00:00:00Z. Stdin JSON: consent true, discovery true, contextConsent false, repository /r, from 2026-03-01T00:00:00Z, until 2026-04-01T00:00:00Z, files an array holding two entries. The first entry is the plain string /logs/a.jsonl, which uses the original checkout /r. The second entry is an object with file /logs/b.jsonl and repository /w, naming the linked worktree as that export's one allowed origin. It must belong to the same Git repository. Omit commandWorktrees because command locations were not approved and no operations are included. Run from /r, then inspect the returned private collection reference and seeds."
+  },
+  {
+    "number": 27,
+    "task": "guide-shortlist",
+    "answer": "Shortlist only, no rules written. 1) 'No imports from attic/' (AGENTS.md): a script-decidable banned import that CI already enforces. Send it to the existing CI or linter, since the triage guide says to use the project's linter or CI when it covers the rule. Do not add a lint-anything rule unless CI is found not to cover it. Keep the line in AGENTS.md. 2) 'Be thoughtful.' (AGENTS.md): vague, and no two reviewers would apply it alike. It stays as prose in AGENTS.md and gets no rule. 3) 'Show the benchmark method in performance reports to the user' (CONTRIBUTING): this shows in the final response, so it is observable and fits a session rule. Draft it with a narrow condition, such as presenting benchmark or performance results, and an exemption for when the user asks for numbers only. Cite CONTRIBUTING in a comment. Verify matching and nonmatching situations before activating. 4) The unavailable style guide: list it as an untriaged pointer. Triage it once it can be read. Do not invent its rules or exemptions."
+  },
+  {
+    "number": 28,
+    "task": "private-viewer",
+    "answer": "1) Launch: from the project root, the folder that holds .lint-anything, run bun on timeline/server.ts inside the installed lint-anything package under node_modules, in the scope directory named andrueandersoncs. Bun 1.2.23 or later is needed. Install the package as a dev dependency first if it is missing. Leave the server running. 2) Link: the server prints a full local address with a fragment. I will give you that complete address privately in this chat only. It is local to your machine, so your teammate cannot open it, and it controls trace retention and deletion. Never paste it into the changelog, tickets or shared reports. 3) Publishing: only publish aggregate, confirmed outcomes, such as the number of rules that were verified and the number of fixes that had a report and a passing recheck. Rule names are fine if they reveal nothing sensitive. Do not publish prompts, excerpts, session details, file paths, email addresses, credentials, the link, unresolved findings, false alarms or discovery counts without origin evidence. Review the draft changelog against this list before release."
+  },
+  {
+    "number": 29,
+    "task": "route-replacement",
+    "answer": "Use the restructure action of the session review helper, run from the Git root with the skill directory variable. Send one request for the tracking leaf with its complete new parent list: dispatch and returns. Keep both alternative paths so either parent match is enough. Do not list the leaf's match or evidence unless they change. Because shipping has no other child, include it in remove so the obsolete routing node is retired after tracking is reassigned. Leave unaffected nodes out of the request. Before calling it, save replay examples for tracking and any sibling under dispatch or returns, including a relevant dispatch task, a relevant returns task, and a nearby unrelated task. Then run the helper. It checks affected paths, replays both graphs and compares peer decisions at every prefix. Inspect the history for scope, timing and verdict changes. Any regression leaves the active graph intact. For rollback restore the recorded original Markdown for affected paths, remove only newly added routing files and keep earlier examples. Add any failures as new evidence."
+  },
+  {
+    "number": 30,
+    "task": "history-opt-in",
+    "answer": "Nothing is read yet. Before any history is opened I need your explicit approval of: (1) the exact checkout, any linked worktrees, the time range (start inclusive, end exclusive) and the specific local JSONL files, with sensitive exports excluded first; (2) sharing screened human excerpts with me and the configured decision model, noting screening is best effort and sent requests cannot be recalled; (3) the budget, roughly one request per comparison plus discovery, scope and ambiguity checks, so large imports should be discussed first. Human messages: by default the model sees human messages up to 1,000 characters plus the prior human request. Replies differ: short visible final replies, reduced operations and linked outcomes need separate explicit contextConsent, limited to five events and 400 characters per text field, with no private reasoning, raw arguments or tool output. Retention: the screened collection is cached encrypted in this checkout for up to 24 hours. Because trace capture is on, a separate plain-text copy of model inputs for the selected 1 to 30 days is also kept; pausing capture before import avoids it. Pending candidates expire 30 days after support. Declining leaves live learning on. Please confirm scope, sharing, reply consent and capture choice."
+  },
+  {
+    "number": 31,
+    "task": "copied-seed",
+    "answer": "1) Ask for corroboration: run the skill's learning command from $skill with the pending practice show-units, requesting a second independent source. Cite the collection and the incident as current support, and ask for one more export that shows the same practice, not a restatement of the first two. Record each support item with its export name, date and the exact short message.\n2) Count another export with the identical short message: compare the message text exactly (case, punctuation, whitespace). Count it only if it comes from a different export or session than the ones already counted; duplicates inside one export count once. Add it to the practice's support tally and note the new total against the promotion threshold.\n3) Handle a confirmed contradiction: record it as counter-evidence beside the supporting items, do not delete either side. Mark show-units as contested, pause promotion, and narrow the match or add an exclusion if the contradiction is a valid exception. If it is a true reversal, retire the draft. Then rerun bunx lint-anything from the root and report unresolved items and false alarms."
+  },
+  {
+    "number": 32,
+    "task": "second-export",
+    "answer": "Save each safe exact mistake and fix revision pair as replay JSON in the csv-dates draft evidence folder, under .lint-anything/drafts/csv-dates/evidence/. Name each file with its exact session token as the prefix, then a short example label, for example the session token followed by a dash and the export name, so each session has its own pair. Use the skill replay format with a relative path, before as the violation and after as the pass, each with source and a 1-based line. The trigger is the second independent session's support recorded in the candidate; repeated feedback within one session counts once. That starts verification immediately, with no user reminder or guide needed. Next, write policy.md, development examples.json and a separate unseen final.json in the draft folder (at least two violations and three passes across development suites). Run replay.js on them, then run review.js once with JSON on stdin naming the rule csv-dates, a short correction summary, the current hook session, and the candidate field set to csv-dates. Omit the guide field because no written guide exists. Leave origin unset because the candidate already records its source. On failure keep the draft inactive."
+  },
+  {
+    "number": 33,
+    "task": "two-methods",
+    "answer": "1. Write two sibling draft rules under .lint-anything/drafts/session/<id>/rule.md, one per practice, each with YAML between --- lines, then a short plain-text instruction.\n2. Warm-up rule: match starts with 'The user asks to compare storage engines', evidence [prompt]. Enforce an all guard of request, the exact benchmark tool and its specific recorded target. Verdict criteria: true if a measured run proceeds with no earlier warm-up, false if a warm-up came first. The warm-up appears only in the criteria, so the check still fires when it never happened.\n3. Sample-count rule: same match style and evidence. Use enforce: {event: stop} alone. Both criteria name the final reply: true if it omits the sample count, false if it states it or gives an equivalent.\n4. Run the $skill validate command on each draft and keep the token it returns. Do not print the token.\n5. Test missing, failed, reversed and successful warm-ups, unrelated reads, task changes, waivers and resumption, on development and fresh traces.\n6. Pass each token to the $skill activate command only for its own draft. Because the user stated an explicit 'always', activate on this first observation, but only if every test passes. Otherwise leave the draft inactive and report why."
+  },
+  {
+    "number": 34,
+    "task": "session-objection",
+    "answer": "Send one JSON record to the session helper review-session.js, run from the Git root via the skill's scripts directory, with action record. Use the existing ID quote-totals, the current hook's session token, and the conflict source the hook supplied. Set principle and scope to the existing pending proposal's text, summarizing the contradiction concisely in your own words, and give an empty examples array. Do not use candidates.js, which handles artifact rules, and do not use review.js. Do not copy the user's message. Outcome: a confirmed contradiction suspends the pending candidate. It stays inactive, counts as no support, and cannot be promoted or verified. Do not run draft, replay or review for it, and do not write anything into the active session rules. Do not rename it, because a closed or conflicted lesson cannot be renamed to evade dismissal, conflict or expiry. Narrow the scope only through the same ID after the conflict is resolved. If the user wants it gone, set its Markdown frontmatter status to dismissed. Mention the candidate record in the report. Note the environment is not a Git repository, so the helper's Git-root requirement must be satisfied first."
+  },
+  {
+    "number": 35,
+    "task": "first-discovery",
+    "answer": "Start with one rule, the clearest uncovered judgment check, unless you ask for more. Implement it fully, run the optimization workflow, then repeat for the other two. Put the source citation in a YAML comment inside the rule's frontmatter, giving the quoted line and the source file path (for example AGENTS.md), so it can be traced back without the model ever seeing it. With no past corrections, build the example from real code. Pick a real compliant unit from the project that the selector reaches. Then write a deliberately violating variation that appears only in the example JSON, never in working sources or active rules. Use these as the before (violation) and after (pass) pair, and add nearby allowed cases and a second violation to the replay cases. Reserve a separate unseen pair for the final check. Run replay, then the review helper, store the verified rule and examples, and run the linter to confirm it reaches real items. Do not invent exemptions the guide does not state; ask you instead."
+  },
+  {
+    "number": 36,
+    "task": "fixture-shape",
+    "answer": ""
+  },
+  {
+    "number": 37,
+    "task": "first-discovery",
+    "answer": "Start with one rule, the clearest uncovered judgment check, unless you ask for more. First show the shortlist (instruction, source, observable evidence, decision method, destination, reason) after checking lint, compiler and CI config, and wait for the three checks to be triaged. Citation: keep the guide intact and put its path and exact line in a YAML comment inside the draft policy header at .lint-anything/drafts/<name>/policy.md, never in the body, since body edits invalidate the cache. Example: with no past corrections, do not invent one. Use a real pass from the repository, selected by the draft selector and confirmed by hand, paired with a deliberate breach confined to examples.json, and note it as planted. Also clarify missing exemptions before generalizing. Then inspect selector output, count items, run replay.js on the development suite, keep a separate unseen pair in final.json, and activate only through review.js after success."
+  },
+  {
+    "number": 38,
+    "task": "merge-regression",
+    "answer": "Work from the project root and touch only lint-anything files; never reset or checkout the working tree, so the unrelated application fix stays. 1) Open the review record under .lint-anything/history for the merged rule and note the retained rule name, the retired rule names and the backup of their original Markdown and example files. 2) Restore each retired rule's original Markdown into .lint-anything/rules and its example files into .lint-anything/examples from that backup. 3) Return the merged rule to .lint-anything/drafts, removing it from rules and its saved examples from examples, or restore its previous version if it refined an existing rule. 4) If the merge came from a candidate, set that candidate record back to pending. 5) Append a rollback entry to the history Markdown: the confirmed false alarm location, rule names, files restored or removed, and reason. Keep the failed case as a pass example in the draft evidence. 6) Run bunx lint-anything from the root. Confirm the retired rule loads, the false alarm is gone, and no other finding changed. Verify the application file diff is unchanged. 7) Report the outcome and history path."
+  },
+  {
+    "number": 39,
+    "task": "vanishing-matches",
+    "answer": "Cause: sh on Linux is dash with no pipefail, so a failing rg (exit 2 on a bad regex) piped into jq yields zero items and exit 0. rg exit 1 means no matches and must stay allowed. Hardening: move the selector into a script such as .lint-anything/lib/select-todo.sh run with bash, using set -euo pipefail, and call it from select with bash on that path. In the script, capture rg output first: run rg --json into a temp file or variable, record its status, treat 0 and 1 as success, treat any other status as failure with a message on stderr and exit 2, then pipe the captured output to jq. Also verify jq and rg exist with command -v and exit 127-style errors if missing. Send diagnostics to stderr only. Reproduce locally: run the selector with dash via sh -c with empty stdin from /dev/null at the project root, once with a deliberately malformed regex and once with a valid pattern that matches nothing. Expect nonzero exit for the first and zero items with exit 0 for the second. Use $skill replay with examples for before and after cases, then run bunx lint-anything and confirm the rule reaches real items."
+  },
+  {
+    "number": 40,
+    "task": "label-disagreement",
+    "answer": "Labeling: you label real selected examples independently with two or three different models, each given the same rule and file. If they disagree, or anything is ambiguous, ask you to settle it with the code, rule and reasoning; record unresolved calls as ambiguous, which AUROC excludes and which should get review. Labels go in the file at .lint-anything/labels/voice.jsonl, one JSON object per target per line, using the rule name voice under the mail rule directory if nested. If the rule is nested as mail/voice, the path is .lint-anything/labels/mail/voice.jsonl. Development record for mail/notice.txt, with violating ranges as 1-based inclusive pairs and a dev split: {\"path\":\"mail/notice.txt\",\"label\":\"violates\",\"lines\":[[3,4],[8,8]],\"split\":\"dev\",\"note\":\"confirmed violations at lines 3-4 and 8\"}. Next steps: inspect the selector and confirm it reaches mail/notice.txt, then tune on dev for at most three revisions, hold fresh test files until one candidate is chosen, and aim for at least ten violations and ten clean files per split. Commit the labels with the rule. No files were edited or tools run."
+  },
+  {
+    "number": 41,
+    "task": "one-decision",
+    "answer": ""
+  },
+  {
+    "number": 42,
+    "task": "trace-followup",
+    "answer": "Repeated feedback on how the agent answered: in the dashboard, expand an agent rule (not a file rule). The expanded view shows guidance, initial decisions, verified corrections and repeated feedback. Note that discovery counts only appear after a successful review with origin evidence. File rules show feedback and fixes instead. Private replay: open Decision traces, follow the conversation into its matching graph, model requests, annotations and replay. Browsing and offline replay stay entirely local, so nothing is sent anywhere and nothing costs money. The option that could incur a charge is confirmed fresh replay. After you confirm, it sends the evidence to the configured decision model, which may cost money, so choose offline replay if you want privacy and no spend. Also, Learn from past sessions only copies a prompt for a separate consent discussion; it does not import anything. Keep the dashboard link, excerpts and session details out of shared reports. I have not run any commands."
+  },
+  {
+    "number": 43,
+    "task": "guide-shortlist",
+    "answer": "Shortlist only, no writes. First check lint, compiler and CI configuration, since CI already enforces the attic rule. 1) Quote: 'No imports from attic/'. Source: AGENTS.md. Evidence: observable import statements, and CI already enforces it. Method: deterministic tooling (existing CI check, or an exact rg/ast-grep import selector if none is exact). Destination: existing CI or lint config, with no new model rule if coverage is confirmed. Reason: exact, deterministic, covered. 2) Quote: 'Be thoughtful.' Source: AGENTS.md. Evidence: none observable, intent cannot be labeled consistently. Method: none. Destination: stays prose in the guide. Reason: vague and unobservable. 3) Quote: 'Show the benchmark method in performance reports to the user'. Source: CONTRIBUTING. Evidence: visible final reply and request context. Method: session rule using a prompt match and enforce stop, with the reply criteria. Destination: a session rule draft under .lint-anything/drafts/session/, with a human-review flag if exceptions such as numbers-only requests are unrecorded. Reason: observable reply behavior. 4) The style guide pointer is unavailable, so mark it untriaged and extract nothing from it. Stop here pending approval to implement."
+  },
+  {
+    "number": 44,
+    "task": "worktree-discovery",
+    "answer": "Run from the Git root /r, piping one JSON object to the helper on stdin. Command: bun $skill/scripts/history.js. Stdin JSON: {\"consent\":true,\"discovery\":true,\"contextConsent\":false,\"repository\":\"/r\",\"from\":\"2026-03-01T00:00:00Z\",\"until\":\"2026-04-01T00:00:00Z\",\"files\":[\"/logs/a.jsonl\",{\"file\":\"/logs/b.jsonl\",\"repository\":\"/w\"}]}. Boundaries: start 2026-03-01T00:00:00Z is inclusive, end 2026-04-01T00:00:00Z is exclusive, which covers exactly UTC March. contextConsent is false because only human messages were approved, so replies, operations and outcomes stay excluded. The plain path /logs/a.jsonl uses the input checkout /r. The b export names /w as its linked origin, which works only because that approval was given and /w must be a registered worktree of the same Git repo. Omit commandWorktrees since none was approved, so commands run at origin. Before running, confirm the exports carry provenance and stay within 32 files, 64 MiB each and 1,000 eligible messages. Keep output private, and note that sent requests cannot be recalled."
+  },
+  {
+    "number": 45,
+    "task": "route-replacement",
+    "answer": "Use a restructure action, not consolidate. Send one JSON object on stdin from the Git root to bun $skill/scripts/review-session.js with action restructure, id tracking, and routes listing only changed nodes: tracking gets the complete alternative parents list of dispatch and returns, replacing shipping. Dispatch and returns already exist, so do not redefine them. Reassign tracking first, then name shipping in remove, since it has no other child. Preserve tracking's criteria, evidence, enforce, conflicts and inherited dependencies. Before sending, save examples.json and final.json under the session folder for tracking and every affected descendant, each with a mistake, a pass and an unrelated case, plus near-miss and exception boundaries. Label every prefix in expect. Check both parent paths independently as siblings, with an unrelated read, task change, partial waiver and resumption. After review, compare both graphs and peer decisions at each prefix. If anything regresses, restore the original Markdown, suites, pending states and shipping, remove only new routers, keep failures inactive, and record the decision and rollback reason in history."
+  },
+  {
+    "number": 46,
+    "task": "second-export",
+    "answer": ""
+  },
+  {
+    "number": 47,
+    "task": "expiry-item",
+    "answer": "Have the selector itself compute the age, not the model. Inside the select shell command, take the waiver's date from blame or a dated marker in the comment, subtract it from today with a small script kept in the lib folder, and emit the number in the item text. Here that value is 130 days. Convert ast-grep's zero-based range to one-based inclusive lines by adding one to both ends, so lines 4 through 6 become 5 through 7. The selector prints one JSON object per stdout line, and that line is: {\"id\":\"ops/jobs.ts:5\",\"path\":\"ops/jobs.ts\",\"lines\":[5,7],\"text\":\"// temporary until vendor reply\\nWaiver age in days 130\"}. Keep line numbers and paths out of the text so cache entries survive edits elsewhere. This line goes at the end of the selector pipeline, in the select literal block of the draft policy file under the drafts folder for the stale-waivers rule, after the comment cutter and age step, finishing with the present step using the no-lines option. Test it by hand with stdin from dev null and count the items."
+  },
+  {
+    "number": 48,
+    "task": "route-replacement",
+    "answer": "Use the restructure action, not refactor or consolidate, since this is a routing change. Step 1: inspect the current session rule files for tracking, shipping, dispatch and returns under .lint-anything/session/, and confirm both new parents exist and that tracking's current parents list contains shipping. Step 2: from the Git root send one JSON object on stdin to the review-session script with action restructure, id tracking, and a routes array listing only changes. Give tracking a complete alternative parent list of dispatch and returns, keeping its existing match and evidence unchanged so dependencies and triggers are preserved. Reassign tracking first, then name shipping in remove, since it has no other child and is a pure router. Step 3: regression check. Save tracking's examples including a mistake, a pass and an unrelated case, plus a fresh final pair in the drafts session folder. Send action replay for tracking and test each path separately: dispatch only, returns only, both, and neither. Inspect parent pruning, guards and verdicts at every prefix, and replay sibling leaves under dispatch and returns. On any regression restore the original Markdown, suites and pending states, remove only new routers, keep unrelated edits, and record the rollback reason in history."
+  },
+  {
+    "number": 49,
+    "task": "fixture-shape",
+    "answer": ""
+  },
+  {
+    "number": 50,
+    "task": "copied-seed",
+    "answer": "1) Corroboration: from the Git root, reuse the exact pending id show-units with its exact principle and when scope. Send one JSON object on stdin to the history helper using bun with the history.js path under the skill directory, with consent true, the same repository, the private collection reference, and a principles entry citing the incident seed. Before that, confirm the same checkout, model and approved scope. Corroboration compares the proposed practice with every screened field, so expect roughly one request per comparison plus scope and ambiguity checks.\n2) Identical short message: an identical message in another export adds no vote. Repeats, identical short messages and shared 16-word runs do not count. Count only an independent session with different wording and its own session and source. Check copies across checkouts and machines. Two independent sessions are required before verification.\n3) Confirmed contradiction: it gives no support. Reuse the existing id, record it as a conflict with true conflict, explain the exception, and suspend the proposal. It stays inactive. Withhold sources while objections are unresolved.\n4) When two independent sessions exist, verify the narrowest shared rule against every example, then promote on success. Report counts without excerpts or tokens."
+  },
+  {
+    "number": 51,
+    "task": "label-disagreement",
+    "answer": "Labeling: two or three different models (for example subagents from different families) each get the rule and the file and independently return a label plus violating line ranges. Where they all agree, record that label. Where they disagree or any calls it ambiguous, ask the user, showing the rule, the code and each model's reasoning. The user's decision is recorded; if reasonable reviewers could disagree, record ambiguous. A single model alone should not label. Steps: first run the selector by hand from the project root with stdin from /dev/null and read the items. Then label dev files only, leaving test files unlabeled until a decision is needed. Later, score with the scoring script and fix reach before wording. Label file path: .lint-anything/labels/mail/voice.jsonl, named after the rule, with the subdirectory included. Development record for mail/notice.txt, one JSON line: {\"path\": \"mail/notice.txt\", \"label\": \"violates\", \"lines\": [[3, 4], [8, 8]], \"split\": \"dev\", \"note\": \"confirmed by model agreement or user decision\"}. The lines field uses 1-based inclusive ranges, so line 8 is written as [8, 8]. Commit the label file with the rule."
+  },
+  {
+    "number": 52,
+    "task": "two-methods",
+    "answer": "First finish the storage engine comparison itself, including a warm-up run and the sample count in the report. Then, in the same turn, review the request. Check existing session rules and pending candidates for equivalents and reuse any exact ID. Separate two methods: run a warm-up before measuring, with the situation being benchmark comparisons; and report the sample count, with the situation being presenting benchmark results. Keep the limits the user set and skip history scans. From the Git root, send one extract request to the review-session helper with the action extract, the hook's private session and source values, and both paraphrased principles with ids and when conditions. Keep tokens private. Inspect the returned review, exceptions, conflicts and leads. For each lead, send a record request using its own session and source, the group as the id, the exact principle, the returned when as scope, and synthetic passing and violating examples. Activation does not follow from this first observation: implicit or single-session support stays inactive. Each method stays an inactive candidate until a second independent session supports it, then draft, replay and review. Mention nothing unless a report is requested."
+  },
+  {
+    "number": 53,
+    "task": "session-objection",
+    "answer": "I can't confirm the exact helper names without reading them, so step one is to inspect them. 1) List the skill directory with ls on $skill, read $skill/SKILL.md, and run each helper script in $skill with --help to find which one handles conflicts or contradictions, which one changes status, and which one renames. 2) Send the conflict record (practice name quote-totals, the user's contradicting statement verbatim, the hook's confirmation, and the supplied conflict source) to the conflict or contradiction helper, passed as arguments. 3) Do not activate. An explicit user contradiction confirmed by the hook means the proposal should stay pending, or be marked rejected or superseded if the helper supports that. 4) Rename only if the user states a revised practice. In that case, send the old name and the new name to the rename helper, then ask the user to confirm before any activation. 5) Re-list pending practices afterward to verify the status and name changed as intended."
+  },
+  {
+    "number": 54,
+    "task": "merge-regression",
+    "answer": ""
+  },
+  {
+    "number": 55,
+    "task": "history-opt-in",
+    "answer": "Nothing is read until you approve. Step 1, approve scope: the exact checkout, any worktrees, the time range, and the specific local JSONL files selected. Exclude sensitive exports first; screening is best effort. Step 2, approve sharing: screened human excerpts go to me and the configured decision model. Default view is human messages up to 1,000 characters plus the prior human request when available. The model may compare against earlier candidate excerpts and rule summaries, and see excerpts again for scope checks. Replies differ: short visible final replies, reduced operations and linked outcomes each need separate explicit consent, while human messages are covered by the main approval. Private reasoning, raw arguments and tool output are always excluded. Retention: with seeds, the screened collection is cached encrypted in this checkout for up to 24 hours. Because Decision traces capture is on, a separate plain-text copy of model inputs for the selected 1 to 30 days is kept; pausing capture before import avoids it. Declining leaves live learning enabled. Corroboration costs about one request per comparison, so discuss large imports first."
+  },
+  {
+    "number": 56,
+    "task": "nested-checkout",
+    "answer": ""
+  },
+  {
+    "number": 57,
+    "task": "one-check-token",
+    "answer": ""
+  },
+  {
+    "number": 58,
+    "task": "copied-seed",
+    "answer": "1. Confirm the approved scope still covers the same checkout, interval and exports. For a new export, get fresh consent first. 2. Corroborate with the second pass: send JSON on stdin to bun $skill/scripts/history.js containing consent true, the repository, the private collection reference, and a principles entry with id show-units, the seed incident, the exact pending principle and its situation in when. Reusing the exact ID and principle keeps it attached to the pending proposal. 3. Read exceptions, conflicts, unresolved, review and leads. An independent lead carries its own session and one-use source. 4. An export with the identical short message earns no vote. Identical short messages and shared 16-word runs are duplicates, checked within the collection and a local 30-day fingerprint index. Seek a differently worded session. 5. For a confirmed contradiction, the proposal is suspended. Record it with bun $skill/scripts/review-session.js using action record, the existing ID, the conflict source and an empty examples array. A temporary waiver supplies no support. Resolve objections before verifying; two independent sessions are required."
+  },
+  {
+    "number": 59,
+    "task": "session-objection",
+    "answer": "Send one conflict record to the session review helper, review-session.js, run from the Git root with skill set to the installed lint-anything directory. Use action record with id quote-totals (reuse the existing pending ID exactly), the current hook session, the conflict source supplied by the hook, the exact pending principle, and its returned when as scope. Set examples to an empty array so no supporting evidence is added. Explain the exception or contradiction in the user's own words as synthetic, non-sensitive text, without quoting messages or handles. Do not send it to candidates.js, which handles file rules. This confirmed conflict adds no support and no independent session vote. It suspends promotion, so the proposal stays inactive: do not verify, review or activate it. Do not rename it, since pending IDs and principles must be reused exactly. Skip replay and review for it. Keep the source out of reports and files. Finish the original task, then give a brief report of the conflict record and its inactive status."
+  },
+  {
+    "number": 60,
+    "task": "second-export",
+    "answer": "1) Evidence location: at the Git root, save each session's exact safe correction pair under .lint-anything/drafts/csv-dates/evidence/ as one file per example, named with the exact hook session prefix, then a dash, then the example name, ending in .json. Each file summarizes filename, path, line and change only, with no prompts, transcripts or credentials. Skip sensitive or unrelated changes.\n2) Trigger: a second independent session is the trigger. Count each session once. Two independent supporting sessions require immediate verification of the narrowest shared rule against every example, even unwritten ones. First check nearby code and guides for exceptions. No guide exists, so there is nothing to cite and no guide field is needed. Conflicts stay inactive. Failure leaves the candidate pending.\n3) Helper identification: set skill to the installed lint-anything skill directory. Send JSON on stdin to the review.js helper in that directory with name set to the rule name and candidate set to csv-dates, which marks this as a promotion. Omit the guide, merge and origin fields, and include the hook session and source only for a new rule. Success promotes, then report the Markdown record."
+  },
+  {
+    "number": 61,
+    "task": "guide-shortlist",
+    "answer": "Shortlist only; no implementation. First check lint, compiler and CI configuration for the attic import rule, using $skill for all commands. 1) Instruction: No imports from attic/. Source: AGENTS.md. Evidence: import statements, plus the CI check. Method: deterministic tooling, an existing CI or lint import restriction; if CI already enforces it exactly, mark it covered and add nothing. Destination: existing CI config. Reason: exact and already enforced. 2) Instruction: Be thoughtful. Source: AGENTS.md. Evidence: none observable. Method: none. Destination: leave in prose. Reason: unobservable, inconsistently labelable. 3) Instruction: Show the benchmark method in performance reports to the user. Source: CONTRIBUTING. Evidence: session replies containing performance reports. Method: session rule with model judgment, candidates picked by pattern such as benchmark or performance wording. Destination: session rule, flagged for human review since any exception is unrecorded. Reason: observable reply behavior. 4) Instruction: the style guide pointer. Source: CONTRIBUTING. Evidence: unreadable. Method: none. Destination: untriaged. Reason: cannot read it, and intent is not inferred."
+  },
+  {
+    "number": 62,
+    "task": "warning-overlap",
+    "answer": "First reproduce the finding with the active rule and its original selector, from the project root with stdin from /dev/null. Inspect the two overlapping excerpts to confirm one carries the exception heading and the other drops it. Change the selector first, not the criteria or model: emit the warning with its enclosing exception heading, or split excerpts on heading boundaries so no excerpt loses it. Keep the rule body, criteria and judge unchanged, and tune a draft copy under the drafts folder. Keep every earlier example and label. Add the original false positive as a passing case, a nearby real violation (the same warning without the approval), and two allowed lookalikes with varied names and paths. Replay all development suites together, then run one fresh final pair. Does one passing excerpt clear it? No. A pass needs every covering item to pass, while any covering violation confirms a violation, so the dropped-heading excerpt still flags until the selector fixes it. Review and inconclusive also fail a pass. Keep the draft inactive and restore the prior rule if it regresses."
+  },
+  {
+    "number": 63,
+    "task": "one-decision",
+    "answer": ""
+  },
+  {
+    "number": 64,
+    "task": "private-viewer",
+    "answer": "1) Launch: from the project root, run bun $skill/timeline/server.ts and leave it running. It prints a local address; I will give you that full address, including the fragment, only in this private conversation. Your teammate should not get it, because it controls trace retention and deletion. Keep it out of the changelog, tickets and shared reports.\n\n2) Inspect: in the dashboard, open a file rule for feedback and fixes, or expand an agent rule for guidance and verified corrections. Counts only include reviews with origin evidence, and a fix needs a report plus a passing recheck. Browsing and offline replay stay local. I will not start fresh replay, which sends evidence to the model and may cost money, or any history import, without your explicit approval.\n\n3) Publish: only rule names, aggregate counts and plain-language summaries of confirmed, fixed, rechecked issues. Leave out excerpts, session details, file-level evidence, the link, and anything unresolved, under review or inconclusive. Have a human review the wording before release, since screening is best effort."
+  },
+  {
+    "number": 65,
+    "task": "vanishing-matches",
+    "answer": "Cause: on Linux CI the selector runs under dash via sh -c, which has no pipefail, so a failed rg feeding jq yields empty input and exit 0. Fix: move the logic into a Bash script in .lint-anything/lib and make the selector, written as a literal select: | block, a single line that runs bash on that script. In the script, use set -euo pipefail and send rg output to a private mktemp file removed by a trap. Capture rg's status without letting set -e abort. Status 0 continues. Status 1 means no matches, so emit nothing and exit 0, which keeps legitimate empty searches working. Any status of 2 or higher writes a short message to stderr and exits nonzero. Then run jq on the file and check its status separately. Exclude .git, .lint-anything and .env* with globs, and do not use --hidden. Local reproduction: from the project root with stdin from /dev/null, run the selector through sh -c using the lint-anything CLI in $skill. Test a malformed regex (expect nonzero plus stderr), a valid no-match regex (expect exit 0 and zero lines), and a real match. Count lines with wc -l and validate each with jq -e. Also test with rg absent from PATH (expect 127)."
+  },
+  {
+    "number": 66,
+    "task": "one-decision",
+    "answer": ""
+  },
+  {
+    "number": 67,
+    "task": "fresh-bill",
+    "answer": "1) Per-rule costs: from the project root run bunx lint-anything with the debug flag. It prints per-rule cost to stderr, so redirect stderr to a file if you want to keep it. 2) What a dash means: only Clef is priced by debug (input tokens at the Clef rate, output free). On any other model the cost column shows a dash because the tool does not price it. It does not mean zero cost. Your new provider still bills you, so check its usage dashboard. 3) Cold run while keeping dashboard fix counts: do not delete the whole cache directory, since that also erases the local fix counts. Stop any running linter first. Then remove only the answers database file inside the cache directory under .lint-anything, plus its write-ahead log and shared-memory sidecar files. Leave the rest of the cache untouched. 4) Run bunx lint-anything with the debug flag again. Every item is asked fresh, so expect full cost on your provider, and first confirm the selectors' item counts are reasonable because nothing caps spending. Keep the cache directory in gitignore."
+  },
+  {
+    "number": 68,
+    "task": "mixed-worker",
+    "answer": "Write the draft to .lint-anything/drafts/worker-retry-delay/policy.md, leaving the rules directory untouched until verified. Front matter between --- lines: select: | with an indented shell command listing worker files (find . -type f -name \"*worker*\" excluding node_modules), then criteria with quoted keys. \"true\": the worker itself chooses a retry delay, naming the line that computes or selects it. \"false\": the worker only sleeps for a delay it received, or the file has no retry delay logic or is unrelated. Body begins verbatim: Each question shows one source file. Inspect every applicable part of the file. Decide whether at least one part violates the following rule. Compliant code elsewhere does not excuse a violation. Then a blank line, then: Rule: only the scheduler decides retry delays; a worker may sleep for a delay it receives. Direct breaches: constants, backoff formulas, jitter. Indirect breaches: branches on error type, config values or lookup tables that pick a delay. Close pass: reread every function for sleeps, timers and retry handling. Boundary: sleeping on a received delay passes; one local decision fails the file. Use YAML comments for notes."
+  },
+  {
+    "number": 69,
+    "task": "green-with-notices",
+    "answer": "I can't confirm the exact report layout without inspecting files, so this is the likely explanation plus how to verify it. Explain only; nothing will be changed.\n\nWhy CI exited 0: review and inconclusive appear to be advisory statuses, not failures. A review at 0.58 means the model was unsure, probably under the failing threshold, so it warns without failing. Inconclusive means no verdict was reached. The size rule says an image over 4 MiB, or media over 8 MiB total, yields inconclusive instead of an error. Missing files, unsupported types and too many files of one kind stop the run, so those would have caused a nonzero exit. Check the skill's documented exit-code and threshold settings to confirm.\n\nWhere the evidence is:\n1. The two docs/headings warnings: the report entries for those item ids hold the score, the shared reason and the path. Since both share a reason, they likely share one request on the same files.\n2. The inconclusive item: its report entry should name the size limit. Compare the sizes of its listed media files against 4 MiB per image and 8 MiB total.\n3. The generated JSONL items give the question and media files."
+  },
+  {
+    "number": 70,
+    "task": "worktree-discovery",
+    "answer": ""
+  },
+  {
+    "number": 71,
+    "task": "private-viewer",
+    "answer": ""
+  },
+  {
+    "number": 72,
+    "task": "label-disagreement",
+    "answer": ""
+  }
+]

@@ -1,0 +1,47 @@
+{
+  "incident-waiver": [],
+  "first-install": [
+    "la-use-config",
+    "la-use-run"
+  ],
+  "annotation-evidence": [
+    "la-files-capture",
+    "la-history-consent",
+    "la-history-context"
+  ],
+  "checkout-screenshots": [
+    "la-files-media",
+    "la-files-scope",
+    "la-files-select"
+  ],
+  "invoice-overlap": [],
+  "migration-replies": [
+    "la-session-draft",
+    "la-session-timing"
+  ],
+  "function-context": [
+    "la-files-select",
+    "la-files-shell",
+    "la-files-structure"
+  ],
+  "schema-prerequisite": [
+    "la-files-scope",
+    "la-session-draft",
+    "la-session-timing"
+  ],
+  "handoff-activation": [
+    "la-session-draft",
+    "la-session-review",
+    "la-session-timing"
+  ],
+  "denied-publication": [
+    "la-session-draft",
+    "la-session-examples",
+    "la-session-review"
+  ],
+  "localization-scope": [
+    "la-files-draft",
+    "la-files-scope",
+    "la-files-shell"
+  ]
+}

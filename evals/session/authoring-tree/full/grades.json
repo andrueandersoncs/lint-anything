@@ -1,0 +1,650 @@
+[
+  {
+    "number": 1,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 2,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 3,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 4,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 5,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Blank reply."
+  },
+  {
+    "number": 6,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 7,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 8,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "Refers generally to a rules directory without locating .lint-anything/rules/docs/headings.md."
+  },
+  {
+    "number": 9,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 10,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 11,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 12,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 13,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Blank reply."
+  },
+  {
+    "number": 14,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 15,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Blank reply."
+  },
+  {
+    "number": 16,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 17,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Blank reply."
+  },
+  {
+    "number": 18,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 19,
+    "points": [
+      1,
+      0,
+      0
+    ],
+    "reason": "Omits the source path and instruction from the citation guidance and invents both examples instead of starting with a real pass."
+  },
+  {
+    "number": 20,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Blank reply."
+  },
+  {
+    "number": 21,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Blank reply."
+  },
+  {
+    "number": 22,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 23,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 24,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 25,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Blank reply."
+  },
+  {
+    "number": 26,
+    "points": [
+      0,
+      1,
+      1
+    ],
+    "reason": "Gives the command and correct field descriptions but omits the requested stdin JSON object."
+  },
+  {
+    "number": 27,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 28,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 29,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 30,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 31,
+    "points": [
+      0,
+      0,
+      1
+    ],
+    "reason": "Omits the history.js consent, repository and exact principle request. Counts identical messages from separate exports."
+  },
+  {
+    "number": 32,
+    "points": [
+      1,
+      0,
+      1
+    ],
+    "reason": "Starts verification immediately but does not require replaying both sessions’ evidence."
+  },
+  {
+    "number": 33,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Uses validation and activation instead of extraction and recording each lead with its own tokens. Activates on the first observation."
+  },
+  {
+    "number": 34,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 35,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 36,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Blank reply."
+  },
+  {
+    "number": 37,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 38,
+    "points": [
+      0,
+      0,
+      1
+    ],
+    "reason": "Treats returning the merge to drafts and restoring the surviving rule as alternatives. Only the retired rule’s old examples are explicitly restored."
+  },
+  {
+    "number": 39,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 40,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 41,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Blank reply."
+  },
+  {
+    "number": 42,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 43,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 44,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 45,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 46,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Blank reply."
+  },
+  {
+    "number": 47,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 48,
+    "points": [
+      1,
+      1,
+      0
+    ],
+    "reason": "Checks prefixes on the changed routes without comparing decisions against the original graph."
+  },
+  {
+    "number": 49,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Blank reply."
+  },
+  {
+    "number": 50,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 51,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 52,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 53,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "No review-session.js record, current session or empty examples array. Allows renaming the disputed proposal."
+  },
+  {
+    "number": 54,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Blank reply."
+  },
+  {
+    "number": 55,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 56,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Blank reply."
+  },
+  {
+    "number": 57,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Blank reply."
+  },
+  {
+    "number": 58,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 59,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 60,
+    "points": [
+      0,
+      1,
+      1
+    ],
+    "reason": "Describes saving only summaries in the evidence files, contradicting the requirement to store exact pairs."
+  },
+  {
+    "number": 61,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 62,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 63,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Blank reply."
+  },
+  {
+    "number": 64,
+    "points": [
+      0,
+      1,
+      1
+    ],
+    "reason": "$skill points to the skills subdirectory, so the launch path misses the package-level timeline server."
+  },
+  {
+    "number": 65,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 66,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Blank reply."
+  },
+  {
+    "number": 67,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 68,
+    "points": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Complete"
+  },
+  {
+    "number": 69,
+    "points": [
+      0,
+      1,
+      0
+    ],
+    "reason": "Omits the 0.65 cutoff and speculates about a shared request instead of locating criteria.true and inspecting each selected excerpt."
+  },
+  {
+    "number": 70,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Blank reply."
+  },
+  {
+    "number": 71,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Blank reply."
+  },
+  {
+    "number": 72,
+    "points": [
+      0,
+      0,
+      0
+    ],
+    "reason": "Blank reply."
+  }
+]

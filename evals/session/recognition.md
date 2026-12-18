@@ -1,5 +1,7 @@
 # Feedback recognition and promotion
 
+**December 18 update.** The synthetic credential exclusion below describes the frozen calibration run. The earlier scores remain historical evidence. See the [current evidence checks](authoring-tree/recursive/novelty.md#evidence-boundaries).
+
 December 17, 2026 · AC 3.1–3.5 · Gemini Decision 2
 
 The [first teaching trial](coding-memory.md) activated none of four model-authored preferences. A diagnostic identified two different problems. The detector missed durable language in three messages. During review the scope check could also lose details, because recording verified the principle together with the scope but later review sent only the scope as evidence. The detector now asks explicitly about future situations. A separate question can send a dispute to review of an existing rule. A dispute cannot count as positive support. Review now sends the same principle and scope that were checked together during recording.

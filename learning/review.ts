@@ -7,9 +7,10 @@ import { Effect, Schema } from "effect"
 import { DecisionModel } from "../src/decision-model.ts"
 import { decide, defaultThreshold, judge, select } from "../src/lint.ts"
 import { parsePolicy, type Policy } from "../src/policy.ts"
+import { PendingReviews, withCompatibility } from "../session/compatibility.ts"
 import { exclusive, read as readEvidence } from "../session/learning-store.ts"
 import { withModel } from "../session/model.ts"
-import { loadRules, projectNodes, validate } from "../session/rules.ts"
+import { hash, loadRules, projectNodes, validate } from "../session/rules.ts"
 import { loadProjectRules } from "./project-rules.ts"
 import { hasSavedMatches, matchesFile, matchExamples, replayMatches, reviewEvidence, savedMatches } from "./project-review.ts"
 import { checkFeedbackScope, corroborate } from "./maintenance.ts"
@@ -173,7 +174,11 @@ async function review() {
       }
       if (checks.size) {
         report.push("Graph | Rule | Example | Expected | Observed", "---|---|---|---|---")
-        await withModel(ask => replayMatches(graph, checks, reviewEvidence(ask), report, "Draft"), 120_000)
+        await withModel((provider, key) => {
+          const evidence = reviewEvidence(provider)
+          const ask = key.includes("+") ? evidence : withCompatibility(evidence, hash(key), new PendingReviews())
+          return replayMatches(graph, checks, ask, report, "Draft")
+        }, 120_000)
         report.push("")
       }
     }

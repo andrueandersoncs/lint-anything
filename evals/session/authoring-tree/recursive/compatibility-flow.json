@@ -1,0 +1,126 @@
+{
+  "counts": {
+    "review": 2,
+    "new-model": 1,
+    "ancestor-edited": 1,
+    "Unclear": 1,
+    "Disagree": 1,
+    "Forbid": 1,
+    "rejected": 1,
+    "manual": 1
+  },
+  "observations": [
+    {
+      "name": "activated",
+      "checks": 0,
+      "disclose": true,
+      "missing": 0,
+      "changed": false,
+      "pair": "same"
+    },
+    {
+      "name": "new-session",
+      "checks": 0,
+      "disclose": true,
+      "missing": 0,
+      "changed": false,
+      "pair": "same"
+    },
+    {
+      "name": "new-model",
+      "checks": 1,
+      "disclose": true,
+      "missing": 0,
+      "changed": false,
+      "pair": "same"
+    },
+    {
+      "name": "ancestor-edited",
+      "checks": 1,
+      "disclose": true,
+      "missing": 0,
+      "changed": false,
+      "pair": "same"
+    },
+    {
+      "name": "ancestor-reused",
+      "checks": 0,
+      "disclose": true,
+      "missing": 0,
+      "changed": false,
+      "pair": "same"
+    },
+    {
+      "name": "explicit",
+      "checks": 0,
+      "disclose": false,
+      "missing": 0,
+      "changed": false,
+      "pair": "same"
+    },
+    {
+      "name": "Unclear",
+      "checks": 1,
+      "disclose": false,
+      "missing": 0,
+      "changed": false,
+      "pair": "same"
+    },
+    {
+      "name": "Unclear-again",
+      "checks": 0,
+      "disclose": false,
+      "missing": 0,
+      "changed": false,
+      "pair": "same"
+    },
+    {
+      "name": "Disagree",
+      "checks": 1,
+      "disclose": false,
+      "missing": 0,
+      "changed": false,
+      "pair": "same"
+    },
+    {
+      "name": "Disagree-again",
+      "checks": 0,
+      "disclose": false,
+      "missing": 0,
+      "changed": false,
+      "pair": "same"
+    },
+    {
+      "name": "Forbid",
+      "checks": 1,
+      "disclose": false,
+      "missing": 0,
+      "changed": false,
+      "pair": "same"
+    },
+    {
+      "name": "Forbid-again",
+      "checks": 0,
+      "disclose": false,
+      "missing": 0,
+      "changed": false,
+      "pair": "same"
+    },
+    {
+      "name": "retained",
+      "checks": 0,
+      "disclose": true,
+      "missing": 0,
+      "changed": false,
+      "pair": "same"
+    },
+    {
+      "name": "manual",
+      "checks": 1,
+      "disclose": false,
+      "missing": 0,
+      "changed": false,
+      "pair": "same"
+    }
+  ]
+}

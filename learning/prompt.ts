@@ -58,6 +58,7 @@ async function prompt({ event, session, transcript, start }: Hook) {
     trace("learning", { family: "artifact", action: result?.action ?? "unavailable",
       rule: result?.candidate, probabilities: result?.probabilities })
     if (result) return {
+      signal: result.action === "skip" ? undefined : "artifact-" + result.action,
       // Mint the private reference only if the combined hook uses it.
       get guidance() { return instruction(result, session, context.prompt, transcript) },
       artifactEvidence: (result.probabilities.observable ?? 0) >= 0.6

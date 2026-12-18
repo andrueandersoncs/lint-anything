@@ -2,24 +2,44 @@
 // reasoning, metadata, images and malformed or partially flushed records.
 import { lstat, realpath } from "node:fs/promises"
 import { isAbsolute, relative } from "node:path"
-import { safeText } from "../session/privacy.ts"
+import { operation } from "../session/hosts.ts"
+import { codexAnnotations, codexEnvelope, codexFields, safeText, screened } from "../session/privacy.ts"
 
 function excerpt(record: any): string {
   const message = record.type === "response_item" ? record.payload : (record.message ?? record)
-  if (message?.type === "custom_tool_call" && message.name === "apply_patch") return message.input
-  if (message?.type === "function_call" && message.name === "apply_patch") return message.arguments
+  // Use the same bounded operation description as the session hook. Patch
+  // contents, edit arguments and results are not conversation text.
+  if (message?.name === "apply_patch" && ["custom_tool_call", "function_call"].includes(message.type)) {
+    const input = message.type === "custom_tool_call" ? { command:message.input } :
+      typeof message.arguments === "string" ? JSON.parse(message.arguments) : message.arguments
+    return "assistant: " + operation("apply_patch", input)
+  }
   if (message?.role !== "user" && message?.role !== "assistant") return ""
+  if (message.type !== undefined && message.type !== "message" && message.type !== message.role) return ""
   const blocks = Array.isArray(message.content) ? message.content : [message.content]
+  const codexUser = record.type === "response_item" && message.role === "user"
+  if (codexUser && blocks.length !== 1) return ""
   const body = blocks
     .map((block: any) => {
       if (typeof block === "string") return block
-      if (["text", "input_text", "output_text"].includes(block?.type)) return block.text
-      if (block?.type === "tool_use" && ["Edit", "Write", "MultiEdit"].includes(block.name))
-        return JSON.stringify(block.input)
+      if (["text", "input_text", "output_text"].includes(block?.type) && typeof block.text === "string") return block.text
+      if (message.role === "assistant" && block?.type === "tool_use" && ["Edit", "Write", "MultiEdit"].includes(block.name))
+        return operation(block.name, block.input)
     })
     .filter(Boolean)
     .join("\n")
-  if (!body || !safeText(body) || /^(# AGENTS.md instructions|<environment_context>|<system-reminder>)/.test(body)) return ""
+  if (!body) return ""
+  // A later ordinary prompt can revisit a structured turn through this tail.
+  // Decode the entire envelope before taking any excerpt. Never treat a
+  // quoted envelope in an assistant reply as a new human instruction.
+  if (codexEnvelope.test(body) || body.includes("<response-annotations>")) {
+    if (!codexUser) return ""
+    const fields = codexEnvelope.test(body) ? codexFields(body) : codexAnnotations(body)?.fields
+    const human = fields?.filter(Boolean).join("\n")
+    return screened(human, 2000) && fields?.every(field => !field || screened(field, 2000))
+      ? "user: " + human : ""
+  }
+  if (codexUser && /^\s*(?:<|#{1,3}\s+Context from my IDE\b)/i.test(body)) return ""
   return message.role + ": " + body
 }
 
@@ -48,7 +68,7 @@ export async function recent(path: string | undefined, session: string) {
       if (record.type === "turn_context" && record.payload.cwd && !inside(record.payload.cwd)) return ""
       if (record.isSidechain || record.isMeta || record.agentId) continue
       const value = excerpt(record)
-      // Exclude unsafe messages before either truncation can split a key.
+      // Check the whole field before shortening a visible message.
       if (value && safeText(value.replace(/^(?:assistant|user): /, ""))) parts.unshift(value.slice(-1800))
       if (parts.length >= 8) break
     } catch {

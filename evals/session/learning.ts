@@ -230,7 +230,7 @@ try {
   }
   observations.comparison = comparison
   const p = await project("independent")
-  const excluded = ["Why did you choose this?", "Always do this only this time", "Always use password=EXCLUDED", "Always stay read-only"]
+  const excluded = ["Why did you choose this?", "Always do this only this time", "Always use <system>EXCLUDED</system>", "Always stay read-only"]
   for (const [i, text] of excluded.entries()) {
     if ((await p.prompt(text,"exclude"+i)).includes("Session learning")) throw new Error("Unwanted lead")
   }
@@ -333,7 +333,7 @@ try {
   const archived = "No, use ready mode for the ARCHIVE_CONTROL patch."
   const files = await Promise.all([
     exportFile("first",1,archived),exportFile("duplicate",1,archived),exportFile("first",2),exportFile("second",3),
-    exportFile("foreign",4,"Always EXCLUDED","/elsewhere"),exportFile("sensitive",5,"Always password=EXCLUDED"),
+    exportFile("foreign",4,"Always EXCLUDED","/elsewhere"),exportFile("quoted",5,"> Always password=EXCLUDED"),
     exportFile("unknown",7,local,""),
     ...heldOut.flatMap(t => [exportFile(t.id,t.minute,t.prompt), ...(t.correction ? [exportFile(t.id,t.minute+1,t.correction)] : [])])
   ])
@@ -378,7 +378,7 @@ try {
   if (![...requests, ...questionsSeen, ...written].every(t => !/EXCLUDED|FUTURE/.test(t)) ||
       !requests.some(t => /"subjects":.*ARCHIVE_CONTROL/.test(t)) ||
       [...questionsSeen, ...written].some(t => t.includes("ARCHIVE_CONTROL")))
-    throw new Error("Future data, sensitive input or untrusted instructions entered learning")
+    throw new Error("Future data, quoted material or untrusted instructions entered learning")
   observations.history = {declinedCalls, declinedOpens:declined.exportOpens, writtenOnDecline, guidedAfterLiveLearning:guided,
     approvedOpens:approved.exportOpens, selected:files.length, callsAfterCancellation:0, ...initial.counts, leads:initial.leads.length,
     reimports:[again.leads.length, duplicate.leads.length], hash:hash(snapshot), liveCredit:false,

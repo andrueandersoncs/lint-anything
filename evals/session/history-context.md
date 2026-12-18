@@ -1,5 +1,7 @@
 # Context for session feedback
 
+**December 18 update.** The credential and path exclusions below describe the December 17 run. The current exercise checks embedded roles and quotations instead. A consented prompt containing an address, path and synthetic token reached the loopback provider. See the [current evidence checks](authoring-tree/recursive/novelty.md#evidence-boundaries).
+
 **December 17, 2026 · AC 3.1, 5.1–5.3.** The [runner](history-context.ts) packed version 0.12.0 with Bun 1.4.4 and unpacked it in a temporary directory. Three user messages come from the published [design discussion](../../docs/design-session.md). The export metadata, other exchanges, draft, examples and loopback decision responses are synthetic. [Recorded observations](history-context.json) cover the installed workflow. Actual export coverage, recognition accuracy and independent agent authorship remain unmeasured here.
 
 The human correction was “No, please use the other mode next time.” The fixture requires a linked draft creation with a successful result before recognizing it. A human request alone leaves the mode unknown.

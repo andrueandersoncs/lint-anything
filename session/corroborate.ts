@@ -38,6 +38,7 @@ async function scan<T>(prompts: Prompt[], signal: AbortSignal, run: (events: Eve
         throw new Error("Incomplete history")
       return scores
     }
+    checked.model = ask.model
     async function worker() {
       while (!stopped && cursor < prompts.length) {
         signal.throwIfAborted()
@@ -101,10 +102,7 @@ export async function corroborate(input: unknown, signal: AbortSignal) {
     }
     const other = [...choices.filter(s => s.id !== id), ...accepted]
     signal.throwIfAborted()
-    const related = other.length ? await withModel(ask => overlaps(principle, other, (state, questions) => {
-      signal.throwIfAborted()
-      return ask(state, questions)
-    })) : []
+    const related = other.length ? await withModel(ask => overlaps(principle, other, ask), undefined, signal) : []
     if (related.length) { related.forEach(revisit); continue }
     accepted.push(item)
   }

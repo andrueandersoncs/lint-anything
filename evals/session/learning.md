@@ -1,5 +1,7 @@
 # Session learning replay
 
+**December 18 update.** The current exercise uses embedded roles and quotations in place of the old sensitive-content cases. See the [current evidence checks](authoring-tree/recursive/novelty.md#evidence-boundaries).
+
 Run `bun run build` and `bun evals/session/learning.ts | diff -u evals/session/learning.json -` at the repository root. The [fixture and runner](learning.ts) start a loopback System One endpoint, launch bundled hooks and review helpers in temporary projects and remove those projects on exit. [Recorded observations](learning.json) use Bun 1.4.4 and package 0.12.0. The endpoint returns fixed probabilities of 0.99 and 0.01. The drafts and labels are scripted. These checks establish helper behavior. Coding agent decisions, live model quality, cost, latency and desktop or terminal installation remain unmeasured here.
 
 | Check | Expected | Observed |

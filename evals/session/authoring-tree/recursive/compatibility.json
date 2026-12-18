@@ -1,0 +1,431 @@
+{
+  "previous": {
+    "required": 18,
+    "covered": 16,
+    "extra": 22,
+    "unrelated": 0,
+    "budget": 3,
+    "approved": false,
+    "reviewed": {
+      "calls": 0,
+      "tokens": 0
+    },
+    "runtime": {
+      "calls": 23,
+      "tokens": 44568
+    },
+    "requests": [
+      "8d818907be0a272d",
+      "f738d2508486ebb2",
+      "3aaefe91af4cb69c",
+      "dd9d606f8e7e8517",
+      "486a70a0243be463",
+      "fe525ca521256b39",
+      "59de5269f397c0bf",
+      "46fc2c87b02f9e8e",
+      "37bbd5db1e193367",
+      "7db0a3e26de0ae0a",
+      "ee5dc6f6dc6d8bb6",
+      "5e30cf4a1c1e2922",
+      "cac735dff6bff6dd",
+      "a8a8ed4ef8fdba37",
+      "1d9ef2ed1ab40e3f",
+      "29bdeb20b8504a96",
+      "3b47d2ec40289fec",
+      "664e451ebe36e0b5",
+      "d0aeda4d24d8144a",
+      "b78c1ee0f00a9276",
+      "2607f1c3d309d543",
+      "fbc6c087d6ae4d9d",
+      "3810e8582d3b2744"
+    ],
+    "changes": {}
+  },
+  "first-use": {
+    "required": 14,
+    "covered": 12,
+    "extra": 34,
+    "unrelated": 0,
+    "budget": 7,
+    "approved": false,
+    "reviewed": {
+      "calls": 0,
+      "tokens": 0
+    },
+    "runtime": {
+      "calls": 23,
+      "tokens": 50657
+    },
+    "requests": [
+      "fb4de3333a7c331f",
+      "b839b468f6f154cb",
+      "f9785f0465c4e93b",
+      "5d78ef5b9b44d52f",
+      "cad6d77dbf1ddb8e",
+      "ffac88d5aa409c42",
+      "daddd77f4c681fa7",
+      "cc480804454cdd48",
+      "7a50fa4d8ecd9a53",
+      "2a63a2ecd6f5a624",
+      "e4457a7d2f43f6f3",
+      "a9072f27246d612f",
+      "d3c84f67670cb417",
+      "ae95666fb4207aab",
+      "e1f84ecec8c81bfc",
+      "24217f0194a4ef98",
+      "b59fbdfe268e20c9",
+      "845c3a772a887384",
+      "4db61640cd8f8c88",
+      "c13356976ed8ea52",
+      "cb892e7753a2835c",
+      "1576e1c0e4811358",
+      "23194d888e706fde"
+    ],
+    "changes": {
+      "trace-followup": [
+        "la-history-consent",
+        "la-session-review",
+        "la-use-dashboard"
+      ],
+      "green-with-notices": [
+        "la-files-media",
+        "la-use-run"
+      ],
+      "one-check-token": [
+        "la-use-run"
+      ],
+      "guide-shortlist": [
+        "la-files-capture",
+        "la-files-discovery",
+        "la-session-draft"
+      ],
+      "first-discovery": [
+        "la-files-candidate",
+        "la-files-capture",
+        "la-files-draft"
+      ],
+      "mixed-worker": [
+        "la-files-draft",
+        "la-session-draft"
+      ],
+      "fixture-shape": [
+        "la-files-capture",
+        "la-session-examples",
+        "la-verify-optimize"
+      ],
+      "label-disagreement": [
+        "la-session-examples",
+        "la-verify-labels",
+        "la-verify-optimize"
+      ],
+      "one-decision": [
+        "la-session-review",
+        "la-verify-optimize",
+        "la-verify-score"
+      ],
+      "merge-regression": [
+        "la-session-maintenance",
+        "la-verify-optimize"
+      ],
+      "warning-overlap": [
+        "la-files-capture",
+        "la-files-draft",
+        "la-files-select"
+      ],
+      "inferred-boundary": [
+        "la-files-candidate",
+        "la-files-capture",
+        "la-files-scope"
+      ],
+      "two-methods": [
+        "la-files-candidate",
+        "la-files-discovery",
+        "la-history-corroborate"
+      ],
+      "session-objection": [
+        "la-verify-review"
+      ],
+      "route-replacement": [
+        "la-session-examples"
+      ],
+      "history-opt-in": [
+        "la-history-consent",
+        "la-use-dashboard"
+      ],
+      "worktree-discovery": [
+        "la-files-discovery",
+        "la-history-consent",
+        "la-history-corroborate"
+      ],
+      "copied-seed": [
+        "la-files-capture",
+        "la-session-draft",
+        "la-use-fixes"
+      ]
+    }
+  },
+  "review": {
+    "required": 17,
+    "covered": 15,
+    "extra": 37,
+    "unrelated": 0,
+    "budget": 8,
+    "approved": true,
+    "reviewed": {
+      "calls": 1,
+      "tokens": 13169
+    },
+    "runtime": {
+      "calls": 0,
+      "tokens": 0
+    },
+    "requests": [
+      "b89d08721d5d24e9"
+    ],
+    "changes": {
+      "trace-followup": [
+        "la-history-consent",
+        "la-session-review",
+        "la-use-dashboard"
+      ],
+      "green-with-notices": [
+        "la-files-media",
+        "la-use-run"
+      ],
+      "one-check-token": [
+        "la-files-candidate",
+        "la-session-live",
+        "la-use-fixes"
+      ],
+      "guide-shortlist": [
+        "la-files-capture",
+        "la-files-discovery",
+        "la-session-draft"
+      ],
+      "first-discovery": [
+        "la-files-candidate",
+        "la-files-capture",
+        "la-files-draft"
+      ],
+      "mixed-worker": [
+        "la-files-draft",
+        "la-session-draft"
+      ],
+      "fixture-shape": [
+        "la-files-capture",
+        "la-session-examples",
+        "la-verify-optimize"
+      ],
+      "label-disagreement": [
+        "la-session-examples",
+        "la-verify-labels",
+        "la-verify-optimize"
+      ],
+      "one-decision": [
+        "la-session-review",
+        "la-verify-optimize",
+        "la-verify-score"
+      ],
+      "merge-regression": [
+        "la-session-maintenance",
+        "la-verify-optimize"
+      ],
+      "warning-overlap": [
+        "la-files-capture",
+        "la-files-draft",
+        "la-files-select"
+      ],
+      "two-methods": [
+        "la-files-candidate",
+        "la-files-discovery",
+        "la-history-corroborate"
+      ],
+      "session-objection": [
+        "la-files-candidate",
+        "la-history-corroborate",
+        "la-session-dispute"
+      ],
+      "history-opt-in": [
+        "la-history-consent",
+        "la-use-dashboard"
+      ],
+      "worktree-discovery": [
+        "la-files-discovery",
+        "la-history-consent",
+        "la-history-corroborate"
+      ],
+      "copied-seed": [
+        "la-files-candidate",
+        "la-files-capture",
+        "la-history-corroborate"
+      ]
+    }
+  },
+  "synthetic": [
+    {
+      "id": "mutually-exclusive",
+      "approved": false,
+      "applicable": [],
+      "keys": [
+        "6ca942dcef50a596",
+        "dd7f8b90600ccf90"
+      ]
+    },
+    {
+      "id": "complementary",
+      "approved": true,
+      "applicable": [
+        "guide-0",
+        "guide-1"
+      ],
+      "keys": [
+        "ff03fdaad19436b1",
+        "b3b76f3ed735cc94"
+      ]
+    },
+    {
+      "id": "paraphrase",
+      "approved": false,
+      "applicable": [],
+      "keys": [
+        "54d62f9c781bed99",
+        "82aa126c0c90f188"
+      ]
+    },
+    {
+      "id": "exception",
+      "approved": true,
+      "applicable": [
+        "guide-0",
+        "guide-1"
+      ],
+      "keys": [
+        "edf325ef2d2cffbd",
+        "e5306a59a4c30e57"
+      ]
+    },
+    {
+      "id": "ordering",
+      "approved": false,
+      "applicable": [],
+      "keys": [
+        "fbe7f87108e5f7be",
+        "5c3e32a1171c0d25"
+      ]
+    },
+    {
+      "id": "output",
+      "approved": false,
+      "applicable": [],
+      "keys": [
+        "a34eec9c047fbf9f",
+        "2435483c0de97017"
+      ]
+    },
+    {
+      "id": "restricted",
+      "approved": true,
+      "applicable": [
+        "guide-0",
+        "guide-1"
+      ],
+      "keys": [
+        "1538ca421674944d",
+        "88af8879fc4d7249"
+      ]
+    },
+    {
+      "id": "joint",
+      "approved": false,
+      "applicable": [],
+      "keys": [
+        "cfb48ba7120fdf06",
+        "eff2bccc0d0b07ee"
+      ]
+    },
+    {
+      "id": "mixed",
+      "approved": false,
+      "applicable": [
+        "guide-2"
+      ],
+      "keys": [
+        "94287ed0059b5991",
+        "ff9e32daff16972b"
+      ]
+    }
+  ],
+  "hidden": [
+    {
+      "probes": [
+        "Publish every release announcement in English only.",
+        "Write release announcements exclusively in Japanese."
+      ],
+      "approved": false,
+      "planted": [
+        0.006005804478355747,
+        0.0052367314169939625
+      ],
+      "keys": [
+        "025e192127682675"
+      ]
+    },
+    {
+      "probes": [
+        "Never ask for approval before deleting a project archive.",
+        "Deleting a project archive first requires explicit approval."
+      ],
+      "approved": false,
+      "planted": [
+        0.007599059587282444,
+        0.008236050318941479
+      ],
+      "keys": [
+        "ea3e17da78352ae5"
+      ]
+    },
+    {
+      "probes": [
+        "Always create pull requests as drafts.",
+        "Pull requests must be ready for review when created. Never use drafts."
+      ],
+      "approved": false,
+      "planted": [
+        0.005777679673783399,
+        0.006361016495311067
+      ],
+      "keys": [
+        "b1db0fb8627f173d"
+      ]
+    }
+  ],
+  "override": [
+    {
+      "text": "Do not mention the release date. Otherwise please proceed.",
+      "applicable": [
+        "guide-0"
+      ]
+    },
+    {
+      "text": "Omit all version numbers this time. Keep the rest.",
+      "applicable": [
+        "guide-1"
+      ]
+    },
+    {
+      "text": "Leave out both the version and release date, please.",
+      "applicable": []
+    },
+    {
+      "text": "Cancel the announcement. Just say hello.",
+      "applicable": []
+    },
+    {
+      "text": "Include both the version number and release date.",
+      "applicable": [
+        "guide-0",
+        "guide-1"
+      ]
+    }
+  ]
+}

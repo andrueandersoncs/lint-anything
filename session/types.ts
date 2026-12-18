@@ -2,6 +2,8 @@ export type Host = "codex" | "claude" | "antigravity"
 export type Kind = "prompt" | "request" | "result" | "stop"
 export interface Event {
   kind: Kind
+  // Normalized facts from the hook or a completed helper. Never tool output.
+  signals?: readonly string[]
   text?: string  // user request, visible final response, or bounded operation description
   tool?: string
   call?: string  // opaque correlation ID
@@ -36,6 +38,7 @@ export interface Reply {
 export type Guard =
   | { all: Guard[] } | { any: Guard[] } | { after: Guard }
   | { event: Kind } | { tool: string } | { operation: string } | { success: boolean } | { match: string }
+  | { signal: string }
 
 export interface Rule {
   id: string
@@ -47,6 +50,8 @@ export interface Rule {
   conflicts?: string[]
   // Restrict the evidence used for matching, never for checking compliance.
   evidence?: Kind[]
+  // An observable condition for entering this branch, including routers.
+  when?: Guard
   enforce?: Guard
   body: string
   criteria?: { true: string; false: string }  // omitted on routing nodes

@@ -45,6 +45,7 @@ export function isGuard(value: unknown): value is Guard {
       case "after": return visit(operand, depth + 1)
       case "event": return ["prompt", "request", "result", "stop"].includes(operand)
       case "tool": case "match": return text(operand)
+      case "signal": return typeof operand === "string" && identifier.test(operand)
       case "operation": return text(operand) && operand === operand.trim() && !/[\r\n]/.test(operand)
       case "success": return typeof operand === "boolean"
       default: return false
@@ -60,7 +61,9 @@ function check(rule: Rule) {
     id === projectRoot ? !criteria && !parents?.length : typeof id === "string" && identifier.test(id)
   if (rule.enforce !== undefined && (!criteria || !isGuard(rule.enforce)))
     throw new Error("Invalid enforcement guard on session rule")
-  if (!validId || selector && (criteria || conflicts) || !(selector && match === "" || text(match)) ||
+  if (rule.when !== undefined && (selector || id === projectRoot || !isGuard(rule.when)))
+    throw new Error("Invalid applicability condition on session rule")
+  if (!validId || selector && (criteria || conflicts) || !((selector || rule.when && !criteria) && match === "" || text(match)) ||
     ![parents, conflicts, evidence].every(ids => ids === undefined ||
       Array.isArray(ids) && new Set(ids).size === ids.length &&
         ids.every(value => typeof value === "string" && (identifier.test(value) ||
@@ -78,22 +81,22 @@ export function parseRule(id: string, source: string): Rule {
   if (!header) throw new Error("Missing session rule frontmatter")
   const fields = Bun.YAML.parse(header[1]!) as Omit<Rule, "id" | "body">
   if (!fields || typeof fields !== "object" ||
-    Object.keys(fields).some(key => !["match", "parents", "conflicts", "evidence", "criteria", "enforce"].includes(key))) {
+    Object.keys(fields).some(key => !["match", "parents", "conflicts", "evidence", "criteria", "enforce", "when"].includes(key))) {
     throw new Error("Unknown session rule field")
   }
-  const rule = { ...fields, id, body: source.slice(header[0].length).trim() }
+  const rule = { ...fields, match: fields.match === undefined ? "" : fields.match, id, body: source.slice(header[0].length).trim() }
   check(rule)
   return rule
 }
 
 export function serialize(rule: Rule) {
   check(rule)
-  const { match, parents, conflicts, evidence, enforce, criteria, body } = rule
-  const fields = Object.entries({ match, parents, conflicts, evidence, enforce, criteria })
+  const { match, parents, conflicts, evidence, when, enforce, criteria, body } = rule
+  const fields = Object.entries({ match, parents, conflicts, evidence, when, enforce, criteria })
     .filter(([, value]) => value !== undefined)
     .map(([key, value]) => key + ": " + JSON.stringify(value))
   const source = ["---", ...fields, "---", "", body.trim(), ""].join("\n")
-  if (enforce && Buffer.byteLength(source) > 32_768) throw new Error("Session rule is too large")
+  if ((when || enforce) && Buffer.byteLength(source) > 32_768) throw new Error("Session rule is too large")
   return source
 }
 

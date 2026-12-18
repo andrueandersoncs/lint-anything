@@ -2,6 +2,7 @@
 // proposed edits. No transcript, selector, prompt hook, feedback detector,
 // answer cache, rule writer or impact counter runs during a replay.
 import { Effect, Option, Result } from "effect"
+import { withCompatibility } from "../session/compatibility.ts"
 import { incomplete, type Options } from "../session/engine.ts"
 import type { Ask } from "../session/model.ts"
 import { hash, isGuard, projectRoot, validate } from "../session/rules.ts"
@@ -96,7 +97,7 @@ function prepare(records: TraceEvent[], input: unknown) {
   const policies = new Map<string, PolicyEdit>()
   for (const rule of edits) {
     if (!rule || !ids.has(rule.id) || replacements.has(rule.id) || !Array.isArray(rule.parents ?? []) ||
-        Object.keys(rule).some(k => !["id","match","body","parents","conflicts","evidence","criteria","enforce","project"].includes(k)))
+        Object.keys(rule).some(k => !["id","match","body","parents","conflicts","evidence","criteria","enforce","when","project"].includes(k)))
       throw new ReplayError("Edit each recorded rule at most once, keeping its original ID.")
     if (rule.enforce !== undefined && (rule.project || !rule.criteria || !isGuard(rule.enforce)))
       throw new ReplayError("Use a single condition per node in the enforcement guard of a session rule. Check its operators, values and nesting.")
@@ -105,7 +106,7 @@ function prepare(records: TraceEvent[], input: unknown) {
   for (const route of routes) {
     if (!route || typeof route.id !== "string" || route.id.startsWith("@") || ids.has(route.id) ||
         additions.has(route.id) || !Array.isArray(route.parents ?? []) ||
-        Object.keys(route).some(k => !["id","match","parents","evidence","body"].includes(k)))
+        Object.keys(route).some(k => !["id","match","parents","evidence","body","when"].includes(k)))
       throw new ReplayError("Use a unique new ID for each routing condition.")
     additions.set(route.id, route)
   }
@@ -310,6 +311,7 @@ async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, 
   let state = blank()
   let previous: Answers = new Map()
   let scores = new Map<string,number>()
+  const reviews = new Map<string, number[]>()
   let gap = false
   let diverged = false
   const uncertainRechecks = new Set<string>()
@@ -474,6 +476,15 @@ async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, 
     }
     const cache: Options["incremental"] = plan.incremental && !row.fallback ?
       { model, matches: scores } : undefined
+    // Reconstruct a cache hit only from the actual version-bound review
+    // recorded at this event. Never consult the checkout's current cache.
+    const reviewed = record.steps.find(s => s.kind === "compatibility")
+    if (!online) {
+      reviews.clear()
+      if (reviewed?.reused && typeof reviewed.key === "string" && Array.isArray(reviewed.scores))
+        reviews.set(reviewed.key, reviewed.scores)
+    }
+    const reviewer = online ? !cascade : !!reviewed
     const candidate = await withTrace((kind, step) => {
       if (kind === "model") row.models.push({ ...step as ModelTrace, thresholds: plan.thresholds })
       if (kind === "fields" && "graph" in step) {
@@ -484,7 +495,7 @@ async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, 
     }, async () => {
       const result = await assess({ host, session, event, followUp: record.followUp },
         { session, revision: record.revision ?? 0, id: record.delivery ?? id, state, prior: [] },
-        rules, ask, model, cache, plan.thresholds)
+        rules, reviewer ? withCompatibility(ask, model, reviews) : ask, model, cache, plan.thresholds)
       const candidate = outcome(result.decisions, result.observations.filter(o => o.disclosed).map(o => o.rule), result.reply)
       await projectOutcome(record, original, candidate, row, plan, ask)
       return candidate

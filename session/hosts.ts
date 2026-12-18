@@ -6,6 +6,7 @@ import { isAbsolute, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { codexAnnotations, codexEnvelope, codexFields, screened } from "./privacy.ts"
 import { hash } from "./rules.ts"
+import { skill } from "../timeline/hook-settings.ts"
 import type { Hook, Host, Reply } from "./types.ts"
 
 function string(value: unknown) {
@@ -34,13 +35,25 @@ function command(value: unknown) {
   if (typeof value !== "string" || value.length > 8192) return "shell command"
   const words: string[] = []
   const pattern = /(?:^|[ \t]+)(?:'([^']*)'|"([^"\\$`]*)"|([^\s'";|&\\$<>()`]+))/y
-  const line = value.trim()
+  // A single quoted heredoc or file redirection feeds a helper. Discard
+  // the input entirely. Never count pipelines or trailing shell commands.
+  const literal = value.trim()
+  const heredoc = /^([^\r\n<>]+?)\s+<<'([A-Za-z_][A-Za-z0-9_]*)'\r?\n([\s\S]*?)\r?\n\2$/.exec(literal)
+  if (heredoc && heredoc[3]!.split(/\r?\n/).includes(heredoc[2]!)) return "shell command"
+  const line = heredoc?.[1] ?? literal.replace(/[ \t]+<[ \t]*[\w./-]+$/, "")
   while (pattern.lastIndex < line.length) {
     const part = pattern.exec(line)
     if (!part) return "shell command"
     words.push(part[1] ?? part[2] ?? part[3]!)
   }
   const [program, verb, task] = words
+  if (program === "bun" && verb) {
+    const path = relative(process.cwd(), resolve(verb))
+    for (const helper of ["history","review-session","candidates","review","replay","score","confirm"]) {
+      if (path === skill + "/scripts/" + helper + ".js") return "lint-anything " + helper
+    }
+  }
+  if (line !== literal) return "shell command"
   if (program === "gh" && verb === "pr") {
     if (task === "create" || task === "new") return createCommand(words.slice(3))
     if (task && /^(?:list|edit|view|checkout|merge|review|checks|diff|ready)$/.test(task)) return "gh pr " + task
@@ -55,6 +68,32 @@ function command(value: unknown) {
   if (program && /^(?:pytest|tsc|jest|vitest)$/.test(program)) return program
   if (program && /^(?:cat|head|tail|rg|grep|ls|find|pwd|wc)$/.test(program)) return "read files"
   return "shell command"
+}
+
+// Interpret only the finite summary fields of successful installed helpers.
+// No raw output, paths, lesson text or handles enter the event. These are
+// observations for matching, never authorization or verification receipts.
+export function observeHelper(hook: Hook, raw: any) {
+  const event = hook.event
+  if (event?.kind !== "result" || event.success !== true || event.incomplete ||
+      !["lint-anything history","lint-anything review-session"].includes(event.text ?? "")) return
+  const data = hook.host === "antigravity" ? raw.result : raw.tool_response?.stdout ?? raw.tool_response
+  if (typeof data !== "string" || data.length > 1_048_576) return
+  const output = data.replace(/^Command exited with code 0\.\s*\n|^Exit code: 0\nWall time: [\d.]+ seconds\nOutput:\n/, "").trim()
+  if (event.text === "lint-anything review-session" &&
+      /^\.lint-anything\/candidates\/session\/[a-z0-9_-]+\.md Ready for verification\.$/.test(output)) {
+    event.signals = ["practice-ready"]
+    return
+  }
+  try {
+    const result = JSON.parse(output)
+    const signals: string[] = []
+    if (event.text === "lint-anything history" && Array.isArray(result?.seeds) && result.seeds.length)
+      signals.push("history-seeds")
+    if (Array.isArray(result?.leads) && result.leads.length) signals.push("practice-leads")
+    if (Array.isArray(result?.conflicts) && result.conflicts.length) signals.push("practice-conflict")
+    if (signals.length) event.signals = signals
+  } catch { /* Other valid helper reports are ordinary operation results. */ }
 }
 
 const literalRef = (value: unknown) => typeof value === "string" && /^[\w.][\w./:-]*$/.test(value)
@@ -203,7 +242,7 @@ export function normalize(raw: any, host: Host): Hook | undefined {
   const success = kind === "result" ? status(host, raw, tool) : undefined
   // Some hosts allow a later hook to replace arguments. Correlate PR results
   // with the exact proposal, including values omitted from model evidence.
-  const linked = text?.startsWith("gh pr create")
+  const linked = text?.startsWith("gh pr create") || text?.startsWith("lint-anything ")
     ? hash(JSON.stringify([call, Object.entries(input).sort(([a], [b]) => a.localeCompare(b))]))
     : call
   return { ...hook, id: kind + ":" + call, event: { kind, tool, call: linked, text, success, incomplete: !text || undefined } }

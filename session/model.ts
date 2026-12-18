@@ -1,7 +1,39 @@
 import { Effect, Result } from "effect"
-import { DecisionModel, type Question } from "../src/decision-model.ts"
+import { DecisionModel, planRequests, type Model, type Question } from "../src/decision-model.ts"
 
-export type Ask = (state: string, questions: readonly Question[]) => Promise<(number | undefined)[]>
+export type Ask = {
+  (state: string, questions: readonly Question[]): Promise<(number | undefined)[]>
+  model?: Pick<Model, "format" | "model">
+}
+
+// Check the complete provider request, including escaping and question text.
+// Splitting questions alone cannot help if the shared evidence is too large.
+export function fits(ask: Ask, state: string, questions: readonly Question[]) {
+  const plan = planRequests(state, questions, ask.model)
+  return !plan.oversized.length && plan.requests.length === 1
+}
+
+// Each comparison is independent. Keep whole subjects and their local
+// indices together, and restore source order before interpreting scores.
+export async function compare<T>(ask: Ask, items: T[], limit: number,
+  request: (batch: T[]) => [string, Question[]]): Promise<number[]> {
+  async function run(batch: T[]): Promise<number[]> {
+    const [state, questions] = request(batch)
+    if (!fits(ask, state, questions)) {
+      if (batch.length === 1) throw new Error("Comparison too large")
+      const middle = Math.floor(batch.length / 2)
+      return (await Promise.all([run(batch.slice(0, middle)), run(batch.slice(middle))])).flat()
+    }
+    const scores = await ask(state, questions)
+    const valid = scores.filter((p): p is number => typeof p === "number" && p >= 0 && p <= 1)
+    if (scores.length !== questions.length || valid.length !== questions.length)
+      throw new Error("Incomplete comparison")
+    return valid
+  }
+  const batches = []
+  for (let i = 0; i < items.length; i += limit) batches.push(run(items.slice(i, i + limit)))
+  return (await Promise.all(batches)).flat()
+}
 
 // Keep the configured provider, cascade, batching and limits. Live evidence
 // never enters the artifact answer cache. Cancel in-flight calls on timeout.
@@ -10,12 +42,16 @@ export function withModel<T>(run: (ask: Ask, modelKey: string) => Promise<T>, ti
   return Effect.runPromise(Effect.gen(function*() {
     const model = yield* DecisionModel
     return yield* Effect.tryPromise({
-      try: signal => run(async (state, questions) => {
-        signal.throwIfAborted()
-        const cancel = questionDeadline ? AbortSignal.any([signal, questionDeadline]) : signal
-        const answers = await Effect.runPromise(model.ask("session", state, questions), { signal: cancel })
-        return answers.map(answer => Result.isSuccess(answer) ? answer.success : undefined)
-      }, model.target.cacheKey),
+      try: signal => {
+        const ask: Ask = async (state, questions) => {
+          signal.throwIfAborted()
+          const cancel = questionDeadline ? AbortSignal.any([signal, questionDeadline]) : signal
+          const answers = await Effect.runPromise(model.ask("session", state, questions), { signal: cancel })
+          return answers.map(answer => Result.isSuccess(answer) ? answer.success : undefined)
+        }
+        ask.model = { model: model.target.model, format: model.target.format }
+        return run(ask, model.target.cacheKey)
+      },
       catch: error => error
     })
   }).pipe(Effect.provide(DecisionModel.layer()), Effect.timeout(timeoutMs)), { signal })

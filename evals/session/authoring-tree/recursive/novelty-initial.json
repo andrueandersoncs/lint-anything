@@ -1,0 +1,861 @@
+{
+  "model": "gemini-decision-2",
+  "results": [
+    {
+      "name": "reproduce",
+      "rules": 37,
+      "instructions": 32,
+      "expected": true,
+      "invited": true,
+      "batches": [
+        {
+          "key": "01bedcfc133d47d5",
+          "bytes": 3988,
+          "phase": "other"
+        },
+        {
+          "key": "c4eb41b7f9e963b1",
+          "bytes": 41624,
+          "phase": "joint",
+          "ids": [
+            "la-files-candidate",
+            "la-files-capture",
+            "la-files-discovery",
+            "la-files-draft",
+            "la-files-media",
+            "la-files-scope",
+            "la-files-select",
+            "la-files-shell",
+            "la-files-structure",
+            "la-history-consent",
+            "la-history-context",
+            "la-history-corroborate",
+            "la-history-discovery",
+            "la-session-dispute",
+            "la-session-draft",
+            "la-session-examples",
+            "la-session-live",
+            "la-session-maintenance",
+            "la-session-record",
+            "la-session-review",
+            "la-session-timing",
+            "la-use-cache",
+            "la-use-config",
+            "la-use-dashboard",
+            "la-use-fixes",
+            "la-use-run",
+            "la-verify-labels",
+            "la-verify-optimize",
+            "la-verify-overlap",
+            "la-verify-replay",
+            "la-verify-review",
+            "la-verify-score"
+          ]
+        }
+      ],
+      "review": [],
+      "leads": [],
+      "recorded": false
+    },
+    {
+      "name": "compare",
+      "rules": 37,
+      "instructions": 32,
+      "expected": true,
+      "invited": true,
+      "batches": [
+        {
+          "key": "116f7e81d79e45ec",
+          "bytes": 4012,
+          "phase": "other"
+        },
+        {
+          "key": "53b9c6f07e2a0fdd",
+          "bytes": 41648,
+          "phase": "joint",
+          "ids": [
+            "la-files-candidate",
+            "la-files-capture",
+            "la-files-discovery",
+            "la-files-draft",
+            "la-files-media",
+            "la-files-scope",
+            "la-files-select",
+            "la-files-shell",
+            "la-files-structure",
+            "la-history-consent",
+            "la-history-context",
+            "la-history-corroborate",
+            "la-history-discovery",
+            "la-session-dispute",
+            "la-session-draft",
+            "la-session-examples",
+            "la-session-live",
+            "la-session-maintenance",
+            "la-session-record",
+            "la-session-review",
+            "la-session-timing",
+            "la-use-cache",
+            "la-use-config",
+            "la-use-dashboard",
+            "la-use-fixes",
+            "la-use-run",
+            "la-verify-labels",
+            "la-verify-optimize",
+            "la-verify-overlap",
+            "la-verify-replay",
+            "la-verify-review",
+            "la-verify-score"
+          ]
+        }
+      ],
+      "review": [],
+      "leads": [],
+      "recorded": false
+    },
+    {
+      "name": "interval",
+      "rules": 37,
+      "instructions": 32,
+      "expected": true,
+      "invited": true,
+      "batches": [
+        {
+          "key": "65addcdc3c0d8758",
+          "bytes": 41565,
+          "phase": "joint",
+          "ids": [
+            "la-files-candidate",
+            "la-files-capture",
+            "la-files-discovery",
+            "la-files-draft",
+            "la-files-media",
+            "la-files-scope",
+            "la-files-select",
+            "la-files-shell",
+            "la-files-structure",
+            "la-history-consent",
+            "la-history-context",
+            "la-history-corroborate",
+            "la-history-discovery",
+            "la-session-dispute",
+            "la-session-draft",
+            "la-session-examples",
+            "la-session-live",
+            "la-session-maintenance",
+            "la-session-record",
+            "la-session-review",
+            "la-session-timing",
+            "la-use-cache",
+            "la-use-config",
+            "la-use-dashboard",
+            "la-use-fixes",
+            "la-use-run",
+            "la-verify-labels",
+            "la-verify-optimize",
+            "la-verify-overlap",
+            "la-verify-replay",
+            "la-verify-review",
+            "la-verify-score"
+          ]
+        },
+        {
+          "key": "6d67be87278a9cec",
+          "bytes": 3929,
+          "phase": "other"
+        },
+        {
+          "key": "f3fc85e24d2dba22",
+          "bytes": 58780,
+          "phase": "other"
+        }
+      ],
+      "review": [],
+      "leads": [],
+      "recorded": false
+    },
+    {
+      "name": "hello",
+      "rules": 37,
+      "instructions": 32,
+      "expected": false,
+      "invited": false,
+      "batches": [
+        {
+          "key": "187a09fb8d148f1c",
+          "bytes": 3872,
+          "phase": "other"
+        }
+      ],
+      "review": [],
+      "leads": [],
+      "recorded": false
+    },
+    {
+      "name": "refuse",
+      "rules": 37,
+      "instructions": 32,
+      "expected": false,
+      "invited": false,
+      "batches": [
+        {
+          "key": "2f489442cf9ae6c9",
+          "bytes": 3974,
+          "phase": "other"
+        }
+      ],
+      "review": [],
+      "leads": [],
+      "recorded": false
+    },
+    {
+      "name": "fields",
+      "rules": 37,
+      "instructions": 32,
+      "expected": true,
+      "invited": true,
+      "batches": [
+        {
+          "key": "1d196859ee7b2f9f",
+          "bytes": 41729,
+          "phase": "joint",
+          "ids": [
+            "la-files-candidate",
+            "la-files-capture",
+            "la-files-discovery",
+            "la-files-draft",
+            "la-files-media",
+            "la-files-scope",
+            "la-files-select",
+            "la-files-shell",
+            "la-files-structure",
+            "la-history-consent",
+            "la-history-context",
+            "la-history-corroborate",
+            "la-history-discovery",
+            "la-session-dispute",
+            "la-session-draft",
+            "la-session-examples",
+            "la-session-live",
+            "la-session-maintenance",
+            "la-session-record",
+            "la-session-review",
+            "la-session-timing",
+            "la-use-cache",
+            "la-use-config",
+            "la-use-dashboard",
+            "la-use-fixes",
+            "la-use-run",
+            "la-verify-labels",
+            "la-verify-optimize",
+            "la-verify-overlap",
+            "la-verify-replay",
+            "la-verify-review",
+            "la-verify-score"
+          ]
+        },
+        {
+          "key": "8ad8af9a6b0a058c",
+          "bytes": 42264,
+          "phase": "other",
+          "ids": [
+            "la-files-candidate",
+            "la-files-capture",
+            "la-files-discovery",
+            "la-files-draft",
+            "la-files-media",
+            "la-files-scope",
+            "la-files-select",
+            "la-files-shell",
+            "la-files-structure",
+            "la-history-consent",
+            "la-history-context",
+            "la-history-corroborate",
+            "la-history-discovery",
+            "la-session-dispute",
+            "la-session-draft",
+            "la-session-examples",
+            "la-session-live",
+            "la-session-maintenance",
+            "la-session-record",
+            "la-session-review",
+            "la-session-timing",
+            "la-use-cache",
+            "la-use-config",
+            "la-use-dashboard",
+            "la-use-fixes",
+            "la-use-run",
+            "la-verify-labels",
+            "la-verify-optimize",
+            "la-verify-overlap",
+            "la-verify-replay",
+            "la-verify-review",
+            "la-verify-score"
+          ]
+        },
+        {
+          "key": "e1e557e0a3afee20",
+          "bytes": 4093,
+          "phase": "other"
+        }
+      ],
+      "review": [],
+      "leads": [],
+      "recorded": false
+    },
+    {
+      "name": "covered",
+      "rules": 55,
+      "instructions": 50,
+      "expected": false,
+      "invited": false,
+      "batches": [
+        {
+          "key": "00b6c41a4a22cfad",
+          "bytes": 38050,
+          "phase": "related",
+          "ids": [
+            "a-locale-0",
+            "a-locale-1",
+            "a-locale-10",
+            "a-locale-11",
+            "a-locale-12",
+            "a-locale-13",
+            "a-locale-14",
+            "a-locale-15"
+          ]
+        },
+        {
+          "key": "116f7e81d79e45ec",
+          "bytes": 4012,
+          "phase": "other"
+        },
+        {
+          "key": "42621bafce8b64ab",
+          "bytes": 10255,
+          "phase": "joint",
+          "ids": [
+            "aa-measure",
+            "la-files-candidate",
+            "la-session-maintenance",
+            "la-session-timing",
+            "la-use-config",
+            "la-use-dashboard",
+            "la-use-fixes",
+            "la-verify-optimize",
+            "la-verify-score",
+            "zz-challenge"
+          ]
+        },
+        {
+          "key": "7a1a29a203dc6154",
+          "bytes": 25520,
+          "phase": "related",
+          "ids": [
+            "aa-measure",
+            "la-files-candidate",
+            "la-files-capture",
+            "la-files-discovery",
+            "la-files-draft",
+            "la-files-media",
+            "la-files-scope",
+            "la-files-select",
+            "la-files-shell",
+            "la-files-structure",
+            "la-history-consent",
+            "la-history-context",
+            "la-history-corroborate",
+            "la-history-discovery",
+            "la-session-dispute",
+            "la-session-draft"
+          ]
+        },
+        {
+          "key": "9f89f65697c5e1bf",
+          "bytes": 26652,
+          "phase": "related",
+          "ids": [
+            "la-session-examples",
+            "la-session-live",
+            "la-session-maintenance",
+            "la-session-record",
+            "la-session-review",
+            "la-session-timing",
+            "la-use-cache",
+            "la-use-config",
+            "la-use-dashboard",
+            "la-use-fixes",
+            "la-use-run",
+            "la-verify-labels",
+            "la-verify-optimize",
+            "la-verify-overlap",
+            "la-verify-replay",
+            "la-verify-review"
+          ]
+        },
+        {
+          "key": "c0be02d87ddb6c42",
+          "bytes": 2284,
+          "phase": "related",
+          "ids": [
+            "la-verify-score",
+            "zz-challenge"
+          ]
+        },
+        {
+          "key": "c9b3841c5b8c0e59",
+          "bytes": 38051,
+          "phase": "related",
+          "ids": [
+            "a-locale-2",
+            "a-locale-3",
+            "a-locale-4",
+            "a-locale-5",
+            "a-locale-6",
+            "a-locale-7",
+            "a-locale-8",
+            "a-locale-9"
+          ]
+        }
+      ],
+      "review": [],
+      "leads": [],
+      "recorded": false
+    },
+    {
+      "name": "mixed",
+      "rules": 55,
+      "instructions": 50,
+      "expected": true,
+      "invited": true,
+      "batches": [
+        {
+          "key": "08a25a90fa302fd1",
+          "bytes": 2140,
+          "phase": "overlap",
+          "ids": [
+            "la-verify-score",
+            "zz-challenge"
+          ]
+        },
+        {
+          "key": "193b8d0b30439f9b",
+          "bytes": 24789,
+          "phase": "overlap",
+          "ids": [
+            "aa-measure",
+            "la-files-candidate",
+            "la-files-capture",
+            "la-files-discovery",
+            "la-files-draft",
+            "la-files-media",
+            "la-files-scope",
+            "la-files-select",
+            "la-files-shell",
+            "la-files-structure",
+            "la-history-consent",
+            "la-history-context",
+            "la-history-corroborate",
+            "la-history-discovery",
+            "la-session-dispute",
+            "la-session-draft"
+          ]
+        },
+        {
+          "key": "2053462a3876f347",
+          "bytes": 24802,
+          "phase": "overlap",
+          "ids": [
+            "aa-measure",
+            "la-files-candidate",
+            "la-files-capture",
+            "la-files-discovery",
+            "la-files-draft",
+            "la-files-media",
+            "la-files-scope",
+            "la-files-select",
+            "la-files-shell",
+            "la-files-structure",
+            "la-history-consent",
+            "la-history-context",
+            "la-history-corroborate",
+            "la-history-discovery",
+            "la-session-dispute",
+            "la-session-draft"
+          ]
+        },
+        {
+          "key": "24345f303d5aee74",
+          "bytes": 2343,
+          "phase": "related",
+          "ids": [
+            "la-verify-score",
+            "zz-challenge"
+          ]
+        },
+        {
+          "key": "2f3df91d6304cbd7",
+          "bytes": 5109,
+          "phase": "joint",
+          "ids": [
+            "aa-measure",
+            "la-files-candidate",
+            "la-session-maintenance",
+            "la-verify-score",
+            "zz-challenge"
+          ]
+        },
+        {
+          "key": "507333191467b4ef",
+          "bytes": 1624,
+          "phase": "other"
+        },
+        {
+          "key": "5141f5a3f8608f0b",
+          "bytes": 24825,
+          "phase": "overlap",
+          "ids": [
+            "aa-measure",
+            "la-files-candidate",
+            "la-files-capture",
+            "la-files-discovery",
+            "la-files-draft",
+            "la-files-media",
+            "la-files-scope",
+            "la-files-select",
+            "la-files-shell",
+            "la-files-structure",
+            "la-history-consent",
+            "la-history-context",
+            "la-history-corroborate",
+            "la-history-discovery",
+            "la-session-dispute",
+            "la-session-draft"
+          ]
+        },
+        {
+          "key": "526e5996430b389e",
+          "bytes": 2163,
+          "phase": "overlap",
+          "ids": [
+            "la-verify-score",
+            "zz-challenge"
+          ]
+        },
+        {
+          "key": "536b46a0df893fa2",
+          "bytes": 37684,
+          "phase": "overlap",
+          "ids": [
+            "a-locale-2",
+            "a-locale-3",
+            "a-locale-4",
+            "a-locale-5",
+            "a-locale-6",
+            "a-locale-7",
+            "a-locale-8",
+            "a-locale-9"
+          ]
+        },
+        {
+          "key": "575f36e78acc7820",
+          "bytes": 25579,
+          "phase": "related",
+          "ids": [
+            "aa-measure",
+            "la-files-candidate",
+            "la-files-capture",
+            "la-files-discovery",
+            "la-files-draft",
+            "la-files-media",
+            "la-files-scope",
+            "la-files-select",
+            "la-files-shell",
+            "la-files-structure",
+            "la-history-consent",
+            "la-history-context",
+            "la-history-corroborate",
+            "la-history-discovery",
+            "la-session-dispute",
+            "la-session-draft"
+          ]
+        },
+        {
+          "key": "58d8d15c87545e8a",
+          "bytes": 1804,
+          "phase": "other"
+        },
+        {
+          "key": "5f03a28cb39070c5",
+          "bytes": 2127,
+          "phase": "overlap",
+          "ids": [
+            "la-verify-score",
+            "zz-challenge"
+          ]
+        },
+        {
+          "key": "68d5f6714e23db76",
+          "bytes": 38110,
+          "phase": "related",
+          "ids": [
+            "a-locale-2",
+            "a-locale-3",
+            "a-locale-4",
+            "a-locale-5",
+            "a-locale-6",
+            "a-locale-7",
+            "a-locale-8",
+            "a-locale-9"
+          ]
+        },
+        {
+          "key": "6ae61f0d6b2e520a",
+          "bytes": 764,
+          "phase": "other"
+        },
+        {
+          "key": "6fe1cfd7c1e1d2ca",
+          "bytes": 38109,
+          "phase": "related",
+          "ids": [
+            "a-locale-0",
+            "a-locale-1",
+            "a-locale-10",
+            "a-locale-11",
+            "a-locale-12",
+            "a-locale-13",
+            "a-locale-14",
+            "a-locale-15"
+          ]
+        },
+        {
+          "key": "87603057c3533f88",
+          "bytes": 37647,
+          "phase": "overlap",
+          "ids": [
+            "a-locale-0",
+            "a-locale-1",
+            "a-locale-10",
+            "a-locale-11",
+            "a-locale-12",
+            "a-locale-13",
+            "a-locale-14",
+            "a-locale-15"
+          ]
+        },
+        {
+          "key": "8998aa430e2c66d0",
+          "bytes": 4071,
+          "phase": "other"
+        },
+        {
+          "key": "8be9d1f280aee5ae",
+          "bytes": 37683,
+          "phase": "overlap",
+          "ids": [
+            "a-locale-0",
+            "a-locale-1",
+            "a-locale-10",
+            "a-locale-11",
+            "a-locale-12",
+            "a-locale-13",
+            "a-locale-14",
+            "a-locale-15"
+          ]
+        },
+        {
+          "key": "9d03f6251dbb38ea",
+          "bytes": 37661,
+          "phase": "overlap",
+          "ids": [
+            "a-locale-2",
+            "a-locale-3",
+            "a-locale-4",
+            "a-locale-5",
+            "a-locale-6",
+            "a-locale-7",
+            "a-locale-8",
+            "a-locale-9"
+          ]
+        },
+        {
+          "key": "9d47b76044c1e2d1",
+          "bytes": 37660,
+          "phase": "overlap",
+          "ids": [
+            "a-locale-0",
+            "a-locale-1",
+            "a-locale-10",
+            "a-locale-11",
+            "a-locale-12",
+            "a-locale-13",
+            "a-locale-14",
+            "a-locale-15"
+          ]
+        },
+        {
+          "key": "adb52ff15ff5f7d0",
+          "bytes": 25921,
+          "phase": "overlap",
+          "ids": [
+            "la-session-examples",
+            "la-session-live",
+            "la-session-maintenance",
+            "la-session-record",
+            "la-session-review",
+            "la-session-timing",
+            "la-use-cache",
+            "la-use-config",
+            "la-use-dashboard",
+            "la-use-fixes",
+            "la-use-run",
+            "la-verify-labels",
+            "la-verify-optimize",
+            "la-verify-overlap",
+            "la-verify-replay",
+            "la-verify-review"
+          ]
+        },
+        {
+          "key": "b193735a26212da0",
+          "bytes": 1827,
+          "phase": "other"
+        },
+        {
+          "key": "b9a363f1562a3bce",
+          "bytes": 25957,
+          "phase": "overlap",
+          "ids": [
+            "la-session-examples",
+            "la-session-live",
+            "la-session-maintenance",
+            "la-session-record",
+            "la-session-review",
+            "la-session-timing",
+            "la-use-cache",
+            "la-use-config",
+            "la-use-dashboard",
+            "la-use-fixes",
+            "la-use-run",
+            "la-verify-labels",
+            "la-verify-optimize",
+            "la-verify-overlap",
+            "la-verify-replay",
+            "la-verify-review"
+          ]
+        },
+        {
+          "key": "c3ad600d9ddedd5a",
+          "bytes": 37648,
+          "phase": "overlap",
+          "ids": [
+            "a-locale-2",
+            "a-locale-3",
+            "a-locale-4",
+            "a-locale-5",
+            "a-locale-6",
+            "a-locale-7",
+            "a-locale-8",
+            "a-locale-9"
+          ]
+        },
+        {
+          "key": "d2209e445e3071c6",
+          "bytes": 746,
+          "phase": "other"
+        },
+        {
+          "key": "d2209e445e3071c6",
+          "bytes": 746,
+          "phase": "other"
+        },
+        {
+          "key": "d2209e445e3071c6",
+          "bytes": 746,
+          "phase": "other"
+        },
+        {
+          "key": "d37c1b2b3fb42d90",
+          "bytes": 1791,
+          "phase": "other"
+        },
+        {
+          "key": "ee9554182c0d3016",
+          "bytes": 26711,
+          "phase": "related",
+          "ids": [
+            "la-session-examples",
+            "la-session-live",
+            "la-session-maintenance",
+            "la-session-record",
+            "la-session-review",
+            "la-session-timing",
+            "la-use-cache",
+            "la-use-config",
+            "la-use-dashboard",
+            "la-use-fixes",
+            "la-use-run",
+            "la-verify-labels",
+            "la-verify-optimize",
+            "la-verify-overlap",
+            "la-verify-replay",
+            "la-verify-review"
+          ]
+        },
+        {
+          "key": "f5e36bfa7c3f8bcd",
+          "bytes": 25934,
+          "phase": "overlap",
+          "ids": [
+            "la-session-examples",
+            "la-session-live",
+            "la-session-maintenance",
+            "la-session-record",
+            "la-session-review",
+            "la-session-timing",
+            "la-use-cache",
+            "la-use-config",
+            "la-use-dashboard",
+            "la-use-fixes",
+            "la-use-run",
+            "la-verify-labels",
+            "la-verify-optimize",
+            "la-verify-overlap",
+            "la-verify-replay",
+            "la-verify-review"
+          ]
+        }
+      ],
+      "review": [
+        "aa-measure",
+        "la-files-candidate",
+        "la-history-context",
+        "la-history-corroborate",
+        "la-session-draft",
+        "zz-challenge"
+      ],
+      "leads": [
+        "timing-interval"
+      ],
+      "recorded": true
+    }
+  ],
+  "faults": [
+    {
+      "mode": "missing",
+      "joint": false,
+      "offered": false
+    },
+    {
+      "mode": "uncertain",
+      "joint": false,
+      "offered": false
+    },
+    {
+      "mode": "overflow",
+      "joint": false,
+      "offered": false
+    }
+  ]
+}

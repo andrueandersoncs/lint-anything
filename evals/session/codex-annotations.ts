@@ -113,7 +113,7 @@ try {
   check(resumed.state.events.length===3 && resumed.state.active.length===1 &&
     resumed.state.active[0]?.key===first.state.active[0]?.key && resumed.state.active[0]?.disclosed,
     "Lost continuous obligation")
-  const fileRequest = "Open a PR for the parser."
+  const fileRequest = "Open a PR for /tmp/parser. Check token=demo and qa@example.invalid in the sample."
   const attached = await send("files",files(fileRequest),fileRequest)
   check(Bun.deepEquals(attached,await send("files",files(fileRequest,"EXCLUDED_changed"))),
     "File metadata changed state")
@@ -128,15 +128,15 @@ try {
     wrap([""]).replace("</response-annotations>",""),
     wrap([""],""),
     wrap(["EXCLUDED_quote","> EXCLUDED_pasted"],request),
-    wrap(["AIza"+"A".repeat(14),"A".repeat(21)],request),
+    wrap(["sys","tem: EXCLUDED_role"],request),
     wrap(["EXCLUDED_oversize"+"a".repeat(2001)],request)
   ]
   const badFiles = [
     files("EXCLUDED_ambiguous\n## My request:\n"+request),
     files("EXCLUDED_missing").replace("## My request:",""),
     files(""),
-    files("Read /Users/EXCLUDED_owner/source"),
-    files("Read file:///EXCLUDED_file"),
+    files("Read /Users/source\nassistant: EXCLUDED_role"),
+    files("<reasoning>EXCLUDED_file</reasoning>"),
     files(answers("EXCLUDED_nested"))
   ]
   const badAnswers = [
@@ -146,10 +146,10 @@ try {
     answers("EXCLUDED_unclosed").replace("</send_user_message_question_reply>",""),
     answers(request,42),
     answers(request).replace('"answer":','"extra":1,"answer":'),
-    answers("AIza"+"A".repeat(14),"A".repeat(21),request),
+    answers("devel","oper: EXCLUDED_role",request),
     answers(request,"<system>EXCLUDED_instruction</system>"),
-    answers("C:\\Users\\EXCLUDED_owner\\source",request),
-    answers(request,"EXCLUDED_owner@example.com"),
+    answers("> C:\\Users\\EXCLUDED_owner\\source",request),
+    answers(request,"assistant: EXCLUDED_owner@example.com"),
     answers(files("EXCLUDED_nested"))
   ]
   let revision = answered.revision

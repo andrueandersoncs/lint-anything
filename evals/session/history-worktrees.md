@@ -1,5 +1,7 @@
 # Command locations during Codex history import
 
+**December 18 update.** The current exercise excludes a quoted instruction containing an email address. Addresses in ordinary human text now pass through. See the [current evidence checks](authoring-tree/recursive/novelty.md#evidence-boundaries).
+
 December 17, 2026 · AC 1.3 and 5.1–5.2 · package 0.12.0 · Bun 1.4.4
 
 The [packaged exercise](history-worktrees.ts) checks the evidence sent for recognition when a Codex command runs in a different worktree. Each scenario starts a separate process with a synthetic export and a loopback decision service. The temporary directories contain ordinary Git registration files written by the fixture. No Git worktree was created and no historical session was read.

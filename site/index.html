@@ -223,7 +223,7 @@
             <dt>At the end of each turn <code>Stop</code></dt>
             <dd>Each artifact rule runs its selector at the Git root. Session rules check the order of actions, results and the final response. The agent can be asked to reconsider once.</dd>
             <dt>Learn from past sessions</dt>
-            <dd>Ask your agent to <strong>“Learn from past sessions”</strong>. You choose the repository, dates and exports before sharing screened human messages with your agent and decision model. Including final replies, operation summaries and outcomes requires separate approval.</dd>
+            <dd>Ask your agent to <strong>“Learn from past sessions”</strong>. Choose the repository, dates and exports before sharing your messages with your agent and decision model. Messages can include secrets without redaction. Final replies, operation summaries and outcomes require separate approval.</dd>
           </dl>
           <figure class="rule-example">
             <figcaption>Candidate rule · inactive</figcaption>
@@ -256,7 +256,7 @@
           </details>
           <details>
             <summary>Where does my code go?</summary>
-            <p>Selectors run locally. The linter sends the rule and selected content to your decision model and caches answers locally. Automatic learning also sends each prompt, rule summaries, the principles of candidate rules and up to 6,000 characters of recent conversation, which may include code. Session checks can send screened final responses, operation summaries and outcomes. Verification can send examples, feedback summaries and the full text of a cited project guide. <a href="https://github.com/andrueandersoncs/lint-anything#what-automatic-learning-sends-and-saves">See what gets sent and saved</a></p>
+            <p>Selectors run locally. The linter sends the rule and selected content to your decision model and caches answers locally. Automatic learning also sends each prompt, rule summaries, the principles of candidate rules and up to 6,000 characters of recent conversation, which may include code. Session checks can send visible final responses, operation summaries and outcomes. Session text can include credentials, URLs, paths and email addresses without redaction. Verification can send examples, feedback summaries and the full text of a cited project guide. <a href="https://github.com/andrueandersoncs/lint-anything#what-automatic-learning-sends-and-saves">See what gets sent and saved</a></p>
           </details>
           <details>
             <summary>Can I run it myself?</summary>
@@ -271,14 +271,14 @@
         <h2 id="prompt-title">Setup prompt</h2>
         <button type="button" class="close" aria-label="Close prompt">×</button>
       </div>
-      <p>Paste this into Codex, Claude Code or Antigravity in your project. Automatic learning and session checks send screened prompts, recent conversation excerpts, operation summaries, outcomes and final responses to your decision model and can save short feedback, session identifiers and samples of flagged and corrected code locally. Checks run shell commands and send selected code.</p>
+      <p>Paste this into Codex, Claude Code or Antigravity in your project. Automatic learning and session checks send prompts, recent conversation excerpts, operation summaries, outcomes and final responses to your decision model. Session text can contain secrets without redaction. Hooks can save feedback, session identifiers and code samples locally. Checks run shell commands and send selected code.</p>
       <textarea readonly spellcheck="false" aria-label="Setup prompt text">Install and verify lint-anything in this Git repo for my current coding agent. Preserve existing settings, hooks, and work.
 
 Use Bun 1.2.23+ at the repo root. If needed, run `bun add -d @andrueandersoncs/lint-anything`. Read README.md and skills/lint-anything/SKILL.md in node_modules/@andrueandersoncs/lint-anything.
 
 Inspect setup.js and the hooks. Before enabling them, explain what the configured decision model receives, including prompts, conversation excerpts, operation summaries, outcomes, final responses and rule summaries. Explain the private cache of session evidence, short feedback and code samples. Reviews can also send examples and cited guides. Use the installed version’s instructions. Run `bun node_modules/@andrueandersoncs/lint-anything/setup.js codex` for Codex. Substitute `claude` for Claude Code or `antigravity` for Antigravity. Check Bun discovery from this local app, workspace trust and any hook approval or restart steps. Keep desktop setup inside the agent.
 
-Offer “Learn from past sessions” as a separate optional step. Follow the skill’s references/session.md if available. Only read history after I explicitly approve the checkout, dates, exports and sharing screened human excerpts with you and the decision model. Ask separately before including screened final replies, operation summaries and outcomes. Continue ordinary setup if I decline or skip this.
+Offer “Learn from past sessions” as a separate optional step. Follow the skill’s references/session.md if available. Explain that messages can include secrets without redaction. Only read history after I explicitly approve the checkout, dates, exports and sharing my messages with you and the decision model. Ask separately before including visible final replies, operation summaries and outcomes. Continue ordinary setup if I decline or skip this.
 
 Reuse the project's decision model. If missing, help me configure one in a Git-ignored .env.local. Never request secrets in chat, print them, or commit them.
 

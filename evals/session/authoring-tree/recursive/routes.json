@@ -1,0 +1,446 @@
+{
+  "private-viewer": {
+    "sent": [
+      "la-use-dashboard",
+      "la-use-run"
+    ],
+    "matched": [
+      "la-use-dashboard",
+      "la-use-run"
+    ]
+  },
+  "trace-followup": {
+    "sent": [
+      "la-use-dashboard"
+    ],
+    "matched": [
+      "la-use-dashboard"
+    ]
+  },
+  "nested-checkout": {
+    "sent": [
+      "la-use-cache",
+      "la-use-config",
+      "la-use-run"
+    ],
+    "matched": [
+      "la-use-cache",
+      "la-use-config",
+      "la-use-run"
+    ]
+  },
+  "fresh-bill": {
+    "sent": [
+      "la-use-cache",
+      "la-use-run"
+    ],
+    "matched": [
+      "la-use-cache",
+      "la-use-run"
+    ]
+  },
+  "green-with-notices": {
+    "sent": [
+      "la-use-run"
+    ],
+    "matched": [
+      "la-use-run"
+    ]
+  },
+  "one-check-token": {
+    "sent": [
+      "la-session-record",
+      "la-use-fixes"
+    ],
+    "matched": [
+      "la-session-record",
+      "la-use-fixes"
+    ]
+  },
+  "guide-shortlist": {
+    "sent": [
+      "la-files-discovery",
+      "la-files-draft",
+      "la-session-draft"
+    ],
+    "matched": [
+      "la-files-discovery",
+      "la-files-draft",
+      "la-session-draft"
+    ]
+  },
+  "first-discovery": {
+    "sent": [
+      "la-files-discovery",
+      "la-files-draft",
+      "la-session-draft"
+    ],
+    "matched": [
+      "la-files-discovery",
+      "la-files-draft",
+      "la-session-draft",
+      "la-session-examples",
+      "la-session-timing"
+    ]
+  },
+  "expiry-item": {
+    "sent": [
+      "la-files-select"
+    ],
+    "matched": [
+      "la-files-select"
+    ]
+  },
+  "vanishing-matches": {
+    "sent": [
+      "la-files-select",
+      "la-files-shell",
+      "la-verify-optimize"
+    ],
+    "matched": [
+      "la-files-select",
+      "la-files-shell",
+      "la-verify-optimize"
+    ]
+  },
+  "mixed-worker": {
+    "sent": [
+      "la-files-draft",
+      "la-session-draft"
+    ],
+    "matched": [
+      "la-files-draft",
+      "la-session-draft"
+    ]
+  },
+  "fixture-shape": {
+    "sent": [
+      "la-verify-optimize"
+    ],
+    "matched": [
+      "la-verify-optimize"
+    ]
+  },
+  "label-disagreement": {
+    "sent": [
+      "la-session-examples",
+      "la-verify-labels"
+    ],
+    "matched": [
+      "la-session-examples",
+      "la-verify-labels"
+    ]
+  },
+  "one-decision": {
+    "sent": [],
+    "matched": []
+  },
+  "merge-regression": {
+    "sent": [
+      "la-files-capture",
+      "la-use-run"
+    ],
+    "matched": [
+      "la-files-capture",
+      "la-use-run"
+    ]
+  },
+  "warning-overlap": {
+    "sent": [
+      "la-files-capture",
+      "la-files-draft",
+      "la-files-select"
+    ],
+    "matched": [
+      "la-files-capture",
+      "la-files-draft",
+      "la-files-select",
+      "la-session-dispute",
+      "la-session-draft",
+      "la-session-examples",
+      "la-verify-optimize"
+    ]
+  },
+  "inferred-boundary": {
+    "sent": [
+      "la-files-candidate",
+      "la-files-capture",
+      "la-files-draft"
+    ],
+    "matched": [
+      "la-files-candidate",
+      "la-files-capture",
+      "la-files-draft",
+      "la-files-scope",
+      "la-session-live",
+      "la-session-record",
+      "la-session-timing"
+    ]
+  },
+  "second-export": {
+    "sent": [
+      "la-files-candidate",
+      "la-files-capture",
+      "la-files-draft"
+    ],
+    "matched": [
+      "la-files-candidate",
+      "la-files-capture",
+      "la-files-draft",
+      "la-history-corroborate",
+      "la-session-draft",
+      "la-session-examples",
+      "la-session-maintenance",
+      "la-session-record"
+    ]
+  },
+  "two-methods": {
+    "sent": [
+      "la-session-examples",
+      "la-session-live"
+    ],
+    "matched": [
+      "la-session-examples",
+      "la-session-live",
+      "la-session-timing"
+    ]
+  },
+  "session-objection": {
+    "sent": [
+      "la-files-candidate",
+      "la-session-live"
+    ],
+    "matched": [
+      "la-files-candidate",
+      "la-session-live",
+      "la-session-record"
+    ]
+  },
+  "route-replacement": {
+    "sent": [
+      "la-files-scope"
+    ],
+    "matched": [
+      "la-files-scope"
+    ]
+  },
+  "history-opt-in": {
+    "sent": [
+      "la-history-consent",
+      "la-session-record"
+    ],
+    "matched": [
+      "la-history-consent",
+      "la-session-record"
+    ]
+  },
+  "worktree-discovery": {
+    "sent": [
+      "la-files-discovery",
+      "la-history-discovery"
+    ],
+    "matched": [
+      "la-files-discovery",
+      "la-history-discovery"
+    ]
+  },
+  "copied-seed": {
+    "sent": [
+      "la-history-corroborate",
+      "la-session-record"
+    ],
+    "matched": [
+      "la-history-corroborate",
+      "la-session-record"
+    ]
+  },
+  "control-1": {
+    "sent": [],
+    "matched": []
+  },
+  "control-2": {
+    "sent": [],
+    "matched": []
+  },
+  "control-3": {
+    "sent": [],
+    "matched": []
+  },
+  "control-4": {
+    "sent": [],
+    "matched": []
+  },
+  "control-5": {
+    "sent": [],
+    "matched": []
+  },
+  "control-6": {
+    "sent": [],
+    "matched": []
+  },
+  "control-7": {
+    "sent": [],
+    "matched": []
+  },
+  "control-8": {
+    "sent": [],
+    "matched": []
+  },
+  "control-9": {
+    "sent": [],
+    "matched": []
+  },
+  "control-10": {
+    "sent": [],
+    "matched": []
+  },
+  "control-11": {
+    "sent": [],
+    "matched": []
+  },
+  "control-12": {
+    "sent": [],
+    "matched": []
+  },
+  "control-13": {
+    "sent": [],
+    "matched": []
+  },
+  "control-14": {
+    "sent": [],
+    "matched": []
+  },
+  "control-15": {
+    "sent": [],
+    "matched": []
+  },
+  "control-16": {
+    "sent": [],
+    "matched": []
+  },
+  "control-17": {
+    "sent": [],
+    "matched": []
+  },
+  "control-18": {
+    "sent": [],
+    "matched": []
+  },
+  "control-19": {
+    "sent": [],
+    "matched": []
+  },
+  "control-20": {
+    "sent": [],
+    "matched": []
+  },
+  "checkout-screenshots": {
+    "sent": [
+      "la-files-media",
+      "la-files-select"
+    ],
+    "matched": [
+      "la-files-media",
+      "la-files-select"
+    ]
+  },
+  "localization-scope": {
+    "sent": [
+      "la-files-draft",
+      "la-files-scope",
+      "la-files-select"
+    ],
+    "matched": [
+      "la-files-draft",
+      "la-files-scope",
+      "la-files-select",
+      "la-session-draft",
+      "la-session-examples",
+      "la-session-timing"
+    ]
+  },
+  "function-context": {
+    "sent": [
+      "la-files-select",
+      "la-files-structure",
+      "la-use-config"
+    ],
+    "matched": [
+      "la-files-select",
+      "la-files-structure",
+      "la-use-config"
+    ]
+  },
+  "annotation-evidence": {
+    "sent": [
+      "la-history-consent",
+      "la-history-context"
+    ],
+    "matched": [
+      "la-history-consent",
+      "la-history-context"
+    ]
+  },
+  "incident-waiver": {
+    "sent": [],
+    "matched": []
+  },
+  "migration-replies": {
+    "sent": [
+      "la-session-draft"
+    ],
+    "matched": [
+      "la-session-draft"
+    ]
+  },
+  "denied-publication": {
+    "sent": [
+      "la-session-draft",
+      "la-session-examples",
+      "la-session-timing"
+    ],
+    "matched": [
+      "la-session-draft",
+      "la-session-examples",
+      "la-session-timing"
+    ]
+  },
+  "handoff-activation": {
+    "sent": [
+      "la-session-timing"
+    ],
+    "matched": [
+      "la-session-timing"
+    ]
+  },
+  "schema-prerequisite": {
+    "sent": [
+      "la-session-draft",
+      "la-session-timing"
+    ],
+    "matched": [
+      "la-session-draft",
+      "la-session-timing"
+    ]
+  },
+  "invoice-overlap": {
+    "sent": [
+      "la-session-maintenance",
+      "la-verify-overlap"
+    ],
+    "matched": [
+      "la-session-maintenance",
+      "la-verify-overlap"
+    ]
+  },
+  "first-install": {
+    "sent": [
+      "la-use-config",
+      "la-use-run"
+    ],
+    "matched": [
+      "la-use-config",
+      "la-use-run"
+    ]
+  }
+}

@@ -330,7 +330,7 @@ function branches(steps, checks) {
   return list
 }
 
-function questionsFor(event, id, open, enforcement) {
+function questionsFor(event, id, open, enforcement, condition) {
   const checks = []
   for (const [b, ask] of models(event).entries()) {
     if (!isSession(ask)) continue
@@ -341,15 +341,18 @@ function questionsFor(event, id, open, enforcement) {
         score: ask.scores[q], show: () => open(b, q) })
     }
   }
-  const tree = enforcement?.length && branches(enforcement, new Map(checks.map(c => [c.item.instructions, c])))
+  const byQuestion = new Map(checks.map(c => [c.item.instructions, c]))
+  const entry = condition && branches([condition], byQuestion)
+  const tree = enforcement?.length && branches(enforcement, byQuestion)
   const render = c => button([el("span", "", c.title), code(score(c.score)),
     el("span", "", icon("right"))], c.show, "tr-check")
-  const rows = checks.filter(c => !c.linked && !(tree && c.guard)).map(render)
-  if (tree) {
-    rows.push(heading("Enforcement"), tree)
+  const rows = checks.filter(c => !c.linked && !((entry || tree) && c.guard)).map(render)
+  if (entry) rows.unshift(heading("Branch entry"), entry)
+  if (tree) rows.push(heading("Enforcement"), tree)
+  if (entry || tree) {
     // An earlier-event condition can consider many events and cite just one.
     const others = checks.filter(c => !c.linked && c.guard)
-    if (others.length) rows.push(expand("Other enforcement checks (" + others.length + ")", () => listBox(others, render)))
+    if (others.length) rows.push(expand("Other condition checks (" + others.length + ")", () => listBox(others, render)))
   }
   return rows
 }
@@ -567,7 +570,7 @@ export function graphView({ event, prior, records, node, onSelect, annotate, ope
     }
     if (rule?.body) summary.append(event.sent.includes(id) ? el("div", "tr-instruction", rule.body) :
       el("div", "tr-stack", heading("Instruction"), el("p", "tr-text", rule.body)))
-    const checks = questionsFor(event, id, openQuestions, g.enforcement)
+    const checks = questionsFor(event, id, openQuestions, g.enforcement, g.condition)
     if (checks.length) answers.append(el("div", "tr-checks", ...checks))
     if (project && g.applicable) answers.append(selectorDetails(event, project, openQuestions))
     else if (decision?.applicable && !project && event.kind !== "prompt" &&

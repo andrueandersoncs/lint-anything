@@ -53,7 +53,7 @@ const result = (cwd: string, type = "CommandExecution", at = 4) => row(at, {
     status:"completed", exit_code:0, aggregated_output:"EXCLUDED_output" }
 })
 const exchange = (cwd: string, target: string, outcome = target) => [
-  header(cwd), turn(cwd), human(1,"EXCLUDED_person@example.invalid"),
+  header(cwd), turn(cwd), human(1,"> EXCLUDED_person@example.invalid"),
   human(2,prompt), command(target), result(Bun.pathToFileURL(outcome + "/").href),
   row(5, { type:"agent_message", phase:"final_answer", message:"I checked the change." }), human(6,feedback)
 ]

@@ -6,17 +6,18 @@ import { discardPending } from "../timeline/activity.ts"
 import { recordSessions } from "../timeline/sessions.ts"
 import { incomplete } from "./engine.ts"
 import { assess, header, repeated } from "./assessment.ts"
-import { complete, normalize, respond } from "./hosts.ts"
+import { withCompatibility } from "./compatibility.ts"
+import { complete, normalize, observeHelper, respond } from "./hosts.ts"
 import { learn } from "./learning.ts"
 import { suggest } from "./maintenance.ts"
 import { withModel, type Ask } from "./model.ts"
 import { hash, loadRules } from "./rules.ts"
-import { clean, commit, receive, resume, type Delivery } from "./state.ts"
-import type { Decision, Hook, Host, Reply, Rule } from "./types.ts"
+import { clean, commit, receive, rememberStart, resume, type Delivery } from "./state.ts"
+import type { Decision, Guard, Hook, Host, Reply, Rule } from "./types.ts"
 
 export { assess, header }
 
-type Action = (hook: Hook) => Promise<(Reply & { artifactEvidence?: boolean }) | undefined>
+type Action = (hook: Hook) => Promise<(Reply & { artifactEvidence?: boolean; signal?: string }) | undefined>
 type ItemReport = { token?: string; review: boolean }
 type RecordItems = () => ItemReport | undefined
 export type ProjectLoader = (hook: Hook, rules: Rule[], standalone: boolean) => Promise<{
@@ -25,6 +26,14 @@ export type ProjectLoader = (hook: Hook, rules: Rule[], standalone: boolean) => 
   select: (leaves: Decision[]) => Promise<RecordItems>
 } | undefined>
 const join = (...parts: (string | undefined)[]) => parts.filter(Boolean).join("\n") || undefined
+
+function observesSignals(g?: Guard): boolean {
+  if (!g) return false
+  if ("any" in g) return g.any.some(observesSignals)
+  if ("all" in g) return g.all.some(observesSignals)
+  if ("after" in g) return observesSignals(g.after)
+  return "signal" in g
+}
 // Sessions have their own bounded checkout-private row. Persist one generation
 // of complete match batches only. Bump the format for a change to the request
 // encoding, packing, or interpretation of a score within the same release.
@@ -87,6 +96,7 @@ async function handle(hook: Hook, artifact?: Action, load?: ProjectLoader): Prom
     ])
     eventFields({ rules, offers: Number(!!result?.guidance) + Number(!!refactor) })
     trace("maintenance", { session: !!refactor, artifact: !!result?.guidance })
+    rememberStart(hook, [...(refactor ? ["session-maintenance"] : []), ...(result?.guidance ? ["artifact-maintenance"] : [])])
     return { guidance: join(result?.guidance, refactor) }
   }
   const delivery = hook.session ? receive(hook) : undefined
@@ -134,14 +144,30 @@ async function handle(hook: Hook, artifact?: Action, load?: ProjectLoader): Prom
   eventFields({ rules: graph })
   // A reached selector can use its existing 110s budget. All session
   // model calls, including routing, still share a five-second deadline.
-  const deadline = project ? AbortSignal.timeout(5000) : undefined
+  const deadline = AbortSignal.timeout(5000)
   // Capture the previous decision before the new assessment can replace it.
   const priorBlocks = prompt && current.prior.length && !incomplete(current.state.events)
     ? current.state.active.filter(op => !op.settled && op.intervention &&
       op.intervention.index === current.state.events.length - 2 &&
       op.intervention.stage === current.prior.at(-1)?.kind)
     : []
-  const [session, lesson, other] = await Promise.all([
+  const learning = prompt && rules ? withModel(ask =>
+    learn([...current.prior, event], current.session, rules, ask, current.id, priorBlocks), 5000, deadline).catch(() => unavailable("learning")) : undefined
+  const offers = Promise.all([learning, result]).then(([lesson, other]) => {
+    const suppress = lesson?.restricted || lesson?.guidance && !other?.artifactEvidence
+    const signals = lesson?.restricted ? [] : [...event?.signals ?? [],
+      ...(lesson?.signal ? [lesson.signal] : []), ...(!suppress && other?.signal ? [other.signal] : [])]
+    return { lesson, other, suppress, signals }
+  })
+  // Only branches that depend on hook observations must wait for detection.
+  // No instructions, evidence handles or generated tokens go into matching.
+  if (prompt && graph.some(rule => observesSignals(rule.when) || observesSignals(rule.enforce))) {
+    const { signals } = await offers
+    if (signals.length) event.signals = signals
+    else delete event.signals
+    if (tracing()) eventFields({ event: { ...event }, prefix: current.state.events.map(e => ({ ...e })) })
+  }
+  const [session, {lesson, other, suppress}] = await Promise.all([
     graph.length && (standalone || start?.text) ? withModel(async (ask, key) => {
       const cache = snapshot(current, key)
       const model = hash(key)
@@ -156,15 +182,14 @@ async function handle(hook: Hook, artifact?: Action, load?: ProjectLoader): Prom
         if (tracing()) trace("assessment", { state, questions, scores })
         return scores
       }
-      const result = await assess(hook, current, graph, observed, model, cache, undefined,
+      const compatible = key.includes("+") ? observed : withCompatibility(observed, model)
+      const result = await assess(hook, current, graph, compatible, model, cache, undefined,
         project && (async leaves => { recordItems = await project.select(leaves).catch(failed) }))
       if (cache && cache.matches.size && cache.matches.size <= limit)
         current.state.matches = { format, scores: Object.fromEntries(cache.matches) }
       return result
     }, project ? 116_000 : 5000, undefined, deadline).catch(() => project ? failed() : unavailable("assessment")) : undefined,
-    prompt && rules ? withModel(ask =>
-      learn([...current.prior, event], current.session, rules, ask, current.id, priorBlocks)).catch(() => unavailable("learning")) : undefined,
-    result
+    offers
   ])
   if (delivery && commit(delivery, session?.observations) === false) {
     eventFields({ decisions: session?.decisions, skipped: "Superseded by a later event" })
@@ -177,7 +202,6 @@ async function handle(hook: Hook, artifact?: Action, load?: ProjectLoader): Prom
   if (session) recordSessions(session.observations)
   // Accessing the artifact getter can issue a private source. Only read it
   // once and only when this delivery would actually include its output.
-  const suppress = lesson?.restricted || lesson?.guidance && !other?.artifactEvidence
   const artifactGuidance = suppress ? undefined : other?.guidance
   if (prompt) {
     eventFields({ offers: Number(!!lesson?.guidance) + Number(!!artifactGuidance) })
@@ -204,8 +228,9 @@ export async function runHook(channel: "prompt" | "tool" | "stop", artifact?: Ac
   // Account for input rejected before capture without retaining its contents.
   const receipt = beginTrace(host as Host, channel)
   let hook, registration
+  let raw: any
   try {
-    const raw = await Bun.stdin.json()
+    raw = await Bun.stdin.json()
     hook = normalize(raw, host as Host)
     if (receipt) registration = registrations(host).find(([name]) =>
       name === (host === "antigravity" ? raw?.hookEventName : raw?.hook_event_name))?.[0]
@@ -215,6 +240,7 @@ export async function runHook(channel: "prompt" | "tool" | "stop", artifact?: Ac
     hook.event?.kind === "stop" ? "stop" : "tool"
   if (!hook.canceled && channel !== expected) return discardTrace(receipt, "Wrong channel")
   await complete(hook)
+  observeHelper(hook, raw)
   const kind = hook.canceled ? "cancel" : hook.start ? "start" : hook.resume ? "resume" : hook.event?.kind ?? channel
   await capture(kind, async () => {
     if (tracing() && hook.event) eventFields({ event: clean(hook.event) })

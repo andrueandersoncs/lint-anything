@@ -1,4 +1,5 @@
 import type { Question } from "../src/decision-model.ts"
+import { compatible } from "./compatibility.ts"
 import { combine, fact, guardChecks, no, scored, yes, type EnforcementStep } from "./enforcement.ts"
 import type { Ask } from "./model.ts"
 import { hash, projectRoot, validate } from "./rules.ts"
@@ -16,6 +17,7 @@ export interface Match {
   source: "asked" | "reused" | "pruned" | "inherited" | "unavailable"
   reason?: string
   compatible?: number
+  condition?: EnforcementStep
   enforcement?: EnforcementStep[]
 }
 
@@ -80,6 +82,12 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
   while (matched.size < rules.length) {
     const level = rules.filter(rule => !matched.has(rule.id) && rule.parents?.every(p => matched.has(p)) !== false)
     const batches = new Map<string, Rule[]>()
+    // Reuse the same expression evaluator for branch entry and later enforcement.
+    // Only evaluate guards on reachable paths, with the complete ordered turn.
+    const guarded = level.filter(r => r.when && (!r.parents?.length ||
+      r.parents.some(id => !unavailable.has(id) && matched.get(id) !== false)))
+    const conditions = await guardChecks(guarded.map(r => ({ ...r, enforce: r.when })),
+      events, ask, options.thresholds?.match)
     for (const original of level) {
       const parents = original.parents?.filter(id => !unavailable.has(id)) ?? []
       const rule = parents.length === (original.parents?.length ?? 0) ? original : { ...original, parents }
@@ -91,7 +99,7 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
       }
       scopes.set(rule.id, ancestors)
       const excluded = parents.every(p => matched.get(p) === false)
-      const lostPath = missing && !gap && (rule.evidence?.includes("stop") || rule !== original && excluded)
+      const lostPath = rule !== original && excluded || missing && !gap && rule.evidence?.includes("stop")
       if (lostPath || gap && (rule.id === projectRoot || rule.project && (original.parents?.length || rule.match))) {
         unavailable.add(rule.id)
         matched.set(rule.id, undefined)
@@ -103,14 +111,22 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
         options.graph?.set(rule.id, { id: rule.id, source: "pruned", reason: "All parent paths excluded" })
         continue
       }
+      const condition = conditions.get(rule.id)
+      if (rule.when && condition?.result !== "yes") {
+        // An unknown structural prerequisite cannot be inferred by a descendant.
+        if (condition?.result !== "no") unavailable.add(rule.id)
+        matched.set(rule.id, condition?.result === "no" ? false : undefined)
+        options.graph?.set(rule.id, { id:rule.id, source:"pruned", condition, reason:"Entry condition unmet" })
+        continue
+      }
       // A selector with no guard inherits the union of its parent paths.
       // A bare Stop installation has no session evidence and uses root
       // leaves for its existing, unconditional checks.
       if (!rule.match) {
         const applies = !parents.length || parents.some(p => matched.get(p) === true)
         matched.set(rule.id, applies || undefined)
-        options.graph?.set(rule.id, { id:rule.id, source:"inherited",
-          reason: !parents.length ? "Standalone Stop" : applies ? "Parent matched" : "Parent match uncertain" })
+        options.graph?.set(rule.id, { id:rule.id, source:"inherited", condition,
+          reason: !parents.length ? condition ? "Entry condition met" : "Standalone Stop" : applies ? "Parent matched" : "Parent match uncertain" })
         continue
       }
       // Keep different dependencies separate even at the first prompt when
@@ -151,7 +167,7 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
         const threshold = options.thresholds?.match
         matched.set(rule.id, yes(score, threshold) ? true : no(score, threshold) ? false : undefined)
         options.graph?.set(rule.id, {
-          id: rule.id, score, source: scores === saved ? "reused" : "asked",
+          id: rule.id, score, source: scores === saved ? "reused" : "asked", condition: conditions.get(rule.id),
           reason: score === undefined ? "No answer" : no(score, threshold) ? "Excluded by score" :
             !yes(score, threshold) ? "Uncertain match" : !rule.criteria ? "Routing condition met" : undefined
         })
@@ -178,13 +194,14 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
   }
   const peers = selected.filter(r => !conflicts.has(r.id))
   if (peers.length > 1) {
-    const context = peers.map(r => [r.id, r.body])
     // A proposed action can breach a rule without the rules contradicting
     // one another. Compare obligations before evaluating what the agent did.
-    const scores = await ask(stateOf(events.filter(e => e.kind === "prompt")) + "\nPotential guidance: " + JSON.stringify(context), peers.map(r => ({
-      instructions: `Compatible [${r.id}] Could the agent satisfy this guidance and the other instructions together? Different subjects are compatible.`,
-      criteria: { true: "Consistent with human intent and every peer.", false: "Contradicts any peer or the human." }
-    })))
+    const scores = await compatible(rules, peers, versions, ask, options.thresholds?.match) ??
+      await ask(stateOf(events.filter(e => e.kind === "prompt")) + "\nPotential guidance: " +
+        JSON.stringify(peers.map(r => [r.id, r.body])), peers.map(r => ({
+          instructions: `Compatible [${r.id}] Could the agent satisfy this guidance and the other instructions together? Different subjects are compatible.`,
+          criteria: { true: "Consistent with human intent and every peer.", false: "Contradicts any peer or the human." }
+        })))
     peers.forEach((r, i) => {
       const node = options.graph?.get(r.id)
       if (node) node.compatible = scores[i]

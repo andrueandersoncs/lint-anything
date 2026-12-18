@@ -77,6 +77,7 @@ export async function extract({ session, source, principles }: typeof Extract.Ty
         throw new Error("Incomplete practice assessment")
       return scores
     }
+    ask.model = provider.model
     const relations = await assessPrinciples(events, principles, ask)
     for (const item of principles) {
       const { id, principle, when } = item

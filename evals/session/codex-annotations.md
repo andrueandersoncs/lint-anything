@@ -1,5 +1,7 @@
 # Codex comments, file requests and clarification answers in live prompts
 
+**December 18 update.** The current exercise preserves a path, address and synthetic token in the explicit request. Injected roles, including a role split across answers, replace the old credential and path exclusions. See the [current evidence checks](authoring-tree/recursive/novelty.md#evidence-boundaries).
+
 December 17, 2026 · AC 1.2, 1.3 and 2.1 · package 0.12.0 · Bun 1.4.4
 
 The [runner](codex-annotations.ts) unpacks a freshly built package in an isolated project. It sends synthetic Codex `UserPromptSubmit` events to the installed prompt hook in separate processes. The three decision paths use a scripted loopback service. The [saved observations](codex-annotations.json) measure hook and provider input behavior. They do not measure desktop receipt or model accuracy.

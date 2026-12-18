@@ -9,7 +9,7 @@ import { operation, status } from "./hosts.ts"
 import { corroborate, discoveryPass } from "./corroborate.ts"
 import { exclusive, proposal, proposalFile, replace, serializeProposal, withObjections } from "./learning-store.ts"
 import { leadToken, recognize, subjects, type Lead } from "./learning.ts"
-import { withModel } from "./model.ts"
+import { withModel, type Ask } from "./model.ts"
 import { codexAnnotations, codexEnvelope, codexFields, screened } from "./privacy.ts"
 import { hash, loadRules } from "./rules.ts"
 import type { Event, Host } from "./types.ts"
@@ -341,15 +341,17 @@ async function recover(input: unknown, signal: AbortSignal) {
   const reviews = new Set<string>()
   const groups = new Map<string, Lead[]>()
   await withModel(async ask => {
+    const checked: Ask = async (state, questions) => {
+      signal.throwIfAborted()
+      const answers = await ask(state, questions)
+      signal.throwIfAborted()
+      if (answers.some(a => a === undefined)) throw new Error("Incomplete historical evidence")
+      return answers
+    }
+    checked.model = ask.model
     for (const prompt of [...unique.values()].sort((a, b) => a.at - b.at)) {
       signal.throwIfAborted()
-      const found = await recognize([...prompt.prior, {kind: "prompt", text: prompt.text}], choices, async (state, questions) => {
-        signal.throwIfAborted()
-        const answers = await ask(state, questions)
-        signal.throwIfAborted()
-        if (answers.some(a => a === undefined)) throw new Error("Incomplete historical evidence")
-        return answers
-      })
+      const found = await recognize([...prompt.prior, {kind: "prompt", text: prompt.text}], choices, checked)
       counts.assessed++
       if (prompt.prior.length) counts.withPrior++
       if (prompt.prior.some(e => e.kind !== "prompt")) counts.withActions++

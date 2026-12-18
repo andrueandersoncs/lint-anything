@@ -1,5 +1,7 @@
 # Learning two practices from a live request
 
+**December 18 update.** The current exercise checks embedded role markers in place of the old password and private-path exclusions. See the [current evidence checks](authoring-tree/recursive/novelty.md#evidence-boundaries).
+
 **Both benchmark practices reached verification after two independent live requests.** The packaged Antigravity hook disclosed each instruction exactly when due across seven later prompts. Nine initial controls received no learning prompts.
 
 Run `bun run build` and then `bun --no-env-file evals/session/live-flow.ts` at the repository root. The [runner](live-flow.ts) packs the project and launches its prompt hook, session review helper and argument-free CLI in disposable checkouts with an isolated home directory. It uses synthetic host messages and a loopback System One service. No history import or external provider is involved.

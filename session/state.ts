@@ -24,6 +24,7 @@ export interface State {
   seen: string[]
   active: Opportunity[]
   pendingGraph?: string
+  startSignals?: string[]
   matches?: { format: string; scores: Record<string, number> }
   canceled?: boolean
   stopped?: boolean
@@ -70,6 +71,7 @@ export function advance(state: State, event: Event) {
       event.incomplete = true
       delete event.success
       delete event.text
+      delete event.signals
     }
   }
   if (event.kind === "request" && (!event.call || settled(event.call))) event.incomplete = true
@@ -79,6 +81,10 @@ export function advance(state: State, event: Event) {
   events.push(event)
   // Never pretend a truncated sequence is complete. The next prompt can restart.
   while (events.length > 48 || JSON.stringify(events).length > 12000) {
+    if (events.length === 1) {
+      events[0] = {kind:event.kind, incomplete:true}
+      break
+    }
     events.splice(1, 1)
     events[0]!.incomplete = true
   }
@@ -100,6 +106,17 @@ export function restoreIntervention(state: State, blocked: boolean, rules?: stri
 
 const fresh = (): State => ({ events: [], seen: [], active: [] })
 type Row = { revision: number; state: string }
+
+// SessionStart has no user request. Carry its observations to the first
+// real prompt so that waivers and permissions have the last word.
+export function rememberStart(hook: Hook, signals: string[]) {
+  if (!hook.session || !signals.length) return
+  const session = hash(hook.host + ":" + hook.session)
+  withCache("create", db => {
+    db.run("INSERT OR IGNORE INTO live VALUES (?,?,?,?)", [session, 0, Date.now() + 86_400_000,
+      JSON.stringify({ ...fresh(), startSignals: signals })])
+  })
+}
 
 // Reserve the delivery before asking a model. A concurrent prompt, cancellation
 // or later event invalidates any answer still in flight. No lock during I/O.
@@ -150,6 +167,8 @@ export function receive(hook: Hook) {
     delete state.pendingGraph
     for (const op of state.active) delete op.pending
     if (prompt) {
+      if (state.startSignals?.length) event.signals = state.startSignals
+      delete state.startSignals
       if (!hook.annotated) prior = state.events.slice(-5)
       state.turn = turn
       state.prompt = id

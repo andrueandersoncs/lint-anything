@@ -7,6 +7,7 @@ import { hasSavedMatches, replayMatches, reviewEvidence, savedMatches } from "..
 import { claim, peek, withCache } from "../timeline/private-cache.ts"
 import { sessionLearned } from "../timeline/sessions.ts"
 import { capture, eventFields, trace } from "../timeline/trace.ts"
+import { PendingReviews, publishCompatibility, reviewCompatibility, withCompatibility } from "./compatibility.ts"
 import { checkCurrent, feedbackEvidence, passageKeys, recordedPassages, rememberPassages, verifyParaphrase, type Lead } from "./learning.ts"
 import { Extract, extract, verifyObservation } from "./live-practices.ts"
 import {
@@ -18,7 +19,7 @@ import { withModel } from "./model.ts"
 import { screened } from "./privacy.ts"
 import { optimize, replay, reviewDraft, verifyFresh, type Suites } from "./replay.ts"
 import { Consolidate, equivalent, organize, Refactor, Restructure, revise, type Change } from "./restructure.ts"
-import { isGuard, loadRules, parseRule, projectNodes, serialize } from "./rules.ts"
+import { hash, isGuard, loadRules, parseRule, projectNodes, serialize } from "./rules.ts"
 
 const Record = Schema.Struct({
   action: Schema.Literal("record"), id: Id, session: Session, source: Schema.String,
@@ -253,8 +254,11 @@ async function assess(request: Verification, report: string[], history: string) 
       changes.set(proposalFile(id), serializeProposal({ ...p, status: "promoted" }))
     }
   }
-  await withModel(async provider => {
-    const ask = reviewEvidence(provider)
+  const reviews = new PendingReviews()
+  await withModel(async (provider, key) => {
+    const evidence = reviewEvidence(provider)
+    evidence.model = provider.model
+    const ask = key.includes("+") ? evidence : withCompatibility(evidence, hash(key), reviews)
     if (action === "optimize") {
       const selected = await optimize(before, after, updates[0]!, suites, ask, report, request)
       changes.clear()
@@ -263,6 +267,7 @@ async function assess(request: Verification, report: string[], history: string) 
     }
     const paths = structural && action !== "refactor" ? [...new Set([...affected, ...dependencies])] : dependencies
     if (paths.length) await equivalent(before, after, paths, aliases, ask)
+    if (action !== "replay") await reviewCompatibility(after, ask, versions)
     if (leaves && checks.size) {
       const dependent = new Set(leaves.filter(leaf =>
         leaf.parents?.some(parent => dependencies.some(r => r.id === parent))).map(leaf => leaf.project))
@@ -313,6 +318,7 @@ async function assess(request: Verification, report: string[], history: string) 
   changes.set(history, [...report, "", action === "optimize" ? "Draft only. Final verification required." :
     "Verified and activated " + id, ""].join("\n"))
   await commit(originals, changes)
+  if (action !== "optimize") publishCompatibility(reviews)
   if (action === "review" && !original && p && p.evidence.every(e => e.origin === "live")) {
     sessionLearned(id, versions.get(id)!, p.evidence.map(e => e.session))
     eventFields({ learned: [id], versions: { [id]: versions.get(id)! } })

@@ -21,6 +21,7 @@ export function describeGuard(g: Guard): string {
   if ("any" in g) return "(" + g.any.map(describeGuard).join(" or ") + ")"
   if ("after" in g) return "after an earlier event matching " + describeGuard(g.after)
   if ("match" in g) return g.match
+  if ("signal" in g) return "Observed " + g.signal
   if ("event" in g) return ({ prompt:"User message", request:"Tool proposal", result:"Tool result", stop:"Final response" })[g.event]
   if ("tool" in g) return "Tool is " + g.tool
   if ("operation" in g) return "Recorded operation is “" + g.operation + "”"
@@ -63,6 +64,7 @@ function plan(rule: Rule, events: Event[], start: number,
   }
   function evaluate(g: Guard, i: number): EnforcementStep {
     const event = events[i]!
+    if ("signal" in g) return fact(describeGuard(g), !event.incomplete && !!event.signals?.includes(g.signal))
     if ("event" in g) return fact(describeGuard(g), event.kind === g.event)
     if ("tool" in g) return fact(describeGuard(g), event.tool === g.tool)
     if ("operation" in g) {

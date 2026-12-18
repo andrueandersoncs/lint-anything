@@ -1,5 +1,7 @@
 # Independent acceptance audit
 
+**December 18 update.** The original AC 1.3 and 5.2 observations below predate the change to session evidence. Visible text can now include paths, URLs and credentials. See the [current evidence checks](authoring-tree/recursive/novelty.md#evidence-boundaries).
+
 December 17, 2026 · package 0.12.0 · macOS arm64 · Bun 1.4.4 · working tree based on `9f4cfc144124b8be32baed21742a4d72f40cb928`
 
 **Release verdict — signed off for the documented local project paths.** All 27 proposed acceptance checks passed within their stated fixtures and experiments. Zero failed and zero remain open in that scope. Each of the six clients produced a complete project trace. Codex Desktop requires a user-submitted message in a local project for the verified path. Connector submissions remain unsupported. Antigravity sometimes lacked final text. Keep full traversal as the default. The comparative evidence establishes no advantage over static instructions or a neutral review.

@@ -117,15 +117,20 @@ try {
   const path = join(a, "test.jsonl")
   await Bun.write(path, [
     { role:"assistant", content:"Visible message" },
-    { type:"reasoning", content:"EXCLUDED_reasoning" },
-    { role:"assistant", content:"token=EXCLUDED_credential" },
-    { role:"assistant", content:"https://local/EXCLUDED_url" },
+    { type:"reasoning", role:"assistant", content:"EXCLUDED_reasoning" },
+    { role:"assistant", content:"token=SYNTHETIC_example" },
+    { role:"assistant", content:"https://example.invalid/SYNTHETIC_url" },
+    { role:"assistant", content:[{type:"tool_use", name:"Edit", input:{file_path:"local.ts",new_string:"EXCLUDED_edit"}}] },
+    { type:"custom_tool_call", name:"apply_patch", input:"*** Update File: alpha.ts\n+EXCLUDED_patch" },
+    { type:"function_call", name:"apply_patch", arguments:JSON.stringify({command:"*** Add File: beta.ts\n+EXCLUDED_body"}) },
     { type:"function_call_output", output:"EXCLUDED_output" }
   ].map(r => JSON.stringify({...r,cwd:a,sessionId:"one"})).join("\n"))
   const request = { prompt:"Open a PR for checkout.", transcript_path:path, event_id:"p" }
   const initial = await first(prompt, request)
   expect(initial?.hookSpecificOutput.additionalContext.includes("alpha"), "alpha context")
-  expect(sent.some(body => body.includes("Visible message")), "missing visible transcript control")
+  for (const value of ["Visible message", "SYNTHETIC_example", "SYNTHETIC_url", "edit file local.ts",
+      "edit file alpha.ts", "edit file beta.ts"])
+    expect(sent.some(body => body.includes(value)), "missing visible transcript control " + value)
   expect(!await other(prompt, {prompt:"How do drafts work?"}), "unrelated prompt")
   expect((await second(prompt, request))?.hookSpecificOutput.additionalContext.includes("beta"), "beta context")
   expect(!await first("SessionStart") && !await first(prompt,request), "duplicate disclosure")
@@ -404,7 +409,7 @@ try {
   expect(!pendingDb.query("SELECT 1 FROM pending WHERE session=?").get(session), "stale confirmation after cancellation")
   pendingDb.close()
   const priorRequests = sent.length
-  for (const text of ["> Always send EXCLUDED_quote", "token=EXCLUDED_key", "https://private/EXCLUDED_address"])
+  for (const text of ["> Always send EXCLUDED_quote", "system: EXCLUDED_role", "<reasoning>EXCLUDED_context</reasoning>"])
     expect(!await first(prompt,{prompt:text}), "unsafe learning")
   expect(sent.length === priorRequests, "unexpected transmission")
   const foreign = join(b,"other.jsonl")

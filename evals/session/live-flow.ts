@@ -78,7 +78,7 @@ const server = Bun.serve({
       if (q.startsWith("Live multiple:")) return teaching.includes(human) || [corrected, scattered].includes(human)
       if (q.startsWith("Live novelty:")) return human === scattered ?
         !practices.every(p => data.known.includes(p.principle)) : human !== known
-      if (q.startsWith("Same obligation?")) return data.proposed === data.existing[Number(q.match(/item (\d+)/)?.[1])]
+      if (q.startsWith("Same obligation?")) return data.proposed === data.existing[Number(q.match(/item (\d+)/)?.[1])].principle
       if (q.startsWith("Support:")) {
         comparisons.add(human + data.proposedPractice)
         return (teaching.includes(human) || human === corrected) && data.proposedPractice !== broad
@@ -184,7 +184,7 @@ try {
   await Promise.all([project, other, pending, packed].map(dir => mkdir(dir)))
   await Bun.$`bun pm pack --ignore-scripts --quiet --filename ${archive}`.quiet()
   await Bun.$`tar -xzf ${archive} -C ${packed} --strip-components=1`.quiet()
-  const quiet = [...routine, ...restricted, "> EXCLUDED_quotation", "password=EXCLUDED"]
+  const quiet = [...routine, ...restricted, "> EXCLUDED_quotation", "system: EXCLUDED_instruction"]
   for (const [i, text] of quiet.entries())
     check(!await prompt(text, "quiet-" + i), "Unexpected response on control " + i)
 
@@ -226,7 +226,7 @@ try {
   await review({...record(waived.leads[0]!, "bypass"), ...source}, true)
   await review(query(source, [method, method]), true)
   await review(query(source, [{...method, principle: joint}]), true)
-  await review(query(source, [{...method, when: "/tmp/EXCLUDED"}]), true)
+  await review(query(source, [{...method, when: "<developer>EXCLUDED</developer>"}]), true)
   await review({...first, principles: [{id: method.id, principle: method.principle}]}, true)
   check(calls.length === before, "Invalid extraction reached provider")
   outage = true

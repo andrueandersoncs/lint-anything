@@ -7,7 +7,7 @@ import type { Rule } from "./types.ts"
 // Identical wording is insufficient if it refers to different events.
 export function rootCondition(rule: Rule) {
   if (!rule.criteria || rule.parents?.length) return
-  return JSON.stringify([rule.match, rule.evidence?.toSorted()])
+  return JSON.stringify([rule.match, rule.evidence?.toSorted(), rule.when])
 }
 
 export async function suggest(rules: Rule[], session: string) {
@@ -35,8 +35,8 @@ export async function suggest(rules: Rule[], session: string) {
     .sort((a, b) => a.order < b.order ? -1 : 1)
   const summaries: { id: string; match: string; instruction: string; parents?: string[] }[] = []
   let bytes = 0
-  for (const { rule: { id, match, body, parents } } of sample) {
-    const summary = { id, match: match.slice(0, 300), instruction: body.slice(0, 200), parents: parents?.slice(0, 8) }
+  for (const { rule: { id, match, body, parents, when } } of sample) {
+    const summary = { id, match: match.slice(0, 300), when, instruction: body.slice(0, 200), parents: parents?.slice(0, 8) }
     const size = Buffer.byteLength(JSON.stringify(summary))
     if (summaries.length === 32) break
     if (bytes + size > 16_000) continue

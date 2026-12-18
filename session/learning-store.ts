@@ -13,6 +13,7 @@ export const Session = Schema.String.check(Schema.isPattern(/^[0-9a-f]{16}$/))
 export const Summary = Schema.NonEmptyString.check(Schema.isMaxLength(500), Schema.isPattern(/^[^\r\n]+$/))
 const EventData = Schema.Struct({
   kind: Schema.Literals(["prompt", "request", "result", "stop"]),
+  signals: Schema.optional(Schema.Array(Id).check(Schema.isMaxLength(4))),
   text: Schema.optional(Summary),
   tool: Schema.optional(Summary),
   call: Schema.optional(Id),
@@ -168,26 +169,47 @@ export async function proposals() {
 // treats cosmetic edits as insufficient evidence of a fresh example.
 export function fingerprint(trace: { events: readonly Event[] }, purpose: "example" | "freshness" = "example") {
   const calls = new Map<string, number>()
-  return hash(JSON.stringify(trace.events.map(({kind, text, tool, call, success, incomplete, denied}) => {
+  return hash(JSON.stringify(trace.events.map(({kind, text, tool, call, success, incomplete, denied, signals}) => {
     if (call && !calls.has(call)) calls.set(call, calls.size)
     const content = purpose === "freshness" ? text?.toLowerCase().replace(/\s+/g, " ").trim() : text
-    return [kind, content, tool, call && calls.get(call), success, !!incomplete, !!denied]
+    return [kind, content, tool, call && calls.get(call), success, !!incomplete, !!denied,
+      ...purpose === "example" && signals?.length ? [signals.toSorted()] : []]
   })))
 }
+
+const promptSignals = [
+  "practice-invited","practice-revise","practice-record","practice-conflict","session-maintenance",
+  "artifact-draft","artifact-approval","artifact-candidate","artifact-conflict","artifact-miss",
+  "artifact-exception","artifact-false-positive","artifact-maintenance"
+]
+const helperSignals = new Map([
+  ["lint-anything history", ["history-seeds","practice-leads","practice-conflict"]],
+  ["lint-anything review-session", ["practice-ready","practice-leads","practice-conflict"]]
+])
 
 export function verifyEvents(events: Trace["events"]) {
   safe(events)
   if (events[0].kind !== "prompt" || events.length > 24)
     throw new Error("Start with a prompt and include at most 24 events")
   const open = new Map<string, string>()
+  const commands = new Map<string, string | undefined>()
   const seen = new Set<string>()
   for (const e of events) {
+    if (e.signals) {
+      const allowed = e.kind === "prompt" ? promptSignals :
+        e.kind === "result" && e.success && e.call && commands.get(e.call) === e.text
+          ? helperSignals.get(e.text ?? "") : undefined
+      if (!allowed || !e.signals.length || e.incomplete || new Set(e.signals).size !== e.signals.length ||
+          !e.signals.every(signal => allowed.includes(signal)))
+        throw new Error("Use distinct prompt observations or signals from the linked successful helper")
+    }
     if ((e.kind === "prompt" || e.kind === "stop") && (e.call !== undefined || e.tool !== undefined) ||
         e.kind !== "result" && e.success !== undefined || e.kind !== "request" && e.denied !== undefined)
       throw new Error("Only tool requests and results have call IDs. Denials belong to requests and outcomes to results.")
     if (e.kind === "request") {
       if (!e.call || !e.tool || seen.has(e.call)) throw new Error("Give each request its own call ID and tool")
       seen.add(e.call)
+      commands.set(e.call, e.text)
       if (!e.denied) open.set(e.call, e.tool)
     }
     if (e.kind === "result" && !e.incomplete &&

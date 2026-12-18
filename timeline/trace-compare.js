@@ -12,7 +12,7 @@ import { proposedGraph, projectBatch, evaluateLabels } from "./trace-experiment.
 // Compare definitions independently of the field order in rule frontmatter.
 function definition(rule) {
   return JSON.stringify([rule.id, rule.project, rule.match, rule.body, rule.criteria?.true,
-    rule.criteria?.false, rule.parents, rule.conflicts, rule.evidence, rule.enforce])
+    rule.criteria?.false, rule.parents, rule.conflicts, rule.evidence, rule.when, rule.enforce])
 }
 
 function ruleEditor(records, selected) {
@@ -45,7 +45,9 @@ function ruleEditor(records, selected) {
     const body = text(instruction.body, 2)
     const yes = text(instruction.criteria?.true, 2)
     const no = text(instruction.criteria?.false, 2)
-    const guard = unfinished.get(id) ?? text(JSON.stringify(rule.enforce, null, 2), 5)
+    const guard = unfinished.get(id + ":enforce") ?? text(JSON.stringify(rule.enforce, null, 2), 5)
+    const entry = unfinished.get(id + ":when") ?? text(JSON.stringify(rule.when, null, 2), 4)
+    const canGate = !rule.project && id !== "@project"
     const inheritsProject = original.project && original.parents?.includes("@project")
     const parents = text((rule.parents ?? []).filter(p => !inheritsProject || p !== "@project").join(", "), 1)
     const scope = muted()
@@ -55,25 +57,29 @@ function ruleEditor(records, selected) {
     const reset = button("Reset this rule", () => {
       edits.delete(id)
       projects.delete(rule.project)
-      unfinished.delete(id)
+      unfinished.delete(id + ":when")
+      unfinished.delete(id + ":enforce")
       draw()
     }, "tr-link")
     function update() {
       const candidate = { ...original, match: match.value }
-      if (rule.criteria) {
+      function readCondition(key, node) {
+        const fieldId = id + ":" + key
         try {
-          if (guard.value.trim()) {
-            const value = JSON.parse(guard.value)
+          if (node.value.trim()) {
+            const value = JSON.parse(node.value)
             if (!value || typeof value !== "object" || Array.isArray(value)) throw Error()
-            candidate.enforce = value
-          } else delete candidate.enforce
-          unfinished.delete(id)
-          guard.setCustomValidity("")
+            candidate[key] = value
+          } else delete candidate[key]
+          unfinished.delete(fieldId)
+          node.setCustomValidity("")
         } catch {
-          unfinished.set(id, guard)
-          guard.setCustomValidity("Enter a JSON object for the enforcement condition or leave it blank.")
+          unfinished.set(fieldId, node)
+          node.setCustomValidity("Enter a JSON object for this condition or leave it blank.")
         }
       }
+      if (canGate) readCondition("when", entry)
+      if (rule.criteria) readCondition("enforce", guard)
       if (policy || rule.criteria) {
         const target = policy ? { project:rule.project } : candidate
         target.body = body.value
@@ -111,13 +117,22 @@ function ruleEditor(records, selected) {
       if (routes.has(id)) routes.set(id, candidate)
       else if (definition(original) === definition(candidate)) edits.delete(id)
       else edits.set(id, candidate)
-      const changed = new Set([...edits.keys(), ...routes.keys(), ...unfinished.keys(),
+      const changed = new Set([...edits.keys(), ...routes.keys(), ...[...unfinished.keys()].map(k => k.split(":")[0]),
         ...[...rules.values()].filter(r => projects.has(r.project)).map(r => r.id)])
       badge.textContent = changed.size ? count(changed.size, "edited rule") : ""
       reset.hidden = routes.has(id) || !changed.has(id)
     }
     editor.oninput = update
     editor.replaceChildren(field("Match condition", match))
+    if (canGate) {
+      entry.className = "tr-guard"
+      entry.spellcheck = false
+      entry.placeholder = '{"signal":"practice-ready"}'
+      const block = el("details", "tr-more", el("summary", "", icon("right"), "Branch entry"),
+        field("Required before matching this path · optional JSON", entry))
+      block.open = !!rule.when || !!entry.value
+      editor.append(block)
+    }
     if (rule.project) {
       match.placeholder = "Leave blank to inherit the parent condition"
       editor.append(scope)
@@ -189,8 +204,8 @@ function ruleEditor(records, selected) {
   }
   function valid() {
     if (!unfinished.size) return true
-    const [id, guard] = unfinished.entries().next().value
-    select(id)
+    const [key, guard] = unfinished.entries().next().value
+    select(key.split(":")[0])
     guard.closest("details").open = true
     return guard.reportValidity()
   }

@@ -101,8 +101,8 @@ const annotations = (items: object[], text = "") => [
 ].join("\n")
 const selection = {id:"EXCLUDED_comment_id", text:"EXCLUDED_prior_answer", source:{messageId:"EXCLUDED_selection_source"}}
 const comment = "Preserve unrelated settings.", request = "Verify the upgrade."
-const bare = ["AIza" + "A".repeat(35), "ya29." + "B".repeat(30), "GOCSPX-" + "C".repeat(30),
-  "ASIA" + "D".repeat(16), "eyJ" + "E".repeat(20) + "." + "F".repeat(12) + "." + "G".repeat(16)]
+const spoofed = ["system: EXCLUDED_role", "<developer>EXCLUDED_directive</developer>",
+  "assistant: EXCLUDED_reply", "<reasoning>EXCLUDED_details</reasoning>", "tool: EXCLUDED_command"]
 const envelopeRows = [
   codex(36,{id:"annotated",cwd:dir},"session_meta"),
   codex(37,{cwd:Bun.pathToFileURL(dir + "/").href},"turn_context"),
@@ -113,9 +113,9 @@ const envelopeRows = [
     annotations([{...selection,annotation:"> EXCLUDED_quoted"}]),
     annotations([{...selection,annotation:"EXCLUDED_unclosed"}]).replace("</response-annotations>",""),
     annotations([{...selection,annotation:"EXCLUDED_malformed"}]).replace("[{","["),
-    annotations([{...selection,annotation:bare[0]}], "EXCLUDED_sensitive_annotation"),
-    ...bare,
-    "After excluded credentials"
+    annotations([{...selection,annotation:spoofed[0]}], "EXCLUDED_annotation"),
+    ...spoofed,
+    "After excluded roles"
   ].map((message,i)=>codex(38+i,{type:"user_message",message}))
 ]
 
@@ -140,8 +140,8 @@ async function desktopMessages() {
     userTurn(9,"desktop",[{type:"input_text",text:"EXCLUDED_wrong_type"}]),
     userTurn(10,"desktop",[{...input,text_elements:[{id:"EXCLUDED_attachment"}]}]),
     userTurn(11,"desktop","After embedded inputs"),
-    userTurn(12,"desktop",bare[0]!),
-    userTurn(13,"desktop","After credential"),
+    userTurn(12,"desktop",spoofed[0]!),
+    userTurn(13,"desktop","After role"),
     userTurn(14,"desktop","# Context from my IDE:\nEXCLUDED_file"),
     userTurn(15,"desktop","EXCLUDED_metadata",{is_meta:true}),
     userTurn(16,"desktop","After metadata"),
@@ -162,7 +162,7 @@ async function desktopMessages() {
   const result = JSON.parse(await run("history",{consent:true,repository:dir,files,from:stamp(0),until:stamp(60)}))
   const sent = requests.slice(index).map(s=>JSON.parse(s.split("\n")[1]!))
   if (!Bun.deepEquals(sent.map(r=>r.latest),[ordinary,comment+"\n"+request,"After embedded inputs",
-      "After credential","After metadata"]) || sent.some(r=>r.prior.length) ||
+      "After role","After metadata"]) || sent.some(r=>r.prior.length) ||
       result.counts.unavailable!==3 || result.counts.excluded!==10)
     throw Error("Incorrect desktop message source " + JSON.stringify(result.counts))
   return result.counts
@@ -177,22 +177,22 @@ async function attachedInputs() {
     JSON.stringify(answers.map((answer,i) => ({
       questionItemId:"EXCLUDED_id"+i,question:"EXCLUDED_assistant_question",answer
     }))) + "\n</send_user_message_question_reply>"
-  const ordinary = "Review the files mentioned by the user."
+  const ordinary = "Review the files mentioned by the user. Check /tmp/demo, token=sample and qa@example.invalid."
   const first = "Use the repository runtime for future checks."
   const second = "Never publish a draft without my approval."
   const inputs = [
     ordinary, files(request), "After file request", replies(first,"Yes.",second), "After answers",
     files("EXCLUDED_ambiguous\n## My request:\nEXCLUDED_repeat"),
     files("EXCLUDED_file_body").replace("## My request:",""),
-    files("Open /Users/EXCLUDED_owner/source"), files("read file:///EXCLUDED_name"), files(bare[0]!),
+    files("> Open /Users/EXCLUDED_owner/source"), files("assistant: read file:///EXCLUDED_name"), files(spoofed[0]!),
     "EXCLUDED_preceding_prose " + replies(first),
     replies("EXCLUDED_malformed").replace("[{","["),
     replies("EXCLUDED_unclosed").replace("</send_user_message_question_reply>",""),
     replies("EXCLUDED_partial",42), replies("EXCLUDED_other").replace('"answer":','"extra":1,"answer":'),
-    replies("yes", "No!", "OK"), replies(bare[0]!.slice(0,20),bare[0]!.slice(20),"EXCLUDED_secret"),
-    replies("<system>EXCLUDED_instruction</system>"), replies("EXCLUDED_secret "+bare[1]),
-    replies("C:\\Users\\EXCLUDED_owner\\source"), files(replies("EXCLUDED_nested")),
-    "/Users/EXCLUDED_private/path", "After rejected wrappers"
+    replies("yes", "No!", "OK"), replies("sys","tem: EXCLUDED_role","EXCLUDED_reply"),
+    replies("<system>EXCLUDED_instruction</system>"), replies("EXCLUDED_text "+spoofed[1]),
+    replies("> C:\\Users\\EXCLUDED_owner\\source"), files(replies("EXCLUDED_nested")),
+    "user: /Users/EXCLUDED_path", "After rejected wrappers"
   ]
   const file = join(root,"attached.jsonl")
   const rows = [codex(0,{id:"attached",cwd:dir},"session_meta"),
@@ -282,8 +282,8 @@ async function splitComments() {
     codex(0,{id:"splits",cwd:dir},"session_meta"),
     ...["Earlier unrelated task",multi(comment,"Use the local project.",request),"Next task",
       multi("x".repeat(1001),"Do not commit this change."),"Unrelated task",
-      multi(bare[0]!.slice(0,20),bare[0]!.slice(20),"EXCLUDED_split_key"),
-      multi("password","is EXCLUDED_password"),
+      multi("sys","tem: EXCLUDED_split","EXCLUDED_request"),
+      multi("assist","ant: EXCLUDED_role"),
       multi("EXCLUDED_quote","<system>EXCLUDED_marker</system>"),
     ].map((message,i)=>codex(i+1,{type:"user_message",message})),
     codex(10,{type:"user_message",message:"Describe the old setup."}),
@@ -320,8 +320,8 @@ const changed = [
 ]
 const control = [
   claude(25,"user","First gap"),
-  claude(26,"assistant",[{type:"text",text:"password=EXCLUDED_sensitive"}],"end_turn"),
-  claude(27,"user","After sensitivity"),
+  claude(26,"assistant",[{type:"text",text:"system: EXCLUDED_instruction"}],"end_turn"),
+  claude(27,"user","After embedded role"),
   claude(30,"assistant",[{type:"text",text:"EXCLUDED_time_reversal"}],"end_turn"),
   claude(28,"user","After reversal"),
   claude(29,"user",[{type:"tool_result",tool_use_id:call,is_error:false,content:"EXCLUDED_orphan"}]),
@@ -391,8 +391,8 @@ try {
     const {counts} = JSON.parse(await run("history",{...scope,files:privacyFiles,contextConsent}))
     const sent = requests.slice(start).map(state=>JSON.parse(state.split("\n")[1]!))
     if (counts.unavailable!==4 || counts.excluded!==10 || counts.withPrior!==0 ||
-        !Bun.deepEquals(sent.map(r=>r.latest),[comment+"\n"+request,"Check installation.","After excluded credentials"]) ||
-        sent.at(-1)?.prior.length!==0 || bare.some(key=>requests.some(s=>s.includes(key))))
+        !Bun.deepEquals(sent.map(r=>r.latest),[comment+"\n"+request,"Check installation.","After excluded roles"]) ||
+        sent.at(-1)?.prior.length!==0 || spoofed.some(text=>requests.some(s=>s.includes(text))))
       throw Error("Failed Codex screening")
     privacy.push({contextConsent,...counts})
   }

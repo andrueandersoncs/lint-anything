@@ -1,5 +1,7 @@
 # Procedural discovery through the packaged helpers
 
+**December 18 update.** The current exercise checks quotation and role boundaries in place of the old password and path exclusions. See the [current evidence checks](authoring-tree/recursive/novelty.md#evidence-boundaries).
+
 Run `bun run build`, then `bun --no-env-file evals/session/discovery-flow.ts` from the repository root. The [runner](discovery-flow.ts) packs and extracts the package, starts a loopback System One service and launches the history and review helpers in a temporary checkout with an isolated home directory. It also runs the packaged CLI without arguments and checks its exit code of 2 in the absence of artifact rules.
 
 The synthetic request asks the agent to open a reviewable pull request against the release branch. The scripted coding agent proposes two separate obligations from that one message. The service deliberately misses the independent paraphrase, waiver and reversal during discovery. Only a search of the full approved collection can recover them.

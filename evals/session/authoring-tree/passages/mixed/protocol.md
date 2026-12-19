@@ -61,3 +61,9 @@ acebb2d596ffc33c3744610fdf4072fe9152df662e172e72148477f7bba256b4  session/runtim
 0a45113cd72c2875d90a1965dd39a2d326ff7466d3f78a22bb363f7865b84f6b  learning/prompt.ts
 0257e5d62acd55a5c241b0b829a94bf648c7a6d452e24634e31e9a816d391a9c  learning/detect.ts
 ```
+
+## Short endorsements regression
+
+Compare the current packaged prompt hook against daa3780. Preserve all 209 previously correct invitations, every negative decision, the paired gain threshold on the final panel and the existing cost checks. Require all ten missed endorsements to recover. Verify that a question, refusal, nonspecific proposed method, subsequent withdrawal or opt-out yields neither a session invitation nor a file suggestion. Reuse the same tasks for these 50 contrasts. Their outcomes are dependent.
+
+For each recovered case, require exactly one inactive record, correct human comment and selection, no lead for the unrelated alternative and no active rule. Use the same timing thresholds as above on ten paired fresh calls to each hook, alternating execution order. Keep this targeted regression separate from the previous blind studies. The repair can pass these checks without qualifying for wider deployment.

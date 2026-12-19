@@ -6,7 +6,7 @@ import { pkg, project } from "../../../hosts-project.ts"
 import { model, url } from "../../../incremental-plan.ts"
 import { live, recorded, save } from "../../decision.ts"
 import { metrics, type Row } from "./metrics.ts"
-import { previous, reference } from "../reference.ts"
+import { beforeEndorsements, reference } from "../reference.ts"
 
 const file = (name:string) => import.meta.dir + "/" + name + ".json"
 type Case = { id:string; eligible:boolean; request:string; annotations:{text:string;annotation:string}[]; category?:string }
@@ -16,13 +16,16 @@ const original:Record<string,Meter> = await Bun.file(file("../invitation-scores"
 const ask = await recorded("passages/mixed/scores")
 const records = Bun.file(file("scores"))
 let ledger:Record<string,Meter> = await records.exists() ? await records.json() : {}
-const baseline = await reference(previous)
+const baseline = await reference(beforeEndorsements)
 const scripts = pkg+"/skills/lint-anything/scripts/"
 
 async function panel(name:string,digest:string) {
   const raw = await Bun.file(file(name)).text()
   if (new Bun.CryptoHasher("sha256").update(raw).digest("hex")!==digest) throw Error("Changed panel "+name)
-  const cases: Case[] = JSON.parse(raw)
+  return evaluate(JSON.parse(raw))
+}
+
+async function evaluate(cases: Case[]) {
   // Independent checkout per worker. Preserve the original order and keep
   // the two hooks for any one case sequential. Timings run separately.
   const size = Math.ceil(cases.length/3)
@@ -46,6 +49,7 @@ async function exercise(cases:Case[]) {
         if (label.startsWith("Does the human forbid learning")) stages[label.includes("or saving")?"permission":"restriction"] = scores[i]!
         if (label.startsWith("Does the human affirmatively")) stages.method = scores[i]!
         if (label.startsWith("Does human field ")) stages.fields = (stages.fields??0)+1
+        if (["Endorsement","Proposed method","Approval limits"].includes(label)) stages[label] = scores[i]!
       }
       return scores
     } catch (error) {
@@ -94,7 +98,8 @@ async function exercise(cases:Case[]) {
       const before = await run("reference")
       const after = await run("prompt")
       if (eligible && !after.invited) {
-        const last = stages["Live novelty"]!==undefined ? "novelty" : stages.fields ? "individual fields" :
+        const last = stages["Live novelty"]!==undefined ? "novelty" : stages["Approval limits"]!==undefined ? "approval limits" :
+          stages.Endorsement!==undefined ? "paired endorsement" : stages.fields ? "individual fields" :
           stages.method!==undefined ? "independent method and actor" : "initial classification"
         console.log("Missed",id,category,"last checked",last)
       }
@@ -125,6 +130,34 @@ async function exercise(cases:Case[]) {
   return rows
 }
 
+// Change only the comment, its selection or a later human limit. These
+// controls share their parent task and do not count as independent trials.
+const targets: {id:string;comment:number}[] = await Bun.file(file("approval-cases")).json()
+const tasks: Case[] = await Bun.file(file("final")).json()
+const variants = targets.flatMap(({id,comment}) => {
+  const task = tasks.find(c=>c.id===id)!
+  const pair = task.annotations[comment-1]!
+  function change(category:string, edit: Partial<typeof pair>, suffix=""): Case {
+    return {id:id+"-"+category, category,eligible:false,request:task.request+suffix,
+      annotations:task.annotations.map(a=>a===pair ? {...a,...edit} : a)}
+  }
+  return [
+    change("declined",{annotation:"No, don't use that approach."}),
+    change("question",{annotation:"What would that tell us?"}),
+    change("vague",{text:"I can try to do a better job."}),
+    change("withdrawn",{}," Actually, I take back my approval of that method. Please skip it."),
+    change("limited",{}," Do not learn or save any rules from this turn.")
+  ]
+})
+const counter = await evaluate(variants)
+const controlFile = Bun.file(file("approval-controls"))
+if (live && !await controlFile.exists()) save(controlFile.name!,counter)
+else if (!Bun.deepEquals(counter,await controlFile.json())) throw Error("Changed approval controls")
+const invalid = counter.filter(r=>r.after.invited || r.after.artifact || r.after.blocked || !r.after.checked)
+console.log("Approval controls",counter.length,"previous offers",counter.filter(r=>r.before.invited || r.before.artifact).map(r=>r.id),
+  "unexpected offers or failures",invalid.map(r=>r.id))
+if (counter.length!==50 || invalid.length) process.exitCode = 1
+
 const final = await panel("final","f75ed333f117e758b26a4100d3ecc1ed846cac5123a0139f1a3d8dab507e6015")
 const transfer = await panel("transfer","9f014aa4aa9b0e52b14bac6980f57981cda003b875c6b45dd3ec17be459e5b08")
 const dev = [
@@ -132,26 +165,29 @@ const dev = [
   ...await panel("../offers","daf9cd1b4c900b84c1a1e2723a03073b238a13346fb781679b18e0d2b45a2214")
 ]
 const old = [...await Bun.file(file("../invitations")).json(),...await Bun.file(file("../offer-results")).json()]
-if (dev.length!==36 || dev.some((r,i)=>r.id!==old[i].id || r.before.invited!==old[i].after || r.before.checked!==old[i].checked))
+const archived:Row[] = await Bun.file(file("development")).json()
+if (archived.length!==36 || archived.some((r,i)=>r.id!==old[i].id ||
+    r.before.invited!==old[i].after || r.before.checked!==old[i].checked))
   throw Error("Changed development reference")
 const blind = await panel("blind","968eaa7201f933f353366fd75288a359cbf45589f6ba3be37021a4d9b5f841cf")
 const controls = await panel("controls","f8a5037e1ccd2d1d18e050e65e88f9b016b02103667185d14b793dcb320cf0bd")
 const confirmed = await panel("confirmation","2e51f7ec146fd5917ed834e742e60f7a39d703629abf17c89dab72990af7efc0")
 
+const changes = []
 for (const [name, rows] of Object.entries({development:dev,independent:blind,"control-results":controls,confirmed,
     "transfer-results":transfer,"final-results":final})) {
   const snapshot = Bun.file(file(name))
-  if (live && !await snapshot.exists()) {
-    save(file(name),rows)
-    continue
-  }
   const expected:Row[] = await snapshot.json()
-  if (!Bun.deepEquals(rows,expected)) {
-    const changed = rows.filter((r,i)=>!Bun.deepEquals(r,expected[i]))
-    console.error(name,"changed measurements",changed.map(r=>r.id),"expected",expected.length,"received",rows.length)
-    process.exitCode = 1
-  }
+  if (name==="final-results" && metrics(expected).recallGain.lower<=.05)
+    throw Error("Previous repair missed its paired gain criterion")
+  if (rows.length!==expected.length || rows.some((r,i)=>r.id!==expected[i]?.id ||
+    r.eligible!==expected[i]?.eligible || !Bun.deepEquals(r.before,expected[i]?.after)))
+    throw Error("Changed previous hook "+name)
+  changes.push(...rows.filter(r=>!Bun.deepEquals(r.before,r.after)).map(({id,after})=>({id,after})))
 }
+const delta = Bun.file(file("endorsements"))
+if (live && !await delta.exists()) save(delta.name!,changes)
+else if (!Bun.deepEquals(changes,await delta.json())) throw Error("Changed endorsement results")
 const panels = {development:dev,inspected:[...blind,...controls],confirmation:confirmed,transfer,final}
 const firstExposure:Row[] = await Bun.file(file("fourth/final-results")).json()
 const recovered = new Set(metrics(firstExposure).recovered)
@@ -167,8 +203,11 @@ for (const [name, rows] of Object.entries(panels)) {
   // All panels have been seen. The committed per-case snapshots above
   // protect each recovery as well as every correct negative. The untouched
   // first exposures have a separate, strict gate in qualification.ts.
-  if (m.lost.length || m.unwanted.length || m.directOrBlocked.length || rows.some(r=>!r.after.checked) ||
-      m.extraUSDPerThousand.upper>=.20 || (name==="final" ? m.recallGain.lower<=.05 : m.missed.length>0)) {
+  const missed = name==="final" ? m.recallGain.lower<=.05 ||
+    rows.some(r=>r.eligible && r.category?.startsWith("endorsement/") && !r.after.invited)
+    : m.missed.length>0
+  if (missed || m.lost.length || m.unwanted.length || m.directOrBlocked.length ||
+      rows.some(r=>!r.after.checked) || m.extraUSDPerThousand.upper>=.20) {
     console.error(name,"failed its invitation gate")
     process.exitCode = 1
   }

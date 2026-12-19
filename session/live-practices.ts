@@ -99,7 +99,10 @@ export async function extract({ session, source, principles }: typeof Extract.Ty
       return scores
     }
     ask.model = provider.model
-    const relations = await assessPrinciples(events, principles, ask)
+    const focus = seed.endorsedComment === undefined ? undefined :
+      seed.passages?.find(p => p.kind === "comment" && p.number === seed.endorsedComment)
+    const endorsement = focus && { passage: focus, confirmed: new Set<string>() }
+    const relations = await assessPrinciples(events, principles, ask, undefined, endorsement)
     for (const item of principles) {
       const { id, principle, when } = item
       const current = choices.find(s => s.id === id)
@@ -113,7 +116,7 @@ export async function extract({ session, source, principles }: typeof Extract.Ty
       const passage = relation === "support" && !current?.supported && !seed.disputed?.includes(id)
         ? await supportingPassage(seed, item, ask, kind => (kind === "conflict" ? conflicts : exceptions).push(id))
         : undefined
-      if (!passage) {
+      if (!passage || endorsement?.confirmed.has(id) && passage !== focus) {
         review.add(id)
         continue
       }

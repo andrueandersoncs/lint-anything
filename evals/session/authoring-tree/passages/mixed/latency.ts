@@ -1,6 +1,6 @@
 // AC 3.1. Only "live" runs fresh packaged hooks and contacts Gemini.
 // Time process launch through exit. Setup and trace inspection are outside the clock.
-import { previous as base, reference } from "../reference.ts"
+import { previous, beforeEndorsements, reference } from "../reference.ts"
 import { practiceScope } from "../../../../../session/learning.ts"
 import { hash } from "../../../../../session/rules.ts"
 import type { TraceEvent } from "../../../../../timeline/trace-types.ts"
@@ -12,10 +12,17 @@ import { eligibility } from "../../eligibility.ts"
 
 const path = (name:string) => import.meta.dir + "/" + name + ".json"
 const read = (name:string) => Bun.file(path(name)).json()
-const cases = [...await read("../invites"), ...await read("../offers")].filter(c=>c.eligible)
-const prior = [...await read("../invitations"), ...await read("../offer-results")].filter(r=>r.eligible)
+const approvals = Bun.argv[3]==="approvals"
+const base = approvals ? beforeEndorsements : previous
+const output = approvals ? "approval-timing" : "latency"
+const ids = new Set((await read("approval-cases")).map((c:{id:string})=>c.id))
+const cases = approvals ? [...await read("final")].filter(c=>ids.has(c.id)) :
+  [...await read("../invites"), ...await read("../offers")].filter(c=>c.eligible)
+const prior = approvals ? [...await read("final-results")].filter(r=>ids.has(r.id)).map(r=>({id:r.id,after:r.after.invited})) :
+  [...await read("../invitations"), ...await read("../offer-results")].filter(r=>r.eligible)
 type Result = {id:string; eligible:boolean; before:{invited:boolean}; after:{invited:boolean}}
-const development:Result[] = await read("development")
+const development:Result[] = approvals ? [...await read("endorsements")].map(r=>({...r,eligible:true,before:{invited:false}})) :
+  await read("development")
 const plan = cases.map(({id,request,annotations},i) => {
   const prompt = "<response-annotations>"+JSON.stringify(annotations)+"</response-annotations>\n## My request:\n"+request
   const expected = development.find(r=>r.id===id && r.eligible)
@@ -23,7 +30,8 @@ const plan = cases.map(({id,request,annotations},i) => {
     throw Error("Missing or changed comparison "+id)
   return {id, prompt, first:i%2 ? "after" : "before", digest:hash(prompt), expected}
 })
-if (hash(JSON.stringify(cases))!=="55ab7c0fb42003b6" || prior.filter(r=>r.after).length!==9)
+if (approvals ? cases.length!==10 || plan.some(p=>!p.expected.after.invited) :
+    hash(JSON.stringify(cases))!=="55ab7c0fb42003b6" || prior.filter(r=>r.after).length!==9)
   throw Error("Changed development panel")
 
 async function measure(bundle:Uint8Array, script:string, id:string, prompt:string) {
@@ -80,13 +88,13 @@ async function run() {
       : {after:await time("prompt"),before:await time("reference")}
     pairs.push({id,digest,first,...arms})
   }
-  save(path("latency"),{model,base,pairs})
+  save(path(output),{model,base,pairs})
 }
 if (live) await run()
 
 type Arm = Awaited<ReturnType<typeof measure>>
 type Pair = {id:string; digest:string; first:string; before:Arm; after:Arm}
-const record = await read("latency")
+const record = await read(output)
 const pairs:Pair[] = record.pairs
 if (record.base!==base || record.model!==model || pairs.length!==plan.length) throw Error("Wrong timing record")
 const errors:string[] = [], timeouts:string[] = [], changedBaseline:string[] = [], changedCandidate:string[] = [], lost:string[] = []

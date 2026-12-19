@@ -49,6 +49,7 @@ try {
     ["authoring-tree/passages/mixed/run"],
     ["authoring-tree/passages/mixed/extract"],
     ["authoring-tree/passages/mixed/latency"],
+    ["authoring-tree/passages/mixed/latency","offline","approvals"],
     ["evidence/installed"],
     ["incremental-hooks-limits", "production"],
     ["live-practice-transfer", "replay"],

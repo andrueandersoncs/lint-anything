@@ -128,7 +128,11 @@ export const detect = Effect.fn("detect")(function* (context: Context) {
   // Endorsing a feature can look like an observable code preference.
   // Unrelated policies or proposals don't establish a file convention.
   const unlinked = context.annotations?.length && !detection.candidate && p.correction! < .6
-  const requireConvention = !objection && (standalone && !local || unlinked) &&
+  // A reaction to an unexecuted proposal can resemble criticism of code.
+  // With no preceding work or related proposal, require a file convention
+  // before treating an implicit objection in a mixed turn as a new lesson.
+  const unsupportedObjection = context.mixed && objection && !context.recent.trim() && !detection.candidate
+  const requireConvention = (unsupportedObjection || !objection && (standalone && !local || unlinked)) &&
     (detection.action === "draft" || detection.action === "candidate")
   if (requireConvention || context.mixed && needsFileEvidence(detection) && p.observable! >= .6) {
     const [file] = yield* model.ask("feedback", redactViewer(state), [{

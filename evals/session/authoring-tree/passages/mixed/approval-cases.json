@@ -1,0 +1,62 @@
+[
+  {
+    "id":"mf-018","comment":1,
+    "method":["Reverse a series of edits and check the state after each undo against the earlier saved state.","Testing editor undo."],
+    "declined":["Implement voice directions.","Building a route editor."],
+    "example":["Test undo in the editor.","I checked only the last state.","I reversed three edits and matched each state to its saved version."]
+  },
+  {
+    "id":"mf-029","comment":2,
+    "method":["Disconnect the active device while the selector is visible and check which device replaces it.","Testing a hardware picker."],
+    "declined":["Redesign the launcher icon.","Updating camera selection."],
+    "example":["Check the microphone picker.","I only checked the default.","I removed the selected mic with the picker open and saw it switch to the internal mic."]
+  },
+  {
+    "id":"mf-037","comment":1,
+    "method":["Compare heap dumps taken at equivalent points of repeated identical renders to find retained allocations.","Diagnosing render memory growth."],
+    "declined":["Add a community feed.","Reworking the renderer."],
+    "example":["Track down renderer memory growth.","I only inspected one memory dump.","I compared heap snapshots at frame 20 of three identical renders for retained objects."]
+  },
+  {
+    "id":"mf-061","comment":1,
+    "method":["Simulate the intended viewing distance with a scaled proof and note which details become illegible.","Reviewing outdoor artwork."],
+    "declined":["Include the cafe menu.","Preparing wall art."],
+    "example":["Check this billboard design.","I only checked at full zoom.","I scaled a print to simulate viewing from 50 metres and the small date vanished."]
+  },
+  {
+    "id":"mf-066","comment":1,
+    "method":["Open an existing shared link both before and after starting the app.","Checking a deep link change."],
+    "declined":["Add a starter gallery.","Renaming workspaces."],
+    "example":["Check the updated link handler.","I only tried a new link.","The same old URL opened the correct page with the app shut down and already running."]
+  },
+  {
+    "id":"mf-075","comment":2,
+    "method":["Listen for clicks at the seam at full speed and at 50 percent playback.","Editing a sound loop."],
+    "declined":["Purchase sample packs.","Creating an audio library."],
+    "example":["Edit this loop.","I never listened to the join.","I checked the seam at 1x and 0.5x and heard no clicks."]
+  },
+  {
+    "id":"mf-087","comment":2,
+    "method":["Trace ownership backwards from the latest sale document and report any gap.","Investigating provenance."],
+    "declined":["Stream the auction online.","Preparing an instrument listing."],
+    "example":["Research this painting's provenance.","I guessed from its age.","I traced the deeds backwards from the last sale and the record stops in 1932."]
+  },
+  {
+    "id":"mf-090","comment":2,
+    "method":["Seek to known sounds in a test clip and measure timing drift at each jump.","Checking audiovisual alignment."],
+    "declined":["Integrate the demo schedule into the application.","Editing a media timeline."],
+    "example":["Check playback sync.","I watched the intro only.","I sought to three known claps and measured a 15 ms offset at each one."]
+  },
+  {
+    "id":"mf-132","comment":2,
+    "method":["Check a cloud against its nearest visual alternative and disclose unresolved uncertainty.","Identifying clouds in photographs."],
+    "declined":["Buy stickers for the book.","Publishing a field guide."],
+    "example":["Name this cloud.","I took the first plausible label.","I checked the distinguishing shape but still cannot exclude the closest similar cloud."]
+  },
+  {
+    "id":"mf-140","comment":1,
+    "method":["Compare the actual arguments received by a subprocess to the expected list.","Testing command-line integration."],
+    "declined":["Bundle a terminal theme pack.","Updating a console."],
+    "example":["Check the shell wrapper.","I only read the source.","I recorded the arguments in the child and compared them with the expected array."]
+  }
+]

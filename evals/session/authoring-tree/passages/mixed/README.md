@@ -4,6 +4,18 @@ December 19, 2026 · [AC 3.1](../../../../../docs/design.md) · [Protocol and ca
 
 The outcome is a single invitation to extract a possible practice. A successful hook needs a usable, session-bound source containing the original human fields in order. Recording a practice and activating a rule are later decisions. These trials use synthetic prompts and the packaged Codex hook. They do not measure desktop capture or the rate at which a coding agent authors a useful rule.
 
+## Short endorsements · follow-up to daa3780
+
+On the same 480 regression fixtures, the current package offered review for **219/222** eligible methods, up from 209. All 258 negative cases stayed silent. The ten [previously missed endorsements](approval-cases.json) moved from 0/10 to 10/10. No correct outcomes were lost. The three remaining misses, mf-045, mf-073 and mf-116, are direct instructions in software tasks. These are inspected cases. This follow-up does not change the failed blind qualifications below.
+
+The initial detector could lose an acceptance such as “go with this” alongside unrelated feature requests. The first isolated comparison recovered five endorsements. It missed techniques phrased as suggestions. Asking separately about a concrete procedure and the person doing it recovered nine. Showing the other paired suggestions when resolving a refusal recovered mf-037, where the human declined a community feed and accepted an investigation method.
+
+The [paired comparison](run.ts) builds the previous hook from daa3780, checks its results against the previous snapshots and stores [changed observations](endorsements.json) by ID. It requires every positive endorsement, preserves each earlier success and rejects any unwanted invitation. Across the 480 prompts it counted 2,648 → 2,889 provider requests and 1,528,687 → 1,592,132 input tokens. At the assumed $0.10 per million decision-model input tokens the added estimate is $0.013 per thousand mixed prompts.
+
+- [Fresh timing trial](approval-timing.json) used one uncached Gemini Decision 2 run per hook for each of the ten misses, alternating execution order. All 20 outcomes agreed with replay. Median paired increase was 441 ms [286, 502], candidate p95 was 1,596 ms and there were no timeouts. The ten selected cases required 59 → 98 provider requests.
+- [Controls](approval-controls.json) change just the reply, the selection or a later restriction. Each of ten tasks has five variants covering refusal, a question, a vague proposal, withdrawal and no learning. These share the original tasks. The previous hook produced three unwanted file suggestions, mf-018-question, mf-029-declined and mf-029-question. All three were classified as implicit code objections without preceding work. Requiring evidence of a file convention in that situation left all 50 controls silent.
+- [Extraction and recording](approval-results.json) used prewritten proposals. Initially mf-066 lacked whole-turn support (0.682) despite clear support in the paired comment (0.966). On uncertain support with no objection the revised helper separately checks the paraphrase and any added obligation. The same field must pass attribution. All ten practices reached one correctly attributed, inactive draft each in disposable checkouts. No alternative received a lead. A coding agent's ability to generate those proposals is a separate question.
+
 ## Findings and revisions
 
 The reference hook at 3f0282d stopped before checking the surviving method on all nine original misses. Eight went through the restriction path. The ninth fell below the ordinary feedback threshold. A refusal of one suggestion could make an unrelated request look temporary or dilute the initial score for the method.
@@ -48,7 +60,7 @@ We tried including selections in every field check, changing the withdrawal ques
 
 ## Local reproduction
 
-Run `bun --no-env-file evals/session/regression/local.ts 3f0282d` from the repository root. The runner builds and packs an isolated checkout, then invokes [paired replay](run.ts), [extraction](extract.ts) and [timing verification](latency.ts). The historical [invitation comparison](../invitations.ts) builds both archived revisions. The new comparison always tests the current package against 3f0282d.
+Run `bun --no-env-file evals/session/regression/local.ts daa3780` from the repository root. The runner builds and packs an isolated checkout, then invokes [paired replay](run.ts), [extraction](extract.ts) and [timing verification](latency.ts). The historical [invitation comparison](../invitations.ts) builds both archived revisions. To repeat the ten paired timings with paid model calls, run `bun evals/session/authoring-tree/passages/mixed/latency.ts live approvals`.
 
 The [qualification check](qualification.ts) exits 1 on the first-exposure results. The local suite passes `reproduce` to verify all four frozen results and their paired references while reporting each failed gate. Replaying the current hook remains mandatory and fails on individual regressions.
 

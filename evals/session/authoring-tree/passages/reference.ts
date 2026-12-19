@@ -5,6 +5,7 @@ import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 
 export const previous = "3f0282d0897dbf19b08aa23c46787522a75b1070"
+export const beforeEndorsements = "daa3780a057552a74dafa47894fa4c52b47d5170"
 
 export async function reference(commit:string) {
   const root = await mkdtemp(join(tmpdir(),"invitation-reference-"))

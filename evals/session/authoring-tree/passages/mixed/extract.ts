@@ -1,5 +1,5 @@
-// Development regression, AC 1.3 and 3.1. The nine previously missed prompts
-// each have one independently written method and one explicitly declined foil.
+// Development regression, AC 1.3 and 3.1. Each prompt has a proposed
+// practice and an unrelated or explicitly declined alternative.
 // Require a single correctly attributed inactive record for every prompt.
 // Use the packaged hook and helpers. No synthesized leads or source handles.
 import { pkg, project } from "../../../hosts-project.ts"
@@ -22,7 +22,9 @@ async function frozen<T>(name:string, digest:string): Promise<T[]> {
   return JSON.parse(raw)
 }
 const cases = await frozen<Case>("extract-cases","799db16e21cdc5f69b9306dc5dae2b834f2f0a81f571801aff9e453ecc8bba39")
+const approvals = await frozen<Case>("approval-cases","cdc58081bd968c7055ebeb0ae9f09b9632f17216d4ea3b70ef6e52bede3a9517")
 const panel = [
+  ...await frozen<Message>("final","f75ed333f117e758b26a4100d3ecc1ed846cac5123a0139f1a3d8dab507e6015"),
   ...await frozen<Message>("../invites","1559961c6dc82d1d8401e1e7d47e7f2000d05d76284e316f7c4d421a5a240162"),
   ...await frozen<Message>("../offers","daf9cd1b4c900b84c1a1e2723a03073b238a13346fb781679b18e0d2b45a2214")
 ]
@@ -131,16 +133,18 @@ async function exercise({id,comment,method,declined,example}:Case) {
   } finally { await p.close() }
 }
 
-const rows = []
-for (const test of cases) {
-  const row = await exercise(test)
-  console.log(row.id,row.outcome,{declinedLead:row.declinedLead,misattributed:row.misattributed})
-  rows.push(row)
+for (const [name,examples] of [["extract",cases],["approval",approvals]] as const) {
+  const rows = []
+  for (const test of examples) {
+    const row = await exercise(test)
+    console.log(row.id,row.outcome,{declinedLead:row.declinedLead,misattributed:row.misattributed})
+    rows.push(row)
+  }
+  const output = file(name+"-results")
+  if (live && !(await output.exists())) save(output.name!,rows)
+  else if (!Bun.deepEquals(rows,await output.json())) throw Error("Changed downstream results")
+  const failures = rows.filter(r=>r.outcome!=="inactive" || r.declinedLead || r.misattributed)
+  console.log({invited:rows.length,extracted:rows.filter(r=>r.extracted).length,
+    inactive:rows.filter(r=>r.outcome==="inactive").length,failures:failures.map(r=>r.id)})
+  eligibility(name+" mixed extraction",!failures.length)
 }
-const output = file("extract-results")
-if (live && !(await output.exists())) save(output.name!,rows)
-else if (!Bun.deepEquals(rows,await output.json())) throw Error("Changed downstream results")
-const failures = rows.filter(r=>r.outcome!=="inactive" || r.declinedLead || r.misattributed)
-console.log({invited:rows.length,extracted:rows.filter(r=>r.extracted).length,
-  inactive:rows.filter(r=>r.outcome==="inactive").length,failures:failures.map(r=>r.id)})
-eligibility("mixed extraction",!failures.length)

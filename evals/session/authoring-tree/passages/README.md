@@ -32,7 +32,7 @@ The historical helper previously asked about repeated corrections while recordin
 
 There were no new unwanted invitations or lost valid invitations. Nine requested methods across the two panels still received no invitation. Further work should distinguish a local refusal from a turn-wide restriction at intake, especially when the initial method score is uncertain. These mixed prompts were deliberately difficult. Their denominator differs from the proposed-practice tests.
 
-The [next comparison](mixed/README.md) preserves these results by building both archived hooks. It checks the current packaged hook against 3f0282d and follows each of the nine misses through extraction and inactive recording.
+The [next comparison](mixed/README.md) preserves these results by building both archived hooks. It follows the nine misses and ten additional short endorsements through extraction and inactive recording.
 
 ## Packaged behavior and reproduction
 

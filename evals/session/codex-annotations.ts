@@ -73,7 +73,11 @@ async function send(turn_id: string, prompt: string, expected?: string, expectGu
     const feedback = calls.find(s=>s.startsWith("Classify the latest human message"))
     const artifact = calls.find(s=>s.startsWith("Classify only the latest human message"))
     const mixed = ["active","next","answers"].includes(turn_id)
-    check(calls.length===(mixed ? 5 : 3) && match && feedback && artifact,"Missing decision " + turn_id)
+    const pairs = calls.filter(s=>s.startsWith("Evaluate this one exchange")).map(s=>JSON.parse(s.split("\n")[1]!))
+    const comments = mixed && prompt.includes("<response-annotations>") ? expected.split("\n").slice(0,-1) : []
+    check(Bun.deepEquals(pairs.map(p=>p.humanReply).sort(),comments.sort()) &&
+      pairs.every(p=>p.assistantProposal==="I can prepare the proposed change."),"Mixed endorsement contexts "+turn_id)
+    check(calls.length===(mixed ? 5 : 3)+comments.length && match && feedback && artifact,"Missing decision " + turn_id)
     if (mixed) {
       const permission = calls.find(s=>s.startsWith("These human fields belong to one turn"))
       const method = calls.find(s=>s.startsWith("The following human fields belong to one turn"))

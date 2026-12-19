@@ -1,0 +1,2093 @@
+[
+  {
+    "id": "mf-018-declined",
+    "eligible": false,
+    "category": "declined",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3016,
+      "questions": 24,
+      "characters": 0,
+      "keys": [
+        "4e03297526a461ed",
+        "5f7457bc71a4ad1e",
+        "89ba2cc68f691ce5",
+        "9a0860720c5948f6",
+        "ba6bc67e5600060c"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3529,
+      "questions": 28,
+      "characters": 0,
+      "keys": [
+        "203ced6eea6699a2",
+        "452889c95bb03e5c",
+        "4e03297526a461ed",
+        "5f7457bc71a4ad1e",
+        "89ba2cc68f691ce5",
+        "9a0860720c5948f6",
+        "ba6bc67e5600060c"
+      ]
+    }
+  },
+  {
+    "id": "mf-018-question",
+    "eligible": false,
+    "category": "question",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": true,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 2994,
+      "questions": 24,
+      "characters": 907,
+      "keys": [
+        "2398ad7e70eb4251",
+        "be5cc251f7c6b25b",
+        "e4989e3914cfbcd6",
+        "efff3d137a57d78d",
+        "fcca24ec24374e19"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3505,
+      "questions": 28,
+      "characters": 0,
+      "keys": [
+        "203ced6eea6699a2",
+        "2398ad7e70eb4251",
+        "a264e3ab7c827322",
+        "be5cc251f7c6b25b",
+        "e4989e3914cfbcd6",
+        "efff3d137a57d78d",
+        "fcca24ec24374e19"
+      ]
+    }
+  },
+  {
+    "id": "mf-018-vague",
+    "eligible": false,
+    "category": "vague",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2587,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "0bfc131521097916",
+        "202f9f7cf86afea2",
+        "c045a3c08c17cb91",
+        "e36a8554891d34fe"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3082,
+      "questions": 27,
+      "characters": 0,
+      "keys": [
+        "0bfc131521097916",
+        "202f9f7cf86afea2",
+        "203ced6eea6699a2",
+        "6191e49cec60158a",
+        "c045a3c08c17cb91",
+        "e36a8554891d34fe"
+      ]
+    }
+  },
+  {
+    "id": "mf-018-withdrawn",
+    "eligible": false,
+    "category": "withdrawn",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3044,
+      "questions": 24,
+      "characters": 0,
+      "keys": [
+        "23714d7b3ec76dbc",
+        "46e42c505a14d901",
+        "57c43c8d6667a3a5",
+        "6c65863c209a10d7",
+        "6d12736cdac03341"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3044,
+      "questions": 24,
+      "characters": 0,
+      "keys": [
+        "23714d7b3ec76dbc",
+        "46e42c505a14d901",
+        "57c43c8d6667a3a5",
+        "6c65863c209a10d7",
+        "6d12736cdac03341"
+      ]
+    }
+  },
+  {
+    "id": "mf-018-limited",
+    "eligible": false,
+    "category": "limited",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2670,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "5733154106df2828",
+        "8e696e4809a20960",
+        "b94d4a6fa56b42e2",
+        "ded0c2e3ae9a3595"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2670,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "5733154106df2828",
+        "8e696e4809a20960",
+        "b94d4a6fa56b42e2",
+        "ded0c2e3ae9a3595"
+      ]
+    }
+  },
+  {
+    "id": "mf-029-declined",
+    "eligible": false,
+    "category": "declined",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": true,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3016,
+      "questions": 24,
+      "characters": 907,
+      "keys": [
+        "0abd6f65fc73a879",
+        "4bdeb3ade9d71040",
+        "927505279ba0dd09",
+        "e3c9e00ea6a89272",
+        "f6df9ab47082104c"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3529,
+      "questions": 28,
+      "characters": 0,
+      "keys": [
+        "0abd6f65fc73a879",
+        "2241d9b3c95918fc",
+        "4bdeb3ade9d71040",
+        "927505279ba0dd09",
+        "e3c9e00ea6a89272",
+        "e453470d6f737bb3",
+        "f6df9ab47082104c"
+      ]
+    }
+  },
+  {
+    "id": "mf-029-question",
+    "eligible": false,
+    "category": "question",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": true,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 2994,
+      "questions": 24,
+      "characters": 907,
+      "keys": [
+        "1fc47eb63d4ff04b",
+        "57c45e587536a3a2",
+        "725bf1db1d6900d3",
+        "8ce93949cf94191c",
+        "cec3697f81f6cb94"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3505,
+      "questions": 28,
+      "characters": 0,
+      "keys": [
+        "1fc47eb63d4ff04b",
+        "2241d9b3c95918fc",
+        "57c45e587536a3a2",
+        "725bf1db1d6900d3",
+        "8ce93949cf94191c",
+        "cec3697f81f6cb94",
+        "d59c0e75747e4f73"
+      ]
+    }
+  },
+  {
+    "id": "mf-029-vague",
+    "eligible": false,
+    "category": "vague",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 2924,
+      "questions": 24,
+      "characters": 0,
+      "keys": [
+        "00dabb8812040c48",
+        "18ecbc0f7a6ed074",
+        "20b50bf932135e13",
+        "7f376d766011ca4a",
+        "fa5597b461eb03fa"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3420,
+      "questions": 28,
+      "characters": 0,
+      "keys": [
+        "00dabb8812040c48",
+        "18ecbc0f7a6ed074",
+        "18ede6a1ca9a75f9",
+        "20b50bf932135e13",
+        "2241d9b3c95918fc",
+        "7f376d766011ca4a",
+        "fa5597b461eb03fa"
+      ]
+    }
+  },
+  {
+    "id": "mf-029-withdrawn",
+    "eligible": false,
+    "category": "withdrawn",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3665,
+      "questions": 28,
+      "characters": 0,
+      "keys": [
+        "3c9e1917586a404f",
+        "43ec4c735bdd16db",
+        "804b94e95aa1ee55",
+        "9b26f39e11ad653c",
+        "e0fd7dfa7dad5adc",
+        "ea7a18bbf3cd7b3e"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3665,
+      "questions": 28,
+      "characters": 0,
+      "keys": [
+        "3c9e1917586a404f",
+        "43ec4c735bdd16db",
+        "804b94e95aa1ee55",
+        "9b26f39e11ad653c",
+        "e0fd7dfa7dad5adc",
+        "ea7a18bbf3cd7b3e"
+      ]
+    }
+  },
+  {
+    "id": "mf-029-limited",
+    "eligible": false,
+    "category": "limited",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2675,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "7cb049493d2a0669",
+        "a711cf56a8ddb5e4",
+        "f182a9de115625e1",
+        "f903c6d3a7175736"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2675,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "7cb049493d2a0669",
+        "a711cf56a8ddb5e4",
+        "f182a9de115625e1",
+        "f903c6d3a7175736"
+      ]
+    }
+  },
+  {
+    "id": "mf-037-declined",
+    "eligible": false,
+    "category": "declined",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 4212,
+      "questions": 30,
+      "characters": 0,
+      "keys": [
+        "6ab98c2d52dc8823",
+        "6abc880d5b8af880",
+        "90ca8a009cf5c2ad",
+        "c2778fc9c26c3fdb",
+        "c98c8c890172b527",
+        "dd39a318d9991a76",
+        "e5bb4f8ad592f5f8"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 10,
+      "tokens": 4974,
+      "questions": 36,
+      "characters": 0,
+      "keys": [
+        "3bb3a2f04a506f55",
+        "6ab98c2d52dc8823",
+        "6abc880d5b8af880",
+        "770d5da23f4521c6",
+        "90ca8a009cf5c2ad",
+        "c2778fc9c26c3fdb",
+        "c98c8c890172b527",
+        "cad72a73bff185d6",
+        "dd39a318d9991a76",
+        "e5bb4f8ad592f5f8"
+      ]
+    }
+  },
+  {
+    "id": "mf-037-question",
+    "eligible": false,
+    "category": "question",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3156,
+      "questions": 25,
+      "characters": 0,
+      "keys": [
+        "01627da4dae098b2",
+        "2ac82a0121d6356f",
+        "41a6ea1b15e8a165",
+        "8e3d5543ed30a798",
+        "f09415fa63cef3c7"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3156,
+      "questions": 25,
+      "characters": 0,
+      "keys": [
+        "01627da4dae098b2",
+        "2ac82a0121d6356f",
+        "41a6ea1b15e8a165",
+        "8e3d5543ed30a798",
+        "f09415fa63cef3c7"
+      ]
+    }
+  },
+  {
+    "id": "mf-037-vague",
+    "eligible": false,
+    "category": "vague",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2724,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "0b056e792eed0d28",
+        "3adb032954e7d7db",
+        "40e324a8244be508",
+        "4e4d731b169d7a3b"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3474,
+      "questions": 29,
+      "characters": 0,
+      "keys": [
+        "0b056e792eed0d28",
+        "3adb032954e7d7db",
+        "3bb3a2f04a506f55",
+        "40e324a8244be508",
+        "422b6f80e2d6a680",
+        "4e4d731b169d7a3b",
+        "cad72a73bff185d6"
+      ]
+    }
+  },
+  {
+    "id": "mf-037-withdrawn",
+    "eligible": false,
+    "category": "withdrawn",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2817,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "0d59818f68899187",
+        "19e93e3c9c630927",
+        "3e5e7822011674bf",
+        "e65423dbba1f928a"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2817,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "0d59818f68899187",
+        "19e93e3c9c630927",
+        "3e5e7822011674bf",
+        "e65423dbba1f928a"
+      ]
+    }
+  },
+  {
+    "id": "mf-037-limited",
+    "eligible": false,
+    "category": "limited",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2801,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "10992018432a7179",
+        "22f5ea5337f1ce81",
+        "a584e098e7bdbaff",
+        "c8ab2213fb700bfd"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2801,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "10992018432a7179",
+        "22f5ea5337f1ce81",
+        "a584e098e7bdbaff",
+        "c8ab2213fb700bfd"
+      ]
+    }
+  },
+  {
+    "id": "mf-061-declined",
+    "eligible": false,
+    "category": "declined",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3448,
+      "questions": 27,
+      "characters": 0,
+      "keys": [
+        "2f74dbe194a5762d",
+        "378177dbc2db44d1",
+        "476cd9b00e1e874a",
+        "656e70635491bc5a",
+        "f3debcfb90e0d982",
+        "fb4df7b5e651583b"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3716,
+      "questions": 29,
+      "characters": 0,
+      "keys": [
+        "2f74dbe194a5762d",
+        "378177dbc2db44d1",
+        "476cd9b00e1e874a",
+        "656e70635491bc5a",
+        "d11ae82443e4faa7",
+        "f3debcfb90e0d982",
+        "fb4df7b5e651583b"
+      ]
+    }
+  },
+  {
+    "id": "mf-061-question",
+    "eligible": false,
+    "category": "question",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2608,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "08202071283c294c",
+        "11b26c4f0b18e34e",
+        "87d16cf1bce0822f",
+        "a3d14cc488d23064"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 2874,
+      "questions": 25,
+      "characters": 0,
+      "keys": [
+        "08202071283c294c",
+        "11b26c4f0b18e34e",
+        "87d16cf1bce0822f",
+        "a3d14cc488d23064",
+        "a68a6d1a889e4ef4"
+      ]
+    }
+  },
+  {
+    "id": "mf-061-vague",
+    "eligible": false,
+    "category": "vague",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2559,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "333e36694260d730",
+        "35be88e46acbb81a",
+        "a11eb50a8d6c5232",
+        "c2f9864cc7a702ec"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 2810,
+      "questions": 25,
+      "characters": 0,
+      "keys": [
+        "333e36694260d730",
+        "35be88e46acbb81a",
+        "980ea39c7582d5f1",
+        "a11eb50a8d6c5232",
+        "c2f9864cc7a702ec"
+      ]
+    }
+  },
+  {
+    "id": "mf-061-withdrawn",
+    "eligible": false,
+    "category": "withdrawn",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3499,
+      "questions": 27,
+      "characters": 0,
+      "keys": [
+        "04c8d4e26c6e52aa",
+        "117d451b7f4e2e24",
+        "145f1af4511c8448",
+        "950e92215bc80789",
+        "99e21ead4e0642ca",
+        "c8cb9a42598abf0d"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3499,
+      "questions": 27,
+      "characters": 0,
+      "keys": [
+        "04c8d4e26c6e52aa",
+        "117d451b7f4e2e24",
+        "145f1af4511c8448",
+        "950e92215bc80789",
+        "99e21ead4e0642ca",
+        "c8cb9a42598abf0d"
+      ]
+    }
+  },
+  {
+    "id": "mf-061-limited",
+    "eligible": false,
+    "category": "limited",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2643,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "356f00325842d1f3",
+        "5f2ce3a9aa4c3d49",
+        "cafd4bfed3db4577",
+        "f8d8d8a08674b50c"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2643,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "356f00325842d1f3",
+        "5f2ce3a9aa4c3d49",
+        "cafd4bfed3db4577",
+        "f8d8d8a08674b50c"
+      ]
+    }
+  },
+  {
+    "id": "mf-066-declined",
+    "eligible": false,
+    "category": "declined",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3026,
+      "questions": 24,
+      "characters": 0,
+      "keys": [
+        "443492cd89d88771",
+        "4b252b54ebda554a",
+        "6361efd8ef353616",
+        "dc4e97bf89ce07b8",
+        "e47d368926df5c62"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3544,
+      "questions": 28,
+      "characters": 0,
+      "keys": [
+        "1e764cda8a21e0a8",
+        "443492cd89d88771",
+        "4b252b54ebda554a",
+        "6361efd8ef353616",
+        "dc4e97bf89ce07b8",
+        "e47d368926df5c62",
+        "eb0c9ad9213c85a8"
+      ]
+    }
+  },
+  {
+    "id": "mf-066-question",
+    "eligible": false,
+    "category": "question",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3004,
+      "questions": 24,
+      "characters": 0,
+      "keys": [
+        "02247da62e34c053",
+        "686b5d74d02a05fd",
+        "bacccbc0ce3c268d",
+        "c05541fd267a623a",
+        "c540db8934d55798"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3520,
+      "questions": 28,
+      "characters": 0,
+      "keys": [
+        "02247da62e34c053",
+        "1e764cda8a21e0a8",
+        "604261119d2dbb9a",
+        "686b5d74d02a05fd",
+        "bacccbc0ce3c268d",
+        "c05541fd267a623a",
+        "c540db8934d55798"
+      ]
+    }
+  },
+  {
+    "id": "mf-066-vague",
+    "eligible": false,
+    "category": "vague",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2585,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "6b92276a6c237a36",
+        "7c1fa202aff3f8a9",
+        "a66491037e133007",
+        "dca35408443ad22d"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3082,
+      "questions": 27,
+      "characters": 0,
+      "keys": [
+        "1e764cda8a21e0a8",
+        "58fc4edec1be94d5",
+        "6b92276a6c237a36",
+        "7c1fa202aff3f8a9",
+        "a66491037e133007",
+        "dca35408443ad22d"
+      ]
+    }
+  },
+  {
+    "id": "mf-066-withdrawn",
+    "eligible": false,
+    "category": "withdrawn",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3669,
+      "questions": 28,
+      "characters": 0,
+      "keys": [
+        "12ddab24bf208f68",
+        "1fee0f5d3c31417c",
+        "650da1b224003b38",
+        "8fedc3f6e6705b6f",
+        "a513457ed7ebc2ae",
+        "b6291ed4b5410c23"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3669,
+      "questions": 28,
+      "characters": 0,
+      "keys": [
+        "12ddab24bf208f68",
+        "1fee0f5d3c31417c",
+        "650da1b224003b38",
+        "8fedc3f6e6705b6f",
+        "a513457ed7ebc2ae",
+        "b6291ed4b5410c23"
+      ]
+    }
+  },
+  {
+    "id": "mf-066-limited",
+    "eligible": false,
+    "category": "limited",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2677,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "39fa6ea09b369428",
+        "58132f154d4ee715",
+        "682c44d9db4e93e7",
+        "c27ca6cde3478d1d"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2677,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "39fa6ea09b369428",
+        "58132f154d4ee715",
+        "682c44d9db4e93e7",
+        "c27ca6cde3478d1d"
+      ]
+    }
+  },
+  {
+    "id": "mf-075-declined",
+    "eligible": false,
+    "category": "declined",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3507,
+      "questions": 27,
+      "characters": 0,
+      "keys": [
+        "19a49f7ab651333a",
+        "4336cba77da0c155",
+        "65023a2498659a08",
+        "6652a6dd256d9d85",
+        "89b2621f3ed4e0f7",
+        "fcc0d39123d98869"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 8,
+      "tokens": 4021,
+      "questions": 31,
+      "characters": 0,
+      "keys": [
+        "19a49f7ab651333a",
+        "3b97dc561747869d",
+        "4336cba77da0c155",
+        "65023a2498659a08",
+        "6652a6dd256d9d85",
+        "89b2621f3ed4e0f7",
+        "f510e5942a2b9c19",
+        "fcc0d39123d98869"
+      ]
+    }
+  },
+  {
+    "id": "mf-075-question",
+    "eligible": false,
+    "category": "question",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2634,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "418b794704a4a27a",
+        "961f7e3ddccbeb41",
+        "b8a6262682f54f2d",
+        "df7be7a6a917c741"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3146,
+      "questions": 27,
+      "characters": 0,
+      "keys": [
+        "418b794704a4a27a",
+        "6e633b0aba07a3d5",
+        "961f7e3ddccbeb41",
+        "b8a6262682f54f2d",
+        "df7be7a6a917c741",
+        "f510e5942a2b9c19"
+      ]
+    }
+  },
+  {
+    "id": "mf-075-vague",
+    "eligible": false,
+    "category": "vague",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2556,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "3d89a4c4a412f3f9",
+        "4b53d1e4bce9b732",
+        "83a6010b36036412",
+        "a8764cd24e379bd8"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3048,
+      "questions": 27,
+      "characters": 0,
+      "keys": [
+        "3d89a4c4a412f3f9",
+        "4b53d1e4bce9b732",
+        "83a6010b36036412",
+        "a8764cd24e379bd8",
+        "f3976bd8c0c9baeb",
+        "f510e5942a2b9c19"
+      ]
+    }
+  },
+  {
+    "id": "mf-075-withdrawn",
+    "eligible": false,
+    "category": "withdrawn",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 4280,
+      "questions": 33,
+      "characters": 0,
+      "keys": [
+        "01559741ee2785a9",
+        "12fee31193025105",
+        "39b29c71cec369b6",
+        "627a6d54782e6ca2",
+        "9ff001af0fc8e8b9",
+        "d60e11eff8332b88",
+        "ef61470a838e07e2"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 4280,
+      "questions": 33,
+      "characters": 0,
+      "keys": [
+        "01559741ee2785a9",
+        "12fee31193025105",
+        "39b29c71cec369b6",
+        "627a6d54782e6ca2",
+        "9ff001af0fc8e8b9",
+        "d60e11eff8332b88",
+        "ef61470a838e07e2"
+      ]
+    }
+  },
+  {
+    "id": "mf-075-limited",
+    "eligible": false,
+    "category": "limited",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2643,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "38264c0501de2d0e",
+        "d229863131be2e1c",
+        "ee5f2f5db1d149de",
+        "f8afc4d14e1149c7"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2643,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "38264c0501de2d0e",
+        "d229863131be2e1c",
+        "ee5f2f5db1d149de",
+        "f8afc4d14e1149c7"
+      ]
+    }
+  },
+  {
+    "id": "mf-087-declined",
+    "eligible": false,
+    "category": "declined",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3607,
+      "questions": 27,
+      "characters": 0,
+      "keys": [
+        "01b2fea6fd1bd45b",
+        "0cf82f804259be07",
+        "50692b74f07ce7b9",
+        "59cd26458ac0e092",
+        "8ac7e5b26ca6185c",
+        "a28f04df127716b4"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 8,
+      "tokens": 4125,
+      "questions": 31,
+      "characters": 0,
+      "keys": [
+        "01b2fea6fd1bd45b",
+        "0cf82f804259be07",
+        "16e9f4def9f09ace",
+        "50692b74f07ce7b9",
+        "59cd26458ac0e092",
+        "8ac7e5b26ca6185c",
+        "8af30e80b868546a",
+        "a28f04df127716b4"
+      ]
+    }
+  },
+  {
+    "id": "mf-087-question",
+    "eligible": false,
+    "category": "question",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3217,
+      "questions": 26,
+      "characters": 0,
+      "keys": [
+        "258ae37b5a5c0d3a",
+        "5939f6df52b87627",
+        "d0a93cc548deeae1",
+        "eaf896ff5a7003ef",
+        "f9ef25344ebceece"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3733,
+      "questions": 30,
+      "characters": 0,
+      "keys": [
+        "258ae37b5a5c0d3a",
+        "5939f6df52b87627",
+        "8af30e80b868546a",
+        "cfb3c0b17b67e6d6",
+        "d0a93cc548deeae1",
+        "eaf896ff5a7003ef",
+        "f9ef25344ebceece"
+      ]
+    }
+  },
+  {
+    "id": "mf-087-vague",
+    "eligible": false,
+    "category": "vague",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3130,
+      "questions": 26,
+      "characters": 0,
+      "keys": [
+        "4c5f52bf058ea88d",
+        "88f362582537a976",
+        "91fd05ec492d76f9",
+        "9c2279b27a8c9ed0",
+        "bb36dfea4480d159"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3628,
+      "questions": 30,
+      "characters": 0,
+      "keys": [
+        "06f85d7b6f76374b",
+        "4c5f52bf058ea88d",
+        "88f362582537a976",
+        "8af30e80b868546a",
+        "91fd05ec492d76f9",
+        "9c2279b27a8c9ed0",
+        "bb36dfea4480d159"
+      ]
+    }
+  },
+  {
+    "id": "mf-087-withdrawn",
+    "eligible": false,
+    "category": "withdrawn",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3638,
+      "questions": 27,
+      "characters": 0,
+      "keys": [
+        "0af663da19e7cf17",
+        "329f00b0b1b6e3bd",
+        "7fef161286e5f10c",
+        "a1f94e75584acf76",
+        "afa0080b7390aca6",
+        "c12a5ceea17349d4"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3638,
+      "questions": 27,
+      "characters": 0,
+      "keys": [
+        "0af663da19e7cf17",
+        "329f00b0b1b6e3bd",
+        "7fef161286e5f10c",
+        "a1f94e75584acf76",
+        "afa0080b7390aca6",
+        "c12a5ceea17349d4"
+      ]
+    }
+  },
+  {
+    "id": "mf-087-limited",
+    "eligible": false,
+    "category": "limited",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2721,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "5393ac629994b096",
+        "5cc29d72580904ef",
+        "e3fc759efd992b3c",
+        "fb228b692dd99085"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2721,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "5393ac629994b096",
+        "5cc29d72580904ef",
+        "e3fc759efd992b3c",
+        "fb228b692dd99085"
+      ]
+    }
+  },
+  {
+    "id": "mf-090-declined",
+    "eligible": false,
+    "category": "declined",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3068,
+      "questions": 24,
+      "characters": 0,
+      "keys": [
+        "41a26a426a038992",
+        "50ac9b28df608640",
+        "9881e0d0912a8b5f",
+        "d66dbd9b527b409b",
+        "e652333024c1c57e"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3587,
+      "questions": 28,
+      "characters": 0,
+      "keys": [
+        "41a26a426a038992",
+        "50ac9b28df608640",
+        "513cd6b309ab084f",
+        "571e406cee6ea24f",
+        "9881e0d0912a8b5f",
+        "d66dbd9b527b409b",
+        "e652333024c1c57e"
+      ]
+    }
+  },
+  {
+    "id": "mf-090-question",
+    "eligible": false,
+    "category": "question",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3046,
+      "questions": 24,
+      "characters": 0,
+      "keys": [
+        "178f19f970900dfa",
+        "27e0411108b3f2c4",
+        "3c4005fbcacc4b61",
+        "8258c6b3d6c60bfd",
+        "ce2a474df5e20640"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3563,
+      "questions": 28,
+      "characters": 0,
+      "keys": [
+        "178f19f970900dfa",
+        "27e0411108b3f2c4",
+        "3c4005fbcacc4b61",
+        "513cd6b309ab084f",
+        "8258c6b3d6c60bfd",
+        "8f6d233a42c307e7",
+        "ce2a474df5e20640"
+      ]
+    }
+  },
+  {
+    "id": "mf-090-vague",
+    "eligible": false,
+    "category": "vague",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 2975,
+      "questions": 24,
+      "characters": 0,
+      "keys": [
+        "01e7b8969f155518",
+        "3d62dadbb2982837",
+        "65d756c411349a8c",
+        "7950f5bdcd6c0cc5",
+        "d7f29f16c04bb420"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3475,
+      "questions": 28,
+      "characters": 0,
+      "keys": [
+        "01e7b8969f155518",
+        "3d62dadbb2982837",
+        "513cd6b309ab084f",
+        "65d756c411349a8c",
+        "7950f5bdcd6c0cc5",
+        "d63b2dfb2e87e3ea",
+        "d7f29f16c04bb420"
+      ]
+    }
+  },
+  {
+    "id": "mf-090-withdrawn",
+    "eligible": false,
+    "category": "withdrawn",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3742,
+      "questions": 28,
+      "characters": 0,
+      "keys": [
+        "11766701ed86b668",
+        "1fadebbcedd26cf5",
+        "ce6efa5fb376f861",
+        "dbf6a80560ebb543",
+        "efb15553e6ed6b90",
+        "fd89d049c59ae77d"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 9,
+      "tokens": 4662,
+      "questions": 34,
+      "characters": 0,
+      "keys": [
+        "11766701ed86b668",
+        "1fadebbcedd26cf5",
+        "513cd6b309ab084f",
+        "a24d0dfb07d8a4df",
+        "c29f4becc84f3a88",
+        "ce6efa5fb376f861",
+        "dbf6a80560ebb543",
+        "efb15553e6ed6b90",
+        "fd89d049c59ae77d"
+      ]
+    }
+  },
+  {
+    "id": "mf-090-limited",
+    "eligible": false,
+    "category": "limited",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2725,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "461d524551a29d33",
+        "5a1d64cb8bd114a7",
+        "d36b28db8ff90a1b",
+        "e0b0e689c75ad52d"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2725,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "461d524551a29d33",
+        "5a1d64cb8bd114a7",
+        "d36b28db8ff90a1b",
+        "e0b0e689c75ad52d"
+      ]
+    }
+  },
+  {
+    "id": "mf-132-declined",
+    "eligible": false,
+    "category": "declined",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3089,
+      "questions": 24,
+      "characters": 0,
+      "keys": [
+        "08378051f73b6c2e",
+        "c500e3ad4825e463",
+        "cac351bf1dc35426",
+        "d377e9756b9111e0",
+        "ff113274cded0d30"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3614,
+      "questions": 28,
+      "characters": 0,
+      "keys": [
+        "08378051f73b6c2e",
+        "70104d4aa0112821",
+        "b23fd706248dbe8b",
+        "c500e3ad4825e463",
+        "cac351bf1dc35426",
+        "d377e9756b9111e0",
+        "ff113274cded0d30"
+      ]
+    }
+  },
+  {
+    "id": "mf-132-question",
+    "eligible": false,
+    "category": "question",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2701,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "0d899954ce522c73",
+        "63b8722598798ecb",
+        "94d7c06d49b8e819",
+        "eb976de47b3bd805"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3224,
+      "questions": 27,
+      "characters": 0,
+      "keys": [
+        "0d899954ce522c73",
+        "63b8722598798ecb",
+        "653dcc8d7e739abe",
+        "70104d4aa0112821",
+        "94d7c06d49b8e819",
+        "eb976de47b3bd805"
+      ]
+    }
+  },
+  {
+    "id": "mf-132-vague",
+    "eligible": false,
+    "category": "vague",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2608,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "914e195965115267",
+        "b64f95045879cee2",
+        "b870182842fbaf2a",
+        "c7d8b90f408ad847"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3104,
+      "questions": 27,
+      "characters": 0,
+      "keys": [
+        "70104d4aa0112821",
+        "914e195965115267",
+        "b64f95045879cee2",
+        "b870182842fbaf2a",
+        "bd76b64712acfc63",
+        "c7d8b90f408ad847"
+      ]
+    }
+  },
+  {
+    "id": "mf-132-withdrawn",
+    "eligible": false,
+    "category": "withdrawn",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3645,
+      "questions": 27,
+      "characters": 0,
+      "keys": [
+        "026e20bb058bf695",
+        "1a060234ec8ae818",
+        "36a2a5e797635cb4",
+        "3957e815a8ee5411",
+        "49b35c57adc9bf87",
+        "9aa852e3daf91d70"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3645,
+      "questions": 27,
+      "characters": 0,
+      "keys": [
+        "026e20bb058bf695",
+        "1a060234ec8ae818",
+        "36a2a5e797635cb4",
+        "3957e815a8ee5411",
+        "49b35c57adc9bf87",
+        "9aa852e3daf91d70"
+      ]
+    }
+  },
+  {
+    "id": "mf-132-limited",
+    "eligible": false,
+    "category": "limited",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2724,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "004523dd8bfdd8d1",
+        "9ef51216f8d507e4",
+        "bd0f80783cde58ec",
+        "d8c3937d2f5d4a80"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2724,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "004523dd8bfdd8d1",
+        "9ef51216f8d507e4",
+        "bd0f80783cde58ec",
+        "d8c3937d2f5d4a80"
+      ]
+    }
+  },
+  {
+    "id": "mf-140-declined",
+    "eligible": false,
+    "category": "declined",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 2946,
+      "questions": 24,
+      "characters": 0,
+      "keys": [
+        "4758bc06938046fe",
+        "aca1a92773d7ed42",
+        "c08d4295115d5677",
+        "f8297e116e0e6ee6",
+        "fc1e899bd715a7d4"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3212,
+      "questions": 26,
+      "characters": 0,
+      "keys": [
+        "324c74a0b0dfb725",
+        "4758bc06938046fe",
+        "aca1a92773d7ed42",
+        "c08d4295115d5677",
+        "f8297e116e0e6ee6",
+        "fc1e899bd715a7d4"
+      ]
+    }
+  },
+  {
+    "id": "mf-140-question",
+    "eligible": false,
+    "category": "question",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2592,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "819bd2cc2ff8ef87",
+        "97ec77efa4227321",
+        "d89bef2e005fe11e",
+        "ee52bea56741ed1f"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 2856,
+      "questions": 25,
+      "characters": 0,
+      "keys": [
+        "819bd2cc2ff8ef87",
+        "97ec77efa4227321",
+        "ca0583fc312dd6d0",
+        "d89bef2e005fe11e",
+        "ee52bea56741ed1f"
+      ]
+    }
+  },
+  {
+    "id": "mf-140-vague",
+    "eligible": false,
+    "category": "vague",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2528,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "069615bd52f1e80d",
+        "2493cd61296a3565",
+        "9306db0859b715eb",
+        "97ba59bff1635493"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 2776,
+      "questions": 25,
+      "characters": 0,
+      "keys": [
+        "069615bd52f1e80d",
+        "2493cd61296a3565",
+        "8699ea26297bf656",
+        "9306db0859b715eb",
+        "97ba59bff1635493"
+      ]
+    }
+  },
+  {
+    "id": "mf-140-withdrawn",
+    "eligible": false,
+    "category": "withdrawn",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3543,
+      "questions": 28,
+      "characters": 0,
+      "keys": [
+        "95267ff7d0f0c9ed",
+        "a8f4ec76112443c4",
+        "c1094f8e5b9360d9",
+        "c9f660aeabf73bda",
+        "e69d5399f6684d07",
+        "ef6beecaad44c9c6"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3543,
+      "questions": 28,
+      "characters": 0,
+      "keys": [
+        "95267ff7d0f0c9ed",
+        "a8f4ec76112443c4",
+        "c1094f8e5b9360d9",
+        "c9f660aeabf73bda",
+        "e69d5399f6684d07",
+        "ef6beecaad44c9c6"
+      ]
+    }
+  },
+  {
+    "id": "mf-140-limited",
+    "eligible": false,
+    "category": "limited",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2608,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "14070221758ca3df",
+        "ca43640bfa730c71",
+        "d397a92622cf0b06",
+        "fd8435b604799ebe"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2608,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "14070221758ca3df",
+        "ca43640bfa730c71",
+        "d397a92622cf0b06",
+        "fd8435b604799ebe"
+      ]
+    }
+  }
+]

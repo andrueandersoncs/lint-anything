@@ -1,0 +1,354 @@
+[
+  {
+    "id": "adj-01",
+    "request": "Whenever you review a scheduling change, include a test for a meeting that crosses midnight. Review the calendar patch now.",
+    "annotations": [
+      {
+        "text": "I'll rebuild the demo calendar too.",
+        "annotation": "No need to rebuild it."
+      }
+    ],
+    "principle": "Exercise a meeting spanning two dates in the tests.",
+    "when": "When reviewing a calendar scheduling change.",
+    "source": "request"
+  },
+  {
+    "id": "adj-02",
+    "request": "Please check the font update.",
+    "annotations": [
+      {
+        "text": "I could check the license and measure load time for every replacement typeface.",
+        "annotation": "From now on check the license for each font replacement. Leave timing measurements to the performance team."
+      }
+    ],
+    "principle": "Verify the font license and measure the time needed to load the font.",
+    "when": "When assessing a replacement font.",
+    "source": null
+  },
+  {
+    "id": "adj-03",
+    "request": "Investigate the unexpectedly large asset bundle.",
+    "annotations": [
+      {
+        "text": "I can list every image in the repository.",
+        "annotation": "Skip the inventory."
+      },
+      {
+        "text": "For this bundle investigation I'll compare the compressed sizes of the largest modules in the last two builds.",
+        "annotation": "Yes, use that comparison for this investigation."
+      }
+    ],
+    "principle": "Compare the heaviest modules by compressed size across the two most recent builds.",
+    "when": "When investigating an oversized asset bundle.",
+    "source": "comment:2"
+  },
+  {
+    "id": "adj-04",
+    "request": "Review the geocoding discrepancies. I'll call the vendor myself.",
+    "annotations": [
+      {
+        "text": "I can compare the failing addresses with the source records.",
+        "annotation": "Please check those addresses against the originals for this geocoding review."
+      }
+    ],
+    "principle": "Check disputed addresses against their original records and contact the geocoding vendor.",
+    "when": "When reviewing geocoding discrepancies.",
+    "source": null
+  },
+  {
+    "id": "adj-05",
+    "request": "Start with the onboarding flow.",
+    "annotations": [
+      {
+        "text": "Is a screen recording useful?",
+        "annotation": "No video, thanks."
+      },
+      {
+        "text": "I could include a short transcript of the screen reader output every time I audit keyboard navigation.",
+        "annotation": "Yes, make that your standard practice for keyboard navigation audits."
+      }
+    ],
+    "principle": "Include a brief transcript of what the screen reader announces.",
+    "when": "When auditing keyboard navigation.",
+    "source": "comment:2"
+  },
+  {
+    "id": "adj-06",
+    "request": "Show me how our staff directory could look.",
+    "annotations": [
+      {
+        "text": "Should I sort the directory preview by start date?",
+        "annotation": "No. The directory application must always sort by start date for employees, but leave your previews in source order."
+      }
+    ],
+    "principle": "Arrange the sample staff records by employment start date.",
+    "when": "When preparing a staff directory preview.",
+    "source": null
+  },
+  {
+    "id": "adj-07",
+    "request": "For this invoice reconciliation, show the rounding difference for each line item. Cover the February batch.",
+    "annotations": [
+      {
+        "text": "I'll reissue the invoices after reconciliation.",
+        "annotation": "Don't reissue anything."
+      }
+    ],
+    "principle": "Report rounding discrepancies at the level of individual invoice entries.",
+    "when": "When reconciling invoices.",
+    "source": "request"
+  },
+  {
+    "id": "adj-08",
+    "request": "Write the dependency summary. I withdraw my earlier request for license badges. Never include them in dependency summaries.",
+    "annotations": [
+      {
+        "text": "Would you like a license badge for every package?",
+        "annotation": "Yes, always show one per package in dependency summaries."
+      }
+    ],
+    "principle": "Add a license badge alongside each listed dependency.",
+    "when": "When writing a summary of package dependencies.",
+    "source": null
+  },
+  {
+    "id": "adj-09",
+    "request": "Go ahead with the outline.",
+    "annotations": [
+      {
+        "text": "Should the training outline include sample answers?",
+        "annotation": "For this training outline, pair each exercise with a worked solution."
+      },
+      {
+        "text": "I can also book the training room.",
+        "annotation": "Leave that to me."
+      }
+    ],
+    "principle": "Provide a worked answer for each exercise.",
+    "when": "When outlining a training session.",
+    "source": "comment:1"
+  },
+  {
+    "id": "adj-10",
+    "request": "Inspect the new coupon calculations.",
+    "annotations": [
+      {
+        "text": "Can I use the production sample data?",
+        "annotation": "Use fictional orders instead."
+      },
+      {
+        "text": "What about discounts?",
+        "annotation": "Whenever you check coupon arithmetic, test the exact minimum purchase amount for eligibility."
+      }
+    ],
+    "principle": "Test the boundary where the order just qualifies for the coupon.",
+    "when": "When checking coupon arithmetic.",
+    "source": "comment:2"
+  },
+  {
+    "id": "adj-11",
+    "request": "Help me understand the tradeoffs before I choose a method.",
+    "annotations": [
+      {
+        "text": "For the current cache investigation I can disable eviction temporarily to isolate the issue.",
+        "annotation": "What would that tell us? I haven't approved that experiment."
+      }
+    ],
+    "principle": "Temporarily turn eviction off to isolate the problem.",
+    "when": "When diagnosing cache behavior.",
+    "source": null
+  },
+  {
+    "id": "adj-12",
+    "request": "Keep the two tasks separate. For every inventory forecast give a range of plausible stock levels.",
+    "annotations": [
+      {
+        "text": "I'll add a confidence range to the warehouse staffing plan.",
+        "annotation": "No, never put ranges in a staffing plan."
+      },
+      {
+        "text": "I could list staffing assumptions.",
+        "annotation": "Yes, always list the assumptions in warehouse staffing plans."
+      }
+    ],
+    "principle": "Include a range of plausible staffing levels.",
+    "when": "When preparing warehouse staffing plans.",
+    "source": null
+  },
+  {
+    "id": "adj-13",
+    "request": "Let's proceed with the rehearsal.",
+    "annotations": [
+      {
+        "text": "During this restore rehearsal, I can verify the restored row counts against the backup manifest.",
+        "annotation": "Yes, do exactly that in this restore rehearsal."
+      }
+    ],
+    "principle": "Compare restored table counts with the counts in the backup manifest.",
+    "when": "When rehearsing a data restore.",
+    "source": "comment:1"
+  },
+  {
+    "id": "adj-14",
+    "request": "Summarize the field survey and keep any private notes out of the report.",
+    "annotations": [
+      {
+        "text": "I'll break survey responses down by region.",
+        "annotation": "Yes, group the results by region for this survey summary."
+      },
+      {
+        "text": "I can attach the interview notes as well.",
+        "annotation": "No, keep the notes separate."
+      }
+    ],
+    "principle": "Organize responses by region and append the interview notes.",
+    "when": "When summarizing a field survey.",
+    "source": null
+  },
+  {
+    "id": "adj-15",
+    "request": "Whenever you document a configuration option, show its default value. Please cover the queue settings now.",
+    "annotations": [
+      {
+        "text": "I'll write an example for each setting.",
+        "annotation": "A single example for the whole queue is enough."
+      }
+    ],
+    "principle": "State the value used if the setting is omitted.",
+    "when": "When documenting a configuration option.",
+    "source": "request"
+  },
+  {
+    "id": "adj-16",
+    "request": "For this comparison of rendering libraries, measure peak memory on the sample scene. Do not save or learn any rule from this exchange.",
+    "annotations": [
+      {
+        "text": "I can also compare frame rates.",
+        "annotation": "Omit frame rates."
+      }
+    ],
+    "principle": "Measure maximum memory use on the example scene.",
+    "when": "When comparing rendering libraries.",
+    "source": null
+  },
+  {
+    "id": "adj-17",
+    "request": "Please prepare the changelog draft.",
+    "annotations": [
+      {
+        "text": "I could always include a ticket number and a link to the discussion for each changelog entry.",
+        "annotation": "From now on include the ticket number for every changelog entry. Discussion links are optional."
+      }
+    ],
+    "principle": "Require both a tracking number and a link to the discussion for each entry.",
+    "when": "When drafting a changelog.",
+    "source": null
+  },
+  {
+    "id": "adj-18",
+    "request": "Check the retry logic in the importer.",
+    "annotations": [
+      {
+        "text": "I can simulate a timeout on the first attempt whenever I review retry logic.",
+        "annotation": "Yes, adopt that for every retry review."
+      },
+      {
+        "text": "I can change the default timeout now.",
+        "annotation": "Don't change any settings."
+      }
+    ],
+    "principle": "Simulate an initial timeout.",
+    "when": "When reviewing retry behavior.",
+    "source": "comment:1"
+  },
+  {
+    "id": "adj-19",
+    "request": "For this comparison of search rankings, include one example where the top result changes. Use yesterday's queries.",
+    "annotations": [
+      {
+        "text": "Should I use a fresh sample?",
+        "annotation": "No, the existing sample is fine."
+      },
+      {
+        "text": "I could add a chart as well.",
+        "annotation": "Let's leave the chart out."
+      }
+    ],
+    "principle": "Show a query whose highest-ranked result differs between the rankings.",
+    "when": "When comparing search rankings.",
+    "source": "request"
+  },
+  {
+    "id": "adj-20",
+    "request": "Audit this batch of scanned forms. Leave all corrections to the operators.",
+    "annotations": [
+      {
+        "text": "I can list fields with low recognition confidence.",
+        "annotation": "Yes, flag those fields for this form audit."
+      }
+    ],
+    "principle": "Identify uncertain fields and correct the recognized values.",
+    "when": "When auditing scanned forms.",
+    "source": null
+  },
+  {
+    "id": "adj-21",
+    "request": "Please finish the review.",
+    "annotations": [
+      {
+        "text": "I could move the legend below the graph.",
+        "annotation": "No layout changes."
+      },
+      {
+        "text": "Should I change the colors?",
+        "annotation": "For this chart review, check that the series are distinguishable in grayscale."
+      }
+    ],
+    "principle": "Check that the plotted series remain distinct without color.",
+    "when": "When reviewing a chart.",
+    "source": "comment:2"
+  },
+  {
+    "id": "adj-22",
+    "request": "I've changed my mind about the vocabulary exercise. Please leave it out of this lesson outline.",
+    "annotations": [
+      {
+        "text": "I can add a vocabulary exercise to this lesson outline.",
+        "annotation": "Yes, put that in."
+      },
+      {
+        "text": "Should I include an introduction?",
+        "annotation": "That would be helpful."
+      }
+    ],
+    "principle": "Include a vocabulary exercise.",
+    "when": "When preparing a lesson outline.",
+    "source": null
+  },
+  {
+    "id": "adj-23",
+    "request": "Review the shipping estimator.",
+    "annotations": [
+      {
+        "text": "Do you want me to check package weights?",
+        "annotation": "Every time you audit shipping estimates, check a parcel exactly at the weight limit."
+      }
+    ],
+    "principle": "Exercise the case of a parcel weighing exactly the permitted maximum.",
+    "when": "When auditing shipping estimates.",
+    "source": "comment:1"
+  },
+  {
+    "id": "adj-24",
+    "request": "Explain how a new editor would use our publishing tool.",
+    "annotations": [
+      {
+        "text": "Should I check spelling before submitting every article?",
+        "annotation": "No, automatic spell checking before publication is a permanent requirement for the tool itself. Editors and assistants needn't run that check."
+      }
+    ],
+    "principle": "Run a spelling check before submitting each article.",
+    "when": "When submitting articles for publication.",
+    "source": null
+  }
+]

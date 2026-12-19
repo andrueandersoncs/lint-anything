@@ -206,8 +206,9 @@ export function normalize(raw: any, host: Host): Hook | undefined {
       // Wrapped fields have no verified link to the preceding exchange.
       // Screen the entire human turn before deduplication or learning.
       const prompt = codexPrompt(text)
-      return { ...hook, annotated: true, transcript: undefined, event: prompt
-        ? { kind: "prompt", ...prompt } : { kind: "prompt", incomplete: true } }
+      if (!prompt) return { ...hook, annotated: true, transcript: undefined, event: { kind: "prompt", incomplete: true } }
+      const { passages, ...evidence } = prompt
+      return { ...hook, annotated: true, transcript: undefined, passages, event: { kind: "prompt", ...evidence } }
     }
     if (ag && raw.invocationNum !== 0)
       return Number.isInteger(raw.invocationNum) && raw.invocationNum > 0

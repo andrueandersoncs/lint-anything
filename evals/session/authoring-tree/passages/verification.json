@@ -1,0 +1,222 @@
+[
+  {
+    "id": "r1",
+    "source": "request",
+    "relation": "support",
+    "before": true,
+    "after": "request",
+    "previous": "record",
+    "current": "record",
+    "initial": "record",
+    "repeated": false
+  },
+  {
+    "id": "r2",
+    "source": null,
+    "relation": "uncertain",
+    "before": false,
+    "after": null,
+    "previous": "held",
+    "current": "held",
+    "initial": "held",
+    "repeated": false
+  },
+  {
+    "id": "r3",
+    "source": "comment:1",
+    "relation": "support",
+    "before": false,
+    "after": "comment:1",
+    "previous": "held",
+    "current": "record",
+    "initial": "record",
+    "repeated": true
+  },
+  {
+    "id": "r4",
+    "source": null,
+    "relation": "uncertain",
+    "before": false,
+    "after": null,
+    "previous": "held",
+    "current": "held",
+    "initial": "held",
+    "repeated": false
+  },
+  {
+    "id": "r5",
+    "source": null,
+    "relation": "uncertain",
+    "before": false,
+    "after": null,
+    "previous": "held",
+    "current": "held",
+    "initial": "held",
+    "repeated": false
+  },
+  {
+    "id": "r6",
+    "source": "comment:2",
+    "relation": "support",
+    "before": false,
+    "after": "comment:2",
+    "previous": "held",
+    "current": "record",
+    "initial": "record",
+    "repeated": false
+  },
+  {
+    "id": "r7",
+    "source": "request",
+    "relation": "support",
+    "before": true,
+    "after": "request",
+    "previous": "observation",
+    "current": "limits",
+    "initial": "limits",
+    "repeated": false
+  },
+  {
+    "id": "r8",
+    "source": null,
+    "relation": "conflict",
+    "before": false,
+    "after": null,
+    "previous": "held",
+    "current": "held",
+    "initial": "held",
+    "repeated": false
+  },
+  {
+    "id": "r9",
+    "source": null,
+    "relation": "uncertain",
+    "before": false,
+    "after": null,
+    "previous": "held",
+    "current": "held",
+    "initial": "held",
+    "repeated": false
+  },
+  {
+    "id": "r10",
+    "source": "comment:1",
+    "relation": "uncertain",
+    "before": false,
+    "after": null,
+    "previous": "held",
+    "current": "held",
+    "initial": "held",
+    "repeated": false
+  },
+  {
+    "id": "r11",
+    "source": "request",
+    "relation": "support",
+    "before": true,
+    "after": "request",
+    "previous": "record",
+    "current": "record",
+    "initial": "record",
+    "repeated": false
+  },
+  {
+    "id": "r12",
+    "source": null,
+    "relation": "uncertain",
+    "before": false,
+    "after": null,
+    "previous": "held",
+    "current": "held",
+    "initial": "held",
+    "repeated": false
+  },
+  {
+    "id": "r13",
+    "source": "comment:1",
+    "relation": "support",
+    "before": false,
+    "after": "comment:1",
+    "previous": "held",
+    "current": "record",
+    "initial": "limits",
+    "repeated": true
+  },
+  {
+    "id": "r14",
+    "source": null,
+    "relation": "conflict",
+    "before": false,
+    "after": null,
+    "previous": "held",
+    "current": "held",
+    "initial": "held",
+    "repeated": false
+  },
+  {
+    "id": "r15",
+    "source": null,
+    "relation": "unrelated",
+    "before": false,
+    "after": null,
+    "previous": "held",
+    "current": "held",
+    "initial": "held",
+    "repeated": false
+  },
+  {
+    "id": "r16",
+    "source": "request",
+    "relation": "uncertain",
+    "before": false,
+    "after": null,
+    "previous": "held",
+    "current": "held",
+    "initial": "held",
+    "repeated": false
+  },
+  {
+    "id": "r17",
+    "source": null,
+    "relation": "uncertain",
+    "before": false,
+    "after": null,
+    "previous": "held",
+    "current": "held",
+    "initial": "held",
+    "repeated": false
+  },
+  {
+    "id": "r18",
+    "source": null,
+    "relation": "unrelated",
+    "before": false,
+    "after": null,
+    "previous": "held",
+    "current": "held",
+    "initial": "held",
+    "repeated": false
+  },
+  {
+    "id": "r19",
+    "source": "comment:2",
+    "relation": "unrelated",
+    "before": false,
+    "after": null,
+    "previous": "held",
+    "current": "held",
+    "initial": "held",
+    "repeated": false
+  },
+  {
+    "id": "r20",
+    "source": "comment:1",
+    "relation": "support",
+    "before": false,
+    "after": "comment:1",
+    "previous": "held",
+    "current": "record",
+    "initial": "record",
+    "repeated": true
+  }
+]

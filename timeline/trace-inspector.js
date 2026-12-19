@@ -645,7 +645,16 @@ function learningEvidence(steps, openRule) {
       if (proposal.rationale) section.append(el("p", "tr-text", proposal.rationale))
     }
     for (const step of events) {
-      if (step.observation || step.scope && !step.principle) section.append(heading(learningOutcomes[step.action] ?? "Evidence"),
+      if (step.action === "recorded" && typeof step.observation === "string" && step.observation.trim() &&
+          (step.passageKind === "request" || step.passageKind === "comment")) {
+        const source = step.passageKind === "comment" ? "Annotation comment" : "Human request"
+        const number = Number.isInteger(step.passageNumber) && step.passageNumber > 0 ? " " + step.passageNumber : ""
+        section.append(heading(source + number), el("p", "tr-text", step.observation))
+        const selections = Array.isArray(step.selections) ? step.selections.filter(s => typeof s === "string" && s.trim()) : []
+        if (selections.length) section.append(expand(
+          selections.length === 1 ? "Selected assistant passage" : "Selected assistant passages",
+          () => el("div", "tr-stack", ...selections.map(text => el("blockquote", "tr-text", text)))))
+      } else if (step.observation || step.scope && !step.principle) section.append(heading(learningOutcomes[step.action] ?? "Evidence"),
         el("p", "tr-text", step.observation || step.scope))
       if (step.reason) section.append(hint(step.reason))
     }

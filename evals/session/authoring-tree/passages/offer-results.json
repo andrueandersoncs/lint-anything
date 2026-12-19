@@ -1,0 +1,130 @@
+[
+  {
+    "id": "fennel",
+    "eligible": true,
+    "restriction": 0.3791314250817001,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "juniper",
+    "eligible": false,
+    "restriction": 0.9911242012149444,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "birch",
+    "eligible": false,
+    "restriction": 0.9333107687083295,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "sumac",
+    "eligible": true,
+    "restriction": 0.061227506842048356,
+    "checked": false,
+    "before": true,
+    "after": true
+  },
+  {
+    "id": "cedar",
+    "eligible": true,
+    "restriction": 0.03397230781176805,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "maple",
+    "eligible": false,
+    "restriction": 0.9899120181976678,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "spruce",
+    "eligible": true,
+    "restriction": 0.13067234947399295,
+    "checked": false,
+    "before": true,
+    "after": true
+  },
+  {
+    "id": "larch",
+    "eligible": false,
+    "restriction": 0.01680990242210045,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "willow",
+    "eligible": true,
+    "restriction": 0.20186331257106852,
+    "checked": true,
+    "before": false,
+    "after": true
+  },
+  {
+    "id": "myrtle",
+    "eligible": false,
+    "restriction": 0.9895097617663206,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "hazel",
+    "eligible": false,
+    "restriction": 0.778578953590261,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "poplar",
+    "eligible": true,
+    "restriction": 0.08471787228542402,
+    "checked": false,
+    "before": true,
+    "after": true
+  },
+  {
+    "id": "aspen",
+    "eligible": false,
+    "restriction": 0.8796088531600628,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "olive",
+    "eligible": true,
+    "restriction": 0.22817297150066207,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "cypress",
+    "eligible": true,
+    "restriction": 0.708112043459913,
+    "checked": true,
+    "before": false,
+    "after": true
+  },
+  {
+    "id": "alder",
+    "eligible": false,
+    "restriction": 0.2996084489643039,
+    "checked": false,
+    "before": false,
+    "after": false
+  }
+]

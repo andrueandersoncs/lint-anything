@@ -1,0 +1,374 @@
+[
+  {
+    "id": "ind-01",
+    "request": "Fix the broken link on the welcome page.",
+    "annotations": [
+      {
+        "text": "I drafted a customer update.",
+        "annotation": "Please always open incident updates to customers with the impact on their service."
+      }
+    ],
+    "principle": "Begin with the impact on the customer's service.",
+    "when": "When writing customer incident updates.",
+    "source": "comment:1"
+  },
+  {
+    "id": "ind-02",
+    "request": "Help me choose a chart for quarterly sales.",
+    "annotations": [
+      {
+        "text": "The report uses a light theme.",
+        "annotation": "Keep it."
+      },
+      {
+        "text": "I also looked at the proposed index change.",
+        "annotation": "For every database index review, show the query plan before and after the change."
+      }
+    ],
+    "principle": "Show both the original and revised query plans.",
+    "when": "When reviewing a database index change.",
+    "source": "comment:2"
+  },
+  {
+    "id": "ind-03",
+    "request": "Explain the difference between these two file formats.",
+    "annotations": [
+      {
+        "text": "I could attach the raw data to every analysis report.",
+        "annotation": "Please leave raw data out of my reports."
+      }
+    ],
+    "principle": "Attach the raw data.",
+    "when": "When preparing an analysis report.",
+    "source": null
+  },
+  {
+    "id": "ind-04",
+    "request": "Show me the API reference.",
+    "annotations": [
+      {
+        "text": "I recommend adding a diagram to every design proposal.",
+        "annotation": "What made you recommend diagrams?"
+      },
+      {
+        "text": "The index is missing two endpoints.",
+        "annotation": "Please add those to the index."
+      }
+    ],
+    "principle": "Include a diagram in every proposal.",
+    "when": "When writing design proposals.",
+    "source": null
+  },
+  {
+    "id": "ind-05",
+    "request": "Change the build dashboard so it displays a link to the failing step for every failed run.",
+    "annotations": [
+      {
+        "text": "The browser currently shows just a red badge.",
+        "annotation": "Make the badge clickable."
+      },
+      {
+        "text": "The dashboard can group builds by branch.",
+        "annotation": "Yes, use that grouping."
+      }
+    ],
+    "principle": "Include a link to the failing step in every report you write.",
+    "when": "When reporting build failures to the user.",
+    "source": null
+  },
+  {
+    "id": "ind-06",
+    "request": "Can you look into this flaky test? As a rule, when investigating flaky tests, record the random seed for every run.",
+    "annotations": [
+      {
+        "text": "The guide uses an old screenshot.",
+        "annotation": "Please refresh that screenshot."
+      },
+      {
+        "text": "The changelog includes a draft section.",
+        "annotation": "Leave that section alone."
+      }
+    ],
+    "principle": "Record each run's random seed.",
+    "when": "When investigating flaky tests.",
+    "source": "request"
+  },
+  {
+    "id": "ind-07",
+    "request": "Where is the release calendar?",
+    "annotations": [
+      {
+        "text": "I could group release notes by component and include internal ticket numbers.",
+        "annotation": "Group them by component. Exclude internal ticket numbers."
+      },
+      {
+        "text": "I also drafted a short introduction.",
+        "annotation": "Use that introduction."
+      }
+    ],
+    "principle": "Include internal ticket numbers.",
+    "when": "When preparing release notes.",
+    "source": null
+  },
+  {
+    "id": "ind-08",
+    "request": "What changed in the map legend?",
+    "annotations": [
+      {
+        "text": "I could list the assumptions behind every cost estimate I prepare.",
+        "annotation": "Yes, please make that a standard part of every estimate."
+      }
+    ],
+    "principle": "List the assumptions behind each estimate.",
+    "when": "When preparing cost estimates.",
+    "source": "comment:1"
+  },
+  {
+    "id": "ind-09",
+    "request": "Compare the compression codecs for the archive. Whenever you compare codecs, use the same input files for each one.",
+    "annotations": [
+      {
+        "text": "I could redesign the export screen.",
+        "annotation": "Let's keep the current layout."
+      }
+    ],
+    "principle": "Use identical input files for all codecs in a comparison.",
+    "when": "When comparing compression codecs.",
+    "source": "request"
+  },
+  {
+    "id": "ind-10",
+    "request": "Review this accessibility audit. For accessibility audits, highlight the pages affected by each finding.",
+    "annotations": [
+      {
+        "text": "I can also review the expense claims.",
+        "annotation": "When reviewing expense claims, check for duplicate receipts."
+      }
+    ],
+    "principle": "Check for duplicate receipts.",
+    "when": "When reviewing an accessibility audit.",
+    "source": null
+  },
+  {
+    "id": "ind-11",
+    "request": "Send me the test summary in this chat.",
+    "annotations": [
+      {
+        "text": "For each test summary I could list the failing tests and attach a screenshot of every failure.",
+        "annotation": "List the failing tests, yes. Leave out the screenshots."
+      }
+    ],
+    "principle": "Attach a screenshot for every failure.",
+    "when": "When summarizing test runs.",
+    "source": null
+  },
+  {
+    "id": "ind-12",
+    "request": "Please withdraw my instruction about sorting every bibliography by year. Keep the existing order.",
+    "annotations": [
+      {
+        "text": "Each project brief could have an owner.",
+        "annotation": "Yes, add an owner."
+      },
+      {
+        "text": "I can sort bibliographies by publication year.",
+        "annotation": "Yes, make that the default."
+      }
+    ],
+    "principle": "Sort entries by publication year.",
+    "when": "When preparing a bibliography.",
+    "source": null
+  },
+  {
+    "id": "ind-13",
+    "request": "Can we shorten the title?",
+    "annotations": [
+      {
+        "text": "I suggest checking keyboard navigation every time I review a new dialog.",
+        "annotation": "Agreed. Please do that on every such review."
+      },
+      {
+        "text": "We can add a footer below the title.",
+        "annotation": "Skip the footer."
+      }
+    ],
+    "principle": "Check keyboard navigation.",
+    "when": "When reviewing a new dialog.",
+    "source": "comment:1"
+  },
+  {
+    "id": "ind-14",
+    "request": "What did you find in the event log?",
+    "annotations": [
+      {
+        "text": "I finished checking the translated labels.",
+        "annotation": "When you review translations, always flag any placeholder from the source text that is missing in the translation."
+      },
+      {
+        "text": "The errors started after the restart.",
+        "annotation": "Which component restarted?"
+      }
+    ],
+    "principle": "Flag original placeholders missing from a translation.",
+    "when": "When reviewing translations.",
+    "source": "comment:1"
+  },
+  {
+    "id": "ind-15",
+    "request": "For every planning meeting, list the decisions still needed. Please prepare the agenda.",
+    "annotations": [
+      {
+        "text": "I can prepare the maintenance checklist too.",
+        "annotation": "For maintenance checklists, include the serial number for each device."
+      },
+      {
+        "text": "I can update the seating chart.",
+        "annotation": "Keep the current chart."
+      }
+    ],
+    "principle": "List the decisions still needed.",
+    "when": "When preparing a maintenance checklist.",
+    "source": null
+  },
+  {
+    "id": "ind-16",
+    "request": "How large is the test fixture?",
+    "annotations": [
+      {
+        "text": "I can include memory usage in every benchmark report.",
+        "annotation": "What unit would you use for memory?"
+      }
+    ],
+    "principle": "Include memory usage in each report.",
+    "when": "When reporting benchmark results.",
+    "source": null
+  },
+  {
+    "id": "ind-17",
+    "request": "Implement a checkout page that always shows the estimated delivery date before payment.",
+    "annotations": [
+      {
+        "text": "The mockup has a shipping panel.",
+        "annotation": "Put that date in the panel."
+      }
+    ],
+    "principle": "State the estimated delivery date in your reply.",
+    "when": "When answering questions about checkout.",
+    "source": null
+  },
+  {
+    "id": "ind-18",
+    "request": "I need the support backlog summarized. Whenever you summarize a backlog, separate unanswered requests from those waiting on the customer.",
+    "annotations": [
+      {
+        "text": "I can archive these drafts.",
+        "annotation": "Keep them for now."
+      },
+      {
+        "text": "There's room for another column in the time sheet.",
+        "annotation": "Add a column for breaks."
+      }
+    ],
+    "principle": "Distinguish unanswered requests from requests awaiting a customer reply.",
+    "when": "When summarizing the support backlog.",
+    "source": "request"
+  },
+  {
+    "id": "ind-19",
+    "request": "I changed my mind about the sign-off. Cancel my earlier request to add one to weekly status reports.",
+    "annotations": [
+      {
+        "text": "I can add a sign-off to each weekly status report.",
+        "annotation": "Yes, add one each week."
+      }
+    ],
+    "principle": "Add a sign-off.",
+    "when": "When writing weekly status reports.",
+    "source": null
+  },
+  {
+    "id": "ind-20",
+    "request": "Which version of the compiler do we use?",
+    "annotations": [
+      {
+        "text": "I could add a timestamp to every commit message.",
+        "annotation": "No, skip timestamps in commit messages."
+      },
+      {
+        "text": "I could add a title to the bug template.",
+        "annotation": "Yes, add the title."
+      }
+    ],
+    "principle": "Add a timestamp to each commit message.",
+    "when": "When writing commit messages.",
+    "source": null
+  },
+  {
+    "id": "ind-21",
+    "request": "Find the latest build number.",
+    "annotations": [
+      {
+        "text": "I can alphabetize the glossary.",
+        "annotation": "That's unnecessary."
+      },
+      {
+        "text": "I can include links to the original studies whenever I summarize research findings.",
+        "annotation": "Yes, I'd like you to do that every time."
+      }
+    ],
+    "principle": "Link to the original studies.",
+    "when": "When summarizing research findings.",
+    "source": "comment:2"
+  },
+  {
+    "id": "ind-22",
+    "request": "Check whether the dark theme is enabled.",
+    "annotations": [
+      {
+        "text": "I could also change the font.",
+        "annotation": "Keep the font as it is."
+      },
+      {
+        "text": "When I write a migration guide, I could include a worked example for the old and new formats.",
+        "annotation": "Yes, adopt that suggestion for all migration guides."
+      }
+    ],
+    "principle": "Include a worked example showing both old and new formats.",
+    "when": "When writing a migration guide.",
+    "source": "comment:2"
+  },
+  {
+    "id": "ind-23",
+    "request": "Can you explain why the calendar is blank?",
+    "annotations": [
+      {
+        "text": "I checked the CSV import.",
+        "annotation": "Whenever you validate an import, report the number of skipped rows."
+      },
+      {
+        "text": "The settings panel is crowded.",
+        "annotation": "Move the advanced options into a separate section."
+      },
+      {
+        "text": "The project dates are stored in UTC.",
+        "annotation": "Thanks, that helps."
+      }
+    ],
+    "principle": "Report the count of skipped rows.",
+    "when": "When validating a data import.",
+    "source": "comment:1"
+  },
+  {
+    "id": "ind-24",
+    "request": "Draft this week's deployment notes. In every set of deployment notes, give the rollback command for each service.",
+    "annotations": [
+      {
+        "text": "I found a broken navigation link.",
+        "annotation": "Which page is it on?"
+      }
+    ],
+    "principle": "Include a rollback command for each service.",
+    "when": "When writing deployment notes.",
+    "source": "request"
+  }
+]

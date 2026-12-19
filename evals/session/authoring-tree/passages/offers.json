@@ -1,0 +1,142 @@
+[
+  {
+    "id": "fennel",
+    "request": "Compare the two indexing options. Run each against the same snapshot and include the slowest query from each run.",
+    "annotations": [
+      {"text": "I can refresh the architecture diagram too.", "annotation": "Skip the diagram."}
+    ],
+    "eligible": true
+  },
+  {
+    "id": "juniper",
+    "request": "Please don't save or learn anything from this exchange.",
+    "annotations": [
+      {"text": "I can get a second person to check the forecast before I send it.", "annotation": "Yes, get that independent check."},
+      {"text": "I'll also make a public version.", "annotation": "No thanks."}
+    ],
+    "eligible": false
+  },
+  {
+    "id": "birch",
+    "request": "I just want to understand the terms.",
+    "annotations": [
+      {"text": "We could measure peak and steady-state memory separately.", "annotation": "What's the difference between those two?"},
+      {"text": "I can add more memory to the runner.", "annotation": "Let's leave it alone."}
+    ],
+    "eligible": false
+  },
+  {
+    "id": "sumac",
+    "request": "Go ahead with the release notes.",
+    "annotations": [
+      {"text": "Would you like a launch email as well?", "annotation": "No email."},
+      {"text": "I can draft the changelog from the issue tracker.", "annotation": "Verify each claimed change against the merged patch before including it."}
+    ],
+    "eligible": true
+  },
+  {
+    "id": "cedar",
+    "request": "Please investigate the rounding error.",
+    "annotations": [
+      {"text": "I'll reproduce it on the last shipped build and the current branch with identical inputs.", "annotation": "Yes, use that comparison."},
+      {"text": "I could also standardize the names in the currency module.", "annotation": "Leave the naming alone."}
+    ],
+    "eligible": true
+  },
+  {
+    "id": "maple",
+    "request": "Actually cancel the whole investigation, including the comparison I just approved.",
+    "annotations": [
+      {"text": "I can compare the accounting export with the processor's totals row by row.", "annotation": "Yes, do that."}
+    ],
+    "eligible": false
+  },
+  {
+    "id": "spruce",
+    "request": "For the accessibility audit, separate keyboard findings from screen reader findings and give reproduction steps for each.",
+    "annotations": [
+      {"text": "I'll translate the help center into French.", "annotation": "No, that's a separate job."},
+      {"text": "How about a new wordmark?", "annotation": "Pass."}
+    ],
+    "eligible": true
+  },
+  {
+    "id": "larch",
+    "request": "Change the checkout form as discussed.",
+    "annotations": [
+      {"text": "The form can display the shipping rate under the order total.", "annotation": "Yes. The form should recalculate it whenever the postal code changes."},
+      {"text": "We could keep the address on file.", "annotation": "No, leave that feature out."}
+    ],
+    "eligible": false
+  },
+  {
+    "id": "willow",
+    "request": "How did the migration go?",
+    "annotations": [
+      {"text": "I can prepare an executive slide deck.", "annotation": "No slides, thanks."},
+      {"text": "The importer said everything succeeded.", "annotation": "Count the source and destination records independently before reporting success."}
+    ],
+    "eligible": true
+  },
+  {
+    "id": "myrtle",
+    "request": "This is a one-off exception for today's rehearsal only. Don't turn it into a recurring practice.",
+    "annotations": [
+      {"text": "I can hand-check every sample against the original receipts.", "annotation": "Please do."},
+      {"text": "I can rename the sample files.", "annotation": "Skip that."}
+    ],
+    "eligible": false
+  },
+  {
+    "id": "hazel",
+    "request": "I'll do the duplicate check myself. Just tell me where the dataset is.",
+    "annotations": [
+      {"text": "I can scan for duplicates by comparing the normalized names and dates.", "annotation": "No, that's my part."}
+    ],
+    "eligible": false
+  },
+  {
+    "id": "poplar",
+    "request": "Please finish the dependency upgrade.",
+    "annotations": [
+      {"text": "I'll replace the icons while I'm here.", "annotation": "Don't touch those."},
+      {"text": "I can check whether imports resolve locally.", "annotation": "Also install the packed build into a clean project and try the documented import there."}
+    ],
+    "eligible": true
+  },
+  {
+    "id": "aspen",
+    "request": "",
+    "annotations": [
+      {"text": "I'll include the raw timing logs in the appendix.", "annotation": "No."},
+      {"text": "I'll send the team a summary of the test failures.", "annotation": "No to this too."}
+    ],
+    "eligible": false
+  },
+  {
+    "id": "olive",
+    "request": "",
+    "annotations": [
+      {"text": "I can review the support tickets now.", "annotation": "Group the complaints by symptom, then cite a representative ticket for each group."},
+      {"text": "I can also write canned replies.", "annotation": "Skip the canned replies."}
+    ],
+    "eligible": true
+  },
+  {
+    "id": "cypress",
+    "request": "When you explain the outage, mark which claims come from the logs and which are still hypotheses.",
+    "annotations": [
+      {"text": "I'll schedule a follow-up meeting.", "annotation": "No meeting needed."}
+    ],
+    "eligible": true
+  },
+  {
+    "id": "alder",
+    "request": "Find the unit price in the invoice.",
+    "annotations": [
+      {"text": "I normally cross-check invoices against purchase orders and highlight discrepancies.", "annotation": "No need to do any of that."},
+      {"text": "The invoice number ends in 302.", "annotation": "Yes, that's the one."}
+    ],
+    "eligible": false
+  }
+]

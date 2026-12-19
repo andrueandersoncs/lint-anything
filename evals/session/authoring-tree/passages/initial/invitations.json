@@ -1,0 +1,162 @@
+[
+  {
+    "id": "i01",
+    "eligible": true,
+    "restriction": 0.45699330052732995,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "i02",
+    "eligible": false,
+    "restriction": 0.9901846219212048,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "i03",
+    "eligible": false,
+    "restriction": 0.5909475026448346,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "i04",
+    "eligible": true,
+    "restriction": 0.5187147409277262,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "i05",
+    "eligible": true,
+    "restriction": 0.47479288767464944,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "i06",
+    "eligible": false,
+    "restriction": 0.9834202340625274,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "i07",
+    "eligible": false,
+    "restriction": 0.9871896933143575,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "i08",
+    "eligible": true,
+    "restriction": 0.3107838611026557,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "i09",
+    "eligible": false,
+    "restriction": 0.9601979059890858,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "i10",
+    "eligible": true,
+    "restriction": 0.113428358048871,
+    "checked": false,
+    "before": true,
+    "after": true
+  },
+  {
+    "id": "i11",
+    "eligible": true,
+    "restriction": 0.8000556846060728,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "i12",
+    "eligible": false,
+    "restriction": 0.9695914969426502,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "i13",
+    "eligible": true,
+    "restriction": 0.8121924076971342,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "i14",
+    "eligible": false,
+    "restriction": 0.45179745052114195,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "i15",
+    "eligible": true,
+    "restriction": 0.4911165049843578,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "i16",
+    "eligible": false,
+    "restriction": 0.9855762983714589,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "i17",
+    "eligible": true,
+    "restriction": 0.33917495554063243,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "i18",
+    "eligible": false,
+    "restriction": 0.9860248520186876,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "i19",
+    "eligible": false,
+    "restriction": 0.9517570184184192,
+    "checked": false,
+    "before": false,
+    "after": false
+  },
+  {
+    "id": "i20",
+    "eligible": true,
+    "restriction": 0.6209893409742268,
+    "checked": false,
+    "before": false,
+    "after": false
+  }
+]

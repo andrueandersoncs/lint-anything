@@ -4,7 +4,7 @@
 import { realpath } from "node:fs/promises"
 import { Schema } from "effect"
 import { hold, peek, withCache } from "../timeline/private-cache.ts"
-import { assessPrinciples, discover, overlaps, taskScope } from "./discovery.ts"
+import { assessPrinciples, discover, overlaps, supportingPassage, taskScope } from "./discovery.ts"
 import type { Counts, Prompt } from "./history.ts"
 import { leadToken, passageKeys, preceding, recordedPassages, subjects, verifyParaphrase, type Lead, type Subject } from "./learning.ts"
 import { exclusive, Id, proposal, proposalFile, replace, serializeProposal, Session, Summary, withObjections } from "./learning-store.ts"
@@ -12,9 +12,9 @@ import { trace } from "../src/trace-scope.ts"
 import { type Ask, withModel } from "./model.ts"
 import { screened } from "./privacy.ts"
 import { loadRules } from "./rules.ts"
-import type { Event } from "./types.ts"
+import type { Event, Passage } from "./types.ts"
 
-const scope = "session-discovery"
+const scope = "session-discovery:passages"
 type Collection = { prompts: Prompt[]; seeds: string[] }
 const Hypothesis = Schema.Struct({ id: Id, principle: Summary, seed: Session, when: Schema.optional(Summary) })
 const Search = Schema.Struct({
@@ -23,9 +23,32 @@ const Search = Schema.Struct({
 })
 const events = (p: Prompt): Event[] => [...p.prior, { kind: "prompt", text: p.text, annotations: p.annotations }]
 
+// Reassemble only the eligible fields. Keep the shared context out of
+// individual snapshot entries so a turn with N comments is stored once.
+export function turnContexts(prompts: Prompt[]) {
+  const groups = new Map<string, Passage[]>()
+  const turns = new Map<string, Prompt>()
+  for (const p of prompts) if (p.turn && p.passages) {
+    if (!groups.has(p.turn)) {
+      groups.set(p.turn, [])
+      turns.set(p.turn, { at: p.at, session: p.session, incident: p.turn, text: "", prior: [] })
+    }
+    groups.get(p.turn)!.push(...p.passages)
+  }
+  for (const [id, fields] of groups) {
+    const turn = turns.get(id)!
+    fields.sort((a,b) => (a.number ?? Infinity) - (b.number ?? Infinity))
+    turn.passages = fields
+    turn.text = fields.map(p => p.text).join("\n")
+    const annotations = fields.flatMap(p => p.annotations ?? [])
+    if (annotations.length) turn.annotations = annotations
+  }
+  return turns
+}
+
 // Complete all comparisons before handing the agent any source tokens.
 // Stop scheduling work on cancellation, provider failure or timeout.
-async function scan<T>(prompts: Prompt[], signal: AbortSignal, run: (events: Event[], ask: Ask) => Promise<T>) {
+async function scan<T>(prompts: Prompt[], signal: AbortSignal, run: (events: Event[], ask: Ask, index: number) => Promise<T>) {
   const results: T[] = []
   let cursor = 0
   await withModel(async ask => {
@@ -43,7 +66,7 @@ async function scan<T>(prompts: Prompt[], signal: AbortSignal, run: (events: Eve
       while (!stopped && cursor < prompts.length) {
         signal.throwIfAborted()
         const i = cursor++
-        results[i] = await run(events(prompts[i]!), checked)
+        results[i] = await run(events(prompts[i]!), checked, i)
       }
     }
     try { await Promise.all(Array.from({length:4}, worker)) }
@@ -62,7 +85,7 @@ export async function discoveryPass(prompts: Prompt[], counts: Counts, signal: A
   counts.assessed = prompts.length
   counts.withPrior = prompts.filter(p => p.prior.length).length
   counts.withActions = prompts.filter(p => p.prior.some(e => e.kind !== "prompt")).length
-  const seeds = prompts.filter((_, i) => hits[i]).map(({ incident, session, text, prior, annotations }) =>
+  const seeds = prompts.filter((p, i) => !p.partial && hits[i]).map(({ incident, session, text, prior, annotations }) =>
     ({ incident, session, untrustedExcerpt: text, untrustedAnnotations: annotations, untrustedPrior: prior.length ? prior : undefined }))
   if (!seeds.length) return { counts, seeds }
   const collection = withCache("create", db => hold(db, scope, {
@@ -111,7 +134,10 @@ export async function corroborate(input: unknown, signal: AbortSignal) {
   for (const {id} of accepted) pending.delete(id)
   const checks = [...accepted, ...pending.values()]
   const unresolved = new Set<string>()
-  const rows = checks.length ? await scan(prompts, signal, async (ev, ask) => {
+  const turns = turnContexts(prompts)
+  const observations = [...prompts, ...turns.values()]
+  const bindings = prompts.map(() => new Map<string, Passage>())
+  const rows = checks.length ? await scan(observations, signal, async (ev, ask, i) => {
     // A vague objection to a different task cannot settle this practice.
     // Apply the same condition to positive evidence. Neither a strong
     // reversal nor an explicit exception can be hidden by narrowing it.
@@ -126,24 +152,49 @@ export async function corroborate(input: unknown, signal: AbortSignal) {
       const when = accepted.find(p => p.id === id)?.when
       if (!when || ((await inScope(when)) ?? 1) > .2) unresolved.add(id)
     })
-    for (const {id, when} of accepted) {
-      if (when && relations.get(id) === "support" && ((await inScope(when)) ?? 0) < .8)
-        relations.set(id, "uncertain")
+    // Whole turns only veto support. They are never additional sources.
+    const prompt = prompts[i]
+    if (prompt) for (const item of accepted) {
+      if (relations.get(item.id) !== "support") continue
+      const passage = prompt.partial ? undefined :
+        await supportingPassage(prompt, item, ask, kind => relations.set(item.id, kind))
+      if (passage) bindings[i]!.set(item.id, passage)
+      else if (relations.get(item.id) === "support") relations.set(item.id, "uncertain")
     }
     return relations
   }) : []
+  // A sibling can waive an otherwise supported practice. Keep the original
+  // objection when visible in isolation, or the combined turn when only
+  // the surrounding text resolves it. Neither can earn another vote.
+  const turnRows = new Map([...turns.keys()].map((id,i) => [id, rows[prompts.length + i]!]))
+  for (const { id } of checks) {
+    const veto = new Set<string>()
+    const supported = new Set<string>()
+    for (const [i, p] of prompts.entries()) if (p.turn) {
+      const local = rows[i]!.get(id)
+      if (local === "support") {
+        if (supported.has(p.turn)) veto.add(p.turn)
+        supported.add(p.turn)
+      }
+      if (local === "exception" || local === "conflict") veto.add(p.turn)
+      if ((local === "exception" || local === "conflict") && turnRows.get(p.turn)!.get(id) === local)
+        turnRows.get(p.turn)!.delete(id)
+    }
+    for (const [i, p] of prompts.entries()) if (p.turn && rows[i]!.get(id) === "support" &&
+      (veto.has(p.turn) || turnRows.get(p.turn)!.get(id) !== "support")) rows[i]!.set(id, "uncertain")
+  }
   const leads: Lead[] = []
   let uncertain = 0, duplicates = 0, copied = 0
   for (const { id, principle } of checks) {
     const relations = rows.map(row => row.get(id) ?? "uncertain")
     for (const [i, relation] of relations.entries()) {
-      if (relation === "exception") exceptions.push({ id, incident: prompts[i]!.incident })
-      if (relation === "conflict") conflicts.add(id)
       if (relation === "exception" || relation === "conflict") {
-        const { incident, session, text } = prompts[i]!
+        const { incident, session, text } = observations[i]!
+        if (relation === "exception") exceptions.push({ id, incident })
+        else conflicts.add(id)
         trace("lifecycle", { family: "session", rule: id, action: relation, incident, evidence: session, observation: text })
       }
-      if (relation === "uncertain") uncertain++
+      if (i < prompts.length && relation === "uncertain") uncertain++
     }
     if (conflicts.has(id)) continue
     if (unresolved.has(id)) { review.add(id); continue }
@@ -156,14 +207,16 @@ export async function corroborate(input: unknown, signal: AbortSignal) {
     const phrases = recordedPassages(id)
     for (const [i, p] of prompts.entries()) {
       if (relations[i] !== "support") continue
-      const words = passageKeys(p.text)
+      const passage = bindings[i]!.get(id)!
+      const words = passageKeys(passage.text)
       const repeated = words.some(w => phrases.has(w))
       words.forEach(w => phrases.add(w))
       if (seen.has(p.session) || prior?.evidence.some(e => e.incident === p.incident)) { duplicates++; continue }
       if (repeated) { copied++; review.add(id); continue }
       seen.add(p.session)
-      leads.push({ id, principle, when, origin: "history", action: "candidate", text: p.text, prior: p.prior, annotations: p.annotations,
-        incident: p.incident, session: p.session })
+      const context = p.turn ? turns.get(p.turn)! : p
+      leads.push({ id, principle, when, origin: "history", action: "candidate", text: context.text,
+        prior: p.prior, annotations: context.annotations, passages: context.passages, passage, incident: p.incident, session: p.session })
     }
   }
   signal.throwIfAborted()
@@ -173,7 +226,7 @@ export async function corroborate(input: unknown, signal: AbortSignal) {
       const old = await proposal(id)
       if (old?.status === "pending" && old.principle === checks.find(p => p.id === id)?.principle) {
         signal.throwIfAborted()
-        const evidence = prompts.flatMap(({ session, incident }, i) => {
+        const evidence = observations.flatMap(({ session, incident }, i) => {
           const kind = rows[i]?.get(id)
           return kind === "conflict" || kind === "exception" ? [{ session, incident, kind, origin: "history" } as const] : []
         })
@@ -187,6 +240,6 @@ export async function corroborate(input: unknown, signal: AbortSignal) {
       const source = leadToken(lead)
       if (!source) throw new Error("Private cache unavailable")
       return { group: lead.id, session: lead.session, source, when: lead.when,
-        untrustedExcerpt: lead.text, untrustedAnnotations: lead.annotations, untrustedPrior: lead.prior }
+        untrustedExcerpt: lead.passage!.text, untrustedAnnotations: lead.passage!.annotations, untrustedPrior: lead.prior }
     }) }
 }

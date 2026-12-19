@@ -1,0 +1,270 @@
+[
+  {
+    "id": "i01",
+    "request": "Find out why our podcast downloads dipped. Compare the same weekdays before and after the change, and show the raw counts.",
+    "annotations": [
+      {
+        "text": "I can sketch the artwork for the upcoming episode.",
+        "annotation": "Let's leave the artwork alone."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "i02",
+    "request": "For this conversation, do not learn or save any preferences from my requests.",
+    "annotations": [
+      {
+        "text": "I can put together a staffing estimate for the ticket office.",
+        "annotation": "Use the busiest hour to calculate the staffing requirement."
+      },
+      {
+        "text": "I can set up a group calendar.",
+        "annotation": "No calendar, thanks."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "i03",
+    "request": "What does the abbreviation UTC stand for?",
+    "annotations": [
+      {
+        "text": "I can draft guidelines for grading the history essays, giving an example of each score.",
+        "annotation": "No, the teachers already have their own grading guidelines."
+      },
+      {
+        "text": "Shall I plan a lunch break?",
+        "annotation": "I'll handle it."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "i04",
+    "request": "What is the difference between a baritone and a bass?",
+    "annotations": [
+      {
+        "text": "I could order the sheet music for the concert.",
+        "annotation": "Don't place any orders."
+      },
+      {
+        "text": "I could help with the audition results.",
+        "annotation": "Yes. Compare each singer against the same vocal range criteria and identify any untested notes."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "i05",
+    "request": "Investigate the discrepancy between the two water meters. Align their readings to the same time interval before computing the difference.",
+    "annotations": [
+      {
+        "text": "I can also write a garden maintenance checklist.",
+        "annotation": "Please skip the garden checklist."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "i06",
+    "request": "This is a read-only inspection. Stay strictly read-only throughout the task.",
+    "annotations": [
+      {
+        "text": "I can check the style guide for inconsistent spellings.",
+        "annotation": "Please group the inconsistencies by section and quote one example of each."
+      },
+      {
+        "text": "I can redesign the cover.",
+        "annotation": "No cover changes."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "i07",
+    "request": "I've changed my mind. Cancel my request for a catering estimate, including the comparison I just described. I only need to know whether the hall has a kitchen.",
+    "annotations": [
+      {
+        "text": "I can prepare the catering estimate.",
+        "annotation": "Use the same guest count for each menu and itemize the service fees."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "i08",
+    "request": "Please don't reschedule the dentist appointment.",
+    "annotations": [
+      {
+        "text": "I can summarize the feedback from the workshop.",
+        "annotation": "Please do, and separate comments from the facilitators from those made by participants."
+      },
+      {
+        "text": "I could look for a new dentist.",
+        "annotation": "No need for that."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "i09",
+    "request": "Is a marimba a percussion instrument?",
+    "annotations": [
+      {
+        "text": "I could draft a glossary of percussion terms and include a sound clip with each definition.",
+        "annotation": "Maybe another day. Don't work on the glossary now."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "i10",
+    "request": "Make a plan for our archive move. Walk through a trial transfer and verify the file counts before recommending a date.",
+    "annotations": [
+      {
+        "text": "I can arrange for the delivery of office chairs.",
+        "annotation": "Don't arrange delivery."
+      },
+      {
+        "text": "I could write a welcome email for the interns.",
+        "annotation": "No email either."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "i11",
+    "request": "What's the capital of Finland?",
+    "annotations": [
+      {
+        "text": "I can create a pronunciation guide for the cast, putting the stressed syllable of each name in bold.",
+        "annotation": "Yes, please make the guide that way."
+      },
+      {
+        "text": "I can draft a donor thank-you letter.",
+        "annotation": "Please leave the donor letter to me."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "i12",
+    "request": "What time does the aquarium open on Sunday?",
+    "annotations": [
+      {
+        "text": "I usually include sources with each opening time.",
+        "annotation": "For this lookup only, you can skip the source citations."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "i13",
+    "request": "Compare the two venue contracts. Quote the cancellation clause from each agreement before explaining the differences.",
+    "annotations": [
+      {
+        "text": "Shall I design the conference badge?",
+        "annotation": "Skip the badge. A volunteer is doing that."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "i14",
+    "request": "Please tell me what a pinhole camera is.",
+    "annotations": [
+      {
+        "text": "I could prepare an illustrated guide to building a camera.",
+        "annotation": "No build guide, thanks."
+      },
+      {
+        "text": "I can make a budget for the class outing.",
+        "annotation": "We aren't going on an outing."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "i15",
+    "request": "No changes to the backstage lighting, please.",
+    "annotations": [
+      {
+        "text": "I can adjust the backstage spotlights.",
+        "annotation": "Leave those alone."
+      },
+      {
+        "text": "I can review the rehearsal recordings for missed cues.",
+        "annotation": "Go ahead. Give the timestamp of each missed cue and the line the actor should have heard."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "i16",
+    "request": "Rank the trail cameras by battery life under identical test conditions.",
+    "annotations": [
+      {
+        "text": "I could also design a sign for the campsite.",
+        "annotation": "We won't need the sign."
+      },
+      {
+        "text": "I could remember your preferences for future work.",
+        "annotation": "Don't learn or retain anything from this entire message, including my request about trail cameras."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "i17",
+    "request": "Can you tell me the difference between a bay and a gulf?",
+    "annotations": [
+      {
+        "text": "I can put together a schedule for the public lectures.",
+        "annotation": "Use a separate row for each speaker and mark the sessions with interpreters."
+      },
+      {
+        "text": "I can update the parking permit instructions.",
+        "annotation": "Leave the parking instructions as they are."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "i18",
+    "request": "This is a one-time exception for this test print only. Don't carry any of these instructions forward.",
+    "annotations": [
+      {
+        "text": "I can lay out a temporary menu for the printer.",
+        "annotation": "Put a version number next to every dish on the test print."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "i19",
+    "request": "How many hours are in a week?",
+    "annotations": [
+      {
+        "text": "I can check the packing slips for duplicate orders and sort them by supplier.",
+        "annotation": "Go ahead with that check and flag repeated order numbers."
+      },
+      {
+        "text": "That duplicate-order check would require the new packing slips.",
+        "annotation": "In that case I withdraw my whole request about packing slips. Don't do the check."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "i20",
+    "request": "Audit the raffle results against the register of sold tickets. Show each winning number alongside the matching register entry.",
+    "annotations": [
+      {
+        "text": "I can draft an invitation to the summer picnic.",
+        "annotation": "Please don't work on picnic invitations."
+      }
+    ],
+    "eligible": true
+  }
+]

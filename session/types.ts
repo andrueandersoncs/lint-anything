@@ -3,6 +3,9 @@ export type Kind = "prompt" | "request" | "result" | "stop"
 // Only the human fields contribute to text. A selection is a quotation
 // attached to the prompt, never a separate event in the session.
 export type Annotation = { comment?: string; assistantSelection: string }
+// Private learning metadata. Preserve field boundaries even when a comment
+// contains line breaks, has no usable selection or repeats another comment.
+export type Passage = { kind: "request" | "comment"; number?: number; text: string; annotations?: Annotation[] }
 export interface Event {
   kind: Kind
   // Normalized facts from the hook or a completed helper. Never tool output.
@@ -23,6 +26,7 @@ export interface Hook {
   turn?: string
   event?: Event  // absent at startup or cancellation
   annotated?: boolean  // selection target has no verified prior exchange
+  passages?: Passage[]
   start?: boolean
   resume?: boolean  // next context channel within the same Antigravity turn
   canceled?: boolean

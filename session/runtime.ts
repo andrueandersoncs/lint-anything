@@ -156,7 +156,7 @@ async function handle(hook: Hook, artifact?: Action, load?: ProjectLoader): Prom
       op.intervention.stage === current.prior.at(-1)?.kind)
     : []
   const learning = prompt && rules ? withModel(ask =>
-    learn([...current.prior, event], current.session, rules, ask, current.id, priorBlocks), 5000, deadline).catch(() => unavailable("learning")) : undefined
+    learn([...current.prior, event], current.session, rules, ask, current.id, priorBlocks, hook.passages), 5000, deadline).catch(() => unavailable("learning")) : undefined
   const offers = Promise.all([learning, result]).then(([lesson, other]) => {
     const suppress = lesson?.restricted || lesson?.guidance && !other?.artifactEvidence
     const signals = [...(lesson?.restricted ? [] : event?.signals ?? []),

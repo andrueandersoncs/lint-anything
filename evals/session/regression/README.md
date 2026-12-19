@@ -8,9 +8,11 @@ December 19, 2026 · Partial AC 2.1–2.4 and 4.1 · [Evaluation protocol](../..
 bun --no-env-file evals/session/regression/local.ts
 ```
 
-The [local runner](local.ts) builds a disposable copy of the working tree, checks TypeScript, packs the CLI and runs 18 checks and reproduces seven research studies. They cover session journeys, rule guidance, installed hooks, learning, the 21 CLI comparisons and dashboard replay. The runner stops on the first failing command. It leaves your installed hooks, dependency directory and tracked results alone. It uses local fixtures, loopback servers and recorded decisions. Dependency installation can contact the package registry. The default suite uses local execution without inference fees. Paid model trials can run locally and use separate ledgers.
+The [local runner](local.ts) builds a disposable copy of the working tree, checks TypeScript, packs the CLI, runs 21 checks and reproduces seven research studies. They cover session journeys, rule guidance, installed hooks, learning, the 21 CLI comparisons and dashboard replay. The runner stops on the first failing command. It leaves your installed hooks, dependency directory and tracked results alone. It uses local fixtures, loopback servers and recorded decisions. Dependency installation can contact the package registry. The default suite uses local execution without inference fees. Paid model trials can run locally and use separate ledgers.
 
 ### What passed
+
+The December 19 passage attribution update passed 21 checks against `5d112aa`, including all 21 CLI comparisons, and reproduced seven studies. The [passage attribution checks](../authoring-tree/passages/README.md) compare live invitations with the previous packaged hook, verify the exact source and situation for a proposed practice, and exercise recording from both live and historical annotations.
 
 The December 19 follow-up passed all 18 checks against `36459c9`, including 21 identical CLI runs. The seven experimental studies reproduced their recorded measurements. Their strict promotion checks still print individual failures. Adding `reproduce` to an experimental driver verifies the retained data and reports eligibility separately. Missing provider decisions, changed outcomes and broken fixtures still fail the suite.
 

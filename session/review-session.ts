@@ -8,8 +8,9 @@ import { claim, peek, withCache } from "../timeline/private-cache.ts"
 import { sessionLearned } from "../timeline/sessions.ts"
 import { capture, eventFields, trace } from "../timeline/trace.ts"
 import { PendingReviews, publishCompatibility, reviewCompatibility, withCompatibility } from "./compatibility.ts"
-import { checkCurrent, feedbackEvidence, passageKeys, recordedPassages, rememberPassages, verifyParaphrase, type Lead } from "./learning.ts"
-import { Extract, extract, verifyObservation } from "./live-practices.ts"
+import { assessPrinciples, supportingPassage } from "./discovery.ts"
+import { checkCurrent, feedbackEvidence, leadScope, passageKeys, recordedPassages, rememberPassages, verifyParaphrase, type Lead } from "./learning.ts"
+import { Extract, extract, verifyObservation, verifyTurnLimits } from "./live-practices.ts"
 import {
   examplesFile, exclusive, fingerprint, Id, proposal, proposalFile, publish, read, ready, replace,
   ruleFile, safe, serializeProposal, Session, Suite, Summary, today, verifyTraces, withObjections,
@@ -42,7 +43,7 @@ async function record(input: typeof Record.Type) {
   if (old && (old.status !== "pending" || old.expires <= today()))
     throw new Error("Closed or expired proposal")
   if ((await loadRules()).some(r => r.id === id)) throw new Error("Review the existing rule")
-  const key = "session:" + session
+  const key = leadScope(session)
   const lead = withCache("read", db => {
     const held = peek<Lead>(db, key, source)
     if (held) checkCurrent(db, held)
@@ -59,7 +60,7 @@ async function record(input: typeof Record.Type) {
   const save = (next?: Proposal) => publish([{ id, old, next }], db => {
     checkCurrent(db, lead)
     if (!claim(db, key, source)) throw new Error("Expired feedback")
-    if (next && lead.action !== "conflict" && (lead.principle || lead.procedural)) rememberPassages(db, id, lead)
+    if (next && lead.action !== "conflict" && (lead.principle || lead.procedural || lead.passages)) rememberPassages(db, id, lead)
   })
   if (lead.action === "conflict" && old) {
     let context: string | undefined
@@ -74,9 +75,25 @@ async function record(input: typeof Record.Type) {
     return console.log("Conflicted. Do not promote.")
   }
   if (lead.action !== "candidate" && lead.action !== "direct") throw new Error("Not supporting feedback")
-  const copies = lead.principle ? recordedPassages(id) : undefined
-  if (old?.evidence.some(e => e.incident === lead.incident || (lead.principle && e.session === session)) ||
-      copies && passageKeys(lead.text).some(k => copies.has(k))) {
+  // Direct feedback and older history searches may only specify the method
+  // or its situation at record time. Bind both before counting this vote.
+  if ((lead.passages || lead.annotations?.length) && (!lead.passage || !lead.when)) {
+    const item = { id, principle: old?.principle ?? principle, when: scope }
+    const passage = await withModel(async ask => {
+      const relations = await assessPrinciples([...(lead.prior ?? []),
+        { kind: "prompt", text: lead.text, annotations: lead.annotations }], [item], ask)
+      if (relations.get(id) !== "support") return
+      return supportingPassage(lead, item, ask)
+    }, 120_000)
+    if (!passage || lead.sourceText && lead.sourceText !== passage.text ||
+        lead.passage && (lead.passage.number !== passage.number || lead.passage.text !== passage.text))
+      throw new Error("No single human passage supports this practice and scope")
+    lead.passage = passage
+  }
+  const bound = lead.principle || lead.passages
+  const copies = bound ? recordedPassages(id) : undefined
+  if (old?.evidence.some(e => e.incident === lead.incident || (bound && e.session === session)) ||
+      copies && passageKeys(lead.passage?.text ?? lead.text).some(k => copies.has(k))) {
     await save()
     trace("lifecycle", { family: "session", rule: id, action: "duplicate", support: old?.evidence.length ?? 0 })
     return console.log("Already recorded")
@@ -88,9 +105,16 @@ async function record(input: typeof Record.Type) {
   verifyParaphrase(lead, [principle, scope, examples])
   // Check the short paraphrase against the actual message while it is still
   // available locally. Only the paraphrase survives in shared files.
-  if (lead.origin === "live" && lead.principle) await verifyObservation(lead)
-  else await withModel(ask => checkFeedbackScope(old?.principle ?? principle, [feedbackEvidence(lead)],
-    (old?.principle ?? principle) + " " + scope, ask))
+  await withModel(async ask => {
+    const practice = old?.principle ?? principle
+    await verifyTurnLimits(lead, practice, scope, ask)
+    // Each corroborated annotation establishes one observation. Check the
+    // proposed standing rule against all observations during promotion.
+    if (lead.principle && (lead.origin === "live" || lead.passages))
+      await verifyObservation({ ...lead, when: scope }, ask)
+    else await checkFeedbackScope(practice, [feedbackEvidence(lead.passage ? { ...lead.passage, prior: lead.prior } : lead)],
+      practice + " " + scope, ask)
+  })
   const p: Proposal = {
     principle: old?.principle ?? principle,
     ...(old?.procedural || lead.principle || lead.procedural ? { procedural: true } : {}),
@@ -101,8 +125,11 @@ async function record(input: typeof Record.Type) {
     evidence: [...old?.evidence ?? [], { session, incident: lead.incident, origin: lead.origin, scope, examples }]
   }
   await save(p)
+  const passage = lead.passage ?? { kind: "request", text: lead.text }
   trace("lifecycle", { family:"session", rule:id, action:"recorded", status:p.status, ready:ready(p), support:p.evidence.length,
-    direct:p.direct, principle:p.principle, scope, evidence:session, incident:lead.incident })
+    direct:p.direct, principle:p.principle, scope, evidence:session, incident:lead.incident,
+    passageKind: passage.kind, passageNumber: passage.number, observation: passage.text,
+    selections: passage.annotations?.map(a => a.assistantSelection) })
   console.log(proposalFile(id), ready(p) ? "Ready for verification." : "Inactive. Needs independent support.")
 }
 

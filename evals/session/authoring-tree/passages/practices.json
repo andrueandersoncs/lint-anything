@@ -1,0 +1,182 @@
+[
+  {
+    "id": "c01",
+    "principle": "Pair every percentage in the survey summary with the size of the sample it was based on.",
+    "source": "request"
+  },
+  {
+    "id": "c02",
+    "principle": "Hold the delivery window constant across the shipping options being compared.",
+    "source": "request"
+  },
+  {
+    "id": "c03",
+    "principle": "Recreate the export hang before recommending a remedy.",
+    "source": "request"
+  },
+  {
+    "id": "c04",
+    "principle": "Preserve the sequence of address blocks when translating a letter.",
+    "source": "request"
+  },
+  {
+    "id": "c05",
+    "principle": "Give each discrepancy between recorded and counted stock its own entry in the reconciliation.",
+    "source": "request"
+  },
+  {
+    "id": "c06",
+    "principle": "Assess whether each migration step can be safely reversed during the review.",
+    "source": "request"
+  },
+  {
+    "id": "c07",
+    "principle": "Distinguish what participants decided from questions that remain open in the meeting minutes.",
+    "source": "request"
+  },
+  {
+    "id": "c08",
+    "principle": "Document precisely what fails when running the fixed set of search queries.",
+    "source": "request"
+  },
+  {
+    "id": "c09",
+    "principle": "Keep budget amounts unchanged while revising the wording of a grant application.",
+    "source": "request"
+  },
+  {
+    "id": "c10",
+    "principle": "Illustrate each step of the complaint handling guide with a worked example.",
+    "source": "comment:1"
+  },
+  {
+    "id": "c11",
+    "principle": "Classify nightly build errors as newly observed or recurring in the investigation report.",
+    "source": "comment:1"
+  },
+  {
+    "id": "c12",
+    "principle": "Add a timestamp each time a different speaker takes over in an interview transcript.",
+    "source": "comment:1"
+  },
+  {
+    "id": "v01",
+    "principle": "Show the distance for each day of the cycling itinerary in kilometers.",
+    "source": "comment:1"
+  },
+  {
+    "id": "v02",
+    "principle": "Report both time boundaries for every subtitle timing problem found.",
+    "source": "comment:1"
+  },
+  {
+    "id": "v03",
+    "principle": "Specify which variables must stay fixed in the plan for comparing germination under different lamps.",
+    "source": "comment:1"
+  },
+  {
+    "id": "v04",
+    "principle": "Arrange the tour narrative to follow the visitor's walking route through the garden.",
+    "source": "comment:1"
+  },
+  {
+    "id": "v05",
+    "principle": "In the proposed photo archive layout, assign originals and edited copies to different folders.",
+    "source": "comment:1"
+  },
+  {
+    "id": "v06",
+    "principle": "Make beginner swim sessions easy to identify on the lane schedule.",
+    "source": "comment:1"
+  },
+  {
+    "id": "v07",
+    "principle": "Back up a critique of rushed pacing by quoting the specific lines that create that effect.",
+    "source": "request"
+  },
+  {
+    "id": "v08",
+    "principle": "Express measurements in metric units in the rain gauge calibration explanation.",
+    "source": "request"
+  },
+  {
+    "id": "v09",
+    "principle": "Put the entire answer key on its own page when preparing a fractions quiz.",
+    "source": "request"
+  },
+  {
+    "id": "v10",
+    "principle": "Break out the fabric needed for seams in the curtain material estimate.",
+    "source": "request"
+  },
+  {
+    "id": "v11",
+    "principle": "Keep the lighting identical across glaze samples when describing their differences.",
+    "source": "request"
+  },
+  {
+    "id": "v12",
+    "principle": "Dedicate part of the choir rehearsal outline to breath work.",
+    "source": "request"
+  },
+  {
+    "id": "w01",
+    "principle": "Illustrate every track junction in the model railway assembly guide.",
+    "source": "request"
+  },
+  {
+    "id": "w02",
+    "principle": "Put a question mark beside uncertain dates in the chronological fossil records.",
+    "source": "request"
+  },
+  {
+    "id": "w03",
+    "principle": "Organize birdwatching checklist entries according to the habitats of the birds.",
+    "source": "request"
+  },
+  {
+    "id": "w04",
+    "principle": "Demonstrate the board game rules by walking through an example turn.",
+    "source": "request"
+  },
+  {
+    "id": "w05",
+    "principle": "Open the radio forecast with the weather along the coast.",
+    "source": "request"
+  },
+  {
+    "id": "w06",
+    "principle": "Call attention to periods without volunteer coverage on the shift roster.",
+    "source": "request"
+  },
+  {
+    "id": "w07",
+    "principle": "Cite the supporting maintenance note for every date on the repair timeline.",
+    "source": "comment:1"
+  },
+  {
+    "id": "w08",
+    "principle": "Display each player's seed next to their entry in the chess bracket.",
+    "source": "comment:1"
+  },
+  {
+    "id": "w09",
+    "principle": "Illustrate each fiber in the identification guide with a familiar fabric made from that fiber.",
+    "source": "comment:1"
+  },
+  {
+    "id": "w10",
+    "principle": "Rank service gaps by decreasing wait time in the bus timetable review.",
+    "source": "request"
+  },
+  {
+    "id": "w11",
+    "principle": "Present the steps for removing audio hiss in the sequence an engineer would follow.",
+    "source": "request"
+  },
+  {
+    "id": "w12",
+    "principle": "Distinguish necessary repairs from discretionary upgrades in the playground proposal.",
+    "source": "request"
+  }
+]

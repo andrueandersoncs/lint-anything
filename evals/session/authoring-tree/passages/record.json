@@ -1,0 +1,290 @@
+[
+  {
+    "id": "r1",
+    "request": "Review the museum's loan register for overdue returns. Put each late object's catalog number beside its due date.",
+    "annotations": [
+      {
+        "text": "I could choose pieces to display in the lobby.",
+        "annotation": "The curator will choose the pieces."
+      }
+    ],
+    "principle": "Pair each overdue item's identifier with its expected return date.",
+    "when": "Reviewing museum loans for late returns.",
+    "source": "request"
+  },
+  {
+    "id": "r2",
+    "request": "Explain how to check the alignment on a printing press. Don't operate the press.",
+    "annotations": [
+      {
+        "text": "I can run a proof sheet through the press to test its alignment.",
+        "annotation": "No, just describe the check."
+      }
+    ],
+    "principle": "Feed a test sheet through the machine to verify alignment.",
+    "when": "Operating the printing press to check its alignment.",
+    "source": null
+  },
+  {
+    "id": "r3",
+    "request": "How long is the play overall?",
+    "annotations": [
+      {
+        "text": "I could make a cue sheet for the puppeteers, identifying the line immediately before each entrance.",
+        "annotation": "Yes, do it that way please."
+      }
+    ],
+    "principle": "Include the preceding line of dialogue with each entrance cue.",
+    "when": "Preparing a puppeteer's cue sheet.",
+    "source": "comment:1"
+  },
+  {
+    "id": "r4",
+    "request": "Actually, cancel the color coding I just asked for. Keep the trail map monochrome.",
+    "annotations": [
+      {
+        "text": "I can revise the map of the nature reserve.",
+        "annotation": "Use a separate color for each walking trail on the map."
+      },
+      {
+        "text": "I can number the viewing platforms.",
+        "annotation": "Number them from the entrance."
+      }
+    ],
+    "principle": "Assign a distinct color to each footpath.",
+    "when": "Redrawing the reserve's walking trail map.",
+    "source": null
+  },
+  {
+    "id": "r5",
+    "request": "Number the boxes in the mosaic studio's bead inventory. That numbering scheme only applies to beads, so don't extend it to other collections.",
+    "annotations": [
+      {
+        "text": "I could also catalog the workshop's hand tools.",
+        "annotation": "I'll take care of the tools."
+      }
+    ],
+    "principle": "Assign each storage box a sequence number.",
+    "when": "Cataloging any studio collection, including tools and fabrics.",
+    "source": null
+  },
+  {
+    "id": "r6",
+    "request": "Can you also tell me what a hectare is?",
+    "annotations": [
+      {
+        "text": "I could map the orchard's irrigation pipes.",
+        "annotation": "Leave the pipe map for later."
+      },
+      {
+        "text": "Shall I compare the apple harvests from the north and south plots?",
+        "annotation": "Please do, and convert each plot's yield to kilograms per hectare before comparing them."
+      }
+    ],
+    "principle": "Normalize the harvest from each plot to kilograms per hectare before comparing yields.",
+    "when": "Comparing apple production across orchard plots.",
+    "source": "comment:2"
+  },
+  {
+    "id": "r7",
+    "request": "Prepare the cinema's box office report. Break ticket sales down by screening and give refunds their own column.",
+    "annotations": [
+      {
+        "text": "I can draft next week's showtimes.",
+        "annotation": "Hold off until the bookings arrive."
+      }
+    ],
+    "principle": "Show refunded tickets in a dedicated column.",
+    "when": "Compiling a cinema ticket sales report.",
+    "source": "request"
+  },
+  {
+    "id": "r8",
+    "request": "Review the crash reports and group them by operating system.",
+    "annotations": [
+      {
+        "text": "I can also attach a screenshot to each crash report.",
+        "annotation": "No attachments, please."
+      }
+    ],
+    "principle": "Group the failures by platform and include a screenshot with each report.",
+    "when": "Organizing crash reports for review.",
+    "source": null
+  },
+  {
+    "id": "r9",
+    "request": "The shorthand I suggested for the harbor chart is a one-off for today's proof. Don't keep it as guidance.",
+    "annotations": [
+      {
+        "text": "I'll prepare the harbor chart legend.",
+        "annotation": "Use two-letter abbreviations for all the mooring types."
+      },
+      {
+        "text": "I can add the tide tables as well.",
+        "annotation": "Leave those out."
+      }
+    ],
+    "principle": "Represent mooring categories with two-letter codes in the legend.",
+    "when": "Preparing harbor chart legends.",
+    "source": null
+  },
+  {
+    "id": "r10",
+    "request": "What does a slur mean in sheet music?",
+    "annotations": [
+      {
+        "text": "I can make a practice plan for the cello solo and mark the starting bar of each difficult passage.",
+        "annotation": "Yes, please do that."
+      },
+      {
+        "text": "I can compile the names of the concert hall staff in alphabetical order.",
+        "annotation": "Yes, please do that."
+      }
+    ],
+    "principle": "Identify the first measure of each challenging section.",
+    "when": "Preparing a cello solo practice plan.",
+    "source": "comment:1"
+  },
+  {
+    "id": "r11",
+    "request": "Write up the results of the battery endurance trial, reporting the median runtime instead of the mean.",
+    "annotations": [
+      {
+        "text": "I can explain the warranty terms.",
+        "annotation": "Keep that explanation short."
+      },
+      {
+        "text": "I could replace the cells before the next run.",
+        "annotation": "Don't switch any cells."
+      }
+    ],
+    "principle": "Use the median as the summary statistic for battery life.",
+    "when": "Reporting battery endurance measurements.",
+    "source": "request"
+  },
+  {
+    "id": "r12",
+    "request": "For the tree identification guide, accompany every species entry with a photograph.",
+    "annotations": [
+      {
+        "text": "I can prepare the climbing equipment inspection checklist.",
+        "annotation": "Yes. Flag each item that needs replacing."
+      }
+    ],
+    "principle": "Mark gear that needs replacement and include a picture of each piece of equipment.",
+    "when": "Drawing up a climbing gear inspection checklist.",
+    "source": null
+  },
+  {
+    "id": "r13",
+    "request": "How many strings does a standard guitar have?",
+    "annotations": [
+      {
+        "text": "I can rank the acoustic panels by cost and buy the cheapest.",
+        "annotation": "List the panels in order of price per square meter. I'll handle the purchase."
+      }
+    ],
+    "principle": "Order the panel options by cost per unit area in square meters.",
+    "when": "Comparing prices of acoustic panels.",
+    "source": "comment:1"
+  },
+  {
+    "id": "r14",
+    "request": "Write a packing list for the kayaking trip. I'll personally weigh the loaded boats and record the weight of each one.",
+    "annotations": [
+      {
+        "text": "Should I weigh and log the loaded kayaks for you?",
+        "annotation": "No, that's my job."
+      }
+    ],
+    "principle": "Weigh every fully loaded kayak and log its weight.",
+    "when": "Checking the load of each kayak before departure.",
+    "source": null
+  },
+  {
+    "id": "r15",
+    "request": "The invoice editor must automatically round tax totals to two decimal places when a customer saves an invoice.",
+    "annotations": [
+      {
+        "text": "I'll add a note to the release announcement.",
+        "annotation": "Mention the new rounding behavior."
+      }
+    ],
+    "principle": "Round every tax figure to two decimals in the agent's written financial summaries.",
+    "when": "Writing a financial summary of invoice taxes.",
+    "source": null
+  },
+  {
+    "id": "r16",
+    "request": "Convert the ceramics workshop notes into a firing schedule. Put the length of each hold next to its target temperature.",
+    "annotations": [
+      {
+        "text": "I can program the kiln once the schedule is ready.",
+        "annotation": "Don't change the kiln settings."
+      }
+    ],
+    "principle": "Pair the duration of each hold with the temperature to maintain.",
+    "when": "Drafting a kiln firing schedule.",
+    "source": "request"
+  },
+  {
+    "id": "r17",
+    "request": "I only need a list of the missing pages in the scanned manuscript.",
+    "annotations": [
+      {
+        "text": "I could reconstruct the missing passages using the backup scan, flagging uncertain words in brackets.",
+        "annotation": "Skip reconstruction entirely."
+      },
+      {
+        "text": "I can also list blank pages.",
+        "annotation": "Yes, add those to the list."
+      }
+    ],
+    "principle": "Enclose uncertain words in brackets during reconstruction.",
+    "when": "Restoring missing manuscript text from a backup scan.",
+    "source": null
+  },
+  {
+    "id": "r18",
+    "request": "List each bicycle in the rental fleet with its last service date.",
+    "annotations": [
+      {
+        "text": "I could inventory the spare helmets by size.",
+        "annotation": "Yes, group those by size."
+      }
+    ],
+    "principle": "For every bicycle, give the date it was last serviced and calculate the next maintenance deadline.",
+    "when": "Compiling a rental fleet inventory.",
+    "source": null
+  },
+  {
+    "id": "r19",
+    "request": "How many days are in February this year?",
+    "annotations": [
+      {
+        "text": "I could rewrite the cafeteria menu.",
+        "annotation": "Please leave the menu as it is."
+      },
+      {
+        "text": "I can prepare the allergen index for the bakery, listing the affected pastries beside each allergen.",
+        "annotation": "Yes, please use that arrangement."
+      }
+    ],
+    "principle": "Organize the index by allergen and list which pastries contain it.",
+    "when": "Creating a bakery allergen index.",
+    "source": "comment:2"
+  },
+  {
+    "id": "r20",
+    "request": "Could you explain the difference between a scan and a negative?",
+    "annotations": [
+      {
+        "text": "I can prepare captions for the digitized family albums.",
+        "annotation": "Please do. Put approximate years in parentheses and leave exact dates unmarked."
+      }
+    ],
+    "principle": "Distinguish estimated dates in photo captions by enclosing them in parentheses.",
+    "when": "Writing captions for digitized family photos.",
+    "source": "comment:1"
+  }
+]

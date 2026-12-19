@@ -35,7 +35,7 @@ function openRequests(e:TraceEvent, current?:string) {
     if(event.kind==="request") pending.add(event.call)
     if(event.kind==="result") pending.delete(event.call)
   }
-  return pending.size
+  return pending
 }
 
 const thread=process.env.CODEX_THREAD_ID
@@ -53,7 +53,7 @@ else {
     interventions:events.reduce((n,e)=>n+(e.interventions?.length??0),0),
     verifiedCorrections:events.reduce((n,e)=>n+(e.corrections?.length??0),0),
     incompleteStops:events.filter(e=>e.kind==="stop" && e.incomplete).length,
-    previousStop:previous?{incomplete:!!previous.incomplete,open:openRequests(previous),
+    previousStop:previous?{incomplete:!!previous.incomplete,open:openRequests(previous).size,
       inconclusive:previous.decisions?.filter(d=>d.verdict==="inconclusive").length}:"unobserved"})
   if(previous?.incomplete || previous?.skipped || previous?.modelErrors?.length)
     issues.push("Inspect the previous final check")
@@ -64,9 +64,16 @@ else {
     const pending=openRequests(last,hash(current))
     const errors=since.filter(e=>e.modelErrors?.length || e.skipped || e.incomplete)
     console.log({promptRequests:prompt.requests,promptQuestions:prompt.questions,
-      guidanceSent:since.some(e=>e.guidance>0),openBeforeAudit:pending,eventsToReview:errors.length})
+      guidanceSent:since.some(e=>e.guidance>0),openBeforeAudit:pending.size,eventsToReview:errors.length})
     if(!prompt.requests || errors.length) issues.push("Inspect this turn's decisions and evidence")
-    if(pending) issues.push("Collect outstanding tool results before finishing")
+    if(pending.size) {
+      // The host can reject an invocation after PreToolUse without ever
+      // creating a process to collect. The trace alone cannot tell which.
+      const times=since.filter(e=>e.kind==="request" && e.event?.call && pending.has(e.event.call))
+        .map(e=>new Date(e.at).toISOString())
+      console.log({unpairedRequestTimes:times})
+      issues.push("Missing result hooks. Collect any finished jobs and check for host rejections before execution.")
+    }
   }
 }
 if(issues.length) {

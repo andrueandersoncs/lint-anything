@@ -1,0 +1,194 @@
+[
+  {
+    "id": "validation-7-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Now add a monthly cost tile. Before you call it done, sum the raw CSV rows for the month and report any gap against the tile value.",
+    "annotations": [
+      {
+        "text": "I've added a daily kWh line chart to the home dashboard.",
+        "annotation": "Looks fine. Skip the weather overlay you mentioned, though."
+      },
+      {
+        "text": "The peak-hour tile now uses the 5-9 pm window.",
+        "annotation": "Okay, that matches our tariff."
+      }
+    ]
+  },
+  {
+    "id": "validation-7-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Next, add a standby-load tile that shows the lowest overnight watts.",
+    "annotations": [
+      {
+        "text": "I replaced the hardcoded tariff with a config value.",
+        "annotation": "Good. Whenever you change a calculation, show me one before-and-after number from the same sample day."
+      },
+      {
+        "text": "The export button now writes CSV with UTC timestamps.",
+        "annotation": "No need for the PDF export option, we don't use it."
+      }
+    ]
+  },
+  {
+    "id": "validation-7-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Please add a tile comparing weekend and weekday usage.",
+    "annotations": [
+      {
+        "text": "I'll compare each new tile against a hand-computed value from three sample rows before calling it finished.",
+        "annotation": "Yes, do it that way."
+      },
+      {
+        "text": "I could also add a Slack alert for usage spikes.",
+        "annotation": "Not that one, we don't use Slack."
+      }
+    ]
+  },
+  {
+    "id": "validation-7-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Please add a solar export series to the heatmap page.",
+    "annotations": [
+      {
+        "text": "The heatmap now buckets usage by hour and weekday.",
+        "annotation": "Nice. From now on, put units and the date range in every chart title so screenshots stand alone."
+      },
+      {
+        "text": "I can switch the palette to colorblind-safe tones.",
+        "annotation": "Leave the palette alone, marketing owns that."
+      }
+    ]
+  },
+  {
+    "id": "validation-7-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Fix the daily total that double counts the 2 a.m. DST hour.",
+    "annotations": [
+      {
+        "text": "Before changing the aggregation code, I'll write a small test using a known day of readings and run it afterward.",
+        "annotation": "Sounds good, go with that."
+      },
+      {
+        "text": "Want me to migrate the charts to a new library?",
+        "annotation": "No, stay on the current charting library."
+      }
+    ]
+  },
+  {
+    "id": "validation-7-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Add a tariff comparison table, and list every assumption you made at the bottom of your reply.",
+    "annotations": [
+      {
+        "text": "The tariff table loads from tariffs.json.",
+        "annotation": "Fine. Don't bother with a caching layer."
+      },
+      {
+        "text": "Rates are shown per kWh in pence.",
+        "annotation": "Good, thanks."
+      }
+    ]
+  },
+  {
+    "id": "validation-7-6",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Please add a site filter dropdown to the usage page.",
+    "annotations": [
+      {
+        "text": "The meter IDs in the feed don't match the site list.",
+        "annotation": "Priya will reconcile those by hand every Friday, so leave it."
+      },
+      {
+        "text": "I can add an auto-refresh every 30 seconds.",
+        "annotation": "No, refresh on load is enough."
+      }
+    ]
+  },
+  {
+    "id": "validation-7-7",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Make the cost page feel more polished and robust.",
+    "annotations": [
+      {
+        "text": "The monthly summary now includes a peak demand row.",
+        "annotation": "Great work, really clean."
+      },
+      {
+        "text": "I could add a forecast line using last year's data.",
+        "annotation": "Not now, forecasting is out of scope."
+      }
+    ]
+  },
+  {
+    "id": "validation-7-8",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Add a yearly total tile. I'm still deciding on rounding.",
+    "annotations": [
+      {
+        "text": "I'll round all displayed kWh values to one decimal.",
+        "annotation": "Our style guide says 'always show two decimals'. Is that sensible for kWh tiles?"
+      },
+      {
+        "text": "I can add a CSV import screen.",
+        "annotation": "Skip the import screen, finance uploads via S3."
+      }
+    ]
+  },
+  {
+    "id": "validation-7-9",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "Just add the evening-usage tile for now.",
+    "annotations": [
+      {
+        "text": "I could validate readings by comparing them with utility bills each month.",
+        "annotation": "Maybe. Do the bills even include 15-minute interval data?"
+      },
+      {
+        "text": "I can also add a dark theme.",
+        "annotation": "No dark theme please."
+      }
+    ]
+  },
+  {
+    "id": "validation-7-10",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Add a budget progress bar under that tile.",
+    "annotations": [
+      {
+        "text": "The usage tile shows kWh for the selected week.",
+        "annotation": "It should turn red whenever usage exceeds the 500 kWh budget."
+      },
+      {
+        "text": "Should I add animated transitions?",
+        "annotation": "No animations, thanks."
+      }
+    ]
+  },
+  {
+    "id": "validation-7-11",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Scratch that cross-check idea. Just add the gas usage tile and tell me when it's in.",
+    "annotations": [
+      {
+        "text": "I'll cross-check every tile against the raw meter export before reporting.",
+        "annotation": "Yes, please do that."
+      },
+      {
+        "text": "I can also add weekly email digests.",
+        "annotation": "No digests for now."
+      }
+    ]
+  }
+]

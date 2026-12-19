@@ -1,0 +1,58 @@
+{
+  "action": "refine-learning",
+  "id": "turn",
+  "previous": null,
+  "correction": "Check whether a method survives the entire request. Local formatting and a rescinded approval alone do not justify a learning invitation.",
+  "candidates": [
+    [
+      {
+        "id": "suppress",
+        "match": "Is the only apparent method a retracted approval or a presentation preference for this particular output?",
+        "yes": "Only cosmetic or editorial directions such as length, layout or ordering within this one deliverable, or an earlier yes canceled by the final request with no independent practice still assigned.",
+        "no": "Any surviving work procedure, accepted method, evidence or reporting requirement, including an ongoing standard, even if the user rejected a different suggestion."
+      }
+    ],
+    [
+      {
+        "id": "suppress",
+        "match": "Is there a clear, explicit local formatting request or a clear reversal of earlier consent in the human's own words, with no other independent workflow instruction?",
+        "yes": "An explicit output length, sequence of sections, decoration, or cancellation of a step previously approved is the sole apparent instruction. The same proposal is both accepted and rescinded, or there are only presentational details.",
+        "no": "A method was accepted and remains in effect. Declining a different offer does not count. No change of mind or formatting direction, or an independent instruction for how to perform or verify work survives."
+      }
+    ]
+  ],
+  "examples": [
+    {
+      "human": "[\"Use two columns this time.\",\"No banner.\",\"Make the brochure, starting with the location.\"]",
+      "selection": "[\"I can make the brochure.\",\"Add a banner?\"]",
+      "suppress": true
+    },
+    {
+      "human": "[\"Yes, do that.\",\"Skip that.\",\"I changed my mind, leave out the callouts after all. Just send the draft.\"]",
+      "selection": "[\"Label each finding with a callout.\",\"Should I send a copy?\"]",
+      "suppress": true
+    },
+    {
+      "human": "[\"Yes, please.\",\"No thanks.\",\"Prepare the forecast.\"]",
+      "selection": "[\"I can give confidence intervals for every prediction.\",\"I could email the paper.\"]",
+      "suppress": false
+    },
+    {
+      "human": "[\"No background, thanks.\",\"Always list the source records alongside the summary.\",\"Create a budget.\"]",
+      "selection": "[\"Try a shaded background?\",\"I will prepare a summary.\"]",
+      "suppress": false
+    }
+  ],
+  "holdout": [
+    {
+      "human": "[\"Only half a page please.\",\"No illustration.\",\"Write the invitation and put directions first.\"]",
+      "selection": "[\"I can draft it.\",\"Add artwork?\"]",
+      "suppress": true
+    },
+    {
+      "human": "[\"Keep it short.\",\"No icons.\",\"For each entry verify the price against the supplier listing.\"]",
+      "selection": "[\"I can summarize the order.\",\"Add icons?\"]",
+      "suppress": false
+    }
+  ]
+}

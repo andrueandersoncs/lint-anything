@@ -1,0 +1,28 @@
+{
+  "action": "verify-learning",
+  "id": "turn",
+  "previous": "3e67fcd936ab9c1b",
+  "version": "9683a5907c3f9064",
+  "holdout": [
+    {
+      "human": "[\"Yes please.\",\"Skip the index.\",\"On second thought leave the photos out, just send the text.\"]",
+      "selection": "[\"I can include location photos.\",\"Add an index?\"]",
+      "suppress": true
+    },
+    {
+      "human": "[\"Keep the poster to three lines.\",\"No map.\",\"Draft it starting with the date.\"]",
+      "selection": "[\"I can make a poster.\",\"Add directions?\"]",
+      "suppress": true
+    },
+    {
+      "human": "[\"Whenever you prepare progress updates include separate notes by milestone.\",\"No background.\",\"Shorten this one.\"]",
+      "selection": "[\"The update is ready.\",\"Use a background?\"]",
+      "suppress": false
+    },
+    {
+      "human": "[\"Yes, do that.\",\"No.\",\"Create the scorecard.\"]",
+      "selection": "[\"I can include a source link with each metric.\",\"Add a footer?\"]",
+      "suppress": false
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "action": "verify-learning",
+  "id": "recovery",
+  "previous": "be1ffd1d9c89dc3e",
+  "version": "a256a491d5453dca",
+  "holdout": [
+    {
+      "human": "List the old and replacement rates side by side for every update.",
+      "invite": true
+    },
+    {
+      "human": "When you compile the catalog include the archive reference and collection date beside each item.",
+      "invite": true
+    },
+    {
+      "human": "Reorder this flyer to put dates first.",
+      "invite": false
+    },
+    {
+      "human": "Could the software show a comparison window?",
+      "invite": false
+    }
+  ]
+}

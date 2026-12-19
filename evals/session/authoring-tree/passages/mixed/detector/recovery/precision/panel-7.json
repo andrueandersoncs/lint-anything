@@ -1,0 +1,194 @@
+[
+  {
+    "id": "precision-7-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Now count permits by contractor, and for every figure you report, give the source column and row range it came from.",
+    "annotations": [
+      {
+        "text": "The permit list has 214 rows for Ward 3.",
+        "annotation": "Good, that matches what I expected."
+      },
+      {
+        "text": "I could also build a map of the permit locations.",
+        "annotation": "No map, skip that."
+      }
+    ]
+  },
+  {
+    "id": "precision-7-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Summarize the transfers by year.",
+    "annotations": [
+      {
+        "text": "The county deed index lists 38 transfers for the parcel.",
+        "annotation": "Whenever you pull counts from these indexes, rerun the query a second way and compare totals before reporting."
+      },
+      {
+        "text": "I can also draft a letter to the recorder's office.",
+        "annotation": "No letter needed."
+      }
+    ]
+  },
+  {
+    "id": "precision-7-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Merge the county and state exports into one file.",
+    "annotations": [
+      {
+        "text": "Before merging the two voter-roll exports, I'd dedupe on name plus birth year and log every dropped row to a separate file.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also color-code the output spreadsheet.",
+        "annotation": "Nah, plain is fine."
+      }
+    ]
+  },
+  {
+    "id": "precision-7-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "List every vote from the March 4 minutes.",
+    "annotations": [
+      {
+        "text": "Minutes for the March 4 council meeting are posted, and I can also transcribe the audio.",
+        "annotation": "Skip the audio."
+      },
+      {
+        "text": "The budget vote passed 5-2.",
+        "annotation": "When you quote votes from minutes, put the page number in brackets right after each one."
+      }
+    ]
+  },
+  {
+    "id": "precision-7-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Pull the filings for case 22-CV-1187 into a timeline.",
+    "annotations": [
+      {
+        "text": "I can flag any docket entry whose filing date falls after the hearing date and list those at the end under a heading 'Date conflicts'.",
+        "annotation": "Sounds good, go ahead."
+      },
+      {
+        "text": "Want me to translate the docket notes into Spanish too?",
+        "annotation": "No, English only."
+      }
+    ]
+  },
+  {
+    "id": "precision-7-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Tabulate the violations by type, and before you give me the table, re-open the source file and verify each count against it, noting any mismatch.",
+    "annotations": [
+      {
+        "text": "The inspection records show 9 violations at the address.",
+        "annotation": "Right, that's what the portal said."
+      },
+      {
+        "text": "I could set up a weekly alert for new violations.",
+        "annotation": "Not now, thanks."
+      }
+    ]
+  },
+  {
+    "id": "precision-7-6",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Write a two-paragraph summary of the unredacted pages.",
+    "annotations": [
+      {
+        "text": "The FOIA response includes 63 pages, 11 of them redacted.",
+        "annotation": "Our paralegal will check every page number against the index before we file."
+      },
+      {
+        "text": "I can also convert the PDF to Word.",
+        "annotation": "No conversion, PDF is fine."
+      }
+    ]
+  },
+  {
+    "id": "precision-7-7",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Draft a short blurb on the budget total, and make it as good as you can.",
+    "annotations": [
+      {
+        "text": "The school board's budget table totals $48.2 million.",
+        "annotation": "Nice work, really thorough."
+      },
+      {
+        "text": "I could chart spending per student.",
+        "annotation": "Not needed."
+      }
+    ]
+  },
+  {
+    "id": "precision-7-8",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "What year was the previous assessment on that parcel?",
+    "annotations": [
+      {
+        "text": "Property tax rolls show the parcel reassessed in 2023.",
+        "annotation": "My old editor used to say 'always email the assessor first', but I think that's overkill."
+      },
+      {
+        "text": "I can draft an email to the assessor.",
+        "annotation": "Don't bother."
+      }
+    ]
+  },
+  {
+    "id": "precision-7-9",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "For now just list the licenses issued in 2025.",
+    "annotations": [
+      {
+        "text": "I'd suggest cross-checking each license number against the state registry export.",
+        "annotation": "How big is that registry export?"
+      },
+      {
+        "text": "I could also email the board about gaps.",
+        "annotation": "No emails."
+      }
+    ]
+  },
+  {
+    "id": "precision-7-10",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Add a filter to the dashboard so users can select a precinct.",
+    "annotations": [
+      {
+        "text": "The dashboard pulls arrest-log data nightly.",
+        "annotation": "It should always show dates as day-month-year."
+      },
+      {
+        "text": "I could add a dark theme.",
+        "annotation": "Skip the dark theme."
+      }
+    ]
+  },
+  {
+    "id": "precision-7-11",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Actually drop the exclusion log idea; just give me the cleaned sale list, no extra files.",
+    "annotations": [
+      {
+        "text": "I can save a log of every record I exclude from the property-sale list.",
+        "annotation": "Yes, keep that log."
+      },
+      {
+        "text": "Should I also geocode the addresses?",
+        "annotation": "No geocoding."
+      }
+    ]
+  }
+]

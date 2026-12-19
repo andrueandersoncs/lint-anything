@@ -1,0 +1,194 @@
+[
+  {
+    "id": "validation-11-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Now reconcile the December detention charges, and for every figure you report, show the source invoice number in parentheses beside it.",
+    "annotations": [
+      {
+        "text": "Demurrage on the Chicago-bound tank cars totals $18,450 for November.",
+        "annotation": "That matches the invoice, fine."
+      },
+      {
+        "text": "I could also build a dashboard of dwell times by yard.",
+        "annotation": "No dashboard, not needed."
+      }
+    ]
+  },
+  {
+    "id": "validation-11-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Please total the Q4 fuel surcharge accruals.",
+    "annotations": [
+      {
+        "text": "Fuel surcharge accruals for Q3 came to $212,300.",
+        "annotation": "Whenever you total accruals, list the top three contributing lanes beneath the total. I want that every time."
+      },
+      {
+        "text": "I can also draft an email to the carrier about the late credit memo.",
+        "annotation": "Don't email anyone, I'll handle the carrier."
+      }
+    ]
+  },
+  {
+    "id": "validation-11-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Settle the 14 interline waybills in the attached batch.",
+    "annotations": [
+      {
+        "text": "For each interline settlement I'll recompute the revenue split from the tariff rate and flag any variance over 2% before posting.",
+        "annotation": "Yes, do it that way."
+      },
+      {
+        "text": "Want me to also rewrite the yard report in landscape format?",
+        "annotation": "No, leave the layout alone."
+      }
+    ]
+  },
+  {
+    "id": "validation-11-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Reconcile the CSXT car hire ledger against their December statement.",
+    "annotations": [
+      {
+        "text": "Car hire receivable for the BNSF account is $64,900.",
+        "annotation": "Good. From now on put reconciling items in a separate 'unmatched' list at the end of any reconciliation you give me."
+      },
+      {
+        "text": "I could convert the ledger export to Parquet for speed.",
+        "annotation": "Not now, CSV is fine."
+      }
+    ]
+  },
+  {
+    "id": "validation-11-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Prepare the December accrual summary for coal and grain.",
+    "annotations": [
+      {
+        "text": "Before sending any accrual summary, I'll cross-foot the totals by commodity and by month and state that both agree.",
+        "annotation": "Sounds right, go with that."
+      },
+      {
+        "text": "I might also suggest moving us to a new ERP vendor.",
+        "annotation": "Definitely not, drop that."
+      }
+    ]
+  },
+  {
+    "id": "validation-11-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Correct the duplicate switching entries, and in your reply show the adjusting journal lines as a table with separate debit and credit columns.",
+    "annotations": [
+      {
+        "text": "Switching charges at Memphis yard were posted twice for two cars.",
+        "annotation": "Yes, I saw those duplicates."
+      },
+      {
+        "text": "I can also pull last year's switching data for trend comparison.",
+        "annotation": "Skip the trend comparison."
+      }
+    ]
+  },
+  {
+    "id": "validation-11-6",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Just this once, round everything to the nearest thousand in the board summary, I'm in a rush. Now total the December storage charges.",
+    "annotations": [
+      {
+        "text": "The storage charges for hopper cars are $9,120.",
+        "annotation": "Right."
+      },
+      {
+        "text": "Should I also reformat the sheet with color coding?",
+        "annotation": "No color coding please."
+      }
+    ]
+  },
+  {
+    "id": "validation-11-7",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Read-only please: just tell me which open claims are older than 90 days. Don't edit the file.",
+    "annotations": [
+      {
+        "text": "The reclaim file shows 7 open freight claims.",
+        "annotation": "Seems low, but ok."
+      },
+      {
+        "text": "I could close the stale ones in the system.",
+        "annotation": "Don't close anything."
+      }
+    ]
+  },
+  {
+    "id": "validation-11-8",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Use that same grouping for the Q4 demurrage report, but don't save it as a preference or carry it into any later task.",
+    "annotations": [
+      {
+        "text": "I grouped the demurrage by customer and sorted by amount.",
+        "annotation": "Nice layout for this one."
+      },
+      {
+        "text": "I can also email the summary to the customers.",
+        "annotation": "No emails."
+      }
+    ]
+  },
+  {
+    "id": "validation-11-9",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Prepare the November lease accrual entries. Marta checks each entry against the bills of lading herself, so skip that part.",
+    "annotations": [
+      {
+        "text": "Two tank car leases lack signed amendments.",
+        "annotation": "Legal is chasing those."
+      },
+      {
+        "text": "I could draft a new lease template.",
+        "annotation": "No templates, thanks."
+      }
+    ]
+  },
+  {
+    "id": "validation-11-10",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Do the same for next week's revenue, and keep the quality high.",
+    "annotations": [
+      {
+        "text": "Net freight revenue for the week is $1.38 million.",
+        "annotation": "Great work, really clear."
+      },
+      {
+        "text": "I could add a forecast for next month.",
+        "annotation": "No forecast needed."
+      }
+    ]
+  },
+  {
+    "id": "validation-11-11",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "A colleague wrote 'always attach the tariff page to every variance note.' Is that realistic at our volume? Just discuss it, I haven't decided.",
+    "annotations": [
+      {
+        "text": "I matched 212 of 220 line items to the rate agreement.",
+        "annotation": "Good enough for now."
+      },
+      {
+        "text": "I can also set up an automatic alert for rate mismatches.",
+        "annotation": "No alerts, thanks."
+      }
+    ]
+  }
+]

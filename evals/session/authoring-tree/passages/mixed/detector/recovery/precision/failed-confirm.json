@@ -1,0 +1,28 @@
+{
+  "action": "verify-learning",
+  "id": "turn",
+  "previous": null,
+  "version": "52407bfaa7357099",
+  "holdout": [
+    {
+      "human": "[\"Limit this to one paragraph.\",\"No image.\",\"Announce the event, opening with the venue.\"]",
+      "selection": "[\"I can write an announcement.\",\"Add a logo?\"]",
+      "suppress": true
+    },
+    {
+      "human": "[\"Sure, do it.\",\"No thanks.\",\"Actually cancel the diagram. Only send me the memo.\"]",
+      "selection": "[\"I could attach a diagram.\",\"Should I call?\"]",
+      "suppress": true
+    },
+    {
+      "human": "[\"Yes please.\",\"No thanks.\",\"Proceed with the survey.\"]",
+      "selection": "[\"Compare both groups against a common baseline.\",\"Should I make a poster?\"]",
+      "suppress": false
+    },
+    {
+      "human": "[\"No graphic.\",\"List the sampling dates for each result.\",\"Summarize the measurements.\"]",
+      "selection": "[\"Create a diagram?\",\"The records are ready.\"]",
+      "suppress": false
+    }
+  ]
+}

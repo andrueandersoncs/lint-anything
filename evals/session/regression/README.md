@@ -8,9 +8,11 @@ December 19, 2026 · Partial AC 2.1–2.4 and 4.1 · [Evaluation protocol](../..
 bun --no-env-file evals/session/regression/local.ts
 ```
 
-The [local runner](local.ts) builds a disposable copy of the working tree, checks TypeScript, packs the CLI, runs 44 checks and reproduces fifteen research studies. They cover session journeys, rule guidance, installed hooks, learning, the 21 CLI comparisons and dashboard replay. The runner stops on the first failing command. It leaves your installed hooks, dependency directory and tracked results alone. It uses local fixtures, loopback servers and recorded decisions. Dependency installation can contact the package registry. The default suite uses local execution without inference fees. Paid model trials can run locally and use separate ledgers.
+The [local runner](local.ts) builds a disposable copy of the working tree, checks TypeScript, packs the CLI, runs 56 checks and reproduces twenty research studies. They cover session journeys, rule guidance, installed hooks, learning, the 21 CLI comparisons and dashboard replay. The runner stops on the first failing command. It leaves your installed hooks, dependency directory and tracked results alone. It uses local fixtures, loopback servers and recorded decisions. Dependency installation can contact the package registry. The default suite uses local execution without inference fees. Paid model trials can run locally and use separate ledgers.
 
 ### Current mixed learning checks
+
+[Whole-turn self-refinement](../authoring-tree/passages/mixed/detector/recovery/precision/README.md) replays the packaged review helper, 1,124 known cases, 28 inactive draft extractions, the six Codex commands, fresh timing and two blind panels. The release gate checks each loss and each unwanted suggestion separately from the aggregate gain. An interrupted request remains a failure even when diagnostic repeats succeed.
 
 [Missed invitation recovery](../authoring-tree/passages/mixed/detector/recovery/README.md) checks the unconfigured package, 980 inspected tasks with both project refinements, 25 inactive draft records and the commands generated for Codex. The second 144-task panel has a separate regression comparison, including a run with just the recovery condition removed. Both independent failures and the interrupted timing study remain visible. Reproducing a failure does not authorize deployment.
 

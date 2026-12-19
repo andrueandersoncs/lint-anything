@@ -55,6 +55,18 @@ try {
     ["authoring-tree/passages/mixed/detector/installed"],
     ["authoring-tree/passages/mixed/detector/qualify"],
     ["authoring-tree/passages/mixed/detector/recovery/stage"],
+    ["authoring-tree/passages/mixed/detector/recovery/precision/package"],
+    ["authoring-tree/passages/mixed/detector/recovery/desktop","offline","narrow"],
+    ["authoring-tree/passages/mixed/extract","offline","narrow"],
+    ["authoring-tree/passages/mixed/detector/timing","offline","narrow"],
+    ["authoring-tree/passages/mixed/latency","offline","probe"],
+    ["authoring-tree/passages/mixed/detector/recovery/precision/regression","offline","narrow"],
+    ["authoring-tree/passages/mixed/detector/recovery/precision/comparison","offline","narrow"],
+    ["authoring-tree/passages/mixed/detector/recovery/desktop","offline","precision"],
+    ["authoring-tree/passages/mixed/detector/timing","offline","precision"],
+    ["authoring-tree/passages/mixed/latency","offline","precision"],
+    ["authoring-tree/passages/mixed/detector/recovery/precision/regression"],
+    ["authoring-tree/passages/mixed/extract","offline","precision"],
     ["authoring-tree/passages/mixed/detector/recovery/desktop"],
     ["authoring-tree/passages/mixed/detector/recovery/defaults"],
     ["authoring-tree/passages/mixed/detector/recovery/recheck/regression"],
@@ -93,6 +105,9 @@ try {
     "progressive/first/run",
     "progressive/first/transfer",
     "progressive/next/run",
+    "passages/mixed/detector/recovery/precision/validation/independent",
+    "passages/mixed/detector/recovery/precision/independent",
+    "passages/mixed/detector/recovery/precision/comparison",
     "passages/mixed/detector/recovery/independent",
     "passages/mixed/detector/recovery/recheck/independent",
     "passages/mixed/detector/timing"
@@ -100,7 +115,9 @@ try {
   for (const study of studies) await run("evals/session/authoring-tree/" + study + ".ts", "reproduce")
   await run("evals/session/authoring-tree/passages/mixed/latency.ts","reproduce","confirmation")
   await run("evals/session/authoring-tree/passages/mixed/latency.ts","reproduce","recheck")
-  console.log("Reproduced", studies.length+2, "experimental studies. Eligibility is reported separately.")
+  await run("evals/session/authoring-tree/passages/mixed/latency.ts","reproduce","narrow")
+  await run("evals/session/authoring-tree/passages/mixed/detector/recovery/precision/comparison.ts","reproduce","validation")
+  console.log("Reproduced", studies.length+4, "experimental studies. Eligibility is reported separately.")
 } finally {
   await rm(root, {recursive:true, force:true})
 }

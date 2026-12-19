@@ -1,0 +1,20 @@
+{
+  "action":"refine-learning","id":"recovery","previous":"be1ffd1d9c89dc3e",
+  "correction":"Recognize evidence supplied with each result, such as provenance, measured attributes and comparisons, and separate review findings.",
+  "candidates":[[{
+    "id":"invite",
+    "match":"Does the human direct the assistant to accompany its work with supporting evidence, provenance or a structured account of changes?",
+    "yes":"The assistant must include underlying data, cite the source, report attributes taken from a source for each item, compare prior and updated values, or list proposed corrections separately while preserving an original.",
+    "no":"Only a feature for an app, formatting alone, a question, quoted or withdrawn instructions, a one-time waiver or a learning ban."
+  }]],
+  "examples":[
+    {"human":"Include a citation and date for every figure in the brief.","invite":true},
+    {"human":"Show every revised measurement beside the original in a comparison grid.","invite":true},
+    {"human":"Have the catalog widget display provenance information.","invite":false},
+    {"human":"Lead the summary with the timeline and use one page.","invite":false}
+  ],
+  "holdout":[
+    {"human":"For each recording, close the description with its duration and bitrate read from the file header.","invite":true},
+    {"human":"Make this slide deck shorter.","invite":false}
+  ]
+}

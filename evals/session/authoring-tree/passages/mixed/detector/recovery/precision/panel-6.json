@@ -1,0 +1,194 @@
+[
+  {
+    "id": "precision-6-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Draft the schedule now, and finish by listing each station's headcount next to its required minimum so any gaps are obvious.",
+    "annotations": [
+      {
+        "text": "I can draft the volunteer schedule for the Saturday 5K.",
+        "annotation": "Yes, 2-hour shifts please."
+      },
+      {
+        "text": "We could also add a live DJ at the finish line.",
+        "annotation": "No DJ, the budget's tight."
+      }
+    ]
+  },
+  {
+    "id": "precision-6-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now write short catalog blurbs for the ten auction items.",
+    "annotations": [
+      {
+        "text": "The silent auction item list is ready for review.",
+        "annotation": "When you list donated items, always use a table with donor and estimated value columns."
+      },
+      {
+        "text": "I could also set up a photo booth.",
+        "annotation": "No photo booth, thanks."
+      }
+    ]
+  },
+  {
+    "id": "precision-6-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Write thank-you notes for the gala's top five donors.",
+    "annotations": [
+      {
+        "text": "Before I send any donor thank-you, I'll check each name and amount against the gift log and flag mismatches.",
+        "annotation": "Yes, do it that way."
+      },
+      {
+        "text": "Should I also sketch a mascot costume plan?",
+        "annotation": "No, skip the mascot."
+      }
+    ]
+  },
+  {
+    "id": "precision-6-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Update the budget for 200 guests at $85 per plate.",
+    "annotations": [
+      {
+        "text": "The gala run-of-show is drafted.",
+        "annotation": "Looks good."
+      },
+      {
+        "text": "I can also propose a themed cocktail menu.",
+        "annotation": "Skip cocktails. Also, whenever you give budget numbers, show the formula beside each figure."
+      }
+    ]
+  },
+  {
+    "id": "precision-6-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Summarize donation counts from the three drop-off sites.",
+    "annotations": [
+      {
+        "text": "I could add a balloon arch to the decor plan.",
+        "annotation": "No balloons."
+      },
+      {
+        "text": "For the toy drive, I'll end each summary with a short list of what I couldn't verify.",
+        "annotation": "Good, go with that."
+      }
+    ]
+  },
+  {
+    "id": "precision-6-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Write the release, and before finishing, check every figure in it against the fact sheet and list any you couldn't match.",
+    "annotations": [
+      {
+        "text": "I can draft the walkathon press release.",
+        "annotation": "Yes please."
+      },
+      {
+        "text": "I could also pitch a local TV segment.",
+        "annotation": "Not now."
+      }
+    ]
+  },
+  {
+    "id": "precision-6-6",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "What time did we set for doors opening at the gala?",
+    "annotations": [
+      {
+        "text": "I could keep a changelog of every edit to the sponsor list.",
+        "annotation": "Don't set that up."
+      },
+      {
+        "text": "Want a dessert dash added to the event?",
+        "annotation": "No."
+      }
+    ]
+  },
+  {
+    "id": "precision-6-7",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Make the signup form close automatically at 300 registrations and then show a waitlist message to new visitors.",
+    "annotations": [
+      {
+        "text": "I'll build the signup form for the fun run.",
+        "annotation": "Great."
+      },
+      {
+        "text": "I could add a merch store link too.",
+        "annotation": "Not this year."
+      }
+    ]
+  },
+  {
+    "id": "precision-6-8",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Rework the seating for 12 tables of ten, but drop the notes file idea; don't log changes anywhere.",
+    "annotations": [
+      {
+        "text": "I'll keep a notes file logging every change to the seating chart.",
+        "annotation": "Sure, that works."
+      },
+      {
+        "text": "I could also add place-card calligraphy.",
+        "annotation": "No, printed cards are fine."
+      }
+    ]
+  },
+  {
+    "id": "precision-6-9",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "For this announcement only, write it in all caps with emojis. Normal style resumes after.",
+    "annotations": [
+      {
+        "text": "I'll draft the Halloween raffle announcement.",
+        "annotation": "Okay."
+      },
+      {
+        "text": "Maybe add a pumpkin-carving contest?",
+        "annotation": "No, too much hassle."
+      }
+    ]
+  },
+  {
+    "id": "precision-6-10",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Read sponsors.csv and tell me how many sponsors are still unpaid. Don't edit any files.",
+    "annotations": [
+      {
+        "text": "I can look through the sponsor spreadsheet.",
+        "annotation": "Go ahead."
+      },
+      {
+        "text": "I could also redesign the logo.",
+        "annotation": "No logo changes."
+      }
+    ]
+  },
+  {
+    "id": "precision-6-11",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Put the totals in a table by category. Don't remember this format or treat it as a standing preference.",
+    "annotations": [
+      {
+        "text": "I'll total the auction proceeds by category.",
+        "annotation": "Fine."
+      },
+      {
+        "text": "I could also set up a text-to-donate line.",
+        "annotation": "No thanks."
+      }
+    ]
+  }
+]

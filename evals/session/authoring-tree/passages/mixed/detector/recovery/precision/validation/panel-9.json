@@ -1,0 +1,194 @@
+[
+  {
+    "id": "validation-9-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Now draft the generator-power plan for the 40 booths, and end by listing every assumption you made with the source cell it came from, so I can check them.",
+    "annotations": [
+      {
+        "text": "Load-in is currently staggered in 30-minute windows starting at 6 a.m.",
+        "annotation": "Right, that's what the city permit allows."
+      },
+      {
+        "text": "I could also suggest a branded tote giveaway for early vendors.",
+        "annotation": "Skip the totes, the budget's tight."
+      }
+    ]
+  },
+  {
+    "id": "validation-9-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Estimate how many wristbands we need for Saturday's 6,000 attendees.",
+    "annotations": [
+      {
+        "text": "The beer garden queue will need two ID-check stations.",
+        "annotation": "Good. Whenever you give me headcount numbers, show the arithmetic inline so I can audit it."
+      },
+      {
+        "text": "I can also propose a live DJ to entertain the line.",
+        "annotation": "No DJ, the neighbors complained last year."
+      }
+    ]
+  },
+  {
+    "id": "validation-9-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Draft the Sunday vendor schedule for the twelve food trucks.",
+    "annotations": [
+      {
+        "text": "Before sending any vendor schedule, I can re-read it against the permit's quiet hours and note any conflicts at the top.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "Want me to also design a mascot costume for the festival?",
+        "annotation": "No mascot."
+      }
+    ]
+  },
+  {
+    "id": "validation-9-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Plan the compost hauling schedule for the weekend.",
+    "annotations": [
+      {
+        "text": "Dumpster pickups are set for 9 a.m. and 4 p.m.",
+        "annotation": "Okay. When I ask about timing, always give times in 24-hour format with the timezone."
+      },
+      {
+        "text": "We could add a fireworks finale to close the weekend.",
+        "annotation": "Not doing fireworks."
+      }
+    ]
+  },
+  {
+    "id": "validation-9-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Total up the cold-storage rental quotes and tell me which is cheapest.",
+    "annotations": [
+      {
+        "text": "I'll recompute each cost total from its line items before I report it to you.",
+        "annotation": "Sounds good, go ahead."
+      },
+      {
+        "text": "I could also swap the festival font for something trendier.",
+        "annotation": "Leave the font alone."
+      }
+    ]
+  },
+  {
+    "id": "validation-9-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Build the sampling inventory sheet, and in a separate column tag every number you estimated as 'EST' so it's distinct from the figures I gave you.",
+    "annotations": [
+      {
+        "text": "The tasting tickets are priced at $5 for three samples.",
+        "annotation": "Correct, and kids under ten are free."
+      },
+      {
+        "text": "I could suggest moving the festival to October.",
+        "annotation": "Dates are fixed, don't bring that up again."
+      }
+    ]
+  },
+  {
+    "id": "validation-9-6",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "Does a propane-fueled food truck need a separate fire permit here?",
+    "annotations": [
+      {
+        "text": "I can keep a running log of every permit change in a file called permits.md.",
+        "annotation": "Maybe later, not now."
+      },
+      {
+        "text": "I could also add a kids' face-painting zone.",
+        "annotation": "No face painting."
+      }
+    ]
+  },
+  {
+    "id": "validation-9-7",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Update the form so it hides any shift that has filled and shows a 'waitlist' note in its place.",
+    "annotations": [
+      {
+        "text": "The volunteer signup form currently collects names and shifts.",
+        "annotation": "Yes, and phone numbers too."
+      },
+      {
+        "text": "I could add a photo booth page to the site.",
+        "annotation": "No photo booth."
+      }
+    ]
+  },
+  {
+    "id": "validation-9-8",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Actually, drop the three-bullet summaries. Just reply to the Tamale Co. email and ask what their power needs are.",
+    "annotations": [
+      {
+        "text": "I'll summarize each vendor email in three bullets before replying.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "Should I propose a sponsor gala for December?",
+        "annotation": "No gala."
+      }
+    ]
+  },
+  {
+    "id": "validation-9-9",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Just this once, write the stage times in 24-hour format for the printer, no need to keep doing that afterward. Draft the list.",
+    "annotations": [
+      {
+        "text": "The stage map lists sound check at 10 a.m.",
+        "annotation": "Right."
+      },
+      {
+        "text": "I could suggest adding a silent disco.",
+        "annotation": "Pass on the disco."
+      }
+    ]
+  },
+  {
+    "id": "validation-9-10",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Read vendor_list.csv and tell me how many vendors are vegan. Don't modify anything.",
+    "annotations": [
+      {
+        "text": "I could log every inventory count into a changelog file.",
+        "annotation": "No thanks, skip the log."
+      },
+      {
+        "text": "I could also add a cider tasting to the lineup.",
+        "annotation": "No cider."
+      }
+    ]
+  },
+  {
+    "id": "validation-9-11",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Draft the invoice recap for the ice vendor. Don't remember any of this or turn it into a standing habit.",
+    "annotations": [
+      {
+        "text": "I'll double-check each total against the invoice before sending it.",
+        "annotation": "Good, that helps."
+      },
+      {
+        "text": "I could suggest a second headliner band.",
+        "annotation": "Not needed."
+      }
+    ]
+  }
+]

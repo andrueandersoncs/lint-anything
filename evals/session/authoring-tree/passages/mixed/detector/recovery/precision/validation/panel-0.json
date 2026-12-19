@@ -1,0 +1,194 @@
+[
+  {
+    "id": "validation-0-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Tighten the harbor sequence by about 40 seconds, and report each edit on one line as 'in-out timecode: reason'.",
+    "annotations": [
+      {
+        "text": "The rough cut of the fishing-village film runs 14 minutes.",
+        "annotation": "That's too long for the festival slot."
+      },
+      {
+        "text": "I could also add a drone-shot montage from the stock folder.",
+        "annotation": "No, we're not using stock footage."
+      }
+    ]
+  },
+  {
+    "id": "validation-0-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Log the selects from the second interview tape, Maria's part.",
+    "annotations": [
+      {
+        "text": "I've logged the council-meeting selects.",
+        "annotation": "Thanks. Put [CHECK] before any select with unclear audio so I can search for them fast."
+      },
+      {
+        "text": "Want me to suggest a cooler color palette for the archive scenes?",
+        "annotation": "No, the grade is locked."
+      }
+    ]
+  },
+  {
+    "id": "validation-0-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Assemble the 1970s strike montage from the archive bin, about 90 seconds.",
+    "annotations": [
+      {
+        "text": "Before placing archival clips, I can verify each one against the rights spreadsheet and flag any missing license.",
+        "annotation": "Yes, please."
+      },
+      {
+        "text": "I could also rewrite the narrator's opening line.",
+        "annotation": "Leave the narration alone."
+      }
+    ]
+  },
+  {
+    "id": "validation-0-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Pull the three strongest quotes about storms from that transcript.",
+    "annotations": [
+      {
+        "text": "The interview with the lighthouse keeper is transcribed.",
+        "annotation": "Good. Compare the transcript against the audio at three random points before handing it over."
+      },
+      {
+        "text": "I can also translate the subtitles into Portuguese.",
+        "annotation": "Not needed for this release."
+      }
+    ]
+  },
+  {
+    "id": "validation-0-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Rename the b-roll clips in the glacier folder by location and shot number.",
+    "annotations": [
+      {
+        "text": "I could generate a poster mockup from the film's best still.",
+        "annotation": "No, marketing handles that."
+      },
+      {
+        "text": "I can end each task by listing which source files I touched.",
+        "annotation": "Sounds good, do that."
+      }
+    ]
+  },
+  {
+    "id": "validation-0-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Smooth the audio jumps between the first three interviews, and verify by playing each seam at both ends and reporting any remaining pops.",
+    "annotations": [
+      {
+        "text": "The opening scene currently uses a slow fade from black.",
+        "annotation": "I like that fade, though."
+      },
+      {
+        "text": "Maybe a royalty-free music cue would fit the opening.",
+        "annotation": "No music yet."
+      }
+    ]
+  },
+  {
+    "id": "validation-0-6",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "What's the usual loudness target in LUFS for broadcast documentary delivery in Europe?",
+    "annotations": [
+      {
+        "text": "I could keep a running change log in a text file for this project.",
+        "annotation": "Not sure about that yet."
+      },
+      {
+        "text": "I could also build an animated title sequence.",
+        "annotation": "No titles, thanks."
+      }
+    ]
+  },
+  {
+    "id": "validation-0-7",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Make the credits slow down during the dedication card, and hold on black for three seconds at the very end of the film.",
+    "annotations": [
+      {
+        "text": "The end credits currently scroll at a steady speed.",
+        "annotation": "Fine for now."
+      },
+      {
+        "text": "I could add a bonus interview after the credits.",
+        "annotation": "No, keep it lean."
+      }
+    ]
+  },
+  {
+    "id": "validation-0-8",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Trim the dam scene by ten seconds. Drop the reasons with trims from now on and just give me timecodes.",
+    "annotations": [
+      {
+        "text": "I can add a one-line reason after every trim I report.",
+        "annotation": "Yes, that helps."
+      },
+      {
+        "text": "I could also reorder the chapters chronologically.",
+        "annotation": "No, the structure stays."
+      }
+    ]
+  },
+  {
+    "id": "validation-0-9",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "For this export only, send the sequence list without timecodes; I'm pasting it into the narrator's script. Just this once.",
+    "annotations": [
+      {
+        "text": "Your cut has the market scene before the harbor scene.",
+        "annotation": "Right, that order is intentional."
+      },
+      {
+        "text": "Should I add ambient sound to the silent shots?",
+        "annotation": "No, the silence is deliberate."
+      }
+    ]
+  },
+  {
+    "id": "validation-0-10",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Read-only please: which interview clips run longer than three minutes? Just list names and durations.",
+    "annotations": [
+      {
+        "text": "The project has eleven interview clips.",
+        "annotation": "Correct."
+      },
+      {
+        "text": "I could rebuild the timeline with ripple edits.",
+        "annotation": "Don't touch the timeline."
+      }
+    ]
+  },
+  {
+    "id": "validation-0-11",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Fix the drift on the fourth cave interview. Don't remember how you did it or any preferences from this chat; I don't want anything saved.",
+    "annotations": [
+      {
+        "text": "I synced the audio on the three cave interviews.",
+        "annotation": "Thanks, they sound right."
+      },
+      {
+        "text": "I could add a subtle vignette to the cave shots.",
+        "annotation": "No vignette."
+      }
+    ]
+  }
+]

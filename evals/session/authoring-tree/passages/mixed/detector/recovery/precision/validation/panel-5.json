@@ -1,0 +1,194 @@
+[
+  {
+    "id": "validation-5-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Now write the caption for the steamer's exploded view, and end every caption with a line giving the CAD file name and revision so I can trace it later.",
+    "annotations": [
+      {
+        "text": "I can tighten the wall thickness on the handheld steamer housing to 2.4 mm for the portfolio page.",
+        "annotation": "Fine, go ahead with that."
+      },
+      {
+        "text": "I could also add a looping turntable animation to the hero image.",
+        "annotation": "Skip the animation, static only."
+      }
+    ]
+  },
+  {
+    "id": "validation-5-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Summarize the grip study findings in four bullets for my case study page.",
+    "annotations": [
+      {
+        "text": "The ergonomic grip study for the bike light used three foam mockups.",
+        "annotation": "Whenever you cite a dimension, give it in both mm and inches on the same line."
+      },
+      {
+        "text": "Want me to also draft a crowdfunding-style pitch for it?",
+        "annotation": "No, I don't want a crowdfunding piece."
+      }
+    ]
+  },
+  {
+    "id": "validation-5-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Draft the materials list for the ceramic pour-over kettle.",
+    "annotations": [
+      {
+        "text": "Before finalizing any material callout, I'll check it against the supplier datasheet you shared and flag mismatches.",
+        "annotation": "Yes, do it that way."
+      },
+      {
+        "text": "I could also recolor the whole site in teal.",
+        "annotation": "No, leave the palette alone."
+      }
+    ]
+  },
+  {
+    "id": "validation-5-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Write the results paragraph for the spout test.",
+    "annotations": [
+      {
+        "text": "The spout redesign reduced dripping in your tests.",
+        "annotation": "Good, that's the main result."
+      },
+      {
+        "text": "I can add a section comparing competitor kettles.",
+        "annotation": "Skip competitors. Also, when you report test numbers, always put the sample size next to each figure."
+      }
+    ]
+  },
+  {
+    "id": "validation-5-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Write the blurb for the modular desk lamp project.",
+    "annotations": [
+      {
+        "text": "I'll end every project blurb with a short 'Still unverified' list of open questions.",
+        "annotation": "Sure, keep doing that."
+      },
+      {
+        "text": "Should I translate the page into Spanish too?",
+        "annotation": "No translation for now."
+      }
+    ]
+  },
+  {
+    "id": "validation-5-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Trim the bio to under 120 words, and after the text put the final word count in brackets so I can verify the limit.",
+    "annotations": [
+      {
+        "text": "Your bio runs long in the second paragraph.",
+        "annotation": "Yes, it rambles."
+      },
+      {
+        "text": "I could add a headshot gallery beside it.",
+        "annotation": "No gallery, thanks."
+      }
+    ]
+  },
+  {
+    "id": "validation-5-6",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "For this one email only, write the dock summary in all lowercase because it's a casual note to a friend. Back to normal after that.",
+    "annotations": [
+      {
+        "text": "The charging dock render is ready for the case study.",
+        "annotation": "Looks right to me."
+      },
+      {
+        "text": "I could add a dark mode toggle to your site.",
+        "annotation": "No toggle, thanks."
+      }
+    ]
+  },
+  {
+    "id": "validation-5-7",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Only read the sheet and tell me which tolerances look inconsistent. Don't change any files.",
+    "annotations": [
+      {
+        "text": "Your spec sheet lists the hinge tolerance as ±0.2 mm.",
+        "annotation": "Yes, that's from the drawing."
+      },
+      {
+        "text": "I could rebuild the sheet in a new template.",
+        "annotation": "Leave the template alone."
+      }
+    ]
+  },
+  {
+    "id": "validation-5-8",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Compare the five concepts in a table with cost and recyclability columns, but don't remember that format or carry it forward to later tasks.",
+    "annotations": [
+      {
+        "text": "The packaging sketch set has five concepts.",
+        "annotation": "Right, five."
+      },
+      {
+        "text": "I can add a mood board page.",
+        "annotation": "No mood board."
+      }
+    ]
+  },
+  {
+    "id": "validation-5-9",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Our machinist, Priya, will check each tolerance against the drawing before anything ships. You just write the project intro paragraph.",
+    "annotations": [
+      {
+        "text": "The prototype enclosure needs a tolerance review.",
+        "annotation": "Yes, it does."
+      },
+      {
+        "text": "I could email the fabricator a summary.",
+        "annotation": "No emails, I'll send it myself."
+      }
+    ]
+  },
+  {
+    "id": "validation-5-10",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Write the stool case study intro. You've been doing great, so just keep the quality high.",
+    "annotations": [
+      {
+        "text": "The stool's leg joinery photos are sorted.",
+        "annotation": "Nice, thanks."
+      },
+      {
+        "text": "Want me to build a timeline graphic?",
+        "annotation": "Not needed."
+      }
+    ]
+  },
+  {
+    "id": "validation-5-11",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "My professor said, 'Always sketch three thumbnails before opening CAD.' Do you think that holds up for beginners? Just discuss it, no changes needed.",
+    "annotations": [
+      {
+        "text": "The caption draft is 40 words.",
+        "annotation": "That's fine."
+      },
+      {
+        "text": "I could add hashtags.",
+        "annotation": "No hashtags."
+      }
+    ]
+  }
+]

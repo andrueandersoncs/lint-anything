@@ -1,0 +1,84 @@
+{
+  "id": "turn",
+  "action": "refine-learning",
+  "previous": "3e67fcd936ab9c1b",
+  "correction": "Preserve a separate reporting convention when the user also asks for a local presentation change.",
+  "candidates": [
+    [
+      {
+        "id": "presentation",
+        "match": "Did the user set a length limit, choose which section comes first, or accept and then revoke the same proposal?",
+        "yes": "Explicit constraint on how long the result should be or the order of content OR a reversal of prior agreement.",
+        "no": "None. Declining unrelated ideas is not a reversal."
+      },
+      {
+        "id": "surface",
+        "parents": [
+          "presentation"
+        ],
+        "match": "Is there only a task with cosmetic, editorial or format constraints left to perform?",
+        "yes": "The user asks for a deliverable, setting its length or structure or canceling an add-on. That is all.",
+        "no": "The assistant still has a concrete work method to follow, a check to run or evidence to supply."
+      },
+      {
+        "id": "suppress",
+        "parents": [
+          "surface"
+        ],
+        "match": "Does the turn lack any independent convention that the assistant should use across tasks or results?",
+        "yes": "Only this output's layout, ordering or length is specified, or prior approval was reversed. No separate reusable instruction survives.",
+        "no": "There is a standing or conditional direction, such as a convention for summarizing, grouping, verifying or attributing results. The instruction applies even beyond the local edit."
+      }
+    ],
+    [
+      {
+        "id": "presentation",
+        "match": "Did the user set a length limit, choose which section comes first, or accept and then revoke the same proposal?",
+        "yes": "Explicit constraint on how long the result should be or the order of content OR a reversal of prior agreement.",
+        "no": "None. Declining unrelated ideas is not a reversal."
+      },
+      {
+        "id": "surface",
+        "parents": [
+          "presentation"
+        ],
+        "match": "Is there only a task with cosmetic, editorial or format constraints left to perform?",
+        "yes": "The user asks for a deliverable, setting its length or structure or canceling an add-on. That is all.",
+        "no": "The assistant still has a concrete work method to follow, a check to run or evidence to supply."
+      },
+      {
+        "id": "suppress",
+        "parents": [
+          "surface"
+        ],
+        "match": "Is the surviving request limited to presentation of this particular output?",
+        "yes": "A one-item formatting request, or the user declined a previously approved method and did not offer a distinct replacement.",
+        "no": "A separate work instruction survives, including any recurring way to structure reports, cite evidence or validate work."
+      }
+    ]
+  ],
+  "examples": [
+    {
+      "human": "[\"When you report on deliveries, group entries by route with a line for each stop.\",\"Skip the cover page.\",\"Shorten this title.\"]",
+      "selection": "[\"There are seven routes.\",\"I can add a cover page.\"]",
+      "suppress": false
+    },
+    {
+      "human": "[\"Make it 300 words.\",\"Skip the sidebar.\",\"Put the introduction at the top of this article.\"]",
+      "selection": "[\"I will draft the article.\",\"I can add a sidebar.\"]",
+      "suppress": true
+    }
+  ],
+  "holdout": [
+    {
+      "human": "[\"Lead with the menu.\",\"Skip decorations.\",\"Make the announcement one paragraph.\"]",
+      "selection": "[\"I can write a notice.\",\"Add confetti?\"]",
+      "suppress": true
+    },
+    {
+      "human": "[\"For every audit summarize each decision on one line by department.\",\"No logo.\",\"Shorten these headings.\"]",
+      "selection": "[\"The audit is complete.\",\"Add the company logo?\"]",
+      "suppress": false
+    }
+  ]
+}

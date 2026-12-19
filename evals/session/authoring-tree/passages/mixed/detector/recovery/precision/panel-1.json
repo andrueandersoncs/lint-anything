@@ -1,0 +1,194 @@
+[
+  {
+    "id": "precision-1-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Now plan day three, and whenever you give mileage, state it in both km and miles with the daily total on a final line.",
+    "annotations": [
+      {
+        "text": "Day two climbs 900 m over 7 km to Lake Verde, then drops to camp.",
+        "annotation": "Fine, that's doable for us."
+      },
+      {
+        "text": "You could finish with a spa stop in town afterward.",
+        "annotation": "Skip the spa, not my thing."
+      }
+    ]
+  },
+  {
+    "id": "precision-1-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "What should I bring for a two-night Cascades trip in late September?",
+    "annotations": [
+      {
+        "text": "Pack a 2-liter bladder plus one bottle for the exposed ridge section.",
+        "annotation": "Good. Whenever you give me a packing list, group it as worn, base weight, and consumables."
+      },
+      {
+        "text": "A satellite messenger might be worth renting for this trip.",
+        "annotation": "No, I'm not renting anything."
+      }
+    ]
+  },
+  {
+    "id": "precision-1-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Plan a 3-day, 30-mile loop on the Wonderland Trail near Mount Rainier.",
+    "annotations": [
+      {
+        "text": "I can end each itinerary with a short 'Bail-out options' list naming the nearest trailhead exit for every day.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "Want me to suggest some camp dinner recipes too?",
+        "annotation": "Nah, my meals are already sorted."
+      }
+    ]
+  },
+  {
+    "id": "precision-1-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Draft a day schedule for the Angels Landing hike in Zion.",
+    "annotations": [
+      {
+        "text": "Sunrise is at 6:48, so starting by 6:15 gives you a cushion.",
+        "annotation": "Perfect. Whenever you give times, put the latest turnaround time beside the start time so I see both."
+      },
+      {
+        "text": "Maybe bring a tripod for sunrise photos.",
+        "annotation": "Too heavy, pass."
+      }
+    ]
+  },
+  {
+    "id": "precision-1-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Compare the Tongariro Crossing and the Routeburn Track for a March trip.",
+    "annotations": [
+      {
+        "text": "I can check each trail distance against two sources and flag any mismatch over 10 percent.",
+        "annotation": "Sounds good, do that."
+      },
+      {
+        "text": "I could also look into booking a shuttle for you.",
+        "annotation": "No booking, I'll just drive."
+      }
+    ]
+  },
+  {
+    "id": "precision-1-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Estimate my water needs for a June descent to the river, and show the arithmetic as a short step list before the final number.",
+    "annotations": [
+      {
+        "text": "Bright Angel is shadier than South Kaibab in the afternoon.",
+        "annotation": "Good to know."
+      },
+      {
+        "text": "A mule ride out could save your knees.",
+        "annotation": "Not interested in mules."
+      }
+    ]
+  },
+  {
+    "id": "precision-1-6",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Write a packing list for a one-day Mt Whitney hike in September.",
+    "annotations": [
+      {
+        "text": "Permits for Mt Whitney are released in February.",
+        "annotation": "Dana double-checks every route against the ranger PDF, so I'll leave verification to her."
+      },
+      {
+        "text": "You could bring trekking poles for the descent.",
+        "annotation": "No thanks, I hate poles."
+      }
+    ]
+  },
+  {
+    "id": "precision-1-7",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Suggest a gentle first backpacking trip within two hours of Denver, and keep the quality high.",
+    "annotations": [
+      {
+        "text": "Start the trek at the lower trailhead to avoid the afternoon heat.",
+        "annotation": "Nice, that's really thorough."
+      },
+      {
+        "text": "I could suggest a camera setup for the summit.",
+        "annotation": "Not needed, I'm just using my phone."
+      }
+    ]
+  },
+  {
+    "id": "precision-1-8",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Is a 2 pm turnaround rule overkill for a 6-mile hike in the Smokies?",
+    "annotations": [
+      {
+        "text": "Turn around by early afternoon if storms build over the ridge.",
+        "annotation": "My guidebook says 'always turn back by 2 pm.' Is that overkill?"
+      },
+      {
+        "text": "I could also recommend a GPS watch.",
+        "annotation": "No, I'm fine with my phone."
+      }
+    ]
+  },
+  {
+    "id": "precision-1-9",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "How long does the Abisko to Nikkaluokta stretch usually take in August?",
+    "annotations": [
+      {
+        "text": "I could add an elevation profile for each day of the Kungsleden section.",
+        "annotation": "Maybe. Would that need a GPX file first?"
+      },
+      {
+        "text": "Should I look up hostel prices in Kiruna?",
+        "annotation": "No, I already booked lodging."
+      }
+    ]
+  },
+  {
+    "id": "precision-1-10",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Build a trip checklist as a table where checked items turn gray when I tick them, for a weekend in Yosemite.",
+    "annotations": [
+      {
+        "text": "The checklist could cover gear, food, permits, and first aid.",
+        "annotation": "Good structure."
+      },
+      {
+        "text": "I could add a section on trail photography.",
+        "annotation": "Leave that out."
+      }
+    ]
+  },
+  {
+    "id": "precision-1-11",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Actually, drop the weather summaries, just give the route for each day of the Tour du Mont Blanc.",
+    "annotations": [
+      {
+        "text": "I'll add a short weather summary to each day of the plan.",
+        "annotation": "Yes please."
+      },
+      {
+        "text": "Maybe I should also compare rental cars.",
+        "annotation": "No, I'm taking the train."
+      }
+    ]
+  }
+]

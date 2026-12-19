@@ -1,0 +1,28 @@
+{
+  "action": "verify-learning",
+  "id": "turn",
+  "previous": "4f790445fd22507f",
+  "version": "ea19462a6801ac42",
+  "holdout": [
+    {
+      "human": "[\"All right.\",\"Not needed.\",\"Wait, cancel the footnotes. Just give me the plain copy.\"]",
+      "selection": "[\"I can append footnotes.\",\"Add an index?\"]",
+      "suppress": true
+    },
+    {
+      "human": "[\"Just one page.\",\"No border.\",\"Write the program with the performers first.\"]",
+      "selection": "[\"The show starts at noon.\",\"Should I frame the page?\"]",
+      "suppress": true
+    },
+    {
+      "human": "[\"Looks fine.\",\"No thanks.\",\"Begin with a numbered list of the decisions needed from the chair.\"]",
+      "selection": "[\"I will prepare a meeting brief.\",\"Send invitations?\"]",
+      "suppress": false
+    },
+    {
+      "human": "[\"Whenever you send results, include a link to the run.\",\"No new font.\",\"Shorten the blurb.\"]",
+      "selection": "[\"The results are ready.\",\"Change typeface?\"]",
+      "suppress": false
+    }
+  ]
+}

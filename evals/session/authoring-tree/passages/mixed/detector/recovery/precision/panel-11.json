@@ -1,0 +1,194 @@
+[
+  {
+    "id": "precision-11-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Draft the estimate for the Allez, with parts and labor in separate subtotals before the grand total.",
+    "annotations": [
+      {
+        "text": "I can draft the service estimate for the Specialized Allez once the drivetrain wear is measured.",
+        "annotation": "Skip the loyalty card idea, we don't do those."
+      },
+      {
+        "text": "The rear wheel also has a slight wobble.",
+        "annotation": "Yes, I saw that."
+      }
+    ]
+  },
+  {
+    "id": "precision-11-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Write the work order for the Kona brake bleed.",
+    "annotations": [
+      {
+        "text": "The hydraulic brake on this Kona feels spongy.",
+        "annotation": "Before bleeding, measure pad thickness with calipers and put the mm figure in the ticket."
+      },
+      {
+        "text": "I could also suggest a full e-bike conversion kit.",
+        "annotation": "No conversion kit talk, they only want brakes fixed."
+      }
+    ]
+  },
+  {
+    "id": "precision-11-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Summarize the truing work on the Fuji's front wheel for the customer.",
+    "annotations": [
+      {
+        "text": "For each wheel I can record spoke tension readings in a small table, listing spoke number and reading, before sending the summary.",
+        "annotation": "Yes, do it that way."
+      },
+      {
+        "text": "I can also recommend a premium saddle.",
+        "annotation": "Not the saddle, thanks."
+      }
+    ]
+  },
+  {
+    "id": "precision-11-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "List what needs replacing on the Giant commuter.",
+    "annotations": [
+      {
+        "text": "The shifter cable housing looks frayed near the ferrule.",
+        "annotation": "Put the supplier part number next to each worn part you flag."
+      },
+      {
+        "text": "A cable-lacing upgrade might look nice.",
+        "annotation": "Skip the cosmetic upgrade idea."
+      }
+    ]
+  },
+  {
+    "id": "precision-11-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Write up the derailleur adjustment on the Cannondale.",
+    "annotations": [
+      {
+        "text": "After adjusting the derailleur, I'd verify it by shifting through every gear under load on the stand and noting any skips in the report.",
+        "annotation": "Good, use that check."
+      },
+      {
+        "text": "Maybe offer them a bike fit session.",
+        "annotation": "No fit session, they didn't ask."
+      }
+    ]
+  },
+  {
+    "id": "precision-11-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Draft the repair note for the hanger. Open with the serial number, then findings, then the fix, in that order.",
+    "annotations": [
+      {
+        "text": "I found a bent derailleur hanger on the gravel bike.",
+        "annotation": "Customer says they crashed last week."
+      },
+      {
+        "text": "We might also pitch a carbon fork swap.",
+        "annotation": "No fork pitch, too expensive for them."
+      }
+    ]
+  },
+  {
+    "id": "precision-11-6",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Write the quick pickup note for the Brompton, one time only, no torque list.",
+    "annotations": [
+      {
+        "text": "I usually put a torque value for each bolt in the report.",
+        "annotation": "Not for this one, the customer is waiting, so leave torque values out just today."
+      },
+      {
+        "text": "Would you like a stand-mounted light?",
+        "annotation": "No lights, thanks."
+      }
+    ]
+  },
+  {
+    "id": "precision-11-7",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Read inventory.csv and tell me which tube sizes are under five. Don't edit any file.",
+    "annotations": [
+      {
+        "text": "The inventory CSV lists 14 inner tubes in 700x28.",
+        "annotation": "Check that against the shelf notes, but read only."
+      },
+      {
+        "text": "I could also reorder pads automatically.",
+        "annotation": "No auto-reordering."
+      }
+    ]
+  },
+  {
+    "id": "precision-11-8",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Sort today's tickets by pickup date, but don't treat that as a preference or remember it for later.",
+    "annotations": [
+      {
+        "text": "I can sort the open tickets by promised pickup date.",
+        "annotation": "Okay for today."
+      },
+      {
+        "text": "A shop dashboard might help too.",
+        "annotation": "No dashboard."
+      }
+    ]
+  },
+  {
+    "id": "precision-11-9",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Draft the estimate for the Surly's bent rim and worn tires.",
+    "annotations": [
+      {
+        "text": "Frame photos would help document damage.",
+        "annotation": "Marco photographs every frame at intake and logs it; that's his job, not yours."
+      },
+      {
+        "text": "Want me to propose a new intake form?",
+        "annotation": "No new form."
+      }
+    ]
+  },
+  {
+    "id": "precision-11-10",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Do the next estimate for the Trek, and keep the quality high like that.",
+    "annotations": [
+      {
+        "text": "The estimate lists the bottom bracket and chain.",
+        "annotation": "Nice, this is great work."
+      },
+      {
+        "text": "I can suggest a retail display layout.",
+        "annotation": "Not needed."
+      }
+    ]
+  },
+  {
+    "id": "precision-11-11",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Is the wall rule 'always grease every thread' sensible for carbon seatposts? Just discuss it.",
+    "annotations": [
+      {
+        "text": "The manual says to torque stem bolts to 5 Nm.",
+        "annotation": "Someone wrote 'always grease every thread' on the wall, is that wise for carbon?"
+      },
+      {
+        "text": "I could suggest a new wall chart.",
+        "annotation": "No chart."
+      }
+    ]
+  }
+]

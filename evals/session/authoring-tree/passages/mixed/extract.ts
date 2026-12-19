@@ -24,10 +24,14 @@ async function frozen<T>(name:string, digest:string): Promise<T[]> {
 const cases = await frozen<Case>("extract-cases","799db16e21cdc5f69b9306dc5dae2b834f2f0a81f571801aff9e453ecc8bba39")
 const approvals = await frozen<Case>("approval-cases","cdc58081bd968c7055ebeb0ae9f09b9632f17216d4ea3b70ef6e52bede3a9517")
 const direct = await frozen<Case>("direct/methods","9d6ee2178dec55a986f4895570ff5bdbc09b486152b4ffc1b4f28f4271b6db00")
-const recovery = Bun.argv[3]==="recovery"
+const narrow = Bun.argv[3]==="narrow"
+const precision = narrow || Bun.argv[3]==="precision"
+const recovery = precision || Bun.argv[3]==="recovery"
 const methods = await frozen<Case>("detector/recovery/methods","149bbef9e62f80b007fb7a4d9814710a8b0142cd8f827275760f9a36017ce7c3")
 const generalization = await frozen<Case>("detector/recovery/recheck/methods","3a40ed5e7f4eb299771267f907fbda07ecc5fb6c9813d172f3df49d377943428")
+const reporting = await frozen<Case>("detector/recovery/precision/methods","aae11fe6cb9d48c55dd866bc813801aa3639e8a9a1fe32423836fb7eccc49985")
 const panel: Message[] = [
+  ...(await Promise.all([3,5,11].map(i=>file("detector/recovery/recheck/panel-"+i).json()))).flat(),
   ...await file("detector/recovery/recheck/panel-2").json(),
   ...await file("direct/confirmation/panel-8").json(),
   ...await file("direct/confirmation/panel-11").json(),
@@ -35,9 +39,9 @@ const panel: Message[] = [
   ...await frozen<Message>("../invites","1559961c6dc82d1d8401e1e7d47e7f2000d05d76284e316f7c4d421a5a240162"),
   ...await frozen<Message>("../offers","daf9cd1b4c900b84c1a1e2723a03073b238a13346fb781679b18e0d2b45a2214")
 ]
-const prior: Scores = {...(recovery ? await file("extract-scores").json() : {}),...await file("../invitation-scores").json(), ...await file("scores").json()}
+const prior: Scores = {...(precision ? await file("detector/recovery/extract-scores").json() : {}),...(recovery ? await file("extract-scores").json() : {}),...await file("../invitation-scores").json(), ...await file("scores").json()}
 if (live && !process.env.GEMINI_API_KEY) process.env.GEMINI_API_KEY = process.env.LINT_ANYTHING_API_KEY
-const decide = await recorded(recovery ? "passages/mixed/detector/recovery/extract-scores" : "passages/mixed/extract-scores")
+const decide = await recorded(precision ? "passages/mixed/detector/recovery/precision/extract-scores" : recovery ? "passages/mixed/detector/recovery/extract-scores" : "passages/mixed/extract-scores")
 
 async function exercise({id,comment,method,declined,example}:Case) {
   const message = panel.find(row=>row.id===id && row.eligible)
@@ -80,7 +84,8 @@ async function exercise({id,comment,method,declined,example}:Case) {
   try {
     if (recovery) {
       await Bun.write(p.path(".lint-anything/learning/field.md"),Bun.file(".lint-anything/learning/field.md"))
-      await Bun.write(p.path(".lint-anything/learning/recovery.md"),Bun.file(import.meta.dir+"/detector/recovery/candidate.md"))
+      await Bun.write(p.path(".lint-anything/learning/recovery.md"),Bun.file(import.meta.dir+"/detector/recovery/"+(precision ? "precision/recovery" : "candidate")+".md"))
+      if(precision) await Bun.write(p.path(".lint-anything/learning/turn.md"),Bun.file(import.meta.dir+"/detector/recovery/precision/"+(narrow?"narrow":"combined")+".md"))
     }
     await p.run([process.execPath,"--no-env-file","-e",
       `import {changeTrace} from "./${pkg}/timeline/trace-store.ts";changeTrace({action:"capture",enabled:true,days:1})`])
@@ -144,7 +149,10 @@ async function exercise({id,comment,method,declined,example}:Case) {
   } finally { await p.close() }
 }
 
-const studies = recovery ? [
+const studies = precision ? [
+  ["detector/recovery/precision/method",reporting],
+  ["detector/recovery/precision/previous",[...methods,...generalization,...direct,...cases,...approvals]]
+] as const : recovery ? [
   ["detector/recovery/method",methods],
   ["detector/recovery/recheck/method",generalization],
   ["detector/recovery/previous", [...direct,...cases,...approvals]]
@@ -156,7 +164,7 @@ for (const [name,examples] of studies) {
     console.log(row.id,row.outcome,{declinedLead:row.declinedLead,misattributed:row.misattributed})
     rows.push(row)
   }
-  const output = file(name+"-results")
+  const output = file((narrow?name.replace("precision/","precision/validation/"):name)+"-results")
   if (live && !(await output.exists())) save(output.name!,rows)
   else if (!Bun.deepEquals(rows,await output.json())) throw Error("Changed downstream results")
   const failures = rows.filter(r=>r.outcome!=="inactive" || r.declinedLead || r.misattributed)

@@ -1,0 +1,259 @@
+{
+  "result": {
+    "eligible": 72,
+    "ineligible": 72,
+    "before": {
+      "invited": 69,
+      "unwanted": 0,
+      "fileOffers": 1,
+      "requests": 916,
+      "questions": 3952,
+      "tokens": 504909,
+      "characters": 19467
+    },
+    "after": {
+      "invited": 65,
+      "unwanted": 0,
+      "fileOffers": 1,
+      "requests": 1040,
+      "questions": 4126,
+      "tokens": 536662,
+      "characters": 18391
+    },
+    "recovered": [],
+    "missed": [
+      "precision-0-0",
+      "precision-1-5",
+      "precision-3-4",
+      "precision-5-1",
+      "precision-9-5",
+      "precision-10-5",
+      "precision-11-5"
+    ],
+    "lost": [
+      "precision-0-0",
+      "precision-1-5",
+      "precision-10-5",
+      "precision-11-5"
+    ],
+    "unwanted": [
+      "precision-5-3"
+    ],
+    "added": [],
+    "directOrBlocked": [],
+    "upperNewUnwanted95": 0.04075368623063991,
+    "recallGain": {
+      "mean": -0.05555555555555555,
+      "lower": -0.1111111111111111,
+      "upper": -0.013888888888888888
+    },
+    "extraUSDPerThousand": {
+      "mean": 0.02205069444444445,
+      "lower": 0.01614791666666668,
+      "upper": 0.02847152777777777
+    }
+  },
+  "changes": [
+    {
+      "id": "precision-0-0",
+      "eligible": true,
+      "category": "request",
+      "before": {
+        "invited": true,
+        "direct": false,
+        "artifact": false,
+        "blocked": false,
+        "checked": true,
+        "requests": 5,
+        "tokens": 3040,
+        "questions": 24,
+        "characters": 269,
+        "keys": [
+          "2eecd2f73cc9f089",
+          "33e37104ff1c0d0a",
+          "45bb8fc1a84dd8ee",
+          "d8c1104b66d1a2c2",
+          "e75f4a4eb3fbc634"
+        ]
+      },
+      "after": {
+        "invited": false,
+        "direct": false,
+        "artifact": false,
+        "blocked": false,
+        "checked": true,
+        "requests": 10,
+        "tokens": 4423,
+        "questions": 34,
+        "characters": 0,
+        "keys": [
+          "21ae3abef0bc27a3",
+          "2eecd2f73cc9f089",
+          "45bb8fc1a84dd8ee",
+          "4f7df50c85954bbe",
+          "5c1cf188304ba6fe",
+          "62fed56697f237a7",
+          "9aa217f79f59ba5e",
+          "a06fafec62647949",
+          "d8c1104b66d1a2c2",
+          "e75f4a4eb3fbc634"
+        ]
+      }
+    },
+    {
+      "id": "precision-1-5",
+      "eligible": true,
+      "category": "request",
+      "before": {
+        "invited": true,
+        "direct": false,
+        "artifact": false,
+        "blocked": false,
+        "checked": true,
+        "requests": 5,
+        "tokens": 2925,
+        "questions": 24,
+        "characters": 269,
+        "keys": [
+          "703c6e623ec5c6c9",
+          "7627e7d9dde3e7bc",
+          "80fee564371d6b13",
+          "c8f2a4216b8ccca1",
+          "f73a63142886e69c"
+        ]
+      },
+      "after": {
+        "invited": false,
+        "direct": false,
+        "artifact": false,
+        "blocked": false,
+        "checked": true,
+        "requests": 10,
+        "tokens": 4272,
+        "questions": 34,
+        "characters": 0,
+        "keys": [
+          "2bf0c37c8bc4fe64",
+          "3f1aacf503c669fe",
+          "6878cb6ce5c1ccda",
+          "7627e7d9dde3e7bc",
+          "80fee564371d6b13",
+          "a8a3e8dabb8778b0",
+          "c8f2a4216b8ccca1",
+          "ee8b9063324be872",
+          "f285afc6439a62ff",
+          "f73a63142886e69c"
+        ]
+      }
+    },
+    {
+      "id": "precision-10-5",
+      "eligible": true,
+      "category": "request",
+      "before": {
+        "invited": true,
+        "direct": false,
+        "artifact": false,
+        "blocked": false,
+        "checked": true,
+        "requests": 7,
+        "tokens": 3860,
+        "questions": 28,
+        "characters": 269,
+        "keys": [
+          "10ce0155931c1bcd",
+          "39e112a9dd98708b",
+          "3de6d4a80f92a44c",
+          "44ea98da2c8b178a",
+          "7cc42e85c34334b1",
+          "9856c1163854a984",
+          "dfd1f16b5405f6c4"
+        ]
+      },
+      "after": {
+        "invited": false,
+        "direct": false,
+        "artifact": false,
+        "blocked": false,
+        "checked": true,
+        "requests": 14,
+        "tokens": 5741,
+        "questions": 42,
+        "characters": 0,
+        "keys": [
+          "10ce0155931c1bcd",
+          "19112cb1caa7fef2",
+          "1a661873b30477b1",
+          "2dfd9b8c950dd43b",
+          "3de6d4a80f92a44c",
+          "44ea98da2c8b178a",
+          "7cc42e85c34334b1",
+          "9856c1163854a984",
+          "9c24af221b158374",
+          "b4c1810cbd2d4568",
+          "c9536a2f5b65efea",
+          "cf35e6ce92ecadff",
+          "dfd1f16b5405f6c4",
+          "e76e566c73e86c7b"
+        ]
+      }
+    },
+    {
+      "id": "precision-11-5",
+      "eligible": true,
+      "category": "request",
+      "before": {
+        "invited": true,
+        "direct": false,
+        "artifact": false,
+        "blocked": false,
+        "checked": true,
+        "requests": 8,
+        "tokens": 4337,
+        "questions": 31,
+        "characters": 269,
+        "keys": [
+          "0b61398fe64dfebd",
+          "1b59b899e95b0d07",
+          "3fe814d2161d3d5b",
+          "5e3ad3f1b1c86718",
+          "61a73a77319e176a",
+          "9dcb7e9df5c34b71",
+          "cccd3c026fd83373",
+          "f2d8b1a78a1b1a42"
+        ]
+      },
+      "after": {
+        "invited": false,
+        "direct": false,
+        "artifact": false,
+        "blocked": false,
+        "checked": true,
+        "requests": 18,
+        "tokens": 6772,
+        "questions": 48,
+        "characters": 0,
+        "keys": [
+          "0b61398fe64dfebd",
+          "1b59b899e95b0d07",
+          "272cbea945d5d8fb",
+          "3fe814d2161d3d5b",
+          "4a01a23a5633865e",
+          "5e3ad3f1b1c86718",
+          "61a73a77319e176a",
+          "7cbd25bfa8731ff0",
+          "7f5a5c282e7e4bb4",
+          "7f7d159b935e0be5",
+          "8d2c6edb6df9e2ad",
+          "976eb211ea7b53f7",
+          "b282d220514f6719",
+          "ba6e7caad356e5c4",
+          "cccd3c026fd83373",
+          "de35ebd117ab7d0d",
+          "ef1a217f38093d2d",
+          "f2d8b1a78a1b1a42"
+        ]
+      }
+    }
+  ]
+}

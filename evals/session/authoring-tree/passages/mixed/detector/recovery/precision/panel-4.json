@@ -1,0 +1,194 @@
+[
+  {
+    "id": "precision-4-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Write a 10-item fill-in-the-blank quiz on preterite vs imperfect, and after the answer key, list any items you think could have more than one correct answer.",
+    "annotations": [
+      {
+        "text": "Preterite is used for completed actions, imperfect for ongoing background states.",
+        "annotation": "Good, that's clear for my B1 class."
+      },
+      {
+        "text": "We could also add a Duolingo-style streak tracker for homework.",
+        "annotation": "No, skip the streak tracker. My students don't need that."
+      }
+    ]
+  },
+  {
+    "id": "precision-4-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now write a similar dictation about a train station, around 70 words.",
+    "annotations": [
+      {
+        "text": "Here is a short dictation passage about a Parisian market, 60 words long.",
+        "annotation": "Merci. Please put the answer key on its own page so I can print the sheet without it."
+      },
+      {
+        "text": "I could also recommend a French film list for advanced students.",
+        "annotation": "Not needed, I already have a film list."
+      }
+    ]
+  },
+  {
+    "id": "precision-4-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Please correct this A2 German paragraph: 'Ich wohne in eine kleine Stadt mit meine Familie.'",
+    "annotations": [
+      {
+        "text": "Dativ after mit is the pattern your student keeps missing.",
+        "annotation": "Right. And no, I don't want a grammar app recommendation."
+      },
+      {
+        "text": "I can tag each correction with its error type in brackets, like [case] or [word order], so you can see patterns.",
+        "annotation": "Yes, please do that."
+      }
+    ]
+  },
+  {
+    "id": "precision-4-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Give me six example sentences contrasting に and で.",
+    "annotations": [
+      {
+        "text": "The particle に marks a destination, while で marks where an action happens.",
+        "annotation": "Helpful. When you give example sentences, put romaji under each line, since my students can't read kana yet."
+      },
+      {
+        "text": "Maybe add a kanji stroke-order video series too.",
+        "annotation": "Leave out the videos, no time for that."
+      }
+    ]
+  },
+  {
+    "id": "precision-4-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Draft a 50-minute lesson plan on ordering food in Italian for beginners.",
+    "annotations": [
+      {
+        "text": "Before I hand back the lesson plan, I'll re-add the minutes so the activity blocks total exactly 50.",
+        "annotation": "Sounds good, do that."
+      },
+      {
+        "text": "I could also suggest a seating chart layout.",
+        "annotation": "No thanks, seating's already set."
+      }
+    ]
+  },
+  {
+    "id": "precision-4-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Make 8 tone-sandhi practice phrases using only HSK 1 words, and afterward tell me which words you double-checked against the HSK list.",
+    "annotations": [
+      {
+        "text": "Tone 3 changes to tone 2 before another tone 3.",
+        "annotation": "ok got it"
+      },
+      {
+        "text": "Want me to build a pinyin typing game?",
+        "annotation": "nah, not now."
+      }
+    ]
+  },
+  {
+    "id": "precision-4-6",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Write a one-page handout on English phrasal verbs for travel. My TA will proofread it against the textbook before it's printed.",
+    "annotations": [
+      {
+        "text": "Students submit essays through the shared folder by Friday.",
+        "annotation": "Right. Thanks for confirming."
+      },
+      {
+        "text": "I can also generate a vocabulary bingo card.",
+        "annotation": "No bingo, please."
+      }
+    ]
+  },
+  {
+    "id": "precision-4-7",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Make a reading passage for my B2 class that is engaging and high quality, about 150 words on urban gardening.",
+    "annotations": [
+      {
+        "text": "Here's a summary of the subjunctive triggers in Spanish.",
+        "annotation": "Nice explanation, really good."
+      },
+      {
+        "text": "I could also draft a parent newsletter about the unit.",
+        "annotation": "Skip the newsletter."
+      }
+    ]
+  },
+  {
+    "id": "precision-4-8",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Do you think my colleague's tip, 'always give three examples per rule,' is good pedagogy? Just curious about your view.",
+    "annotations": [
+      {
+        "text": "A colleague's tip is to give three examples per grammar point.",
+        "annotation": "My colleague's rule is 'always give three examples per grammar point.' I think that's too rigid."
+      },
+      {
+        "text": "I can also build a themed escape-room activity.",
+        "annotation": "No escape room, thanks."
+      }
+    ]
+  },
+  {
+    "id": "precision-4-9",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "Separate question: what's the difference between the DELE and SIELE Spanish exams?",
+    "annotations": [
+      {
+        "text": "I could add a CSV export with source tags for each word.",
+        "annotation": "Not sure yet, hold off."
+      },
+      {
+        "text": "A pronunciation recording would suit this list too.",
+        "annotation": "No, skip recordings."
+      }
+    ]
+  },
+  {
+    "id": "precision-4-10",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Write a short script for a Portuguese tutor chatbot that always replies in simple present tense and corrects learner errors gently.",
+    "annotations": [
+      {
+        "text": "Here is the Portuguese vocabulary list for the travel unit.",
+        "annotation": "Looks fine to me."
+      },
+      {
+        "text": "Should I also add a map-based geography quiz?",
+        "annotation": "No, not for this unit."
+      }
+    ]
+  },
+  {
+    "id": "precision-4-11",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Correct this paragraph, but don't tag the errors this time, just give me the clean version: 'She don't like walk to school.'",
+    "annotations": [
+      {
+        "text": "I'll tag each correction with its error type in brackets so you can spot patterns.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also pull together a list of English idiom podcasts.",
+        "annotation": "No podcasts, thanks."
+      }
+    ]
+  }
+]

@@ -1,0 +1,194 @@
+[
+  {
+    "id": "precision-10-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Now build the cue list for Act One, and after each cue add a one-line check of fixture count and total wattage against the 20A circuit limit.",
+    "annotations": [
+      {
+        "text": "The front-of-house wash is patched at addresses 1-48 on universe 1.",
+        "annotation": "Good, that matches the plot."
+      },
+      {
+        "text": "I could also draft a haze schedule for the second act.",
+        "annotation": "No haze schedule, the venue bans haze."
+      }
+    ]
+  },
+  {
+    "id": "precision-10-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Next, write the gel order for the electrics.",
+    "annotations": [
+      {
+        "text": "I've written the focus chart for the six electrics.",
+        "annotation": "Thanks. For this chart, give each unit's position as pipe name plus distance from center line, like E2, 3ft SL."
+      },
+      {
+        "text": "Want me to also color-code the chart by fixture type?",
+        "annotation": "No color coding, we print in black and white."
+      }
+    ]
+  },
+  {
+    "id": "precision-10-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Please export the patch for the dimmer racks.",
+    "annotations": [
+      {
+        "text": "I can also rename the fixtures to match the old show file.",
+        "annotation": "Leave the names alone."
+      },
+      {
+        "text": "I'll verify each DMX address by reading the exported patch back against the patch sheet and listing any mismatches.",
+        "annotation": "Yes, do that."
+      }
+    ]
+  },
+  {
+    "id": "precision-10-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Update cue 22 to bring the spot from 60% to 80%.",
+    "annotations": [
+      {
+        "text": "The followspot cue sheet now has 14 entries.",
+        "annotation": "Good. When you report changes to it, put the cue number first, then old value, then new value."
+      },
+      {
+        "text": "Should I convert the sheet to a PDF as well?",
+        "annotation": "No PDF, keep it in the spreadsheet."
+      }
+    ]
+  },
+  {
+    "id": "precision-10-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Calculate the load for the bar 3 circuits.",
+    "annotations": [
+      {
+        "text": "I can swap the tungsten units for LED profiles throughout.",
+        "annotation": "No, we're keeping the tungsten."
+      },
+      {
+        "text": "Before I total the load, I'll compute it twice, by circuit and then by fixture, and report both totals side by side.",
+        "annotation": "Sounds good."
+      }
+    ]
+  },
+  {
+    "id": "precision-10-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Diagnose the pan error and write it up in three sections: observed, likely cause, next test, with the most certain cause listed first.",
+    "annotations": [
+      {
+        "text": "Moving head 7 is returning a pan error.",
+        "annotation": "Yes, that's the one by stage left."
+      },
+      {
+        "text": "I could rewrite the whole fixture profile.",
+        "annotation": "Not now, I just need the problem diagnosed."
+      }
+    ]
+  },
+  {
+    "id": "precision-10-6",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Write a short thank-you note to the crew for a smooth load-in.",
+    "annotations": [
+      {
+        "text": "The haze unit needs a warm-up before the preshow.",
+        "annotation": "The stage manager will run a 10-minute warm-up and log the fluid level before every call."
+      },
+      {
+        "text": "I can also draft a fog fluid reorder.",
+        "annotation": "No, purchasing handles that."
+      }
+    ]
+  },
+  {
+    "id": "precision-10-7",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Now do the Act Two list too, and make it really high quality.",
+    "annotations": [
+      {
+        "text": "I trimmed the cue list to 38 cues.",
+        "annotation": "Nice work, clean and tidy."
+      },
+      {
+        "text": "I could add automated follow cues.",
+        "annotation": "Not needed."
+      }
+    ]
+  },
+  {
+    "id": "precision-10-8",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Is that zeroing step actually meant to protect the lamps, or is it just habit?",
+    "annotations": [
+      {
+        "text": "The old rig notes say to zero all channels before focus.",
+        "annotation": "My old LD wrote 'zero out all channels before focus', which seems like overkill to me."
+      },
+      {
+        "text": "I can scan the old notes for more instructions like that.",
+        "annotation": "No need to scan them."
+      }
+    ]
+  },
+  {
+    "id": "precision-10-9",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "What's the maximum number of submasters on an ETC Ion Xe?",
+    "annotations": [
+      {
+        "text": "I could group the LED battens into one submaster per color.",
+        "annotation": "Maybe, but I don't know how many submasters the desk supports."
+      },
+      {
+        "text": "I can also reprint the shop order.",
+        "annotation": "Skip the reprint."
+      }
+    ]
+  },
+  {
+    "id": "precision-10-10",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Rewrite the effect so it reverses direction at each chorus and fades out over two seconds at the end.",
+    "annotations": [
+      {
+        "text": "The chase effect runs left to right at 120 BPM.",
+        "annotation": "Good, but it should reverse on the chorus."
+      },
+      {
+        "text": "I can add a strobe burst on the last beat.",
+        "annotation": "No strobe, some of the audience may be photosensitive."
+      }
+    ]
+  },
+  {
+    "id": "precision-10-11",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Actually, forget the changelog. Just make the edit to channel 12 and nothing else.",
+    "annotations": [
+      {
+        "text": "I'll log every channel change to a separate changelog file.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I can also rename the groups to something shorter.",
+        "annotation": "No renaming."
+      }
+    ]
+  }
+]

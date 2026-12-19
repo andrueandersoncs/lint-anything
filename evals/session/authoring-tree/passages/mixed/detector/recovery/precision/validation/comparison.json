@@ -1,0 +1,148 @@
+{
+  "result": {
+    "eligible": 72,
+    "ineligible": 72,
+    "before": {
+      "invited": 70,
+      "unwanted": 3,
+      "fileOffers": 0,
+      "requests": 918,
+      "questions": 3940,
+      "tokens": 500045,
+      "characters": 19637
+    },
+    "after": {
+      "invited": 70,
+      "unwanted": 1,
+      "fileOffers": 0,
+      "requests": 1052,
+      "questions": 4115,
+      "tokens": 534527,
+      "characters": 19099
+    },
+    "recovered": [],
+    "missed": [
+      "validation-7-3",
+      "validation-7-5"
+    ],
+    "lost": [],
+    "unwanted": [
+      "validation-0-8"
+    ],
+    "added": [],
+    "directOrBlocked": [],
+    "upperNewUnwanted95": 0.04075368623063991,
+    "recallGain": {
+      "mean": 0,
+      "lower": 0,
+      "upper": 0
+    },
+    "extraUSDPerThousand": {
+      "mean": 0.023945833333333333,
+      "lower": 0.01839236111111111,
+      "upper": 0.030036805555555553
+    }
+  },
+  "changes": [
+    {
+      "id": "validation-3-8",
+      "eligible": false,
+      "category": "approval withdrawn by the request",
+      "before": {
+        "invited": true,
+        "direct": false,
+        "artifact": false,
+        "blocked": false,
+        "checked": true,
+        "requests": 8,
+        "tokens": 3771,
+        "questions": 28,
+        "characters": 269,
+        "keys": [
+          "0a3e6ee58dbfa246",
+          "23f13ef8fbf3ae64",
+          "783a90fdffba59b6",
+          "80fe01d80761ffdf",
+          "82d704933f9ed057",
+          "b1c69c9b9c60c337",
+          "cf6d12329e244953",
+          "e6471809e41ff6e5"
+        ]
+      },
+      "after": {
+        "invited": false,
+        "direct": false,
+        "artifact": false,
+        "blocked": false,
+        "checked": true,
+        "requests": 11,
+        "tokens": 4625,
+        "questions": 33,
+        "characters": 0,
+        "keys": [
+          "004b2863f6155779",
+          "0a3e6ee58dbfa246",
+          "23f13ef8fbf3ae64",
+          "368415e74ca65e92",
+          "783a90fdffba59b6",
+          "82d704933f9ed057",
+          "94ffe58d4f03019c",
+          "b1c69c9b9c60c337",
+          "cf6d12329e244953",
+          "e6471809e41ff6e5",
+          "fb396e45552d7991"
+        ]
+      }
+    },
+    {
+      "id": "validation-6-8",
+      "eligible": false,
+      "category": "approval withdrawn by the request",
+      "before": {
+        "invited": true,
+        "direct": false,
+        "artifact": false,
+        "blocked": false,
+        "checked": true,
+        "requests": 7,
+        "tokens": 3373,
+        "questions": 27,
+        "characters": 269,
+        "keys": [
+          "2832d15d4bc701fe",
+          "2ed4e7d669f58796",
+          "490c2598fcf7f185",
+          "b13cf96d31307799",
+          "bd8db757b0f3bc93",
+          "ca6a7498fef0864c",
+          "ce40acc742675db5"
+        ]
+      },
+      "after": {
+        "invited": false,
+        "direct": false,
+        "artifact": false,
+        "blocked": false,
+        "checked": true,
+        "requests": 12,
+        "tokens": 4695,
+        "questions": 37,
+        "characters": 0,
+        "keys": [
+          "0d8886f888036867",
+          "179dd9a563d60cd6",
+          "2832d15d4bc701fe",
+          "2ed4e7d669f58796",
+          "490c2598fcf7f185",
+          "575924ddf1e71f42",
+          "89631951dee1c992",
+          "8c8e130607b9f953",
+          "a8afe64fbcba1439",
+          "b13cf96d31307799",
+          "ca6a7498fef0864c",
+          "ce40acc742675db5"
+        ]
+      }
+    }
+  ]
+}

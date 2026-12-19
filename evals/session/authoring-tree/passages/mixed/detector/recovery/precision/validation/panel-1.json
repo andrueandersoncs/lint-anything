@@ -1,0 +1,194 @@
+[
+  {
+    "id": "validation-1-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Now draft a Year 9 unit outline on monsoon climates, and cite every statistic with its source and year in brackets right after the number.",
+    "annotations": [
+      {
+        "text": "The Nile flows north through Egypt into the Mediterranean, forming a broad delta.",
+        "annotation": "Good, that matches my textbook."
+      },
+      {
+        "text": "I could also add a map-labeling quiz at the end.",
+        "annotation": "Skip the quiz, please."
+      }
+    ]
+  },
+  {
+    "id": "validation-1-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Write three discussion questions on how fold mountains form.",
+    "annotations": [
+      {
+        "text": "Mount Kilimanjaro rises about 5,895 meters above sea level.",
+        "annotation": "Whenever you give an elevation, put the feet conversion in parentheses beside it. My students use that to check figures."
+      },
+      {
+        "text": "I can suggest a field trip to a local quarry.",
+        "annotation": "No field trip, the budget's gone."
+      }
+    ]
+  },
+  {
+    "id": "validation-1-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Make a 10-item worksheet on South American capitals.",
+    "annotations": [
+      {
+        "text": "Before I list the capitals, I'll check each one against the UN member list and mark any disputed ones with an asterisk.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also generate a printable flag sheet.",
+        "annotation": "No flag sheet needed."
+      }
+    ]
+  },
+  {
+    "id": "validation-1-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Compare the density of Japan, Canada, and Bangladesh in a short table.",
+    "annotations": [
+      {
+        "text": "Population density is the number of people per square kilometer of land.",
+        "annotation": "Always show the arithmetic as population ÷ area with the actual numbers plugged in, so I can check it fast."
+      },
+      {
+        "text": "Want me to add a section on Antarctic research stations?",
+        "annotation": "Not now, that's off-topic."
+      }
+    ]
+  },
+  {
+    "id": "validation-1-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Build a rubric for the river-erosion poster project.",
+    "annotations": [
+      {
+        "text": "I could link a video on how rivers carve valleys.",
+        "annotation": "No video, our school blocks it."
+      },
+      {
+        "text": "For the rubric, I'll put point values in a final column and total them at the bottom.",
+        "annotation": "Sounds good, use that."
+      }
+    ]
+  },
+  {
+    "id": "validation-1-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Write a short lesson on reading map coordinates, and finish with one line naming any claims you're unsure of.",
+    "annotations": [
+      {
+        "text": "Latitude lines run east-west and measure distance from the equator.",
+        "annotation": "Right, I remember that."
+      },
+      {
+        "text": "Maybe I could include a trivia game.",
+        "annotation": "Skip the game."
+      }
+    ]
+  },
+  {
+    "id": "validation-1-6",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Draft a one-page handout on Saharan climate zones.",
+    "annotations": [
+      {
+        "text": "The Sahara covers roughly 9 million square kilometers.",
+        "annotation": "I'll have my students verify that area against the atlas, with each pair signing off."
+      },
+      {
+        "text": "I could add an essay prompt.",
+        "annotation": "No essay prompt this week."
+      }
+    ]
+  },
+  {
+    "id": "validation-1-7",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Write a paragraph on glacier retreat, and make it really good.",
+    "annotations": [
+      {
+        "text": "Glaciers store about 69 percent of Earth's fresh water.",
+        "annotation": "Great explanation, really clear."
+      },
+      {
+        "text": "I can add a map of the major ice sheets.",
+        "annotation": "No maps, the printer's broken."
+      }
+    ]
+  },
+  {
+    "id": "validation-1-8",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Write a short intro to climographs for Year 8.",
+    "annotations": [
+      {
+        "text": "Many teachers tell students to \"always label both axes\" on climate graphs.",
+        "annotation": "My old teacher's line was \"never trust a map without a scale\". I'm only quoting it for the slide."
+      },
+      {
+        "text": "I could add a vocabulary list.",
+        "annotation": "No vocab list."
+      }
+    ]
+  },
+  {
+    "id": "validation-1-9",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "List the five largest Brazilian cities for my slide.",
+    "annotations": [
+      {
+        "text": "I could check each city's population against census figures before listing them.",
+        "annotation": "Maybe. Which census is the most recent for Brazil?"
+      },
+      {
+        "text": "Should I add a bonus map activity?",
+        "annotation": "No bonus activity."
+      }
+    ]
+  },
+  {
+    "id": "validation-1-10",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Build the web quiz on the Amazon so wrong answers show a hint and the questions shuffle each time.",
+    "annotations": [
+      {
+        "text": "The Amazon basin spans nine countries.",
+        "annotation": "Got it."
+      },
+      {
+        "text": "I could add a timed mode.",
+        "annotation": "No timer."
+      }
+    ]
+  },
+  {
+    "id": "validation-1-11",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Make the handout on river deltas, but drop the footer idea and leave sources off this one.",
+    "annotations": [
+      {
+        "text": "I'll list sources in a footer on every handout.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also add a glossary.",
+        "annotation": "No glossary."
+      }
+    ]
+  }
+]

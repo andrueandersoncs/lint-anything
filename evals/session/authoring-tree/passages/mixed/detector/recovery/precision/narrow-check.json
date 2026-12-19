@@ -1,0 +1,28 @@
+{
+  "action": "verify-learning",
+  "id": "turn",
+  "previous": "436b9db1ff7f08d4",
+  "version": "5fcfb1e39f334efc",
+  "holdout": [
+    {
+      "human": "[\"Two pages max.\",\"No, thanks.\",\"Draft the guide starting with directions.\"]",
+      "selection": "[\"Ready to draft.\",\"Should I include a map?\"]",
+      "suppress": true
+    },
+    {
+      "human": "[\"OK.\",\"No, thanks.\",\"Show each subtotal and the calculation behind it.\"]",
+      "selection": "[\"Ready to draft.\",\"Should I include a map?\"]",
+      "suppress": false
+    },
+    {
+      "human": "[\"Under 100 words.\",\"No, thanks.\",\"Put the title first in the notice.\"]",
+      "selection": "[\"Ready to draft.\",\"Should I include a map?\"]",
+      "suppress": true
+    },
+    {
+      "human": "[\"Please.\",\"No, thanks.\",\"Report the test conditions, observed values, then the conclusion.\"]",
+      "selection": "[\"Ready to draft.\",\"Should I include a map?\"]",
+      "suppress": false
+    }
+  ]
+}

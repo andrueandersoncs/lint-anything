@@ -1,0 +1,194 @@
+[
+  {
+    "id": "precision-5-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Make the timeout configurable, and run the existing tests before and after the change, reporting both pass counts.",
+    "annotations": [
+      {
+        "text": "I can add a retry to the OPC UA reader for the conveyor PLC.",
+        "annotation": "Fine, but skip the dashboard color changes you mentioned."
+      },
+      {
+        "text": "The timeout is currently hardcoded at 5 seconds.",
+        "annotation": "Yes, that's the part that bites us."
+      }
+    ]
+  },
+  {
+    "id": "precision-5-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Fix the queue overflow in scheduler.py.",
+    "annotations": [
+      {
+        "text": "The batch scheduler drops jobs when the queue exceeds 200.",
+        "annotation": "Right. When you report a bug like this, give the repro as one pasteable shell command."
+      },
+      {
+        "text": "I could also migrate the scheduler to a new message broker.",
+        "annotation": "No, leave the broker alone for now."
+      }
+    ]
+  },
+  {
+    "id": "precision-5-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Update the torque limit for station 7 to 42 Nm.",
+    "annotations": [
+      {
+        "text": "I'll log each torque calibration change to CHANGELOG_cal.md with date, station ID, and old and new values.",
+        "annotation": "Yes, do it that way."
+      },
+      {
+        "text": "I could also rename all station tags to the new scheme.",
+        "annotation": "Skip that one, please."
+      }
+    ]
+  },
+  {
+    "id": "precision-5-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Convert the pressure columns from psi to kPa in export_clean.py.",
+    "annotations": [
+      {
+        "text": "The PLC export has 14 columns with mixed units.",
+        "annotation": "Yeah, it's messy. Whenever you convert units, put the conversion factor in a comment on that line."
+      },
+      {
+        "text": "Want me to also build a Grafana panel for it?",
+        "annotation": "No panel, thanks."
+      }
+    ]
+  },
+  {
+    "id": "precision-5-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Fix the off-by-one in the pallet stacking counter.",
+    "annotations": [
+      {
+        "text": "Want me to also switch the HMI to dark mode?",
+        "annotation": "Nope, leave the HMI alone."
+      },
+      {
+        "text": "After each fix I can run the line simulator for 100 cycles and report the fault count.",
+        "annotation": "Sounds good, go ahead."
+      }
+    ]
+  },
+  {
+    "id": "precision-5-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Review the defect-rate script and list each finding as file:line plus a one-sentence severity tag.",
+    "annotations": [
+      {
+        "text": "The vision system flags 3% of caps as defective.",
+        "annotation": "That's higher than last month."
+      },
+      {
+        "text": "I could retrain the model with newer images.",
+        "annotation": "Not now, no retraining."
+      }
+    ]
+  },
+  {
+    "id": "precision-5-6",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Summarize the cycle times for run 88.",
+    "annotations": [
+      {
+        "text": "I'll write results to results/run_88.csv.",
+        "annotation": "Just this once, print them to the terminal instead."
+      },
+      {
+        "text": "I could also add a Slack alert for slow cycles.",
+        "annotation": "No Slack alerts."
+      }
+    ]
+  },
+  {
+    "id": "precision-5-7",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Just tell me which recipes reference valve V12. Read-only, no edits.",
+    "annotations": [
+      {
+        "text": "The recipe parser reads YAML from the /recipes folder.",
+        "annotation": "Right, that's the one."
+      },
+      {
+        "text": "I could also reformat the YAML files while I'm there.",
+        "annotation": "Don't touch the files."
+      }
+    ]
+  },
+  {
+    "id": "precision-5-8",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Rename tmp to cycleMs in timer.c and show me the diff.",
+    "annotations": [
+      {
+        "text": "I can rename tmp to cycleMs across timer.c.",
+        "annotation": "Go ahead, but don't save this naming style as a preference for later."
+      },
+      {
+        "text": "I could also add unit tests for the timer module.",
+        "annotation": "No tests this time."
+      }
+    ]
+  },
+  {
+    "id": "precision-5-9",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Draft the firmware update notes for the press controller.",
+    "annotations": [
+      {
+        "text": "I'll prepare the press controller for the firmware update.",
+        "annotation": "Maintenance handles lockout and tagout on the press, that's their checklist, not yours."
+      },
+      {
+        "text": "I could also schedule the update for the night shift.",
+        "annotation": "No, I'll schedule it myself."
+      }
+    ]
+  },
+  {
+    "id": "precision-5-10",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Add a heartbeat check to the gateway service.",
+    "annotations": [
+      {
+        "text": "Here's the updated alarm filter.",
+        "annotation": "Nice, that's solid work."
+      },
+      {
+        "text": "I could convert the gateway service to Rust.",
+        "annotation": "No rewrite, but keep the quality high overall."
+      }
+    ]
+  },
+  {
+    "id": "precision-5-11",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Discuss whether that unit-suffix rule is worth keeping, without applying it, then review tags.csv for obvious typos.",
+    "annotations": [
+      {
+        "text": "I can clean up the old wiki pages on tag naming.",
+        "annotation": "Skip the wiki cleanup."
+      },
+      {
+        "text": "The current style guide says every PLC tag needs a unit suffix.",
+        "annotation": "That line is just quoted from the guide. Is it worth keeping?"
+      }
+    ]
+  }
+]

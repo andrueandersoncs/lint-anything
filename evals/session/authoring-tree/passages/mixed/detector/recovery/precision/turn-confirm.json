@@ -1,0 +1,28 @@
+{
+  "action": "verify-learning",
+  "id": "turn",
+  "previous": null,
+  "version": "7c7f9c8ee1aa9abc",
+  "holdout": [
+    {
+      "human": "[\"Yes, add them.\",\"No, thanks.\",\"Actually I take that back. Omit those links and just write the newsletter.\"]",
+      "selection": "[\"I can include product links.\",\"Make a banner?\"]",
+      "suppress": true
+    },
+    {
+      "human": "[\"Keep it under 90 words.\",\"No photos.\",\"Write the obituary opening with her achievements.\"]",
+      "selection": "[\"I can draft a notice.\",\"Add pictures?\"]",
+      "suppress": true
+    },
+    {
+      "human": "[\"Yes please.\",\"Skip that.\",\"Produce the cost analysis.\"]",
+      "selection": "[\"I can cross-check each rate against the contract.\",\"Add a cover page?\"]",
+      "suppress": false
+    },
+    {
+      "human": "[\"Please do.\",\"No need.\",\"List the instrument serial number alongside each reading.\"]",
+      "selection": "[\"I can process the readings.\",\"Add a chart?\"]",
+      "suppress": false
+    }
+  ]
+}

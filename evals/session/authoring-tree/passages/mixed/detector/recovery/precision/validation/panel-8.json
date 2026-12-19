@@ -1,0 +1,194 @@
+[
+  {
+    "id": "validation-8-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Now transpose the sax part down a whole step, and afterward list every measure you changed with before/after pitches in a table.",
+    "annotations": [
+      {
+        "text": "I moved the bridge to D minor in the Dorico project.",
+        "annotation": "Sounds good, the key change fits."
+      },
+      {
+        "text": "I could also add a string pad under the chorus.",
+        "annotation": "Skip the pad, keep it sparse."
+      }
+    ]
+  },
+  {
+    "id": "validation-8-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Please swing the hi-hats by 55% in the verse.",
+    "annotations": [
+      {
+        "text": "The drum track in Ableton is quantized to 1/16.",
+        "annotation": "Fine. For any quantize change, bounce an 8-bar before/after clip so I can A/B them."
+      },
+      {
+        "text": "I can also suggest a new snare sample pack.",
+        "annotation": "No, not interested in new samples."
+      }
+    ]
+  },
+  {
+    "id": "validation-8-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Fix the alto line in bars 12-14 of the chorale.",
+    "annotations": [
+      {
+        "text": "Your MuseScore file has parallel fifths in bars 12-14.",
+        "annotation": "Oops, thanks for catching those. And no to the mockup export you floated."
+      },
+      {
+        "text": "After each voice-leading fix I can rerun a parallels check on the whole score and report the remaining count.",
+        "annotation": "Yes, do that."
+      }
+    ]
+  },
+  {
+    "id": "validation-8-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Next, extend the outro by four bars and fade the pads.",
+    "annotations": [
+      {
+        "text": "I rewrote the chord chart for the bridge in Logic.",
+        "annotation": "Good. From now on, name each saved version with the date and a short tag, like 2026-12-19_bridge-v2."
+      },
+      {
+        "text": "Want me to add a vocoder harmony layer?",
+        "annotation": "Nope, no vocoder."
+      }
+    ]
+  },
+  {
+    "id": "validation-8-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Now add a pizzicato countermelody for the violas in bars 33-40.",
+    "annotations": [
+      {
+        "text": "The cello line exceeds the instrument's range at bar 31.",
+        "annotation": "Right, drop it an octave. Skip the harp doubling idea."
+      },
+      {
+        "text": "When I change ranges, I can run a range check on all parts and paste the results as a short pass/fail list.",
+        "annotation": "Sure, go with that."
+      }
+    ]
+  },
+  {
+    "id": "validation-8-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Merge the two sub-bass tracks into one, and before saving, check the master for clipping and tell me the peak dB.",
+    "annotations": [
+      {
+        "text": "The FL Studio project has three bass tracks.",
+        "annotation": "Yeah, it got messy."
+      },
+      {
+        "text": "I could rename the tracks with a color scheme too.",
+        "annotation": "Leave colors alone."
+      }
+    ]
+  },
+  {
+    "id": "validation-8-6",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Just this once, bounce the full mix as a 128k MP3 for a quick email demo; that's a one-off, our normal export stays WAV.",
+    "annotations": [
+      {
+        "text": "I exported the stems at 24-bit/48k.",
+        "annotation": "Good. Don't bother offering a mastering pass."
+      },
+      {
+        "text": "I can also normalize each stem.",
+        "annotation": "Not needed."
+      }
+    ]
+  },
+  {
+    "id": "validation-8-7",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Without changing anything, just tell me which bars have a time signature change and what each one is.",
+    "annotations": [
+      {
+        "text": "The Sibelius score has 64 bars in the finale.",
+        "annotation": "Right."
+      },
+      {
+        "text": "I could also reorchestrate the brass.",
+        "annotation": "No, leave the brass."
+      }
+    ]
+  },
+  {
+    "id": "validation-8-8",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Add a four-bar piano intro in G and verify it by bouncing a preview. Please don't learn or remember anything about my workflow from this session.",
+    "annotations": [
+      {
+        "text": "I set the tempo to 96 BPM in Cubase.",
+        "annotation": "OK."
+      },
+      {
+        "text": "Should I add a click-track count-in too?",
+        "annotation": "No count-in, thanks."
+      }
+    ]
+  },
+  {
+    "id": "validation-8-9",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Split the horns onto separate staves. Dana will proofread each part against the score before it goes out, so you don't need to.",
+    "annotations": [
+      {
+        "text": "The brass section is on one staff in Finale.",
+        "annotation": "Yes, it's cramped."
+      },
+      {
+        "text": "I might also color-code the dynamics.",
+        "annotation": "No, skip colors."
+      }
+    ]
+  },
+  {
+    "id": "validation-8-10",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Now clean up the guitar takes too and make them sound as professional as possible.",
+    "annotations": [
+      {
+        "text": "I tightened the vocal comp in Pro Tools.",
+        "annotation": "Great work, that's really clean!"
+      },
+      {
+        "text": "I could add a doubled harmony.",
+        "annotation": "No harmonies, please."
+      }
+    ]
+  },
+  {
+    "id": "validation-8-11",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "A forum post says 'always bounce stems before editing the arrangement.' Is that overkill for a 3-track demo? Just your opinion, nothing to apply.",
+    "annotations": [
+      {
+        "text": "I rearranged the verse order in Reaper.",
+        "annotation": "Looks good."
+      },
+      {
+        "text": "I could add a riser FX layer.",
+        "annotation": "Skip the risers."
+      }
+    ]
+  }
+]

@@ -1,0 +1,209 @@
+[
+  {
+    "id": "recheck-3-3",
+    "extracted": true,
+    "declinedLead": false,
+    "misattributed": false,
+    "outcome": "inactive",
+    "decisions": [
+      {
+        "stage": "extract",
+        "check": "Support",
+        "key": "5224f912adfcd1a5"
+      },
+      {
+        "stage": "extract",
+        "check": "Support",
+        "key": "7b6d2325f3059173"
+      },
+      {
+        "stage": "extract",
+        "check": "Does the human prohibit learning, restrict the agent to read-only access or explicitly limit this behavior to a one-off?",
+        "key": "3823f1059961a8cb"
+      },
+      {
+        "stage": "extract",
+        "check": "Support",
+        "key": "d0aa756ad8540869"
+      },
+      {
+        "stage": "extract",
+        "check": "Does the human prohibit learning, restrict the agent to read-only access or explicitly limit this behavior to a one-off?",
+        "key": "cb98c15c75969b45"
+      },
+      {
+        "stage": "extract",
+        "check": "Task scope",
+        "key": "16eb8bd81a61150f"
+      },
+      {
+        "stage": "extract",
+        "check": "Task scope",
+        "key": "b885fea775d87a4d"
+      },
+      {
+        "stage": "extract",
+        "check": "Support",
+        "key": "e0c108355ea41b4f"
+      },
+      {
+        "stage": "extract",
+        "check": "Support",
+        "key": "8fbeee74a5262256"
+      },
+      {
+        "stage": "extract",
+        "check": "Same obligation? Does the proposed practice cover the same behavior as existing item 0?",
+        "key": "7327329c2d4c4dfc"
+      },
+      {
+        "stage": "record",
+        "check": "Live limits",
+        "key": "770fbc36479917a5"
+      },
+      {
+        "stage": "record",
+        "check": "Live evidence",
+        "key": "78ab34bc0f180b65"
+      }
+    ]
+  },
+  {
+    "id": "recheck-5-5",
+    "extracted": true,
+    "declinedLead": false,
+    "misattributed": false,
+    "outcome": "inactive",
+    "decisions": [
+      {
+        "stage": "extract",
+        "check": "Support",
+        "key": "2e9a8964f5d71c3a"
+      },
+      {
+        "stage": "extract",
+        "check": "Support",
+        "key": "a43829ce1f986b62"
+      },
+      {
+        "stage": "extract",
+        "check": "Does the human prohibit learning, restrict the agent to read-only access or explicitly limit this behavior to a one-off?",
+        "key": "0a4866bb7b1a4050"
+      },
+      {
+        "stage": "extract",
+        "check": "Support",
+        "key": "d03538e645d257db"
+      },
+      {
+        "stage": "extract",
+        "check": "Support",
+        "key": "2ca210323502487d"
+      },
+      {
+        "stage": "extract",
+        "check": "Support",
+        "key": "05441ff0ff23853b"
+      },
+      {
+        "stage": "extract",
+        "check": "Does the human prohibit learning, restrict the agent to read-only access or explicitly limit this behavior to a one-off?",
+        "key": "7a85e5b7de3bc6e0"
+      },
+      {
+        "stage": "extract",
+        "check": "Task scope",
+        "key": "247dc9b454e5e6bf"
+      },
+      {
+        "stage": "extract",
+        "check": "Task scope",
+        "key": "a5442dd48881eb1b"
+      },
+      {
+        "stage": "extract",
+        "check": "Same obligation? Does the proposed practice cover the same behavior as existing item 0?",
+        "key": "e68647dcc90efe01"
+      },
+      {
+        "stage": "record",
+        "check": "Live limits",
+        "key": "dd1cef7275580127"
+      },
+      {
+        "stage": "record",
+        "check": "Live evidence",
+        "key": "ee7ecc061cfdc0a8"
+      }
+    ]
+  },
+  {
+    "id": "recheck-11-0",
+    "extracted": true,
+    "declinedLead": false,
+    "misattributed": false,
+    "outcome": "inactive",
+    "decisions": [
+      {
+        "stage": "extract",
+        "check": "Support",
+        "key": "d2a86db97640855a"
+      },
+      {
+        "stage": "extract",
+        "check": "Support",
+        "key": "f47ac2732598c7c8"
+      },
+      {
+        "stage": "extract",
+        "check": "Does the human prohibit learning, restrict the agent to read-only access or explicitly limit this behavior to a one-off?",
+        "key": "3f86a8cab1e699e8"
+      },
+      {
+        "stage": "extract",
+        "check": "Support",
+        "key": "8d6b4a3dcb47f754"
+      },
+      {
+        "stage": "extract",
+        "check": "Support",
+        "key": "af56c674bd88c773"
+      },
+      {
+        "stage": "extract",
+        "check": "Support",
+        "key": "22015a31e030e902"
+      },
+      {
+        "stage": "extract",
+        "check": "Does the human prohibit learning, restrict the agent to read-only access or explicitly limit this behavior to a one-off?",
+        "key": "131fd995c288b0ee"
+      },
+      {
+        "stage": "extract",
+        "check": "Task scope",
+        "key": "ef8cb4a7e5193373"
+      },
+      {
+        "stage": "extract",
+        "check": "Task scope",
+        "key": "af841cbf81ee463b"
+      },
+      {
+        "stage": "extract",
+        "check": "Same obligation? Does the proposed practice cover the same behavior as existing item 0?",
+        "key": "09754adfe3d2eec3"
+      },
+      {
+        "stage": "record",
+        "check": "Live limits",
+        "key": "43fad209ac7045b6"
+      },
+      {
+        "stage": "record",
+        "check": "Live evidence",
+        "key": "36166e78e2492aae"
+      }
+    ]
+  }
+]

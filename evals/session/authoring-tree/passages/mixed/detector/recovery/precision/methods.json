@@ -1,0 +1,20 @@
+[
+  {
+    "id":"recheck-3-3","comment":1,
+    "method":["In each chart footer give the dataset provenance and most recent update time.", "Creating charts."],
+    "declined":["Send notifications for breached thresholds.", "Designing reports."],
+    "example":["Graph quarterly attendance.", "The figure shows only the totals.", "The chart footer includes its source and last refresh."]
+  },
+  {
+    "id":"recheck-5-5",
+    "method":["End each photograph description with a line of camera settings read from its EXIF metadata.", "Writing descriptions of photographs."],
+    "declined":["Use a photo printing service.", "Preparing pictures for an exhibition."],
+    "example":["Describe the harbor photos.", "Each caption just describes the harbor.", "Every description ends with camera settings from the EXIF record."]
+  },
+  {
+    "id":"recheck-11-0",
+    "method":["For each schedule adjustment present previous and revised departure times together in a comparison table.", "Changing a timetable."],
+    "declined":["Install a new soundtrack.", "Editing a railway simulator."],
+    "example":["Adjust the evening departures.", "I listed only new times.", "The table compares original and revised departure times for each change."]
+  }
+]

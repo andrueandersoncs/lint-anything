@@ -1,10 +1,11 @@
+// Historical ledger. The current package runs against both panels in precision/regression.ts.
 import { paired, file } from "../../paired.ts"
 import { cases } from "../cases.ts"
 import { metrics } from "../../metrics.ts"
 import { live,save } from "../../../../decision.ts"
 const candidate = await Bun.file(import.meta.dir+"/candidate.md").text()
 const recheck = Bun.argv[3]==="recheck"
-const {evaluate} = await paired("cbf628b9ba54f1e11c624081aec23b94c174031f",recheck ? undefined : "87adcb5",
+const {evaluate} = await paired("cbf628b9ba54f1e11c624081aec23b94c174031f",recheck ? "b0dbe73" : "87adcb5",
   await Bun.file(".lint-anything/learning/field.md").text(),candidate)
 const extra = recheck ? (await Promise.all(Array.from({length:12},(_,i)=>
   Bun.file(file("detector/recovery/panel-"+i)).json()))).flat() : []

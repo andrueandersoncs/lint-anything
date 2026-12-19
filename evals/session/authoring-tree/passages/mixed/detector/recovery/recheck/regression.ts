@@ -1,3 +1,4 @@
+// Historical ledger. The current package runs against both panels in precision/regression.ts.
 // Keep every first-exposure miss and false positive visible. Compare with
 // the immediate predecessor and isolate the learned nomination condition.
 import { paired, file, type Case } from "../../../paired.ts"
@@ -9,7 +10,7 @@ const inputs:Case[] = (await Promise.all(Array.from({length:12},(_,i)=>read("pan
 const frozen:Row[] = await read("independent")
 const field = await Bun.file(".lint-anything/learning/field.md").text()
 const recovery = await Bun.file(import.meta.dir+"/../candidate.md").text()
-const rows = await (await paired("cbf628b",undefined,field,recovery)).evaluate(inputs)
+const rows = await (await paired("cbf628b","b0dbe73",field,recovery)).evaluate(inputs)
 const isolated = await (await paired("b0abd53","b0abd53",field)).evaluate(inputs)
 if (inputs.length!==144 || rows.some((r,i)=>r.id!==frozen[i]?.id || r.eligible!==frozen[i]?.eligible ||
     !Bun.deepEquals(isolated[i]!.before,isolated[i]!.after))) throw Error("Changed tasks or nondeterministic replay")

@@ -1,0 +1,28 @@
+{
+  "action": "verify-learning",
+  "id": "turn",
+  "previous": "11d72c79a51309c6",
+  "version": "a69bdc71bc59f0e2",
+  "holdout": [
+    {
+      "human": "[\"Yes.\",\"No need.\",\"I changed my mind. Omit those labels from now on. Just write it as prose.\"]",
+      "selection": "[\"Add labels before each entry?\",\"Prepare a spreadsheet?\"]",
+      "suppress": true
+    },
+    {
+      "human": "[\"One paragraph please.\",\"No drawings.\",\"Make the pitch. Start with the price.\"]",
+      "selection": "[\"The proposal is ready.\",\"Add pictures?\"]",
+      "suppress": true
+    },
+    {
+      "human": "[\"Great.\",\"Skip it.\",\"Begin the report with a list of risks requiring my decision.\"]",
+      "selection": "[\"I can prepare the report.\",\"Add a chart?\"]",
+      "suppress": false
+    },
+    {
+      "human": "[\"In every update, group results by server and include the build ID.\",\"No new colors.\",\"Shorten the first section.\"]",
+      "selection": "[\"The update is ready.\",\"Change theme?\"]",
+      "suppress": false
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+[
+  {
+    "id": "precision-0-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Now write the cut list for the 6061 plate, and end it with a line giving total material used in square inches.",
+    "annotations": [
+      {
+        "text": "I can add a 3 mm fillet to the bracket corners if you like.",
+        "annotation": "Nah, skip the fillet, sharp corners are fine."
+      },
+      {
+        "text": "The flange holes sit 40 mm apart center to center.",
+        "annotation": "Yep, that matches my drawing."
+      }
+    ]
+  },
+  {
+    "id": "precision-0-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Go ahead and generate the G-code for the nested sheet.",
+    "annotations": [
+      {
+        "text": "I'll nest the parts on a 4x8 sheet of 12 mm birch ply.",
+        "annotation": "Before exporting any toolpath, compare the nesting preview against grain direction and tell me what you checked."
+      },
+      {
+        "text": "I could also add a pocketed logo on the lid.",
+        "annotation": "No logo, leave the lid plain."
+      }
+    ]
+  },
+  {
+    "id": "precision-0-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Write up the weld procedure for the 3 mm steel frame.",
+    "annotations": [
+      {
+        "text": "Before each weld job I'll record amperage and wire speed in settings.txt so we can reproduce it.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "Want me to switch to stainless filler for this frame?",
+        "annotation": "No, mild steel is fine."
+      }
+    ]
+  },
+  {
+    "id": "precision-0-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Draft the drawing notes for the drill guide block.",
+    "annotations": [
+      {
+        "text": "The jig base is 18 mm MDF, 600 by 400.",
+        "annotation": "For any jig dimensions you give me, put the tolerance right beside each number."
+      },
+      {
+        "text": "I could suggest buying a new drill press.",
+        "annotation": "Not buying one, the old press works fine."
+      }
+    ]
+  },
+  {
+    "id": "precision-0-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Slice the hinge bracket at 0.2 mm layers.",
+    "annotations": [
+      {
+        "text": "After each print I'll compare measured part weight to the slicer estimate and flag anything over 5% off.",
+        "annotation": "Sounds good, go with that."
+      },
+      {
+        "text": "I can recommend switching to carbon fiber nylon.",
+        "annotation": "Skip it, PETG stays."
+      }
+    ]
+  },
+  {
+    "id": "precision-0-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Produce the BOM for the cabinet, and from now on sort every BOM by supplier, then part number.",
+    "annotations": [
+      {
+        "text": "I could add a locking caster set to the cabinet.",
+        "annotation": "No casters, it stays put."
+      },
+      {
+        "text": "The shelves are 22 mm oak veneer.",
+        "annotation": "Right."
+      }
+    ]
+  },
+  {
+    "id": "precision-0-6",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "What feed rate is typical for 6061 aluminum with a 6 mm two-flute end mill?",
+    "annotations": [
+      {
+        "text": "I could keep a running log of spindle hours in a file after every job.",
+        "annotation": "Hmm, not sure about that yet."
+      },
+      {
+        "text": "I could also propose anodizing the housing in blue.",
+        "annotation": "No color change, leave it raw."
+      }
+    ]
+  },
+  {
+    "id": "precision-0-7",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Redesign the lid so it snaps shut, stays closed under vibration, and fits either way around.",
+    "annotations": [
+      {
+        "text": "The enclosure walls are 3 mm thick.",
+        "annotation": "Fine."
+      },
+      {
+        "text": "Want me to add ventilation slots on the side?",
+        "annotation": "No slots, it has to stay sealed."
+      }
+    ]
+  },
+  {
+    "id": "precision-0-8",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Forget the finish log, stop keeping it. Just write the sanding steps for the oak table.",
+    "annotations": [
+      {
+        "text": "I'll note each sanding grit in a finish log as we go.",
+        "annotation": "Yes, keep a finish log."
+      },
+      {
+        "text": "Shall I propose walnut stain for the top?",
+        "annotation": "No stain, natural oak."
+      }
+    ]
+  },
+  {
+    "id": "precision-0-9",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "For this one batch only, export the DXF in inches instead of mm. Next time we're back to normal.",
+    "annotations": [
+      {
+        "text": "The plate has twelve M5 holes.",
+        "annotation": "Correct."
+      },
+      {
+        "text": "I can propose laser engraving a serial number.",
+        "annotation": "No engraving needed."
+      }
+    ]
+  },
+  {
+    "id": "precision-0-10",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Just read the cut list and tell me how many pieces are 450 mm long. Don't change anything.",
+    "annotations": [
+      {
+        "text": "The cut list has 14 entries.",
+        "annotation": "Ok."
+      },
+      {
+        "text": "I could reorganize the file by length.",
+        "annotation": "Leave the file exactly as it is."
+      }
+    ]
+  },
+  {
+    "id": "precision-0-11",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Check the weld list twice, joint by joint, but only for today. Don't save it as a habit or remember it.",
+    "annotations": [
+      {
+        "text": "I can list each joint by ID in the weld inspection.",
+        "annotation": "Fine for this report."
+      },
+      {
+        "text": "Would you like a powder coat finish on the frame?",
+        "annotation": "No coating."
+      }
+    ]
+  }
+]

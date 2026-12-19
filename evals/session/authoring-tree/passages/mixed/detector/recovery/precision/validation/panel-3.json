@@ -1,0 +1,194 @@
+[
+  {
+    "id": "validation-3-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Now draft the protest-hearing timeline for the Race 3 incident, and for each timestamp cite the log line number it came from.",
+    "annotations": [
+      {
+        "text": "I can pull the wind shifts from the race committee log into a summary of Race 3.",
+        "annotation": "Fine, but skip the chart. No graphics needed."
+      },
+      {
+        "text": "The start line was biased toward the pin by about 8 degrees.",
+        "annotation": "That matches what I saw from the boat."
+      }
+    ]
+  },
+  {
+    "id": "validation-3-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Recalculate the ORC corrected times for Class B with the updated ratings.",
+    "annotations": [
+      {
+        "text": "I could also add a sponsor thank-you paragraph to the notice of race.",
+        "annotation": "No sponsor paragraph, the club handles that separately."
+      },
+      {
+        "text": "Handicap corrections for the Saturday fleet are computed from the elapsed times in the sheet.",
+        "annotation": "Good. Whenever you recalculate results, rerun them once more with the rows sorted differently and confirm the totals match."
+      }
+    ]
+  },
+  {
+    "id": "validation-3-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Draft amendment 2, moving the Sunday warning signal to 1100.",
+    "annotations": [
+      {
+        "text": "Before sending sailing instruction amendments, I'll diff them against the previous version and list every changed clause at the top.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I can also translate the amendment into Spanish.",
+        "annotation": "No translation needed, thanks."
+      }
+    ]
+  },
+  {
+    "id": "validation-3-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Berechne die Länge von Bahn 2 in Seemeilen.",
+    "annotations": [
+      {
+        "text": "Die Wettfahrtleitung könnte die Ergebnisse auch als PDF-Poster drucken.",
+        "annotation": "Kein Poster, der Aushang reicht."
+      },
+      {
+        "text": "Ich habe die Bojenpositionen für den Up-and-Down-Kurs aus der Karte entnommen.",
+        "annotation": "Gut. Gib Positionen immer in Grad und Dezimalminuten an und nenne die Quelle in Klammern."
+      }
+    ]
+  },
+  {
+    "id": "validation-3-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Prepara la lista de inscritos de la clase J/70 a partir de la exportación.",
+    "annotations": [
+      {
+        "text": "Cuando liste las inscripciones, marcaré con una señal cualquier número de vela que falte para que lo reclames antes del briefing.",
+        "annotation": "Sí, hazlo así."
+      },
+      {
+        "text": "También podría redactar una publicación para redes sociales.",
+        "annotation": "No, sin publicación, gracias."
+      }
+    ]
+  },
+  {
+    "id": "validation-3-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Rédige la fiche du parcours 4 et termine ta réponse par une ligne listant tes hypothèses.",
+    "annotations": [
+      {
+        "text": "L'ordre des marques du parcours 4 est départ, 1, 2, 1, 3, arrivée.",
+        "annotation": "Oui, c'est bien ça."
+      },
+      {
+        "text": "On pourrait ajouter un plan en cas de pluie.",
+        "annotation": "Non, pas de plan pluie."
+      }
+    ]
+  },
+  {
+    "id": "validation-3-6",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "What is 14 knots in meters per second?",
+    "annotations": [
+      {
+        "text": "I could keep a running changelog file for each notice-board update.",
+        "annotation": "Maybe later, not now."
+      },
+      {
+        "text": "I can also color-code the results by division.",
+        "annotation": "No color coding, please."
+      }
+    ]
+  },
+  {
+    "id": "validation-3-7",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Please make the sheet turn a boat's row red whenever it has a DNF, and always show the series total in the last column.",
+    "annotations": [
+      {
+        "text": "The scoring sheet can pull penalties from a second tab.",
+        "annotation": "Good, keep them on a second tab."
+      },
+      {
+        "text": "I could add a dark theme to the sheet.",
+        "annotation": "No dark theme."
+      }
+    ]
+  },
+  {
+    "id": "validation-3-8",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Forget the checklist. Just give me the plain protest summary, this time and from now on.",
+    "annotations": [
+      {
+        "text": "I'll append a short checklist of verified items to each report.",
+        "annotation": "Yes, good idea."
+      },
+      {
+        "text": "I could also email the report to the whole fleet.",
+        "annotation": "Don't email anyone."
+      }
+    ]
+  },
+  {
+    "id": "validation-3-9",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Only for tonight's committee meeting, write the standings in all caps. Keep normal formatting otherwise.",
+    "annotations": [
+      {
+        "text": "I can export the standings as a table.",
+        "annotation": "Table is fine."
+      },
+      {
+        "text": "Want me to add photos from the finish?",
+        "annotation": "No photos."
+      }
+    ]
+  },
+  {
+    "id": "validation-3-10",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Just read through them and tell me how many boats are entered in Division 2. Don't edit anything.",
+    "annotations": [
+      {
+        "text": "I found three spreadsheets of entries in this folder.",
+        "annotation": "Right, those are the ones."
+      },
+      {
+        "text": "I could rename them with a date prefix.",
+        "annotation": "Leave the names alone."
+      }
+    ]
+  },
+  {
+    "id": "validation-3-11",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "List the three protests by time in a table, but don't remember or reuse that format afterwards.",
+    "annotations": [
+      {
+        "text": "I can number the protest items by incident time.",
+        "annotation": "Fine."
+      },
+      {
+        "text": "I could add a glossary of racing terms.",
+        "annotation": "Skip the glossary."
+      }
+    ]
+  }
+]

@@ -1,0 +1,194 @@
+[
+  {
+    "id": "precision-2-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Please merge the duplicates now, and for each merge add a line to merge_log.csv with the kept ID, removed ID, and the field that matched.",
+    "annotations": [
+      {
+        "text": "I found 41 duplicate records in the photo archive spreadsheet.",
+        "annotation": "Yes, those look right."
+      },
+      {
+        "text": "I could also build a color-palette tag for each photo.",
+        "annotation": "No, skip the palette tags, not needed."
+      }
+    ]
+  },
+  {
+    "id": "precision-2-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Go ahead and clean up the dates in the postcard batch.",
+    "annotations": [
+      {
+        "text": "The 1930s postcard batch has inconsistent date formats.",
+        "annotation": "Right. When you normalize dates in this catalog, write them as ISO YYYY-MM-DD and keep the original text in a notes column."
+      },
+      {
+        "text": "I can also translate all the captions into French.",
+        "annotation": "Don't translate anything, that's out of scope."
+      }
+    ]
+  },
+  {
+    "id": "precision-2-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Import the next batch of 200 manuscript records from the CSV.",
+    "annotations": [
+      {
+        "text": "After each batch import, I'll spot-check ten random records against the source scans and report how many mismatched.",
+        "annotation": "Yes, do it that way."
+      },
+      {
+        "text": "Should I also redesign the landing page banner?",
+        "annotation": "No, leave the banner alone."
+      }
+    ]
+  },
+  {
+    "id": "precision-2-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Fill in what you can for the missing label names on the vinyl sheet.",
+    "annotations": [
+      {
+        "text": "The vinyl collection sheet lists 320 albums with missing label names.",
+        "annotation": "Mark anything you can't confirm as UNKNOWN instead of leaving it blank, so our filters catch it."
+      },
+      {
+        "text": "I could suggest a few new genre categories too.",
+        "annotation": "Not now, the genres are fine as is."
+      }
+    ]
+  },
+  {
+    "id": "precision-2-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Correct the author name spellings in the library catalog export.",
+    "annotations": [
+      {
+        "text": "I'll keep a changelog in CHANGES.txt listing each edited record ID with its old and new values.",
+        "annotation": "Sounds good, go with that."
+      },
+      {
+        "text": "I could also reorder the shelf list by color.",
+        "annotation": "No thanks, alphabetical stays."
+      }
+    ]
+  },
+  {
+    "id": "precision-2-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Add scale values where the sheet has them, and finish with a three-line summary giving counts of filled, skipped, and ambiguous rows.",
+    "annotations": [
+      {
+        "text": "The map collection index has 85 entries with no scale listed.",
+        "annotation": "Those are all older prints, yes."
+      },
+      {
+        "text": "I might also add QR codes for each map.",
+        "annotation": "Skip the QR codes."
+      }
+    ]
+  },
+  {
+    "id": "precision-2-6",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Just for this export to the museum partner, capitalize the species names. Don't change the master sheet or our normal style.",
+    "annotations": [
+      {
+        "text": "The fossil catalog uses lowercase for species names.",
+        "annotation": "Correct, that's the house style."
+      },
+      {
+        "text": "Want me to add a locality map column?",
+        "annotation": "No map column please."
+      }
+    ]
+  },
+  {
+    "id": "precision-2-7",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Just list which files lack transcripts, with their durations. Don't modify or move anything.",
+    "annotations": [
+      {
+        "text": "There are 12 audio files without transcripts in the oral history folder.",
+        "annotation": "Hm, I thought it was fewer."
+      },
+      {
+        "text": "I could generate transcripts with auto-captioning.",
+        "annotation": "No, we don't want auto transcripts."
+      }
+    ]
+  },
+  {
+    "id": "precision-2-8",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Next, dedupe the ISBNs. Don't treat this as a standing method or carry it forward; I'll direct each job separately.",
+    "annotations": [
+      {
+        "text": "I normalized the publisher names in the rare book list.",
+        "annotation": "Looks fine."
+      },
+      {
+        "text": "I can also add a condition-grade column.",
+        "annotation": "No, no new columns."
+      }
+    ]
+  },
+  {
+    "id": "precision-2-9",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "List the untagged stills by filename. Priya will do the rights check on each one before upload, so don't do that part.",
+    "annotations": [
+      {
+        "text": "The film still archive has 60 untagged images.",
+        "annotation": "Yes, they came in last week."
+      },
+      {
+        "text": "Maybe I can draft a tag taxonomy proposal.",
+        "annotation": "Not needed, skip it."
+      }
+    ]
+  },
+  {
+    "id": "precision-2-10",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Now sort the specimen labels by collection date, and make it as good as you can.",
+    "annotations": [
+      {
+        "text": "I sorted the herbarium sheets by collector name.",
+        "annotation": "Nice work, that's really good."
+      },
+      {
+        "text": "I could also add a plant-family column.",
+        "annotation": "No, leave out the family column."
+      }
+    ]
+  },
+  {
+    "id": "precision-2-11",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "My coworker wrote 'always log renames in a sheet'. Is that overkill for a 90-file job? Just give me your opinion, no need to adopt it.",
+    "annotations": [
+      {
+        "text": "I renamed 90 files in the scan folder.",
+        "annotation": "Good, thanks."
+      },
+      {
+        "text": "I could convert all the TIFFs to PNG as well.",
+        "annotation": "No conversion, keep the TIFFs."
+      }
+    ]
+  }
+]

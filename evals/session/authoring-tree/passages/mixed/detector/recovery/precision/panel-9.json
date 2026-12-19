@@ -1,0 +1,194 @@
+[
+  {
+    "id": "precision-9-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Convert the KDEN temps to Celsius, and whenever you report a number, put the station ID and UTC time in brackets right after it.",
+    "annotations": [
+      {
+        "text": "I pulled the hourly METAR for KDEN and found two missing hours.",
+        "annotation": "Fine, but skip the wind rose, I don't need it."
+      },
+      {
+        "text": "The 02:00 pressure reading looks like an outlier.",
+        "annotation": "Yeah, that one looks off."
+      }
+    ]
+  },
+  {
+    "id": "precision-9-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now summarize April's gauge data.",
+    "annotations": [
+      {
+        "text": "The March rain gauge totals sum to 84 mm.",
+        "annotation": "Good. For any totals you report, recompute them a second way from the raw rows and say whether the two agree."
+      },
+      {
+        "text": "I could also overlay satellite imagery on the chart.",
+        "annotation": "No, skip the satellite overlay."
+      }
+    ]
+  },
+  {
+    "id": "precision-9-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Convert the buoy wave heights in buoy_12.csv from feet to meters.",
+    "annotations": [
+      {
+        "text": "I'll log every unit conversion in a conversions.md file next to the output so each one can be audited later.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "Want me to restyle the dashboard theme too?",
+        "annotation": "No thanks, leave the theme as is."
+      }
+    ]
+  },
+  {
+    "id": "precision-9-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Please clean the humidity series for station 4417.",
+    "annotations": [
+      {
+        "text": "Station 4417 reported a dew point above air temperature at 14:00.",
+        "annotation": "Sensor glitch. When you find impossible values, list them in a separate 'rejected' section with the reason instead of deleting them."
+      },
+      {
+        "text": "I can shorten the column names.",
+        "annotation": "Leave the column names alone."
+      }
+    ]
+  },
+  {
+    "id": "precision-9-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Compute the November mean temperature for Oslo-Blindern from nov_obs.csv.",
+    "annotations": [
+      {
+        "text": "Before reporting monthly means, I'd compare each against the 30-year normal and note any gap over 3 degrees.",
+        "annotation": "Sounds good, go with that."
+      },
+      {
+        "text": "Should I also draft a press blurb?",
+        "annotation": "No blurb needed."
+      }
+    ]
+  },
+  {
+    "id": "precision-9-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Pull the max gust per day from wind.csv as a table with units in the header, and end with one line stating how many rows were skipped for missing data.",
+    "annotations": [
+      {
+        "text": "The wind file has 30 days of 10-minute gusts.",
+        "annotation": "Right, that's the one."
+      },
+      {
+        "text": "I could convert the speeds to knots as well.",
+        "annotation": "Nah, m/s stays."
+      }
+    ]
+  },
+  {
+    "id": "precision-9-6",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "What's the standard height for a WMO surface wind measurement?",
+    "annotations": [
+      {
+        "text": "I could write a script that flags readings outside climatological bounds every time we process a file.",
+        "annotation": "Not now, hold off on that."
+      },
+      {
+        "text": "I can also color the chart by season.",
+        "annotation": "No, keep the chart plain."
+      }
+    ]
+  },
+  {
+    "id": "precision-9-7",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Make the radar widget refresh every 5 minutes and show a 'stale' badge when the data is over 15 minutes old.",
+    "annotations": [
+      {
+        "text": "The dashboard currently shows the latest radar frame.",
+        "annotation": "Good."
+      },
+      {
+        "text": "I can add a dark mode toggle.",
+        "annotation": "Skip dark mode."
+      }
+    ]
+  },
+  {
+    "id": "precision-9-8",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Scrap my OK on rounding first, drop that approach. Now total January rainfall from rain_jan.csv.",
+    "annotations": [
+      {
+        "text": "I'll round all rainfall values to one decimal before summing them.",
+        "annotation": "OK, do it that way."
+      },
+      {
+        "text": "I could add a legend to the table.",
+        "annotation": "No legend, thanks."
+      }
+    ]
+  },
+  {
+    "id": "precision-9-9",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "For this one report only, paste the raw pressure values as they are, no conversion, I'm in a rush.",
+    "annotations": [
+      {
+        "text": "The pressure file mixes hPa and inHg.",
+        "annotation": "Yes, annoying."
+      },
+      {
+        "text": "I can add a trend arrow column.",
+        "annotation": "No arrows."
+      }
+    ]
+  },
+  {
+    "id": "precision-9-10",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Just read obs_2026-12.csv and tell me which station had the lowest temperature; don't modify anything.",
+    "annotations": [
+      {
+        "text": "The December file has 12 stations.",
+        "annotation": "Good."
+      },
+      {
+        "text": "I can reformat the timestamps to ISO 8601.",
+        "annotation": "Don't touch the timestamps."
+      }
+    ]
+  },
+  {
+    "id": "precision-9-11",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Summarize the KSFO fog events counting only visibility under 800 m. That's for this task only; don't save it as a preference or learn anything from it.",
+    "annotations": [
+      {
+        "text": "I flagged visibility under 1 km as fog events.",
+        "annotation": "Fine for now."
+      },
+      {
+        "text": "I can add airport diagrams to the summary.",
+        "annotation": "No diagrams."
+      }
+    ]
+  }
+]

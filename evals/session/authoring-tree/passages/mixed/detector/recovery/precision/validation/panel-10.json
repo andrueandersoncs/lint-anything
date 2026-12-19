@@ -1,0 +1,194 @@
+[
+  {
+    "id": "validation-10-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Draft the Copperplate capitals sheet, and finish by listing which details you did not verify against my notes.",
+    "annotations": [
+      {
+        "text": "I can draft a practice sheet for pointed-pen capital letters.",
+        "annotation": "Good, keep it to one page."
+      },
+      {
+        "text": "We could also add a section on buying a lightbox.",
+        "annotation": "Skip the lightbox, I already have one."
+      }
+    ]
+  },
+  {
+    "id": "validation-10-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now write the welcome email for attendees.",
+    "annotations": [
+      {
+        "text": "Here is a schedule for the Saturday brush-lettering workshop.",
+        "annotation": "Whenever you give me times, write them in 24-hour format so the handout matches the venue sign."
+      },
+      {
+        "text": "I can also suggest a pricing tier for the materials kit.",
+        "annotation": "No pricing, the studio sets that."
+      }
+    ]
+  },
+  {
+    "id": "validation-10-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Please prepare the nib-size handout for the Gothic class.",
+    "annotations": [
+      {
+        "text": "Before sending each handout, I'll read it back against your source notes and flag any measurement that differs.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "Want me to propose a new studio logo too?",
+        "annotation": "No logo, thanks."
+      }
+    ]
+  },
+  {
+    "id": "validation-10-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Make the next worksheet for the uncial hand.",
+    "annotations": [
+      {
+        "text": "The italic hand worksheet uses a five-nib-width x-height.",
+        "annotation": "When you give guide-line spacing, always state it in nib widths and millimeters together, so students with different nibs can follow."
+      },
+      {
+        "text": "I could recommend a paper brand too.",
+        "annotation": "Not needed, we've settled on paper."
+      }
+    ]
+  },
+  {
+    "id": "validation-10-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Revise the flourishing lesson plan to fit 60 minutes.",
+    "annotations": [
+      {
+        "text": "I'll keep a running changelog at the top of each lesson plan, one line per edit.",
+        "annotation": "Sounds good, go with that."
+      },
+      {
+        "text": "Shall I also plan a museum field trip?",
+        "annotation": "No trip this term."
+      }
+    ]
+  },
+  {
+    "id": "validation-10-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Rewrite the demo script for the sumi ink segment, and cite the source-note line behind each factual claim in brackets.",
+    "annotations": [
+      {
+        "text": "The ink-flow demo needs about ten minutes.",
+        "annotation": "Fine."
+      },
+      {
+        "text": "I could add a section on gilding.",
+        "annotation": "Leave out gilding."
+      }
+    ]
+  },
+  {
+    "id": "validation-10-6",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Write the sign-in sheet header for the workshop.",
+    "annotations": [
+      {
+        "text": "Each student should test their nib on scrap paper first.",
+        "annotation": "Yes, the TA will make everyone do the nib test before class starts."
+      },
+      {
+        "text": "I can suggest a gift for the instructor.",
+        "annotation": "No gift ideas."
+      }
+    ]
+  },
+  {
+    "id": "validation-10-7",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Tighten the exercise instructions to under 120 words.",
+    "annotations": [
+      {
+        "text": "The envelope-addressing exercise is a good warm-up.",
+        "annotation": "Nice, make it really polished overall."
+      },
+      {
+        "text": "I could add a playlist for the class.",
+        "annotation": "No playlist."
+      }
+    ]
+  },
+  {
+    "id": "validation-10-8",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Write a short paragraph on stroke lifting for the newsletter.",
+    "annotations": [
+      {
+        "text": "Students should always rest their wrist on the table edge.",
+        "annotation": "My old teacher's rule 'never lift the pen mid-stroke' — is that too rigid for beginners?"
+      },
+      {
+        "text": "I can recommend an app for tracing.",
+        "annotation": "No apps, please."
+      }
+    ]
+  },
+  {
+    "id": "validation-10-9",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "Tell me what the usual width range is for a broad-edge nib.",
+    "annotations": [
+      {
+        "text": "We could group the class by hand style: Roman, italic, and blackletter.",
+        "annotation": "Maybe. What's the typical class size for blackletter?"
+      },
+      {
+        "text": "I could also suggest renting a bigger room.",
+        "annotation": "No room change."
+      }
+    ]
+  },
+  {
+    "id": "validation-10-10",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Generate the guide-line sheet at 5 mm spacing.",
+    "annotations": [
+      {
+        "text": "The practice PDF should print on A4 with margins.",
+        "annotation": "The guide lines must stay light gray so they don't show when students photocopy."
+      },
+      {
+        "text": "I can recommend a printer.",
+        "annotation": "No printer shopping."
+      }
+    ]
+  },
+  {
+    "id": "validation-10-11",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Actually, drop the glossary idea; just write the versals handout without one.",
+    "annotations": [
+      {
+        "text": "I'll add a short glossary to every handout.",
+        "annotation": "Good idea."
+      },
+      {
+        "text": "I could also draft a certificate design.",
+        "annotation": "No certificates."
+      }
+    ]
+  }
+]

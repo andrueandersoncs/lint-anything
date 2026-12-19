@@ -1,0 +1,194 @@
+[
+  {
+    "id": "validation-4-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Now write the Trench 4 summary paragraph, and put the context number in square brackets after each claim so I can check it against the sheets.",
+    "annotations": [
+      {
+        "text": "Context 112 is a compact clay layer sealing the hearth.",
+        "annotation": "Fine, but skip the pottery appendix you floated; I don't need it."
+      },
+      {
+        "text": "The charcoal sample came from its upper surface.",
+        "annotation": "Yes, that matches my notes."
+      }
+    ]
+  },
+  {
+    "id": "validation-4-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Please tidy the finds paragraph for the Ditch 7 report.",
+    "annotations": [
+      {
+        "text": "The ditch fill contained three sherds and a bone fragment.",
+        "annotation": "Whenever you report finds counts, state the sieve mesh beside them, like '3 sherds (10 mm sieve)'."
+      },
+      {
+        "text": "I can also sketch a site map of the ditch.",
+        "annotation": "No map, the surveyor handles that."
+      }
+    ]
+  },
+  {
+    "id": "validation-4-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Summarize contexts 20 to 24 for the interim report.",
+    "annotations": [
+      {
+        "text": "Before summarizing each context, I could list its stratigraphic relationships (above, below, cuts) from the sheet so the order can be checked.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also recolor the section drawings for clarity.",
+        "annotation": "No, leave the drawings alone."
+      }
+    ]
+  },
+  {
+    "id": "validation-4-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Write up the Wall 3 foundation entry for the field report.",
+    "annotations": [
+      {
+        "text": "The wall foundation sits at 41.2 m OD.",
+        "annotation": "Good. From now on give heights as m OD with the benchmark in brackets, e.g. '41.2 m OD (BM2)'."
+      },
+      {
+        "text": "I can add a Harris matrix diagram too.",
+        "annotation": "Not this time."
+      }
+    ]
+  },
+  {
+    "id": "validation-4-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Rewrite the burial pit description from my notes below.",
+    "annotations": [
+      {
+        "text": "I'll label each measurement in the report as 'measured' or 'estimated' so readers know which came from on-site readings.",
+        "annotation": "Yes, go with that."
+      },
+      {
+        "text": "I could add a glossary of terms at the end.",
+        "annotation": "No glossary, please."
+      }
+    ]
+  },
+  {
+    "id": "validation-4-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Turn my shorthand notes on Pit 9 into a field report entry, and end with a short 'Unverified' list of anything I should recheck on site.",
+    "annotations": [
+      {
+        "text": "I can include a photo log table in the entry.",
+        "annotation": "No photo log, that lives in a separate file."
+      },
+      {
+        "text": "The pit fill looks like a mixed grey-brown silt.",
+        "annotation": "Correct."
+      }
+    ]
+  },
+  {
+    "id": "validation-4-6",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Just format the post-hole table for the report.",
+    "annotations": [
+      {
+        "text": "The coordinates for the post-holes are in the attached sheet.",
+        "annotation": "Priya will recheck every coordinate against the total station log, not you."
+      },
+      {
+        "text": "I could also translate the summary into Welsh.",
+        "annotation": "Skip the translation."
+      }
+    ]
+  },
+  {
+    "id": "validation-4-7",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Write the Layer 6 description too, and make it as clear and professional as you can.",
+    "annotations": [
+      {
+        "text": "Layer 5 is a dark silty loam with charcoal flecks.",
+        "annotation": "Nice, this is really good."
+      },
+      {
+        "text": "I could add a section on soil micromorphology.",
+        "annotation": "No, not for this report."
+      }
+    ]
+  },
+  {
+    "id": "validation-4-8",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Is that guide rule overkill for tiny sherds? Just give me your view; don't change the entry.",
+    "annotations": [
+      {
+        "text": "The sherd measures 42 mm across.",
+        "annotation": "The county guide says 'record all finds to the nearest millimetre'; I'm only quoting it."
+      },
+      {
+        "text": "I can also add a rim-diameter chart.",
+        "annotation": "No chart please."
+      }
+    ]
+  },
+  {
+    "id": "validation-4-9",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "Answer my question first: do the register numbers stay the same if the list is sorted that way?",
+    "annotations": [
+      {
+        "text": "I could sort the bead list by colour instead of by context.",
+        "annotation": "Not sure yet. Would that break the cross-references to the finds register?"
+      },
+      {
+        "text": "I could also add a radiocarbon calibration note.",
+        "annotation": "No, we have no dates yet."
+      }
+    ]
+  },
+  {
+    "id": "validation-4-10",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Set up the sheet so a row turns red whenever its context number is blank.",
+    "annotations": [
+      {
+        "text": "The tracker has columns for context, material and count.",
+        "annotation": "Right, keep those."
+      },
+      {
+        "text": "I could add a pivot table of counts by material.",
+        "annotation": "No pivot table."
+      }
+    ]
+  },
+  {
+    "id": "validation-4-11",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Actually, forget the confidence ratings; for the Trench 2 summary just give plain interpretations.",
+    "annotations": [
+      {
+        "text": "I'll add a one-line confidence rating to each interpretation.",
+        "annotation": "Yes, that works well for the trench summaries."
+      },
+      {
+        "text": "I could also add a pottery appendix.",
+        "annotation": "No appendix."
+      }
+    ]
+  }
+]

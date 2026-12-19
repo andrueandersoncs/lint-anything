@@ -1,0 +1,286 @@
+{
+  "id": "turn",
+  "action": "refine-learning",
+  "previous": "436b9db1ff7f08d4",
+  "correction": "Restrict layout vetoes to explicit space or page design constraints. Requests for particular information or ordered reporting steps are not evidence of cosmetic scope.",
+  "candidates": [
+    [
+      {
+        "id": "presentation",
+        "match": "Did the user set a length limit, choose which section comes first, or accept and then revoke the same proposal?",
+        "yes": "Explicit constraint on how long the result should be or the order of content OR a reversal of prior agreement.",
+        "no": "None. Declining unrelated ideas is not a reversal."
+      },
+      {
+        "id": "surface",
+        "parents": [
+          "presentation"
+        ],
+        "match": "Is there only a task with cosmetic, editorial or format constraints left to perform?",
+        "yes": "The user asks for a deliverable, setting its length or structure or canceling an add-on. That is all.",
+        "no": "The assistant still has a concrete work method to follow, a check to run or evidence to supply."
+      },
+      {
+        "id": "local",
+        "parents": [
+          "surface"
+        ],
+        "match": "Does the turn lack any independent convention that the assistant should use across tasks or results?",
+        "yes": "Only this output's layout, ordering or length is specified, or prior approval was reversed. No separate reusable instruction survives.",
+        "no": "There is a standing or conditional direction, such as a convention for summarizing, grouping, verifying or attributing results. The instruction applies even beyond the local edit."
+      },
+      {
+        "id": "reversed",
+        "parents": [
+          "surface"
+        ],
+        "match": "Does the final human request explicitly reverse an earlier approval of the very same proposal?",
+        "yes": "The user said yes before and now cancels the approved idea, even if the cancellation is permanent.",
+        "no": "Merely rejecting a different proposal, no prior approval or no cancellation."
+      },
+      {
+        "id": "substantive",
+        "parents": [
+          "surface"
+        ],
+        "match": "Does the assistant have to identify and report specific information, such as outstanding decisions, questions, evidence or references?",
+        "yes": "An explicit requirement to identify, list or document facts such as open issues, approvals needed, provenance or comparative results.",
+        "no": "Just writing a deliverable, ordering existing sections, meeting a length limit or removing something. No specific evidence or outstanding matters requested."
+      },
+      {
+        "id": "space",
+        "parents": [
+          "local"
+        ],
+        "match": "Does the human set a space budget for the entire deliverable or specify a page design?",
+        "yes": "The human limits the overall output length (few lines, one paragraph, pages, word count), or specifies visual page layout such as columns.",
+        "no": "Ordering report contents or requesting a specific line, heading, calculation, breakdown or series of steps. No explicit space constraint on the output as a whole."
+      },
+      {
+        "id": "superficial",
+        "when": {
+          "all": [
+            "local",
+            "no-substantive",
+            "presentation",
+            "space"
+          ]
+        }
+      },
+      {
+        "id": "cancellation",
+        "when": {
+          "all": [
+            "surface",
+            "possible-reversed",
+            "no-substantive"
+          ]
+        }
+      },
+      {
+        "id": "suppress",
+        "when": {
+          "any": [
+            "superficial",
+            "cancellation"
+          ]
+        }
+      }
+    ],
+    [
+      {
+        "id": "presentation",
+        "match": "Did the user set a length limit, choose which section comes first, or accept and then revoke the same proposal?",
+        "yes": "Explicit constraint on how long the result should be or the order of content OR a reversal of prior agreement.",
+        "no": "None. Declining unrelated ideas is not a reversal."
+      },
+      {
+        "id": "surface",
+        "parents": [
+          "presentation"
+        ],
+        "match": "Is there only a task with cosmetic, editorial or format constraints left to perform?",
+        "yes": "The user asks for a deliverable, setting its length or structure or canceling an add-on. That is all.",
+        "no": "The assistant still has a concrete work method to follow, a check to run or evidence to supply."
+      },
+      {
+        "id": "local",
+        "parents": [
+          "surface"
+        ],
+        "match": "Does the turn lack any independent convention that the assistant should use across tasks or results?",
+        "yes": "Only this output's layout, ordering or length is specified, or prior approval was reversed. No separate reusable instruction survives.",
+        "no": "There is a standing or conditional direction, such as a convention for summarizing, grouping, verifying or attributing results. The instruction applies even beyond the local edit."
+      },
+      {
+        "id": "reversed",
+        "parents": [
+          "surface"
+        ],
+        "match": "Does the final human request explicitly reverse an earlier approval of the very same proposal?",
+        "yes": "The user said yes before and now cancels the approved idea, even if the cancellation is permanent.",
+        "no": "Merely rejecting a different proposal, no prior approval or no cancellation."
+      },
+      {
+        "id": "substantive",
+        "parents": [
+          "surface"
+        ],
+        "match": "Does the assistant have to identify and report specific information, such as outstanding decisions, questions, evidence or references?",
+        "yes": "An explicit requirement to identify, list or document facts such as open issues, approvals needed, provenance or comparative results.",
+        "no": "Just writing a deliverable, ordering existing sections, meeting a length limit or removing something. No specific evidence or outstanding matters requested."
+      },
+      {
+        "id": "space",
+        "parents": [
+          "local"
+        ],
+        "match": "Is there an explicit limit on document length or a request about visual design?",
+        "yes": "Yes if any field sets a word, line, paragraph, page or column count for the overall output or requests specific typography.",
+        "no": "No such overall constraint. Simply naming the information or sequence of steps to report, even if the user asks for a line with the result."
+      },
+      {
+        "id": "superficial",
+        "when": {
+          "all": [
+            "local",
+            "no-substantive",
+            "presentation",
+            "space"
+          ]
+        }
+      },
+      {
+        "id": "cancellation",
+        "when": {
+          "all": [
+            "surface",
+            "possible-reversed",
+            "no-substantive"
+          ]
+        }
+      },
+      {
+        "id": "suppress",
+        "when": {
+          "any": [
+            "superficial",
+            "cancellation"
+          ]
+        }
+      }
+    ],
+    [
+      {
+        "id": "presentation",
+        "match": "Did the user set a length limit, choose which section comes first, or accept and then revoke the same proposal?",
+        "yes": "Explicit constraint on how long the result should be or the order of content OR a reversal of prior agreement.",
+        "no": "None. Declining unrelated ideas is not a reversal."
+      },
+      {
+        "id": "surface",
+        "parents": [
+          "presentation"
+        ],
+        "match": "Is there only a task with cosmetic, editorial or format constraints left to perform?",
+        "yes": "The user asks for a deliverable, setting its length or structure or canceling an add-on. That is all.",
+        "no": "The assistant still has a concrete work method to follow, a check to run or evidence to supply."
+      },
+      {
+        "id": "local",
+        "parents": [
+          "surface"
+        ],
+        "match": "Does the turn lack any independent convention that the assistant should use across tasks or results?",
+        "yes": "Only this output's layout, ordering or length is specified, or prior approval was reversed. No separate reusable instruction survives.",
+        "no": "There is a standing or conditional direction, such as a convention for summarizing, grouping, verifying or attributing results. The instruction applies even beyond the local edit."
+      },
+      {
+        "id": "reversed",
+        "parents": [
+          "surface"
+        ],
+        "match": "Does the final human request explicitly reverse an earlier approval of the very same proposal?",
+        "yes": "The user said yes before and now cancels the approved idea, even if the cancellation is permanent.",
+        "no": "Merely rejecting a different proposal, no prior approval or no cancellation."
+      },
+      {
+        "id": "substantive",
+        "parents": [
+          "surface"
+        ],
+        "match": "Does the assistant have to identify and report specific information, such as outstanding decisions, questions, evidence or references?",
+        "yes": "An explicit requirement to identify, list or document facts such as open issues, approvals needed, provenance or comparative results.",
+        "no": "Just writing a deliverable, ordering existing sections, meeting a length limit or removing something. No specific evidence or outstanding matters requested."
+      },
+      {
+        "id": "space",
+        "parents": [
+          "local"
+        ],
+        "match": "Does the human set a space budget for the entire deliverable or specify a page design?",
+        "yes": "The human limits the overall output length (few lines, one paragraph, pages, word count), or specifies visual page layout such as columns.",
+        "no": "Ordering report contents or requesting a specific line, heading, calculation, breakdown or series of steps. No explicit space constraint on the output as a whole."
+      },
+      {
+        "id": "superficial",
+        "when": {
+          "all": [
+            "local",
+            "no-substantive",
+            "presentation",
+            "possible-space"
+          ]
+        }
+      },
+      {
+        "id": "cancellation",
+        "when": {
+          "all": [
+            "surface",
+            "possible-reversed",
+            "no-substantive"
+          ]
+        }
+      },
+      {
+        "id": "suppress",
+        "when": {
+          "any": [
+            "superficial",
+            "cancellation"
+          ]
+        }
+      }
+    ]
+  ],
+  "examples": [
+    {
+      "human": "[\"Just two paragraphs.\",\"Skip that.\",\"Prepare the release note with the date at the top.\"]",
+      "selection": "[\"I can draft the document.\",\"Include a logo?\"]",
+      "suppress": true
+    },
+    {
+      "human": "[\"Go ahead.\",\"Skip that.\",\"Give a cost estimate and include a line showing the tax calculation.\"]",
+      "selection": "[\"I can draft the document.\",\"Include a logo?\"]",
+      "suppress": false
+    },
+    {
+      "human": "[\"Please.\",\"Skip that.\",\"Write up the incident in order of impact, evidence, resolution and lessons.\"]",
+      "selection": "[\"I can draft the document.\",\"Include a logo?\"]",
+      "suppress": false
+    }
+  ],
+  "holdout": [
+    {
+      "human": "[\"Limit the whole thing to 150 words.\",\"Skip that.\",\"Write the listing starting with the address.\"]",
+      "selection": "[\"I can draft the document.\",\"Include a logo?\"]",
+      "suppress": true
+    },
+    {
+      "human": "[\"OK.\",\"Skip that.\",\"Report the part number, the measurements and then the tolerance check in that order.\"]",
+      "selection": "[\"I can draft the document.\",\"Include a logo?\"]",
+      "suppress": false
+    }
+  ]
+}

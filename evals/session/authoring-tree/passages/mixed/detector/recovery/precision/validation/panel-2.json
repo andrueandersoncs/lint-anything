@@ -1,0 +1,194 @@
+[
+  {
+    "id": "validation-2-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Now write Sunday's gospel hour rundown, and give each segment a start time and length in a table, checking the total hits 60:00 before you reply.",
+    "annotations": [
+      {
+        "text": "I drafted the Saturday jazz rundown with four segments.",
+        "annotation": "Fine, but skip the listener poll idea."
+      },
+      {
+        "text": "Underwriting spots follow segments two and four.",
+        "annotation": "That placement works."
+      }
+    ]
+  },
+  {
+    "id": "validation-2-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Draft the promo script for the Friday youth show.",
+    "annotations": [
+      {
+        "text": "I trimmed the volunteer form to six fields.",
+        "annotation": "Thanks. In anything you draft with times, use 24-hour format plus timezone, like 18:30 CET."
+      },
+      {
+        "text": "The newsletter blurb is 80 words.",
+        "annotation": "Good, but no mascot contest, please."
+      }
+    ]
+  },
+  {
+    "id": "validation-2-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Update the schedule for the week of January 5 with the new Tuesday jazz slot.",
+    "annotations": [
+      {
+        "text": "Before sending the weekly schedule, I can diff it against last week's file and list only the changed slots at the top.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also add a cover graphic.",
+        "annotation": "No, skip the graphic."
+      }
+    ]
+  },
+  {
+    "id": "validation-2-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Write a 60-second PSA about the winter coat drive.",
+    "annotations": [
+      {
+        "text": "The pledge drive script runs about three minutes.",
+        "annotation": "Good length. For every script you write me, end with the word count and read time at 150 wpm."
+      },
+      {
+        "text": "I can record a sample with a synthetic voice.",
+        "annotation": "No thanks, our hosts will read it."
+      }
+    ]
+  },
+  {
+    "id": "validation-2-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Check Thursday's 6 to 8 pm music log.",
+    "annotations": [
+      {
+        "text": "For music logs, I can check each track against the licensing sheet and flag entries lacking a license ID.",
+        "annotation": "Yes, use that check."
+      },
+      {
+        "text": "Should I also sort the folders by genre?",
+        "annotation": "No, leave the folders alone."
+      }
+    ]
+  },
+  {
+    "id": "validation-2-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Summarize them in five bullets, each ending with the owner's name and a due date in brackets so we can track follow-ups.",
+    "annotations": [
+      {
+        "text": "I compiled the board meeting notes.",
+        "annotation": "Skip the budget chart, not needed."
+      },
+      {
+        "text": "The meeting ran 90 minutes.",
+        "annotation": "Right."
+      }
+    ]
+  },
+  {
+    "id": "validation-2-6",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Redo the rundown with that change.",
+    "annotations": [
+      {
+        "text": "The morning show rundown puts the call-in segment at 9:30.",
+        "annotation": "Just this once, move it to 9:15 for the mayor's interview; it goes back next week."
+      },
+      {
+        "text": "I could add a weather bumper before the news.",
+        "annotation": "No, we don't need a weather bumper."
+      }
+    ]
+  },
+  {
+    "id": "validation-2-7",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Just look through the archive list and tell me which shows have no recorded date. Don't change any files.",
+    "annotations": [
+      {
+        "text": "The archive folder holds 214 show recordings.",
+        "annotation": "Interesting, that's more than I thought."
+      },
+      {
+        "text": "I could rename them all to a consistent pattern.",
+        "annotation": "No, don't rename anything."
+      }
+    ]
+  },
+  {
+    "id": "validation-2-8",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Write the bio for Friday's guest, a local beekeeper, and don't remember any of these style choices for later.",
+    "annotations": [
+      {
+        "text": "I formatted the guest bio in third person with a one-line hook.",
+        "annotation": "Good, but that's only for this guest; don't carry it forward as a habit."
+      },
+      {
+        "text": "I can set up automatic reminders for guest confirmations.",
+        "annotation": "No reminders, thanks."
+      }
+    ]
+  },
+  {
+    "id": "validation-2-9",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Now draft the cover email that goes with the report.",
+    "annotations": [
+      {
+        "text": "The fundraising report is drafted.",
+        "annotation": "Thanks. Maria will check every figure against the bank statement before it goes out; that's her job."
+      },
+      {
+        "text": "I can also design a donor thank-you card.",
+        "annotation": "Not now, skip the card."
+      }
+    ]
+  },
+  {
+    "id": "validation-2-10",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Make the next promo script really great and polished, like that one.",
+    "annotations": [
+      {
+        "text": "I rewrote the station ID copy to be shorter.",
+        "annotation": "Nice, that sounds much better."
+      },
+      {
+        "text": "Want me to add a jingle idea too?",
+        "annotation": "No jingle, we already have one."
+      }
+    ]
+  },
+  {
+    "id": "validation-2-11",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Can you tell me what's good and bad about that quoted rule for a small volunteer station?",
+    "annotations": [
+      {
+        "text": "Another station's handbook says, 'Always log every song within five minutes of airing.'",
+        "annotation": "Interesting; I'm not sure that's realistic for our volunteers."
+      },
+      {
+        "text": "I can draft a stricter logging policy.",
+        "annotation": "No policy drafting, please."
+      }
+    ]
+  }
+]

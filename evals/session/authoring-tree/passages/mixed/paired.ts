@@ -15,7 +15,7 @@ const original:Record<string,Meter> = await Bun.file(file("../invitation-scores"
 const ask = await recorded("passages/mixed/scores")
 const records = Bun.file(file("scores"))
 let ledger:Record<string,Meter> = await records.exists() ? await records.json() : {}
-export async function paired(commit:string, candidate?:string, refinement?:string, recovery?:string) {
+export async function paired(commit:string, candidate?:string, refinement?:string, recovery?:string, update?:{turn:string; recovery:string}, trace=false) {
   const baseline = await reference(commit)
   const frozen = candidate && await reference(candidate)
 
@@ -62,13 +62,17 @@ export async function paired(commit:string, candidate?:string, refinement?:strin
     try {
       await Bun.write(p.path(scripts+"reference.js"),baseline)
       if (refinement) await Bun.write(p.path(".lint-anything/learning/field.md"),refinement)
-      if (recovery) await Bun.write(p.path(".lint-anything/learning/recovery.md"),recovery)
+      if (update) {
+        await Bun.write(p.path(".lint-anything/learning/turn.md"),update.turn)
+        await Bun.write(p.path(".lint-anything/learning/recovery.md"),update.recovery)
+      } else if (recovery) await Bun.write(p.path(".lint-anything/learning/recovery.md"),recovery)
       if (frozen) await Bun.write(p.path(scripts+"prompt.js"),frozen)
       await p.run([process.execPath,"--no-env-file","-e",
         `import {changeTrace} from "./${pkg}/timeline/trace-store.ts";changeTrace({action:"capture",enabled:true,days:1})`])
       for (const {id,request,annotations,eligible,category} of cases) {
         const prompt = "<response-annotations>"+JSON.stringify(annotations)+"</response-annotations>\n## My request:\n"+request
         const run = async (which:string) => {
+          if (update && recovery) await Bun.write(p.path(".lint-anything/learning/recovery.md"),which==="reference" ? recovery : update.recovery)
           keys = []
           stages = {}
           const raw = await p.run([process.execPath,"--no-env-file",scripts+which+".js","codex"],
@@ -102,6 +106,14 @@ export async function paired(commit:string, candidate?:string, refinement?:strin
         }
         const before = await run("reference")
         const after = await run("prompt")
+        if (trace) for (const which of ["reference","prompt"]) {
+          const session = hash("codex:"+which+id)
+          const detail = await p.run([process.execPath,"--no-env-file","-e",`
+            import {readTraces} from "./${pkg}/timeline/trace-store.ts"
+            console.log(JSON.stringify(readTraces("${session}")[0].steps.filter(s=>s.kind==="detector").map(s=>[s.name,s.nodes.map(n=>[n.id,n.score,n.applicable])])))
+          `])
+          console.log(id,which,detail)
+        }
         if (eligible && !after.invited) {
           const last = stages["Live novelty"]!==undefined ? "novelty" : stages["Approval limits"]!==undefined ? "approval limits" :
             stages.Endorsement!==undefined ? "paired endorsement" : stages.fields ? "individual fields" :

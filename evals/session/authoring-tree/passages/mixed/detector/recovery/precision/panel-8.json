@@ -1,0 +1,194 @@
+[
+  {
+    "id": "precision-8-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Add address and hours to the popup, and verify by screenshotting the map at zoom 10 and 15 before you report back.",
+    "annotations": [
+      {
+        "text": "I can add clustering to the store locator markers.",
+        "annotation": "Fine, clustering is good."
+      },
+      {
+        "text": "The popup currently shows only the store name.",
+        "annotation": "Skip the photo thumbnails, not worth it."
+      }
+    ]
+  },
+  {
+    "id": "precision-8-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Please export the bike lane polygons for Ward 4 as GeoJSON.",
+    "annotations": [
+      {
+        "text": "The GeoJSON export is ready with 340 features.",
+        "annotation": "Before you hand over any GeoJSON, run it through a validator like geojsonhint and paste the error count."
+      },
+      {
+        "text": "I could also generate a heatmap layer.",
+        "annotation": "No heatmap, thanks."
+      }
+    ]
+  },
+  {
+    "id": "precision-8-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Geocode the 200 addresses in clinics.csv and give me the results.",
+    "annotations": [
+      {
+        "text": "I'll list every geocoding failure with its CSV row number in a short table at the end.",
+        "annotation": "Yes, that works for me."
+      },
+      {
+        "text": "Want me to switch the basemap to satellite?",
+        "annotation": "No, keep the streets basemap."
+      }
+    ]
+  },
+  {
+    "id": "precision-8-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Measure load time for the vector tiles vs raster on the demo page.",
+    "annotations": [
+      {
+        "text": "Tile loading seems slow on the demo page.",
+        "annotation": "When you benchmark tiles, take the median of five cold-cache loads rather than a single run."
+      },
+      {
+        "text": "I can also minify the CSS.",
+        "annotation": "Leave the CSS alone."
+      }
+    ]
+  },
+  {
+    "id": "precision-8-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Compare the three driving routes from Leeds to Bristol.",
+    "annotations": [
+      {
+        "text": "For the route comparison, I'll put total distance and ETA for each option in one table, sorted by ETA.",
+        "annotation": "Sounds good, go with that."
+      },
+      {
+        "text": "Should I add a toll-avoid toggle too?",
+        "annotation": "Nope, no toggle needed."
+      }
+    ]
+  },
+  {
+    "id": "precision-8-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Reproject the waypoints from UTM 33N to WGS84 and spot-check three points by printing original and converted coordinates side by side.",
+    "annotations": [
+      {
+        "text": "The GPX file has 58 waypoints.",
+        "annotation": "Good, that matches my count."
+      },
+      {
+        "text": "I could also add elevation profiles.",
+        "annotation": "Skip elevation profiles."
+      }
+    ]
+  },
+  {
+    "id": "precision-8-6",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Export the survey points as CSV.",
+    "annotations": [
+      {
+        "text": "I'll round the coordinates to five decimals.",
+        "annotation": "Just this once, keep six decimals for the survey file."
+      },
+      {
+        "text": "Want a legend added?",
+        "annotation": "No legend please."
+      }
+    ]
+  },
+  {
+    "id": "precision-8-7",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Just tell me how many parcels have area_ac over 2; don't edit anything.",
+    "annotations": [
+      {
+        "text": "The layer has 1,200 parcels.",
+        "annotation": "That seems high."
+      },
+      {
+        "text": "I can also dissolve the boundaries.",
+        "annotation": "No dissolving, leave the data untouched."
+      }
+    ]
+  },
+  {
+    "id": "precision-8-8",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Label the stops on the Lisbon tour map with arrival times, 24-hour. Please don't save this as a preference.",
+    "annotations": [
+      {
+        "text": "I'll label each stop with its arrival time in 24-hour format.",
+        "annotation": "Fine for this map, but don't treat it as a standing preference."
+      },
+      {
+        "text": "Should I animate the route?",
+        "annotation": "No animation."
+      }
+    ]
+  },
+  {
+    "id": "precision-8-9",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Please list the 14 flagged road IDs.",
+    "annotations": [
+      {
+        "text": "I've flagged 14 roads with missing names.",
+        "annotation": "Maria will verify those against the city's street registry before we publish."
+      },
+      {
+        "text": "I can draft a changelog.",
+        "annotation": "No changelog needed."
+      }
+    ]
+  },
+  {
+    "id": "precision-8-10",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Make the stop icons a bit larger and keep the quality high.",
+    "annotations": [
+      {
+        "text": "Here is the cleaned-up transit map.",
+        "annotation": "Looks great, nice work overall."
+      },
+      {
+        "text": "I can add real-time bus positions.",
+        "annotation": "Not now, thanks."
+      }
+    ]
+  },
+  {
+    "id": "precision-8-11",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Discuss whether that advice is worthwhile for a 50-feature layer; don't run anything.",
+    "annotations": [
+      {
+        "text": "Your layer has 50 features and no topology errors that I can see.",
+        "annotation": "A colleague told me 'always run a topology check before publishing' and I'm not sure it's worth the time."
+      },
+      {
+        "text": "I could redraw the legend.",
+        "annotation": "Don't redraw it."
+      }
+    ]
+  }
+]

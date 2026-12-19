@@ -1,0 +1,48 @@
+{
+  "result": {
+    "eligible": 72,
+    "ineligible": 72,
+    "before": {
+      "invited": 69,
+      "unwanted": 0,
+      "fileOffers": 1,
+      "requests": 916,
+      "questions": 3952,
+      "tokens": 504909,
+      "characters": 19467
+    },
+    "after": {
+      "invited": 69,
+      "unwanted": 0,
+      "fileOffers": 1,
+      "requests": 1037,
+      "questions": 4107,
+      "tokens": 536312,
+      "characters": 19467
+    },
+    "recovered": [],
+    "missed": [
+      "precision-3-4",
+      "precision-5-1",
+      "precision-9-5"
+    ],
+    "lost": [],
+    "unwanted": [
+      "precision-5-3"
+    ],
+    "added": [],
+    "directOrBlocked": [],
+    "upperNewUnwanted95": 0.04075368623063991,
+    "recallGain": {
+      "mean": 0,
+      "lower": 0,
+      "upper": 0
+    },
+    "extraUSDPerThousand": {
+      "mean": 0.02180763888888889,
+      "lower": 0.01632013888888889,
+      "upper": 0.027464583333333323
+    }
+  },
+  "changes": []
+}

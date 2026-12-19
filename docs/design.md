@@ -1319,6 +1319,12 @@ The [local regression checks](../evals/session/regression/README.md#run-all-chec
 
 [Recovery experiment and desktop qualification](../evals/session/authoring-tree/passages/mixed/detector/recovery/README.md)
 
+**User** (follow-up on the remaining errors)
+
+> perfect, let's use self-refinement to address those remaining misses and unwanted invitations, then requalify the desktop hooks
+
+[Paired refinements and desktop requalification](../evals/session/authoring-tree/passages/mixed/detector/recovery/precision/README.md)
+
 ## Original implementation sequence
 
 **[Message 8 Codex](design-session.md#message-8-codex)**

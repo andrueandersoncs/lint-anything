@@ -1,0 +1,194 @@
+[
+  {
+    "id": "precision-3-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Summarize the August yield data for beds 1-4, and end the summary with a line listing which source files you read.",
+    "annotations": [
+      {
+        "text": "Your tomato trial notes could be color-coded by bed.",
+        "annotation": "No color-coding, thanks."
+      },
+      {
+        "text": "The July watering log shows three missed days.",
+        "annotation": "Those were the heatwave days."
+      }
+    ]
+  },
+  {
+    "id": "precision-3-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Draft the winter pruning schedule for rows 5-8.",
+    "annotations": [
+      {
+        "text": "I can also add a seed-sourcing appendix to the orchard report.",
+        "annotation": "Skip the appendix, not needed."
+      },
+      {
+        "text": "Pruning dates for the apple rows are listed by row number.",
+        "annotation": "Good. When you give me dates, always write them as YYYY-MM-DD so I can sort them."
+      }
+    ]
+  },
+  {
+    "id": "precision-3-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Average the soil moisture readings for the greenhouse benches.",
+    "annotations": [
+      {
+        "text": "Before averaging, I could compare each moisture reading with the previous week's value to catch sensor glitches.",
+        "annotation": "Yes, please do that."
+      },
+      {
+        "text": "Want me to convert the journal to Latin plant names?",
+        "annotation": "No, common names are fine."
+      }
+    ]
+  },
+  {
+    "id": "precision-3-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Tidy up the rose spray log entries from October.",
+    "annotations": [
+      {
+        "text": "The rose spray log lists product names but not dilution.",
+        "annotation": "Right. Whenever you log sprays, put dilution as ml per litre in its own column."
+      },
+      {
+        "text": "I can also suggest a newer sprayer brand.",
+        "annotation": "Not interested in new sprayers."
+      }
+    ]
+  },
+  {
+    "id": "precision-3-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Update the seed inventory: we used up the basil and the dill.",
+    "annotations": [
+      {
+        "text": "I could suggest adding drip irrigation to the raised beds.",
+        "annotation": "No, we hand-water on purpose."
+      },
+      {
+        "text": "Before editing your seed inventory, I'll save a dated backup copy beside it.",
+        "annotation": "Sounds good."
+      }
+    ]
+  },
+  {
+    "id": "precision-3-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Plan the fall bulb list, and for each bulb give planting depth in cm and name where that depth figure came from.",
+    "annotations": [
+      {
+        "text": "Frost dates for your zone fall around mid-October.",
+        "annotation": "That matches what I've seen."
+      },
+      {
+        "text": "Should I also draft a plant-swap flyer?",
+        "annotation": "No flyer this year."
+      }
+    ]
+  },
+  {
+    "id": "precision-3-6",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "What's the usual germination time for lettuce at 18°C?",
+    "annotations": [
+      {
+        "text": "I could log each watering in a separate spreadsheet tab per bed.",
+        "annotation": "Not splitting it by tab, that's my call."
+      },
+      {
+        "text": "Maybe repaint the potting shed while you're at it?",
+        "annotation": "Unrelated, no."
+      }
+    ]
+  },
+  {
+    "id": "precision-3-7",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Update the label script so Latin names print in italics and the sow date always appears on every label.",
+    "annotations": [
+      {
+        "text": "The label template currently prints plant names in plain text.",
+        "annotation": "Okay, that's how it was set up."
+      },
+      {
+        "text": "I can suggest fancier fonts for the labels.",
+        "annotation": "No fancy fonts."
+      }
+    ]
+  },
+  {
+    "id": "precision-3-8",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Drop the separate notes file for pH; just put today's readings in the main journal and tell me the bed 3 value.",
+    "annotations": [
+      {
+        "text": "I'll record each bed's pH reading in a separate notes file.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could recommend a compost tumbler.",
+        "annotation": "No tumbler."
+      }
+    ]
+  },
+  {
+    "id": "precision-3-9",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Add today's pear pruning to the log, but for this one entry only write 'mid-May' since I forgot the day.",
+    "annotations": [
+      {
+        "text": "Your pear pruning log is dated by exact day.",
+        "annotation": "Yes, that's how it goes."
+      },
+      {
+        "text": "Want a quote from a landscaper for the hedge?",
+        "annotation": "No quote."
+      }
+    ]
+  },
+  {
+    "id": "precision-3-10",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Just tell me, without editing anything, which perennials in the sheet bloom in August.",
+    "annotations": [
+      {
+        "text": "I could re-sort the perennials sheet by bloom month.",
+        "annotation": "Don't touch the sheet's order."
+      },
+      {
+        "text": "A new greenhouse fan might help.",
+        "annotation": "Not buying a fan."
+      }
+    ]
+  },
+  {
+    "id": "precision-3-11",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Add 'Cafe au Lait' and 'Bishop of Llandaff' to the dahlia list, and don't save or learn anything from how I ask this; just do it.",
+    "annotations": [
+      {
+        "text": "The dahlia list has 14 cultivars so far.",
+        "annotation": "Right, 14."
+      },
+      {
+        "text": "Shall I suggest a supplier for tubers?",
+        "annotation": "No suppliers please."
+      }
+    ]
+  }
+]

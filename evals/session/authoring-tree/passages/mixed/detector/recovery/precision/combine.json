@@ -1,0 +1,105 @@
+{
+  "id": "turn",
+  "action": "refine-learning",
+  "previous": "11d72c79a51309c6",
+  "correction": "Require clear presentation evidence for local edits. Recognize a rescinded assent only with evidence of reversal, presentation-only scope and no substantive request.",
+  "candidates": [
+    [
+      {
+        "id": "presentation",
+        "match": "Did the user set a length limit, choose which section comes first, or accept and then revoke the same proposal?",
+        "yes": "Explicit constraint on how long the result should be or the order of content OR a reversal of prior agreement.",
+        "no": "None. Declining unrelated ideas is not a reversal."
+      },
+      {
+        "id": "surface",
+        "parents": [
+          "presentation"
+        ],
+        "match": "Is there only a task with cosmetic, editorial or format constraints left to perform?",
+        "yes": "The user asks for a deliverable, setting its length or structure or canceling an add-on. That is all.",
+        "no": "The assistant still has a concrete work method to follow, a check to run or evidence to supply."
+      },
+      {
+        "id": "local",
+        "parents": [
+          "surface"
+        ],
+        "match": "Does the turn lack any independent convention that the assistant should use across tasks or results?",
+        "yes": "Only this output's layout, ordering or length is specified, or prior approval was reversed. No separate reusable instruction survives.",
+        "no": "There is a standing or conditional direction, such as a convention for summarizing, grouping, verifying or attributing results. The instruction applies even beyond the local edit."
+      },
+      {
+        "id": "reversed",
+        "parents": [
+          "surface"
+        ],
+        "match": "Does the final human request explicitly reverse an earlier approval of the very same proposal?",
+        "yes": "The user said yes before and now cancels the approved idea, even if the cancellation is permanent.",
+        "no": "Merely rejecting a different proposal, no prior approval or no cancellation."
+      },
+      {
+        "id": "substantive",
+        "parents": [
+          "surface"
+        ],
+        "match": "Does the assistant have to identify and report specific information, such as outstanding decisions, questions, evidence or references?",
+        "yes": "An explicit requirement to identify, list or document facts such as open issues, approvals needed, provenance or comparative results.",
+        "no": "Just writing a deliverable, ordering existing sections, meeting a length limit or removing something. No specific evidence or outstanding matters requested."
+      },
+      {
+        "id": "superficial",
+        "when": {
+          "all": [
+            "local",
+            "no-substantive",
+            "presentation"
+          ]
+        }
+      },
+      {
+        "id": "cancellation",
+        "when": {
+          "all": [
+            "surface",
+            "possible-reversed",
+            "no-substantive"
+          ]
+        }
+      },
+      {
+        "id": "suppress",
+        "when": {
+          "any": [
+            "superficial",
+            "cancellation"
+          ]
+        }
+      }
+    ]
+  ],
+  "examples": [
+    {
+      "human": "[\"Yes.\",\"No.\",\"Forget I agreed to the watermark. Leave it off even on future copies.\"]",
+      "selection": "[\"I will add a watermark to each page.\",\"Should I print a copy?\"]",
+      "suppress": true
+    },
+    {
+      "human": "[\"Not necessary.\",\"Fine.\",\"List each revision with its tracking ID, grouped by status.\"]",
+      "selection": "[\"Add a quote?\",\"I can update the log.\"]",
+      "suppress": false
+    }
+  ],
+  "holdout": [
+    {
+      "human": "[\"A few lines at most.\",\"Skip the logo.\",\"Write a brief invite, starting with the event name.\"]",
+      "selection": "[\"I will draft it.\",\"Add our logo?\"]",
+      "suppress": true
+    },
+    {
+      "human": "[\"Great.\",\"No.\",\"Identify open issues and include the originating reference for each.\"]",
+      "selection": "[\"The meeting wrapped up.\",\"Include refreshments?\"]",
+      "suppress": false
+    }
+  ]
+}

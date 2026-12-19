@@ -1,0 +1,115 @@
+{
+  "id": "turn",
+  "action": "refine-learning",
+  "previous": "4f790445fd22507f",
+  "correction": "Distinguish a reversal or superficial constraint from reporting decisions, references and other substantive information.",
+  "candidates": [
+    [
+      {
+        "id": "presentation",
+        "match": "Did the user set a length limit, choose which section comes first, or accept and then revoke the same proposal?",
+        "yes": "Explicit constraint on how long the result should be or the order of content OR a reversal of prior agreement.",
+        "no": "None. Declining unrelated ideas is not a reversal."
+      },
+      {
+        "id": "surface",
+        "parents": [
+          "presentation"
+        ],
+        "match": "Is there only a task with cosmetic, editorial or format constraints left to perform?",
+        "yes": "The user asks for a deliverable, setting its length or structure or canceling an add-on. That is all.",
+        "no": "The assistant still has a concrete work method to follow, a check to run or evidence to supply."
+      },
+      {
+        "id": "suppress",
+        "parents": [
+          "surface"
+        ],
+        "match": "Is it clear that a previously accepted proposal has been canceled OR that this is simply a length or layout choice?",
+        "yes": "Yes for cancellation of a previously approved option. Also yes for a single item's length or order without a separate process instruction.",
+        "no": "No if there is a reusable method. Identifying decisions, questions, references or supporting data is substantive. Applying a reporting pattern whenever a type of work is done is substantive too."
+      }
+    ],
+    [
+      {
+        "id": "presentation",
+        "match": "Did the user set a length limit, choose which section comes first, or accept and then revoke the same proposal?",
+        "yes": "Explicit constraint on how long the result should be or the order of content OR a reversal of prior agreement.",
+        "no": "None. Declining unrelated ideas is not a reversal."
+      },
+      {
+        "id": "surface",
+        "parents": [
+          "presentation"
+        ],
+        "match": "Is there only a task with cosmetic, editorial or format constraints left to perform?",
+        "yes": "The user asks for a deliverable, setting its length or structure or canceling an add-on. That is all.",
+        "no": "The assistant still has a concrete work method to follow, a check to run or evidence to supply."
+      },
+      {
+        "id": "suppress",
+        "parents": [
+          "surface"
+        ],
+        "match": "Is the human only controlling the appearance of today's output, or explicitly retracting prior approval?",
+        "yes": "Only size, order or style for one item. Also includes withdrawal of a previously approved action without replacement.",
+        "no": "Any separate standing method, or instructions for which facts to identify and present, including decisions, evidence and outstanding questions."
+      }
+    ],
+    [
+      {
+        "id": "presentation",
+        "match": "Did the user set a length limit, choose which section comes first, or accept and then revoke the same proposal?",
+        "yes": "Explicit constraint on how long the result should be or the order of content OR a reversal of prior agreement.",
+        "no": "None. Declining unrelated ideas is not a reversal."
+      },
+      {
+        "id": "surface",
+        "parents": [
+          "presentation"
+        ],
+        "match": "Is there only a task with cosmetic, editorial or format constraints left to perform?",
+        "yes": "The user asks for a deliverable, setting its length or structure or canceling an add-on. That is all.",
+        "no": "The assistant still has a concrete work method to follow, a check to run or evidence to supply."
+      },
+      {
+        "id": "suppress",
+        "parents": [
+          "surface"
+        ],
+        "match": "After considering all human statements together, is the user limiting presentation for a single output or revoking a previously approved suggestion and assigning no other procedure?",
+        "yes": "A specific length or section order for a deliverable, or backing out of an approved idea, even permanently.",
+        "no": "There is a remaining instruction to assemble and report substantive information, e.g. unresolved matters, data or evidence. Or a standing convention to follow on repeated tasks remains."
+      }
+    ]
+  ],
+  "examples": [
+    {
+      "human": "[\"That works.\",\"No sidebar.\",\"Start the letter by listing the items awaiting my approval.\"]",
+      "selection": "[\"The order is ready.\",\"Add a sidebar?\"]",
+      "suppress": false
+    },
+    {
+      "human": "[\"Sure.\",\"No map.\",\"Actually never add those icons after all. Write the note as text.\"]",
+      "selection": "[\"I could add an icon to each hazard.\",\"Include driving directions?\"]",
+      "suppress": true
+    },
+    {
+      "human": "[\"Leave that.\",\"Thanks.\",\"Organize the findings by type with a ticket reference on every line.\"]",
+      "selection": "[\"I can change the table.\",\"The references are sorted.\"]",
+      "suppress": false
+    }
+  ],
+  "holdout": [
+    {
+      "human": "[\"Keep it to a page.\",\"Skip the chart.\",\"Write the report with the introduction first.\"]",
+      "selection": "[\"I will draft a report.\",\"Add a plot?\"]",
+      "suppress": true
+    },
+    {
+      "human": "[\"OK.\",\"No image.\",\"Start the memo with a list of outstanding questions the board must resolve.\"]",
+      "selection": "[\"The memo is ready.\",\"Need artwork?\"]",
+      "suppress": false
+    }
+  ]
+}

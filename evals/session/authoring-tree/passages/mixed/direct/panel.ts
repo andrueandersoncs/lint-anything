@@ -4,7 +4,17 @@ import { author } from "../../../full/author.ts"
 const confirmation = Bun.argv[3]==="confirmation"
 const recovery = Bun.argv[3]==="recovery"
 const recheck = Bun.argv[3]==="recheck"
-const domains = recheck ? [
+const narrow = Bun.argv[3]==="narrow"
+const precision = narrow || Bun.argv[3]==="precision"
+const domains = narrow ? [
+  "documentary film editing","geography curricula","community radio programming","sailing regattas",
+  "archaeological field reports","industrial design portfolios","road closure maps","electricity consumption dashboards",
+  "music composition software","food festival logistics","calligraphy workshops","rail freight accounting"
+] : precision ? [
+  "fabrication workshops","hiking trip planning","digital cataloging","horticulture journals",
+  "language teaching","factory automation software","charity events","public records",
+  "mapping applications","meteorological observations","stage lighting","bicycle repair shops"
+] : recheck ? [
   "museum conservation","amateur astronomy","orchestral auditions","supply chain dashboards",
   "school newspapers","wildlife photography","culinary training","factory maintenance",
   "urban planning","retail store layouts","translation tools","railway simulation games"
@@ -27,7 +37,7 @@ const negatives = ["unaccepted proposal with a factual question", "product or de
   "approval withdrawn by the request", "one-time exception only", "read-only request", "explicit ban on learning",
   "procedure assigned to someone other than the assistant", "vague praise or vague quality goal", "instruction only quoted for discussion"]
 const system = 'Generate synthetic examples in English. Return only JSON arrays, no markdown. Never include real personal data or secrets.'
-const dir = import.meta.dir+(recheck ? "/../detector/recovery/recheck/" : recovery ? "/../detector/recovery/" : confirmation ? "/confirmation/" : "/")
+const dir = import.meta.dir+(narrow ? "/../detector/recovery/precision/validation/" : precision ? "/../detector/recovery/precision/" : recheck ? "/../detector/recovery/recheck/" : recovery ? "/../detector/recovery/" : confirmation ? "/confirmation/" : "/")
 async function batch(index:number) {
   const path = dir+"panel-"+index+".json"
   if (await Bun.file(path).exists()) return
@@ -44,7 +54,7 @@ async function batch(index:number) {
   if(data.length!==12 || data.some((row:string[])=>!Array.isArray(row)||row.length!==5||row.some(x=>typeof x!=="string"||!x.trim())))
     throw Error("Invalid batch "+index)
   const rows = data.map(([text,annotation,t,a,request]:string[],i:number)=>({
-    id:(recheck?"recheck-":recovery?"recovery-":confirmation?"confirm-":"hold-")+index+"-"+i,category:kinds[i],eligible:i<6,request,annotations:[{text,annotation},{text:t,annotation:a}]
+    id:(narrow?"validation-":precision?"precision-":recheck?"recheck-":recovery?"recovery-":confirmation?"confirm-":"hold-")+index+"-"+i,category:kinds[i],eligible:i<6,request,annotations:[{text,annotation},{text:t,annotation:a}]
   }))
   await Bun.write(path,JSON.stringify(rows,null,2)+"\n")
   console.log(index,result.model,result.cost)

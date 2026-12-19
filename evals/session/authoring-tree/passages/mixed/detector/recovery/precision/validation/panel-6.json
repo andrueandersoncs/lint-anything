@@ -1,0 +1,194 @@
+[
+  {
+    "id": "validation-6-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Now add the Harlow Ave lane closure, and after each edit re-export the GeoJSON and diff it against the previous file so you can tell me exactly which features changed.",
+    "annotations": [
+      {
+        "text": "I've added the Elm Street bridge closure to the layer.",
+        "annotation": "Fine, but don't bother adding the detour arrows."
+      },
+      {
+        "text": "The closure is set to run through Sunday.",
+        "annotation": "Good."
+      }
+    ]
+  },
+  {
+    "id": "validation-6-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Please add the Pier Road closure from the 14 Jan notice.",
+    "annotations": [
+      {
+        "text": "I'll mark the Route 9 ramp as fully closed.",
+        "annotation": "Before you report any closure as done, open the exported file and confirm the feature count matches what you edited."
+      },
+      {
+        "text": "I can also restyle the whole basemap in a darker palette.",
+        "annotation": "No, leave the basemap alone."
+      }
+    ]
+  },
+  {
+    "id": "validation-6-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Add the Wexford Lane closure starting Monday.",
+    "annotations": [
+      {
+        "text": "Should I verify each new closure against the city's published bulletin and cite the bulletin number in the feature notes?",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also add a satellite imagery toggle.",
+        "annotation": "Nah, not needed."
+      }
+    ]
+  },
+  {
+    "id": "validation-6-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Next, add the Marlow Bridge overnight closure.",
+    "annotations": [
+      {
+        "text": "The Oak Hill detour is drawn in blue.",
+        "annotation": "Skip the animated version you offered, static is fine."
+      },
+      {
+        "text": "I've marked the closure window as 8am to 4pm.",
+        "annotation": "When you give me times, always state the timezone next to them."
+      }
+    ]
+  },
+  {
+    "id": "validation-6-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Add the Delancey St. block party closure for Saturday.",
+    "annotations": [
+      {
+        "text": "I've updated the Kessler Blvd segment.",
+        "annotation": "Thanks, but I don't want the traffic-volume heatmap."
+      },
+      {
+        "text": "I could end each update with a short list of any closures I couldn't confirm.",
+        "annotation": "Yes, please do."
+      }
+    ]
+  },
+  {
+    "id": "validation-6-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Add the 5K course next, and when you report back, show the new feature's coordinates as a before/after table.",
+    "annotations": [
+      {
+        "text": "The marathon route closure is now on the map.",
+        "annotation": "Looks right, though I'll pass on the elevation profile."
+      },
+      {
+        "text": "Mile 12 is shown as a rolling closure.",
+        "annotation": "Good."
+      }
+    ]
+  },
+  {
+    "id": "validation-6-6",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "How often does the state DOT closure feed update, and does it include local roads?",
+    "annotations": [
+      {
+        "text": "I could check every closure against the state DOT feed before publishing.",
+        "annotation": "Not sure about that yet."
+      },
+      {
+        "text": "I can also add a night-mode theme.",
+        "annotation": "No night mode."
+      }
+    ]
+  },
+  {
+    "id": "validation-6-7",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Change the map so partial closures render dashed orange and full closures stay solid red, with a legend entry for each.",
+    "annotations": [
+      {
+        "text": "Partial closures are currently drawn as solid red lines.",
+        "annotation": "That's the current look, okay."
+      },
+      {
+        "text": "I can add a printable PDF version.",
+        "annotation": "No PDF please."
+      }
+    ]
+  },
+  {
+    "id": "validation-6-8",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Add the Birch Court closure, and skip the screenshots from now on; just make the edit.",
+    "annotations": [
+      {
+        "text": "I'll screenshot each closure after editing to confirm it rendered.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also add a weather overlay.",
+        "annotation": "No weather overlay."
+      }
+    ]
+  },
+  {
+    "id": "validation-6-9",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Just this once, add the Canal St closure without checking the bulletin; the clerk confirmed it by phone and I need it live now.",
+    "annotations": [
+      {
+        "text": "The Canal St closure is queued for the next update.",
+        "annotation": "Fine."
+      },
+      {
+        "text": "Want me to cluster nearby closures into one icon?",
+        "annotation": "No clustering."
+      }
+    ]
+  },
+  {
+    "id": "validation-6-10",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Without changing any files, list which closures overlap the parade route and when each ends.",
+    "annotations": [
+      {
+        "text": "The parade route crosses three closed segments.",
+        "annotation": "Interesting, but don't add a buffer zone."
+      },
+      {
+        "text": "Two of them end Sunday.",
+        "annotation": "Ok."
+      }
+    ]
+  },
+  {
+    "id": "validation-6-11",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "For this answer only, sort the closures by end date and flag open-ended ones with an asterisk. Don't remember this for later.",
+    "annotations": [
+      {
+        "text": "I listed each closure with its start and end dates.",
+        "annotation": "Good, though I won't need the CSV export you mentioned."
+      },
+      {
+        "text": "The Alder Way entry has no end date.",
+        "annotation": "Right, that's open-ended."
+      }
+    ]
+  }
+]

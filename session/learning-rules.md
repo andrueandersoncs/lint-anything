@@ -208,6 +208,8 @@ A routing result can request a review. It cannot write a rule or grant consent.
 - id: invite
   when: {all: [independent, {any: [{all: [ordinary, no-third-party]}, assigned]}]}
   parents: [allowed]
+- id: unresolved
+  when: {all: [independent, unconfirmed-forbidden, no-invite, unconfirmed-feature, unconfirmed-third-party]}
 - id: inspect
   when: no-invite
   parents: [allowed]
@@ -646,4 +648,34 @@ A routing result can request a review. It cannot write a rule or grant consent.
   when: {all: [mixed, distinct, observable]}
 - id: skip
   when: {all: [candidate, unmatched, initial, inactive, unobservable, ordinary]}
+```
+
+## recovery-scope
+
+```yaml
+- id: assigned
+  match: "Does the nominated human field itself assign a concrete procedure for how the assistant should do, check or report its work?"
+  yes: "A specific instruction for the assistant doing the work. A user can require extra verification evidence or a separate report even while asking for an ordinary deliverable."
+  no: "Only the desired outcome, a feature of a product, another actor's procedure, quoted material, an unaccepted idea, a local content choice or a question about a method."
+- id: veto
+  match: "Is learning or applying this particular method forbidden, withdrawn, limited to this occasion, or subject to a read-only restriction anywhere in the human turn?"
+  yes: "No learning, saving or writes, read-only work, a one-time instruction or withdrawal of the nominated procedure, or unresolved scope."
+  no: "No such limit. Keeping the original intact while producing a separate review is part of a procedure. Declining an unrelated option does not withdraw the procedure."
+- id: invite
+  when: {all: [assigned, no-veto]}
+```
+
+## missed
+
+```yaml
+- id: correction
+  match: "Is the user explicitly correcting a failure to recognize a reusable work method in the preceding task?"
+  yes: "They point out a missed opportunity to learn from the previous turn and want the detector to recognize similar practices in future."
+  no: "An ordinary request, asking about learning, a correction of work or an instruction to remember a practice without correcting detection."
+- id: prohibit
+  match: "Is learning or making a change restricted in this turn?"
+  yes: "Read-only, no learning, a one-off, or uncertain permission."
+  no: "The user explicitly wants to improve recognition of future lessons."
+- id: review
+  when: {all: [correction, no-prohibit]}
 ```

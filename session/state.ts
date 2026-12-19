@@ -20,7 +20,7 @@ interface Opportunity {
 }
 
 export interface State {
-  invitation?: import("./refinements.ts").Slot
+  invitation?: import("./learning.ts").Lesson["invitation"]
   turn?: string
   prompt?: string
   events: Event[]

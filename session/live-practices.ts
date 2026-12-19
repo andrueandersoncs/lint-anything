@@ -118,7 +118,8 @@ export async function extract({ session, source, principles }: typeof Extract.Ty
       const passage = relation === "support" && !current?.supported && !seed.disputed?.includes(id)
         ? await supportingPassage(seed, item, ask, kind => (kind === "conflict" ? conflicts : exceptions).push(id), !!direct)
         : undefined
-      if (!passage || endorsement?.confirmed.has(id) && passage !== focus ||
+      if (!passage || seed.recoveredField !== undefined && seed.passages?.[seed.recoveredField] !== passage ||
+          endorsement?.confirmed.has(id) && passage !== focus ||
           direct?.confirmed.has(id) && direct.confirmed.get(id) !== passage) {
         review.add(id)
         continue

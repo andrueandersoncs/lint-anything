@@ -1,0 +1,194 @@
+[
+  {
+    "id": "confirm-0-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Fix the heredoc newline bug, and when you finish, run the fixture suite with a fixed random seed and report that seed next to the pass count.",
+    "annotations": [
+      {
+        "text": "The heredoc tokenizer drops the trailing newline before the terminator.",
+        "annotation": "Yes, that's the bug I hit in the Ruby lexer."
+      },
+      {
+        "text": "I could also rewrite the lexer as a generated state machine.",
+        "annotation": "No, skip the rewrite. It's too big."
+      }
+    ]
+  },
+  {
+    "id": "confirm-0-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Go ahead with the unary minus fix.",
+    "annotations": [
+      {
+        "text": "I'll patch the precedence of unary minus in the Pratt parser.",
+        "annotation": "Good. For any parser fix, write a failing test first and show me it failing before you patch."
+      },
+      {
+        "text": "I can also swap the hand-written scanner for a regex library.",
+        "annotation": "Not now, keep the scanner as is."
+      }
+    ]
+  },
+  {
+    "id": "confirm-0-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Add optional trailing commas to the TOML array rule.",
+    "annotations": [
+      {
+        "text": "Before editing the grammar, I'll snapshot the parse tree of every sample file and diff the snapshots afterward.",
+        "annotation": "Yes, do it that way."
+      },
+      {
+        "text": "I could also add a GraphQL view to the AST viewer.",
+        "annotation": "No, skip that. It's unrelated."
+      }
+    ]
+  },
+  {
+    "id": "confirm-0-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Please fix the runaway recursion in expand_repeat.",
+    "annotations": [
+      {
+        "text": "The Rust macro expander recurses forever on nested repetitions.",
+        "annotation": "Right. On compiler bugs, always end your summary with the exact commands you ran."
+      },
+      {
+        "text": "I could also upgrade the project to the newest Rust edition.",
+        "annotation": "Leave the edition alone."
+      }
+    ]
+  },
+  {
+    "id": "confirm-0-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Go ahead and fix the span in report_missing_semi.",
+    "annotations": [
+      {
+        "text": "The missing-semicolon span points one token late, and I could also recolor the diagnostics.",
+        "annotation": "Fix the span, but leave the colors."
+      },
+      {
+        "text": "I'll confirm the fix by compiling each failing sample with --emit=tokens before and after.",
+        "annotation": "Yes, go with that."
+      }
+    ]
+  },
+  {
+    "id": "confirm-0-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Resolve the conflict, and in your summary show each changed grammar rule as a before/after pair.",
+    "annotations": [
+      {
+        "text": "The LALR conflict comes from the optional else clause.",
+        "annotation": "Makes sense."
+      },
+      {
+        "text": "I could also port the whole grammar to PEG.",
+        "annotation": "No, we're staying with yacc."
+      }
+    ]
+  },
+  {
+    "id": "confirm-0-6",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "Separately, what's the difference between LL(1) and LL(k) lookahead?",
+    "annotations": [
+      {
+        "text": "I could run every change through a clang-format check before showing it to you.",
+        "annotation": "I haven't decided on that yet. Does clang-format 17 even handle Objective-C++?"
+      },
+      {
+        "text": "I could also migrate the build to Bazel.",
+        "annotation": "No thanks."
+      }
+    ]
+  },
+  {
+    "id": "confirm-0-7",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Make the CLI exit with code 2 on syntax errors and print the diagnostics to stderr.",
+    "annotations": [
+      {
+        "text": "The linter currently exits 0 even when parsing fails.",
+        "annotation": "Yes, that's wrong."
+      },
+      {
+        "text": "I could also add a plugin system for custom rules.",
+        "annotation": "Skip plugins."
+      }
+    ]
+  },
+  {
+    "id": "confirm-0-8",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Drop the run-after-every-edit habit and don't do it again. Just fix the unicode escape handling in the lexer.",
+    "annotations": [
+      {
+        "text": "I'll run the full test suite after every edit.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also add a Windows CI job.",
+        "annotation": "No Windows."
+      }
+    ]
+  },
+  {
+    "id": "confirm-0-9",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Just this once, skip the regression test and patch the Lua long-string bug. I'm demoing in ten minutes.",
+    "annotations": [
+      {
+        "text": "I normally add a regression test with each parser fix.",
+        "annotation": "Good habit, usually."
+      },
+      {
+        "text": "I could also refactor the token table.",
+        "annotation": "Not now."
+      }
+    ]
+  },
+  {
+    "id": "confirm-0-10",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Don't change anything. Just explain how this module handles nested f-strings.",
+    "annotations": [
+      {
+        "text": "The f-string tokenizer keeps a mode stack for nested replacement fields.",
+        "annotation": "Interesting."
+      },
+      {
+        "text": "I could also add a cache for parsed modules.",
+        "annotation": "No caching."
+      }
+    ]
+  },
+  {
+    "id": "confirm-0-11",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Rename them to visit_<node>, using sed with a dry-run diff first, but that's for this task only. Don't save it as a habit.",
+    "annotations": [
+      {
+        "text": "The visitor methods use mixed naming styles.",
+        "annotation": "Yes, it's inconsistent."
+      },
+      {
+        "text": "I could also generate docs for the visitors.",
+        "annotation": "No docs."
+      }
+    ]
+  }
+]

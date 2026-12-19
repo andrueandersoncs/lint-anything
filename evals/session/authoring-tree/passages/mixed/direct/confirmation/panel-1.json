@@ -1,0 +1,194 @@
+[
+  {
+    "id": "confirm-1-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Draft the Friday load-in schedule, and end it with a short list separating the times you assumed from the ones I gave you.",
+    "annotations": [
+      {
+        "text": "The load-in schedule has the lighting hang starting at 8am.",
+        "annotation": "Fine, but the loading dock is shared that day."
+      },
+      {
+        "text": "I can also suggest a poster redesign for the opening.",
+        "annotation": "No, the poster is locked, leave it."
+      }
+    ]
+  },
+  {
+    "id": "confirm-1-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Please list the quick changes for Act three.",
+    "annotations": [
+      {
+        "text": "Act two's costume change for Mara is 40 seconds.",
+        "annotation": "Good. For timings like these, give me a table with the page number first so I can match the prompt book."
+      },
+      {
+        "text": "Want me to look into renting a fog machine?",
+        "annotation": "Not needed, the venue supplies one."
+      }
+    ]
+  },
+  {
+    "id": "confirm-1-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Write up tonight's rehearsal report: we ran Act one twice and lost ten minutes to a mic issue.",
+    "annotations": [
+      {
+        "text": "Before I send the rehearsal report, I'll re-read it against the stage manager's notes and flag any mismatches at the top.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also draft a cast gift list.",
+        "annotation": "Skip the gift list."
+      }
+    ]
+  },
+  {
+    "id": "confirm-1-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "How many props are handheld in Act two?",
+    "annotations": [
+      {
+        "text": "The prop list has 34 items for Act one.",
+        "annotation": "Before you give me any count, recount from the raw list and tell me which lines you counted."
+      },
+      {
+        "text": "I can also propose a new set colour palette.",
+        "annotation": "No palette changes, the designer is done."
+      }
+    ]
+  },
+  {
+    "id": "confirm-1-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Convert the pasted lighting cue list into a clean table.",
+    "annotations": [
+      {
+        "text": "For the lighting cue sheet, I'll run the cue numbers through a sequence check and report any gaps or duplicates before handing it over.",
+        "annotation": "Sounds good."
+      },
+      {
+        "text": "Shall I add a sound design mood board?",
+        "annotation": "Nope, not now."
+      }
+    ]
+  },
+  {
+    "id": "confirm-1-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Draft the box office FAQ, and after each answer say which of my messages the fact came from.",
+    "annotations": [
+      {
+        "text": "The matinee ticket price is £18.",
+        "annotation": "Correct, students get £12."
+      },
+      {
+        "text": "I could write a press release about the cast.",
+        "annotation": "Not yet, hold off on press."
+      }
+    ]
+  },
+  {
+    "id": "confirm-1-6",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Just write the tech-week schedule for Thursday through Saturday.",
+    "annotations": [
+      {
+        "text": "The fly rail check is due before Thursday's tech.",
+        "annotation": "Dev will do the fly rail check with a two-person sign-off, not you."
+      },
+      {
+        "text": "I can also research alternative rigging vendors.",
+        "annotation": "No need, we're staying with our current vendor."
+      }
+    ]
+  },
+  {
+    "id": "confirm-1-7",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Keep the program notes polished and high quality: draft the director's note, about 150 words.",
+    "annotations": [
+      {
+        "text": "Here's the cast list with roles and contact order.",
+        "annotation": "Looks great, nice and neat."
+      },
+      {
+        "text": "I could add headshots.",
+        "annotation": "No headshots."
+      }
+    ]
+  },
+  {
+    "id": "confirm-1-8",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Explain whether a stopwatch is even needed when the lighting board logs fade times.",
+    "annotations": [
+      {
+        "text": "The director's note says blackouts should be exactly four seconds.",
+        "annotation": "She also wrote 'always time blackouts with a stopwatch'. Is that realistic with cues in the software?"
+      },
+      {
+        "text": "I can suggest a different ending for Act two.",
+        "annotation": "No, the ending stays."
+      }
+    ]
+  },
+  {
+    "id": "confirm-1-9",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "Tell me how many entrances the understudy has on pages 12 to 20 of the blocking notes I pasted.",
+    "annotations": [
+      {
+        "text": "I could cross-check every understudy entrance against the blocking notes.",
+        "annotation": "Maybe. How long would that take for 40 pages?"
+      },
+      {
+        "text": "I can also draft a new intermission playlist.",
+        "annotation": "No playlist."
+      }
+    ]
+  },
+  {
+    "id": "confirm-1-10",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Generate Saturday's call sheet so late arrivals show in red.",
+    "annotations": [
+      {
+        "text": "The call sheet will list actors by arrival time.",
+        "annotation": "It should sort by call time and highlight anyone with a quick change."
+      },
+      {
+        "text": "I could also build a rehearsal photo gallery.",
+        "annotation": "Leave the gallery."
+      }
+    ]
+  },
+  {
+    "id": "confirm-1-11",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Actually, drop the color-coding and give me plain black-and-white formatting for this script excerpt.",
+    "annotations": [
+      {
+        "text": "I'll color-code the script by scene, one color per act, when formatting.",
+        "annotation": "Yes, go ahead with that."
+      },
+      {
+        "text": "I could also offer to rewrite the epilogue.",
+        "annotation": "No rewriting."
+      }
+    ]
+  }
+]

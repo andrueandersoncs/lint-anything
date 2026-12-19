@@ -14,8 +14,10 @@ const path = (name:string) => import.meta.dir + "/" + name + ".json"
 const read = (name:string) => Bun.file(path(name)).json()
 const approvals = Bun.argv[3]==="approvals"
 const base = approvals ? beforeEndorsements : previous
-const direct = Bun.argv[3]==="direct"
-const output = direct ? "direct/timing" : approvals ? "approval-timing" : "latency"
+const diagnostic = Bun.argv[3]==="diagnose"
+const confirm = Bun.argv[3]==="confirmation"
+const direct = confirm || Bun.argv[3]==="direct"
+const output = diagnostic ? "direct/confirmation/timeout" : confirm ? "direct/confirmation/timing" : direct ? "direct/timing" : approvals ? "approval-timing" : "latency"
 const ids = new Set((await read("approval-cases")).map((c:{id:string})=>c.id))
 const cases = approvals ? [...await read("final")].filter(c=>ids.has(c.id)) :
   [...await read("../invites"), ...await read("../offers")].filter(c=>c.eligible)
@@ -44,6 +46,12 @@ if (direct) {
       expected:{id,eligible:true,before:{invited:false},after:{invited:true}}})
   }
   if (plan.length!==21) throw Error("Missing direct cases")
+}
+
+// Fixed six paired probes of a deadline failure, kept separate from eligibility.
+if (diagnostic) {
+  const affected = plan.find(p=>p.id==="spruce")!
+  plan.splice(0,plan.length,...Array.from({length:6},(_,i)=>({...affected,first:i%2?"before":"after"})))
 }
 
 async function measure(bundle:Uint8Array, script:string, id:string, prompt:string) {
@@ -86,7 +94,9 @@ async function measure(bundle:Uint8Array, script:string, id:string, prompt:strin
     if (offers?.artifact || reply?.includes("Session token ")) errors.push("Unexpected file suggestion")
     if (offers?.session!==invited || !!handles.length!==invited || reply?.includes("Session learning:")) errors.push("Invalid invitation")
     const timeout = errors.some(e=>/timeout|interrupted/i.test(e)) || (!!errors.length && ms>=5000)
-    return {ms,invited,requests:event?.requests??null,questions:event?.questions??null,tokens:event?.tokens??null,timeout,errors}
+    const stages = diagnostic ? batches?.map(b=>({source:b.source,check:b.questions[0]?.instructions.split(":")[0],
+      ms:b.ms,status:b.status,attempts:b.providers.flatMap(p=>p.requests.flatMap(r=>r.attempts.map(a=>a.ms)))})) : undefined
+    return {ms,invited,stages,requests:event?.requests??null,questions:event?.questions??null,tokens:event?.tokens??null,timeout,errors}
   } finally { await p.close() }
 }
 
@@ -102,7 +112,11 @@ async function run() {
   }
   save(path(output),{model,base,pairs})
 }
-if (live) await run()
+if (live) {
+  if ((direct || diagnostic) && await Bun.file(path(output)).exists())
+    throw Error("Preserve the first timing record. Use a separate file for any subsequent study.")
+  await run()
+}
 
 type Arm = Awaited<ReturnType<typeof measure>>
 type Pair = {id:string; digest:string; first:string; before:Arm; after:Arm}
@@ -128,6 +142,15 @@ for (const [i,{id,digest,first,before,after}] of pairs.entries()) {
   console.log(id,first,"first",before?.ms,"→",after?.ms,"ms",before?.invited,"→",after?.invited)
 }
 console.log({errors,timeouts,changedBaseline,changedCandidate,lost})
+if (confirm) {
+  // Reproduce the original failure exactly. Never count incomplete timing
+  // or partial billing information as a successful study.
+  const digest = new Bun.CryptoHasher("sha256").update(await Bun.file(path(output)).text()).digest("hex")
+  if (digest!=="4590968f97ccedc1f110376c253c0f9fd3fead983baa1e0750256675425d376d")
+    throw Error("Changed incomplete timing record")
+  eligibility("Mixed confirmation timing",!errors.length && !timeouts.length && !lost.length)
+  process.exit(process.exitCode ?? 0)
+}
 if (errors.length) throw Error("Incomplete timing comparison")
 const sum = (xs:number[]) => xs.reduce((a,b)=>a+b,0)
 const rank = (xs:number[],p:number) => xs.toSorted((a,b)=>a-b)[Math.ceil(xs.length*p)-1]!
@@ -155,5 +178,9 @@ const medianDelta95Ms = interval("ms"), extraUSDPerThousand95 = interval("usd")
 console.log({before,after,extraRequests:after.requests-before.requests,extraTokens:after.tokens-before.tokens,
   medianDeltaMs:delta(pairs).ms,medianDelta95Ms,extraUSDPerThousand:delta(pairs).usd,extraUSDPerThousand95})
 // The mixed-population cost gate belongs to the complete comparison.
-eligibility("Mixed invitation latency",!timeouts.length && !changedBaseline.length && !lost.length &&
+if (diagnostic) {
+  if (changedBaseline.length || changedCandidate.length || timeouts.length ||
+      pairs.some(p=>[p.before,p.after].some(arm=>!arm.stages?.length ||
+        arm.stages.some(stage=>stage.status!=="ok" || !stage.attempts.length)))) throw Error("Changed timeout diagnosis")
+} else eligibility("Mixed invitation latency",!timeouts.length && !changedBaseline.length && !lost.length &&
   after.p95Ms<4000 && medianDelta95Ms[1]<1000)

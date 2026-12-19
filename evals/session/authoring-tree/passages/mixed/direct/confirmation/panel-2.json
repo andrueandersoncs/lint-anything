@@ -1,0 +1,194 @@
+[
+  {
+    "id": "confirm-2-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Recalculate the track-length totals for options A to C, and after each figure put its source table row in brackets, like [T2 r5].",
+    "annotations": [
+      {
+        "text": "The Northfield loop needs roughly 4.2 km of new double track between the two junctions.",
+        "annotation": "Okay, that matches my notes."
+      },
+      {
+        "text": "I could also draft a phased construction timeline if that helps.",
+        "annotation": "Not now, skip the timeline."
+      }
+    ]
+  },
+  {
+    "id": "confirm-2-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now compare Mill Lane with the Ash Road crossing on daily vehicle and train movements.",
+    "annotations": [
+      {
+        "text": "The level crossing at Mill Lane carries about 9,000 vehicles a day.",
+        "annotation": "Whenever you give me traffic counts, state the survey year next to each number."
+      },
+      {
+        "text": "I might also propose closing the crossing outright.",
+        "annotation": "No, closure is off the table."
+      }
+    ]
+  },
+  {
+    "id": "confirm-2-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Run the platform-length check for the eastern branch stations.",
+    "annotations": [
+      {
+        "text": "For the platform check, I'll list each station's usable length against the 8-car train length and flag any shortfall in a three-column table.",
+        "annotation": "Yes, do it that way."
+      },
+      {
+        "text": "I can also add a fare-zone review.",
+        "annotation": "No, leave fares out."
+      }
+    ]
+  },
+  {
+    "id": "confirm-2-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Estimate peak capacity per hour for the Ridge line.",
+    "annotations": [
+      {
+        "text": "Signal spacing on the Ridge line limits headways to about six minutes.",
+        "annotation": "Good, carry on."
+      },
+      {
+        "text": "I can also model a new depot site near Corley.",
+        "annotation": "Skip the depot. And when you quote headways, show the input values in a short line beneath."
+      }
+    ]
+  },
+  {
+    "id": "confirm-2-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Review the earthworks quantity spreadsheet for the Hollin cutting.",
+    "annotations": [
+      {
+        "text": "I could check the earthworks quantities by recomputing one cutting section by hand and comparing it with the spreadsheet total.",
+        "annotation": "Sure, please use that check."
+      },
+      {
+        "text": "I could also draft a community newsletter about the works.",
+        "annotation": "No newsletter."
+      }
+    ]
+  },
+  {
+    "id": "confirm-2-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Summarize the renewal risks in five bullets, each ending with a likelihood tag of low, medium or high.",
+    "annotations": [
+      {
+        "text": "Track renewal on the Dunmore branch is due in 2029.",
+        "annotation": "Yep, that's the plan."
+      },
+      {
+        "text": "Want me to also price a new footbridge?",
+        "annotation": "Nope, no footbridge."
+      }
+    ]
+  },
+  {
+    "id": "confirm-2-6",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Just for this one table, convert the costs to euros, rounded to 0.1 million, for a Dutch partner's slide. Keep pounds everywhere else.",
+    "annotations": [
+      {
+        "text": "Costs for the Elm Yard rebuild total 18.4 million pounds.",
+        "annotation": "Right."
+      },
+      {
+        "text": "I can also add an optimism-bias uplift section.",
+        "annotation": "No uplift section."
+      }
+    ]
+  },
+  {
+    "id": "confirm-2-7",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Read stations.csv and tell me which stops lack step-free access, sorted by passenger count. Read-only please, change nothing.",
+    "annotations": [
+      {
+        "text": "The stations file has 31 stops with an accessibility column.",
+        "annotation": "Correct."
+      },
+      {
+        "text": "I could also tidy the column headers.",
+        "annotation": "Leave the headers alone."
+      }
+    ]
+  },
+  {
+    "id": "confirm-2-8",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Check the bridge list against a 4.8 m minimum and mark fails with asterisks. Use that only here and don't remember it for later.",
+    "annotations": [
+      {
+        "text": "The Cutler Street bridge has a clearance of 4.6 m.",
+        "annotation": "Yes, it's low."
+      },
+      {
+        "text": "I could also suggest a lowered track option.",
+        "annotation": "No track lowering."
+      }
+    ]
+  },
+  {
+    "id": "confirm-2-9",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Draft the alignment summary for the board paper.",
+    "annotations": [
+      {
+        "text": "The ruling gradient on the new alignment is 1 in 80.",
+        "annotation": "Priya checks gradients against the standard before anything is issued, so that's hers."
+      },
+      {
+        "text": "I could also add a tunnel option.",
+        "annotation": "No tunnel."
+      }
+    ]
+  },
+  {
+    "id": "confirm-2-10",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Write the stakeholder briefing on the Marsh Road closure and make it really high quality.",
+    "annotations": [
+      {
+        "text": "The Marsh Road closure would last about eleven weeks.",
+        "annotation": "Nice work, that's the kind of clarity I like."
+      },
+      {
+        "text": "I can also prepare a traffic diversion map.",
+        "annotation": "No map needed."
+      }
+    ]
+  },
+  {
+    "id": "confirm-2-11",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "A colleague's template says 'cite the standard clause after every requirement'. Is that overkill for a two-page memo? Just discuss it.",
+    "annotations": [
+      {
+        "text": "The signalling upgrade must meet the relevant interlocking standard.",
+        "annotation": "Understood."
+      },
+      {
+        "text": "I could also add a cost-benefit appendix.",
+        "annotation": "No appendix."
+      }
+    ]
+  }
+]

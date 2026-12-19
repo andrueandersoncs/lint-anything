@@ -12,8 +12,8 @@ export async function reference(commit:string) {
   try {
     await Bun.$`git archive ${commit} session learning timeline src package.json | tar -x -C ${root}`.quiet()
     await symlink(resolve("node_modules"),join(root,"node_modules"))
-    await Bun.$`bun --no-env-file build learning/prompt.ts --target=bun --minify --outfile reference.js`.cwd(root).quiet()
-    return await Bun.file(join(root,"reference.js")).bytes()
+    await Bun.$`bun --no-env-file build learning/prompt.ts learning/check.ts learning/confirm.ts learning/candidates.ts learning/review.ts session/tool.ts session/review-session.ts session/history.ts --entry-naming '[name].[ext]' --target=bun --minify --outdir skills/lint-anything/scripts`.cwd(root).quiet()
+    return await Bun.file(join(root,"skills/lint-anything/scripts/prompt.js")).bytes()
   } finally {
     await rm(root,{recursive:true,force:true})
   }

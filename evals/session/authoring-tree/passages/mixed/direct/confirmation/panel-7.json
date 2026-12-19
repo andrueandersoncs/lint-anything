@@ -1,0 +1,194 @@
+[
+  {
+    "id": "confirm-7-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Draft the schedule, and end each version with a per-piece tally of run-throughs, flagging any piece under two.",
+    "annotations": [
+      {
+        "text": "I can draft the six-week rehearsal schedule for Brahms 2.",
+        "annotation": "Good. Skip the harp sectional idea."
+      },
+      {
+        "text": "String sectionals could precede full rehearsals.",
+        "annotation": "Fine, but no extra email blast."
+      }
+    ]
+  },
+  {
+    "id": "confirm-7-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now put together the Thursday run order for the Mahler 5 dress rehearsal.",
+    "annotations": [
+      {
+        "text": "Dress rehearsal for the Mahler could start at 6:30 pm Thursday.",
+        "annotation": "Make it 7:00, and don't propose a new venue."
+      },
+      {
+        "text": "I'll list the brass entrances needing extra attention.",
+        "annotation": "When you list items like that, give measure numbers with rehearsal letters, like 'm. 112 (letter F)'."
+      }
+    ]
+  },
+  {
+    "id": "confirm-7-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Please plan the November rehearsal block for Dvořák 8 and the Ravel.",
+    "annotations": [
+      {
+        "text": "The Dvořák symphony needs about four hours of rehearsal in total.",
+        "annotation": "Closer to five, the winds are new. Also, no to the programme redesign."
+      },
+      {
+        "text": "I could end each plan with a one-line total of minutes per piece to check against the budget.",
+        "annotation": "Yes, please do that."
+      }
+    ]
+  },
+  {
+    "id": "confirm-7-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Make the pre-rehearsal task list for the Sibelius 2 cycle.",
+    "annotations": [
+      {
+        "text": "Parts for the Sibelius should go out two weeks before first rehearsal.",
+        "annotation": "Three weeks. I don't need your librarian reminder template."
+      },
+      {
+        "text": "I'll sort the bowing questions by section.",
+        "annotation": "Whenever you give me a to-do list, put the owner's name in brackets at the start of each line."
+      }
+    ]
+  },
+  {
+    "id": "confirm-7-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Build the timetable for the Copland and chorus weekend.",
+    "annotations": [
+      {
+        "text": "Two rehearsals for the Copland would leave little room for the soloist.",
+        "annotation": "Agreed, make it three. I'll pass on surveying players about parking."
+      },
+      {
+        "text": "Before finalizing a timetable, I'll recheck that no player is double-booked across chorus and orchestra calls.",
+        "annotation": "Good, go with that."
+      }
+    ]
+  },
+  {
+    "id": "confirm-7-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Write the stage plot notes for the Rite of Spring, ending with an 'assumptions' line listing every time estimate you guessed.",
+    "annotations": [
+      {
+        "text": "Percussion setup for the Stravinsky takes about twenty minutes.",
+        "annotation": "Thirty, with timpani. Don't price extra risers."
+      },
+      {
+        "text": "I can note the stage changes between pieces.",
+        "annotation": "Keep them in program order."
+      }
+    ]
+  },
+  {
+    "id": "confirm-7-6",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Now draft the Tuesday read-through agenda for the Elgar Enigma Variations.",
+    "annotations": [
+      {
+        "text": "I can set the first read-through of the Elgar for Tuesday.",
+        "annotation": "Tuesday works. Skip the idea of live-streaming it."
+      },
+      {
+        "text": "Someone should confirm the bowings are marked in the string parts.",
+        "annotation": "Marta, our librarian, will check every bowing against the master score before each cycle."
+      }
+    ]
+  },
+  {
+    "id": "confirm-7-7",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Revise the Beethoven 7 rehearsal plan, keeping in mind the oboe's Thursday conflict.",
+    "annotations": [
+      {
+        "text": "The warm-up could be kept to ten minutes.",
+        "annotation": "Good. I don't want the seating chart app you mentioned."
+      },
+      {
+        "text": "I've drafted the order of the Beethoven movements.",
+        "annotation": "Nice work, just make the whole plan really polished and professional."
+      }
+    ]
+  },
+  {
+    "id": "confirm-7-8",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Give me your view on whether that old horn rule still makes sense for concert week.",
+    "annotations": [
+      {
+        "text": "I'll assume each rehearsal runs 150 minutes with a break.",
+        "annotation": "Right, 150. And no, forget adding a social hour afterward."
+      },
+      {
+        "text": "I can include a note on the schedule's timing assumptions.",
+        "annotation": "Our old manager's rule was 'never schedule the horns after 9 pm'. Is that still sensible?"
+      }
+    ]
+  },
+  {
+    "id": "confirm-7-9",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "Meanwhile, list which Wednesdays in March could fit the Fauré Requiem sessions.",
+    "annotations": [
+      {
+        "text": "Rehearsal hall bookings may clash with the school's choir.",
+        "annotation": "They do on Wednesdays. Please don't suggest the church hall again."
+      },
+      {
+        "text": "I could check each draft against the hall's booking calendar.",
+        "annotation": "Maybe. Does the hall publish its calendar online, or only by phone?"
+      }
+    ]
+  },
+  {
+    "id": "confirm-7-10",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Create the player-facing schedule for the spring concert.",
+    "annotations": [
+      {
+        "text": "The player-facing schedule could be a single-page PDF.",
+        "annotation": "Yes, one page. I don't want a QR code, though."
+      },
+      {
+        "text": "I'll show call times for each section.",
+        "annotation": "The sheet should show times in 24-hour format and put the dress rehearsal in bold."
+      }
+    ]
+  },
+  {
+    "id": "confirm-7-11",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "For this one-off Gala plan, skip the tally and the stars; just list the pieces and times.",
+    "annotations": [
+      {
+        "text": "I'll tally the minutes per piece at the bottom of each plan.",
+        "annotation": "Yes, keep that tally. I'm not interested in a rehearsal-recording archive."
+      },
+      {
+        "text": "I can mark soloist entrances with a star.",
+        "annotation": "Good, stars for entrances."
+      }
+    ]
+  }
+]

@@ -1,0 +1,194 @@
+[
+  {
+    "id": "confirm-4-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Now tighten the Chapter 5 summary to about 150 words, and in your report list each cut paragraph with its original line number so I can verify.",
+    "annotations": [
+      {
+        "text": "Chapter 4 opens with the definition of marginal cost before the worked example.",
+        "annotation": "Yes, that order works for me."
+      },
+      {
+        "text": "I could add a sidebar contrasting fixed and variable costs.",
+        "annotation": "No sidebar, skip that."
+      }
+    ]
+  },
+  {
+    "id": "confirm-4-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Please standardize the terminology in section 3.2.",
+    "annotations": [
+      {
+        "text": "The photosynthesis section uses 'light reactions' and 'light-dependent reactions' interchangeably.",
+        "annotation": "Whenever you flag a terminology inconsistency, give me a count of each variant before you change anything."
+      },
+      {
+        "text": "I can also add a color diagram of the chloroplast.",
+        "annotation": "No diagram, the printer is black and white."
+      }
+    ]
+  },
+  {
+    "id": "confirm-4-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Edit the exercise set at the end of chapter 7 for clarity.",
+    "annotations": [
+      {
+        "text": "Before editing each exercise set, I'll solve every problem myself and compare my result with the answer key to catch mismatches.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "Want me to rewrite the preface in a warmer tone?",
+        "annotation": "No, the preface stays as it is."
+      }
+    ]
+  },
+  {
+    "id": "confirm-4-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Go ahead and fix the Chapter 2 citations.",
+    "annotations": [
+      {
+        "text": "Several citations in Chapter 2 lack page numbers.",
+        "annotation": "For any citation fix, show the changed ones in a table with old and new text side by side."
+      },
+      {
+        "text": "I could convert all footnotes to endnotes.",
+        "annotation": "Leave the footnotes alone."
+      }
+    ]
+  },
+  {
+    "id": "confirm-4-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Please proofread chapter 9 for typos and grammar.",
+    "annotations": [
+      {
+        "text": "I'll search for each bolded term to confirm it appears in the glossary, and list any misses at the end of my reply.",
+        "annotation": "Sounds good, go ahead."
+      },
+      {
+        "text": "Should I switch the sidebar font to a sans serif?",
+        "annotation": "Not needed."
+      }
+    ]
+  },
+  {
+    "id": "confirm-4-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Fix the quadratic example, then recompute every numeric answer in the chapter by hand and report only the ones that changed.",
+    "annotations": [
+      {
+        "text": "The quadratic formula example skips the step where the discriminant is computed.",
+        "annotation": "Yes, that one trips up students."
+      },
+      {
+        "text": "I can add a short historical note on al-Khwarizmi.",
+        "annotation": "Skip the history note."
+      }
+    ]
+  },
+  {
+    "id": "confirm-4-6",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Just fix the heading levels in Chapter 3 and tell me what you changed.",
+    "annotations": [
+      {
+        "text": "The figure captions in Chapter 3 use inconsistent capitalization.",
+        "annotation": "Dana will check each caption against the art log herself, so leave that part to her."
+      },
+      {
+        "text": "I could add alt text to every figure.",
+        "annotation": "No alt text for now."
+      }
+    ]
+  },
+  {
+    "id": "confirm-4-7",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Make the rest of the chapter equally polished and readable.",
+    "annotations": [
+      {
+        "text": "I shortened the intro to two paragraphs.",
+        "annotation": "Nice, that's much better."
+      },
+      {
+        "text": "I could add a timeline graphic to the opening.",
+        "annotation": "Not for this edition."
+      }
+    ]
+  },
+  {
+    "id": "confirm-4-8",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Tell me whether that reviewer's note makes sense for an intro chapter. Don't change anything yet.",
+    "annotations": [
+      {
+        "text": "The style sheet says to spell out numbers under ten.",
+        "annotation": "A reviewer's note says 'cite every statistic with a year', which seems too rigid for a textbook."
+      },
+      {
+        "text": "I could add a margin quiz to this section.",
+        "annotation": "No margin quiz."
+      }
+    ]
+  },
+  {
+    "id": "confirm-4-9",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "What year was the Treaty of Westphalia signed, and does the chapter give the right date?",
+    "annotations": [
+      {
+        "text": "I could check each date in the history chapter against a reference timeline.",
+        "annotation": "Not sure about that yet. Which year was the Treaty of Westphalia signed?"
+      },
+      {
+        "text": "I can add a map of Europe after 1648.",
+        "annotation": "No map."
+      }
+    ]
+  },
+  {
+    "id": "confirm-4-10",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Edit the help text so it says submitted answers lock when the timer ends.",
+    "annotations": [
+      {
+        "text": "The quiz app shows the correct answers right after submission.",
+        "annotation": "Right, and answers should lock once the timer reaches zero."
+      },
+      {
+        "text": "I could change the app icon to match the new cover.",
+        "annotation": "Keep the icon."
+      }
+    ]
+  },
+  {
+    "id": "confirm-4-11",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Actually, forget the objectives comparison. Just fix the typos in chapter 6.",
+    "annotations": [
+      {
+        "text": "I'll compare each chapter's learning objectives against its end-of-chapter questions and list any gaps.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I can also add a color-coded index.",
+        "annotation": "No, skip the index."
+      }
+    ]
+  }
+]

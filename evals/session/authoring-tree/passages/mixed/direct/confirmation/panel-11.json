@@ -1,0 +1,194 @@
+[
+  {
+    "id": "confirm-11-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Make me a repotting schedule for my six orchids, and end each entry with one line naming the fact you were least sure about.",
+    "annotations": [
+      {
+        "text": "Phalaenopsis should be repotted after flowering, when new roots appear.",
+        "annotation": "Yes, mine finished in November."
+      },
+      {
+        "text": "Bark mix drains faster than sphagnum.",
+        "annotation": "I won't buy a humidifier, so skip that idea."
+      }
+    ]
+  },
+  {
+    "id": "confirm-11-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now explain why my tomato leaves have yellow rings.",
+    "annotations": [
+      {
+        "text": "Tomato blight spreads fastest in warm, wet weather.",
+        "annotation": "Good to know. When you diagnose plant problems for me, give the single most likely cause first, then one test I can do to confirm it."
+      },
+      {
+        "text": "Copper fungicide can slow early blight.",
+        "annotation": "I won't switch to a drip system, so don't suggest it."
+      }
+    ]
+  },
+  {
+    "id": "confirm-11-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "List the shrubs in my front border: lavender, box, hydrangea and sage.",
+    "annotations": [
+      {
+        "text": "Next time I list your hedge plants, I can give the Latin binomial first and the common name in brackets.",
+        "annotation": "Yes, please do it that way."
+      },
+      {
+        "text": "Box blight is common on Buxus in damp sites.",
+        "annotation": "No to replacing the box with yew, I like it."
+      }
+    ]
+  },
+  {
+    "id": "confirm-11-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "How much sulfur for 4 m² of bed going from pH 6.5 to 5?",
+    "annotations": [
+      {
+        "text": "Soil pH affects nutrient uptake in blueberries.",
+        "annotation": "Whenever you give me amounts, use metric units and show the calculation on one line."
+      },
+      {
+        "text": "Sulfur lowers pH slowly.",
+        "annotation": "Skip the soil lab suggestion, I'll test at home."
+      }
+    ]
+  },
+  {
+    "id": "confirm-11-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "When should I sow peas and chard? I'm in zone 6.",
+    "annotations": [
+      {
+        "text": "Before I answer seed-sowing questions, I could check your frost date against the packet and say which date I used.",
+        "annotation": "Sounds good, do that."
+      },
+      {
+        "text": "Peas can go in as soon as the soil is workable.",
+        "annotation": "Don't recommend a heated mat, I'm not buying one."
+      }
+    ]
+  },
+  {
+    "id": "confirm-11-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Review my compost notes and list any corrections under a 'Changes' heading, leaving my original text untouched: 'Add clippings daily, never turn it.'",
+    "annotations": [
+      {
+        "text": "Compost needs a balance of greens and browns.",
+        "annotation": "I've been adding too many grass clippings."
+      },
+      {
+        "text": "Turning the pile adds oxygen.",
+        "annotation": "Don't suggest a tumbler, I have no room."
+      }
+    ]
+  },
+  {
+    "id": "confirm-11-6",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Just for this answer, reply in one sentence only, I'm on my phone. What's the best slug control for hostas?",
+    "annotations": [
+      {
+        "text": "Hostas tolerate shade well.",
+        "annotation": "Mine get slug damage."
+      },
+      {
+        "text": "Beer traps are a common remedy.",
+        "annotation": "No, I won't try nematodes."
+      }
+    ]
+  },
+  {
+    "id": "confirm-11-7",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Read my plant log in notes.txt and tell me what pattern you see. Don't edit anything.",
+    "annotations": [
+      {
+        "text": "Succulents store water in their leaves.",
+        "annotation": "Mine looks pale."
+      },
+      {
+        "text": "Etiolation happens under low light.",
+        "annotation": "I'm not moving it to the garage, drop that."
+      }
+    ]
+  },
+  {
+    "id": "confirm-11-8",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Give me a feeding plan for my potted lemon tree. It's a one-off, so please don't save any of its format or approach as a preference.",
+    "annotations": [
+      {
+        "text": "Citrus trees need feeding in spring.",
+        "annotation": "Okay."
+      },
+      {
+        "text": "Iron chlorosis causes yellow leaves with green veins.",
+        "annotation": "Don't suggest a grow light."
+      }
+    ]
+  },
+  {
+    "id": "confirm-11-9",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Write a short list of the supplies Priya needs for taking 20 hydrangea cuttings.",
+    "annotations": [
+      {
+        "text": "Label every cutting with the date.",
+        "annotation": "My intern Priya will handle the labels, using pencil on white tags."
+      },
+      {
+        "text": "Softwood cuttings root best in early summer.",
+        "annotation": "I won't buy a mist system, skip it."
+      }
+    ]
+  },
+  {
+    "id": "confirm-11-10",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Suggest five native perennials for a dry, sunny strip, and keep the quality high.",
+    "annotations": [
+      {
+        "text": "Native bees prefer open, sunny flower heads.",
+        "annotation": "Great answer, really helpful!"
+      },
+      {
+        "text": "Bee hotels need cleaning yearly.",
+        "annotation": "No thanks to the pesticide spray idea."
+      }
+    ]
+  },
+  {
+    "id": "confirm-11-11",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Is my neighbor's rule, 'always cut at 45 degrees above an outward bud', actually right? I'm only discussing it, not asking you to adopt it.",
+    "annotations": [
+      {
+        "text": "Pruning roses in late winter encourages vigorous growth.",
+        "annotation": "My neighbor says 'always cut at 45 degrees above an outward bud'."
+      },
+      {
+        "text": "Dead wood should be removed first.",
+        "annotation": "I won't be buying new secateurs, no need."
+      }
+    ]
+  }
+]

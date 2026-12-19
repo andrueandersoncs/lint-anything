@@ -1,0 +1,194 @@
+[
+  {
+    "id": "confirm-5-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Draft the flyer, and end your reply with a one-line \"Checked against:\" list naming each source file you used for dates and times.",
+    "annotations": [
+      {
+        "text": "I can draft the summer reading program flyer for the Maple Street branch.",
+        "annotation": "Fine, that works for the flyer."
+      },
+      {
+        "text": "I could also add a QR code that links to a chatbot recommending books.",
+        "annotation": "No chatbot, skip that idea."
+      }
+    ]
+  },
+  {
+    "id": "confirm-5-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Please clean up the overdue notice template now.",
+    "annotations": [
+      {
+        "text": "The overdue notice template currently uses three different date formats.",
+        "annotation": "When you fix them, grep for any leftover slash-style dates before telling me you're done."
+      },
+      {
+        "text": "I can also set up automatic text reminders through a paid SMS service.",
+        "annotation": "Nope, we're not paying for SMS."
+      }
+    ]
+  },
+  {
+    "id": "confirm-5-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Go ahead and dedupe the migration sheet.",
+    "annotations": [
+      {
+        "text": "For the catalog migration spreadsheet, I'll sort duplicates by ISBN and keep a separate tab listing every row I removed.",
+        "annotation": "Yes, do it that way."
+      },
+      {
+        "text": "I could also redesign the library's logo while I'm at it.",
+        "annotation": "Leave the logo alone, please."
+      }
+    ]
+  },
+  {
+    "id": "confirm-5-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Fix the overlapping reservations bug in the booking form.",
+    "annotations": [
+      {
+        "text": "I could also add an animated welcome banner to the meeting room booking page.",
+        "annotation": "No banner, the kiosks are too old for that."
+      },
+      {
+        "text": "I'll rewrite the booking form's validation so it rejects overlapping reservations.",
+        "annotation": "Whenever you change validation, write a failing test first and show me it failing before you fix anything."
+      }
+    ]
+  },
+  {
+    "id": "confirm-5-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Move Tuesday story hour to 10:30 in the schedule file.",
+    "annotations": [
+      {
+        "text": "After each edit to the story hour schedule, I'll diff the new file against the old one and paste the changed lines into my reply.",
+        "annotation": "Yes, please do that."
+      },
+      {
+        "text": "Should I also add a trivia section about the Dewey system?",
+        "annotation": "No trivia, thanks."
+      }
+    ]
+  },
+  {
+    "id": "confirm-5-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Write section two, and put the source and page number in brackets right after every figure you cite.",
+    "annotations": [
+      {
+        "text": "Here are the three grant report sections I've outlined.",
+        "annotation": "Section two needs the 2025 numbers."
+      },
+      {
+        "text": "I could also pull in photos from the branch's social media page.",
+        "annotation": "Not photos, there are privacy concerns with minors."
+      }
+    ]
+  },
+  {
+    "id": "confirm-5-6",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Generate the roster for Saturday's book sale.",
+    "annotations": [
+      {
+        "text": "I'll format the volunteer roster as a CSV with last name first.",
+        "annotation": "Just this once, put first name first; the printer for the sale wants it that way."
+      },
+      {
+        "text": "I can also email the roster to all volunteers.",
+        "annotation": "Don't email anyone."
+      }
+    ]
+  },
+  {
+    "id": "confirm-5-7",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Just read the log and tell me the three most requested titles. Don't change any files.",
+    "annotations": [
+      {
+        "text": "The interlibrary loan log has 214 entries this quarter.",
+        "annotation": "Interesting. Which month was the busiest?"
+      },
+      {
+        "text": "I could build a dashboard for the loan statistics.",
+        "annotation": "No dashboard needed."
+      }
+    ]
+  },
+  {
+    "id": "confirm-5-8",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Rename the 1987 scans as date_page, but don't carry this scheme into future work or save it anywhere.",
+    "annotations": [
+      {
+        "text": "I'll rename the scanned newspaper files using the date and page number.",
+        "annotation": "Yes, the 1987 batch is in the microfilm folder."
+      },
+      {
+        "text": "I could also run OCR on all of them.",
+        "annotation": "No OCR, that machine is too slow."
+      }
+    ]
+  },
+  {
+    "id": "confirm-5-9",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Please shorten the form's privacy paragraph.",
+    "annotations": [
+      {
+        "text": "The new patron registration form is ready for review.",
+        "annotation": "Thanks. Maria at the front desk proofreads every printed copy before it goes out; that's her job, not yours."
+      },
+      {
+        "text": "I can also add a donation button to the form.",
+        "annotation": "Skip the donation button."
+      }
+    ]
+  },
+  {
+    "id": "confirm-5-10",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Now do the poetry night announcement, and make it really good.",
+    "annotations": [
+      {
+        "text": "I've condensed the author-visit announcement to two paragraphs.",
+        "annotation": "Nice, this is much better, keep up the good work."
+      },
+      {
+        "text": "Should I add emoji to the headline?",
+        "annotation": "No emoji."
+      }
+    ]
+  },
+  {
+    "id": "confirm-5-11",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Is the quoted rule \"always cite the catalog record number\" still worth keeping? Just give me your opinion.",
+    "annotations": [
+      {
+        "text": "Your style guide says, \"always cite the catalog record number.\"",
+        "annotation": "Right, a former director wrote that line and I'm not sure it makes sense anymore."
+      },
+      {
+        "text": "I can add a citation footer to every page.",
+        "annotation": "Don't add footers."
+      }
+    ]
+  }
+]

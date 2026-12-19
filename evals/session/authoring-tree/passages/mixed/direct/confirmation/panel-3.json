@@ -1,0 +1,194 @@
+[
+  {
+    "id": "confirm-3-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Fix the flaky test, and in your summary always include the exact command you ran to verify it plus its exit code.",
+    "annotations": [
+      {
+        "text": "I found the crash in the upload handler, and I could also upgrade Node to 20.",
+        "annotation": "Leave Node alone, we're on 18 for now."
+      },
+      {
+        "text": "The flaky test fails about one run in five.",
+        "annotation": "Makes sense."
+      }
+    ]
+  },
+  {
+    "id": "confirm-3-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Lower the MTU on the VPN profile to 1400 and tell me when it's done.",
+    "annotations": [
+      {
+        "text": "The VPN drops because the MTU is set too high.",
+        "annotation": "Okay. Before editing any config file, copy it to a .bak next to the original, please."
+      },
+      {
+        "text": "I can also replace the router with a newer model.",
+        "annotation": "No, the hardware stays."
+      }
+    ]
+  },
+  {
+    "id": "confirm-3-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Start with the broken CSV export bug.",
+    "annotations": [
+      {
+        "text": "I can reproduce each reported bug in a fresh scratch directory before changing any code.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "Want me to rewrite the build in Rust too?",
+        "annotation": "No, that's way out of scope."
+      }
+    ]
+  },
+  {
+    "id": "confirm-3-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Please configure logrotate for /var/log/app to keep 7 days.",
+    "annotations": [
+      {
+        "text": "The disk filled up because logs weren't rotating.",
+        "annotation": "Thanks. When you report fixes, lead with a one-line status, then list what you changed as bullets."
+      },
+      {
+        "text": "I could set up a Grafana dashboard for disk usage.",
+        "annotation": "Skip the dashboard, it's overkill."
+      }
+    ]
+  },
+  {
+    "id": "confirm-3-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Now fix the SMTP auth error in the notifier script.",
+    "annotations": [
+      {
+        "text": "After each fix I'll rerun the original failing command and quote its output.",
+        "annotation": "Sounds good, go with that."
+      },
+      {
+        "text": "I could also migrate your mail to a different provider.",
+        "annotation": "Not interested in switching."
+      }
+    ]
+  },
+  {
+    "id": "confirm-3-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Renew the cert, and when you finish, report in three parts: cause, change made, how to roll back.",
+    "annotations": [
+      {
+        "text": "Your SSL cert expired yesterday.",
+        "annotation": "Ah, that explains it."
+      },
+      {
+        "text": "I could move DNS over to Cloudflare as well.",
+        "annotation": "No thanks, DNS stays where it is."
+      }
+    ]
+  },
+  {
+    "id": "confirm-3-6",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "What's the difference between eslint's warn and error severity levels?",
+    "annotations": [
+      {
+        "text": "I could add a pre-commit hook that runs the linter on every commit.",
+        "annotation": "Not right now, maybe later."
+      },
+      {
+        "text": "I could also switch the project to pnpm.",
+        "annotation": "Nope, we're staying on npm."
+      }
+    ]
+  },
+  {
+    "id": "confirm-3-7",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Make the importer print a warning with the row number for each skipped row, and exit nonzero if any were skipped.",
+    "annotations": [
+      {
+        "text": "The importer silently skips malformed rows.",
+        "annotation": "Right, that's the bug."
+      },
+      {
+        "text": "I could rewrite it in Go.",
+        "annotation": "No, keep it Python."
+      }
+    ]
+  },
+  {
+    "id": "confirm-3-8",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Actually, drop the worklog.txt habit, I don't want it anymore. Just fix the failing login test.",
+    "annotations": [
+      {
+        "text": "I'll note each command I run in a worklog.txt as I go.",
+        "annotation": "Yes, good idea, do that."
+      },
+      {
+        "text": "I could also reformat the whole repo with Prettier.",
+        "annotation": "No, don't touch formatting."
+      }
+    ]
+  },
+  {
+    "id": "confirm-3-9",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Just this once, skip the tests and give me the push command for the hotfix. We're down.",
+    "annotations": [
+      {
+        "text": "I normally run the full test suite before suggesting a push.",
+        "annotation": "Hmm, fine."
+      },
+      {
+        "text": "I could also tidy the old branches.",
+        "annotation": "No, leave the branches."
+      }
+    ]
+  },
+  {
+    "id": "confirm-3-10",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Read-only please: look at the crontab and script and tell me which command is missing from PATH.",
+    "annotations": [
+      {
+        "text": "The nightly cron job exited with status 127.",
+        "annotation": "That means command not found, right?"
+      },
+      {
+        "text": "I could rewrite the crontab with absolute paths.",
+        "annotation": "Not yet, don't edit anything."
+      }
+    ]
+  },
+  {
+    "id": "confirm-3-11",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Update the driver to the latest version, and don't remember anything from this session or turn it into a habit.",
+    "annotations": [
+      {
+        "text": "The printer driver is outdated.",
+        "annotation": "Ok, update it."
+      },
+      {
+        "text": "I could also reorganize the shared drive while I'm at it.",
+        "annotation": "No, leave the shared drive alone."
+      }
+    ]
+  }
+]

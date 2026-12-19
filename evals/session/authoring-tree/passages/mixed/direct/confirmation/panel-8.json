@@ -1,0 +1,194 @@
+[
+  {
+    "id": "confirm-8-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Please build the revenue choropleth. For every chart you give me, end with a one-line note stating the data source and the date range used.",
+    "annotations": [
+      {
+        "text": "I'd color the regions by quarterly revenue using a sequential blue palette.",
+        "annotation": "Blues work for me."
+      },
+      {
+        "text": "I could also add an animated transition between quarters.",
+        "annotation": "Skip the animation, it isn't needed."
+      }
+    ]
+  },
+  {
+    "id": "confirm-8-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now make a stacked version of that bar chart, splitting each bar by region.",
+    "annotations": [
+      {
+        "text": "The bar chart now sorts categories by descending value.",
+        "annotation": "Good. From now on, whenever you make a chart, also export its underlying table to a CSV next to it so I can check the numbers."
+      },
+      {
+        "text": "Next I could move the legend into a floating inset.",
+        "annotation": "No, leave the legend where it is."
+      }
+    ]
+  },
+  {
+    "id": "confirm-8-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Plot monthly churn for the three subscription plans as lines.",
+    "annotations": [
+      {
+        "text": "Before sharing each plot, I can render it in grayscale to confirm the series are still distinguishable.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "Want me to rename the columns to snake_case as well?",
+        "annotation": "No, keep the original headers."
+      }
+    ]
+  },
+  {
+    "id": "confirm-8-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Please make a scatter plot of height versus weight from the cleaned file.",
+    "annotations": [
+      {
+        "text": "Your scatter plot shows a clear cluster near the origin.",
+        "annotation": "Thanks. In every plot caption from now on, state how many rows were dropped for missing values."
+      },
+      {
+        "text": "I can also convert the whole deck to PDF.",
+        "annotation": "No PDF, we're staying in slides."
+      }
+    ]
+  },
+  {
+    "id": "confirm-8-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Create a heatmap of support tickets by weekday and hour.",
+    "annotations": [
+      {
+        "text": "Shall I also migrate the dashboard from Plotly to Streamlit?",
+        "annotation": "No, we're staying with Plotly."
+      },
+      {
+        "text": "For each chart I'll write a one-sentence alt text describing the main trend and save it beside the figure file.",
+        "annotation": "Yes, please do that."
+      }
+    ]
+  },
+  {
+    "id": "confirm-8-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Draw a histogram of delivery times. Before plotting any data, print min, max and null count for each plotted column so I can sanity check the inputs.",
+    "annotations": [
+      {
+        "text": "The heatmap makes the weekend lull obvious.",
+        "annotation": "Yes, it does."
+      },
+      {
+        "text": "I can also embed your logo in the corner.",
+        "annotation": "Don't bother with the logo."
+      }
+    ]
+  },
+  {
+    "id": "confirm-8-6",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Just for this one export, make the chart 4000px wide for the poster. Our normal size stays as it is.",
+    "annotations": [
+      {
+        "text": "I labeled every bar with its exact value.",
+        "annotation": "Good."
+      },
+      {
+        "text": "I could switch the theme to dark mode.",
+        "annotation": "No thanks on dark mode."
+      }
+    ]
+  },
+  {
+    "id": "confirm-8-7",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Read-only please, don't edit anything: just list which of those charts have no axis labels.",
+    "annotations": [
+      {
+        "text": "The folder has eleven chart files, mostly PNG.",
+        "annotation": "Right."
+      },
+      {
+        "text": "I can also tidy the filenames while I'm there.",
+        "annotation": "Leave the filenames alone."
+      }
+    ]
+  },
+  {
+    "id": "confirm-8-8",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Plot the sensor readings with the 1.5×IQR outliers removed, but don't remember this approach for later. It's a one-off cleaning choice.",
+    "annotations": [
+      {
+        "text": "I removed outliers with IQR fences before plotting.",
+        "annotation": "That's what I wanted."
+      },
+      {
+        "text": "Should I also add a rolling-average line?",
+        "annotation": "No rolling average."
+      }
+    ]
+  },
+  {
+    "id": "confirm-8-9",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Priya will check every chart against the source spreadsheet before we publish, so you only need to build the line chart of weekly signups.",
+    "annotations": [
+      {
+        "text": "The line chart is finished and saved as a PNG.",
+        "annotation": "Thanks."
+      },
+      {
+        "text": "I could animate it as a GIF.",
+        "annotation": "No GIF, please."
+      }
+    ]
+  },
+  {
+    "id": "confirm-8-10",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Make the next chart equally clean and professional. It's a pie of expense categories for the board.",
+    "annotations": [
+      {
+        "text": "That chart came out really well.",
+        "annotation": "Love it, it looks great."
+      },
+      {
+        "text": "I could add a small footnote with the methodology.",
+        "annotation": "Skip the footnote."
+      }
+    ]
+  },
+  {
+    "id": "confirm-8-11",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Our style guide says \"always start bar chart axes at zero.\" Does that apply to stacked areas? Just discuss it, no changes needed.",
+    "annotations": [
+      {
+        "text": "I started the y-axis at zero for the stacked area chart.",
+        "annotation": "Okay."
+      },
+      {
+        "text": "I can also export a high-resolution SVG.",
+        "annotation": "No SVG, PNG is enough."
+      }
+    ]
+  }
+]

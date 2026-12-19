@@ -8,7 +8,11 @@ December 19, 2026 · Partial AC 2.1–2.4 and 4.1 · [Evaluation protocol](../..
 bun --no-env-file evals/session/regression/local.ts
 ```
 
-The [local runner](local.ts) builds a disposable copy of the working tree, checks TypeScript, packs the CLI, runs 25 checks and reproduces eight research studies. They cover session journeys, rule guidance, installed hooks, learning, the 21 CLI comparisons and dashboard replay. The runner stops on the first failing command. It leaves your installed hooks, dependency directory and tracked results alone. It uses local fixtures, loopback servers and recorded decisions. Dependency installation can contact the package registry. The default suite uses local execution without inference fees. Paid model trials can run locally and use separate ledgers.
+The [local runner](local.ts) builds a disposable copy of the working tree, checks TypeScript, packs the CLI, runs 30 checks and reproduces eleven research studies. They cover session journeys, rule guidance, installed hooks, learning, the 21 CLI comparisons and dashboard replay. The runner stops on the first failing command. It leaves your installed hooks, dependency directory and tracked results alone. It uses local fixtures, loopback servers and recorded decisions. Dependency installation can contact the package registry. The default suite uses local execution without inference fees. Paid model trials can run locally and use separate ledgers.
+
+### Current mixed learning checks
+
+The [direct instruction revision](../authoring-tree/passages/mixed/direct/README.md) checks the current packaged hook on 836 synthetic prompts including 68 dependent controls. It verifies the exact inactive draft and absence of a declined alternative for 22 requests. The [confirmation record](../authoring-tree/passages/mixed/direct/confirmation/README.md) explains two misses, one unwanted invitation and a separate deadline failure. Reproducing these outcomes gives no deployment approval.
 
 ### What passed
 

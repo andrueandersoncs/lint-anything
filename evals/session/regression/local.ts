@@ -49,10 +49,12 @@ try {
     ["authoring-tree/passages/mixed/run"],
     ["authoring-tree/passages/mixed/direct/contrasts"],
     ["authoring-tree/passages/mixed/direct/regression"],
+    ["authoring-tree/passages/mixed/direct/confirmation/regression"],
     ["authoring-tree/passages/mixed/extract"],
     ["authoring-tree/passages/mixed/latency"],
     ["authoring-tree/passages/mixed/latency","offline","approvals"],
     ["authoring-tree/passages/mixed/latency","offline","direct"],
+    ["authoring-tree/passages/mixed/latency","offline","diagnose"],
     ["evidence/installed"],
     ["incremental-hooks-limits", "production"],
     ["live-practice-transfer", "replay"],
@@ -70,6 +72,7 @@ try {
     "annotations/run",
     "passages/mixed/qualification",
     "passages/mixed/direct/qualify",
+    "passages/mixed/direct/confirmation/qualify",
     "evaluation/repair/paired",
     "evaluation/repair/balance",
     "evaluation/repair/scope",
@@ -78,7 +81,8 @@ try {
     "progressive/next/run"
   ]
   for (const study of studies) await run("evals/session/authoring-tree/" + study + ".ts", "reproduce")
-  console.log("Reproduced", studies.length, "experimental studies. Eligibility is reported separately.")
+  await run("evals/session/authoring-tree/passages/mixed/latency.ts","reproduce","confirmation")
+  console.log("Reproduced", studies.length+1, "experimental studies. Eligibility is reported separately.")
 } finally {
   await rm(root, {recursive:true, force:true})
 }

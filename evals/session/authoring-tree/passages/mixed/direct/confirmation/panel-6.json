@@ -1,0 +1,194 @@
+[
+  {
+    "id": "confirm-6-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Draft the 3.4.0 release notes, grouped under Added, Fixed, and Changed, with the PR number in parentheses after each item.",
+    "annotations": [
+      {
+        "text": "I can also bump the Electron version while I'm in the release config.",
+        "annotation": "No, leave Electron pinned for this release."
+      },
+      {
+        "text": "The notarization step is wired into the mac build script.",
+        "annotation": "Okay, I saw that part."
+      }
+    ]
+  },
+  {
+    "id": "confirm-6-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now build the Linux AppImage and tell me where it landed.",
+    "annotations": [
+      {
+        "text": "I could rename the installer artifacts to include the build date.",
+        "annotation": "Skip the rename, our CDN paths depend on the current names."
+      },
+      {
+        "text": "The Windows installer built without errors.",
+        "annotation": "When you report a build as done, include the output of the signtool verify run on it."
+      }
+    ]
+  },
+  {
+    "id": "confirm-6-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Upload the 2.8.1 macOS DMG to the staging bucket.",
+    "annotations": [
+      {
+        "text": "Before uploading, I'd check each installer's SHA-256 against the checksums file and list the hashes in my summary.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I can also add a dark-mode splash screen.",
+        "annotation": "Not for this release."
+      }
+    ]
+  },
+  {
+    "id": "confirm-6-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Add the 5.2.1 entry to the appcast.",
+    "annotations": [
+      {
+        "text": "I could migrate the appcast feed to JSON while I'm here.",
+        "annotation": "No, Sparkle needs the XML."
+      },
+      {
+        "text": "I found two stale entries in the update feed.",
+        "annotation": "When you check the feed, diff it against the previous version and quote only the changed lines to me."
+      }
+    ]
+  },
+  {
+    "id": "confirm-6-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Turn off crash upload in the beta build config.",
+    "annotations": [
+      {
+        "text": "Before editing the crash-report settings, I'll copy the config to a .bak file beside it and name that file in my reply.",
+        "annotation": "Sounds good, go ahead with that."
+      },
+      {
+        "text": "Want me to also delete the old telemetry logs?",
+        "annotation": "Leave the logs alone."
+      }
+    ]
+  },
+  {
+    "id": "confirm-6-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Fix the version string in the About dialog. Then grep the built binary for the new version and show me the matching line.",
+    "annotations": [
+      {
+        "text": "I can regenerate the app icons at all sizes.",
+        "annotation": "Not now, design is redoing them."
+      },
+      {
+        "text": "The Windows build uses NSIS.",
+        "annotation": "Right."
+      }
+    ]
+  },
+  {
+    "id": "confirm-6-6",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "What minimum macOS version does our current Info.plist declare?",
+    "annotations": [
+      {
+        "text": "I could write a smoke-test script that launches each build and checks the exit code.",
+        "annotation": "Not sure about that yet."
+      },
+      {
+        "text": "I'd also suggest dropping 32-bit Windows support.",
+        "annotation": "No, we still ship it."
+      }
+    ]
+  },
+  {
+    "id": "confirm-6-7",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Make the app show the update prompt only after the user has been idle for a minute.",
+    "annotations": [
+      {
+        "text": "The updater checks for new versions on startup.",
+        "annotation": "That's too aggressive for users on slow connections."
+      },
+      {
+        "text": "I could add a changelog link to the update dialog.",
+        "annotation": "No link, legal hasn't approved the wording."
+      }
+    ]
+  },
+  {
+    "id": "confirm-6-8",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Fix the bundle ID typo in Info.plist. Skip the file list this time and from here on, just say done.",
+    "annotations": [
+      {
+        "text": "I'll list every file I touched at the end of each reply.",
+        "annotation": "Yes, keep doing that."
+      },
+      {
+        "text": "I could also reformat the whole plist.",
+        "annotation": "Don't reformat it."
+      }
+    ]
+  },
+  {
+    "id": "confirm-6-9",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Tag 4.0.0-rc1 now, before notarization finishes. Just this once, the deadline is in an hour.",
+    "annotations": [
+      {
+        "text": "Releases here are tagged after the notarization check passes.",
+        "annotation": "Correct."
+      },
+      {
+        "text": "I can also prune the old beta tags.",
+        "annotation": "Leave the beta tags."
+      }
+    ]
+  },
+  {
+    "id": "confirm-6-10",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Read the CHANGELOG and tell me which version first added tray icon support. Don't change anything.",
+    "annotations": [
+      {
+        "text": "I could run the full UI test suite.",
+        "annotation": "Not today, it takes hours."
+      },
+      {
+        "text": "The release branch has three pending PRs.",
+        "annotation": "I know."
+      }
+    ]
+  },
+  {
+    "id": "confirm-6-11",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Run signtool verify /pa on dist/app.exe and report the result. Treat it as one-off and don't carry the method forward.",
+    "annotations": [
+      {
+        "text": "I can note the staging URL in a project notes file for next time.",
+        "annotation": "No, don't save notes."
+      },
+      {
+        "text": "I could rotate the signing certificate alias.",
+        "annotation": "Not part of this."
+      }
+    ]
+  }
+]

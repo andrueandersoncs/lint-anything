@@ -1,0 +1,194 @@
+[
+  {
+    "id": "confirm-10-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Please update the troubleshooting page, and for every command you document, run it with --help first and quote the exact usage line in your summary.",
+    "annotations": [
+      {
+        "text": "I can rewrite the install section so it opens with the pip command.",
+        "annotation": "Yes, do that. No need to add a CI status badge, though; skip it."
+      },
+      {
+        "text": "The troubleshooting page still lists Python 3.8 as supported.",
+        "annotation": "Good catch, that's outdated."
+      }
+    ]
+  },
+  {
+    "id": "confirm-10-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Go ahead and write the test suite section now.",
+    "annotations": [
+      {
+        "text": "The contributing guide could use a section on running the test suite.",
+        "annotation": "Add it. And whenever you edit a doc, list the changed headings at the end of your reply so I can skim the diff."
+      },
+      {
+        "text": "I could also add an animated GIF showing the setup flow.",
+        "annotation": "No GIF, the repo is already heavy."
+      }
+    ]
+  },
+  {
+    "id": "confirm-10-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Now rename load_config to read_config throughout the API reference.",
+    "annotations": [
+      {
+        "text": "Before editing the API reference, I'll grep docs/ for each renamed function and list any remaining hits in my summary.",
+        "annotation": "Yes, do it that way."
+      },
+      {
+        "text": "Want me to also migrate the docs to a new theme?",
+        "annotation": "Not now, themes can wait."
+      }
+    ]
+  },
+  {
+    "id": "confirm-10-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Please add the deprecation note for the legacy parser to the 2.4 entry.",
+    "annotations": [
+      {
+        "text": "The changelog entry for 2.4 is missing the deprecation note.",
+        "annotation": "Right. When you fix entries, mark each claim you're unsure of with a TODO(verify) tag rather than guessing."
+      },
+      {
+        "text": "I could convert the changelog to a different format entirely.",
+        "annotation": "Leave the format alone."
+      }
+    ]
+  },
+  {
+    "id": "confirm-10-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Write the FAQ entry about the 'permission denied' install failure.",
+    "annotations": [
+      {
+        "text": "I'd draft the FAQ answers and paste the exact error message each one addresses at the top, verbatim from the issue tracker.",
+        "annotation": "Sounds good, go with that."
+      },
+      {
+        "text": "I might also reorganize the sidebar alphabetically.",
+        "annotation": "Nope, keep the sidebar as it is."
+      }
+    ]
+  },
+  {
+    "id": "confirm-10-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Merge the overlapping quickstart steps, and end your reply with a table mapping old step numbers to new step numbers.",
+    "annotations": [
+      {
+        "text": "The README quickstart has three steps that overlap.",
+        "annotation": "Agreed, they're redundant."
+      },
+      {
+        "text": "I can add a Windows section too.",
+        "annotation": "Skip Windows for now, we don't test on it."
+      }
+    ]
+  },
+  {
+    "id": "confirm-10-6",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Just tighten the wording in the intro paragraph of the release notes.",
+    "annotations": [
+      {
+        "text": "The release notes draft is ready for review.",
+        "annotation": "Thanks. Maria will run the link checker before each release, not you."
+      },
+      {
+        "text": "I could also translate the notes into French.",
+        "annotation": "No translation this cycle."
+      }
+    ]
+  },
+  {
+    "id": "confirm-10-7",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Fix the typo in the second heading of the architecture overview.",
+    "annotations": [
+      {
+        "text": "I rewrote the architecture overview with shorter paragraphs.",
+        "annotation": "Nice, much clearer. Let's keep the docs high quality overall."
+      },
+      {
+        "text": "I can add a glossary page as well.",
+        "annotation": "No glossary, we have too many pages already."
+      }
+    ]
+  },
+  {
+    "id": "confirm-10-8",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Summarize the pros and cons of that acronym rule in two sentences.",
+    "annotations": [
+      {
+        "text": "The style guide says to 'always spell out acronyms on first use'.",
+        "annotation": "Is that rule actually worth keeping? I wonder if it's too strict."
+      },
+      {
+        "text": "I could add a pre-commit hook to enforce it.",
+        "annotation": "No hook, too heavy."
+      }
+    ]
+  },
+  {
+    "id": "confirm-10-9",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "Update the install page's Python version requirement to 3.10.",
+    "annotations": [
+      {
+        "text": "I could run a spellcheck pass on each page before sending it back.",
+        "annotation": "Which spellcheck tool would that use, and does it handle code blocks?"
+      },
+      {
+        "text": "I could also pin the docs build to Node 18.",
+        "annotation": "Don't pin it, leave Node alone."
+      }
+    ]
+  },
+  {
+    "id": "confirm-10-10",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Add the --dry-run section to the CLI docs, including the exit code behavior.",
+    "annotations": [
+      {
+        "text": "The CLI docs should show that --dry-run prints changes without writing them.",
+        "annotation": "Yes, and document that it exits with code 2 when nothing changes."
+      },
+      {
+        "text": "I could add a tutorial video.",
+        "annotation": "No video please."
+      }
+    ]
+  },
+  {
+    "id": "confirm-10-11",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Actually, drop the file list for this one and just give me the corrected install steps.",
+    "annotations": [
+      {
+        "text": "I'll list every file I touched at the end of each reply.",
+        "annotation": "Good, do that."
+      },
+      {
+        "text": "I could also add a dark mode toggle to the docs site.",
+        "annotation": "No toggle."
+      }
+    ]
+  }
+]

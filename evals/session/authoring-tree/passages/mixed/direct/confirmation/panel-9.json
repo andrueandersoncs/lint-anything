@@ -1,0 +1,194 @@
+[
+  {
+    "id": "confirm-9-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Total the variances for aisle 4, and before reporting each SKU, check its count against the latest receiving log.",
+    "annotations": [
+      {
+        "text": "Aisle 4's cycle count flagged 14 SKUs with variances.",
+        "annotation": "Okay, send me the ones over 5%."
+      },
+      {
+        "text": "I could also repaint the floor markers in that aisle.",
+        "annotation": "No, repainting is out of scope."
+      }
+    ]
+  },
+  {
+    "id": "confirm-9-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Rebuild Tuesday's dock schedule for those six trucks.",
+    "annotations": [
+      {
+        "text": "Tuesday's dock schedule has six inbound trucks stacked at 10:00.",
+        "annotation": "I stagger same-carrier trucks by 30 minutes, so do it that way here."
+      },
+      {
+        "text": "I could also rename the carriers in the TMS export.",
+        "annotation": "Leave the carrier names alone."
+      }
+    ]
+  },
+  {
+    "id": "confirm-9-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Draft the reorder report for the cold-storage SKUs.",
+    "annotations": [
+      {
+        "text": "I can show reorder points as days of cover, using trailing 8-week average demand, instead of raw units.",
+        "annotation": "Yes, go with that."
+      },
+      {
+        "text": "I can also merge the two pallet-rack zones into one.",
+        "annotation": "No, keep the zones separate."
+      }
+    ]
+  },
+  {
+    "id": "confirm-9-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Put together the release plan for wave 22.",
+    "annotations": [
+      {
+        "text": "Wave 22 has 340 pick lines queued for the afternoon shift.",
+        "annotation": "List the zero-pick-face-stock lines at the top of the release plan, that's how I read them."
+      },
+      {
+        "text": "A new putaway robot could ease that load.",
+        "annotation": "Not in budget, drop it."
+      }
+    ]
+  },
+  {
+    "id": "confirm-9-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Generate slotting moves for the A-class items in zone C.",
+    "annotations": [
+      {
+        "text": "I'll save the slotting moves as a CSV with old_bin and new_bin columns so you can diff them against the current layout.",
+        "annotation": "Sounds good, do it."
+      },
+      {
+        "text": "Want me to also color the heat map by velocity?",
+        "annotation": "No thanks."
+      }
+    ]
+  },
+  {
+    "id": "confirm-9-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Calculate safety stock for the packaging SKUs and put the formula beside each result so I can check the math.",
+    "annotations": [
+      {
+        "text": "Packaging lead times range from 9 to 31 days.",
+        "annotation": "The 31 is the foam supplier."
+      },
+      {
+        "text": "I could also switch foam inserts to a new supplier.",
+        "annotation": "Not my call, skip that."
+      }
+    ]
+  },
+  {
+    "id": "confirm-9-6",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "Quick question: how many cubic feet is a 48 x 40 x 60 inch loaded pallet?",
+    "annotations": [
+      {
+        "text": "I could log every manual adjustment in a separate tab with initials and a reason code.",
+        "annotation": "Not now, don't set that up."
+      },
+      {
+        "text": "I could also reprint the aisle signs.",
+        "annotation": "No need."
+      }
+    ]
+  },
+  {
+    "id": "confirm-9-7",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Change the dashboard so SKUs under 3 days of cover show in red and the list sorts by warehouse.",
+    "annotations": [
+      {
+        "text": "The stockout dashboard lists SKUs alphabetically right now.",
+        "annotation": "Yeah, that's the old layout."
+      },
+      {
+        "text": "I could add a dark mode toggle too.",
+        "annotation": "Skip dark mode."
+      }
+    ]
+  },
+  {
+    "id": "confirm-9-8",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Scratch the checksum idea. Just export the returns bin contents as a plain CSV.",
+    "annotations": [
+      {
+        "text": "I can add a checksum column to each inventory export so you can verify row counts.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also put QR codes on the returns bins.",
+        "annotation": "No QR codes."
+      }
+    ]
+  },
+  {
+    "id": "confirm-9-9",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "For this batch only, leave off the sign-off column since I'm approving by phone. Format the 40 transfers as a flat list.",
+    "annotations": [
+      {
+        "text": "The holiday transfer list has 40 inter-site moves.",
+        "annotation": "All urgent, yes."
+      },
+      {
+        "text": "I could also split the list by carrier.",
+        "annotation": "No, keep it as one list."
+      }
+    ]
+  },
+  {
+    "id": "confirm-9-10",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Just read inbound_dec.csv and tell me how many pallets arrive Dec 22. Don't edit the file.",
+    "annotations": [
+      {
+        "text": "The inbound file lists 212 pallets for next week.",
+        "annotation": "That seems high."
+      },
+      {
+        "text": "I could also archive the old December files.",
+        "annotation": "Don't archive anything."
+      }
+    ]
+  },
+  {
+    "id": "confirm-9-11",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Sort tomorrow's count tasks by aisle, with blind recounts on any variance. That's for this list only; don't remember it or treat it as a habit.",
+    "annotations": [
+      {
+        "text": "Tomorrow's list has 58 cycle-count tasks.",
+        "annotation": "Okay."
+      },
+      {
+        "text": "I could also add the mezzanine zone.",
+        "annotation": "No, ignore the mezzanine."
+      }
+    ]
+  }
+]

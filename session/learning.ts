@@ -352,8 +352,8 @@ async function directMethods(fields: Passage[], ask: Ask, strongTurn = false) {
   return fields.filter((_,i) => allowed[i])
 }
 
-async function survivingMethod(fields: Passage[], ask: Ask, weak: boolean) {
-  const decision = await route("limits", ask, {turn:passageState(fields)}, [weak ? "weak" : "strong"])
+async function survivingMethod(fields: Passage[], ask: Ask, confidence: "weak" | "undecided" | "strong") {
+  const decision = await route("limits", ask, {turn:passageState(fields)}, [confidence])
   return decision.has("invite") || decision.has("resolve") && (await directMethods(fields, ask)).length > 0
 }
 
@@ -460,7 +460,10 @@ export async function learn(events: Event[], session: string, rules: Rule[], pro
       offer(result, session, known ??= await subjects(rules, session), ask, prompt, [], passages, focus)
     const weak = (result.practice ?? 0) <= .2
     const found = decision === "invite" || decision === "field"
-    if (found && (!weak && !limited || await survivingMethod(mixed, ask, weak))) {
+    // An uncertain practice score is insufficient to skip actor and
+    // withdrawal checks, even when a separate branch found a method.
+    const confidence = weak ? "weak" : (result.practice ?? 0) >= .8 ? "strong" : "undecided"
+    if (found && (confidence==="strong" && !limited || await survivingMethod(mixed, ask, confidence))) {
       const invitation = await invite()
       if (invitation) return { guidance: invitation, invitation:decision==="field" ? "field" : undefined, restricted, signal: "practice-invited" }
     }

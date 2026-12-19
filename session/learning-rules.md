@@ -301,18 +301,18 @@ A routing result can request a review. It cannot write a rule or grant consent.
   match: "Missing method: Is the assistant left with only a task or vague goal, without a specific method to follow?"
   yes: "There is no method for the assistant. Praise, a general request for quality and a procedure assigned to another person do not count."
   no: "The assistant is given a concrete way to analyze, compare, perform or present the work, directly or by accepting a proposal."
-  when: weak
+  when: {any: [weak, undecided]}
 - id: reserved
   match: "Different actor: Is the concrete procedure reserved for a named third party or the user?"
   yes: "Someone else is assigned the method and the assistant has a different task."
   no: "The assistant is responsible for the method, even if other people are mentioned."
-  when: weak
+  when: {any: [weak, undecided]}
 - id: withdrawal
   match: "Withdrawal: Does the latest request reverse the approval or remove the required step?"
   yes: "It cancels the method or asks to omit it, even if initially accepted."
   no: "The method still applies. Declining a different suggestion does not count."
 - id: invite
-  when: {all: [no-withdrawal, {any: [strong, {all: [no-missing, no-reserved]}]}]}
+  when: {all: [no-withdrawal, {any: [strong, {all: [no-reserved, {any: [undecided, no-missing]}]}]}]}
 - id: resolve
   when: {all: [strong, maybe-withdrawal]}
 

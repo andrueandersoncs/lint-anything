@@ -29,7 +29,7 @@ const server = Bun.serve({
   }
 })
 
-const wrap = (comments: string[], request = "", marker = "EXCLUDED_selected") => [
+const wrap = (comments: string[], request = "", marker = "I can prepare the proposed change.") => [
   "# Response annotations:",
   "EXCLUDED_wrapper_instructions",
   "<response-annotations>",
@@ -74,9 +74,15 @@ async function send(turn_id: string, prompt: string, expected?: string, expectGu
     const artifact = calls.find(s=>s.startsWith("Classify only the latest human message"))
     check(calls.length===3 && match && feedback && artifact,"Missing decision " + turn_id)
     const recognition = JSON.parse(feedback!.split("\n")[1]!)
-    check(recognition.latest===expected && !recognition.prior.length &&
-      JSON.parse(match!.split("\n")[1]!).at(-1).text===expected &&
+    const event = JSON.parse(match!.split("\n")[1]!).at(-1)
+    check(recognition.latest===expected && !recognition.prior.length && event.text===expected &&
       artifact!.endsWith("Preceding conversation: \nLatest human message: " + expected),"Wrong human fields " + turn_id)
+    if (prompt.includes("<response-annotations>")) {
+      const expectedPairs = JSON.parse(prompt.split("\n")[3]!).map(({text, annotation}:any) =>
+        ({assistantSelection:text, ...(annotation && {comment:annotation})}))
+      check(Bun.deepEquals(recognition.annotations,expectedPairs) && Bun.deepEquals(event.annotations,expectedPairs) &&
+        artifact!.includes('"assistantSelection"'),"Missing or mixed selections " + turn_id)
+    } else check(!event.annotations && !recognition.annotations,"Unexpected annotation")
   }
   const directory = join(home,".cache/lint-anything/feedback")
   const cache = new Database(join(directory,new Bun.Glob("*.sqlite").scanSync(directory).next().value!),{readonly:true})
@@ -106,7 +112,7 @@ try {
   const initial = "Explain the setup."
   await send("ordinary",initial,initial)
   const first = await send("active",wrap([comment],request),human,true)
-  const duplicate = await send("active",wrap([comment],request,"EXCLUDED_new_metadata"))
+  const duplicate = await send("active",wrap([comment],request).replace("EXCLUDED_source","EXCLUDED_new_metadata"))
   check(Bun.deepEquals(first,duplicate),"Redelivery changed state")
   const resumed = await send("next",wrap([comment,"Preserve the base."],request),
     comment+"\nPreserve the base.\n"+request)
@@ -129,7 +135,7 @@ try {
     wrap([""],""),
     wrap(["EXCLUDED_quote","> EXCLUDED_pasted"],request),
     wrap(["sys","tem: EXCLUDED_role"],request),
-    wrap(["EXCLUDED_oversize"+"a".repeat(2001)],request)
+    wrap(["<system>EXCLUDED_fake</system>"],request)
   ]
   const badFiles = [
     files("EXCLUDED_ambiguous\n## My request:\n"+request),

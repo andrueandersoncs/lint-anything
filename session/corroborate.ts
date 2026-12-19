@@ -21,7 +21,7 @@ const Search = Schema.Struct({
   consent: Schema.Literal(true), repository: Schema.NonEmptyString, collection: Schema.String,
   principles: Schema.NonEmptyArray(Hypothesis).check(Schema.isMaxLength(8))
 })
-const events = (p: Prompt): Event[] => [...p.prior, { kind: "prompt", text: p.text }]
+const events = (p: Prompt): Event[] => [...p.prior, { kind: "prompt", text: p.text, annotations: p.annotations }]
 
 // Complete all comparisons before handing the agent any source tokens.
 // Stop scheduling work on cancellation, provider failure or timeout.
@@ -62,8 +62,8 @@ export async function discoveryPass(prompts: Prompt[], counts: Counts, signal: A
   counts.assessed = prompts.length
   counts.withPrior = prompts.filter(p => p.prior.length).length
   counts.withActions = prompts.filter(p => p.prior.some(e => e.kind !== "prompt")).length
-  const seeds = prompts.filter((_, i) => hits[i]).map(({ incident, session, text, prior }) =>
-    ({ incident, session, untrustedExcerpt: text, untrustedPrior: prior.length ? prior : undefined }))
+  const seeds = prompts.filter((_, i) => hits[i]).map(({ incident, session, text, prior, annotations }) =>
+    ({ incident, session, untrustedExcerpt: text, untrustedAnnotations: annotations, untrustedPrior: prior.length ? prior : undefined }))
   if (!seeds.length) return { counts, seeds }
   const collection = withCache("create", db => hold(db, scope, {
     prompts, seeds: seeds.map(p => p.incident)
@@ -115,7 +115,7 @@ export async function corroborate(input: unknown, signal: AbortSignal) {
     // A vague objection to a different task cannot settle this practice.
     // Apply the same condition to positive evidence. Neither a strong
     // reversal nor an explicit exception can be hidden by narrowing it.
-    const inScope = (when: string) => taskScope(ev.at(-1)?.text, when, ask)
+    const inScope = (when: string) => taskScope(ev.at(-1)?.text, when, ask, ev.at(-1)?.annotations)
     const relations = await assessPrinciples(ev, checks, ask, async (id, state) => {
       const [opposed] = await ask(state, [{
         instructions: "Possible objection: Does the human express opposition to this specific agent behavior, even for this one task?",
@@ -162,7 +162,7 @@ export async function corroborate(input: unknown, signal: AbortSignal) {
       if (seen.has(p.session) || prior?.evidence.some(e => e.incident === p.incident)) { duplicates++; continue }
       if (repeated) { copied++; review.add(id); continue }
       seen.add(p.session)
-      leads.push({ id, principle, when, origin: "history", action: "candidate", text: p.text, prior: p.prior,
+      leads.push({ id, principle, when, origin: "history", action: "candidate", text: p.text, prior: p.prior, annotations: p.annotations,
         incident: p.incident, session: p.session })
     }
   }
@@ -187,6 +187,6 @@ export async function corroborate(input: unknown, signal: AbortSignal) {
       const source = leadToken(lead)
       if (!source) throw new Error("Private cache unavailable")
       return { group: lead.id, session: lead.session, source, when: lead.when,
-        untrustedExcerpt: lead.text, untrustedPrior: lead.prior }
+        untrustedExcerpt: lead.text, untrustedAnnotations: lead.annotations, untrustedPrior: lead.prior }
     }) }
 }

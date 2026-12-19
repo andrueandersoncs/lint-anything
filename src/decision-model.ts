@@ -20,7 +20,8 @@ export interface Question {
 }
 
 export class DecisionModelError extends Schema.TaggedError<DecisionModelError>()("DecisionModelError", {
-  message: Schema.String
+  message: Schema.String,
+  overContext: Schema.optional(Schema.Boolean)
 }) {
   override readonly [Runtime.errorExitCode] = 2
 }
@@ -520,12 +521,18 @@ const pack = <A>(
   state: string,
   media: ReadonlyArray<string>,
   values: ReadonlyArray<A>,
-  question: (value: A) => Question
+  question: (value: A) => Question,
+  session = false
 ) => {
   const wire = wires[model.format]
   // The body is assembled from serialized parts so each request's exact size is known while packing.
   const head = wire.head(model.model, state, [])
   const fixedBytes = Buffer.byteLength(head) + Buffer.byteLength(wire.tail)
+  // Gemini Decision 2 rejects over-context input instead of silently
+  // truncating it. Preserve normal batches, but when the shared evidence
+  // alone would crowd out a question, let the service count its tokens.
+  // Never change the CLI's packing, cached answers or media policy.
+  const extended = session && !media.length && model.format === "gemini" && model.model === "gemini-decision-2"
   const entry = (value: A, index: number) => {
     const id = `i${index}`
     const text = wire.entry(id, question(value))
@@ -544,12 +551,13 @@ const pack = <A>(
   }
   for (const value of values) {
     const alone = entry(value, 0)
-    if (fixedBytes + alone.bytes > maxRequestBytes) {
+    if (!extended && fixedBytes + alone.bytes > maxRequestBytes) {
       oversized.push({ value, bytes: fixedBytes + alone.bytes })
       continue
     }
     let next = entry(value, questions.length)
-    if (questions.length === maxQuestions || bytes + ",".length + next.bytes > maxRequestBytes) {
+    const budget = extended && fixedBytes + alone.bytes > maxRequestBytes ? fixedBytes + maxRequestBytes : maxRequestBytes
+    if (questions.length === maxQuestions || bytes + ",".length + next.bytes > budget) {
       flush()
       next = alone
     }
@@ -567,7 +575,7 @@ const pack = <A>(
  * questions share one only with questions showing the same media; groups are planned in order of their
  * first question. Planned questions answer by index into `questions`.
  */
-export const planRequests = (state: string, questions: ReadonlyArray<Question>, model: Pick<Model, "format" | "model"> = clef) => {
+const plan = (state: string, questions: ReadonlyArray<Question>, model: Pick<Model, "format" | "model">, session: boolean) => {
   const groups = new Map<string, Array<number>>()
   questions.forEach((question, index) => {
     const key = JSON.stringify(question.media ?? [])
@@ -579,12 +587,24 @@ export const planRequests = (state: string, questions: ReadonlyArray<Question>, 
   const oversized: Array<{ readonly value: number; readonly bytes: number }> = []
   for (const indexes of groups.values()) {
     const media = questions[indexes[0]!]!.media ?? []
-    const planned = pack(model, state, media, indexes, (index) => questions[index]!)
+    const planned = pack(model, state, media, indexes, (index) => questions[index]!, session)
     requests.push(...planned.requests)
     oversized.push(...planned.oversized)
   }
   return { requests, oversized }
 }
+
+export const planRequests = (state: string, questions: ReadonlyArray<Question>, model: Pick<Model, "format" | "model"> = clef) =>
+  plan(state, questions, model, false)
+
+export const planSessionRequests = (state: string, questions: ReadonlyArray<Question>, model: Pick<Model, "format" | "model"> = clef) =>
+  plan(state, questions, model, true)
+
+// Opt in explicitly from hook and replay calls only. Source names also
+// include user-chosen policy IDs, so they cannot select the request policy.
+export const requestPlanner = Context.Reference<typeof planRequests>("lint-anything/requestPlanner", {
+  defaultValue: () => planRequests
+})
 
 /** `body`, planned without media, with `media` encoded where `model`'s format takes them. */
 const withMedia = (model: Pick<Model, "format" | "model">, state: string, body: string, media: ReadonlyArray<Encoded>) => {
@@ -974,7 +994,13 @@ const makeProvider = Effect.fnUntraced(function*(target: Target, cacheDirectory:
           Effect.flatMap(declinesAll(error), (all): Effect.Effect<Reply, DecisionModelError> =>
             all
               ? Effect.succeed({ answers: new Map(request.questions.map(({ id }) => [id, "declined"])), inputTokens: undefined })
-              : Effect.flatMap(failureMessage(target.name, error), (message) => Effect.fail(new DecisionModelError({ message }))))
+              : Effect.flatMap(failureMessage(target.name, error), (message) => {
+                  const status = HttpClientError.isHttpClientError(error) && error.reason._tag === "StatusCodeError"
+                    ? error.reason.response.status : undefined
+                  const overContext = status === 413 || status === 400 && target.format === "gemini" &&
+                    /input token count exceeds the maximum number of tokens allowed/i.test(message)
+                  return Effect.fail(new DecisionModelError({ message, ...(overContext && { overContext }) }))
+                }))
         )
       )
     }
@@ -1088,7 +1114,8 @@ const makeProvider = Effect.fnUntraced(function*(target: Target, cacheDirectory:
       }
     }
     let paddingOffset = paddingIndices.length
-    let planned = planRequests(
+    const planner = yield* requestPlanner
+    let planned = planner(
       state,
       [...paddingIndices.map((index) => questions[index]!), ...uniqueSendable.map((index) => questions[index]!)],
       target
@@ -1096,7 +1123,7 @@ const makeProvider = Effect.fnUntraced(function*(target: Target, cacheDirectory:
     // Only keep sibling padding when it fits inside one request alongside the misses; never add an extra request.
     if (paddingOffset > 0 && planned.requests.length > 1) {
       paddingOffset = 0
-      planned = planRequests(state, uniqueSendable.map((index) => questions[index]!), target)
+      planned = planner(state, uniqueSendable.map((index) => questions[index]!), target)
     }
     const { requests, oversized } = planned
     for (const { value, bytes } of oversized) {

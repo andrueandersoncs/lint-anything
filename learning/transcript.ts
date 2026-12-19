@@ -3,7 +3,7 @@
 import { lstat, realpath } from "node:fs/promises"
 import { isAbsolute, relative } from "node:path"
 import { operation } from "../session/hosts.ts"
-import { codexAnnotations, codexEnvelope, codexFields, safeText, screened } from "../session/privacy.ts"
+import { codexEnvelope, codexPrompt, safeText } from "../session/privacy.ts"
 
 function excerpt(record: any): string {
   const message = record.type === "response_item" ? record.payload : (record.message ?? record)
@@ -34,10 +34,8 @@ function excerpt(record: any): string {
   // quoted envelope in an assistant reply as a new human instruction.
   if (codexEnvelope.test(body) || body.includes("<response-annotations>")) {
     if (!codexUser) return ""
-    const fields = codexEnvelope.test(body) ? codexFields(body) : codexAnnotations(body)?.fields
-    const human = fields?.filter(Boolean).join("\n")
-    return screened(human, 2000) && fields?.every(field => !field || screened(field, 2000))
-      ? "user: " + human : ""
+    const prompt = codexPrompt(body)
+    return prompt ? "user: " + prompt.text : ""
   }
   if (codexUser && /^\s*(?:<|#{1,3}\s+Context from my IDE\b)/i.test(body)) return ""
   return message.role + ": " + body

@@ -56,6 +56,15 @@ async function run(script: string, input: object, cwd = dir, expect = 0) {
   return expect ? err : out
 }
 
+// Scope checks contain only the eligible human fields of a split turn.
+// Even a repeated export should leave just one check per distinct turn.
+function recognitionInputs(start: number, groups: string[][]) {
+  const rows = requests.slice(start).map(s => JSON.parse(s.split("\n")[1]!))
+  if (!Bun.deepEquals(rows.slice(0, groups.length), groups.map(humanFields => ({ humanFields }))))
+    throw Error("Incorrect turn-wide restriction checks")
+  return rows.slice(groups.length)
+}
+
 const stamp = (minute: number) => new Date(Date.UTC(2026, 0, 1, 0, minute)).toISOString()
 const ask = (id: string) => "Please publish the PRIVATE_" + id + " pull request."
 const correction = "No, please use the other mode next time."
@@ -204,7 +213,7 @@ async function attachedInputs() {
     const index = requests.length
     const {counts,leads} = JSON.parse(await run("history",{consent:true,contextConsent,
       repository:dir,files:[file],from:stamp(0),until:stamp(60)}))
-    const inputs = requests.slice(index).map(s=>JSON.parse(s.split("\n")[1]!))
+    const inputs = recognitionInputs(index, [[first, second]])
     if (!Bun.deepEquals(inputs.map(s=>s.latest),
       [ordinary,request,"After file request",first,second,"After answers","After rejected wrappers"]) ||
         inputs.some(s=>s.prior.length) || leads.length || counts.unavailable)
@@ -265,12 +274,23 @@ async function publicComments() {
       prompts.some(p=>p.prior.length)) throw Error("Incorrect design session extraction")
   const index = requests.length
   // A second copy cannot manufacture an independent incident or session.
-  const result = JSON.parse(await run("history",{consent:true,repository:dir,files:[file,file],from:stamp(0),until:stamp(60)}))
-  const records = requests.slice(index).map(s => JSON.parse(s.split("\n")[1]!))
+  const scope = {consent:true,repository:dir,files:[file,file],from:stamp(0),until:stamp(60)}
+  const result = JSON.parse(await run("history",scope))
+  const records = recognitionInputs(index, expected)
   if (result.counts.duplicates!==54 || result.counts.assessed!==54 ||
-      !Bun.deepEquals(records.map(r=>r.latest),expected.flat()) || records.some(r=>r.prior.length))
+      !Bun.deepEquals(records.map(r=>r.latest),expected.flat()) || records.some(r=>r.prior.length || r.annotations))
     throw Error("Incorrect packaged annotation import")
-  return {messages:wrappers.map(([,id])=>Number(id)), sessions,
+  const approved = requests.length
+  await run("history",{...scope,selectionConsent:true})
+  const paired = recognitionInputs(approved, expected)
+  const expectedPairs = wrappers.flatMap(([, , message]) => {
+    const rows: {annotation:string; text:string}[] = JSON.parse(message!.split("\n").find(line => line.startsWith("[{"))!)
+    return [...rows.map(r => [{comment:r.annotation.trim(),assistantSelection:r.text}]), undefined]
+  })
+  if (!Bun.deepEquals(paired.map(r => r.latest),expected.flat()) ||
+      !Bun.deepEquals(paired.map(r => r.annotations),expectedPairs))
+    throw Error("Missing or misattributed selected answer")
+  return {messages:wrappers.map(([,id])=>Number(id)), sessions, paired:paired.filter(r=>r.annotations).length,
     combinedCharacters:expected.map(fields=>fields.join("\n").length),
     fields:expected.map(fields=>fields.length), ...result.counts}
 }
@@ -294,7 +314,7 @@ async function splitComments() {
   await Bun.write(file,rows.map(row=>JSON.stringify(row)).join("\n"))
   const index = requests.length
   const result = JSON.parse(await run("history",{consent:true,contextConsent:true,repository:dir,files:[file],from:stamp(0),until:stamp(60)}))
-  const sent = requests.slice(index).map(s => JSON.parse(s.split("\n")[1]!))
+  const sent = recognitionInputs(index, [[comment, "Use the local project.", request]])
   if (!Bun.deepEquals(sent.map(r=>r.latest),["Earlier unrelated task",comment,"Use the local project.",request,
       "Next task","Do not commit this change.","Unrelated task","Describe the old setup.",comment+"\n"+request]) ||
       !Bun.deepEquals(sent.map(r=>r.prior),[[],[],[],[],[{kind:"prompt",text:request}],[],[],[],[]]))

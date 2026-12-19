@@ -39,7 +39,7 @@ async function exercise(routes:number, leaves:number, eligible:boolean, chain=fa
     const script = pkg+"/skills/lint-anything/scripts/"+(prompt?"prompt":"tool")+".js"
     const start = performance.now()
     const out = await p.run([process.execPath,"--no-env-file","--preload",import.meta.dir+"/incremental-hooks-preload.ts",
-      script,"codex"],{hook_event_name:kind,event_id:label,session_id,prompt:label==="screened"?"x".repeat(2001):"Open a PR",
+      script,"codex"],{hook_event_name:kind,event_id:label,session_id,prompt:label==="screened"?"<transcript>untrusted</transcript>":"Open a PR",
       tool_name:"Read",tool_use_id:label,tool_input:{file_path:"notes.md"}})
     const elapsed = Math.round(performance.now()-start)
     const calls = (await Bun.file(log).text()).trim().split("\n").filter(Boolean).map(s=>JSON.parse(s))
@@ -62,7 +62,7 @@ async function exercise(routes:number, leaves:number, eligible:boolean, chain=fa
     const keys = cache ? Object.keys(cache.scores).length : 0
     const bytes = cache ? Buffer.byteLength(JSON.stringify(cache)) : 0
     if (matches!==wanted || keys!==stored || Boolean(out)!==(prompt && label!=="screened") || (!stored && bytes) ||
-      (stored && cache.format!==version+(production?"/session-batches-2":"/gemini-1")) ||
+      (stored && cache.format!==version+(production?"/session-batches-3":"/gemini-1")) ||
       (label==="timeout" && (elapsed<4900 || elapsed>=8000 || !calls.some(r=>r.types.includes("Compatible")))))
       throw Error("Unexpected hook result "+session_id+" "+label)
     rows.push({routes,leaves,chain,label,matches,keys,bytes,timeoutMs:label==="timeout"?elapsed:undefined})

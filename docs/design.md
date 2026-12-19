@@ -1223,6 +1223,62 @@ The [dashboard](../README.md#decision-traces) connects impact counts to tasks. A
 
 > The qualification I'd preserve is that skills containing executable tooling and specialized assets still provide capabilities beyond learned instructions. Replacing the manually maintained *knowledge* within skills is a compelling and testable ambition.
 
+## Development feedback · December 19, 2026
+
+Follow-up to the original session. These selections and responses record the requested direction. The measurements and implementation choices appear separately in the [evidence report](../evals/session/evidence/README.md), [regression evaluation](../evals/session/regression/README.md) and [repository rule study](../evals/session/authoring-tree/evaluation/README.md).
+
+**Codex**
+
+> Annotations lose context. Our current integration retains your annotation comment but discards the selected passage. Consequently, “how do we implement this?” loses its connection to the five methodological improvements you highlighted.
+
+**User**
+
+> this is an important thing to fix. annotations are a huge part of how I provide feedback
+
+**Codex**
+
+> Long responses escape enforcement. My previous response contained 5,362 characters. Our runtime rejects response evidence exceeding 2,000 characters. I reproduced this behavior offline.
+
+**User**
+
+> why? what other arbitrary limits do we have? we need to find the absolute boundaries before we impose arbitrary limits like this
+
+**Codex**
+
+> 1. Teach lint-anything how to conduct rigorous evaluations.
+
+**User**
+
+> yes, absolutely. and there MUST be prior art on this we can research and find online on arXiv, github, anthropic blog, openAI blog, google AI blog, xAI blog, etc.
+
+**Codex**
+
+> 2. Establish a permanent executable regression evaluation.
+
+**User**
+
+> yes, another obviously good idea
+
+**Codex**
+
+> My recommendation
+>
+> Let's make lint-anything's own development the flagship demonstration of autonomous learning.
+
+**User**
+
+> I agree, let's do it
+
+**Codex**
+
+> I'd prioritize enabling hooks and trace capture in our development worktrees, fixing the evidence limitations, implementing the permanent regression evaluation, and teaching the system our evaluation methodology through its own rules.
+
+**User**
+
+> agreed. Do this.
+
+> agreed, let's do it
+
 ## Original implementation sequence
 
 **[Message 8 Codex](design-session.md#message-8-codex)**

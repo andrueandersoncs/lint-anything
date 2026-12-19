@@ -1,5 +1,5 @@
 import { el, icon } from "./dom.js"
-import { button, choice, count, empty, grouped, heading, hosts, labels, learningTitle, muted, pair, search } from "./trace-dom.js"
+import { button, choice, count, empty, expand, grouped, heading, hosts, labels, learningTitle, muted, pair, search } from "./trace-dom.js"
 
 const localDate = new Intl.DateTimeFormat(undefined, { dateStyle: "long" })
 const localTime = new Intl.DateTimeFormat(undefined, { timeStyle: "short" })
@@ -258,6 +258,12 @@ export function transcript(records, notes, inspect, focus, matches = [], locate)
     const content = el("div", "tr-utterance", el("div", "tr-person", title, link))
     if (text) content.append(el("div", "tr-text", text))
     else if (e.kind === "prompt" || e.kind === "stop") content.append(muted("Message unavailable"))
+    const selections = e.event?.annotations
+    if (selections?.length) content.append(expand(
+      selections.length === 1 ? "Selected assistant passage" : "Selected assistant passages",
+      () => el("div", "tr-stack", ...selections.map(({ assistantSelection, comment }) =>
+        el("div", "tr-stack", el("blockquote", "tr-text", assistantSelection),
+          comment ? el("strong", "tr-text", comment) : "")))))
     const item = el("article", "tr-message tr-" + (compact ? "operation" : e.kind),
       content, activity(e, inspect, records))
     if (annotated.has(e.id)) item.append(button([icon("flag"), "View annotations"], () =>

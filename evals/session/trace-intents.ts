@@ -199,6 +199,17 @@ try {
   const skipped = (await api(undefined,"/traces?session="+gap.session)).events.at(-1)!
   check(skipped.incomplete && skipped.graph?.some(g => g.id.startsWith("@selector:") && g.source === "unavailable")
     && priorChecks === await count(), "An incomplete operation allowed a selector to run")
+  const selection = "We can check the time zone on the winter solstice."
+  const annotation = "Please verify that too."
+  await prompt("reference","<response-annotations>"+JSON.stringify([{text:selection,annotation}])+"</response-annotations>")
+  const ref = (await api()).events.at(-1)!
+  const shown = (await api(undefined,"/traces?session="+ref.session)).events.at(-1)!
+  const found = await api<{ids:string[]}>({action:"search",query:"winter solstice"})
+  check(found.ids.includes(ref.id) && shown.event?.text===annotation &&
+    Bun.deepEquals(shown.event.annotations,[{comment:annotation,assistantSelection:selection}]),
+    "Selected passage unavailable or merged with human feedback")
+  const repeated = await api<Replay>({action:"replay",session:ref.session,eventIds:[ref.id],mode:"offline",traversal:"both"})
+  check(repeated.pairs[0]==="same" && repeated.events[0]?.changed===false, "Annotation changed in replay")
   console.log({selectorCases, reusedPairRejected:true, freshPairActivated:true, routes, ran, replay:replay.pairs,
     intervention:row.original.decisions.at(-1)!.verdict, exampleFormats:3, conflicts:2, recheckThresholds:2,
     changedItems:pair.itemChanges.length, unresolvedOperationSkipped:true})

@@ -1,5 +1,5 @@
 import { Effect } from "effect"
-import { DecisionModel } from "../src/decision-model.ts"
+import { DecisionModel, planSessionRequests, requestPlanner } from "../src/decision-model.ts"
 import { recent } from "./transcript.ts"
 import { detect, type Detection } from "./detect.ts"
 import { candidateSummaries, expireCandidates } from "./catalog.ts"
@@ -48,12 +48,14 @@ async function prompt({ event, session, transcript, start }: Hook) {
   if (event?.kind === "prompt" && event.text) {
     const context = {
       prompt: event.text,
+      annotations: event.annotations,
       recent: await recent(transcript, session).catch(() => ""),
       candidates: screened(await candidateSummaries()),
       policies: screened(await policySummaries())
     }
     const result = await Effect.runPromise(
-      detect(context).pipe(Effect.provide(DecisionModel.layer()), Effect.timeout("5 seconds"))
+      detect(context).pipe(Effect.provideService(requestPlanner, planSessionRequests),
+        Effect.provide(DecisionModel.layer()), Effect.timeout("5 seconds"))
     )
     trace("learning", { family: "artifact", action: result?.action ?? "unavailable",
       rule: result?.candidate, probabilities: result?.probabilities })

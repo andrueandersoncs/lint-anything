@@ -39,7 +39,7 @@ With both practices already recorded, the repeated request scored 0.129 for nove
 
 The [first ledger](live-practice-transfer.json) retains the earlier package and runner fingerprints. Its exact replay used that package before the revision. The current [runner](live-practice-transfer.ts) replays the revision on the installed helpers. The package digest can change when the package is rebuilt. The request digests, scores consumed and observations must still agree.
 
-With dependencies installed, run the following at the repository root. The offline replay matched all 38 requests and all recorded observations under Bun 1.4.4, version 0.12.0.
+With dependencies installed, run the following at the repository root of commit `50b3ac5`. The offline replay matched all 38 requests and all recorded observations under Bun 1.4.4, version 0.12.0. The [December 19 recheck](codex-annotations.md) found that the indexed overlap comparison introduced in `08a8adc` falls outside this ledger.
 
 ```sh
 bun run build
@@ -48,3 +48,7 @@ bun --no-env-file evals/session/live-practice-transfer.ts replay
 ```
 
 For an authorized repeat, use a disposable checkout with the revision ledger absent. Configure `GEMINI_API_KEY` and run `bun evals/session/live-practice-transfer.ts live`. Only the parent runner contacts the provider. The child hooks use a temporary home and a loopback decision endpoint. Both ledgers contain digests, probabilities, usage and outcome categories. They exclude provider credentials, hook receipts and original messages.
+
+## December 19 remeasurement
+
+The [current ledger](live-practice-transfer.current.json) uses the same frozen inputs, now including the indexed overlap requests. Gemini Decision 2 answered 38 requests using 19,191 input tokens. No expected stage was missed. The two practices became eligible after independent sessions, the unsupported cost estimate was rejected, and the subsequent greeting and spelling request stayed quiet. The installed offline replay matched all observations. The runner now reads this ledger. The revision ledger remains unchanged for use with commit `50b3ac5`. The proposals here are synthetic and remain inactive.

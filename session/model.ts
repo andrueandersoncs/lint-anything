@@ -1,15 +1,16 @@
 import { Effect, Result } from "effect"
-import { DecisionModel, planRequests, type Model, type Question } from "../src/decision-model.ts"
+import { DecisionModel, planSessionRequests, requestPlanner, type Model, type Question } from "../src/decision-model.ts"
 
 export type Ask = {
   (state: string, questions: readonly Question[]): Promise<(number | undefined)[]>
   model?: Pick<Model, "format" | "model">
+  onOversize?: () => void
 }
 
 // Check the complete provider request, including escaping and question text.
 // Splitting questions alone cannot help if the shared evidence is too large.
 export function fits(ask: Ask, state: string, questions: readonly Question[]) {
-  const plan = planRequests(state, questions, ask.model)
+  const plan = planSessionRequests(state, questions, ask.model)
   return !plan.oversized.length && plan.requests.length === 1
 }
 
@@ -46,7 +47,13 @@ export function withModel<T>(run: (ask: Ask, modelKey: string) => Promise<T>, ti
         const ask: Ask = async (state, questions) => {
           signal.throwIfAborted()
           const cancel = questionDeadline ? AbortSignal.any([signal, questionDeadline]) : signal
-          const answers = await Effect.runPromise(model.ask("session", state, questions), { signal: cancel })
+          const answers = await Effect.runPromise(model.ask("session", state, questions).pipe(
+            Effect.provideService(requestPlanner, planSessionRequests),
+            Effect.tapError(error => Effect.sync(() => {
+              if (error.overContext) ask.onOversize?.()
+            }))
+          ), { signal: cancel })
+          if (answers.some(a => Result.isFailure(a) && a.failure._tag === "RequestTooLarge")) ask.onOversize?.()
           return answers.map(answer => Result.isSuccess(answer) ? answer.success : undefined)
         }
         ask.model = { model: model.target.model, format: model.target.format }

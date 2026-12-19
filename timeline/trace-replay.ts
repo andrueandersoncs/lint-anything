@@ -12,7 +12,7 @@ import { advance, consumePending, restoreIntervention, type State } from "../ses
 import type { Decision, Event, Reply, Rule } from "../session/types.ts"
 import {
   configuredModel, configuredSecondaryTarget, configuredTarget, DecisionModel, endpointTarget,
-  planRequests, type Question, type Target
+  planRequests, planSessionRequests, requestPlanner, type Question, type Target
 } from "../src/decision-model.ts"
 import type { ModelTrace } from "../src/model-trace.ts"
 import { defaultThreshold, reviewFloor, verdictOf, type Finding } from "../src/lint.ts"
@@ -306,7 +306,7 @@ function answers(record: TraceEvent, model: string, previous: Answers) {
 const elapsed = (start: number) => Math.round((performance.now() - start) * 100) / 100
 const blank = (): State => ({ events: [], seen: [], active: [] })
 
-type Run = { model: string; cascade: boolean; ask: Ask; shared?: Answers }
+type Run = { model: string; cascade: boolean; ask: Score; shared?: Answers }
 
 async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, signal?: AbortSignal, online?: Run) {
   const events: Comparison[] = []
@@ -456,7 +456,7 @@ async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, 
         batch.status = "shared"
       } else if (online && !capped) {
         try {
-          const values = await online.ask(input, qs)
+          const values = await online.ask(input, qs, project)
           batch.scores = values.map(p => p ?? null)
           batch.status = "live"
         } catch (e) {
@@ -569,12 +569,15 @@ export async function replayTrace(records: TraceEvent[], input: unknown, signal?
     const result = yield* Effect.tryPromise({
       try: async (scope) => experiment(records, plan, scope, {
         model: hash(api.target.cacheKey), cascade: !!secondary,
-        ask: async (state, questions) => {
+        ask: async (state, questions, project) => {
           scope.throwIfAborted()
-          const size = models.reduce((n, m) => n + planRequests(state, questions, m).requests.length, 0)
+          const planner = project === undefined ? planSessionRequests : planRequests
+          const size = models.reduce((n, m) => n + planner(state, questions, m).requests.length, 0)
           if (size > remaining) throw new RequestLimit()
           remaining -= size
-          const answers = await Effect.runPromise(api.ask("replay", state, questions), { signal: scope })
+          const answers = await Effect.runPromise(api.ask("replay", state, questions).pipe(
+            Effect.provideService(requestPlanner, planner)
+          ), { signal: scope })
           return answers.map(a => Result.isSuccess(a) ? a.success : undefined)
         }
       }),

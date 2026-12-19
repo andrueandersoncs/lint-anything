@@ -4,7 +4,7 @@ import { realpathSync } from "node:fs"
 import { lstat } from "node:fs/promises"
 import { isAbsolute, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
-import { codexAnnotations, codexEnvelope, codexFields, screened } from "./privacy.ts"
+import { codexEnvelope, codexPrompt } from "./privacy.ts"
 import { hash } from "./rules.ts"
 import { skill } from "../timeline/hook-settings.ts"
 import type { Hook, Host, Reply } from "./types.ts"
@@ -205,11 +205,9 @@ export function normalize(raw: any, host: Host): Hook | undefined {
     if (host === "codex" && (codexEnvelope.test(text) || text.includes("<response-annotations>"))) {
       // Wrapped fields have no verified link to the preceding exchange.
       // Screen the entire human turn before deduplication or learning.
-      const fields = codexEnvelope.test(text) ? codexFields(text) : codexAnnotations(text)?.fields
-      const human = fields?.filter(Boolean).join("\n")
-      return { ...hook, annotated: true, transcript: undefined, event: screened(human, 2000) &&
-        fields?.every(field => !field || screened(field, 2000))
-        ? { kind: "prompt", text: human } : { kind: "prompt", incomplete: true } }
+      const prompt = codexPrompt(text)
+      return { ...hook, annotated: true, transcript: undefined, event: prompt
+        ? { kind: "prompt", ...prompt } : { kind: "prompt", incomplete: true } }
     }
     if (ag && raw.invocationNum !== 0)
       return Number.isInteger(raw.invocationNum) && raw.invocationNum > 0

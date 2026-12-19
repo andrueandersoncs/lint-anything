@@ -3,6 +3,7 @@
 import { trace, tracing, withTrace } from "../src/trace-scope.ts"
 import type { ModelTrace } from "../src/model-trace.ts"
 import type { Reply } from "../session/types.ts"
+import { maxTraceBytes } from "./trace-size.ts"
 import { beginTrace, discardTrace, storeTrace } from "./trace-store.ts"
 import { modelHealth } from "./trace-health.ts"
 import { redactViewer } from "./privacy.ts"
@@ -109,7 +110,7 @@ function finish(event: TraceEvent, epoch: string) {
   Object.assign(event, summary, { versions: versions ?? summary.versions })
   const details = JSON.stringify(event, privateFields)
   const brief = JSON.parse(JSON.stringify(summary, privateFields)) as TraceSummary
-  if (Buffer.byteLength(details) > 16*1024*1024) {
+  if (Buffer.byteLength(details) > maxTraceBytes) {
     brief.incomplete = true
     brief.skipped = "Event detail exceeded 16 MiB"
     storeTrace(brief,JSON.stringify({ ...brief, steps: [] }),epoch)

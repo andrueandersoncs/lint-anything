@@ -2,7 +2,8 @@ import { withCache } from "../timeline/private-cache.ts"
 import type { Observation } from "../timeline/sessions.ts"
 import { incomplete } from "./engine.ts"
 import { selectGuidance } from "./guidance.ts"
-import { safeText } from "./privacy.ts"
+import { safeText, visibleText } from "./privacy.ts"
+import { maxTraceBytes } from "../timeline/trace-size.ts"
 import { hash, validate } from "./rules.ts"
 import type { Event, Hook, Rule } from "./types.ts"
 
@@ -30,6 +31,7 @@ export interface State {
   canceled?: boolean
   stopped?: boolean
   continued?: boolean
+  restartOnPrompt?: boolean
 }
 
 export interface Delivery {
@@ -43,7 +45,9 @@ export interface Delivery {
 
 export function clean(event: Event): Event {
   const { text, tool, call } = event
-  if ((text && (!safeText(text) || text.length > 2000)) || (tool && !safeText(tool))) {
+  // A visible reply can include Markdown examples. Only a human field
+  // can initiate learning, and it still has the stricter quotation checks.
+  if ((text && !(event.kind === "stop" ? visibleText(text) : safeText(text))) || (tool && !safeText(tool))) {
     return { kind: event.kind, incomplete: true }
   }
   return { ...event, call: call && hash(call) }
@@ -54,10 +58,11 @@ export function clean(event: Event): Event {
 // Drop unusable history at the next prompt so gaps cannot disable all turns.
 export function advance(state: State, event: Event) {
   if (event.kind === "prompt") {
-    if (!event.text || state.canceled || incomplete(state.events)) {
+    if (!event.text || state.canceled || state.restartOnPrompt || incomplete(state.events)) {
       state.events = []
       state.active = []
     }
+    delete state.restartOnPrompt
     state.canceled = state.stopped = state.continued = false
   }
   const { events } = state
@@ -80,14 +85,13 @@ export function advance(state: State, event: Event) {
     event.incomplete = true
   }
   events.push(event)
-  // Never pretend a truncated sequence is complete. The next prompt can restart.
-  while (events.length > 48 || JSON.stringify(events).length > 12000) {
-    if (events.length === 1) {
-      events[0] = {kind:event.kind, incomplete:true}
-      break
-    }
-    events.splice(1, 1)
-    events[0]!.incomplete = true
+  // Retain the entire ordered prefix. The model adapter, after projecting
+  // each rule's actual inputs, decides whether a question can be sent.
+  // Bound local storage by the size of one replayable event. On overflow
+  // preserve no partial history that could pass for a complete session.
+  if (Buffer.byteLength(JSON.stringify(events)) > maxTraceBytes) {
+    state.events = [{ kind: event.kind, incomplete: true }]
+    state.active = []
   }
 }
 
@@ -151,11 +155,12 @@ export function receive(hook: Hook) {
         (different || stop && !turn && !hook.id)) {
       state = { ...fresh(), seen: state.seen }
     }
-    const fallback = prompt ? [turn ? "" : revision, event.text] :
+    const fallback = prompt ? [turn ? "" : revision, event.text, ...(event.annotations ? [event.annotations] : [])] :
       stop ? [state.prompt ?? turn ?? revision, !!hook.followUp] : event.call ?? revision
     const id = hash(JSON.stringify([session, turn, event.kind, hook.id ?? fallback]))
     const duplicate = state.seen.includes(id) || (prompt && !hook.id && !turn &&
-      state.events.at(-1)?.kind === "prompt" && state.events.at(-1)?.text === event.text)
+      state.events.at(-1)?.kind === "prompt" && state.events.at(-1)?.text === event.text &&
+      Bun.deepEquals(state.events.at(-1)?.annotations, event.annotations))
     if (duplicate || (!prompt && (state.canceled || (turn && state.turn && turn !== state.turn)))) {
       const denied = event.kind === "request" && state.events.some(e => e.call === event.call && e.denied)
       return { skip: true, denied } as const
@@ -170,7 +175,7 @@ export function receive(hook: Hook) {
     if (prompt) {
       if (state.startSignals?.length) event.signals = state.startSignals
       delete state.startSignals
-      if (!hook.annotated) prior = state.events.slice(-5)
+      if (!hook.annotated && !state.restartOnPrompt) prior = state.events.slice(-5)
       state.turn = turn
       state.prompt = id
     } else {

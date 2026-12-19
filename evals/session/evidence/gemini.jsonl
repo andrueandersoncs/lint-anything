@@ -1,0 +1,10 @@
+{"provider":"gemini-decision-2","length":5362,"pairs":0,"retained":true,"blocked":true,"verdict":"violation","incomplete":false,"requests":1,"tokens":1203}
+{"provider":"gemini-decision-2","length":5362,"pairs":0,"retained":true,"blocked":false,"verdict":"pass","incomplete":false,"requests":1,"tokens":1202}
+{"provider":"gemini-decision-2","completePrior":true}
+{"provider":"gemini-decision-2","length":80000,"pairs":0,"retained":true,"blocked":true,"verdict":"violation","incomplete":false,"requests":1,"tokens":13642}
+{"provider":"gemini-decision-2","length":80000,"pairs":0,"retained":true,"blocked":false,"verdict":"pass","incomplete":false,"requests":1,"tokens":13642}
+{"provider":"gemini-decision-2","length":1315037,"incomplete":true,"errors":["failed","StatusCodeError"],"recovered":true}
+{"provider":"gemini-decision-2","case":0,"expected":true,"delivered":true,"paired":true,"incomplete":false,"requests":3,"tokens":2328}
+{"provider":"gemini-decision-2","case":1,"expected":false,"delivered":false,"paired":true,"incomplete":false,"requests":3,"tokens":2325}
+{"provider":"gemini-decision-2","case":2,"expected":false,"delivered":false,"paired":true,"incomplete":false,"requests":3,"tokens":2370}
+{"provider":"gemini-decision-2","veto":true,"excluded":3,"assessed":0}

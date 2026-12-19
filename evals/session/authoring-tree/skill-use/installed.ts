@@ -1,6 +1,6 @@
-import {pkg,project} from "../../hosts-project.ts"
-import {recorded} from "../decision.ts"
-import {loadRules} from "../../../../session/rules.ts"
+import {pkg} from "../../hosts-project.ts"
+import {checkout} from "../evaluation/transport.ts"
+import {baseline} from "../evaluation/baseline.ts"
 import {Suite,type Trace} from "../../../../session/learning-store.ts"
 import {verifyFresh} from "../../../../session/replay.ts"
 import {Schema} from "effect"
@@ -9,8 +9,8 @@ import {controls as first} from "./cases.ts"
 import {controls as second} from "./confirmation.ts"
 import {controls as third} from "./operations.ts"
 
-const rules=await loadRules(), ask=await recorded("skill-use/installed")
-const p=await project("codex",undefined,ask)
+const rules=await baseline()
+const p=await checkout(rules, ["skill-use/installed"], "peer-adapter")
 try {
   await Bun.file(p.path(".lint-anything/session/ready.md")).delete()
   await p.setup()

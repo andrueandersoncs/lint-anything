@@ -1,10 +1,14 @@
 export type Host = "codex" | "claude" | "antigravity"
 export type Kind = "prompt" | "request" | "result" | "stop"
+// Only the human fields contribute to text. A selection is a quotation
+// attached to the prompt, never a separate event in the session.
+export type Annotation = { comment?: string; assistantSelection: string }
 export interface Event {
   kind: Kind
   // Normalized facts from the hook or a completed helper. Never tool output.
   signals?: readonly string[]
   text?: string  // user request, visible final response, or bounded operation description
+  annotations?: readonly Annotation[]
   tool?: string
   call?: string  // opaque correlation ID
   success?: boolean

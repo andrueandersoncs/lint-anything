@@ -16,7 +16,7 @@ const url = "https://generativelanguage.googleapis.com/v1beta/decisions"
 const sha = (s: string | ArrayBuffer) => new Bun.CryptoHasher("sha256").update(s).digest("hex")
 const archive = Bun.file("andrueandersoncs-lint-anything-" + version + ".tgz")
 const archiveId = sha(await archive.arrayBuffer())
-const file = Bun.file(import.meta.dir + "/live-practice-transfer.revision.json")
+const file = Bun.file(import.meta.dir + "/live-practice-transfer.current.json")
 if (live && await file.exists()) throw Error("Preserve the recorded attempt")
 
 const when = "When presenting the findings of an investigation."

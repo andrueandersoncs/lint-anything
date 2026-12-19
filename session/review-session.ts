@@ -89,7 +89,8 @@ async function record(input: typeof Record.Type) {
   // Check the short paraphrase against the actual message while it is still
   // available locally. Only the paraphrase survives in shared files.
   if (lead.origin === "live" && lead.principle) await verifyObservation(lead)
-  else await checkFeedbackScope(old?.principle ?? principle, [feedbackEvidence(lead)], (old?.principle ?? principle) + " " + scope)
+  else await withModel(ask => checkFeedbackScope(old?.principle ?? principle, [feedbackEvidence(lead)],
+    (old?.principle ?? principle) + " " + scope, ask))
   const p: Proposal = {
     principle: old?.principle ?? principle,
     ...(old?.procedural || lead.principle || lead.procedural ? { procedural: true } : {}),

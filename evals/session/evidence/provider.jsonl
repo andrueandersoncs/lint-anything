@@ -1,0 +1,7 @@
+{"model":"gemini-decision-2","words":10,"count":1,"bytes":276,"status":200,"tokens":93,"answers":1,"elapsedMs":242}
+{"model":"gemini-decision-2","words":10010,"count":1,"bytes":50276,"status":200,"tokens":10093,"answers":1,"elapsedMs":442}
+{"model":"gemini-decision-2","words":262061,"count":1,"bytes":1310531,"status":400,"answers":0,"elapsedMs":340,"error":"The input token count exceeds the maximum number of tokens allowed (262144); input token count: 262146."}
+{"model":"gemini-decision-2","words":262059,"count":1,"bytes":1310521,"status":200,"tokens":262142,"answers":1,"elapsedMs":3543}
+{"model":"gemini-decision-2","words":262060,"count":1,"bytes":1310526,"status":400,"answers":0,"elapsedMs":349,"error":"The input token count exceeds the maximum number of tokens allowed (262144); input token count: 262145."}
+{"model":"gemini-decision-2","words":10,"count":1000,"bytes":168000,"status":200,"tokens":54039,"answers":1000,"elapsedMs":1116}
+{"model":"gemini-decision-2","words":10,"count":1001,"bytes":168169,"status":400,"answers":0,"elapsedMs":238,"error":"* CreateDecisionRequest.questions: must have between 1 and 1000 questions\n"}

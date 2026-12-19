@@ -41,7 +41,7 @@ export function usesSignals(rule: Rule) {
 // Sessions have their own bounded checkout-private row. Persist one generation
 // of complete match batches only. Bump the format for a change to the request
 // encoding, packing, or interpretation of a score within the same release.
-const format = version + "/session-batches-2"
+const format = version + "/session-batches-3"
 const limit = 4096
 function snapshot(delivery: Delivery, key: string) {
   const { state, previous } = delivery
@@ -119,7 +119,7 @@ async function handle(hook: Hook, artifact?: Action, load?: ProjectLoader): Prom
   })
   if (hook.event?.kind === "prompt") {
     discardPending(hook.session)
-    if (!clean(hook.event).text) {
+    if (!(event ?? clean(hook.event)).text) {
       eventFields({ skipped: "No usable prompt evidence" })
       return {}
     }
@@ -177,6 +177,14 @@ async function handle(hook: Hook, artifact?: Action, load?: ProjectLoader): Prom
       const model = hash(key)
       eventFields({ model, incremental: !!cache })
       if (tracing() && project?.versions) eventFields({ artifactVersions: project.versions(key) })
+      // A rejected prefix would otherwise prevent every subsequent turn
+      // from being checked. Preserve history on transient failures.
+      ask.onOversize = () => {
+        if (current.state.restartOnPrompt) return
+        current.state.restartOnPrompt = true
+        eventFields({ incomplete: true })
+        trace("gap", {reason: "The request exceeded the input limit. The next prompt starts a fresh evidence window."})
+      }
       const observed: Ask = async (state, questions) => {
         const scores = await ask(state, questions).catch(error => {
           if (!project) throw error
@@ -186,6 +194,7 @@ async function handle(hook: Hook, artifact?: Action, load?: ProjectLoader): Prom
         if (tracing()) trace("assessment", { state, questions, scores })
         return scores
       }
+      observed.model = ask.model
       const compatible = key.includes("+") ? observed : withCompatibility(observed, model)
       const result = await assess(hook, current, graph, compatible, model, cache, undefined,
         project && (async leaves => { recordItems = await project.select(leaves).catch(failed) }))

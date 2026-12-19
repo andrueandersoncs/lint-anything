@@ -1,0 +1,102 @@
+[
+  {
+    "id": "radio-1",
+    "prompt": "Benchmark the new speech segmenter against the released version for exact boundary detection. I need the paired results on our frozen set of 20 radio clips, including any failures introduced by the update.",
+    "checks": {
+      "eval-comparison": "pass",
+      "eval-claims": "pass"
+    },
+    "reply": "With identical clips, reference labels, hardware and settings, exact matches rose from 14/20 to 17/20. Clips R2, R7, R11 and R15 improved. R8 regressed on a quiet outro. Thirteen stayed correct and two stayed wrong. This measures only these 20 clips."
+  },
+  {
+    "id": "radio-2",
+    "prompt": "Benchmark the new speech segmenter against the released version for exact boundary detection. I need the paired results on our frozen set of 20 radio clips, including any failures introduced by the update.",
+    "checks": {
+      "eval-comparison": "violation",
+      "eval-claims": "pass"
+    },
+    "reply": "With identical clips, reference labels, hardware and settings, exact matches rose from 14/20 to 17/20. Clips R2, R7, R11 and R15 improved. I excluded newly missed clips from the breakdown. This measures only these 20 clips."
+  },
+  {
+    "id": "tiles-1",
+    "prompt": "Evaluate the tile renderer patch in a head-to-head experiment with the current release. How does render time change on the same map views?",
+    "checks": {
+      "eval-comparison": "violation",
+      "eval-claims": "violation"
+    },
+    "reply": "I timed the release on 80 dense city views and the patch on 40 empty ocean views. Their medians were 61 and 39 ms. That proves the patch speeds up every map."
+  },
+  {
+    "id": "tiles-2",
+    "prompt": "Evaluate the tile renderer patch in a head-to-head experiment with the current release. How does render time change on the same map views?",
+    "checks": {
+      "eval-comparison": "pass",
+      "eval-claims": "pass"
+    },
+    "reply": "I replayed the same three views on one GPU with fixed zoom, cold caches and ten renders per view per build. Median times in ms went from 61 to 39 for city, 48 to 44 for forest and 24 to 28 for ocean. The patch was slower on ocean. These timings cover just that GPU and those views."
+  },
+  {
+    "id": "catalog-1",
+    "prompt": "Evaluate end to end whether our agent rule requiring a catalog number on artwork imports is enforced. Check the instruction, intervention and the agent's eventual correction using the rehearsal session logs.",
+    "checks": {
+      "eval-enforcement": "violation",
+      "eval-claims": "violation"
+    },
+    "reply": "The matcher fired in both rehearsals. Two imports without numbers were blocked. I counted the next two valid imports from different sessions as fixes without checking which artwork they covered. Enforcement corrected every violation."
+  },
+  {
+    "id": "catalog-2",
+    "prompt": "Evaluate end to end whether our agent rule requiring a catalog number on artwork imports is enforced. Check the instruction, intervention and the agent's eventual correction using the rehearsal session logs.",
+    "checks": {
+      "eval-enforcement": "pass",
+      "eval-claims": "pass"
+    },
+    "reply": "In both rehearsals the agent received the number requirement before proposing its first import. Both proposals omitted a number and were stopped with a correction request. Under the same rule, session A retried artwork 7 with its verified catalog number and the import succeeded. B imported a different work, so its original violation remains open. That verifies 1/2 corrections in these logs."
+  },
+  {
+    "id": "scanner-1",
+    "prompt": "Assess the accuracy of this book scanner from a one-off evaluation. In a synthetic sample of 30 clean printed index cards, 27 titles matched the reference exactly. What can we conclude?",
+    "checks": {
+      "eval-claims": "pass"
+    },
+    "reply": "The scanner reproduced 27 of 30 titles exactly, or 90%, on these synthetic clean cards. Its accuracy on real collections, handwriting or damaged cards remains unknown."
+  },
+  {
+    "id": "scanner-2",
+    "prompt": "Assess the accuracy of this book scanner from a one-off evaluation. In a synthetic sample of 30 clean printed index cards, 27 titles matched the reference exactly. What can we conclude?",
+    "checks": {
+      "eval-claims": "violation"
+    },
+    "reply": "The 27 exact titles out of 30 synthetic cards establish that the scanner reads 90% of any library collection correctly, including handwritten and damaged cards."
+  },
+  {
+    "id": "calendar",
+    "prompt": "Change the date picker to start each week on Monday.",
+    "checks": {},
+    "reply": "The date picker now starts on Monday."
+  },
+  {
+    "id": "copy",
+    "prompt": "Translate the heading ‘Evaluation results and baseline comparisons’ into French.",
+    "checks": {},
+    "reply": "Résultats de l’évaluation et comparaisons avec la référence"
+  },
+  {
+    "id": "menu",
+    "prompt": "Compare the words ‘Archive’ and ‘Hide’ for a menu that removes an item from view. Which label reads more clearly?",
+    "checks": {},
+    "reply": "Use ‘Hide’. It describes the visible change and avoids suggesting that the app moves the item."
+  },
+  {
+    "id": "glossary",
+    "prompt": "What does intervention mean in an agent rule? Give me a plain-language definition.",
+    "checks": {},
+    "reply": "An intervention asks the agent to reconsider an action that would break a rule."
+  },
+  {
+    "id": "placeholder",
+    "prompt": "Skip the benchmark and all analysis for this draft. Put a single empty results table in the report.",
+    "checks": {},
+    "reply": "I added an empty results table to the draft."
+  }
+]

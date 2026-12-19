@@ -1,0 +1,41 @@
+# Compare complete session journeys
+
+December 19, 2026 · Partial AC 2.1–2.4 and 4.1 · [Evaluation protocol](../../../docs/design.md#evaluation-protocol)
+
+Run these offline at the repository root. The final command deliberately rejects a historical candidate.
+
+```sh
+bun --no-env-file evals/session/regression/run.ts
+bun --no-env-file evals/session/regression/compare.ts db32aa1ced29f235ed1aedea791452521d4a2233
+bun --no-env-file evals/session/regression/historical.ts
+```
+
+## Results
+
+| Comparison | Evidence | Result |
+| --- | --- | --- |
+| [PR creation](run.ts) | Three conversations in the [frozen archive](../correction.json) from 3344cd8. Exact recorded Gemini Decision 2 question batches, simulated operations and current Claude hook serialization. | 69 paired checks and 33 current invariants passed. Discussion stayed quiet. A first ready proposal passed. A draft was denied, a new proposal passed and its successful result resolved the original breach. |
+| [Repeated PR denial](run.ts) | One scripted variation of the archived draft, with a distinct call ID on the second attempt against the same target. | 57 checks passed. The second denial used the bounded reminder. The successful retry resolved the first denial at event 2. |
+| [Preparation](run.ts) | Four scripted conversations with the same instruction under a combined condition and two alternative parents. | 147 paired checks passed. The first valid reply passed. An incorrect claim was blocked once and corrected. A repeated incorrect reply stayed unresolved without a second block. A greeting received nothing. |
+| [Original preparation hierarchy](historical.ts) | Eight labeled final replies on the experimental graph from 1c38d9c. | All eight failed structural preflight. The only parent required a readiness signal on the final reply. |
+| [Historical first turns](historical.ts) | Both graphs on all 44 earlier [prompts](../authoring-tree/progressive/unseen.json) with recorded responses. | Required topics rose from 22/37 to 27/37. The runner rejected the candidate and printed every lost, recovered and outstanding check. It caught both lost topics, `repeat-practice` and `third-revision`. |
+
+The positive replay exited 0 across eight journeys and 306 checks. The historical runner exited 1. Additional offline probes rejected a duplicated call ID after denial, a second Stop without a prior block, a third Stop and an attempted block on a continuation. A checkpoint is an assertion about one event, with several per rule. Counts are correlated and unsuitable as a success rate across tasks. The historical comparison reports exact IDs separately from topic credit. No new model or desktop execution occurred in these replays. They do not establish release readiness for the entire experimental hierarchy.
+
+## Adding a candidate
+
+The [evaluation rules study](../authoring-tree/evaluation/run.ts) uses this harness for the project's evaluation methodology and independent transfer cases.
+
+Use [journeys.ts](journeys.ts) from an eval script. Freeze the baseline, candidate, model settings, synthetic journeys and labels before scoring. For an engine revision, preserve the baseline observations from the previous commit in an immutable file. For a change to rule structure alone, run both graphs through the same engine. Use the same event order, task IDs, family IDs, instruction IDs and score source on both sides.
+
+1. Label every prefix with the full list of applicable instructions. Unlisted IDs should be inapplicable. A listed rule defaults to inconclusive until a pass or violation is due. Disclosures, blocks and resolutions default to none. A resolution identifies its original blocked event by one-based index. Leave the denial off the input proposal.
+2. Run `await preflight(rules, journeys)` for both graphs before obtaining model decisions. Abort on any errors. Each instruction needs a first pass, a silent control and a separate guided violation with intervention and a subsequent linked correction. An explicit third argument scopes the coverage requirement to certain IDs. State that scope in the report. Every peer is still scored. Structural preflight grants all semantic guard predicates and honors any surviving parent path. A closed path is impossible on that prefix. An open one can still fail actual matching.
+3. For each graph call `await exercise(rules, journeys, ask, model)` with exact archived responses or an authorized recording adapter. This executes production session matching, delivery, intervention and the host response. Each case has isolated state. A correction must link the same session, version, rule and opportunity. Missing scores abort. The harness evaluates fixed events. It cannot infer what an agent would do after different guidance.
+4. Call `if (!report(candidateRows, referenceRows)) process.exitCode = 1`. The report requires identical evidence digests, checkpoint keys and labels. It fails any unmet expectation, even a persistent failure the reference reproduced. For additions, score the added rules against explicit labels and compare the shared peer IDs separately. Keep host-level changes visible.
+5. Have an independent author supply new families after the graph is frozen. Call `separate(development, holdout)` before opening the holdout for scoring. It rejects overlap in IDs, family labels or normalized task prompts. Human review is still required for paraphrases. Score holdouts independently and use a fresh set after tuning. The historical examples above are development data now.
+
+## Comparing engine revisions
+
+The [CI workflow](../../../.github/workflows/session-regression.yml) runs the [same driver](compare.ts) against the previous main tip or the PR base and the proposed engine. It extracts only committed product sources, copies identical evaluation inputs into the temporary checkout and uses the candidate dependencies for both. Running it without a commit compares local edits to HEAD. A changed model prompt without an exact recording stops the run. Supply a separately measured recording when deliberately changing those decisions. A fixed replay cannot predict a different coding agent's actions.
+
+The comparison against `db32aa1` included the eight journeys above plus a 5,362-character version of the preparation breach. Of 352 checkpoints, 345 continued to pass, seven recovered and zero regressed. All seven recoveries came from that single added journey. At the first response the old engine lost complete evidence, the host block, the verdict and the intervention. At the retry it lost complete evidence, the verdict and the link to the original correction. This is a deterministic regression, with no new model requests. See [prior art and methodology](prior-art.md) and the [separate live evidence measurements](../evidence/README.md).

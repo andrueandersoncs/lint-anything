@@ -5,6 +5,7 @@ import { closeSync, lstatSync, mkdirSync, openSync } from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
 import { installedHooks, modelHealth } from "./trace-health.ts"
+import type { Annotation as Selection } from "../session/types.ts"
 import type { ModelTrace } from "../src/model-trace.ts"
 import type { Annotation, TraceEvent, TraceSummary } from "./trace-types.ts"
 
@@ -127,12 +128,15 @@ export function searchTraces(query: string): string[] {
   const term = query.trim().toLowerCase()
   if (!term) return []
   return access("read", db => {
-    const rows = db.query<{id: string; fields: string}, [number]>(`
+    const rows = db.query<{id: string; fields: string; selections: string | null}, [number]>(`
       SELECT id, json_extract(body,'$.title','$.event.text','$.event.tool',
-        '$.reply.guidance','$.reply.warning','$.reply.block') AS fields
+        '$.reply.guidance','$.reply.warning','$.reply.block') AS fields,
+        json_extract(body,'$.event.annotations') AS selections
         FROM events WHERE at>? ORDER BY at,rowid`).all(cutoff(config(db).days))
     return rows.filter(row => (JSON.parse(row.fields) as (string|null)[]).some(
-      value => value?.toLowerCase().includes(term))).map(row => row.id)
+      value => value?.toLowerCase().includes(term)) || row.selections &&
+      (JSON.parse(row.selections) as Selection[]).some(
+        a => a.assistantSelection.toLowerCase().includes(term))).map(row => row.id)
   }) ?? []
 }
 

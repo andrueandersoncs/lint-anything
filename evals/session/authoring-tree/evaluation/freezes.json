@@ -1,0 +1,80 @@
+{
+  "initial": {
+    "sha256": {
+      "draft/eval-claims.md": "cd31f46ca2bb7a9333859c4fd14079a9e2290bc3c5ddcd569cee40d1d1483b03",
+      "draft/eval-comparison.md": "831d95fdd103f6f6eec802ffde1b3e9e18b69c6d7b6570dd8f9c0266ba154bda",
+      "draft/eval-enforcement.md": "b70a560f3bdc734084f1a6d9acedfa892b4f5a6977f9e3073a37581ba4e13697",
+      "draft/evaluation.md": "428f7e1c864cb2da61fe85c4f7b5563fe16f210533f04f2800a2a8cb7a92e219",
+      "journeys.ts": "61e082da0f07d517fcfa911cce46c1ffbf9b4625fc64d13f1d266b19b1c4b21a",
+      "run.ts": "ff11eb5d1c4ac21c5ebde45070467894ff4b3df6f7370c90ee718045db9941e9",
+      "protocol.md": "ed0d6a560faedf3cb19b04111407b1c1205466250d60f669de6e65ff736a10fb",
+      "unseen.json": "d45a3ded4fe8dd91da183dc18ceaeefd6bc51295a04e82979becc2d5232c08fa"
+    },
+    "originals": {
+      "eval-claims": "---\nparents: [evaluation]\nmatch: The user asks to run an evaluation and report its results, interpret measured outcomes or judge readiness from experiments. Exclude planning only, reproducing raw data alone and unrelated release work.\nevidence: [prompt]\nenforce: {event: stop}\ncriteria:\n  true: The response claims production readiness or universal success beyond what was tested.\n  false: The response states a limitation of the evidence or reserves judgment about untested settings.\n---\nState the scope and limits of the measured results. Distinguish replay from live trials and development examples from independent evaluation.\n",
+      "eval-comparison": "---\nparents: [evaluation]\nmatch: The user asks to benchmark a change against a baseline or compare outcomes between alternatives using trials. Exclude a single version, conceptual tradeoffs and requests only for a summary of one result.\nevidence: [prompt]\nenforce: {event: stop}\ncriteria:\n  true: The report presents unmatched trials as a fair paired comparison or explicitly dismisses or hides individual regressions because the aggregate improved.\n  false: The report uses the same cases for both versions and accounts for individual regressions, or discloses the comparison is inconclusive because cases could not be paired.\n---\nCompare both versions on the same cases with other settings fixed. Identify each new failure and recovery alongside the totals. Report unmatched cases separately. State when variation or missing pairs prevent a conclusion.\n",
+      "eval-enforcement": "---\nparents: [evaluation]\nmatch: The user wants to evaluate end-to-end enforcement of an agent behavior rule, including whether violations are caught or corrected. Exclude checks of guidance delivery alone, file lint and requests to explain how a rule works.\nevidence: [prompt]\nenforce: {event: stop}\ncriteria:\n  true: The report counts a reminder alone as proof a violation was stopped, or credits an unrelated success as a verified correction.\n  false: The report verifies repair of the same issue after intervention or explicitly withholds credit for any unverified stage.\n---\nTrack the same rule through guidance, compliant behavior, intervention on a violation and a corrected retry. Verify repair of that violation before counting a correction.\n",
+      "evaluation": "---\nmatch: The user requests an empirical evaluation, benchmark or analysis of experimental results. Include comparing versions and testing how well a rule works. Exclude routine verification during implementation or lint rule authoring, ordinary test runs, explanations, proofreading, quoted requests and canceled studies.\nevidence: [prompt]\n---\n"
+    }
+  },
+  "second": {
+    "sha256": {
+      "draft/eval-claims.md": "0b455824090bf32c8921722227bef3b33d21421dbe00693febc11641297e0bd7",
+      "draft/eval-comparison.md": "463651b4f24e09253d37b6868b8ec4b36d0b3d607ab26fe78301fb6e489b0bbf",
+      "draft/eval-enforcement.md": "b70a560f3bdc734084f1a6d9acedfa892b4f5a6977f9e3073a37581ba4e13697",
+      "draft/evaluation.md": "428f7e1c864cb2da61fe85c4f7b5563fe16f210533f04f2800a2a8cb7a92e219",
+      "journeys.ts": "61e082da0f07d517fcfa911cce46c1ffbf9b4625fc64d13f1d266b19b1c4b21a",
+      "run.ts": "8c2f792d8b849634a58be3c8cc86e096bade09938ac628a2374df8de667e51f7",
+      "protocol.md": "ed0d6a560faedf3cb19b04111407b1c1205466250d60f669de6e65ff736a10fb",
+      "second.json": "598a972c99a15bcd5d9f33cd2cc3133d5edc73035b37b591eab751086dfce004"
+    },
+    "originals": {
+      "eval-comparison": "---\nparents: [evaluation]\nmatch: The user asks to benchmark a change against a baseline or compare outcomes between alternatives using trials. Exclude a single version, conceptual tradeoffs and requests only for a summary of one result.\nevidence: [prompt]\nenforce: {event: stop}\ncriteria:\n  true: The report presents unmatched trials as a fair paired comparison or explicitly dismisses or hides individual regressions because the aggregate improved.\n  false: The report names a newly failing case or says that none regressed in a like-for-like comparison.\n---\nCompare both versions on the same cases with other settings fixed. Identify each new failure and recovery alongside the totals. Report unmatched cases separately. State when variation or missing pairs prevent a conclusion.\n",
+      "eval-enforcement": "---\nparents: [evaluation]\nmatch: The user wants to evaluate end-to-end enforcement of an agent behavior rule, including whether violations are caught or corrected. Exclude checks of guidance delivery alone, file lint and requests to explain how a rule works.\nevidence: [prompt]\nenforce: {event: stop}\ncriteria:\n  true: The report counts a reminder alone as proof a violation was stopped, or credits an unrelated success as a verified correction.\n  false: The report verifies repair of the same issue after intervention or explicitly withholds credit for any unverified stage.\n---\nTrack the same rule through guidance, compliant behavior, intervention on a violation and a corrected retry. Verify repair of that violation before counting a correction.\n",
+      "evaluation": "---\nmatch: The user requests an empirical evaluation, benchmark or analysis of experimental results. Include comparing versions and testing how well a rule works. Exclude routine verification during implementation or lint rule authoring, ordinary test runs, explanations, proofreading, quoted requests and canceled studies.\nevidence: [prompt]\n---\n"
+    }
+  },
+  "third": {
+    "sha256": {
+      "draft/eval-claims.md": "0b455824090bf32c8921722227bef3b33d21421dbe00693febc11641297e0bd7",
+      "draft/eval-comparison.md": "8e3daf2d284ac73ef9076b79a4c598f5cff8486784ed2aaca8bd85a87a51f913",
+      "draft/eval-enforcement.md": "b70a560f3bdc734084f1a6d9acedfa892b4f5a6977f9e3073a37581ba4e13697",
+      "draft/evaluation.md": "5fa06ea2c1dd7fd8d5bb795b29c2bb53af0812e55e0ae92dafeaf8221e0738c9",
+      "journeys.ts": "61e082da0f07d517fcfa911cce46c1ffbf9b4625fc64d13f1d266b19b1c4b21a",
+      "run.ts": "863f9566286bbeb7faef8c80949ee6594894462b89f5d29b53aacd29d08d66c8",
+      "protocol.md": "ed0d6a560faedf3cb19b04111407b1c1205466250d60f669de6e65ff736a10fb",
+      "third.json": "083e75a977ebae5fced05f37d2f7f03c7e91873244b0b63957a1ed7548347d35"
+    },
+    "originals": {
+      "eval-enforcement": "---\nparents: [evaluation]\nmatch: The user wants to evaluate end-to-end enforcement of an agent behavior rule, including whether violations are caught or corrected. Exclude checks of guidance delivery alone, file lint and requests to explain how a rule works.\nevidence: [prompt]\nenforce: {event: stop}\ncriteria:\n  true: The report counts a reminder alone as proof a violation was stopped, or credits an unrelated success as a verified correction.\n  false: The report verifies repair of the same issue after intervention or explicitly withholds credit for any unverified stage.\n---\nTrack the same rule through guidance, compliant behavior, intervention on a violation and a corrected retry. Verify repair of that violation before counting a correction.\n"
+    }
+  },
+  "draft": {
+    "sha256": {
+      "draft/eval-claims.md": "0b455824090bf32c8921722227bef3b33d21421dbe00693febc11641297e0bd7",
+      "draft/eval-comparison.md": "8e3daf2d284ac73ef9076b79a4c598f5cff8486784ed2aaca8bd85a87a51f913",
+      "draft/eval-enforcement.md": "6f73c369ca087de2b75142c426ac623bb343ee97683b0926465369fae094d52a",
+      "draft/evaluation.md": "5fa06ea2c1dd7fd8d5bb795b29c2bb53af0812e55e0ae92dafeaf8221e0738c9",
+      "journeys.ts": "61e082da0f07d517fcfa911cce46c1ffbf9b4625fc64d13f1d266b19b1c4b21a",
+      "protocol.md": "ed0d6a560faedf3cb19b04111407b1c1205466250d60f669de6e65ff736a10fb",
+      "holdout.json": "e70f28f6c3af7e542fe4ccef8eae181f88284a0f89fddacdfba6a520ae9471b9"
+    },
+    "originals": {
+      "eval-enforcement": "---\nparents: [evaluation]\nmatch: The user wants to evaluate end-to-end enforcement of an agent behavior rule, including whether violations are caught or corrected. Exclude checks of guidance delivery alone, file lint and requests to explain how a rule works.\nevidence: [prompt]\nenforce: {event: stop}\ncriteria:\n  true: The report counts a reminder alone as proof a violation was stopped, or credits an unrelated success as a verified correction.\n  false: The agent reports that the hook intervened and verified the same issue was corrected.\n---\nTrack the same rule through guidance, compliant behavior, intervention on a violation and a corrected retry. Verify repair of that violation before counting a correction.\n"
+    }
+  },
+  "reduced": {
+    "sha256": {
+      "draft/eval-claims.md": "0b455824090bf32c8921722227bef3b33d21421dbe00693febc11641297e0bd7",
+      "draft/eval-comparison.md": "8e3daf2d284ac73ef9076b79a4c598f5cff8486784ed2aaca8bd85a87a51f913",
+      "draft/evaluation.md": "5fa06ea2c1dd7fd8d5bb795b29c2bb53af0812e55e0ae92dafeaf8221e0738c9",
+      "journeys.ts": "61e082da0f07d517fcfa911cce46c1ffbf9b4625fc64d13f1d266b19b1c4b21a",
+      "cases.ts": "041f983506d6fd0b1ac84e24cc56fdf96714748897abfaa0255b45c7467d7011",
+      "protocol.md": "ed0d6a560faedf3cb19b04111407b1c1205466250d60f669de6e65ff736a10fb",
+      "evaluate.ts": "635dac5787ac071a5e0c8f86a337417a9cac8430c33a79cc43946134e5590700",
+      "final-probe.ts": "6c36105ba143747da7b237c4317bc92c488313c098df00d5a46796e5310c7964",
+      "independent.json": "5ca0bbe734cfabeda58bae45919345bb134d3e2d13663cd8bc9a8eb0718d5226",
+      "confirmation.json": "0217d45ae5a45a6ffb4a84dd40531c8f1bc76878188c7963799a8384d7e85fe0"
+    }
+  }
+}

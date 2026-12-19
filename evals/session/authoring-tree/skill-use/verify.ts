@@ -1,9 +1,10 @@
-// Offline by default. Check every saved authoring example in the real graph.
+// The archived requests used the eight original authoring nodes.
+// The expanded repository graph is evaluated in ../evaluation/run.ts.
 import {recorded} from "../decision.ts"
-import {loadRules} from "../../../../session/rules.ts"
+import {baseline} from "../evaluation/baseline.ts"
 import {verifyTraces} from "../../../../session/learning-store.ts"
 import {replay,type Suites} from "../../../../session/replay.ts"
-const rules = await loadRules()
+const rules = await baseline()
 const suites:Suites = new Map()
 for (const rule of rules) if(rule.criteria) {
   const examples = await Bun.file(".lint-anything/examples/session/"+rule.id+".json").json()

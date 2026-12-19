@@ -1,0 +1,10 @@
+{"provider":"loopback","length":2000,"pairs":0,"retained":true,"blocked":true,"verdict":"violation","incomplete":false,"requests":1,"tokens":0}
+{"provider":"loopback","length":2000,"pairs":0,"retained":true,"blocked":false,"verdict":"pass","incomplete":false,"requests":1,"tokens":0}
+{"provider":"loopback","length":2001,"pairs":0,"retained":true,"blocked":true,"verdict":"violation","incomplete":false,"requests":1,"tokens":0}
+{"provider":"loopback","length":2001,"pairs":0,"retained":true,"blocked":false,"verdict":"pass","incomplete":false,"requests":1,"tokens":0}
+{"provider":"loopback","length":5362,"pairs":30,"retained":true,"blocked":true,"verdict":"violation","incomplete":false,"requests":1,"tokens":0}
+{"provider":"loopback","length":5362,"pairs":0,"retained":true,"blocked":false,"verdict":"pass","incomplete":false,"requests":1,"tokens":0}
+{"provider":"loopback","completePrior":true}
+{"provider":"loopback","length":16000,"pairs":0,"retained":true,"blocked":true,"verdict":"violation","incomplete":false,"requests":1,"tokens":0}
+{"provider":"loopback","length":16000,"pairs":0,"retained":true,"blocked":false,"verdict":"pass","incomplete":false,"requests":1,"tokens":0}
+{"provider":"loopback","length":70037,"incomplete":true,"errors":["RequestTooLarge"],"recovered":true}

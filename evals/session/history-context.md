@@ -33,6 +33,10 @@ The importer treats these requests and answers in isolation. They cannot borrow 
 
 ### Inline annotations
 
+**December 19 update.** The [packed importer](history-context.ts) reproduced the original 54 human fields with no selected text by default. With separate `selectionConsent`, all 51 comments carried exactly the corresponding selected passage from the public transcript. The three standalone requests remained separate. The [live exercise](codex-annotations.md) also checks that two targets of the same short comment survive deduplication without creating a second vote.
+
+The [installed scope exercise](annotation-learning.ts) checked eight combinations of a turn-wide restriction in a comment or request, selection sharing on or off, and recognition or discovery. All eight excluded the three restricted fields and assessed the following request without prior context. All four discovery runs retained only that following request for corroboration. The loopback decisions test how the importer applies a restriction. Recognition accuracy on real restrictions remains unmeasured. Run `bun --no-env-file evals/session/annotation-learning.ts` after building and packing.
+
 The original decoder joined every comment and request before applying the 1,000-character limit. That lost all three annotated messages in the published discussion. The revised importer treats separate comments on different selections independently. It evaluates a single comment with its accompanying request as before.
 
 | Public message | Combined human text, characters | Comments | Requests | Fields assessed |

@@ -8,7 +8,27 @@ December 19, 2026 · Partial AC 2.1–2.4 and 4.1 · [Evaluation protocol](../..
 bun --no-env-file evals/session/regression/local.ts
 ```
 
-The [local runner](local.ts) builds a disposable copy of the working tree, checks TypeScript, packs the CLI, runs 56 checks and reproduces twenty research studies. They cover session journeys, rule guidance, installed hooks, learning, the 21 CLI comparisons and dashboard replay. The runner stops on the first failing command. It leaves your installed hooks, dependency directory and tracked results alone. It uses local fixtures, loopback servers and recorded decisions. Dependency installation can contact the package registry. The default suite uses local execution without inference fees. Paid model trials can run locally and use separate ledgers.
+The [local runner](local.ts) builds a disposable copy of the working tree, checks TypeScript, packs the CLI, runs 58 checks and reproduces twenty research studies. They cover session journeys, rule guidance, installed hooks, learning, the 21 CLI comparisons and dashboard replay. The runner stops on the first failing command. It leaves your installed hooks, dependency directory and tracked results alone. It uses local fixtures, loopback servers and recorded decisions. Dependency installation can contact the package registry. The default suite uses local execution without inference fees. Paid model trials can run locally and use separate ledgers.
+
+## Check the live development session
+
+Use `bun --no-env-file evals/session/regression/dogfood.ts` directly in the working Codex thread. The [audit](dogfood.ts) compares the installed scripts against a clean build, checks the six registrations and examines the current thread's retained trace. It makes no inference requests. This step runs separately from the disposable suite, whose checkout cannot observe a live development thread.
+
+1. Identify which rule or learning behavior you expect. Compare the current trace with the matching fixture. Check for a real prompt, guidance or a deliberate abstention. A configured hook alone does not establish delivery.
+2. Collect the final result of each background job you started for the work, including jobs whose exit was already announced. Use `write_stdin` with the returned session ID and empty input until the exit code arrives. Keep intentional services running. The audit excludes its own invocation and flags outstanding results. A missing observation is not proof of success or failure.
+3. Inspect the last completed turn and the current one separately. The current final check runs after the reply. On the next turn verify it in the trace. Preserve unexpected results, reproduce them with synthetic data and report what changed or remains uncertain. Never export private trace contents as fixtures.
+
+A merge changes the working sources. Codex runs the package installed under `node_modules` in each checkout. Updating that local copy requires a separate install. Rebuild and package the working sources, verify the archive against the intended experiment, back up the previous installation and replace only the authorized checkout's package. Verify the commands and audit again. Local testing grants no public release approval.
+
+### December 19, 2026 observations
+
+Codex 0.179.0-alpha.5.1, Bun 1.4.4, Gemini Decision 2, local build from `48bb8db`. Both authorized checkouts received the frozen prompt bundle from [qualification](../authoring-tree/passages/mixed/detector/recovery/precision/protocol.md) and the project graphs in `bf09ebc`. Hook registrations stayed unchanged. Fresh synthetic probes using each installation's actual prompt script and project rules in isolation recovered the chart-source request and suppressed a withdrawn approval in both copies.
+
+**AC 1.1 and 1.2.** Three retained turns had 33, 35 and 45 Bash requests without matching result hooks. Comparing call IDs with completion metadata in this same thread found 102 successful and 11 failed commands. In a live reproduction, the desktop recorded completion but the result hook arrived only when the process result was collected. With a second, deliberately failed command, the audit flagged one pending call before collection and zero afterward. The result retained its failure status. This explains the observed mechanism without claiming that every past omission had the same cause.
+
+The [packaged comparison](collection.ts) uses the same success claim after interleaved commands. Decision 2 supplied guidance in all three cases. An absent test result left the verdict inconclusive, a failed test triggered a revision and a successful test passed. Replay uses the stored decisions. The runtime still abstains when evidence is missing.
+
+**AC 1.4.** The [5,045 ms measurement](../authoring-tree/passages/mixed/detector/recovery/precision/validation/latency.json) retained 1,974 input tokens across six requests. Three uncached diagnostic repeats each reported 3,091. A fresh live run took 847 ms. All six requests returned HTTP 200. Only the file-learning question group accounted for the 1,117-token difference. The [deadline experiment](../authoring-tree/passages/mixed/deadline.ts) delayed that group locally. The five-second detector deadline interrupted the file check while the session invitation still arrived. The outer Codex command allows 12 seconds. This is a reconstruction. The original timing record omitted individual attempts, so it cannot distinguish network delay, provider latency or retries. Future failed and slow runs retain per-request timings, HTTP status, attempt errors and the unavailable phase.
 
 ### Current mixed learning checks
 

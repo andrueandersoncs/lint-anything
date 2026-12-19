@@ -1,0 +1,75 @@
+// Read only the current Codex thread in this checkout. No model calls.
+// Keep the raw trace, prompts, tool inputs and identities out of the report.
+import { mkdtemp, rm } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { hash } from "../../../session/rules.ts"
+import { skill } from "../../../timeline/hook-settings.ts"
+import { installedHooks } from "../../../timeline/trace-health.ts"
+import { readTraces, recording } from "../../../timeline/trace-store.ts"
+import type { TraceEvent } from "../../../timeline/trace-types.ts"
+
+const root = await mkdtemp(join(tmpdir(),"lint-dev-"))
+const issues:string[]=[]
+try {
+  const hooks = installedHooks().find(h=>h.host==="codex")!.hooks
+  const available=hooks.filter(h=>h.available).length
+  if(available!==hooks.length) issues.push("Missing or changed Codex hook registration")
+  // Build the working sources, including uncommitted edits. Comparing the
+  // package version or an old ignored build against itself misses local drift.
+  await Bun.$`bun --no-env-file build learning/prompt.ts learning/check.ts learning/confirm.ts learning/candidates.ts learning/review.ts session/tool.ts session/review-session.ts session/history.ts --entry-naming '[name].[ext]' --target=bun --minify --outdir ${root}`.quiet()
+  const stale:string[]=[]
+  for(const script of ["prompt","check","stop","confirm","candidates","review","tool","review-session","history"]) {
+    const built=Bun.file(script==="stop" ? "skills/lint-anything/scripts/stop.js" : join(root,script+".js"))
+    const installed=Bun.file(skill+"/scripts/"+script+".js")
+    if(!await installed.exists() || !Bun.deepEquals(await built.bytes(),await installed.bytes())) stale.push(script)
+  }
+  console.log({available,stale,capturing:!!recording()})
+  if(stale.length) issues.push("Installed scripts differ from the working sources")
+} finally {await rm(root,{recursive:true,force:true})}
+
+function openRequests(e:TraceEvent, current?:string) {
+  const pending=new Set<string>()
+  for(const event of e.prefix??[]) {
+    if(!event.call || event.denied || event.call===current) continue
+    if(event.kind==="request") pending.add(event.call)
+    if(event.kind==="result") pending.delete(event.call)
+  }
+  return pending.size
+}
+
+const thread=process.env.CODEX_THREAD_ID
+if (!thread || !recording()) issues.push("No live thread or trace capture")
+else {
+  const events=readTraces(hash("codex:"+thread))
+  const prompts=events.filter(e=>e.kind==="prompt")
+  const previous=events.findLast(e=>e.kind==="stop")
+  const last=events.at(-1)
+  const current=process.env.CODEX_TOOL_CALL_ID
+  const prompt=prompts.at(-1)
+  console.log({events:events.length,prompts:prompts.length,
+    disclosures:events.reduce((n,e)=>n+e.sent.length,0),
+    invitations:prompts.reduce((n,e)=>n+(e.offers??0),0),
+    interventions:events.reduce((n,e)=>n+(e.interventions?.length??0),0),
+    verifiedCorrections:events.reduce((n,e)=>n+(e.corrections?.length??0),0),
+    incompleteStops:events.filter(e=>e.kind==="stop" && e.incomplete).length,
+    previousStop:previous?{incomplete:!!previous.incomplete,open:openRequests(previous),
+      inconclusive:previous.decisions?.filter(d=>d.verdict==="inconclusive").length}:"unobserved"})
+  if(previous?.incomplete || previous?.skipped || previous?.modelErrors?.length)
+    issues.push("Inspect the previous final check")
+  if(!prompt || !last || !current || last.kind!=="request" || last.event?.call!==hash(current))
+    issues.push("Cannot verify the live invocation")
+  else {
+    const since=events.slice(events.indexOf(prompt))
+    const pending=openRequests(last,hash(current))
+    const errors=since.filter(e=>e.modelErrors?.length || e.skipped || e.incomplete)
+    console.log({promptRequests:prompt.requests,promptQuestions:prompt.questions,
+      guidanceSent:since.some(e=>e.guidance>0),openBeforeAudit:pending,eventsToReview:errors.length})
+    if(!prompt.requests || errors.length) issues.push("Inspect this turn's decisions and evidence")
+    if(pending) issues.push("Collect outstanding tool results before finishing")
+  }
+}
+if(issues.length) {
+  for(const issue of issues) console.error(issue)
+  process.exitCode=1
+}

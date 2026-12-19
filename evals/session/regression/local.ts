@@ -35,6 +35,8 @@ try {
   const checks = [
     ["regression/run"],
     ["regression/compare", base],
+    ["regression/collection"],
+    ["authoring-tree/passages/mixed/deadline"],
     ["authoring-tree/evaluation/run"],
     ["authoring-tree/evaluation/native"],
     ["authoring-tree/evaluation/installed"],

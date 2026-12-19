@@ -48,8 +48,16 @@ export async function measure(bundle:Uint8Array, script:string, id:string, promp
     if (offers?.artifact || reply?.includes("Session token ")) errors.push("Unexpected file suggestion")
     if (offers?.session!==invited || !!handles.length!==invited || reply?.includes("Session learning:")) errors.push("Invalid invitation")
     const timeout = errors.some(e=>/timeout|interrupted/i.test(e)) || (!!errors.length && ms>=5000)
-    const stages = diagnostic ? batches?.map(b=>({source:b.source,check:b.questions[0]?.instructions.split(":")[0],
-      ms:b.ms,status:b.status,attempts:b.providers.flatMap(p=>p.requests.flatMap(r=>r.attempts.map(a=>a.ms)))})) : undefined
-    return {ms,invited,stages,requests:event?.requests??null,questions:event?.questions??null,tokens:event?.tokens??null,timeout,errors}
+    // Keep the original failure diagnosable even when a later retry succeeds.
+    // Store timings and outcomes without recording provider payloads.
+    const stages = diagnostic || errors.length || ms>=4000 ? batches?.map(b=>({
+      source:b.source,check:b.questions[0]?.instructions.split(":")[0],
+      ms:b.ms,status:b.status,attempts:b.providers.flatMap(p=>p.requests.flatMap(r=>r.attempts.map(a=>a.ms))),
+      transport:b.providers.flatMap(p=>p.requests.map(r=>({tokens:r.tokens,
+        attempts:r.attempts.map(a=>({offsetMs:a.started-b.started,ms:a.ms,status:a.status,error:a.error}))
+      })))
+    })) : undefined
+    const unavailable=event?.steps.filter(s=>s.kind==="unavailable").map(s=>s.phase)
+    return {ms,invited,stages,unavailable,requests:event?.requests??null,questions:event?.questions??null,tokens:event?.tokens??null,timeout,errors}
   } finally { await p.close() }
 }

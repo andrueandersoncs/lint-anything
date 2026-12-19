@@ -2,7 +2,9 @@
 
 December 19, 2026 · AC 3.1 · [First protocol](protocol.md) · [Revised candidate protocol](validation/protocol.md)
 
-**Keep the installed hooks unchanged.** The revised graphs fixed the original five errors. The live timing comparison failed. The test checkout used the same six commands as the two local Codex installations, with synthetic payloads and an isolated candidate package. This measures command behavior, not human submission through the desktop UI.
+**The original qualification failed.** The revised graphs fixed the original five errors. The live timing comparison failed. The test checkout used the same six commands as the two local Codex installations, with synthetic payloads and an isolated candidate package. This measures command behavior, not human submission through the desktop UI.
+
+Subsequently the user approved [separate local development and public qualification](../../../../../../../../docs/design.md#local-development-and-public-qualification). The two development installations now use the candidate. See the [follow-up checks](../../../../../../regression/README.md#check-the-live-development-session). The recorded failures below still count.
 
 ## What the agent changed
 

@@ -1325,6 +1325,26 @@ The [local regression checks](../evals/session/regression/README.md#run-all-chec
 
 [Paired refinements and desktop requalification](../evals/session/authoring-tree/passages/mixed/detector/recovery/precision/README.md)
 
+### Local development and public qualification
+
+**Codex**
+
+> I recommend separating local experimental deployment from public release qualification. We can benefit from improvements locally while continuing to measure failures.
+
+**User**
+
+> correct
+
+**Codex**
+
+> The biggest discovery here is that our own live conversation is exposing integration failures our synthetic evaluations missed. That's precisely why we should be dogfooding the latest implementation.
+
+**User**
+
+> yes, exactly. and we should have an explicit self-reflection/dogfooding step
+
+[Development checks and observations](../evals/session/regression/README.md#check-the-live-development-session)
+
 ## Original implementation sequence
 
 **[Message 8 Codex](design-session.md#message-8-codex)**

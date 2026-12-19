@@ -4,18 +4,25 @@ import { cp, unlink } from "node:fs/promises"
 import { project, pkg } from "../../../../../hosts-project.ts"
 import { file, type Case } from "../../paired.ts"
 import { hash } from "../../../../../../../session/rules.ts"
-import { live, recorded } from "../../../../decision.ts"
+import { model,url } from "../../../../../incremental-plan.ts"
+import { here, live, recorded } from "../../../../decision.ts"
 import { ids } from "./precision/targets.ts"
 
 const narrow = Bun.argv[3]==="narrow"
 const precision = narrow || Bun.argv[3] === "precision"
 const methods: {id:string, method:[string,string]}[] = precision
   ? await Bun.file(import.meta.dir+"/precision/methods.json").json() : []
-const ask = await recorded("passages/mixed/detector/recovery/"+(precision?"precision/":"")+"desktop-scores")
+if(live && !process.env.GEMINI_API_KEY) process.env.GEMINI_API_KEY=process.env.LINT_ANYTHING_API_KEY
+const old = "passages/mixed/detector/recovery/"+(precision?"precision/":"")+"desktop-scores"
+const archive=await Bun.file(here(old+".json")).json()
+const ask=await recorded("../guides/desktop-scores")
 const failures:string[]=[]
 let error: unknown
 const p = await project("codex",undefined,async(evidence,questions)=>{
-  try { return await ask(evidence,questions) }
+  try {
+    const key=hash(JSON.stringify({model,url,evidence,questions}))
+    return archive[key]?.scores ?? await ask(evidence,questions)
+  }
   catch(e) {error=e;return questions.map(()=>undefined)}
 })
 try {

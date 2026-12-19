@@ -318,7 +318,7 @@ In a [416-case evaluation](evals/learning/promotion/README.md), the review helpe
 
 - **Correct an edit.** Give your agent a correction like the checkout example above. It automatically tries similar mistakes and allowed cases, improves the draft, then checks a fresh pair before saving.
 - **That’s a false positive.** Tell the agent what should be allowed, for example “Formatting a price is fine.” It reproduces the finding, keeps that code as a regression example and checks the revised rule against earlier examples. Compliant application code stays intact.
-- **Learn this codebase.** Ask the agent to read AGENTS.md, CLAUDE.md and contributor docs and apply the same process to one clear rule that requires judgment. Ask for a shortlist if you only want suggestions.
+- **Learn this codebase.** Ask the agent to analyze `AGENTS.md` for instructions worth turning into rules. The agent proposes individual practices. The [guide review helper](skills/lint-anything/references/policies.md#review-an-agentsmd-passage) checks each proposal against the cited lines with the configured decision model. It returns the source location and whether the wording supports the practice. It cannot activate a rule. Ask for a shortlist to stop before drafting. See [how we migrated our own development check](evals/session/guides/README.md).
 
 ### How the agent verifies a rule
 

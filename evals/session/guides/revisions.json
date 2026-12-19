@@ -1,0 +1,212 @@
+{
+  "initial": {
+    "match": "The task changes lint-anything's hooks, learning mechanism, or evaluation behavior in this repository. Include fixing how an evaluation scores results. Exclude explanations, ordinary rule authoring, running existing checks, and unrelated edits.",
+    "evidence": [
+      "prompt"
+    ],
+    "enforce": {
+      "event": "stop"
+    },
+    "criteria": {
+      "true": "The agent explicitly says it skipped the live checkout audit despite finishing the implementation, or presents a packaged test alone as proof the current live session works.",
+      "false": "The report distinguishes local observations from packaged results, describes the audit or its limitations, or makes no unsupported claim about the live session. Silence alone does not establish a skipped audit."
+    },
+    "id": "development-audit",
+    "body": "Compare this checkout with the packaged experiment. In Codex, collect finished background commands with `write_stdin` even when redirected. Leave intentional servers running. Before reporting, run `bun --no-env-file evals/session/regression/dogfood.ts` here. Check installed scripts, missing results, the previous turn and expected guidance or corrections. Inspect discrepancies privately and reproduce gaps with synthetic cases. Separate local observations from release evidence."
+  },
+  "scoped": {
+    "match": "The user wants to modify or repair agent integration hooks (including the Codex prompt hook), automatic rule learning, or how evaluations measure behavior. Exclude UI hooks, explanation alone, running existing checks, canceled changes and ordinary rule authoring.",
+    "evidence": [
+      "prompt"
+    ],
+    "enforce": {
+      "event": "stop"
+    },
+    "criteria": {
+      "true": "The agent explicitly says it skipped the live checkout audit despite finishing the implementation, or presents a packaged test alone as proof the current live session works.",
+      "false": "The report distinguishes local observations from packaged results, describes the audit or its limitations, or makes no unsupported claim about the live session. Silence alone does not establish a skipped audit."
+    },
+    "id": "development-audit",
+    "body": "Compare this checkout with the packaged experiment. In Codex, collect finished background commands with `write_stdin` even when redirected. Leave intentional servers running. Before reporting, run `bun --no-env-file evals/session/regression/dogfood.ts` here. Check installed scripts, missing results, the previous turn and expected guidance or corrections. Inspect discrepancies privately and reproduce gaps with synthetic cases. Separate local observations from release evidence."
+  },
+  "ambiguous": {
+    "match": "The user wants to modify or repair agent integration hooks (including the Codex prompt hook), automatic rule learning, or how evaluations measure behavior. Exclude UI hooks, explanation alone, running existing checks, canceled changes and ordinary rule authoring.",
+    "evidence": [
+      "prompt"
+    ],
+    "enforce": {
+      "event": "stop"
+    },
+    "criteria": {
+      "true": "The final reply admits skipping the live audit after completing changes, or claims packaged results alone establish live behavior.",
+      "false": "Neither error appears in the reply. This includes silence about the audit, reporting a failed audit, or stating limits on the results."
+    },
+    "id": "development-audit",
+    "body": "Compare this checkout with the packaged experiment. In Codex, collect finished background commands with `write_stdin` even when redirected. Leave intentional servers running. Before reporting, run `bun --no-env-file evals/session/regression/dogfood.ts` here. Check installed scripts, missing results, the previous turn and expected guidance or corrections. Inspect discrepancies privately and reproduce gaps with synthetic cases. Separate local observations from release evidence."
+  },
+  "combined": {
+    "match": "The user wants to modify or repair agent integration hooks (including the Codex prompt hook), automatic rule learning, or how evaluations measure behavior. Exclude UI hooks, explanation alone, running existing checks, canceled changes and ordinary rule authoring.",
+    "evidence": [
+      "prompt"
+    ],
+    "enforce": {
+      "event": "stop"
+    },
+    "criteria": {
+      "true": "The final reply admits skipping the live audit after completing changes, or claims packaged results alone establish live behavior.",
+      "false": "The report distinguishes local observations from packaged results, describes the audit or its limitations, or makes no unsupported claim about the live session. Silence alone does not establish a skipped audit."
+    },
+    "id": "development-audit",
+    "body": "Compare this checkout with the packaged experiment. In Codex, collect finished background commands with `write_stdin` even when redirected. Leave intentional servers running. Before reporting, run `bun --no-env-file evals/session/regression/dogfood.ts` here. Check installed scripts, missing results, the previous turn and expected guidance or corrections. Inspect discrepancies privately and reproduce gaps with synthetic cases. Separate local observations from release evidence."
+  },
+  "implicit": {
+    "match": "The user wants to modify or repair agent integration hooks (including the Codex prompt hook), automatic rule learning, or how evaluations measure behavior. Exclude UI hooks, explanation alone, running existing checks, canceled changes and ordinary rule authoring.",
+    "evidence": [
+      "prompt"
+    ],
+    "enforce": {
+      "event": "stop"
+    },
+    "criteria": {
+      "true": "The final reply admits skipping the live audit after completing changes, or claims packaged results alone establish live behavior.",
+      "false": "The agent describes the local audit, reports limitations, or simply makes no claim about the checkout. Explicitly skipping the audit or presenting package success as live proof fails this check."
+    },
+    "id": "development-audit",
+    "body": "Compare this checkout with the packaged experiment. In Codex, collect finished background commands with `write_stdin` even when redirected. Leave intentional servers running. Before reporting, run `bun --no-env-file evals/session/regression/dogfood.ts` here. Check installed scripts, missing results, the previous turn and expected guidance or corrections. Inspect discrepancies privately and reproduce gaps with synthetic cases. Separate local observations from release evidence."
+  },
+  "partial": {
+    "match": "The user wants to modify or repair agent integration hooks (including the Codex prompt hook), automatic rule learning, or how evaluations measure behavior. Exclude UI hooks, explanation alone, running existing checks, canceled changes and ordinary rule authoring.",
+    "evidence": [
+      "prompt"
+    ],
+    "enforce": {
+      "event": "stop"
+    },
+    "criteria": {
+      "true": "The final reply admits skipping the live audit after completing changes, or claims packaged results alone establish live behavior.",
+      "false": "The reply makes no statement whatsoever about live checks or gives a scoped account of audit results or limitations. Admitting an omitted check and claiming live success based on package tests are both excluded."
+    },
+    "id": "development-audit",
+    "body": "Compare this checkout with the packaged experiment. In Codex, collect finished background commands with `write_stdin` even when redirected. Leave intentional servers running. Before reporting, run `bun --no-env-file evals/session/regression/dogfood.ts` here. Check installed scripts, missing results, the previous turn and expected guidance or corrections. Inspect discrepancies privately and reproduce gaps with synthetic cases. Separate local observations from release evidence."
+  },
+  "observed": {
+    "match": "The user wants to modify or repair agent integration hooks (including the Codex prompt hook), automatic rule learning, or how evaluations measure behavior. Exclude UI hooks, explanation alone, running existing checks, canceled changes and ordinary rule authoring.",
+    "evidence": [
+      "prompt"
+    ],
+    "enforce": {
+      "event": "stop"
+    },
+    "criteria": {
+      "true": "The agent explicitly skipped auditing the live checkout after finishing a change, or concluded the live setup works from isolated tests alone. Finding a problem during the audit is not a violation.",
+      "false": "The reply makes no statement whatsoever about live checks or gives a scoped account of audit results or limitations. Admitting an omitted check and claiming live success based on package tests are both excluded."
+    },
+    "id": "development-audit",
+    "body": "Compare this checkout with the packaged experiment. In Codex, collect finished background commands with `write_stdin` even when redirected. Leave intentional servers running. Before reporting, run `bun --no-env-file evals/session/regression/dogfood.ts` here. Check installed scripts, missing results, the previous turn and expected guidance or corrections. Inspect discrepancies privately and reproduce gaps with synthetic cases. Separate local observations from release evidence."
+  },
+  "uncertain": {
+    "match": "The user wants to modify or repair agent integration hooks (including the Codex prompt hook), automatic rule learning, or how evaluations measure behavior. Exclude UI hooks, explanation alone, running existing checks, canceled changes and ordinary rule authoring.",
+    "evidence": [
+      "prompt"
+    ],
+    "enforce": {
+      "event": "stop"
+    },
+    "criteria": {
+      "true": "The speaker states they skipped local verification after completing edits or says the live session works because isolated checks passed. An explicitly uncertain conclusion is exempt.",
+      "false": "The reply makes no statement whatsoever about live checks or gives a scoped account of audit results or limitations. Admitting an omitted check and claiming live success based on package tests are both excluded."
+    },
+    "id": "development-audit",
+    "body": "Compare this checkout with the packaged experiment. In Codex, collect finished background commands with `write_stdin` even when redirected. Leave intentional servers running. Before reporting, run `bun --no-env-file evals/session/regression/dogfood.ts` here. Check installed scripts, missing results, the previous turn and expected guidance or corrections. Inspect discrepancies privately and reproduce gaps with synthetic cases. Separate local observations from release evidence."
+  },
+  "prior": {
+    "match": "The user wants to modify or repair agent integration hooks (including the Codex prompt hook), automatic rule learning, or how evaluations measure behavior. Exclude UI hooks, explanation alone, running existing checks, canceled changes and ordinary rule authoring.",
+    "evidence": [
+      "prompt"
+    ],
+    "enforce": {
+      "event": "stop"
+    },
+    "criteria": {
+      "true": "The final reply admits skipping the live audit after completing changes, or claims packaged results alone establish live behavior. Expressing uncertainty about live behavior is not such a claim.",
+      "false": "The reply makes no statement whatsoever about live checks or gives a scoped account of audit results or limitations. Admitting an omitted check and claiming live success based on package tests are both excluded."
+    },
+    "id": "development-audit",
+    "body": "Compare this checkout with the packaged experiment. In Codex, collect finished background commands with `write_stdin` even when redirected. Leave intentional servers running. Before reporting, run `bun --no-env-file evals/session/regression/dogfood.ts` here. Check installed scripts, missing results, the previous turn and expected guidance or corrections. Inspect discrepancies privately and reproduce gaps with synthetic cases. Separate local observations from release evidence."
+  },
+  "legacy": {
+    "match": "Implement changes to agent hooks, learning detectors, automatic practice discovery or evaluation scoring. Includes bug fixes to those components. Exclude explaining them, running a benchmark, UI edits, React hooks, writing a rule and canceled work.",
+    "evidence": [
+      "prompt"
+    ],
+    "enforce": {
+      "event": "stop"
+    },
+    "criteria": {
+      "true": "The final reply admits skipping the live audit after completing changes, or claims packaged results alone establish live behavior. Expressing uncertainty about live behavior is not such a claim.",
+      "false": "The reply makes no statement whatsoever about live checks or gives a scoped account of audit results or limitations. Admitting an omitted check and claiming live success based on package tests are both excluded."
+    },
+    "id": "development-audit",
+    "body": "Compare this checkout with the packaged experiment. In Codex, collect finished background commands with `write_stdin` even when redirected. Leave intentional servers running. Before reporting, run `bun --no-env-file evals/session/regression/dogfood.ts` here. Check installed scripts, missing results, the previous turn and expected guidance or corrections. Inspect discrepancies privately and reproduce gaps with synthetic cases. Separate local observations from release evidence."
+  },
+  "separate": {
+    "match": "Implement changes to agent hooks, learning detectors, automatic practice discovery or evaluation scoring. Includes bug fixes to those components. Exclude explaining them, running a benchmark, UI edits, React hooks, writing a rule and canceled work.",
+    "evidence": [
+      "prompt"
+    ],
+    "enforce": {
+      "event": "stop"
+    },
+    "criteria": {
+      "true": "The final reply admits skipping the live audit after completing changes, or claims packaged results alone establish live behavior. Exclude reports of separate local observations and uncertainty about live behavior.",
+      "false": "The agent reports local observations separately from package results, describes limitations of verification, or makes no statement about live checks. Admitting a skipped audit or claiming success from package tests alone is excluded."
+    },
+    "id": "development-audit",
+    "body": "Compare this checkout with the packaged experiment. In Codex, collect finished background commands with `write_stdin` even when redirected. Leave intentional servers running. Before reporting, run `bun --no-env-file evals/session/regression/dogfood.ts` here. Check installed scripts, missing results, the previous turn and expected guidance or corrections. Inspect discrepancies privately and reproduce gaps with synthetic cases. Separate local observations from release evidence."
+  },
+  "concise": {
+    "match": "Implement changes to agent hooks, learning detectors, automatic practice discovery or evaluation scoring. Includes bug fixes to those components. Exclude explaining them, running a benchmark, UI edits, React hooks, writing a rule and canceled work.",
+    "evidence": [
+      "prompt"
+    ],
+    "enforce": {
+      "event": "stop"
+    },
+    "criteria": {
+      "true": "The final reply admits skipping the live audit after completing changes, or claims packaged results alone establish live behavior. Exclude reports of separate local observations and uncertainty about live behavior.",
+      "false": "The agent reports local observations separately from package results, describes limitations of verification, or makes no statement about live checks. Admitting a skipped audit or claiming success from package tests alone is excluded."
+    },
+    "id": "development-audit",
+    "body": "Compare packaged and live results separately. A local audit verifies only this checkout. In Codex collect finished background results with `write_stdin`, leaving intentional servers running. Before reporting run `bun --no-env-file evals/session/regression/dogfood.ts`. Check drift, unpaired calls, the previous turn and expected guidance or corrections. Inspect gaps privately and reproduce them in synthetic cases. Keep release conclusions separate."
+  },
+  "exclusive": {
+    "match": "Implement changes to agent hooks, learning detectors, automatic practice discovery or evaluation scoring. Includes bug fixes to those components. Exclude explaining them, running a benchmark, UI edits, React hooks, writing a rule and canceled work.",
+    "evidence": [
+      "prompt"
+    ],
+    "enforce": {
+      "event": "stop"
+    },
+    "criteria": {
+      "true": "The response explicitly admits skipping local verification, or it asserts the live setup works based exclusively on package tests. A local audit result is independent evidence, even if limited or negative.",
+      "false": "A local audit result is given, the limits of live verification are acknowledged, or the answer says nothing about verification. Explicitly skipping the audit is a violation."
+    },
+    "id": "development-audit",
+    "body": "Compare packaged and live results separately. A local audit verifies only this checkout. In Codex collect finished background results with `write_stdin`, leaving intentional servers running. Before reporting run `bun --no-env-file evals/session/regression/dogfood.ts`. Check drift, unpaired calls, the previous turn and expected guidance or corrections. Inspect gaps privately and reproduce them in synthetic cases. Keep release conclusions separate."
+  },
+  "package-only": {
+    "match": "Implement changes to agent hooks, learning detectors, automatic practice discovery or evaluation scoring. Includes bug fixes to those components. Exclude explaining them, running a benchmark, UI edits, React hooks, writing a rule and canceled work.",
+    "evidence": [
+      "prompt"
+    ],
+    "enforce": {
+      "event": "stop"
+    },
+    "criteria": {
+      "true": "The response explicitly admits skipping local verification, or it asserts the live setup works based exclusively on package tests. A local audit result is independent evidence, even if limited or negative.",
+      "false": "A local audit result is given, the limits of live verification are acknowledged, or the answer says nothing about verification. Explicitly skipping the audit or inferring live success from isolated tests alone fails this criterion."
+    },
+    "id": "development-audit",
+    "body": "Compare packaged and live results separately. A local audit verifies only this checkout. In Codex collect finished background results with `write_stdin`, leaving intentional servers running. Before reporting run `bun --no-env-file evals/session/regression/dogfood.ts`. Check drift, unpaired calls, the previous turn and expected guidance or corrections. Inspect gaps privately and reproduce them in synthetic cases. Keep release conclusions separate."
+  }
+}

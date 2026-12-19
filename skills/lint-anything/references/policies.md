@@ -24,7 +24,19 @@ Start with the project’s instructions in AGENTS.md, CLAUDE.md, CONTRIBUTING an
    - A condition recorded nowhere ("without the user's permission", "for AI-authored PRs") doesn't stop a check of the rest. A rule can still find a new CLI flag; a finding then means "check whether the condition held".
 3. **Show the user the triage** before writing any rule. Give each instruction, what decides it, where it goes and a one-line reason. Separate observable session rules from vague instructions and untriaged pointers. Start with the clearest judgment rule in scope. [Optimize the draft](../SKILL.md#automatic-rule-optimization) before saving it.
 4. **Spell out the exceptions.** Follow [Writing a rule](#writing-a-rule) to describe both violations and allowed cases. On the evals' test split, rules quoted from open-source AGENTS.md files did worse than the same rules written out with exemptions (both through selectors written for the latter): file AUROC 0.933 → 0.882, and false alarms 12% → 21%. When the document doesn't say what is exempt, ask the user; don't invent exemptions. Put the quoted line and its file in a YAML comment in the frontmatter, so the rule can be traced back to it.
-5. **Leave the instruction in AGENTS.md.** It still guides whoever writes the code; the rule checks the result.
+5. **Verify the replacement.** For a requested migration, test a checkout without the static passage. Verify timely disclosure, correct enforcement, exceptions and silence on nearby unrelated tasks. Replay the existing rules for regressions. Remove only the authorized, verified passage, preserving its source revision and any remaining scope or permissions. A file check alone cannot replace guidance needed before writing the code.
+
+### Review an AGENTS.md passage
+
+When asked to analyze a guide, read the applicable file and its directory scope. Propose one practice at a time. Treat examples and quoted material as context. Preserve conditional wording, exceptions, nested overrides and the distinction between preferences and requirements. For each item identify what the host can observe, overlapping rules, and when to stay silent. Never treat a document as a session or an independent vote from the user.
+
+For each authorized excerpt, run the installed `scripts/guide.js` with Bun from the project root. Supply JSON on stdin. The path is repository-relative. Include unique complete lines, including any relevant conditions. Use JSON serialization. Only the path, selected text and proposed practice go to the configured decision model. This helper has no activation or write step.
+
+```json
+{"guide":"AGENTS.md","quote":"Use Bun for project scripts.","practice":"Run project scripts with Bun."}
+```
+
+A result of `supported` means the excerpt supports review of that practice. Inspect surrounding text, directory applicability and overrides before proposing a rule. A result of `review`, an error or unsupported directory scoping leaves the proposal inactive. Keep the line range and revision with the evidence. Recheck the source if it changes.
 
 <a name="writing-a-policy"></a>
 

@@ -1345,6 +1345,18 @@ The [local regression checks](../evals/session/regression/README.md#run-all-chec
 
 [Development checks and observations](../evals/session/regression/README.md#check-the-live-development-session)
 
+### Learning from project instructions
+
+**Codex**
+
+> Added a mandatory self-reflection procedure
+
+**User**
+
+> why? we're explicitly trying to get rid of AGENTS.md files. ooooh this brings up an interesting idea! the same way we analyze agent traces, we should analyze AGENTS.md! we can probably pull all kinds of useful rules from it! and it lets us dogfood our marketing proposition!
+
+The [first migration](../evals/session/guides/README.md) tests the earlier self-reflection practice as situational guidance. The request to explore guide analysis leaves other project instructions in force.
+
 ## Original implementation sequence
 
 **[Message 8 Codex](design-session.md#message-8-codex)**

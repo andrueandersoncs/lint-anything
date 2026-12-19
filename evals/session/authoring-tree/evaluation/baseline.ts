@@ -8,3 +8,9 @@ export async function baseline(){
   if(rules.length!==names.size) throw Error("Run from the repository root with the original authoring graph present")
   return rules
 }
+
+// This historical study has frozen batches for the eleven nodes before
+// guide migration. The guides study replays the complete installed graph.
+export async function evaluationGraph() {
+  return (await loadRules()).filter(r=>r.id!=="development-audit")
+}

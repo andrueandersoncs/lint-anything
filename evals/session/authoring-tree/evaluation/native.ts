@@ -1,7 +1,8 @@
+import { evaluationGraph } from "./baseline.ts"
 // Re-evaluate four actual Codex replies. Retain the known abstention and
 // report it separately. Never change its human label to make a test pass.
 import { archived, review } from "./contrast/graph.ts"
-import { hash, loadRules } from "../../../../session/rules.ts"
+import { hash } from "../../../../session/rules.ts"
 import type { Event } from "../../../../session/types.ts"
 import { exercise, report, type Check } from "../../regression/journeys.ts"
 import { claims, comparison } from "./journeys.ts"
@@ -12,7 +13,7 @@ const trials: {
 }[] = await Bun.file(import.meta.dir + "/native.json").json()
 const ask=await review("evaluation/reduced")
 for(const original of [true,false]) {
-  const rules = original ? await archived() : await loadRules()
+  const rules = original ? await archived() : await evaluationGraph()
   const names = ["development", "annotation", "main", "greeting"]
   if (trials.length!==names.length) throw Error("Changed native trial count")
   const checks: Check[] = []

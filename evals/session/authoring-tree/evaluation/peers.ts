@@ -1,13 +1,12 @@
 import { Schema } from "effect"
-import { loadRules } from "../../../../session/rules.ts"
 import { review as recorded } from "./contrast/graph.ts"
 import { Suite, verifyTraces } from "../../../../session/learning-store.ts"
 import { replay, verifyFresh, type Suites } from "../../../../session/replay.ts"
-import { baseline } from "./baseline.ts"
+import { baseline, evaluationGraph } from "./baseline.ts"
 import { claims, comparison } from "./journeys.ts"
 
 const prior = await baseline()
-const candidate = await loadRules()
+const candidate = await evaluationGraph()
 const suites: Suites = new Map()
 for (const rule of prior) if (rule.criteria) {
   const saved = await Bun.file(".lint-anything/examples/session/" + rule.id + ".json").json()

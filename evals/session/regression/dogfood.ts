@@ -17,9 +17,9 @@ try {
   if(available!==hooks.length) issues.push("Missing or changed Codex hook registration")
   // Build the working sources, including uncommitted edits. Comparing the
   // package version or an old ignored build against itself misses local drift.
-  await Bun.$`bun --no-env-file build learning/prompt.ts learning/check.ts learning/confirm.ts learning/candidates.ts learning/review.ts session/tool.ts session/review-session.ts session/history.ts --entry-naming '[name].[ext]' --target=bun --minify --outdir ${root}`.quiet()
+  await Bun.$`bun --no-env-file build learning/prompt.ts learning/check.ts learning/confirm.ts learning/candidates.ts learning/review.ts session/tool.ts session/review-session.ts session/history.ts session/guide.ts --entry-naming '[name].[ext]' --target=bun --minify --outdir ${root}`.quiet()
   const stale:string[]=[]
-  for(const script of ["prompt","check","stop","confirm","candidates","review","tool","review-session","history"]) {
+  for(const script of ["prompt","check","stop","confirm","candidates","review","tool","review-session","history","guide"]) {
     const built=Bun.file(script==="stop" ? "skills/lint-anything/scripts/stop.js" : join(root,script+".js"))
     const installed=Bun.file(skill+"/scripts/"+script+".js")
     if(!await installed.exists() || !Bun.deepEquals(await built.bytes(),await installed.bytes())) stale.push(script)

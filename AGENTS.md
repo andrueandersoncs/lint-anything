@@ -14,12 +14,6 @@ Keep [implementation and verification proposals](docs/design.md#phased-implement
 
 The [original learning proposal](docs/automate-lint-rule-generation.html) preserves prior annotations and scenarios. The [README](README.md) describes shipped behavior. Planned capabilities in the design do not authorize changes to the CLI or override the working instructions below.
 
-## Check our own development session
-
-When changing hooks, learning, or evaluation behavior, compare the behavior of this checkout with the packaged experiment. In Codex, collect each background command's final result with `write_stdin` even if its output went to a log. A finished process can still be missing its result hook. Respect commands intended to stay running.
-
-Before reporting, run `bun --no-env-file evals/session/regression/dogfood.ts` in the current checkout. Review installed build drift, unpaired calls, the previous completed turn and whether the expected guidance or correction occurred. Inspect any discrepancy in the local trace and turn reproducible gaps into synthetic cases. Keep raw conversation data private. Separate observations on the development installation from public release evidence. See [the local procedure](evals/session/regression/README.md#check-the-live-development-session).
-
 ## User experience is fixed
 
 lint-anything is a CLI; its interface is its user experience. You are FORBIDDEN from changing the user experience without the user's explicit permission. That includes:

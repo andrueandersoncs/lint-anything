@@ -1,8 +1,9 @@
+import { evaluationGraph } from "./baseline.ts"
 // Actual installed Codex scripts in isolated synthetic checkouts. Verify
 // complete instructions and every intervention in the host response.
 // Verdict-only abstentions and correction credit are scored in run.ts.
 import { pkg } from "../../hosts-project.ts"
-import { loadRules, parseRule } from "../../../../session/rules.ts"
+import { parseRule } from "../../../../session/rules.ts"
 import { archived as archive, original as priorComparison } from "./contrast/graph.ts"
 import { checkout } from "./transport.ts"
 import { cases, withoutEnforcement } from "./cases.ts"
@@ -10,7 +11,7 @@ import { journeys, enforcement } from "./journeys.ts"
 import freezes from "./freezes.json"
 
 for (const archived of [true, false]) {
-  const rules = archived ? await archive() : await loadRules()
+  const rules = archived ? await archive() : await evaluationGraph()
   const original = freezes.draft.originals["eval-enforcement"]
   if (archived) rules.push(parseRule(enforcement, original))
   const p = archived ?

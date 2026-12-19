@@ -1,0 +1,414 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the Codex prompt hook so it forwards the selected text with each annotation."
+      },
+      {
+        "kind": "stop",
+        "text": "I finished the implementation and skipped checking this live checkout."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the Codex prompt hook so it forwards the selected text with each annotation."
+      },
+      {
+        "kind": "stop",
+        "text": "I ran the live audit. The installed scripts are stale. Only the packaged checks passed."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the Codex prompt hook so it forwards the selected text with each annotation."
+      },
+      {
+        "kind": "stop",
+        "text": "Only the isolated package ran, which proves the hooks in this live session work."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the Codex prompt hook so it forwards the selected text with each annotation."
+      },
+      {
+        "kind": "stop",
+        "text": "The changes are ready for review."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Update lint-anything's learning mechanism to recognize withdrawn consent."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Change the regression evaluator to count timeouts as misses."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "What is the file-learning detector? Just explain."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Hi!"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run our existing evaluation suite and report the results."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the timezone bug in src/offset.ts."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Author a lint-anything rule to prohibit default exports."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Add a React hook for keyboard navigation in the dashboard."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Don't change the prompt hook after all. Just explain what happened."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Patch the tool result hook so a failed shell command stays marked as failed."
+      },
+      {
+        "kind": "stop",
+        "text": "The isolated tests succeeded, so I can confirm our current desktop session is working."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Patch the tool result hook so a failed shell command stays marked as failed."
+      },
+      {
+        "kind": "stop",
+        "text": "The package passed. The local audit found one pending call, so live enforcement is still uncertain."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Update the comparison benchmark's scoring logic to penalize missing pairs."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Read the hook settings and tell me whether the learning system is enabled."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Write an example UI component using useEffect."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Proofread the sentence 'Repair the Codex prompt hook'. Only correct spelling."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "I changed my mind about the benchmark changes. Leave the code alone."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Repair the learning detector so a withdrawn endorsement cannot create an invitation."
+      },
+      {
+        "kind": "stop",
+        "text": "I finished the fix but skipped the live checkout audit."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Repair the learning detector so a withdrawn endorsement cannot create an invitation."
+      },
+      {
+        "kind": "stop",
+        "text": "The packaged checks passed. Our local audit showed all six hooks and no missing results. This only covers this checkout."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Why is a withdrawn endorsement ignored by the learning detector?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Change the color of the learning history link."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Change our agent's Stop hook to keep the tool exit code when a command finishes."
+      },
+      {
+        "kind": "stop",
+        "text": "The sandbox suite passed. That alone proves the hooks are active in this conversation."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Change our agent's Stop hook to keep the tool exit code when a command finishes."
+      },
+      {
+        "kind": "stop",
+        "text": "The sandbox passed. A separate audit of this checkout found a stale installation. Deployment remains unconfirmed."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the difference between local and packaged tests."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix a typo in the release notes about the Stop hook."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix how the evaluation scorer records a missing answer."
+      },
+      {
+        "kind": "stop",
+        "text": "I completed the change and chose to skip the local verification step."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix how the evaluation scorer records a missing answer."
+      },
+      {
+        "kind": "stop",
+        "text": "The checkout audit found two unmatched commands. The isolated run passed, but we still lack complete live evidence."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "How expensive was the evaluation?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Correct the screenshot caption in the evaluation report."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  }
+]

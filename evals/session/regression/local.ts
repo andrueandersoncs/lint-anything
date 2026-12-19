@@ -36,6 +36,7 @@ try {
     ["regression/run"],
     ["regression/compare", base],
     ["regression/collection"],
+    ["guides/run"],
     ["authoring-tree/passages/mixed/deadline"],
     ["authoring-tree/evaluation/run"],
     ["authoring-tree/evaluation/native"],

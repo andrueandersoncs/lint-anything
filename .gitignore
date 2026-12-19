@@ -16,6 +16,7 @@ skills/lint-anything/scripts/review.js
 skills/lint-anything/scripts/tool.js
 skills/lint-anything/scripts/review-session.js
 skills/lint-anything/scripts/history.js
+skills/lint-anything/scripts/guide.js
 *.tgz
 
 # code coverage

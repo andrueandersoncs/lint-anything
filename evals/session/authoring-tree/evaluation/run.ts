@@ -1,22 +1,21 @@
-// Check the working graph. The rejected alternative has a separate report.
+// Replay the historical evaluation graph. The rejected alternative has a separate report.
 // Public synthetic conversations and recorded Gemini decisions only.
-import { loadRules } from "../../../../session/rules.ts"
 import { review as recorded } from "./contrast/graph.ts"
 import { exercise, preflight, report, separate } from "../../regression/journeys.ts"
 import { model } from "../../incremental-plan.ts"
 import { comparison, claims, journeys } from "./journeys.ts"
 import { cases, withoutEnforcement } from "./cases.ts"
-import { baseline } from "./baseline.ts"
+import { baseline, evaluationGraph } from "./baseline.ts"
 import freezes from "./freezes.json"
 
-const rules = await loadRules()
+const rules = await evaluationGraph()
 const prior = await baseline()
 if (rules.length !== prior.length + 3) throw Error("Expand the evaluation labels for the changed graph")
 const dev = await Bun.file(import.meta.dir + "/journeys.ts").text()
 if (new Bun.CryptoHasher("sha256").update(dev).digest("hex") !== freezes.reduced.sha256["journeys.ts"])
   throw Error("Changed development scenarios or labels")
 const digest = new Bun.CryptoHasher("sha256").update(JSON.stringify(rules)).digest("hex")
-console.log("Working session rules",digest)
+console.log("Historical session rules",digest)
 
 const development = journeys.map(withoutEnforcement)
 for (const file of ["unseen", "second", "third", "holdout"]) {

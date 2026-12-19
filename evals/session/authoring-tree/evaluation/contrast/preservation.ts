@@ -1,6 +1,7 @@
+import { evaluationGraph } from "../baseline.ts"
 // Replay development failures before opening new families.
 import { interval } from "./summary.ts"
-import { loadRules, hash } from "../../../../../session/rules.ts"
+import { hash } from "../../../../../session/rules.ts"
 import { model, url } from "../../../incremental-plan.ts"
 import { exercise, preflight, separate } from "../../../regression/journeys.ts"
 import { cases, withoutEnforcement } from "../cases.ts"
@@ -22,7 +23,7 @@ const checks = [
   {set:panels,ask,target:hash(url+" "+model)},
   {set:held,ask,target:hash(url+" "+model)}
 ]
-const candidates = {explicit:explicit(rules),quant:quant(rules),alternative0:revise(rules,0),alternative1:revise(rules,1),active:await loadRules()}
+const candidates = {explicit:explicit(rules),quant:quant(rules),alternative0:revise(rules,0),alternative1:revise(rules,1),active:await evaluationGraph()}
 if(!Bun.deepEquals(candidates.active,revise(rules,2))) throw Error("Re-evaluate the revised graph")
 for(const [name,graph] of Object.entries(candidates)){
   const errors=await preflight(graph,[...dev,...panels,...held],[claims,comparison])

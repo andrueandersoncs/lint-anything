@@ -134,7 +134,8 @@ export const detect = Effect.fn("detect")(function* (context: Context) {
   const unsupportedObjection = context.mixed && objection && !context.recent.trim() && !detection.candidate
   const requireConvention = (unsupportedObjection || !objection && (standalone && !local || unlinked)) &&
     (detection.action === "draft" || detection.action === "candidate")
-  if (requireConvention || context.mixed && needsFileEvidence(detection) && p.observable! >= .6) {
+  const mixedFile = context.mixed && needsFileEvidence(detection) && p.observable! >= .6
+  if (requireConvention || mixedFile) {
     const [file] = yield* model.ask("feedback", redactViewer(state), [{
       instructions: "Does the human prescribe a reusable convention for how project files are written or organized?",
       criteria: {
@@ -143,9 +144,20 @@ export const detect = Effect.fn("detect")(function* (context: Context) {
       }
     }])
     if (file && Result.isSuccess(file) && file.success >= 0 && file.success <= 1) p.fileConvention = file.success
-    if (requireConvention) {
-      if (p.fileConvention === undefined) return
-      if (p.fileConvention < .8) return { ...detection, action: "skip" as const }
+    // A log or report produced while following a procedure can look like
+    // a file convention. Require a distinct standard for the files.
+    if (p.fileConvention === undefined) return
+    if (p.fileConvention < .8) return { ...detection, action: "skip" as const }
+    if (mixedFile) {
+      const [independent] = yield* model.ask("feedback", redactViewer(state), [{
+        instructions: "Apart from instructions for performing or documenting the work, is there an independent convention for project files?",
+        criteria: {
+          true: "The user specifies how code, documents or other project files should be structured or written across similar tasks.",
+          false: "Only a record of work, a log of actions, a single deliverable, product behavior, a declined change or no separate standard."
+        }
+      }])
+      if (!independent || !Result.isSuccess(independent) || !(independent.success >= .8 && independent.success <= 1))
+        return { ...detection, action: "skip" as const }
     }
   }
   if (!requireConvention && detection.action === "draft") {

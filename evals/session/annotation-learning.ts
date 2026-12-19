@@ -326,6 +326,7 @@ ${signalGuidance}
         if (fileProbe && /^(Could compliance|Is there a specific suggested code convention)/.test(q)) return .99
         if ((duplicate || correction) && q.startsWith("Is the human correcting")) return .99
         if (approval && /^(Is this positive reinforcement|Does the human express a durable engineering preference)/.test(q)) return .99
+        if (q.startsWith("Apart from instructions for performing")) return .99
         if (q.startsWith("Does the human prescribe a reusable convention")) return name==="feature" || duplicate ? .01 : .99
         // A declined proposal can raise exclusion to .49 even though both
         // restriction checks are clear. Keep the original handoff in that case.
@@ -410,8 +411,8 @@ ${signalGuidance}
       !match.state.includes("Session practices:") && event.graph?.find(n=>n.id==="recovered")?.condition?.result==="yes",
       "Signal was missing or leaked the private invitation for "+name)
     if (suppress || duplicate || artifact) {
-      check(event.steps.some(s=>s.kind==="learning" && s.family==="artifact" && s.action===fileAction) &&
-        offers[0]!.withheld===(duplicate ? "No separate artifact evidence" : suppress ? "Learning restricted" : undefined),
+      check(event.steps.some(s=>s.kind==="learning" && s.family==="artifact" && s.action===(duplicate ? "skip" : fileAction)) &&
+        offers[0]!.withheld===(suppress ? "Learning restricted" : undefined),
         "Incorrect file convention handling for "+name)
     }
     if (unavailable || broken) check(event.incomplete && event.steps.some(s=>s.kind==="unavailable" &&

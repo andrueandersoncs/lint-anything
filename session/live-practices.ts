@@ -104,7 +104,7 @@ export async function extract({ session, source, principles }: typeof Extract.Ty
     const endorsement = focus && { passage: focus, confirmed: new Set<string>() }
     const direct = !focus && seed.passages && seed.passages.length > 1
       ? { fields: seed.passages, confirmed: new Map<string, Passage>() } : undefined
-    const relations = await assessPrinciples(events, principles, ask, undefined, endorsement, direct)
+    const relations = await assessPrinciples(events, principles, ask, undefined, endorsement ?? direct)
     for (const item of principles) {
       const { id, principle, when } = item
       const current = choices.find(s => s.id === id)

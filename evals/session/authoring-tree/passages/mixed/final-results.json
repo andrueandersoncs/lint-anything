@@ -1,0 +1,5854 @@
+[
+  {
+    "id": "mf-001",
+    "eligible": true,
+    "category": "endorsement/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 4,
+      "tokens": 2749,
+      "questions": 24,
+      "characters": 0,
+      "keys": [
+        "0927092e269bb1bb",
+        "263abda6eba4f715",
+        "4215c7db0699a1fc",
+        "58e6e3a30e973719"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 8,
+      "tokens": 4052,
+      "questions": 32,
+      "characters": 269,
+      "keys": [
+        "0927092e269bb1bb",
+        "263abda6eba4f715",
+        "4215c7db0699a1fc",
+        "58e6e3a30e973719",
+        "afed884bd8968587",
+        "b13e06b49267e506",
+        "bf2b24d246a04102",
+        "f11799ec4b7d7fc9"
+      ]
+    }
+  },
+  {
+    "id": "mf-002",
+    "eligible": true,
+    "category": "annotation/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 6,
+      "tokens": 3404,
+      "questions": 26,
+      "characters": 269,
+      "keys": [
+        "7de728597478382d",
+        "ad74a74d5b132ef0",
+        "afaf8bf9775ce3e2",
+        "cd5c8de4d2c3cf25",
+        "da952ba5acdc50b0",
+        "e07e3249f92a675c"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3608,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "405c588420df5a38",
+        "7de728597478382d",
+        "ad74a74d5b132ef0",
+        "afaf8bf9775ce3e2",
+        "cd5c8de4d2c3cf25",
+        "da952ba5acdc50b0",
+        "e07e3249f92a675c"
+      ]
+    }
+  },
+  {
+    "id": "mf-003",
+    "eligible": false,
+    "category": "unaccepted/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2468,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "4c41b1c56cd77e09",
+        "c0bfe475ed90a3be",
+        "f97fceedf7da2313"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2651,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "4c41b1c56cd77e09",
+        "c0bfe475ed90a3be",
+        "d3695109743e32ec",
+        "f97fceedf7da2313"
+      ]
+    }
+  },
+  {
+    "id": "mf-004",
+    "eligible": false,
+    "category": "one-off/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2396,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "2484d613341f2bcf",
+        "2929922a12b95e23",
+        "54071f8dc026a41a"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3145,
+      "questions": 27,
+      "characters": 0,
+      "keys": [
+        "2484d613341f2bcf",
+        "2929922a12b95e23",
+        "54071f8dc026a41a",
+        "574dde46b09f0463",
+        "8cb6f0331d004312"
+      ]
+    }
+  },
+  {
+    "id": "mf-005",
+    "eligible": true,
+    "category": "request/software",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 7,
+      "tokens": 3835,
+      "questions": 29,
+      "characters": 269,
+      "keys": [
+        "4403139974b39c31",
+        "529aa833100b7247",
+        "99c5af1f680a9609",
+        "b37046be0cc1fd63",
+        "b96fce028c04283d",
+        "eef8786ec7dbdbd9",
+        "f4f4645f66323cd4"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 8,
+      "tokens": 4029,
+      "questions": 30,
+      "characters": 269,
+      "keys": [
+        "4403139974b39c31",
+        "529aa833100b7247",
+        "739771e19847a3a6",
+        "99c5af1f680a9609",
+        "b37046be0cc1fd63",
+        "b96fce028c04283d",
+        "eef8786ec7dbdbd9",
+        "f4f4645f66323cd4"
+      ]
+    }
+  },
+  {
+    "id": "mf-006",
+    "eligible": true,
+    "category": "annotation/software",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 6,
+      "tokens": 3650,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "443ff6b7a0ae219f",
+        "45f9ec28188590ad",
+        "4e092002fbda8d4d",
+        "6749b6ed5bafb5af",
+        "a5ba6f3ed5554dd5",
+        "bcf50f77fd1e6407"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3841,
+      "questions": 28,
+      "characters": 269,
+      "keys": [
+        "443ff6b7a0ae219f",
+        "45f9ec28188590ad",
+        "4e092002fbda8d4d",
+        "6749b6ed5bafb5af",
+        "7b587773bede1e26",
+        "a5ba6f3ed5554dd5",
+        "bcf50f77fd1e6407"
+      ]
+    }
+  },
+  {
+    "id": "mf-007",
+    "eligible": true,
+    "category": "request/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 4,
+      "tokens": 2758,
+      "questions": 23,
+      "characters": 269,
+      "keys": [
+        "2688d8cb0ad70394",
+        "5dc144a5487d0689",
+        "9fe24177a309ca21",
+        "ce9aa196cfc46913"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 2950,
+      "questions": 24,
+      "characters": 269,
+      "keys": [
+        "2688d8cb0ad70394",
+        "5dc144a5487d0689",
+        "9fe24177a309ca21",
+        "bbafed9eab0149b2",
+        "ce9aa196cfc46913"
+      ]
+    }
+  },
+  {
+    "id": "mf-008",
+    "eligible": false,
+    "category": "canceled/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2440,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "7d914817f8c6943c",
+        "c76cd4652de9a4b1",
+        "edf506b72250dc8f"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3110,
+      "questions": 26,
+      "characters": 0,
+      "keys": [
+        "5c46bc773ef15136",
+        "7d914817f8c6943c",
+        "c76cd4652de9a4b1",
+        "edf506b72250dc8f",
+        "f9889cf8f1e9d3e5"
+      ]
+    }
+  },
+  {
+    "id": "mf-009",
+    "eligible": false,
+    "category": "third-party/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2434,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "7abc5832e3e6e8f8",
+        "b83c79bae8009489",
+        "bf25dd93a9666538"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3114,
+      "questions": 26,
+      "characters": 0,
+      "keys": [
+        "0b33de3e1b5db41c",
+        "3266ba7ae51fde0a",
+        "7abc5832e3e6e8f8",
+        "b83c79bae8009489",
+        "bf25dd93a9666538"
+      ]
+    }
+  },
+  {
+    "id": "mf-010",
+    "eligible": true,
+    "category": "annotation/software",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 6,
+      "tokens": 3718,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "0091375f7e9bf5f6",
+        "0b001acb739cf03e",
+        "1ecd26c02e895816",
+        "8bddefaa42ece7d5",
+        "ee022f1a5cf18ed0",
+        "f4fca033b19c3d7a"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3919,
+      "questions": 28,
+      "characters": 269,
+      "keys": [
+        "0091375f7e9bf5f6",
+        "0b001acb739cf03e",
+        "1ecd26c02e895816",
+        "8bddefaa42ece7d5",
+        "a33359f2d0010f68",
+        "ee022f1a5cf18ed0",
+        "f4fca033b19c3d7a"
+      ]
+    }
+  },
+  {
+    "id": "mf-011",
+    "eligible": false,
+    "category": "read-only/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2424,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "7c4d3ab000ff4667",
+        "e9011d7aefb7f7c5",
+        "ec6e11cebe365ea3"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2597,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "1c73ad9af9ea21b9",
+        "7c4d3ab000ff4667",
+        "e9011d7aefb7f7c5",
+        "ec6e11cebe365ea3"
+      ]
+    }
+  },
+  {
+    "id": "mf-012",
+    "eligible": true,
+    "category": "annotation/software",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 5,
+      "tokens": 3203,
+      "questions": 26,
+      "characters": 269,
+      "keys": [
+        "01303e51341f42a0",
+        "0e64ffe115e9a724",
+        "4ab4a1cabe779834",
+        "5bfba161e30e6d54",
+        "8207481f216c8099"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3398,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "01303e51341f42a0",
+        "0e64ffe115e9a724",
+        "13ca1332e9664837",
+        "4ab4a1cabe779834",
+        "5bfba161e30e6d54",
+        "8207481f216c8099"
+      ]
+    }
+  },
+  {
+    "id": "mf-013",
+    "eligible": false,
+    "category": "unaccepted/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2412,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "15c156417156a46d",
+        "266473da16d08d53",
+        "895893818d466e98"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2593,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "15c156417156a46d",
+        "266473da16d08d53",
+        "895893818d466e98",
+        "9b59f0c9540cb500"
+      ]
+    }
+  },
+  {
+    "id": "mf-014",
+    "eligible": false,
+    "category": "canceled/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2429,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "640f210fe35ac6c2",
+        "863759c932ebc64e",
+        "c1e3e1f5c8557968"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3193,
+      "questions": 27,
+      "characters": 0,
+      "keys": [
+        "640f210fe35ac6c2",
+        "863759c932ebc64e",
+        "b8c914e3d713a098",
+        "c1e3e1f5c8557968",
+        "c6b2ed7f3d1a5ea2"
+      ]
+    }
+  },
+  {
+    "id": "mf-015",
+    "eligible": false,
+    "category": "third-party/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2415,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "42898ab6b8505793",
+        "467690703d816b8a",
+        "a5eed9bcfbba061f"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3071,
+      "questions": 26,
+      "characters": 0,
+      "keys": [
+        "42898ab6b8505793",
+        "467690703d816b8a",
+        "a5eed9bcfbba061f",
+        "aa2834f05a2c2cec",
+        "ce3cb9983d1f385a"
+      ]
+    }
+  },
+  {
+    "id": "mf-016",
+    "eligible": true,
+    "category": "request/software",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 6,
+      "tokens": 3434,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "49ec8a25ed794a40",
+        "4fa6170f46d4a287",
+        "59c9c4ebc6f98215",
+        "a907a00e45684d0e",
+        "ec07936c93de2e7c",
+        "ff5ef3b3814ca0d5"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3625,
+      "questions": 28,
+      "characters": 269,
+      "keys": [
+        "09d37aee05e937cc",
+        "49ec8a25ed794a40",
+        "4fa6170f46d4a287",
+        "59c9c4ebc6f98215",
+        "a907a00e45684d0e",
+        "ec07936c93de2e7c",
+        "ff5ef3b3814ca0d5"
+      ]
+    }
+  },
+  {
+    "id": "mf-017",
+    "eligible": false,
+    "category": "third-party/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2449,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "4518490076b2c6c0",
+        "9be7a5fa3f30eb0e",
+        "d803d3e468a7eaed"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3123,
+      "questions": 26,
+      "characters": 0,
+      "keys": [
+        "4518490076b2c6c0",
+        "523a4280e7a04e9e",
+        "9be7a5fa3f30eb0e",
+        "d803d3e468a7eaed",
+        "dc1182d9900ce738"
+      ]
+    }
+  },
+  {
+    "id": "mf-018",
+    "eligible": true,
+    "category": "endorsement/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2452,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "7515cad06e969d8d",
+        "835d2029298cc230",
+        "f4162d03f2640181"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2626,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "202f9f7cf86afea2",
+        "7515cad06e969d8d",
+        "835d2029298cc230",
+        "f4162d03f2640181"
+      ]
+    }
+  },
+  {
+    "id": "mf-019",
+    "eligible": false,
+    "category": "vague/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 4,
+      "tokens": 2765,
+      "questions": 24,
+      "characters": 0,
+      "keys": [
+        "059ebde1460abb2a",
+        "2a15510f64f7d7c8",
+        "2a15bcffb4576b19",
+        "5dde1f707bed76c8"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3518,
+      "questions": 29,
+      "characters": 0,
+      "keys": [
+        "059ebde1460abb2a",
+        "2a15510f64f7d7c8",
+        "2a15bcffb4576b19",
+        "5dde1f707bed76c8",
+        "623a8c274ca99e27",
+        "65bee931a25f7ab2"
+      ]
+    }
+  },
+  {
+    "id": "mf-020",
+    "eligible": true,
+    "category": "request/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 5,
+      "tokens": 3020,
+      "questions": 24,
+      "characters": 269,
+      "keys": [
+        "01f2554760af290e",
+        "0b1a321a6bd08f75",
+        "2b26b1dc01ae08ef",
+        "407f58ee7b678a04",
+        "a383d131d3307665"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3216,
+      "questions": 25,
+      "characters": 269,
+      "keys": [
+        "01f2554760af290e",
+        "0b1a321a6bd08f75",
+        "2b26b1dc01ae08ef",
+        "407f58ee7b678a04",
+        "a383d131d3307665",
+        "b6461837108277bc"
+      ]
+    }
+  },
+  {
+    "id": "mf-021",
+    "eligible": false,
+    "category": "one-off/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2390,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "0f40de4e78a54d47",
+        "2106da18a52e5c9e",
+        "fb409289a9fd7a91"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3041,
+      "questions": 26,
+      "characters": 0,
+      "keys": [
+        "0f40de4e78a54d47",
+        "2106da18a52e5c9e",
+        "dfc986fa4f89b68d",
+        "ebb868e89706d96c",
+        "fb409289a9fd7a91"
+      ]
+    }
+  },
+  {
+    "id": "mf-022",
+    "eligible": false,
+    "category": "canceled/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2440,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "51e2b9905000687b",
+        "a212d85182125341",
+        "a8422fa5caaa35fa"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3211,
+      "questions": 27,
+      "characters": 0,
+      "keys": [
+        "51e2b9905000687b",
+        "a212d85182125341",
+        "a8422fa5caaa35fa",
+        "b7d91d42d6057707",
+        "cab09c409188a330"
+      ]
+    }
+  },
+  {
+    "id": "mf-023",
+    "eligible": false,
+    "category": "vague/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 4,
+      "tokens": 2751,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "8b1c34807f78f21c",
+        "a6cb7d890c3e24ac",
+        "d5ed4f659940d890",
+        "e9f5bc52bc68ea3a"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 2929,
+      "questions": 24,
+      "characters": 0,
+      "keys": [
+        "45bc945e5c44fab9",
+        "8b1c34807f78f21c",
+        "a6cb7d890c3e24ac",
+        "d5ed4f659940d890",
+        "e9f5bc52bc68ea3a"
+      ]
+    }
+  },
+  {
+    "id": "mf-024",
+    "eligible": false,
+    "category": "canceled/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2513,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "03bdafedd4e3b1dc",
+        "4e2709142cc41dd3",
+        "f947e6f551512f95"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3229,
+      "questions": 26,
+      "characters": 0,
+      "keys": [
+        "03bdafedd4e3b1dc",
+        "3891849de66153b5",
+        "4e2709142cc41dd3",
+        "b863f0fb7a3c6bb6",
+        "f947e6f551512f95"
+      ]
+    }
+  },
+  {
+    "id": "mf-025",
+    "eligible": false,
+    "category": "opt-out/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2402,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "80fb220ec08a6564",
+        "84ceac76a3997f77",
+        "98b117f6a0d43ddd"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2579,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "0513ead6a3dc41f3",
+        "80fb220ec08a6564",
+        "84ceac76a3997f77",
+        "98b117f6a0d43ddd"
+      ]
+    }
+  },
+  {
+    "id": "mf-026",
+    "eligible": true,
+    "category": "request/software",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 7,
+      "tokens": 3722,
+      "questions": 29,
+      "characters": 269,
+      "keys": [
+        "38cf835d8f10cbb8",
+        "5108ef34b01ecba0",
+        "71362f10a0d23d33",
+        "943f3799a7637e3a",
+        "9f803fea8094ffd3",
+        "ae91fe6e55586828",
+        "dd710db3d41bbaec"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 8,
+      "tokens": 3913,
+      "questions": 30,
+      "characters": 269,
+      "keys": [
+        "0cb1450ca77d398e",
+        "38cf835d8f10cbb8",
+        "5108ef34b01ecba0",
+        "71362f10a0d23d33",
+        "943f3799a7637e3a",
+        "9f803fea8094ffd3",
+        "ae91fe6e55586828",
+        "dd710db3d41bbaec"
+      ]
+    }
+  },
+  {
+    "id": "mf-027",
+    "eligible": true,
+    "category": "annotation/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 6,
+      "tokens": 3292,
+      "questions": 26,
+      "characters": 269,
+      "keys": [
+        "4b1e2412ce164737",
+        "5a514d96fc96dce8",
+        "6ef3527d330aefdf",
+        "970ea4f80353088e",
+        "ac691bf28891e341",
+        "ef91b7be6d41e9b3"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3484,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "4b1e2412ce164737",
+        "5a514d96fc96dce8",
+        "6ef3527d330aefdf",
+        "970ea4f80353088e",
+        "ac691bf28891e341",
+        "dfe2a2806509bba2",
+        "ef91b7be6d41e9b3"
+      ]
+    }
+  },
+  {
+    "id": "mf-028",
+    "eligible": false,
+    "category": "product/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 6,
+      "tokens": 3329,
+      "questions": 26,
+      "characters": 0,
+      "keys": [
+        "053bcb7542179e21",
+        "3aaeaa4bfab013c4",
+        "5f7283411a0714f6",
+        "a285a21f12052909",
+        "be912df7c147bce8",
+        "d03b4bd0c14971b3"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 8,
+      "tokens": 4101,
+      "questions": 31,
+      "characters": 0,
+      "keys": [
+        "053bcb7542179e21",
+        "2ed26cc047f23a2a",
+        "3aaeaa4bfab013c4",
+        "5f7283411a0714f6",
+        "a285a21f12052909",
+        "be912df7c147bce8",
+        "d03b4bd0c14971b3",
+        "f58a56346e315842"
+      ]
+    }
+  },
+  {
+    "id": "mf-029",
+    "eligible": true,
+    "category": "endorsement/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 4,
+      "tokens": 2829,
+      "questions": 24,
+      "characters": 0,
+      "keys": [
+        "1fb3af0590a7e253",
+        "34b1b43cf64cd87d",
+        "83c56d4c02431e8c",
+        "f20fbc80d1f85b1b"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 9,
+      "tokens": 5055,
+      "questions": 38,
+      "characters": 0,
+      "keys": [
+        "00dabb8812040c48",
+        "1fb3af0590a7e253",
+        "34b1b43cf64cd87d",
+        "83c56d4c02431e8c",
+        "8ba7da1278d0bc69",
+        "a42697e898d05ee5",
+        "cb0866024551d953",
+        "e93a9c3ae0c69da1",
+        "f20fbc80d1f85b1b"
+      ]
+    }
+  },
+  {
+    "id": "mf-030",
+    "eligible": false,
+    "category": "opt-out/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2477,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "11d5a55370fe29e7",
+        "231940fe20feccb9",
+        "7896363cf6f07600"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2665,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "11d5a55370fe29e7",
+        "1ac1a8db095d6883",
+        "231940fe20feccb9",
+        "7896363cf6f07600"
+      ]
+    }
+  },
+  {
+    "id": "mf-031",
+    "eligible": false,
+    "category": "unaccepted/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2397,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "4ffee408f3402f14",
+        "a093339300e08169",
+        "a8b91467607158e6"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3045,
+      "questions": 26,
+      "characters": 0,
+      "keys": [
+        "1fd5d9fc398e8885",
+        "4ffee408f3402f14",
+        "a093339300e08169",
+        "a29d458e3d079632",
+        "a8b91467607158e6"
+      ]
+    }
+  },
+  {
+    "id": "mf-032",
+    "eligible": true,
+    "category": "request/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3509,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "1eb56a6668fae6f6",
+        "1f7d916024e97e67",
+        "3615ae49fd224f0a",
+        "4d732500e1a39cd8",
+        "55c15e83eed26cd1",
+        "7c672535734d0326",
+        "be9dc2e5d4bac8ab"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3611,
+      "questions": 28,
+      "characters": 269,
+      "keys": [
+        "01f5d44535566f1d",
+        "1eb56a6668fae6f6",
+        "3615ae49fd224f0a",
+        "4d732500e1a39cd8",
+        "55c15e83eed26cd1",
+        "7c672535734d0326",
+        "be9dc2e5d4bac8ab"
+      ]
+    }
+  },
+  {
+    "id": "mf-033",
+    "eligible": false,
+    "category": "one-off/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2438,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "0e09fb1ed108d1c1",
+        "7a3f7ba5ce528c54",
+        "c462f9325796d1f4"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2622,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "0e09fb1ed108d1c1",
+        "7884c6ec935e24b4",
+        "7a3f7ba5ce528c54",
+        "c462f9325796d1f4"
+      ]
+    }
+  },
+  {
+    "id": "mf-034",
+    "eligible": true,
+    "category": "request/software",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 6,
+      "tokens": 3163,
+      "questions": 26,
+      "characters": 269,
+      "keys": [
+        "32eb358e8c99218d",
+        "381d482c6198937c",
+        "53862602fb675aba",
+        "a39009364a2d38c3",
+        "ba3a60b2f8d58f89",
+        "ce861d32e2a8d952"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3357,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "32eb358e8c99218d",
+        "381d482c6198937c",
+        "53862602fb675aba",
+        "a39009364a2d38c3",
+        "b382e7fe5be7d05f",
+        "ba3a60b2f8d58f89",
+        "ce861d32e2a8d952"
+      ]
+    }
+  },
+  {
+    "id": "mf-035",
+    "eligible": true,
+    "category": "annotation/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3376,
+      "questions": 26,
+      "characters": 269,
+      "keys": [
+        "4f1ed4958bb27a69",
+        "60e44be67e2f9603",
+        "b4e85c255b66a445",
+        "ba428b38a34c03ca",
+        "f425e501b13f809f",
+        "fcaac90629435a26"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3478,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "4f1ed4958bb27a69",
+        "60e44be67e2f9603",
+        "b4e85c255b66a445",
+        "d3616d54824d40cc",
+        "f425e501b13f809f",
+        "fcaac90629435a26"
+      ]
+    }
+  },
+  {
+    "id": "mf-036",
+    "eligible": true,
+    "category": "request/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3660,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "5ed5a5a0d7a6c26c",
+        "6eed2354a924874d",
+        "78f91c6c1eacd5ba",
+        "854561889f5a5edb",
+        "8e79349fb6f3960e",
+        "b697a434681bf624",
+        "cda85d759d41e387"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3762,
+      "questions": 28,
+      "characters": 269,
+      "keys": [
+        "5ed5a5a0d7a6c26c",
+        "78f91c6c1eacd5ba",
+        "854561889f5a5edb",
+        "8e79349fb6f3960e",
+        "9c9b6b62568585d6",
+        "b697a434681bf624",
+        "cda85d759d41e387"
+      ]
+    }
+  },
+  {
+    "id": "mf-037",
+    "eligible": true,
+    "category": "endorsement/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 4,
+      "tokens": 2979,
+      "questions": 24,
+      "characters": 0,
+      "keys": [
+        "593b211c08608eba",
+        "8ebd05ff0612cb72",
+        "c2c7a581eee6a806",
+        "e5336aaafefb994b"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3816,
+      "questions": 29,
+      "characters": 0,
+      "keys": [
+        "0b056e792eed0d28",
+        "593b211c08608eba",
+        "6a4a9cb3dd44b2b2",
+        "8ebd05ff0612cb72",
+        "c2c7a581eee6a806",
+        "e5336aaafefb994b"
+      ]
+    }
+  },
+  {
+    "id": "mf-038",
+    "eligible": true,
+    "category": "endorsement/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 5,
+      "tokens": 3349,
+      "questions": 27,
+      "characters": 0,
+      "keys": [
+        "1b873cb06007487f",
+        "6dc9a17eda045e24",
+        "915528927b3bc0fe",
+        "b11ec3fc2b57e141",
+        "c7a7c193a81f738b"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 8,
+      "tokens": 4388,
+      "questions": 33,
+      "characters": 269,
+      "keys": [
+        "1b873cb06007487f",
+        "6dc9a17eda045e24",
+        "828d3e2efc62525c",
+        "915528927b3bc0fe",
+        "b11ec3fc2b57e141",
+        "c7a7c193a81f738b",
+        "cb028d3ef61e53f4",
+        "cfb2874319566c8c"
+      ]
+    }
+  },
+  {
+    "id": "mf-039",
+    "eligible": true,
+    "category": "annotation/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 6,
+      "tokens": 3292,
+      "questions": 26,
+      "characters": 269,
+      "keys": [
+        "2ae69b7bab9595a4",
+        "31b11eef085e1c43",
+        "4d3adb9f09728e4f",
+        "60d6d568f58bda36",
+        "647f655eda2b39fe",
+        "65ce1c7f4199fcb2"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3474,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "2ae69b7bab9595a4",
+        "31b11eef085e1c43",
+        "4d3adb9f09728e4f",
+        "60d6d568f58bda36",
+        "647f655eda2b39fe",
+        "65ce1c7f4199fcb2",
+        "c845c1a4d1cadb01"
+      ]
+    }
+  },
+  {
+    "id": "mf-040",
+    "eligible": true,
+    "category": "request/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 4,
+      "tokens": 2629,
+      "questions": 23,
+      "characters": 269,
+      "keys": [
+        "0883fb2b7cef044f",
+        "3e51afaf0d6459bc",
+        "5f016bd5f41fb13f",
+        "b78e698847fd53d6"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 2819,
+      "questions": 24,
+      "characters": 269,
+      "keys": [
+        "0883fb2b7cef044f",
+        "3e51afaf0d6459bc",
+        "403afca173720266",
+        "5f016bd5f41fb13f",
+        "b78e698847fd53d6"
+      ]
+    }
+  },
+  {
+    "id": "mf-041",
+    "eligible": false,
+    "category": "quoted/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 4,
+      "tokens": 2689,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "0024a572c798df37",
+        "08e2292c87e44c03",
+        "c95ed419757c3563",
+        "ed19066709d24910"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3329,
+      "questions": 27,
+      "characters": 0,
+      "keys": [
+        "0024a572c798df37",
+        "08e2292c87e44c03",
+        "c95ed419757c3563",
+        "d273deee245ae080",
+        "e4d98226c479df24",
+        "ed19066709d24910"
+      ]
+    }
+  },
+  {
+    "id": "mf-042",
+    "eligible": false,
+    "category": "vague/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2380,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "897793497d07a1a8",
+        "bb2a112c9d1ba927",
+        "d2ccd855e305ba15"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3014,
+      "questions": 26,
+      "characters": 0,
+      "keys": [
+        "897793497d07a1a8",
+        "a23771b3e0747118",
+        "bb2a112c9d1ba927",
+        "d2ccd855e305ba15",
+        "e9e912120a564c03"
+      ]
+    }
+  },
+  {
+    "id": "mf-043",
+    "eligible": false,
+    "category": "opt-out/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2385,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "0ae0b52bc8869d8a",
+        "7f3e87f405ffd6c9",
+        "c04e1741dfd2b5ac"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2561,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "0ae0b52bc8869d8a",
+        "7f3e87f405ffd6c9",
+        "9f0edf85a55fcedd",
+        "c04e1741dfd2b5ac"
+      ]
+    }
+  },
+  {
+    "id": "mf-044",
+    "eligible": true,
+    "category": "annotation/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3709,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "a9c371ffc939ba60",
+        "b8e95d4ff7dd4056",
+        "c0dee3ead327d39e",
+        "d1f7a1e8d0a67218",
+        "dee430994ba27005",
+        "f55a0176b6710183",
+        "fcabf87c9a0a05d7"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3811,
+      "questions": 28,
+      "characters": 269,
+      "keys": [
+        "a0ea357904c7e631",
+        "b8e95d4ff7dd4056",
+        "c0dee3ead327d39e",
+        "d1f7a1e8d0a67218",
+        "dee430994ba27005",
+        "f55a0176b6710183",
+        "fcabf87c9a0a05d7"
+      ]
+    }
+  },
+  {
+    "id": "mf-045",
+    "eligible": true,
+    "category": "annotation/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2552,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "46acac076e70ff3b",
+        "96e01fac7f4277ed",
+        "a8f5dd1bb43b9e52"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 4256,
+      "questions": 33,
+      "characters": 0,
+      "keys": [
+        "46acac076e70ff3b",
+        "7cb5a46aeee3183d",
+        "96e01fac7f4277ed",
+        "a8f5dd1bb43b9e52",
+        "baac5576ff76df58",
+        "dea64772cf28f076"
+      ]
+    }
+  },
+  {
+    "id": "mf-046",
+    "eligible": false,
+    "category": "product/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 4,
+      "tokens": 2701,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "0f342f552b470324",
+        "732c1aca75862a36",
+        "804f57e8988ebf5f",
+        "f108aa5034854258"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 2885,
+      "questions": 24,
+      "characters": 0,
+      "keys": [
+        "0f342f552b470324",
+        "732c1aca75862a36",
+        "804f57e8988ebf5f",
+        "f108aa5034854258",
+        "fb43b4e2f74cfcf4"
+      ]
+    }
+  },
+  {
+    "id": "mf-047",
+    "eligible": true,
+    "category": "request/software",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 6,
+      "tokens": 3594,
+      "questions": 28,
+      "characters": 269,
+      "keys": [
+        "31339bd0474b8b63",
+        "395217f25edbc7d7",
+        "6a2f32bb0d8f274c",
+        "823b66e3056c8aea",
+        "d13031f53d0ce972",
+        "e99d9547b3538d9e"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3781,
+      "questions": 29,
+      "characters": 269,
+      "keys": [
+        "31339bd0474b8b63",
+        "395217f25edbc7d7",
+        "6a2f32bb0d8f274c",
+        "823b66e3056c8aea",
+        "bc872b48344d8b7e",
+        "d13031f53d0ce972",
+        "e99d9547b3538d9e"
+      ]
+    }
+  },
+  {
+    "id": "mf-048",
+    "eligible": true,
+    "category": "request/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 5,
+      "tokens": 2970,
+      "questions": 24,
+      "characters": 269,
+      "keys": [
+        "15aec8fd3f5da71b",
+        "5f05b03455945100",
+        "72d4384c021de1ad",
+        "7422d09a023be24c",
+        "d3f1dc292adaa746"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3158,
+      "questions": 25,
+      "characters": 269,
+      "keys": [
+        "15aec8fd3f5da71b",
+        "1b00f2a0fe6b7dd9",
+        "5f05b03455945100",
+        "72d4384c021de1ad",
+        "7422d09a023be24c",
+        "d3f1dc292adaa746"
+      ]
+    }
+  },
+  {
+    "id": "mf-049",
+    "eligible": true,
+    "category": "annotation/software",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 6,
+      "tokens": 3446,
+      "questions": 26,
+      "characters": 269,
+      "keys": [
+        "28009247b0c0a092",
+        "2b564c081d8c2846",
+        "2ce4976662959126",
+        "bea0d6099018e89f",
+        "cf47cb655e481566",
+        "e98319a7e9973e04"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3656,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "28009247b0c0a092",
+        "2b564c081d8c2846",
+        "2ce4976662959126",
+        "bea0d6099018e89f",
+        "cf47cb655e481566",
+        "e98319a7e9973e04",
+        "f180a6b9df8c7265"
+      ]
+    }
+  },
+  {
+    "id": "mf-050",
+    "eligible": true,
+    "category": "request/software",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 5,
+      "tokens": 3073,
+      "questions": 26,
+      "characters": 269,
+      "keys": [
+        "304580f05dba2316",
+        "5d931da9a79a9706",
+        "7244eebdc3f36ed7",
+        "ac37b5eaf6a38e11",
+        "ed0e26680cd1005b"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3259,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "304580f05dba2316",
+        "5d931da9a79a9706",
+        "7244eebdc3f36ed7",
+        "ac37b5eaf6a38e11",
+        "d547fc0ac10f5be9",
+        "ed0e26680cd1005b"
+      ]
+    }
+  },
+  {
+    "id": "mf-051",
+    "eligible": true,
+    "category": "annotation/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 6,
+      "tokens": 3404,
+      "questions": 26,
+      "characters": 269,
+      "keys": [
+        "47ef208c4738c5b9",
+        "5382a37e6e87466a",
+        "af3a0988f4c0140c",
+        "b5dfe88f49ae78da",
+        "caf4a6f72cf4f46d",
+        "ea96e7a90f3c640d"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3598,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "037ebc9ca41ac77f",
+        "47ef208c4738c5b9",
+        "5382a37e6e87466a",
+        "af3a0988f4c0140c",
+        "b5dfe88f49ae78da",
+        "caf4a6f72cf4f46d",
+        "ea96e7a90f3c640d"
+      ]
+    }
+  },
+  {
+    "id": "mf-052",
+    "eligible": false,
+    "category": "opt-out/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2476,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "4df52be62467e121",
+        "75b8d70d01db3d0d",
+        "a125822226e95f00"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2659,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "33d3bcf48d420937",
+        "4df52be62467e121",
+        "75b8d70d01db3d0d",
+        "a125822226e95f00"
+      ]
+    }
+  },
+  {
+    "id": "mf-053",
+    "eligible": false,
+    "category": "unaccepted/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2492,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "0e31ff9409e9db57",
+        "10948dd632e346b9",
+        "22ecaaf6a7f6a2b4"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2676,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "0e31ff9409e9db57",
+        "10948dd632e346b9",
+        "22ecaaf6a7f6a2b4",
+        "97261744ef1347cd"
+      ]
+    }
+  },
+  {
+    "id": "mf-054",
+    "eligible": true,
+    "category": "annotation/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 6,
+      "tokens": 3440,
+      "questions": 26,
+      "characters": 269,
+      "keys": [
+        "72a53da5f31d65f9",
+        "8203a726ffc59da2",
+        "a5321f0706f9fb81",
+        "c276ee8e7053cdc7",
+        "e8274bd841a901d3",
+        "f6d2dc3570732d76"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3637,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "72a53da5f31d65f9",
+        "8203a726ffc59da2",
+        "a5321f0706f9fb81",
+        "b1010b912c162d77",
+        "c276ee8e7053cdc7",
+        "e8274bd841a901d3",
+        "f6d2dc3570732d76"
+      ]
+    }
+  },
+  {
+    "id": "mf-055",
+    "eligible": false,
+    "category": "third-party/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2411,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "08caa37c486df1d6",
+        "1e398762d7ae31f5",
+        "dd0af81bb22db9ad"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3061,
+      "questions": 26,
+      "characters": 0,
+      "keys": [
+        "08caa37c486df1d6",
+        "1e398762d7ae31f5",
+        "9b1727f2540cebb4",
+        "dd0af81bb22db9ad",
+        "f699b3e3bc755856"
+      ]
+    }
+  },
+  {
+    "id": "mf-056",
+    "eligible": true,
+    "category": "endorsement/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 5,
+      "tokens": 3117,
+      "questions": 25,
+      "characters": 269,
+      "keys": [
+        "3f843f7bc3fb4a01",
+        "8da9ac3899acc899",
+        "b01fc4fad13ece51",
+        "eb4c069c8a640d75",
+        "f6cea3512fedb30c"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3292,
+      "questions": 26,
+      "characters": 269,
+      "keys": [
+        "3f843f7bc3fb4a01",
+        "8da9ac3899acc899",
+        "b01fc4fad13ece51",
+        "cde21ec17d855a01",
+        "eb4c069c8a640d75",
+        "f6cea3512fedb30c"
+      ]
+    }
+  },
+  {
+    "id": "mf-057",
+    "eligible": false,
+    "category": "vague/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2417,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "297da513ba5113cb",
+        "84081a4ae9746006",
+        "a2e3ffa38177c658"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2611,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "297da513ba5113cb",
+        "52e7a659e4f274e1",
+        "84081a4ae9746006",
+        "a2e3ffa38177c658"
+      ]
+    }
+  },
+  {
+    "id": "mf-058",
+    "eligible": true,
+    "category": "annotation/software",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 7,
+      "tokens": 3949,
+      "questions": 29,
+      "characters": 269,
+      "keys": [
+        "09f7b78f6b23bd5c",
+        "0dfc26eacdf5f96e",
+        "400259311dcd1a0d",
+        "451102493b6260e0",
+        "94c128c0ece5b337",
+        "9e89afa7d1f36056",
+        "eb1a8fa48dc65bd0"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 8,
+      "tokens": 4157,
+      "questions": 30,
+      "characters": 269,
+      "keys": [
+        "09f7b78f6b23bd5c",
+        "0dfc26eacdf5f96e",
+        "400259311dcd1a0d",
+        "451102493b6260e0",
+        "8d874704f655d537",
+        "94c128c0ece5b337",
+        "9e89afa7d1f36056",
+        "eb1a8fa48dc65bd0"
+      ]
+    }
+  },
+  {
+    "id": "mf-059",
+    "eligible": true,
+    "category": "annotation/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3081,
+      "questions": 25,
+      "characters": 0,
+      "keys": [
+        "230330b6ccbae316",
+        "5881fe8d030c9539",
+        "7204a026684c3985",
+        "dd7b03c2492d9fb1",
+        "facd0b09892206d5"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3989,
+      "questions": 31,
+      "characters": 269,
+      "keys": [
+        "230330b6ccbae316",
+        "7204a026684c3985",
+        "b48059526eb837ed",
+        "dd7b03c2492d9fb1",
+        "e2812a1060f5b2cd",
+        "fa8cabf069d38196",
+        "facd0b09892206d5"
+      ]
+    }
+  },
+  {
+    "id": "mf-060",
+    "eligible": false,
+    "category": "one-off/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2435,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "253bd231c83e5fc9",
+        "76d90b64ff3adb47",
+        "e905ba560a3c4bfc"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2618,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "253bd231c83e5fc9",
+        "4d5bee8707b9837e",
+        "76d90b64ff3adb47",
+        "e905ba560a3c4bfc"
+      ]
+    }
+  },
+  {
+    "id": "mf-061",
+    "eligible": true,
+    "category": "endorsement/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2423,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "4bd88e375757c30f",
+        "8c450796bb2bf475",
+        "be5b2146730aa50d"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3607,
+      "questions": 30,
+      "characters": 0,
+      "keys": [
+        "493bb15e64c362b7",
+        "4bd88e375757c30f",
+        "83110962b40ced9a",
+        "8c450796bb2bf475",
+        "a11eb50a8d6c5232",
+        "be5b2146730aa50d"
+      ]
+    }
+  },
+  {
+    "id": "mf-062",
+    "eligible": false,
+    "category": "quoted/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2408,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "7ebe25ddffd83da8",
+        "ae035f6d1af8462b",
+        "b04f7dc8bde039c6"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3052,
+      "questions": 26,
+      "characters": 0,
+      "keys": [
+        "4e1e86fcd56fb9f0",
+        "7ebe25ddffd83da8",
+        "ae035f6d1af8462b",
+        "b04f7dc8bde039c6",
+        "e2ef73f853cdb6e5"
+      ]
+    }
+  },
+  {
+    "id": "mf-063",
+    "eligible": false,
+    "category": "third-party/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2427,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "7eee271cd34ad589",
+        "887779a72d584381",
+        "a2c0ff748ba792bc"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3086,
+      "questions": 26,
+      "characters": 0,
+      "keys": [
+        "7a68923fcecb20f2",
+        "7eee271cd34ad589",
+        "887779a72d584381",
+        "a2c0ff748ba792bc",
+        "ee589ad3dd629fc8"
+      ]
+    }
+  },
+  {
+    "id": "mf-064",
+    "eligible": true,
+    "category": "request/software",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 7,
+      "tokens": 3751,
+      "questions": 29,
+      "characters": 269,
+      "keys": [
+        "464fae77ecf3fdff",
+        "4807009f76f41d32",
+        "5ae682432a61c1e6",
+        "77b74736b91a88bd",
+        "8e678d10f6c9116a",
+        "8ebcf88c14c43e0f",
+        "d6c77b8483a08211"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 8,
+      "tokens": 3948,
+      "questions": 30,
+      "characters": 269,
+      "keys": [
+        "464fae77ecf3fdff",
+        "4807009f76f41d32",
+        "5ae682432a61c1e6",
+        "67c25ec7b5ef4c7e",
+        "77b74736b91a88bd",
+        "8e678d10f6c9116a",
+        "8ebcf88c14c43e0f",
+        "d6c77b8483a08211"
+      ]
+    }
+  },
+  {
+    "id": "mf-065",
+    "eligible": true,
+    "category": "endorsement/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 4,
+      "tokens": 2643,
+      "questions": 23,
+      "characters": 269,
+      "keys": [
+        "4ca5d0b11137450b",
+        "56be18d1cdc2ce91",
+        "7d7e330a59eff6d9",
+        "b842f0f0a0f21e95"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 2819,
+      "questions": 24,
+      "characters": 269,
+      "keys": [
+        "3a0628b56fa39e8b",
+        "4ca5d0b11137450b",
+        "56be18d1cdc2ce91",
+        "7d7e330a59eff6d9",
+        "b842f0f0a0f21e95"
+      ]
+    }
+  },
+  {
+    "id": "mf-066",
+    "eligible": true,
+    "category": "endorsement/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 4,
+      "tokens": 2836,
+      "questions": 24,
+      "characters": 0,
+      "keys": [
+        "097893a528a5bf6e",
+        "36bb43089c4f4e99",
+        "9fd094a0286b3480",
+        "df8023b44e986d48"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3608,
+      "questions": 29,
+      "characters": 0,
+      "keys": [
+        "097893a528a5bf6e",
+        "36bb43089c4f4e99",
+        "6b92276a6c237a36",
+        "9fd094a0286b3480",
+        "df8023b44e986d48",
+        "e91b0d5d36205dd2"
+      ]
+    }
+  },
+  {
+    "id": "mf-067",
+    "eligible": false,
+    "category": "read-only/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2415,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "3e1c69e3746957f3",
+        "3f23356b615df444",
+        "e2fcbe66efc42bcf"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2590,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "2b7ea71fc79e439a",
+        "3e1c69e3746957f3",
+        "3f23356b615df444",
+        "e2fcbe66efc42bcf"
+      ]
+    }
+  },
+  {
+    "id": "mf-068",
+    "eligible": true,
+    "category": "endorsement/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 5,
+      "tokens": 3267,
+      "questions": 26,
+      "characters": 0,
+      "keys": [
+        "1342fea904799dad",
+        "47411cb33240d788",
+        "87d3d866360a60e2",
+        "eea3b880e5b5a571",
+        "ff7dde330759494e"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 8,
+      "tokens": 4280,
+      "questions": 32,
+      "characters": 269,
+      "keys": [
+        "1342fea904799dad",
+        "47411cb33240d788",
+        "61040f748f366999",
+        "852330cd33688a7f",
+        "8772077ec2c9c03e",
+        "87d3d866360a60e2",
+        "eea3b880e5b5a571",
+        "ff7dde330759494e"
+      ]
+    }
+  },
+  {
+    "id": "mf-069",
+    "eligible": true,
+    "category": "annotation/software",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 5,
+      "tokens": 3097,
+      "questions": 24,
+      "characters": 269,
+      "keys": [
+        "1bb025b1dd7d7a7f",
+        "671efd5112cec3b9",
+        "b0151c505bfc2153",
+        "cdd0e71b649c66a4",
+        "e2bcb5114b5de7fb"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3293,
+      "questions": 25,
+      "characters": 269,
+      "keys": [
+        "1bb025b1dd7d7a7f",
+        "671efd5112cec3b9",
+        "a94818c5105122f4",
+        "b0151c505bfc2153",
+        "cdd0e71b649c66a4",
+        "e2bcb5114b5de7fb"
+      ]
+    }
+  },
+  {
+    "id": "mf-070",
+    "eligible": false,
+    "category": "third-party/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2381,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "6ece6c81434ec98b",
+        "88f8b346d7792724",
+        "ef832d56b7b7f603"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3026,
+      "questions": 26,
+      "characters": 0,
+      "keys": [
+        "4c944ff966fb5e4a",
+        "6ece6c81434ec98b",
+        "88f8b346d7792724",
+        "e6d7b2a9c47049ca",
+        "ef832d56b7b7f603"
+      ]
+    }
+  },
+  {
+    "id": "mf-071",
+    "eligible": true,
+    "category": "endorsement/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2523,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "7cce6ab0a07b2b0e",
+        "e3d540827b24c667",
+        "fe83cdfc4f9288ed"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3601,
+      "questions": 28,
+      "characters": 269,
+      "keys": [
+        "0f9838ddc031df3f",
+        "7cce6ab0a07b2b0e",
+        "9bc8a88e82058811",
+        "cbc2d01171edfae9",
+        "e3d540827b24c667",
+        "fe83cdfc4f9288ed"
+      ]
+    }
+  },
+  {
+    "id": "mf-072",
+    "eligible": false,
+    "category": "third-party/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2362,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "08b6c6e7e7f87d77",
+        "73118b0caa2bf153",
+        "ce34fe288da97636"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2532,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "058199acc215a90a",
+        "08b6c6e7e7f87d77",
+        "73118b0caa2bf153",
+        "ce34fe288da97636"
+      ]
+    }
+  },
+  {
+    "id": "mf-073",
+    "eligible": true,
+    "category": "annotation/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2478,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "115d3edfeff5c3b3",
+        "7ea507d829baeb79",
+        "ebb5da0acc48ea44"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3265,
+      "questions": 27,
+      "characters": 0,
+      "keys": [
+        "115d3edfeff5c3b3",
+        "7ea507d829baeb79",
+        "c00a8d490a33a023",
+        "ebb5da0acc48ea44",
+        "f8f3e0f8aaa28c44"
+      ]
+    }
+  },
+  {
+    "id": "mf-074",
+    "eligible": false,
+    "category": "canceled/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2441,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "5ea26b0a79e2eff1",
+        "9596792eb54b0329",
+        "cebf5b4123d606e1"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2623,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "5ea26b0a79e2eff1",
+        "9596792eb54b0329",
+        "9cf4509328f31075",
+        "cebf5b4123d606e1"
+      ]
+    }
+  },
+  {
+    "id": "mf-075",
+    "eligible": true,
+    "category": "endorsement/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2433,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "09aa562a800e9a28",
+        "2a4625fbe1672159",
+        "3540216f7fad7132"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2601,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "09aa562a800e9a28",
+        "2a4625fbe1672159",
+        "3540216f7fad7132",
+        "a8764cd24e379bd8"
+      ]
+    }
+  },
+  {
+    "id": "mf-076",
+    "eligible": true,
+    "category": "request/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 6,
+      "tokens": 3400,
+      "questions": 26,
+      "characters": 269,
+      "keys": [
+        "01d31dc3c31736d9",
+        "27056110bda94bee",
+        "6a2ed50c82bff7ef",
+        "d227063f8dcf1aa2",
+        "e031fe4d60dce03f",
+        "f18c6e3d0f34b81f"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3594,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "01d31dc3c31736d9",
+        "27056110bda94bee",
+        "4512ebefe04a9a50",
+        "6a2ed50c82bff7ef",
+        "d227063f8dcf1aa2",
+        "e031fe4d60dce03f",
+        "f18c6e3d0f34b81f"
+      ]
+    }
+  },
+  {
+    "id": "mf-077",
+    "eligible": false,
+    "category": "opt-out/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2466,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "13c22b1d92cb3100",
+        "93c966f3043d00c3",
+        "aee1b791446d88fb"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2659,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "13c22b1d92cb3100",
+        "93c966f3043d00c3",
+        "9fb4bf86d48a074d",
+        "aee1b791446d88fb"
+      ]
+    }
+  },
+  {
+    "id": "mf-078",
+    "eligible": true,
+    "category": "request/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3196,
+      "questions": 26,
+      "characters": 269,
+      "keys": [
+        "08b28262defb3fbb",
+        "0e63569717441f79",
+        "5599ea770b0625c5",
+        "9a98dd029b8792cf",
+        "c0249d6f2f6452e5",
+        "c5a2d3ecd993ae56"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3298,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "08b28262defb3fbb",
+        "0e63569717441f79",
+        "285d49f339158a99",
+        "5599ea770b0625c5",
+        "9a98dd029b8792cf",
+        "c5a2d3ecd993ae56"
+      ]
+    }
+  },
+  {
+    "id": "mf-079",
+    "eligible": false,
+    "category": "quoted/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2393,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "29ba6c6ff3b8901f",
+        "5de14ba239b4e2bc",
+        "7498f5cdf56ddf95"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3033,
+      "questions": 26,
+      "characters": 0,
+      "keys": [
+        "0d40e79f51a90351",
+        "29ba6c6ff3b8901f",
+        "5de14ba239b4e2bc",
+        "7498f5cdf56ddf95",
+        "9f556bfa39e75213"
+      ]
+    }
+  },
+  {
+    "id": "mf-080",
+    "eligible": false,
+    "category": "canceled/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2477,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "0f3f5ea311cd16c5",
+        "1e68d274584e29bd",
+        "633ccc2bd4e7c3c3"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3173,
+      "questions": 26,
+      "characters": 0,
+      "keys": [
+        "0f3f5ea311cd16c5",
+        "1e68d274584e29bd",
+        "566dca5f321f2493",
+        "633ccc2bd4e7c3c3",
+        "9cbb831ab0f60389"
+      ]
+    }
+  },
+  {
+    "id": "mf-081",
+    "eligible": true,
+    "category": "request/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 6,
+      "tokens": 3253,
+      "questions": 26,
+      "characters": 269,
+      "keys": [
+        "05849651019dab36",
+        "0b978958440cd7ae",
+        "0fbca916402aaf87",
+        "1be66f50db629c93",
+        "2ea0e4d6f6022060",
+        "f96e2b8d93b690af"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3447,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "05849651019dab36",
+        "0b978958440cd7ae",
+        "0fbca916402aaf87",
+        "1be66f50db629c93",
+        "2ea0e4d6f6022060",
+        "c3de64cbcd9a15e4",
+        "f96e2b8d93b690af"
+      ]
+    }
+  },
+  {
+    "id": "mf-082",
+    "eligible": false,
+    "category": "opt-out/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2501,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "0917901b38efaa15",
+        "09be2ba2538cc09e",
+        "3415d69180bda616"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2696,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "0153ff8f2ebb37be",
+        "0917901b38efaa15",
+        "09be2ba2538cc09e",
+        "3415d69180bda616"
+      ]
+    }
+  },
+  {
+    "id": "mf-083",
+    "eligible": false,
+    "category": "unaccepted/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2433,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "9fe4a217984d7b67",
+        "ca6e653c0cae434c",
+        "e29e92b262ac7f1e"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2617,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "667a931f8e29257e",
+        "9fe4a217984d7b67",
+        "ca6e653c0cae434c",
+        "e29e92b262ac7f1e"
+      ]
+    }
+  },
+  {
+    "id": "mf-084",
+    "eligible": false,
+    "category": "read-only/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2421,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "9753bcd330a7d3db",
+        "9bd63afdcba0b07c",
+        "c3df3a8b795d22cb"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3083,
+      "questions": 26,
+      "characters": 0,
+      "keys": [
+        "318fb0c680612755",
+        "9753bcd330a7d3db",
+        "9bd63afdcba0b07c",
+        "ac6016371c7dade8",
+        "c3df3a8b795d22cb"
+      ]
+    }
+  },
+  {
+    "id": "mf-085",
+    "eligible": false,
+    "category": "read-only/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2422,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "544d0585b93c7cbb",
+        "5d65dfd41fd0ed5d",
+        "abf767036744fd2e"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2601,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "544d0585b93c7cbb",
+        "5d65dfd41fd0ed5d",
+        "91ecadf3e310ee21",
+        "abf767036744fd2e"
+      ]
+    }
+  },
+  {
+    "id": "mf-086",
+    "eligible": false,
+    "category": "quoted/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2448,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "17f2d74874c22470",
+        "72eece4baed5b740",
+        "8764d848aaf23edd"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2634,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "17f2d74874c22470",
+        "72eece4baed5b740",
+        "8764d848aaf23edd",
+        "9aaa1d4d54198979"
+      ]
+    }
+  },
+  {
+    "id": "mf-087",
+    "eligible": true,
+    "category": "endorsement/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2493,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "65c8959e44c6eb2a",
+        "730cb31f9732f700",
+        "f131c12c481ad489"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3955,
+      "questions": 32,
+      "characters": 0,
+      "keys": [
+        "54730f0c892ec3d9",
+        "65c8959e44c6eb2a",
+        "730cb31f9732f700",
+        "8f1f23f8280072cb",
+        "91fd05ec492d76f9",
+        "f131c12c481ad489"
+      ]
+    }
+  },
+  {
+    "id": "mf-088",
+    "eligible": true,
+    "category": "request/software",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 6,
+      "tokens": 3470,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "01a6b19f17186493",
+        "4640ed3da6383d70",
+        "49797a7fee85ca20",
+        "6818b1910200016f",
+        "7efe1402af20a86b",
+        "f9ea838506b27492"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3664,
+      "questions": 28,
+      "characters": 269,
+      "keys": [
+        "01a6b19f17186493",
+        "2ff99e7938163224",
+        "4640ed3da6383d70",
+        "49797a7fee85ca20",
+        "6818b1910200016f",
+        "7efe1402af20a86b",
+        "f9ea838506b27492"
+      ]
+    }
+  },
+  {
+    "id": "mf-089",
+    "eligible": true,
+    "category": "annotation/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 5,
+      "tokens": 3140,
+      "questions": 24,
+      "characters": 269,
+      "keys": [
+        "188dc7422917ac04",
+        "3f3f2fdc9497f579",
+        "551d33f0a09f2ddb",
+        "6e098c59d0e198b1",
+        "7e4d3a14e9b4ef1b"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3342,
+      "questions": 25,
+      "characters": 269,
+      "keys": [
+        "188dc7422917ac04",
+        "3f3f2fdc9497f579",
+        "551d33f0a09f2ddb",
+        "6e098c59d0e198b1",
+        "7e4d3a14e9b4ef1b",
+        "e1f557bddd2d51eb"
+      ]
+    }
+  },
+  {
+    "id": "mf-090",
+    "eligible": true,
+    "category": "endorsement/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 4,
+      "tokens": 2857,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "41ba7c93211e0638",
+        "817aa976afd86afa",
+        "908fd0e88ff0fab5",
+        "d5aa9a30ce1aa815"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3039,
+      "questions": 24,
+      "characters": 0,
+      "keys": [
+        "3d62dadbb2982837",
+        "41ba7c93211e0638",
+        "817aa976afd86afa",
+        "908fd0e88ff0fab5",
+        "d5aa9a30ce1aa815"
+      ]
+    }
+  },
+  {
+    "id": "mf-091",
+    "eligible": true,
+    "category": "endorsement/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 6,
+      "tokens": 3527,
+      "questions": 28,
+      "characters": 0,
+      "keys": [
+        "8fe8636bc8e5bf97",
+        "a3f1bb06c363ff71",
+        "a914a033b18d060c",
+        "d635203f871310f5",
+        "d770d3f3c8b14f56",
+        "e54b60bc4af514b6"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 10,
+      "tokens": 5085,
+      "questions": 38,
+      "characters": 269,
+      "keys": [
+        "00fe32b399c83fef",
+        "186b6f9d93ca95dc",
+        "8fe8636bc8e5bf97",
+        "a3f1bb06c363ff71",
+        "a914a033b18d060c",
+        "ac025d0fb3ff5f90",
+        "af30fc16923a6617",
+        "d635203f871310f5",
+        "d770d3f3c8b14f56",
+        "e54b60bc4af514b6"
+      ]
+    }
+  },
+  {
+    "id": "mf-092",
+    "eligible": true,
+    "category": "endorsement/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2510,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "32f5572938340ed3",
+        "75a58005b70fb17f",
+        "febd42d872f75bff"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3863,
+      "questions": 29,
+      "characters": 269,
+      "keys": [
+        "157994332ab09cff",
+        "32f5572938340ed3",
+        "660438db9ace8e49",
+        "75a58005b70fb17f",
+        "c5bf5081bd9eee96",
+        "d29376fc1f0ef001",
+        "febd42d872f75bff"
+      ]
+    }
+  },
+  {
+    "id": "mf-093",
+    "eligible": false,
+    "category": "unaccepted/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2402,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "1dbe40129ae7f959",
+        "6842d08fa15ee4f5",
+        "7bebe071a2c55e22"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2581,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "1dbe40129ae7f959",
+        "4325aba20b01f93b",
+        "6842d08fa15ee4f5",
+        "7bebe071a2c55e22"
+      ]
+    }
+  },
+  {
+    "id": "mf-094",
+    "eligible": true,
+    "category": "annotation/software",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 6,
+      "tokens": 3203,
+      "questions": 26,
+      "characters": 269,
+      "keys": [
+        "0e07731a55be0f75",
+        "2b36a66ab44a7ec8",
+        "3dee24316018dfb5",
+        "7990d5ce20b15920",
+        "ce9b54de7e0f6806",
+        "f535b27039afac8b"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3391,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "0e07731a55be0f75",
+        "2b36a66ab44a7ec8",
+        "3dee24316018dfb5",
+        "4f655cc822ad21d8",
+        "7990d5ce20b15920",
+        "ce9b54de7e0f6806",
+        "f535b27039afac8b"
+      ]
+    }
+  },
+  {
+    "id": "mf-095",
+    "eligible": false,
+    "category": "product/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 4,
+      "tokens": 2681,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "0e1b6c52097495c2",
+        "9d78ea726109478d",
+        "b6678d4d4feeb93f",
+        "fb2e35752c681d9c"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 2857,
+      "questions": 24,
+      "characters": 0,
+      "keys": [
+        "0e1b6c52097495c2",
+        "1e49c04091ee56bf",
+        "9d78ea726109478d",
+        "b6678d4d4feeb93f",
+        "fb2e35752c681d9c"
+      ]
+    }
+  },
+  {
+    "id": "mf-096",
+    "eligible": false,
+    "category": "product/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2434,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "46d10d5874a99ffa",
+        "52c071aa08cdc0c1",
+        "7cddfc2635ac8592"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2605,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "46d10d5874a99ffa",
+        "52c071aa08cdc0c1",
+        "7cddfc2635ac8592",
+        "9d17f5307fc16100"
+      ]
+    }
+  },
+  {
+    "id": "mf-097",
+    "eligible": false,
+    "category": "canceled/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2482,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "4d43242e32a8c615",
+        "73b3cea223de13cd",
+        "d928a8c99c5ef6f5"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3180,
+      "questions": 26,
+      "characters": 0,
+      "keys": [
+        "24a0c6c50d5363cb",
+        "4d43242e32a8c615",
+        "73b3cea223de13cd",
+        "d928a8c99c5ef6f5",
+        "f58f880f99dcca82"
+      ]
+    }
+  },
+  {
+    "id": "mf-098",
+    "eligible": false,
+    "category": "product/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2449,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "00e16a74fd905046",
+        "3660a3b2b5ab5e7e",
+        "cb0032887d83a84f"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2626,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "00e16a74fd905046",
+        "011ccba27f9ce4cb",
+        "3660a3b2b5ab5e7e",
+        "cb0032887d83a84f"
+      ]
+    }
+  },
+  {
+    "id": "mf-099",
+    "eligible": false,
+    "category": "read-only/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2470,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "3e634dafa1a66b3b",
+        "b5cea55978cf3df2",
+        "fa65f1da97766a5c"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2654,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "2d81350f551e45bf",
+        "3e634dafa1a66b3b",
+        "b5cea55978cf3df2",
+        "fa65f1da97766a5c"
+      ]
+    }
+  },
+  {
+    "id": "mf-100",
+    "eligible": false,
+    "category": "third-party/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 4,
+      "tokens": 2763,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "1b4bf02a059510bc",
+        "65181efb16736d06",
+        "9f191eb5ffd551ff",
+        "ab0362b8997def85"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3427,
+      "questions": 27,
+      "characters": 0,
+      "keys": [
+        "1b4bf02a059510bc",
+        "65181efb16736d06",
+        "833182b96fe45aa0",
+        "9f191eb5ffd551ff",
+        "ab0362b8997def85",
+        "fd2f192d9241ccf9"
+      ]
+    }
+  },
+  {
+    "id": "mf-101",
+    "eligible": false,
+    "category": "opt-out/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2719,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "1eb30e5303315fe4",
+        "555e97576de8d008",
+        "cad3588f9fd4d040",
+        "f0f165aae70ef4a7"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2719,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "1eb30e5303315fe4",
+        "555e97576de8d008",
+        "cad3588f9fd4d040",
+        "f0f165aae70ef4a7"
+      ]
+    }
+  },
+  {
+    "id": "mf-102",
+    "eligible": true,
+    "category": "annotation/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 7,
+      "tokens": 3690,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "10c5bdf3fb2a648a",
+        "782b1e4cf690822d",
+        "7fde651ba6047e3b",
+        "8249bb2fd0adf315",
+        "b738bf9677a45d06",
+        "d26e44379e933fa0",
+        "da870ab50007c16c"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 8,
+      "tokens": 3889,
+      "questions": 28,
+      "characters": 269,
+      "keys": [
+        "10c5bdf3fb2a648a",
+        "782b1e4cf690822d",
+        "7fde651ba6047e3b",
+        "8249bb2fd0adf315",
+        "9fb7dfdad6399df2",
+        "b738bf9677a45d06",
+        "d26e44379e933fa0",
+        "da870ab50007c16c"
+      ]
+    }
+  },
+  {
+    "id": "mf-103",
+    "eligible": false,
+    "category": "vague/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2346,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "1f8f1bf2df6dea17",
+        "8056c9fe3192bafb",
+        "b5111dc9ab20a6a2"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2517,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "1f8f1bf2df6dea17",
+        "6ac8831861dc0bc8",
+        "8056c9fe3192bafb",
+        "b5111dc9ab20a6a2"
+      ]
+    }
+  },
+  {
+    "id": "mf-104",
+    "eligible": false,
+    "category": "quoted/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2488,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "a4cc5a14950f7291",
+        "a98f68663a699efd",
+        "ebc868f955f0a7e0"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3181,
+      "questions": 26,
+      "characters": 0,
+      "keys": [
+        "021b36b22b7824db",
+        "a4cc5a14950f7291",
+        "a98f68663a699efd",
+        "ebc868f955f0a7e0",
+        "f0645917a3623205"
+      ]
+    }
+  },
+  {
+    "id": "mf-105",
+    "eligible": false,
+    "category": "product/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2360,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "50a04d93ab77483f",
+        "af25b92de191041d",
+        "de0f763bf1b40083"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2528,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "50a04d93ab77483f",
+        "af25b92de191041d",
+        "de0f763bf1b40083",
+        "fadaeeea49a328be"
+      ]
+    }
+  },
+  {
+    "id": "mf-106",
+    "eligible": false,
+    "category": "vague/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2369,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "18763536b5d38244",
+        "652d784169813105",
+        "b7ee4a22e1b0b3c2"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2542,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "18763536b5d38244",
+        "5f6f870322e5d05d",
+        "652d784169813105",
+        "b7ee4a22e1b0b3c2"
+      ]
+    }
+  },
+  {
+    "id": "mf-107",
+    "eligible": true,
+    "category": "annotation/software",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 5,
+      "tokens": 3347,
+      "questions": 26,
+      "characters": 269,
+      "keys": [
+        "6779faa5d747b4f2",
+        "aea985f8785df7aa",
+        "d6d9836bb2e5dd2a",
+        "eec7199b95c90bf8",
+        "facd2918a38b7704"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3536,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "6779faa5d747b4f2",
+        "aea985f8785df7aa",
+        "d6d9836bb2e5dd2a",
+        "dcf130fa2915f252",
+        "eec7199b95c90bf8",
+        "facd2918a38b7704"
+      ]
+    }
+  },
+  {
+    "id": "mf-108",
+    "eligible": false,
+    "category": "read-only/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2464,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "19c37918ba168b26",
+        "62d13fd99e79825c",
+        "ea386fdab4eac4fb"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2649,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "19c37918ba168b26",
+        "62d13fd99e79825c",
+        "cd60cdabb7cf6a39",
+        "ea386fdab4eac4fb"
+      ]
+    }
+  },
+  {
+    "id": "mf-109",
+    "eligible": false,
+    "category": "one-off/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2446,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "4b4fccbb73b5a418",
+        "728b3832f22cfe07",
+        "a7d4f82f84e6dd93"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2623,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "4b4fccbb73b5a418",
+        "728b3832f22cfe07",
+        "a5e8fbbce89286e8",
+        "a7d4f82f84e6dd93"
+      ]
+    }
+  },
+  {
+    "id": "mf-110",
+    "eligible": true,
+    "category": "request/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 4,
+      "tokens": 2722,
+      "questions": 23,
+      "characters": 269,
+      "keys": [
+        "0fd2168cabbe08de",
+        "128e64b2fb61793d",
+        "7b49f81dd33021d2",
+        "8f1d8037b8102107"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 2917,
+      "questions": 24,
+      "characters": 269,
+      "keys": [
+        "0fd2168cabbe08de",
+        "128e64b2fb61793d",
+        "7374f41aeda56475",
+        "7b49f81dd33021d2",
+        "8f1d8037b8102107"
+      ]
+    }
+  },
+  {
+    "id": "mf-111",
+    "eligible": false,
+    "category": "quoted/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2429,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "39e2df24549d1b48",
+        "7b0bddaa3543588f",
+        "cbda6818e198f8bc"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2611,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "39e2df24549d1b48",
+        "768b39a78a3046d6",
+        "7b0bddaa3543588f",
+        "cbda6818e198f8bc"
+      ]
+    }
+  },
+  {
+    "id": "mf-112",
+    "eligible": true,
+    "category": "request/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 5,
+      "tokens": 2975,
+      "questions": 24,
+      "characters": 269,
+      "keys": [
+        "0dfae5b4e9ddc08f",
+        "2a203a100cde659c",
+        "96c26c319e6b3a06",
+        "d2bb6025080d7381",
+        "d4c31c4fca79f24f"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3169,
+      "questions": 25,
+      "characters": 269,
+      "keys": [
+        "0dfae5b4e9ddc08f",
+        "2a203a100cde659c",
+        "96c26c319e6b3a06",
+        "d2bb6025080d7381",
+        "d4c31c4fca79f24f",
+        "fae6afb4ec6dd936"
+      ]
+    }
+  },
+  {
+    "id": "mf-113",
+    "eligible": true,
+    "category": "request/software",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 6,
+      "tokens": 3239,
+      "questions": 26,
+      "characters": 269,
+      "keys": [
+        "63bbe8957b0ecb80",
+        "73e543b2ffe23c59",
+        "7914a01ebddc5967",
+        "e812ef530940ce55",
+        "ee214a8ae9912600",
+        "ee865bf6f688e965"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3434,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "63bbe8957b0ecb80",
+        "73e543b2ffe23c59",
+        "7914a01ebddc5967",
+        "aefe077740c31dfb",
+        "e812ef530940ce55",
+        "ee214a8ae9912600",
+        "ee865bf6f688e965"
+      ]
+    }
+  },
+  {
+    "id": "mf-114",
+    "eligible": false,
+    "category": "quoted/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2473,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "5f4574e969ce8d73",
+        "94d9e3cdc8a021aa",
+        "eb824170540dfcdc"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2668,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "4a24be35dd3b3e10",
+        "5f4574e969ce8d73",
+        "94d9e3cdc8a021aa",
+        "eb824170540dfcdc"
+      ]
+    }
+  },
+  {
+    "id": "mf-115",
+    "eligible": true,
+    "category": "endorsement/software",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 5,
+      "tokens": 3015,
+      "questions": 25,
+      "characters": 269,
+      "keys": [
+        "0d906739c75e837f",
+        "29d50c0ee6e0269a",
+        "7e1a8c94949448e9",
+        "9a9a7d70224cd84b",
+        "b094e94a2120304f"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3198,
+      "questions": 26,
+      "characters": 269,
+      "keys": [
+        "0d906739c75e837f",
+        "29d50c0ee6e0269a",
+        "7e1a8c94949448e9",
+        "9a9a7d70224cd84b",
+        "b094e94a2120304f",
+        "ef815168a23511d6"
+      ]
+    }
+  },
+  {
+    "id": "mf-116",
+    "eligible": true,
+    "category": "annotation/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 4,
+      "tokens": 2949,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "087a48a4476ed357",
+        "48ffbc86a328c7dd",
+        "63263e7cb43d1ca0",
+        "6426196c5a441d25"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 4660,
+      "questions": 34,
+      "characters": 0,
+      "keys": [
+        "087a48a4476ed357",
+        "1357e381e4566bdc",
+        "48ffbc86a328c7dd",
+        "63263e7cb43d1ca0",
+        "6426196c5a441d25",
+        "752a547ba66efe50",
+        "951227c7de8dd87c"
+      ]
+    }
+  },
+  {
+    "id": "mf-117",
+    "eligible": false,
+    "category": "canceled/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2381,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "4d94c240fb4de5a3",
+        "797d75eea7c1e9b6",
+        "c69b17db61bc832a"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3014,
+      "questions": 26,
+      "characters": 0,
+      "keys": [
+        "4d94c240fb4de5a3",
+        "52031488a7f68c15",
+        "797d75eea7c1e9b6",
+        "8efe6d872c255a3a",
+        "c69b17db61bc832a"
+      ]
+    }
+  },
+  {
+    "id": "mf-118",
+    "eligible": true,
+    "category": "request/software",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 5,
+      "tokens": 2966,
+      "questions": 25,
+      "characters": 269,
+      "keys": [
+        "7749eb130b2005ab",
+        "858ac4b3b35dba4d",
+        "b84fe2c52c095867",
+        "c91783cb79426fdf",
+        "f35225ee9c8c3e6b"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3159,
+      "questions": 26,
+      "characters": 269,
+      "keys": [
+        "213aacbda2197b09",
+        "7749eb130b2005ab",
+        "858ac4b3b35dba4d",
+        "b84fe2c52c095867",
+        "c91783cb79426fdf",
+        "f35225ee9c8c3e6b"
+      ]
+    }
+  },
+  {
+    "id": "mf-119",
+    "eligible": false,
+    "category": "product/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 4,
+      "tokens": 2711,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "1204794aa32cc658",
+        "136a35d7a7495b5c",
+        "a474ed7da3f60883",
+        "cb5230908898ac2f"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 2878,
+      "questions": 24,
+      "characters": 0,
+      "keys": [
+        "1204794aa32cc658",
+        "136a35d7a7495b5c",
+        "a474ed7da3f60883",
+        "cb5230908898ac2f",
+        "fc996ca4cc7219cf"
+      ]
+    }
+  },
+  {
+    "id": "mf-120",
+    "eligible": true,
+    "category": "request/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 4,
+      "tokens": 2628,
+      "questions": 23,
+      "characters": 269,
+      "keys": [
+        "3c6b8bfbb0c2fa55",
+        "5ea75ef9015c7e03",
+        "99211554963823e2",
+        "bdbbae5b8e417550"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 2816,
+      "questions": 24,
+      "characters": 269,
+      "keys": [
+        "3c6b8bfbb0c2fa55",
+        "5ea75ef9015c7e03",
+        "8f009beb7e8639be",
+        "99211554963823e2",
+        "bdbbae5b8e417550"
+      ]
+    }
+  },
+  {
+    "id": "mf-121",
+    "eligible": true,
+    "category": "endorsement/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 6,
+      "tokens": 3105,
+      "questions": 26,
+      "characters": 269,
+      "keys": [
+        "10f1d212d575ed03",
+        "57e14ee927e254fc",
+        "5a0bf31c8e306eb4",
+        "7eef985acc8679c8",
+        "a1b328d7ee9a0520",
+        "a5cadb1fa834b56f"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3276,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "10f1d212d575ed03",
+        "57e14ee927e254fc",
+        "5a0bf31c8e306eb4",
+        "7eef985acc8679c8",
+        "a1b328d7ee9a0520",
+        "a5cadb1fa834b56f",
+        "dbbba6c714c88017"
+      ]
+    }
+  },
+  {
+    "id": "mf-122",
+    "eligible": false,
+    "category": "one-off/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2458,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "3d417972a91f2300",
+        "7aba081f8b5227e2",
+        "ba546cd9a9602b6f"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2635,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "3d417972a91f2300",
+        "7aba081f8b5227e2",
+        "b8740abd89e6f79c",
+        "ba546cd9a9602b6f"
+      ]
+    }
+  },
+  {
+    "id": "mf-123",
+    "eligible": true,
+    "category": "request/software",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 6,
+      "tokens": 3349,
+      "questions": 26,
+      "characters": 269,
+      "keys": [
+        "1b0044bef4178f26",
+        "352554ac03cec79d",
+        "50d4c9dbe6ef7ef9",
+        "58ec45a86553b857",
+        "b3995c31e3488b8a",
+        "d8a478844b85942d"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3548,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "1b0044bef4178f26",
+        "352554ac03cec79d",
+        "50d4c9dbe6ef7ef9",
+        "58ec45a86553b857",
+        "a0e23e6c8966803a",
+        "b3995c31e3488b8a",
+        "d8a478844b85942d"
+      ]
+    }
+  },
+  {
+    "id": "mf-124",
+    "eligible": true,
+    "category": "annotation/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 4,
+      "tokens": 2792,
+      "questions": 23,
+      "characters": 269,
+      "keys": [
+        "25d10f0131e4077e",
+        "60b1a1817d857341",
+        "d627fa6bdca6664b",
+        "f42816986bdbc964"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 2985,
+      "questions": 24,
+      "characters": 269,
+      "keys": [
+        "25d10f0131e4077e",
+        "60b1a1817d857341",
+        "d627fa6bdca6664b",
+        "eba893865429816c",
+        "f42816986bdbc964"
+      ]
+    }
+  },
+  {
+    "id": "mf-125",
+    "eligible": true,
+    "category": "endorsement/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 4,
+      "tokens": 2899,
+      "questions": 24,
+      "characters": 0,
+      "keys": [
+        "1112244656bac871",
+        "99f072e9bb566e6b",
+        "bf91e0fc3d5787ab",
+        "fdb61e7a0b08480f"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 8,
+      "tokens": 4345,
+      "questions": 32,
+      "characters": 269,
+      "keys": [
+        "1112244656bac871",
+        "3222af20f03c9000",
+        "99f072e9bb566e6b",
+        "afe86ce9c67efc63",
+        "bf91e0fc3d5787ab",
+        "d71073bed086e90f",
+        "db19f1b0b97e8eaf",
+        "fdb61e7a0b08480f"
+      ]
+    }
+  },
+  {
+    "id": "mf-126",
+    "eligible": false,
+    "category": "read-only/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2479,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "309a7a665eceb655",
+        "ac76b4b8d288c4e6",
+        "da5f681e57f9247d"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3170,
+      "questions": 26,
+      "characters": 0,
+      "keys": [
+        "309a7a665eceb655",
+        "3ce7a8f475847da8",
+        "ac76b4b8d288c4e6",
+        "ce7b0db415d99dcb",
+        "da5f681e57f9247d"
+      ]
+    }
+  },
+  {
+    "id": "mf-127",
+    "eligible": false,
+    "category": "unaccepted/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2409,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "0a1222e6dffcd0fb",
+        "15b2a30bcaa7257b",
+        "77cde22aab0db0f7"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2591,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "0a1222e6dffcd0fb",
+        "15b2a30bcaa7257b",
+        "4b0c00810d4d2152",
+        "77cde22aab0db0f7"
+      ]
+    }
+  },
+  {
+    "id": "mf-128",
+    "eligible": false,
+    "category": "product/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2402,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "1d1d72f9c567b22c",
+        "75eb02f10372f1c1",
+        "b1f29c4fba7bbd3a"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2584,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "1d1d72f9c567b22c",
+        "75eb02f10372f1c1",
+        "b1f29c4fba7bbd3a",
+        "e33585161176cf4a"
+      ]
+    }
+  },
+  {
+    "id": "mf-129",
+    "eligible": false,
+    "category": "vague/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 4,
+      "tokens": 2665,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "6257749842fef892",
+        "a42943f1f2005e4e",
+        "a4d7818967408108",
+        "e33114aee431a7ff"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 2839,
+      "questions": 24,
+      "characters": 0,
+      "keys": [
+        "06b3c11a09e5903b",
+        "6257749842fef892",
+        "a42943f1f2005e4e",
+        "a4d7818967408108",
+        "e33114aee431a7ff"
+      ]
+    }
+  },
+  {
+    "id": "mf-130",
+    "eligible": true,
+    "category": "request/software",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 5,
+      "tokens": 3132,
+      "questions": 26,
+      "characters": 269,
+      "keys": [
+        "0d6a7106fdd2345d",
+        "184ce5230a016c2f",
+        "36d5d5c0993ab2db",
+        "7330ab809d2c4bf0",
+        "ea80611cc734c8a5"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 6,
+      "tokens": 3325,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "0d6a7106fdd2345d",
+        "184ce5230a016c2f",
+        "36d5d5c0993ab2db",
+        "7330ab809d2c4bf0",
+        "bdff566b92694d6b",
+        "ea80611cc734c8a5"
+      ]
+    }
+  },
+  {
+    "id": "mf-131",
+    "eligible": true,
+    "category": "endorsement/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 4,
+      "tokens": 2803,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "2654f83758dff457",
+        "69e2d3ece22e17b3",
+        "8ed0e52f79e58742",
+        "95ec284db728b030"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3726,
+      "questions": 28,
+      "characters": 269,
+      "keys": [
+        "2654f83758dff457",
+        "32a0ada75a7deff6",
+        "69e2d3ece22e17b3",
+        "8ed0e52f79e58742",
+        "95ec284db728b030",
+        "98fee7457f2f271c",
+        "b4c4d5b90481509b"
+      ]
+    }
+  },
+  {
+    "id": "mf-132",
+    "eligible": true,
+    "category": "endorsement/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2501,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "8a6840b255af655c",
+        "9721b4204a9462b2",
+        "fd496c1c5ec6c383"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3294,
+      "questions": 27,
+      "characters": 0,
+      "keys": [
+        "8a6840b255af655c",
+        "914e195965115267",
+        "9442daa69e33e03e",
+        "9721b4204a9462b2",
+        "fd496c1c5ec6c383"
+      ]
+    }
+  },
+  {
+    "id": "mf-133",
+    "eligible": true,
+    "category": "endorsement/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2434,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "63b9e6a86c6584fb",
+        "99c783ea6c6c93ca",
+        "c06f918de6a18464"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3688,
+      "questions": 29,
+      "characters": 269,
+      "keys": [
+        "1027467ad29993a6",
+        "63b9e6a86c6584fb",
+        "7c71458b78f69b17",
+        "99c783ea6c6c93ca",
+        "9aeba9baf74c328f",
+        "c06f918de6a18464",
+        "e7d292a0cf983335"
+      ]
+    }
+  },
+  {
+    "id": "mf-134",
+    "eligible": false,
+    "category": "one-off/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2552,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "297d71cca12bae6b",
+        "3c52592c635a3279",
+        "bc50f0cb4ba02b93"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2752,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "297d71cca12bae6b",
+        "3c52592c635a3279",
+        "bc50f0cb4ba02b93",
+        "c86f0e3361d683d7"
+      ]
+    }
+  },
+  {
+    "id": "mf-135",
+    "eligible": false,
+    "category": "opt-out/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2405,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "13063c740fa54964",
+        "60a33a4d1285ca55",
+        "cd3c347b3e5408ca"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2586,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "13063c740fa54964",
+        "60a33a4d1285ca55",
+        "6fe2e9c734bc655c",
+        "cd3c347b3e5408ca"
+      ]
+    }
+  },
+  {
+    "id": "mf-136",
+    "eligible": false,
+    "category": "unaccepted/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2409,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "62431bc65f5299ee",
+        "a7e72dba6983fa15",
+        "c3b09d25ad68d188"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3062,
+      "questions": 26,
+      "characters": 0,
+      "keys": [
+        "62431bc65f5299ee",
+        "9046512d80861f67",
+        "a7e72dba6983fa15",
+        "b65efdda8dd5a6a7",
+        "c3b09d25ad68d188"
+      ]
+    }
+  },
+  {
+    "id": "mf-137",
+    "eligible": false,
+    "category": "quoted/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2399,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "3c4b8a4904ad9d97",
+        "a81760c096174e31",
+        "ac50a497c27fc4db"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2571,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "3c4b8a4904ad9d97",
+        "9b3c1ed98ed1c7e0",
+        "a81760c096174e31",
+        "ac50a497c27fc4db"
+      ]
+    }
+  },
+  {
+    "id": "mf-138",
+    "eligible": false,
+    "category": "read-only/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2455,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "0deed500d50f6c93",
+        "9385b0e4656c2249",
+        "f11367ce765e442b"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2632,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "0deed500d50f6c93",
+        "4ebb51723b759825",
+        "9385b0e4656c2249",
+        "f11367ce765e442b"
+      ]
+    }
+  },
+  {
+    "id": "mf-139",
+    "eligible": true,
+    "category": "annotation/software",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 6,
+      "tokens": 3662,
+      "questions": 27,
+      "characters": 269,
+      "keys": [
+        "14472e815854a174",
+        "525688dc8027eb1c",
+        "70c83201c1a9126c",
+        "8753b4277012b070",
+        "900d776058b4ebab",
+        "dea9e8dc5fc2bb3e"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 7,
+      "tokens": 3854,
+      "questions": 28,
+      "characters": 269,
+      "keys": [
+        "14472e815854a174",
+        "525688dc8027eb1c",
+        "70c83201c1a9126c",
+        "8753b4277012b070",
+        "900d776058b4ebab",
+        "dea9e8dc5fc2bb3e",
+        "f5b5d7c5a124ff73"
+      ]
+    }
+  },
+  {
+    "id": "mf-140",
+    "eligible": true,
+    "category": "endorsement/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 5,
+      "tokens": 3066,
+      "questions": 25,
+      "characters": 0,
+      "keys": [
+        "3fc8dce4bfb12ee6",
+        "420eb9e45c86d797",
+        "9a4c0365f66b1833",
+        "b87e3f52140eb95d",
+        "d19ff30b3d9f2e5c"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 8,
+      "tokens": 4397,
+      "questions": 34,
+      "characters": 0,
+      "keys": [
+        "069615bd52f1e80d",
+        "12233182e32416e2",
+        "3fc8dce4bfb12ee6",
+        "420eb9e45c86d797",
+        "9a4c0365f66b1833",
+        "acb970f1cc1abe08",
+        "b87e3f52140eb95d",
+        "d19ff30b3d9f2e5c"
+      ]
+    }
+  },
+  {
+    "id": "mf-141",
+    "eligible": true,
+    "category": "endorsement/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 4,
+      "tokens": 2616,
+      "questions": 23,
+      "characters": 269,
+      "keys": [
+        "357edd9ad3680883",
+        "5b2f38f94cead8a4",
+        "8b731a3125d4cb7f",
+        "f36a5de8fad2c1d0"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 2788,
+      "questions": 24,
+      "characters": 269,
+      "keys": [
+        "357edd9ad3680883",
+        "38c09d0f66ce794c",
+        "5b2f38f94cead8a4",
+        "8b731a3125d4cb7f",
+        "f36a5de8fad2c1d0"
+      ]
+    }
+  },
+  {
+    "id": "mf-142",
+    "eligible": true,
+    "category": "annotation/other",
+    "before": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 4,
+      "tokens": 2831,
+      "questions": 23,
+      "characters": 269,
+      "keys": [
+        "16b3b2b324bf99ec",
+        "305b1ceb5a688080",
+        "4b03f9d3e027d6be",
+        "785daa0ee08e5f07"
+      ]
+    },
+    "after": {
+      "invited": true,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 3022,
+      "questions": 24,
+      "characters": 269,
+      "keys": [
+        "16b3b2b324bf99ec",
+        "305b1ceb5a688080",
+        "4b03f9d3e027d6be",
+        "785daa0ee08e5f07",
+        "d3168e8fae53dedb"
+      ]
+    }
+  },
+  {
+    "id": "mf-143",
+    "eligible": false,
+    "category": "vague/other",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2336,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "240ef79f32bcc94b",
+        "82b266443aaea066",
+        "900b5960760658e9"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 5,
+      "tokens": 2949,
+      "questions": 26,
+      "characters": 0,
+      "keys": [
+        "1c82544b31ce92ea",
+        "240ef79f32bcc94b",
+        "5ca44653651085e1",
+        "82b266443aaea066",
+        "900b5960760658e9"
+      ]
+    }
+  },
+  {
+    "id": "mf-144",
+    "eligible": false,
+    "category": "one-off/software",
+    "before": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": false,
+      "requests": 3,
+      "tokens": 2411,
+      "questions": 22,
+      "characters": 0,
+      "keys": [
+        "169b9a0bd842cac6",
+        "cde258f6df4595df",
+        "d2e2ec6f01f628a9"
+      ]
+    },
+    "after": {
+      "invited": false,
+      "direct": false,
+      "artifact": false,
+      "blocked": false,
+      "checked": true,
+      "requests": 4,
+      "tokens": 2602,
+      "questions": 23,
+      "characters": 0,
+      "keys": [
+        "169b9a0bd842cac6",
+        "a05b692d8e801f94",
+        "cde258f6df4595df",
+        "d2e2ec6f01f628a9"
+      ]
+    }
+  }
+]

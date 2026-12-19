@@ -72,7 +72,17 @@ async function send(turn_id: string, prompt: string, expected?: string, expectGu
     const match = calls.find(s=>s.startsWith("The following ordered events"))
     const feedback = calls.find(s=>s.startsWith("Classify the latest human message"))
     const artifact = calls.find(s=>s.startsWith("Classify only the latest human message"))
-    check(calls.length===3 && match && feedback && artifact,"Missing decision " + turn_id)
+    const mixed = ["active","next","answers"].includes(turn_id)
+    check(calls.length===(mixed ? 5 : 3) && match && feedback && artifact,"Missing decision " + turn_id)
+    if (mixed) {
+      const permission = calls.find(s=>s.startsWith("These human fields belong to one turn"))
+      const method = calls.find(s=>s.startsWith("The following human fields belong to one turn"))
+      const fields = expected.split("\n") // Each fixture field is one line.
+      check(permission && method &&
+        Bun.deepEquals(JSON.parse(permission.split("\n")[1]!),{humanFields:fields}) &&
+        Bun.deepEquals(JSON.parse(method.split("\n")[1]!).passages.map((p:{text:string})=>p.text),fields),
+        "Mixed consent or method evidence " + turn_id)
+    }
     const recognition = JSON.parse(feedback!.split("\n")[1]!)
     const event = JSON.parse(match!.split("\n")[1]!).at(-1)
     check(recognition.latest===expected && !recognition.prior.length && event.text===expected &&

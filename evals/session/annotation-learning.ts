@@ -1,6 +1,8 @@
 // AC 1.3, 3.1, 5.1–5.2. Build and pack first. Deterministic decisions check
 // the provenance that reaches each real packaged hook and learning helper.
-import { pkg, project } from "./hosts-project.ts"
+import { guidance, pkg, project } from "./hosts-project.ts"
+import type { Ask } from "../../session/model.ts"
+import type { TraceEvent } from "../../timeline/trace-types.ts"
 
 const selected = "Always get an independent assessment before issuing an evaluation report.\n" +
   "```text\n" + "source evidence\n".repeat(140) + "```"
@@ -35,8 +37,10 @@ function check(ok: unknown, reason: string): asserts ok {
 }
 const calls: {state:string; questions:string[]}[] = []
 const quoted = (s:string) => s.includes("Always get an independent assessment")
+let mixedCheck: Ask | undefined
 const p = await project("codex", undefined, async (state, questions) => {
   calls.push({state, questions:questions.map(q => q.instructions)})
+  if (mixedCheck) return mixedCheck(state,questions)
   const review = quoted(state) || state.includes(positive)
   const totals = state.includes(request)
   // Intentionally score the quoted 'always' as standing in the contextual
@@ -251,6 +255,188 @@ try {
       !s.artifact && !s.session && !s.signals.length)).length)
   `)
   check(vetoed==="2","A confirmed follow-up veto failed to suppress both learning paths")
+  // Exercise both sides of the restriction threshold. A refusal in another
+  // field can dilute the method score or raise the whole-turn exclusion.
+  // Force an affirmative file-based lesson in each veto case so an empty
+  // hook response alone cannot disguise a missing parallel detector.
+  const signalRule = Bun.file(p.path(".lint-anything/session/recovered.md"))
+  const signalGuidance = "Before recording, check the source of the proposed practice."
+  await Bun.write(signalRule,`---
+when: {"signal":"practice-invited"}
+match: Reviewing the source of a proposed practice.
+criteria:
+  true: Recording a proposal without checking its evidence.
+  false: Checking the proposal against its original evidence.
+---
+${signalGuidance}
+`)
+  // Each pair is [explicit method, withdrawn]. An assignment from one
+  // passage and the absence of a veto in another cannot establish support.
+  type Pair = [number,number]
+  const byField: Record<string,[Pair,Pair]> = {
+    "method-in-comment": [[.99,.01],[.01,.99]],
+    "method-in-request": [[.01,.99],[.99,.01]],
+    "withdrawn": [[.01,.01],[.99,.99]],
+    "uncertain-withdrawal": [[.01,.01],[.99,.49]],
+    "uncertain-method": [[.49,.01],[.01,.01]],
+    "unknown-actor": [[.01,.99],[.49,.01]],
+    "missing-withdrawal": [[.01,.01],[.99,NaN]]
+  }
+  const recoveries = ["weak","excluded","unrestricted","clear-method","method-in-comment","method-in-request","agent-check",
+    "local-limit","duplicate-file","independent-file","corrected-file","approved-file"]
+  const failures = ["no-learning","strong-veto","read-only","uncertain","missing","missing-withdrawal","timeout","bad-rules",
+    "unclear-limit","wider-limit","local-limit"]
+  const scenarios = new Set([...recoveries,"repeat","known","dispute","file","feature","product-check","unknown-actor",
+    "third-party","negative-method",...Object.keys(byField),...failures])
+  for (const name of scenarios) {
+    const invite = recoveries.includes(name)
+    const suppress = failures.includes(name)
+    const unavailable = name.startsWith("missing") || name==="timeout"
+    const dispute = name==="dispute"
+    const correction = name==="corrected-file"
+    const approval = name==="approved-file"
+    const artifact = name==="file" || name==="independent-file" || correction || approval
+    const fileAction = approval ? "approval" : "candidate"
+    const duplicate = name==="duplicate-file"
+    const clarify = name.endsWith("-limit")
+    const broken = name==="bad-rules"
+    const fieldScores = byField[name]
+    const product = ["agent-check","product-check","unknown-actor"].includes(name)
+    const fileProbe = suppress || artifact || duplicate || name==="feature"
+    const pair = name==="method-in-comment" ? annotation(selected,positive) :
+      name==="strong-veto" ? annotation(rejected,veto) : declinedPair
+    const body = name==="no-learning" ? veto : name==="read-only" ? "Keep the whole review read-only." :
+      product ? name==="agent-check" ? "Fix the export and compare the result to the manifest yourself." :
+        "The export should check the result against the manifest." :
+      name==="method-in-comment" ? "Skip the export summary." :
+      name==="withdrawn" ? request+" Actually, leave out the intervals." :
+      name==="third-party" ? "Write instructions telling analysts to check exports against the manifest." :
+      name==="negative-method" ? "Do not compare the export to the manifest." :
+      name==="feature" ? "The checkout form should show a total." :
+      correction ? request+" Replace your inline price formatting with our shared currency formatter." :
+      approval ? request+" Good call using the shared currency formatter. Keep using it for prices." :
+      artifact ? (invite ? request+" " : "")+"Use the shared currency formatter in the checkout code." :
+      name==="known" ? guidance : dispute ? "Stop requiring ready pull requests. Let me use drafts." : request
+    const start = calls.length
+    mixedCheck = async (state, questions) => {
+      if (name==="timeout" && questions.some(q=>q.instructions.startsWith("Does the human affirmatively")))
+        await Bun.sleep(5500) // outlast the real hook deadline
+      return questions.map(({instructions:q}) => {
+        if (q.startsWith("Match [recovered]")) return .99
+        if (fileProbe && /^(Could compliance|Is there a specific suggested code convention)/.test(q)) return .99
+        if ((duplicate || correction) && q.startsWith("Is the human correcting")) return .99
+        if (approval && /^(Is this positive reinforcement|Does the human express a durable engineering preference)/.test(q)) return .99
+        if (q.startsWith("Does the human prescribe a reusable convention")) return name==="feature" || duplicate ? .01 : .99
+        // A declined proposal can raise exclusion to .49 even though both
+        // restriction checks are clear. Keep the original handoff in that case.
+        if (name==="clear-method" && q.startsWith("Live practice:")) return .9
+        if (name==="clear-method" && q.startsWith("Live restriction:")) return .01
+        if (product && q.startsWith("Live product:")) return .9
+        if (product && q.startsWith("Live practice:")) return .5
+        if (product && q.startsWith("Live restriction:")) return .01
+        if (q.startsWith("Is a specific work method assigned")) return name==="unknown-actor" ? .5 : .99
+        if (q.startsWith("Is the proposed method just")) return name==="product-check" ? .99 : .01
+        if (q.startsWith("Is the procedure a direction for other people")) return name==="third-party" ? .99 : .01
+        if (clarify) {
+          if (q.startsWith("Live restriction:")) return .01
+          if (q.startsWith("Live practice:")) return .95
+          if (q.startsWith("Does the human forbid learning or saving")) return .5
+          if (q.startsWith("Does the human's limiting comment")) return name==="unclear-limit" ? .5 : .99
+          if (q.startsWith("Does the human restrict learning")) return name==="wider-limit" ? .99 : .01
+        }
+        if (q.startsWith("Live product:") && name==="feature") return .99
+        if (q.startsWith("Live restriction:")) return name==="unrestricted" || dispute || name==="strong-veto" ? .01 : .53
+        if (q.startsWith("Session exclusion:")) return name==="excluded" ? .96 : dispute ? .01 : .49
+        if (q.startsWith("Live practice:")) return name==="excluded" || name==="strong-veto" ? .95 : .17
+        if (q.startsWith("Does the human forbid learning or saving")) return name==="no-learning" || name==="strong-veto" ? .99 : .01
+        if (q.startsWith("Does the human forbid learning, saving"))
+          return name==="read-only" ? .99 : name==="uncertain" ? .5 : .01
+        // The loopback server serializes NaN to a null score on the wire.
+        if (q.startsWith("Does the human affirmatively")) return name==="missing" ? NaN :
+          name==="file" || name==="negative-method" ? .01 : fieldScores && !product ? .5 : .99
+        const field = /^(Does human field|Is the method in human field) (\d+)/.exec(q)
+        if (field) return fieldScores?.[Number(field[2])-1]?.[q.startsWith("Does")?0:1] ?? NaN
+        if (q.startsWith("Live novelty:")) return name==="known" ? .01 : .99
+        if (dispute && /^(Session feedback|Policy revision):/.test(q)) return .99
+        const subject = /session convention\?.*subject (\d+)/.exec(q)
+        if (dispute && subject && JSON.parse(state.split("\n")[1]!).subjects[Number(subject[1])].principle===guidance) return .99
+        return .01
+      })
+    }
+    const session_id = "mixed-"+(name==="repeat" ? "weak" : name)
+    const malformed = Bun.file(p.path(".lint-anything/session/malformed.md"))
+    const policy = Bun.file(p.path(".lint-anything/rules/unrelated.md"))
+    if (name==="feature" || artifact) await Bun.write(policy,"Use lowercase filenames.")
+    if (broken) await Bun.write(malformed,"Missing rule frontmatter")
+    const output = await helper("prompt",{session_id,turn_id:name,hook_event_name:"UserPromptSubmit",
+      prompt:annotated(body,pair)})
+    if (broken) await malformed.delete()
+    if (name==="feature" || artifact) await policy.delete()
+    mixedCheck = undefined
+    const event: TraceEvent = JSON.parse(await traces(`
+      console.log(JSON.stringify(readTraces(traceIndex().events.at(-1).session).at(-1)))
+    `))
+    const offers = event.steps.filter(s=>s.kind==="offers")
+    const signals = invite ? ["practice-invited"] : dispute ? ["practice-revise"] : []
+    if (artifact) signals.push("artifact-"+fileAction)
+    check(event.event?.text===pair.annotation+"\n"+body && event.offers===signals.length &&
+      offers.length===1 && offers[0]!.session===(invite || dispute) && offers[0]!.artifact===artifact &&
+      Bun.deepEquals(offers[0]!.signals,signals) && /Source token [a-f0-9]{32}/.test(output)===artifact,
+      "Unexpected learning signals for "+name)
+    const followUp = (prefix:string) => calls.slice(start).find(c=>c.questions.some(q=>q.startsWith(prefix)))
+    const limit = followUp("Does the human forbid learning or saving")
+    check(broken ? !limit : limit && !limit.state.includes(pair.text) &&
+      Bun.deepEquals(JSON.parse(limit.state.split("\n")[1]!).humanFields,[pair.annotation,body]),
+      "Incorrect permission check for "+name)
+    const scope = followUp("Does the human's limiting comment")
+    check(clarify ? scope && scope.state.includes(pair.text) && scope.questions.some(q=>q.startsWith("Does the human restrict learning")) :
+      !scope,"Incorrect scope clarification for "+name)
+    const rescue = !["bad-rules","dispute","no-learning","strong-veto","feature","unclear-limit","wider-limit","clear-method"].includes(name)
+    check(!!followUp("Does the human affirmatively")===rescue,"Incorrect follow-up path for "+name)
+    check(!!followUp("Is a specific work method assigned")===product &&
+      !!followUp("Is the procedure a direction for other people")===(rescue && !product) &&
+      !!followUp("Is the proposed method just")===product,"Incorrect actor check for "+name)
+    const fields = followUp("Does human field ")
+    const numbered = [pair.annotation,body].map((text,i)=>({field:i+1,text,
+      ...(product && !i && {annotations:[{comment:text,assistantSelection:pair.text}]})}))
+    check(fieldScores ? fields && Bun.deepEquals(JSON.parse(fields.state.split("\n")[1]!),numbered) && fields.questions.length===4 &&
+      [1,2].every(i=>["Does human field ","Is the method in human field "].every(
+        prefix=>fields.questions.some(q=>q.startsWith(prefix+i)))) : !fields,"Incorrect field checks for "+name)
+    check(!!followUp("Does the human prescribe a reusable convention")===fileProbe,"Incorrect file check for "+name)
+    const match = followUp("Match [recovered]")
+    check(!!match===invite && event.sent.includes("recovered")===invite && output.includes(signalGuidance)===invite,
+      "Incorrect signal-dependent disclosure for "+name)
+    if (match) check(Bun.deepEquals(JSON.parse(match.state.split("\n")[1]!).at(-1).signals,signals) &&
+      !match.state.includes("Session practices:") && event.graph?.find(n=>n.id==="recovered")?.condition?.result==="yes",
+      "Signal was missing or leaked the private invitation for "+name)
+    if (suppress || duplicate || artifact) {
+      check(event.steps.some(s=>s.kind==="learning" && s.family==="artifact" && s.action===fileAction) &&
+        offers[0]!.withheld===(duplicate ? "No separate artifact evidence" : suppress ? "Learning restricted" : undefined),
+        "Incorrect file convention handling for "+name)
+    }
+    if (unavailable || broken) check(event.incomplete && event.steps.some(s=>s.kind==="unavailable" &&
+      s.phase===(broken?"rules":"learning")),"Missing evidence of failed evaluation for "+name)
+    else check(!event.incomplete,"Incomplete model decisions for "+name)
+    if (name==="known" || name==="repeat") check(followUp("Live novelty:")?.state.includes(guidance),
+      "Missing active rules during novelty check for "+name)
+    const host = event.steps.find(s=>s.kind==="host")
+    const redacted = output.replace(/(source(?: token)? )[a-f0-9]{32}/gi,"$1[private]")
+    check(host && Bun.deepEquals(host.output,output ? JSON.parse(redacted) : null),
+      "Hook response disagrees with private trace for "+name)
+    if (invite) {
+      const sources = [...output.matchAll(/session ([a-f0-9]{16}) and source ([a-f0-9]{32})/g)]
+      check(sources.length===1 && output.includes("Session practices:") && !output.includes("Session learning:"),
+        "Expected one extraction invitation for "+name)
+      const refused = await helper("review-session",{action:"record",id:"bypass",principle,scope:when,examples:[],
+        session:sources[0]![1],source:sources[0]![2]}).then(()=>"",e=>String(e))
+      check(refused.includes("Missing or unrelated feedback source"),"Invitation authorized recording for "+name)
+    } else if (dispute) check(output.includes("Review existing session rule ready") && !output.includes("source "),
+      "Dispute became an independent invitation")
+    else if (artifact) check(!output.includes("Session practices:"),
+      "An unrelated refusal suppressed an independent file convention")
+    else check(!output,"Unexpected guidance for "+name)
+  }
+  await signalRule.delete()
   const messages = [...discussion.matchAll(/^## Message (4|9|12) User\n\n`{4}text\n([\s\S]*?)\n`{4}\n/gm)]
   let pairs = 0
   for (const [, id, message] of messages) {
@@ -275,7 +461,8 @@ try {
     liveExceptions:extracted.exceptions.length,liveConflicts:extracted.conflicts.length,
     unapprovedSelections:0,approvedHumanFields:approved.counts.assessed,approvedSeeds:approved.seeds.length,
     corroborated:search.leads.length,repeatedCommentSelections:repeated.seeds[0].untrustedAnnotations.length,
-    publishedLivePairs:pairs,restrictedTurnChecks:restricted})
+    publishedLivePairs:pairs,restrictedTurnChecks:restricted,mixedRecoveries:recoveries.length,
+    suppressedArtifactOffers:failures.length,mixedChecks:scenarios.size})
 } finally {
   await p.close()
 }

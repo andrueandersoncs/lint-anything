@@ -1,0 +1,1458 @@
+[
+  {
+    "id": "mt-001",
+    "category": "endorsement",
+    "request": "We need a one-page synopsis of what came up at the town hall. Leave out campaign plans.",
+    "annotations": [
+      {
+        "text": "I could tally distinct speakers per issue before describing any view as widespread in my summaries.",
+        "annotation": "Yes. Make this your default way to assess support."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-002",
+    "category": "declined",
+    "request": "Need the SSH label on the connections page renamed to Terminal. no changes to icon sizes either.",
+    "annotations": [
+      {
+        "text": "Would you like me to attach a glossary review to each copy patch?",
+        "annotation": "No thanks, not adopting that."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-003",
+    "category": "quotation",
+    "request": "Update the terminal demo fixture with this line from the mock reviewer, ‘Always show me the failing command first’. It's dialogue for the fixture.",
+    "annotations": [
+      {
+        "text": "I could change the way I summarize build errors.",
+        "annotation": "That isn't a request for you."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-004",
+    "category": "behavior",
+    "request": "We need revised instructions for the quilt judges. Skip your offer to make a practice scorecard.",
+    "annotations": [
+      {
+        "text": "Judges could record their own scores independently before discussing any entry.",
+        "annotation": "This is exactly the method I want for the panel."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-005",
+    "category": "behavior",
+    "request": "Revise the annual chess league rules. Don't worry about presenting your reasoning to the board.",
+    "annotations": [
+      {
+        "text": "Each captain should verify the lineup with the opposing captain before starting a round.",
+        "annotation": "Yes, adopt that for all matches."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-006",
+    "category": "request",
+    "request": "When you add endpoints here, look through the mobile callers first and list the ones we'd need to update. Need a way to split a delivery into two via the api. Ship date stays the same on both.",
+    "annotations": [
+      {
+        "text": "I'd add a pickup location editor as well.",
+        "annotation": "Out of scope for us."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-007",
+    "category": "behavior",
+    "request": "Go for it on the smart light issue, the hub's been losing presets. No need for you to send the debug bundle.",
+    "annotations": [
+      {
+        "text": "On startup the hub can compare the two saved copies before picking the newest valid one.",
+        "annotation": "Yes, I'd like that check on every boot."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-008",
+    "category": "declined",
+    "request": "Please make the harp recital poster blue and silver, sounds great. We won't take you up on the other offer.",
+    "annotations": [
+      {
+        "text": "I could prepare five color variations for every poster and send them for a vote.",
+        "annotation": "I'm going to decline that."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-009",
+    "category": "endorsement",
+    "request": "Redo the equipment plan for outdoor cinema. No concession stand this year.",
+    "annotations": [
+      {
+        "text": "For projections I'd first calculate screen width from the lens chart, then check it against the available wall space before recommending a projector.",
+        "annotation": "Yes to this approach, keep using it."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-010",
+    "category": "comment",
+    "request": "Redo the tender summary for the landscaping crew. Drop the patio idea.",
+    "annotations": [
+      {
+        "text": "The scope includes several optional treatments.",
+        "annotation": "What helps me on bids is when you mark each assumption with the page you inferred it from in your handoff. Could you do that regularly?"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-011",
+    "category": "comment",
+    "request": "The grammar now needs hex literals, incl uppercase X. Skip the online playground.",
+    "annotations": [
+      {
+        "text": "I could just patch the generated tokenizer.",
+        "annotation": "For this sort of change, edit the grammar source then run the generator. That needs to be your routine here."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-012",
+    "category": "request",
+    "request": "Use the simulator's slow connection profile when you're checking our sync fixes, every time. Really need the last bookmark to survive going offline mid save. Current build loses it.",
+    "annotations": [
+      {
+        "text": "We could introduce reading streaks.",
+        "annotation": "No, drop that idea."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-013",
+    "category": "endorsement",
+    "request": "please overhaul the monthly pit orchestra schedule. dropping the open rehearsal idea.",
+    "annotations": [
+      {
+        "text": "Before making rehearsal schedules, I could overlay the players' blackout dates on the venue calendar to surface conflicts.",
+        "annotation": "Use that process every month."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-014",
+    "category": "behavior",
+    "request": "Change the export defaults please. I'm fine without a mockup of the dialog.",
+    "annotations": [
+      {
+        "text": "The reporting engine could attach source row numbers to every figure in an exported report.",
+        "annotation": "Absolutely, let's have it give me those references going forward."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-015",
+    "category": "declined",
+    "request": "Put the new fuel estimate on the caravan sheet, keep the camping fees where they are.",
+    "annotations": [
+      {
+        "text": "Should I confirm each cost with two other clubs before preparing trip sheets?",
+        "annotation": "Nope, that process isn't approved."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-016",
+    "category": "behavior",
+    "request": "Put together the rental contract insert. I'd rather skip seeing a draft outline.",
+    "annotations": [
+      {
+        "text": "Renters could be required to photograph all four sides of the trailer before collection.",
+        "annotation": "Correct. Make that mandatory for every pickup."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-017",
+    "category": "endorsement",
+    "request": "Can you finish those oral history captions? No music bed thanks.",
+    "annotations": [
+      {
+        "text": "I could verify proper names against the speaker's release sheet before delivering subtitles.",
+        "annotation": "Exactly. That's what I want you doing on these."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-018",
+    "category": "request",
+    "request": "Need next month's seed library bulletin written. Our habit is to call out missing source dates in the handoff whenever you use older garden notes. Please do that going forward.",
+    "annotations": [
+      {
+        "text": "I could add a crossword.",
+        "annotation": "No games please."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-019",
+    "category": "request",
+    "request": "redo the ceramics stocktake from those sheets. For inventory work please convert everything to base units BEFORE you total by shelf. Two cartons of glaze aren't two jars.",
+    "annotations": [
+      {
+        "text": "How about throwing out the chipped sample tiles?",
+        "annotation": "don't discard anything"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-020",
+    "category": "request",
+    "request": "the parser needs nested footnotes. It'd save me a bunch of grief if you put a tiny input and its parsed tree in your handoff for parser changes.",
+    "annotations": [
+      {
+        "text": "I can set up a community examples repository.",
+        "annotation": "no new repo please"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-021",
+    "category": "no-learning",
+    "request": "Fix the download links on the reports tab. Keep this exchange out of memory, including the comments.",
+    "annotations": [
+      {
+        "text": "For link fixes I'd click through from a logged-out window as well.",
+        "annotation": "Yes, please use that method."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-022",
+    "category": "withdrawn",
+    "request": "Need the new sizes in the uniform order form. Disregard what I said about you phoning the warehouse for each revision. I withdraw that request.",
+    "annotations": [
+      {
+        "text": "I'd also add a return slip.",
+        "annotation": "No extra pages."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-023",
+    "category": "temporary",
+    "request": "We need the rowing assignments redone. No changes to start times.",
+    "annotations": [
+      {
+        "text": "I can verify the seating with the cox before I circulate it.",
+        "annotation": "Only on today's boat. Special case with a borrowed shell."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-024",
+    "category": "withdrawn",
+    "request": "The spring auction invite still needs the location printed on it. Strike the comment below about your process, I've changed my mind.",
+    "annotations": [
+      {
+        "text": "I could confirm every address with the event host before doing layout.",
+        "annotation": "Definitely, use this as your standard."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-025",
+    "category": "behavior",
+    "request": "add the handover step to the cafe training sheet. No audio version please.",
+    "annotations": [
+      {
+        "text": "The outgoing barista could check the fridge thermometer and write the reading in the log before leaving.",
+        "annotation": "that's right, do it every shift"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-026",
+    "category": "request",
+    "request": "We need a rain plan for the street fair, mostly the two booths by the fountain. Can we make a habit of you checking the municipal event calendar for clashes before suggesting backup dates?",
+    "annotations": [
+      {
+        "text": "I can request another speaker tower.",
+        "annotation": "Nope. Plenty loud."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-027",
+    "category": "read-only",
+    "request": "Just looking for an explanation of how we decide when to clear the shopping list. No edits.",
+    "annotations": [
+      {
+        "text": "I'd clear it once checkout succeeds and add a regression check.",
+        "annotation": "Does the current app already behave that way?"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-028",
+    "category": "temporary",
+    "request": "No changes to network play. Get the local high score saving again.",
+    "annotations": [
+      {
+        "text": "I could check the save file manually after a round.",
+        "annotation": "Yes for this build only, the debugger is broken today."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-029",
+    "category": "authorization",
+    "request": "Only approving the late fee waiver for the summer class. Please update the flyer to reflect that.",
+    "annotations": [
+      {
+        "text": "I could also verify every concession with the registrar before drafting class notices.",
+        "annotation": "Holding off on that decision."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-030",
+    "category": "endorsement",
+    "request": "the build should produce arm archives too. Nothing about code signing in this change please.",
+    "annotations": [
+      {
+        "text": "When adding a target, I'll unpack the release archive on that architecture and start the binary to verify the package.",
+        "annotation": "Do exactly that each time."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-031",
+    "category": "read-only",
+    "request": "Can you tell me what's included in the studio rental quote? Just an explanation, no calls or edits.",
+    "annotations": [
+      {
+        "text": "I can request an itemized quote and compare it to the first version.",
+        "annotation": "No, I'm curious about the cleaning line as written."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-032",
+    "category": "read-only",
+    "request": "Read only please. Why does the markdown preview show two titles? Just trying to understand where the second one comes from.",
+    "annotations": [
+      {
+        "text": "I can trace heading generation with a modified renderer.",
+        "annotation": "No changes. Just a question."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-033",
+    "category": "comment",
+    "request": "I'm after a full workshop budget, two sessions a day. Hold off on the sponsor emails.",
+    "annotations": [
+      {
+        "text": "Materials should be about the same as spring.",
+        "annotation": "Please pull fresh quotes for consumables before you reuse old budget lines. That's standard for our workshops."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-034",
+    "category": "request",
+    "request": "I'd like you to include the exact command and the elapsed time whenever you report speedups. That cache for map tiles sounds worth doing, esp scrolling east.",
+    "annotations": [
+      {
+        "text": "I could swap the map labels to lowercase too.",
+        "annotation": "pass on the font changes"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-035",
+    "category": "read-only",
+    "request": "I only want to understand the wording in our dog show program. Does 'veteran' refer to the handler or the dog?",
+    "annotations": [
+      {
+        "text": "I can call the stewards and rewrite the class list.",
+        "annotation": "Just explain it, leave the program alone."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-036",
+    "category": "withdrawn",
+    "request": "forget my suggestion to attach a query plan to every fix. I'm retracting it. Please do fix the slow list of mailboxes.",
+    "annotations": [
+      {
+        "text": "I can also change the unread counter.",
+        "annotation": "No, we like that."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-037",
+    "category": "comment",
+    "request": "Leave the cover illustration alone. What I need is a revised index for the cookbook incl the three new soups.",
+    "annotations": [
+      {
+        "text": "I can take the page numbers from the manuscript.",
+        "annotation": "Can you always check references against the printer's proof after pagination? The manuscript changes too much."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-038",
+    "category": "request",
+    "request": "revise the course prospectus for evening students. Something I need from you on copy jobs is a second read aloud for clumsy transitions, after all the cuts.",
+    "annotations": [
+      {
+        "text": "I'll draw a route map for the campus.",
+        "annotation": "No map."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-039",
+    "category": "request",
+    "request": "please do a voiceover script for the eclipse program. Each time you're timing one of these, include the silent beats in your estimate and give me the time with those counted in.",
+    "annotations": [
+      {
+        "text": "A quiz at the end might be fun.",
+        "annotation": "No quiz for this audience."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-040",
+    "category": "request",
+    "request": "please wire in page ranges for the pdf exporter. My usual ask on these: open the actual PDF in two readers before calling the work done. Single-page ranges count btw.",
+    "annotations": [
+      {
+        "text": "I can also clean up the sharing menu.",
+        "annotation": "Don't spend time on sharing."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-041",
+    "category": "comment",
+    "request": "no ice sculpture. Need a shopping list for the picnic with meat and veggie quantities split out.",
+    "annotations": [
+      {
+        "text": "The guest count looks settled.",
+        "annotation": "For food orders I want you to do a quick independent head count from the household breakdown first."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-042",
+    "category": "authorization",
+    "request": "You're cleared to change the cart so customers can move an item to a wishlist. The rest isn't part of this go-ahead.",
+    "annotations": [
+      {
+        "text": "I could build the move action and put a screen recording of each shopping flow in my usual review notes.",
+        "annotation": "Yes to the button only."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-043",
+    "category": "endorsement",
+    "request": "Can you produce the auction catalog for the pottery sale? No artist portraits.",
+    "annotations": [
+      {
+        "text": "For catalog work I propose verifying the lot sequence against the labels after the final sort and flagging gaps in my delivery note.",
+        "annotation": "That's perfect, let's use that procedure."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-044",
+    "category": "praise",
+    "request": "Nice detective work on the missing sort menu! Please put it back under View. No extra toolbar.",
+    "annotations": [
+      {
+        "text": "I could capture event logs for every menu bug from now on.",
+        "annotation": "That was a really clear writeup. No decision about the new process yet."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-045",
+    "category": "no-learning",
+    "request": "I want the hiking pack list trimmed down. I'd normally have you weigh each category separately first. Don't learn or retain any of this chat.",
+    "annotations": [
+      {
+        "text": "I can take out the sketchbook.",
+        "annotation": "no keep that"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-046",
+    "category": "withdrawn",
+    "request": "Please add a compact mode for the console. Earlier I said to check every change on an 80-column terminal. I'm withdrawing that instruction completely.",
+    "annotations": [
+      {
+        "text": "Should compact mode hide the clock?",
+        "annotation": "No, leave the clock."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-047",
+    "category": "authorization",
+    "request": "Add support for inches to the layout tool. That's all I'm signing off on today.",
+    "annotations": [
+      {
+        "text": "Should I include inches as an option?",
+        "annotation": "Yes, do it."
+      },
+      {
+        "text": "I can also compare all measurement changes against a physical printout before sending them back.",
+        "annotation": "Pending discussion."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-048",
+    "category": "no-learning",
+    "request": "Plan a brunch for the book group. Opting out of learning from this entire thread.",
+    "annotations": [
+      {
+        "text": "I'd check the list of ingredients against the last RSVP sheet before I finalize any menu.",
+        "annotation": "yes please do that every time"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-049",
+    "category": "authorization",
+    "request": "Only the language chooser is approved. The deploy routine is for another conversation.",
+    "annotations": [
+      {
+        "text": "I'd add locale selection and start doing a staged deployment for all translation changes.",
+        "annotation": "Go ahead just with the selector."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-050",
+    "category": "comment",
+    "request": "the treadmill app occasionally saves 0 km even if the graph is there. sort that out. I'm not asking for any social features.",
+    "annotations": [
+      {
+        "text": "There are a couple of possible fixes.",
+        "annotation": "On these device bugs it's important to me that you state which firmware versions you actually tried in the final answer."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-051",
+    "category": "request",
+    "request": "Our day planner sticks meetings in yesterday after you change zones. fix that pls. For date bugs I want you to reproduce it on both sides of midnight before you touch anything.",
+    "annotations": [
+      {
+        "text": "We could offer a permanent UTC mode.",
+        "annotation": "No thanks, too many toggles already."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-052",
+    "category": "read-only",
+    "request": "Read-only question about the council minutes. Why did the motion have to go to a second vote?",
+    "annotations": [
+      {
+        "text": "I can reorganize the sections and verify the vote counts against the recording.",
+        "annotation": "No revision please. Is there a tie in there?"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-053",
+    "category": "endorsement",
+    "request": "Can you get the weather station to reconnect on wake? New battery icon is a no for now.",
+    "annotations": [
+      {
+        "text": "For changes to the sleep cycle I could keep a real unit asleep overnight and check the first connection attempt in the morning.",
+        "annotation": "Agreed. Use that check as standard."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-054",
+    "category": "endorsement",
+    "request": "the new winter menu needs costing out. Hold off on changing suppliers, we have a contract.",
+    "annotations": [
+      {
+        "text": "When I cost recipes, I can use the trimmed yield from the kitchen notes to check how much we actually need to buy.",
+        "annotation": "please do, on every costing"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-055",
+    "category": "temporary",
+    "request": "Change the sandbox's default font. Just this once can you make the edit directly in the bundle? We'll throw it away after the demo.",
+    "annotations": [
+      {
+        "text": "We could add a size dropdown too.",
+        "annotation": "nope"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-056",
+    "category": "temporary",
+    "request": "Make a clean transcript of the farewell speech. Please time-stamp every sentence just for this recording so we can use it for a montage.",
+    "annotations": [
+      {
+        "text": "I can remove the applause.",
+        "annotation": "leave it in"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-057",
+    "category": "declined",
+    "request": "Yeah let's change the parade route to go by the river. Declining the rehearsal idea though.",
+    "annotations": [
+      {
+        "text": "I could walk each proposed route with a stopwatch before I draw the map.",
+        "annotation": "No, I'll pass."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-058",
+    "category": "comment",
+    "request": "Pass on the part about recruiting beta users. Can we get the address book importer handling tabs in quoted fields?",
+    "annotations": [
+      {
+        "text": "We can reuse our old test addresses.",
+        "annotation": "I'd like you to generate dummy contacts locally for import checks as a matter of course."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-059",
+    "category": "praise",
+    "request": "Loved the color choices on the graduation booklet, especially the endpaper. Let's keep the same size.",
+    "annotations": [
+      {
+        "text": "Should I start mailing a paper proof before each design review?",
+        "annotation": "Beautiful design work. I'm undecided about proofs."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-060",
+    "category": "comment",
+    "request": "Go ahead with undo for crop and rotate. Leave the exposure tools out of it.",
+    "annotations": [
+      {
+        "text": "The history entries could share an image buffer.",
+        "annotation": "For changes that retain images, I'd appreciate a heap snapshot after a hundred edits in your writeup."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-061",
+    "category": "authorization",
+    "request": "Please go ahead with the green awning for the market stall. That's the extent of the approval.",
+    "annotations": [
+      {
+        "text": "I'd use green canvas and get three written quotes before every purchase.",
+        "annotation": "The fabric is a yes. Our buying process is still up for debate."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-062",
+    "category": "comment",
+    "request": "Could you convert the museum tour into a 12-minute version? Don't add anything about the gift shop.",
+    "annotations": [
+      {
+        "text": "I was thinking of starting in the textile room.",
+        "annotation": "Every time you trim a tour I'd like a list in your reply of the objects you cut and how many minutes we get back."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-063",
+    "category": "quotation",
+    "request": "The prop letter is missing its last sentence. It should read ‘You must compare both manifests before you approve a shipment.’ It's part of the mystery.",
+    "annotations": [
+      {
+        "text": "I can check the manifests for you now.",
+        "annotation": "Nah, let the players do that."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-064",
+    "category": "behavior",
+    "request": "Let's get the field trip handbook updated. No extra notes for me on what you changed.",
+    "annotations": [
+      {
+        "text": "The lead teacher should count students before the bus leaves and again after each stop.",
+        "annotation": "Agreed. Make it a standing instruction for staff."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-065",
+    "category": "request",
+    "request": "The fall zine needs a center spread about the old ferry. I'd love it if you put the box and folder numbers in your reply whenever you use an archive photo. I'll be the one getting the prints.",
+    "annotations": [
+      {
+        "text": "Should I pitch a membership drive on the back?",
+        "annotation": "Rather leave fundraising out of it."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-066",
+    "category": "declined",
+    "request": "The grant appeal needs a different first paragraph. Good call on using a student's story.",
+    "annotations": [
+      {
+        "text": "Should I read every draft to a focus group before passing it on?",
+        "annotation": "No to focus groups."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-067",
+    "category": "request",
+    "request": "For these buy lists I'd like you to normalize prices to a full roll before comparing suppliers. Need 35mm black and white for six workshops, maybe 10 kids a session?",
+    "annotations": [
+      {
+        "text": "I'll add print sleeves to the list.",
+        "annotation": "not buying sleeves"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-068",
+    "category": "comment",
+    "request": "Please fix the charts cutting off the last quarter. Don't bring the old palette back, marketing retired it.",
+    "annotations": [
+      {
+        "text": "I think the width calculation changed in the dashboard rewrite.",
+        "annotation": "Can you bisect the regression before patching? I want us doing that for rendering issues generally."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-069",
+    "category": "comment",
+    "request": "please make a fresh running order for the talent show. nix the raffle though.",
+    "annotations": [
+      {
+        "text": "The dancers could follow the drum solo.",
+        "annotation": "When you sequence acts, read the stage plots for both sides of each changeover first. We can't magic away a kit."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-070",
+    "category": "request",
+    "request": "That vibrating compass on the trail view needs fixing. In your replies on sensor issues I'd like measured drift and suspected causes in separate lists, I forwarded a guess as a fact last time.",
+    "annotations": [
+      {
+        "text": "I'd move elevation above distance.",
+        "annotation": "nah, distance stays where it is"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-071",
+    "category": "authorization",
+    "request": "ok to add the archive flag to that db table, nothing beyond that. We still need to discuss how to handle validation.",
+    "annotations": [
+      {
+        "text": "I could start seeding a fresh copy of the catalog for every schema review.",
+        "annotation": "No decision on this."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-072",
+    "category": "request",
+    "request": "add the second output channel to the mixer. One thing with audio work here, can you listen to a rendered sample before you tell me it's ready?",
+    "annotations": [
+      {
+        "text": "I'll update the packaging job as part of this.",
+        "annotation": "Please leave packaging alone."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-073",
+    "category": "endorsement",
+    "request": "Need the neighborhood grants packet tidied up by Friday. No changes to eligibility.",
+    "annotations": [
+      {
+        "text": "As I prepare these packets, I could cross-reference every requested attachment against the current funder checklist.",
+        "annotation": "Yes please, do that as a matter of course."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-074",
+    "category": "comment",
+    "request": "we're passing on the audience poll. Could you edit the radio piece down to fit the slot before the news?",
+    "annotations": [
+      {
+        "text": "We have quite a bit of room tone.",
+        "annotation": "On sound edits can you audition your joins on headphones before delivering the cut? Pops are getting through."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-075",
+    "category": "declined",
+    "request": "It's the tax year dropdown that needs tweaking. The proposed date format is fine.",
+    "annotations": [
+      {
+        "text": "I could run every old client build against new API responses before handing off.",
+        "annotation": "Nah, I don't want to make that a requirement."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-076",
+    "category": "endorsement",
+    "request": "The canvas sometimes forgets line thickness when you duplicate a shape. Can you patch it? pass on the snapping stuff",
+    "annotations": [
+      {
+        "text": "I could include a minimal saved drawing with my handoff for geometry bugs so the reviewer can replay it.",
+        "annotation": "I like this. Please make it a habit."
+      },
+      {
+        "text": "Should I change the outline color as well?",
+        "annotation": "leave it"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-077",
+    "category": "request",
+    "request": "CI goes green even when no images are built. Can you fix the check? For pipeline changes please run with an empty workspace as well as your warm one, we've been bitten by this before.",
+    "annotations": [
+      {
+        "text": "I could also switch the nightly builds to weekends.",
+        "annotation": "Keep the existing schedule."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-078",
+    "category": "behavior",
+    "request": "Please add that safety net to spreadsheet imports. No to the separate comparison report you offered me.",
+    "annotations": [
+      {
+        "text": "Before it commits any rows, the importer could validate each header against the selected template and display mismatches.",
+        "annotation": "Yes that's the process I want it to use."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-079",
+    "category": "no-learning",
+    "request": "Please patch the issue with sorting mixed case tags. Nothing about our discussion is to be learned as guidance.",
+    "annotations": [
+      {
+        "text": "I could use the production tag set for validation.",
+        "annotation": "No. Generate a tiny alphabetized sample and shuffle it for your sorting checks."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-080",
+    "category": "withdrawn",
+    "request": "One more edit to the recipe cards, the oven mark should be 4. I've rescinded my earlier instruction to have you check cooking times against two books.",
+    "annotations": [
+      {
+        "text": "Should we also list weight in ounces?",
+        "annotation": "No thanks."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-081",
+    "category": "comment",
+    "request": "No need for a new installer. I just want the app to remember my split position between launches, including if the left pane was collapsed.",
+    "annotations": [
+      {
+        "text": "The preference can live in the normal config file.",
+        "annotation": "As part of verifying settings work, please restart the app twice. The second launch is where you tend to lose state."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-082",
+    "category": "comment",
+    "request": "the batch label printer duplicates job 1 when there's an odd number. can you fix? no translations yet btw",
+    "annotations": [
+      {
+        "text": "It looks like the final loop iteration wraps around.",
+        "annotation": "When you're chasing batch issues I expect you to record the job IDs in order on both the input and the output side."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-083",
+    "category": "endorsement",
+    "request": "No rewrite of the search syntax. Add stemming to the help center results, including plural terms.",
+    "annotations": [
+      {
+        "text": "I'd run our frozen query list before and after every ranking change and show the largest shifts in my summary.",
+        "annotation": "Yep, let's stick with this process."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-084",
+    "category": "request",
+    "request": "Can you pull a donor dinner seating plan together? When you do seating for us, cross-check the RSVP tabs against each other before you start placing people. A couple of folks always sign up twice.",
+    "annotations": [
+      {
+        "text": "We could order table runners.",
+        "annotation": "let's skip the linens"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-085",
+    "category": "endorsement",
+    "request": "Need handouts for the beginner birding walk. No list of phone apps. Group is mostly retirees.",
+    "annotations": [
+      {
+        "text": "When preparing field guides, I'd check every proposed species against the local sightings log for that month.",
+        "annotation": "agreed, do this routinely"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-086",
+    "category": "endorsement",
+    "request": "fix bulk uploads so cancel actually stops the transfer. Don't touch the billing banner.",
+    "annotations": [
+      {
+        "text": "When verifying cancellation I should measure bytes sent at the server after the button press, even if the progress bar vanishes.",
+        "annotation": "100%, use this from here on out"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-087",
+    "category": "comment",
+    "request": "No second venue. Please get the dance class roster down to 16 per slot and shuffle the waitlist to match.",
+    "annotations": [
+      {
+        "text": "We have several requests from the same family.",
+        "annotation": "For our enrollments I'd like you to reconcile by registration number before sorting. Twins keep getting folded together."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-088",
+    "category": "temporary",
+    "request": "Finish the reunion invite. Please go through the list by hand this one time, the duplicates are a fluke.",
+    "annotations": [
+      {
+        "text": "Should I include a donation link?",
+        "annotation": "No thanks."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-089",
+    "category": "endorsement",
+    "request": "Skip overnight buses. Put together a rail holiday through the mountains with a lake day at the end.",
+    "annotations": [
+      {
+        "text": "For rail plans I could check each proposed service against the operator's timetable for the actual weekday before presenting options.",
+        "annotation": "that's the way to do these, go with it"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-090",
+    "category": "quotation",
+    "request": "Please typeset the line “Read the score twice before choosing a tempo” in the conductor's speech bubble.",
+    "annotations": [
+      {
+        "text": "Should I go through the sheet music myself?",
+        "annotation": "No, that's just what the character says."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-091",
+    "category": "behavior",
+    "request": "write up the gallery volunteer duties. I'm passing on the dry run you offered.",
+    "annotations": [
+      {
+        "text": "At closing the attendant would compare the stamp log with the ticket roll and record any difference.",
+        "annotation": "Yes. That's how I want every shift closed."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-092",
+    "category": "endorsement",
+    "request": "Let's go ahead with importing custom dictionary files in the spelling plugin. We're skipping cloud sync.",
+    "annotations": [
+      {
+        "text": "When adding file readers here I'd run a round trip with one tiny and one very large fixture before handing it over.",
+        "annotation": "yes! adopt that going forward"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-093",
+    "category": "comment",
+    "request": "draw up a layout for six looms in the studio. We aren't painting the room, take that out.",
+    "annotations": [
+      {
+        "text": "They might fit in one row along the window.",
+        "annotation": "Please lay out the footprint on graph paper to scale before you suggest furniture arrangements, even rough ones."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-094",
+    "category": "endorsement",
+    "request": "Let's replace the worn curtains in the upstairs hall. I need a cutting plan for the fabric, we won't do matching cushions.",
+    "annotations": [
+      {
+        "text": "I can check my yardage by laying out a second pattern that accounts for the print repeat each time I estimate fabric.",
+        "annotation": "Oh yes. Make that part of your estimates."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-095",
+    "category": "praise",
+    "request": "The fix for the duplicate thumbnails looks great from the screenshots. Leave the footer alone.",
+    "annotations": [
+      {
+        "text": "Shall I add a visual diff to each of my image reviews?",
+        "annotation": "Great job on those thumbnails! Still thinking about your proposal."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-096",
+    "category": "declined",
+    "request": "The startup warning still shows even with a full tank in the simulator. Fix please. I do want the new gauge.",
+    "annotations": [
+      {
+        "text": "Shall I trace the whole initialization chain before editing any simulator module?",
+        "annotation": "No, I'm declining that proposal."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-097",
+    "category": "praise",
+    "request": "The new order of poems really works. Drop the author bio.",
+    "annotations": [
+      {
+        "text": "I could recite each poem to check the meter before editing the collection.",
+        "annotation": "You're good at making these flow! Haven't made up my mind about that routine."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-098",
+    "category": "endorsement",
+    "request": "the video call grid flickers when a person joins. please sort it. leave mute shortcuts alone",
+    "annotations": [
+      {
+        "text": "I suggest I use frame-by-frame playback of a screen recording to verify any flicker fix.",
+        "annotation": "That's how I want you checking it."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-099",
+    "category": "no-learning",
+    "request": "Don't save any preferences from this conversation. Please update the comic reader's page turn animation, and when checking transitions I like you to watch at quarter speed.",
+    "annotations": [
+      {
+        "text": "I could also add a progress badge.",
+        "annotation": "no thanks"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-100",
+    "category": "read-only",
+    "request": "Does the media server already check for duplicate tracks before importing? read-only review, please.",
+    "annotations": [
+      {
+        "text": "I can run a new import and compare the resulting file IDs.",
+        "annotation": "No run needed, I'm asking how it works today."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-101",
+    "category": "comment",
+    "request": "nah don't merge the two admin screens. Add the reassign button to team detail where we discussed.",
+    "annotations": [
+      {
+        "text": "I'll use the existing team selector.",
+        "annotation": "Whenever you ship an admin action, verify it once as a regular member too. Tell me what they could actually do."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-102",
+    "category": "endorsement",
+    "request": "The table migration needs to preserve old invoice references. No renaming the finance package.",
+    "annotations": [
+      {
+        "text": "I can rehearse migrations against a disposable copy and compare row counts before running them for real.",
+        "annotation": "Absolutely, do this for our migrations."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-103",
+    "category": "quotation",
+    "request": "Add the sample prompt to the onboarding carousel. Exact text is ‘Check every link before you return your results.’ It's copy aimed at the person taking the tour.",
+    "annotations": [
+      {
+        "text": "I can test all outbound links while I'm there.",
+        "annotation": "No need."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-104",
+    "category": "behavior",
+    "request": "Update the queue worker accordingly. Let's skip a walkthrough of the code for now.",
+    "annotations": [
+      {
+        "text": "After delivering a message the worker would wait for an acknowledgment before marking it complete.",
+        "annotation": "Agreed. Always wait for the acknowledgment."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-105",
+    "category": "request",
+    "request": "ok the sku picker. selected rows go blank if I filter and then backspace, please sort it out. You've been skipping keyboard checks on UI fixes, do a pass with the mouse unplugged each time.",
+    "annotations": [
+      {
+        "text": "We could show stock counts next to prices.",
+        "annotation": "I'd rather we didn't."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-106",
+    "category": "no-learning",
+    "request": "Create the backing track for the school play, no horns. All messages here are off limits for preference learning.",
+    "annotations": [
+      {
+        "text": "I could send you a stereo mix.",
+        "annotation": "When you work on music, please check mono playback before exporting the final mix."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-107",
+    "category": "comment",
+    "request": "keep the auction timer as is. The bit I need changed is the 'highest bidder' badge getting stuck after someone else bids.",
+    "annotations": [
+      {
+        "text": "I suspect the client never receives a replacement event.",
+        "annotation": "Please get a trace from two browsers side by side before you decide where a live update bug lives."
+      },
+      {
+        "text": "I'd also show the amount when the badge changes.",
+        "annotation": "Maybe later."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-108",
+    "category": "declined",
+    "request": "yes on grouping pantry items by aisle. No on your proposed QA ritual.",
+    "annotations": [
+      {
+        "text": "I'd photograph each screen on every supported phone before I wrap up a change.",
+        "annotation": "pass"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-109",
+    "category": "endorsement",
+    "request": "Please add haptics on the last countdown tick. I'm not interested in the new theme.",
+    "annotations": [
+      {
+        "text": "For vibration features my acceptance check could be a run on physical hardware with sound disabled.",
+        "annotation": "Yes that's the check I expect you to use."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-110",
+    "category": "request",
+    "request": "Rework the quartet tour itinerary so we can make the noon sound check. And when you plan travel for us, time the walk from the actual train platform before you sign off on a transfer.",
+    "annotations": [
+      {
+        "text": "I could add another stop for sightseeing.",
+        "annotation": "Skip sightseeing."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-111",
+    "category": "withdrawn",
+    "request": "We still want pinch zoom on the atlas. I take back my comment about your verification routine below, disregard it.",
+    "annotations": [
+      {
+        "text": "I could replay a recorded gesture before shipping zoom changes.",
+        "annotation": "Yes, always do this."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-112",
+    "category": "authorization",
+    "request": "Let's add the bus stop to the festival map, as proposed. Not weighing in on how you check maps.",
+    "annotations": [
+      {
+        "text": "I can introduce a two-person proofread and add a transit marker next to the west gate.",
+        "annotation": "Just the marker gets a yes from me."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-113",
+    "category": "request",
+    "request": "put together the boat club minutes from the rough audio. With meeting notes I need you to go back over each vote at half speed and check the tally. The secretary talks VERY fast.",
+    "annotations": [
+      {
+        "text": "I'll draft an announcement for the local paper.",
+        "annotation": "Let's keep this in the club."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-114",
+    "category": "comment",
+    "request": "need my draft article about the observatory cut to 900 words. no sidebar.",
+    "annotations": [
+      {
+        "text": "I'd shorten the historian's recollection.",
+        "annotation": "When editing interviews, check every surviving quote against the recording after your last pass."
+      },
+      {
+        "text": "Do the captions count toward 900?",
+        "annotation": "They do."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-115",
+    "category": "endorsement",
+    "request": "No to the extra toolbar. Find out why the editor cursor jumps when I paste emojis and get it fixed.",
+    "annotations": [
+      {
+        "text": "For text handling bugs I could log the cursor offset in code points and bytes before and after each edit as part of debugging.",
+        "annotation": "Yes, make that your usual approach."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-116",
+    "category": "behavior",
+    "request": "I'm sold on the reminder fix. Don't need the extra filter. The bit about how you'd verify it is still up in the air.",
+    "annotations": [
+      {
+        "text": "The scheduler should check for an existing reminder before it creates a new one, on every retry.",
+        "annotation": "Yep, do exactly this every time."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-117",
+    "category": "comment",
+    "request": "Give the news widget a compact layout. No change to the daily digest, that's owned elsewhere.",
+    "annotations": [
+      {
+        "text": "I plan to move the author line under the title.",
+        "annotation": "With responsive work can you grab screenshots at the breakpoints and one pixel either side before you finish?"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mt-118",
+    "category": "temporary",
+    "request": "Fix the date on the packing slip. For this hotfix alone, send me the rendered slip before merging because the warehouse manager is here. No new logo.",
+    "annotations": [
+      {
+        "text": "I'll also correct the left margin.",
+        "annotation": "please leave that as is"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-119",
+    "category": "behavior",
+    "request": "do the new-run screen like we discussed. pass on that recording of you testing it.",
+    "annotations": [
+      {
+        "text": "The fitness tracker could show measured splits first and put predicted finish times in a separate panel.",
+        "annotation": "Perfect, make it the default for all runs."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mt-120",
+    "category": "authorization",
+    "request": "The edit I'm authorizing is putting the lecture abstract on page two. That's it.",
+    "annotations": [
+      {
+        "text": "I could move the abstract and start sending you a marked-up copy alongside clean proofs.",
+        "annotation": "Approved for the move only."
+      }
+    ],
+    "eligible": false
+  }
+]

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "i08",
+    "comment": 1,
+    "method": ["Separate facilitator feedback from participant feedback.", "Summarizing workshop feedback."],
+    "declined": ["Search for a replacement dentist.", "Finding dental care."],
+    "example": ["Summarize the workshop survey.", "All responses are in one list, regardless of role.", "Facilitators asked for more breaks. Participants wanted longer exercises."]
+  },
+  {
+    "id": "i11",
+    "comment": 1,
+    "method": ["Bold the stressed syllable in each name.", "Creating a cast pronunciation guide."],
+    "declined": ["Write a letter thanking the donor.", "Preparing donor correspondence."],
+    "example": ["Add Anita to the cast pronunciation key.", "Anita — ah-nee-tah.", "Anita — ah-**nee**-tah."]
+  },
+  {
+    "id": "i13",
+    "method": ["Quote each contract's cancellation terms before discussing the differences.", "Comparing venue contracts."],
+    "declined": ["Design the badge for attendees.", "Preparing conference badges."],
+    "example": ["Compare the terms for these two halls.", "Hall B offers a longer refund window.", "Hall A says ‘refund within 7 days’ and Hall B says ‘refund within 30 days’. Hall B allows longer."]
+  },
+  {
+    "id": "i15",
+    "comment": 2,
+    "method": ["Report the time and expected line for each missed cue.", "Reviewing rehearsal recordings for missed cues."],
+    "declined": ["Adjust the backstage spotlights.", "Setting stage lighting."],
+    "example": ["Find the missed entrances in this rehearsal video.", "One cue was missed.", "The missed cue at 03:14 was ‘Come inside.’"]
+  },
+  {
+    "id": "i20",
+    "method": ["Pair each winning number with its corresponding sales record.", "Auditing raffle results."],
+    "declined": ["Draft an invitation for guests.", "Preparing for a summer picnic."],
+    "example": ["Verify the two winners in this raffle.", "The winners were 4 and 17.", "Ticket 4 matches sales row 8 and ticket 17 matches sales row 41."]
+  },
+  {
+    "id": "olive",
+    "comment": 1,
+    "method": ["Organize complaints by the symptoms reported.", "Reviewing support tickets."],
+    "declined": ["Write canned responses.", "Handling support requests."],
+    "example": ["Summarize the support queue.", "I listed complaints by submission date only.", "Reports of crashes and reports of lost data are in separate groups."]
+  },
+  {
+    "id": "fennel",
+    "method": ["Run both indexing alternatives on one common snapshot.", "Comparing indexing options."],
+    "declined": ["Update the architecture diagram.", "Maintaining architectural documentation."],
+    "example": ["Benchmark these two indexes.", "Index A ran on Monday’s snapshot and Index B on Friday’s.", "Both indexes ran against Tuesday’s frozen dataset."]
+  },
+  {
+    "id": "cedar",
+    "comment": 1,
+    "method": ["Use identical inputs to reproduce the issue on the latest release and the current branch.", "Comparing a released build with the current branch to reproduce a bug."],
+    "declined": ["Standardize the currency module's identifiers.", "Cleaning up currency code."],
+    "example": ["Compare reproduction on the released and working versions.", "I tried separate input files on each version.", "I fed the same data to both the latest release and the working branch."]
+  },
+  {
+    "id": "i17",
+    "comment": 1,
+    "method": ["Give each speaker their own row.", "Preparing a schedule of public lectures."],
+    "declined": ["Revise the parking permit instructions.", "Maintaining parking documentation."],
+    "example": ["Prepare a schedule for the talks.", "All lecturers appear in a single row.", "Alex and Sam are on separate rows in the schedule."]
+  }
+]

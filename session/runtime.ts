@@ -8,7 +8,7 @@ import { incomplete } from "./engine.ts"
 import { assess, header, repeated } from "./assessment.ts"
 import { withCompatibility } from "./compatibility.ts"
 import { complete, normalize, observeHelper, respond } from "./hosts.ts"
-import { learn } from "./learning.ts"
+import { learn, type Lesson } from "./learning.ts"
 import { suggest } from "./maintenance.ts"
 import { withModel, type Ask } from "./model.ts"
 import { hash, loadRules } from "./rules.ts"
@@ -124,10 +124,14 @@ async function handle(hook: Hook, artifact?: Action, load?: ProjectLoader): Prom
       return {}
     }
   }
+  // A missing decision can hide a turn-wide veto in another field. Don't
+  // let the parallel file detector publish a suggestion in that case.
+  const fallback: Lesson | undefined = (hook.passages?.length ?? 0) > 1 ? { restricted: true } : undefined
   const result = artifact?.(hook).catch(() => unavailable("artifact"))
   if ((!delivery || !event) && !load) {
     eventFields({ skipped: "No session state" })
-    return await result ?? {}
+    const other = await result
+    return fallback ? {} : other ?? {}
   }
   // Stop can be installed alone. Only unconditional project leaves are
   // available without a prompt. A screened-out prompt is never standalone.
@@ -156,7 +160,10 @@ async function handle(hook: Hook, artifact?: Action, load?: ProjectLoader): Prom
       op.intervention.stage === current.prior.at(-1)?.kind)
     : []
   const learning = prompt && rules ? withModel(ask =>
-    learn([...current.prior, event], current.session, rules, ask, current.id, priorBlocks, hook.passages), 5000, deadline).catch(() => unavailable("learning")) : undefined
+    learn([...current.prior, event], current.session, rules, ask, current.id, priorBlocks, hook.passages), 5000, deadline).catch(() => {
+    unavailable("learning")
+    return fallback
+  }) : fallback
   const offers = Promise.all([learning, result]).then(([lesson, other]) => {
     const suppress = lesson?.restricted || lesson?.guidance && !other?.artifactEvidence
     const signals = [...(lesson?.restricted ? [] : event?.signals ?? []),

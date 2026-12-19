@@ -1,7 +1,5 @@
 // Run the same first prompt on each packaged hook in an isolated session.
-import { mkdtemp, rm, symlink } from "node:fs/promises"
-import { tmpdir } from "node:os"
-import { join, resolve } from "node:path"
+import { previous, reference } from "./reference.ts"
 import { pkg, project } from "../../hosts-project.ts"
 import { live, recorded, save } from "../decision.ts"
 import { eligibility } from "../eligibility.ts"
@@ -11,7 +9,7 @@ if (live && !process.env.GEMINI_API_KEY) process.env.GEMINI_API_KEY = process.en
 const ask = await recorded("passages/invitation-scores")
 const base = "5d112aa0eaf32468eb29c71642c96bfc7f177194"
 
-async function panel(name:string, output:string, digest:string, root:string) {
+async function panel(name:string, output:string, digest:string) {
   const raw = await Bun.file(path(name)).text()
   if (new Bun.CryptoHasher("sha256").update(raw).digest("hex")!==digest) throw Error("Changed panel "+name)
   let restriction:number|undefined, checked = false
@@ -25,7 +23,8 @@ async function panel(name:string, output:string, digest:string, root:string) {
   })
   try {
     const scripts = pkg+"/skills/lint-anything/scripts/"
-    await Bun.write(p.path(scripts+"reference.js"),Bun.file(join(root,"reference.js")))
+    await Bun.write(p.path(scripts+"reference.js"),earlier)
+    await Bun.write(p.path(scripts+"archived.js"),later)
     for (const {id,request,annotations,eligible} of JSON.parse(raw)) {
       const prompt = "<response-annotations>"+JSON.stringify(annotations)+"</response-annotations>\n## My request:\n"+request
       const invite = async (which:string) => {
@@ -39,7 +38,7 @@ async function panel(name:string, output:string, digest:string, root:string) {
         return sent
       }
       const before = await invite("reference")
-      const after = await invite("prompt")
+      const after = await invite("archived")
       rows.push({id,eligible,restriction,checked,before,after})
     }
   } finally {
@@ -55,13 +54,7 @@ async function panel(name:string, output:string, digest:string, root:string) {
   else if (!Bun.deepEquals(rows,await Bun.file(target).json())) throw Error("Changed invitation decisions")
   eligibility(name,!lost.length)
 }
-const root = await mkdtemp(join(tmpdir(),"invitation-reference-"))
-try {
-  await Bun.$`git archive ${base} session learning timeline src package.json | tar -x -C ${root}`.quiet()
-  await symlink(resolve("node_modules"),join(root,"node_modules"))
-  await Bun.$`bun --no-env-file build learning/prompt.ts --target=bun --minify --outfile reference.js`.cwd(root).quiet()
-  await panel("invites","invitations","1559961c6dc82d1d8401e1e7d47e7f2000d05d76284e316f7c4d421a5a240162",root)
-  await panel("offers","offer-results","daf9cd1b4c900b84c1a1e2723a03073b238a13346fb781679b18e0d2b45a2214",root)
-} finally {
-  await rm(root,{recursive:true,force:true})
-}
+const earlier = await reference(base)
+const later = await reference(previous)
+await panel("invites","invitations","1559961c6dc82d1d8401e1e7d47e7f2000d05d76284e316f7c4d421a5a240162")
+await panel("offers","offer-results","daf9cd1b4c900b84c1a1e2723a03073b238a13346fb781679b18e0d2b45a2214")

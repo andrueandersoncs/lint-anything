@@ -70,9 +70,16 @@ const signals = {
 export interface Context {
   prompt: string
   annotations?: Event["annotations"]
+  mixed?: boolean
   recent: string
   policies: Record<string, string>
   candidates: Record<string, string>
+}
+
+// A second suggestion needs evidence of a distinct file convention.
+// A linked proposal or a disputed finding already identifies its subject.
+export function needsFileEvidence(result: ReturnType<typeof classify>) {
+  return !result.candidate && ["approval", "candidate", "draft"].includes(result.action)
 }
 
 export const detect = Effect.fn("detect")(function* (context: Context) {
@@ -118,11 +125,12 @@ export const detect = Effect.fn("detect")(function* (context: Context) {
   const objection = p.implicit! >= .6 || p.behaviorSwitch! >= .6
   const local = detection.action === "candidate" && p.local! >= .6
   const standalone = !context.recent.trim() && !Object.keys(context.policies).length && !ids.length
-  if (standalone && !objection && !local && (detection.action === "draft" || detection.action === "candidate")) {
-    // A feature can be observable in code even when the only reusable
-    // instruction concerns the developer's reply. Require positive evidence
-    // for the convention when the prompt lacks a concrete code objection
-    // or local preference. These can support review without a standing rule.
+  // Endorsing a feature can look like an observable code preference.
+  // Unrelated policies or proposals don't establish a file convention.
+  const unlinked = context.annotations?.length && !detection.candidate && p.correction! < .6
+  const requireConvention = !objection && (standalone && !local || unlinked) &&
+    (detection.action === "draft" || detection.action === "candidate")
+  if (requireConvention || context.mixed && needsFileEvidence(detection) && p.observable! >= .6) {
     const [file] = yield* model.ask("feedback", redactViewer(state), [{
       instructions: "Does the human prescribe a reusable convention for how project files are written or organized?",
       criteria: {
@@ -130,10 +138,13 @@ export const detect = Effect.fn("detect")(function* (context: Context) {
         false: "Only the behavior or output of a particular product feature, an instruction about how the agent works or reports back, a waiver, or no identifiable convention for project files."
       }
     }])
-    if (!file || !Result.isSuccess(file)) return
-    p.fileConvention = file.success
-    if (!(file.success >= .8 && file.success <= 1)) return { ...detection, action: "skip" as const }
-  } else if (detection.action === "draft") {
+    if (file && Result.isSuccess(file) && file.success >= 0 && file.success <= 1) p.fileConvention = file.success
+    if (requireConvention) {
+      if (p.fileConvention === undefined) return
+      if (p.fileConvention < .8) return { ...detection, action: "skip" as const }
+    }
+  }
+  if (!requireConvention && detection.action === "draft") {
     const [scope] = yield* model.ask("feedback", redactViewer(state), [{
       instructions: "Is the latest request solely about learning or drafting rules for agent behavior, without a separate convention for project files?",
       criteria: {

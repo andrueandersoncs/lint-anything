@@ -46,6 +46,9 @@ try {
     ["authoring-tree/passages/run"],
     ["authoring-tree/passages/installed"],
     ["authoring-tree/passages/invitations"],
+    ["authoring-tree/passages/mixed/run"],
+    ["authoring-tree/passages/mixed/extract"],
+    ["authoring-tree/passages/mixed/latency"],
     ["evidence/installed"],
     ["incremental-hooks-limits", "production"],
     ["live-practice-transfer", "replay"],
@@ -61,6 +64,7 @@ try {
   // fatal. An unchanged failed experiment grants no release approval.
   const studies = [
     "annotations/run",
+    "passages/mixed/qualification",
     "evaluation/repair/paired",
     "evaluation/repair/balance",
     "evaluation/repair/scope",

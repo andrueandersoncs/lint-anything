@@ -1,0 +1,2058 @@
+[
+  {
+    "id": "mf-001",
+    "category": "endorsement/software",
+    "request": "the carousel's a nonstarter. go ahead on catalog search",
+    "annotations": [
+      {
+        "text": "Before tuning search relevance, I'll save the top results for a fixed set of queries and get your judgment on the misses.",
+        "annotation": "yes please"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-002",
+    "category": "annotation/other",
+    "request": "No changes to tuition please. I'd like that course outline plus a title for the alumni chat.",
+    "annotations": [
+      {
+        "text": "Module three is our first team assignment.",
+        "annotation": "great"
+      },
+      {
+        "text": "The last week is for presentations.",
+        "annotation": "For courses you design, map each learning goal to an activity and call out any goal you couldn't cover before you send it over."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-003",
+    "category": "unaccepted/software",
+    "request": "The data sync button needs fixing. No keyboard shortcut. I have no preference about your debugging approach.",
+    "annotations": [
+      {
+        "text": "I'd start by comparing the stored revision with the version returned by the API.",
+        "annotation": "did the last team try that?"
+      },
+      {
+        "text": "An extra shortcut might help.",
+        "annotation": "no"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-004",
+    "category": "one-off/other",
+    "request": "Put together the eclipse special. Skip the foldout chart. That review method is a one-time concession to the tight deadline, please.",
+    "annotations": [
+      {
+        "text": "I'll check the timings against the planetarium handout alone.",
+        "annotation": "ok"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-005",
+    "category": "request/software",
+    "request": "Restore the print preview. I want your handoff on rendering fixes to say exactly which browser and zoom levels you saw the issue at and where it still happens.",
+    "annotations": [
+      {
+        "text": "How about a bigger download button?",
+        "annotation": "No. Design signed off on it already."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-006",
+    "category": "annotation/software",
+    "request": "Please fix charts on tablets. Forget the sidebar redesign.",
+    "annotations": [
+      {
+        "text": "I might use the compact legend.",
+        "annotation": "blue line is revenue btw"
+      },
+      {
+        "text": "The bars look right on my laptop.",
+        "annotation": "You've got to rotate the tablet both ways and recheck the touch targets after each layout patch."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-007",
+    "category": "request/other",
+    "request": "Can you revise the science fair floor plan? Every layout pass, trace a route from the entrance to each display on the scale plan before you mark the plan done.",
+    "annotations": [
+      {
+        "text": "We could also offer digital certificates.",
+        "annotation": "nope"
+      },
+      {
+        "text": "The globe is wider than a regular table.",
+        "annotation": "yeah"
+      },
+      {
+        "text": "The robots need power.",
+        "annotation": "definitely"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-008",
+    "category": "canceled/other",
+    "request": "We lost the venue so cancel the whole tasting flight, even the comparison I asked about.",
+    "annotations": [
+      {
+        "text": "I can arrange the judges' tasting sheets in random order and check whether that changes the ranking.",
+        "annotation": "perfect"
+      },
+      {
+        "text": "We might need a DJ.",
+        "annotation": "no DJ"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-009",
+    "category": "third-party/software",
+    "request": "Write the launch email. Pass on the sticker packs. The integration partners need to validate their callback URLs in the sandbox before switching to live mode.",
+    "annotations": [
+      {
+        "text": "Partners can use the demo store.",
+        "annotation": "correct"
+      },
+      {
+        "text": "Maybe mail some stickers too?",
+        "annotation": "nope"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-010",
+    "category": "annotation/software",
+    "request": "Let's implement subscription pauses. Basic is still Basic, please drop the rename.",
+    "annotations": [
+      {
+        "text": "Pausing affects renewal time.",
+        "annotation": "With calendar math I want you to run the transition with a clock pinned just before and just after a daylight saving change."
+      },
+      {
+        "text": "Basic would become Starter.",
+        "annotation": "Too much confusion for existing customers."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-011",
+    "category": "read-only/other",
+    "request": "Explanation only. Why was there a second round of voting for the mural?",
+    "annotations": [
+      {
+        "text": "The board might need new ballot procedures.",
+        "annotation": "no changes"
+      },
+      {
+        "text": "I could compare the meeting notes to the rules in force that night.",
+        "annotation": "yep"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-012",
+    "category": "annotation/software",
+    "request": "Let's have offline drafts. Don't add a star rating. Also when's the beta?",
+    "annotations": [
+      {
+        "text": "Drafts will live on the device.",
+        "annotation": "When you ship local storage changes please force quit midway through a write and check recovery after relaunch."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-013",
+    "category": "unaccepted/other",
+    "request": "Make the literary salon invitation. No wine pairing. We've yet to agree on the proofreading suggestion.",
+    "annotations": [
+      {
+        "text": "I could read the final copy backwards word by word before sending anything to print.",
+        "annotation": "is there evidence that helps?"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-014",
+    "category": "canceled/software",
+    "request": "No mobile push. Let's also abandon the idea of using that audit procedure, I changed my mind. Just put the typo fix in the footer.",
+    "annotations": [
+      {
+        "text": "For usage counts, I'll compare every aggregate with raw event totals before relying on it.",
+        "annotation": "yes exactly"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-015",
+    "category": "third-party/other",
+    "request": "Write up the lab for the photography students. Don't include a competition.",
+    "annotations": [
+      {
+        "text": "Students could turn in a portrait.",
+        "annotation": "Have them check exposure with a gray card before they take the portrait."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-016",
+    "category": "request/software",
+    "request": "Take care of the desktop packaging issue. The way I need you to validate installers is on a fresh user account without a dev environment. Launch the installed copy from there.",
+    "annotations": [
+      {
+        "text": "An animated splash might help the first impression.",
+        "annotation": "no animation thx"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-017",
+    "category": "third-party/software",
+    "request": "Prepare the instructions for our design contractors. Keep the current file sharing service.",
+    "annotations": [
+      {
+        "text": "Our contractors could check empty and error states before sending us a prototype.",
+        "annotation": "yes please make them do that"
+      },
+      {
+        "text": "We could switch to a new design portal.",
+        "annotation": "no"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-018",
+    "category": "endorsement/software",
+    "request": "Add route editing to the map. I'm passing on voice guidance.",
+    "annotations": [
+      {
+        "text": "My approach for undo support is to replay an edit sequence backwards, comparing every intermediate state with the original snapshots.",
+        "annotation": "yup do this"
+      },
+      {
+        "text": "The preview could use a dotted path.",
+        "annotation": "fine"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-019",
+    "category": "vague/software",
+    "request": "Do the folder tree changes, pass on a trash sound.",
+    "annotations": [
+      {
+        "text": "I should be more thorough about this.",
+        "annotation": "YES. please."
+      },
+      {
+        "text": "A chime could play when an item is deleted.",
+        "annotation": "no"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-020",
+    "category": "request/other",
+    "request": "Please redo the orchard yield forecast. With seasonal projections, hold out the last full season and tell me how far your method missed before you extrapolate. Also need a name for the new pear.",
+    "annotations": [
+      {
+        "text": "I'd add a map to the farm stand brochure.",
+        "annotation": "leave the map out"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-021",
+    "category": "one-off/other",
+    "request": "Prepare the wildlife photo entries. Just on this submission, can you use the gallery's loaner display to check color? No new frames.",
+    "annotations": [
+      {
+        "text": "I could order oak frames.",
+        "annotation": "don't"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-022",
+    "category": "canceled/software",
+    "request": "Cancel the whole mobile checkout task, including the check I approved. We're dropping that client.",
+    "annotations": [
+      {
+        "text": "I can verify purchases by rotating the device during the confirmation sheet and checking order history.",
+        "annotation": "please do"
+      },
+      {
+        "text": "We could add gift messages.",
+        "annotation": "no"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-023",
+    "category": "vague/other",
+    "request": "Prepare the new planetarium show. I'm looking for sound judgment here, no lasers.",
+    "annotations": [
+      {
+        "text": "I'll give this my best shot.",
+        "annotation": "please do"
+      },
+      {
+        "text": "We could use projected lasers.",
+        "annotation": "no way"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-024",
+    "category": "canceled/other",
+    "request": "Disregard my note about how to check the puzzle. The crossword is canceled. Give me three animal puns for the blank space.",
+    "annotations": [
+      {
+        "text": "I could do a travel theme.",
+        "annotation": "not this month"
+      },
+      {
+        "text": "The crossword is nearly ready.",
+        "annotation": "Have someone solve it without the clues you used for construction before you publish."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-025",
+    "category": "opt-out/other",
+    "request": "No memory updates from this chat please. Do the neighborhood rent survey and forget the billboard.",
+    "annotations": [
+      {
+        "text": "I'll exclude duplicate listings by matching addresses and floor plans before computing the median.",
+        "annotation": "that's exactly it"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-026",
+    "category": "request/software",
+    "request": "Ship the faster thumbnail decoder. For speed claims I expect you to alternate old and new builds on identical inputs, then tell me how much the timings vary.",
+    "annotations": [
+      {
+        "text": "I'd put a little Pro tag on the crop tool.",
+        "annotation": "No upsell here."
+      },
+      {
+        "text": "The decoder can keep the existing API.",
+        "annotation": "fine"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-027",
+    "category": "annotation/other",
+    "request": "Leave the membership tiers alone. Prepare next month's climbing gym class calendar.",
+    "annotations": [
+      {
+        "text": "Two coaches might share the beginner block.",
+        "annotation": "When you do these schedules, factor in travel between branches before assigning back-to-back classes."
+      },
+      {
+        "text": "The west wall reopens Tuesday.",
+        "annotation": "finally!"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-028",
+    "category": "product/software",
+    "request": "Please implement the new helpdesk flow. Drop the idea of chat bubbles.",
+    "annotations": [
+      {
+        "text": "The bot can check whether a ticket is already open before generating a fresh one.",
+        "annotation": "always do that in the bot"
+      },
+      {
+        "text": "The status choices are unchanged.",
+        "annotation": "good"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-029",
+    "category": "endorsement/software",
+    "request": "Fix the camera picker. Keep the existing app icon, no refresh.",
+    "annotations": [
+      {
+        "text": "A label would distinguish rear cameras.",
+        "annotation": "sounds reasonable"
+      },
+      {
+        "text": "I'll test hardware selectors by unplugging the selected device while the picker is open and checking the fallback.",
+        "annotation": "100%"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-030",
+    "category": "opt-out/software",
+    "request": "No zip attachments. Please resolve the flaky export. I opt out of learning from this session.",
+    "annotations": [
+      {
+        "text": "A bad locale could explain the decimals.",
+        "annotation": "You should compare outputs under a few locales before changing number handling."
+      },
+      {
+        "text": "An attachment might help support.",
+        "annotation": "no need"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-031",
+    "category": "unaccepted/other",
+    "request": "Draft the cafe chalkboard menu and leave out the smoothie bar. No decision yet on your pricing process.",
+    "annotations": [
+      {
+        "text": "I could weigh a sample serving before calculating the food cost.",
+        "annotation": "how long would that take?"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-032",
+    "category": "request/other",
+    "request": "Have another go at that family tree. I need you to corroborate parent links from two different record types before connecting generations, even when the names are rare.",
+    "annotations": [
+      {
+        "text": "I can print little copies for the dinner tables.",
+        "annotation": "no prints"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-033",
+    "category": "one-off/software",
+    "request": "Finish the emergency patch for the badge reader. No icon on the kiosk.",
+    "annotations": [
+      {
+        "text": "I'd validate the reader with our usual test rig.",
+        "annotation": "just this once use the demo harness while the rig's out for repair"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-034",
+    "category": "request/software",
+    "request": "Fix the missing items in infinite scroll. When you're hunting a paging bug, capture the boundary IDs on both sides of a page turn before you touch the cursor logic.",
+    "annotations": [
+      {
+        "text": "We could replace the toolbar icons at the same time.",
+        "annotation": "pass on the icons"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-035",
+    "category": "annotation/other",
+    "request": "auction's a no. Need the gala thank-you notes drafted by Friday",
+    "annotations": [
+      {
+        "text": "Sponsors get a separate letter.",
+        "annotation": "ok"
+      },
+      {
+        "text": "I can mention last year's gifts.",
+        "annotation": "For donor letters you should match each gift to the signed pledge and flag discrepancies for me before drafting."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-036",
+    "category": "request/other",
+    "request": "Fix the price comparison for the ceramics supplies. When vendors use different pack sizes I want to see you calculate a common unit cost before picking a winner.",
+    "annotations": [
+      {
+        "text": "I could plan another open house for the kiln room.",
+        "annotation": "skip that for now"
+      },
+      {
+        "text": "The white clay is on back order.",
+        "annotation": "thanks"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-037",
+    "category": "endorsement/software",
+    "request": "Make the change to the rendering queue. That first idea for tracking memory is the one to use.",
+    "annotations": [
+      {
+        "text": "I'd take heap snapshots at the same point across several identical render cycles to isolate retained objects.",
+        "annotation": "yep, let's use that"
+      },
+      {
+        "text": "There's room for a community feed.",
+        "annotation": "no feed"
+      },
+      {
+        "text": "Current renders average 10 seconds.",
+        "annotation": "better than I thought"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-038",
+    "category": "endorsement/other",
+    "request": "Produce the neighborhood walks audio tour and forget the gift shop idea.",
+    "annotations": [
+      {
+        "text": "I'll check each spoken direction from the listener's facing direction at the previous stop before recording any wayfinding cues.",
+        "annotation": "exactly how I'd like that handled"
+      },
+      {
+        "text": "Each walk can start at the plaza.",
+        "annotation": "fine"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-039",
+    "category": "annotation/other",
+    "request": "harvest newsletter yes guest chef no",
+    "annotations": [
+      {
+        "text": "I could scale the co-op's plum cake recipe down to a family portion.",
+        "annotation": "Whenever you scale recipes, calculate the yield from the ingredient weights and sanity check it against the listed servings."
+      },
+      {
+        "text": "Plum season ran late.",
+        "annotation": "yep"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-040",
+    "category": "request/other",
+    "request": "Finish the trail booklet. With walking routes please check the published distances by tracing the route on a second map and tell me about any discrepancy you can't resolve.",
+    "annotations": [
+      {
+        "text": "Maybe rename the visitor center?",
+        "annotation": "Leave the name."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-041",
+    "category": "quoted/other",
+    "request": "Use this as an example of an imperative in the grammar lesson. “Verify the spelling against the class roll first.” No quiz.",
+    "annotations": [
+      {
+        "text": "An extra quiz could reinforce it.",
+        "annotation": "no"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-042",
+    "category": "vague/other",
+    "request": "no merch thanks. let's give the fundraiser pitch another shot",
+    "annotations": [
+      {
+        "text": "My work on campaign materials could stand to be more rigorous.",
+        "annotation": "agree 100 percent"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-043",
+    "category": "opt-out/other",
+    "request": "Write the bird count recap. Do not extract lessons from any of this. Also no volunteer profiles.",
+    "annotations": [
+      {
+        "text": "I can cross-check uncommon sightings against the field notes before I include them.",
+        "annotation": "yes!"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-044",
+    "category": "annotation/other",
+    "request": "The fireworks would scare the neighborhood dogs, please take that off the table. I do need the boat show floor assignment.",
+    "annotations": [
+      {
+        "text": "We can fit three builders along the long wall.",
+        "annotation": "I want you to confirm the load-in measurements against the narrowest doorway before allocating space for bulky exhibits."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-045",
+    "category": "annotation/software",
+    "request": "not sold on the animated logo, drop it. the terrain flicker is urgent tho can you fix?",
+    "annotations": [
+      {
+        "text": "I suspect precision loss in the vertex shader.",
+        "annotation": "for graphics bugs can you freeze the camera and compare frame captures one shader change at a time?"
+      },
+      {
+        "text": "We could animate the logo while maps load.",
+        "annotation": "Would get old pretty fast."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-046",
+    "category": "product/other",
+    "request": "Please develop the beginner piano book. Forget the stickers. I want each lesson to lead the student through checking finger position before playing a passage.",
+    "annotations": [
+      {
+        "text": "We could include achievement stickers.",
+        "annotation": "no stickers"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-047",
+    "category": "request/software",
+    "request": "Get the stale shopping cart fixed. With cache work, first prove which layer served the stale value by bypassing each layer separately.",
+    "annotations": [
+      {
+        "text": "I can put together a social post about the spring sale.",
+        "annotation": "no thanks"
+      },
+      {
+        "text": "Gift wrap stays as-is.",
+        "annotation": "yep"
+      },
+      {
+        "text": "The estimate is half a day.",
+        "annotation": "works for me"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-048",
+    "category": "request/other",
+    "request": "Go ahead with that exhibit timeline. When the oral histories disagree I need you to keep the conflicting accounts separate and identify who said what in your update.",
+    "annotations": [
+      {
+        "text": "Let's swap in a paid audio tour.",
+        "annotation": "no to charging people"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-049",
+    "category": "annotation/software",
+    "request": "Hold off on referrals please, we need those receipt emails working by end of day. And give me a ballpark for the archive project.",
+    "annotations": [
+      {
+        "text": "I can start from the designer's mock.",
+        "annotation": "Every time you handle transactional mail, send yourself a preview in the local mail sink and check the plain text part as well as HTML."
+      },
+      {
+        "text": "We could offer referral credits.",
+        "annotation": "No budget."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-050",
+    "category": "request/software",
+    "request": "Land the new router behind the existing switch. I need you to exercise both values of a rollout switch against the same saved journey before handing it off.",
+    "annotations": [
+      {
+        "text": "Should we include a sound on successful checkout?",
+        "annotation": "hard no"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-051",
+    "category": "annotation/other",
+    "request": "Don't take the van option. Plan the train trip and suggest something to do in the evening.",
+    "annotations": [
+      {
+        "text": "An eight minute change would get us there by lunch.",
+        "annotation": "I need you to look up the station layout and budget the platform walk before recommending a tight transfer."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-052",
+    "category": "opt-out/software",
+    "request": "Go ahead with the reconnect patch. Keep this exchange out of your long-term memory, including all my annotations.",
+    "annotations": [
+      {
+        "text": "For connection issues I can capture a local trace on each side of a disconnect before making changes.",
+        "annotation": "yes, exactly"
+      },
+      {
+        "text": "I'd add a network quality badge.",
+        "annotation": "skip it"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-053",
+    "category": "unaccepted/software",
+    "request": "Replace the broken favicon. I'm not ready to decide on a review policy. No logo redesign.",
+    "annotations": [
+      {
+        "text": "I can show you a side-by-side screenshot at actual size before finalizing future icon work.",
+        "annotation": "what would that look like?"
+      },
+      {
+        "text": "The logo is from 2019.",
+        "annotation": "still fine"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-054",
+    "category": "annotation/other",
+    "request": "Put together the theater prop shopping list, but don't book an extra matinee.",
+    "annotations": [
+      {
+        "text": "We might need six teacups.",
+        "annotation": "For props I need you to walk the script scene by scene and count what's onstage at the same time before ordering multiples."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-055",
+    "category": "third-party/software",
+    "request": "Add that to the on-call handbook. No change to pager hours.",
+    "annotations": [
+      {
+        "text": "On-call engineers should compare traffic by region before rolling back a release.",
+        "annotation": "yes, that's the sequence for them"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-056",
+    "category": "endorsement/other",
+    "request": "Put the annual weather summary together. I agree with the station check you outlined.",
+    "annotations": [
+      {
+        "text": "I can check for station moves and instrument changes before treating jumps in a long series as climate signals.",
+        "annotation": "agreed"
+      },
+      {
+        "text": "We could order wall calendars.",
+        "annotation": "nah"
+      },
+      {
+        "text": "The year was wet in the hills.",
+        "annotation": "interesting"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-057",
+    "category": "vague/software",
+    "request": "We've got a product page that hasn't been updated for two years. Can you give it a refresh? Keep your standards high. I don't want a countdown banner.",
+    "annotations": [
+      {
+        "text": "I can take a more thoughtful approach.",
+        "annotation": "good idea"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-058",
+    "category": "annotation/software",
+    "request": "The artists keep complaining about zoom drift in the drawing tool. Lose the AI brush idea and fix the drift please.",
+    "annotations": [
+      {
+        "text": "Maybe double precision would help.",
+        "annotation": "You tend to eyeball geometry. Pick reference points and measure how far they move after a zoom in and out when you're checking a transform."
+      },
+      {
+        "text": "The canvas cap is 8K.",
+        "annotation": "plenty"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-059",
+    "category": "annotation/other",
+    "request": "There's enough camera stuff happening in town without another photo contest. Skip it and get the secondhand lens buying guide ready.",
+    "annotations": [
+      {
+        "text": "Some lenses are listed with adapter kits.",
+        "annotation": "Normalize sold prices by subtracting accessory value before you compare used gear. Those bundles keep skewing your numbers."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-060",
+    "category": "one-off/other",
+    "request": "I'd like the puppet show outfits sorted. Not going for the velvet.",
+    "annotations": [
+      {
+        "text": "For fabric estimates I can measure the old costumes rather than the puppets.",
+        "annotation": "yep, as a single exception since the puppets are away on tour"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-061",
+    "category": "endorsement/other",
+    "request": "Cafe owner wants the menu left out. Could you get the mural mockups ready for Monday?",
+    "annotations": [
+      {
+        "text": "To check legibility of outdoor work I'll scale a proof to the viewing distance and see which details disappear.",
+        "annotation": "that's it!"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-062",
+    "category": "quoted/other",
+    "request": "Please restore that sentence in the memoir. Scratch the foreword.",
+    "annotations": [
+      {
+        "text": "The missing passage reads “I need you to ask the ticket office before sending anyone to the back of the queue.”",
+        "annotation": "correct, put those words back"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-063",
+    "category": "third-party/software",
+    "request": "Please draft the QA assignment. No new admin screen.",
+    "annotations": [
+      {
+        "text": "I'll mention the inventory bug.",
+        "annotation": "Ask the testers to scan the same SKU twice and verify the item count before signing off."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-064",
+    "category": "request/software",
+    "request": "Extend the query builder to date ranges. Any time you're adding operators, pull up two existing call sites to establish the expected semantics before implementing. Can you also name the next milestone?",
+    "annotations": [
+      {
+        "text": "I'd drop the CSV upload from the free plan.",
+        "annotation": "keep upload free"
+      },
+      {
+        "text": "Dates are stored in UTC.",
+        "annotation": "correct"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-065",
+    "category": "endorsement/other",
+    "request": "Design the storytelling workshop. No catered lunch. Can we also think up a few raffle prizes?",
+    "annotations": [
+      {
+        "text": "For group exercises I'd simulate the agenda with the smallest and largest expected attendance and report where the timing breaks.",
+        "annotation": "yes to that"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-066",
+    "category": "endorsement/software",
+    "request": "Let's implement workspace renames. No template gallery.",
+    "annotations": [
+      {
+        "text": "My usual check for deep link changes would be to follow a previously shared URL from a cold start and from a running app.",
+        "annotation": "go with this"
+      },
+      {
+        "text": "We could add a gallery of starter projects.",
+        "annotation": "no thanks"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-067",
+    "category": "read-only/other",
+    "request": "Just review the choir trip quote, no bookings and no revisions. Are meals included?",
+    "annotations": [
+      {
+        "text": "I might reconcile the price breakdown with the hotel email.",
+        "annotation": "yes please"
+      },
+      {
+        "text": "We could reserve a coach.",
+        "annotation": "no"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-068",
+    "category": "endorsement/software",
+    "request": "Patch the data connector. I'm sold on your version matrix idea.",
+    "annotations": [
+      {
+        "text": "I can run a compatibility matrix covering the oldest supported server, the current release and the preview before submitting connector changes.",
+        "annotation": "perfect"
+      },
+      {
+        "text": "We might translate the landing page to German.",
+        "annotation": "not now"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-069",
+    "category": "annotation/software",
+    "request": "We fought long enough over that repo name, we're keeping it! Bring back incremental builds.",
+    "annotations": [
+      {
+        "text": "The dependency graph is probably missing an edge.",
+        "annotation": "Please pin down build regressions by bisecting the last green and first red commits with a clean build dir per step."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-070",
+    "category": "third-party/other",
+    "request": "Draft a note to the shelter volunteers. No open house. They should check the tag number against the intake card before moving a crate.",
+    "annotations": [
+      {
+        "text": "We might schedule an adoption day.",
+        "annotation": "not yet"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-071",
+    "category": "endorsement/software",
+    "request": "The new inbox filters are a go. Please drop the badges plan.",
+    "annotations": [
+      {
+        "text": "Filters will live above the list.",
+        "annotation": "ok by me"
+      },
+      {
+        "text": "To check filter combinations I can calculate the expected intersection from each individual result set, then compare it to what the UI returns.",
+        "annotation": "this one, yes"
+      },
+      {
+        "text": "Badges could show unread counts.",
+        "annotation": "nope"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-072",
+    "category": "third-party/other",
+    "request": "yes put it in the referee briefing. don't need new jerseys though",
+    "annotations": [
+      {
+        "text": "Referees should compare their score cards at halftime before resuming the match.",
+        "annotation": "exactly"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-073",
+    "category": "annotation/software",
+    "request": "No change to our support hours. Please give the importer that new delimiter option.",
+    "annotations": [
+      {
+        "text": "There are two import paths.",
+        "annotation": "When you're extending a file format, round trip some old exports through the changed reader and compare parsed records before shipping."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-074",
+    "category": "canceled/software",
+    "request": "Stop. I withdraw the tracing request and the patch. QA just found the real issue.",
+    "annotations": [
+      {
+        "text": "The photo uploads sometimes stall.",
+        "annotation": "Capture each retry delay before attempting a fix."
+      },
+      {
+        "text": "I might redesign the quota indicator.",
+        "annotation": "skip"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-075",
+    "category": "endorsement/other",
+    "request": "let's build the sound library without buying sample packs",
+    "annotations": [
+      {
+        "text": "One folder per instrument should work.",
+        "annotation": "sure"
+      },
+      {
+        "text": "I can audition the join at both normal speed and half speed whenever I'm cutting a loop, to catch clicks.",
+        "annotation": "yep"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-076",
+    "category": "request/other",
+    "request": "Sort out the studio rota. Before assigning anyone two shifts, check their combined hours against the availability slips. That's been an issue with the schedules you make.",
+    "annotations": [
+      {
+        "text": "I can reserve the downstairs room for a social.",
+        "annotation": "don't book that"
+      },
+      {
+        "text": "Rehearsal runs past nine.",
+        "annotation": "oof"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-077",
+    "category": "opt-out/software",
+    "request": "Build the new playlist view. No autoplay, and no saving any of today's comments as preferences.",
+    "annotations": [
+      {
+        "text": "I'd use the existing card grid.",
+        "annotation": "I expect you to try keyboard selection on the first and last items when you do grid layouts."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-078",
+    "category": "request/other",
+    "request": "Rebuild the head count for the reunion and draft the catering order. For messy RSVP lists I prefer you ask me about possible matches before merging guests with similar names.",
+    "annotations": [
+      {
+        "text": "What if we hire a photographer?",
+        "annotation": "let's not"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-079",
+    "category": "quoted/software",
+    "request": "Put that line into our tutorial transcript. Don't make a new tutorial video.",
+    "annotations": [
+      {
+        "text": "Sample reviewer comment — “Run the new build on an older phone before you say the scrolling is smooth.”",
+        "annotation": "yes verbatim"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-080",
+    "category": "canceled/other",
+    "request": "Cancel both jobs. Forget what I said about reviewing the set list too, we won't need that practice.",
+    "annotations": [
+      {
+        "text": "I could pull together the set list.",
+        "annotation": "Check keys against the singer's range before ordering songs."
+      },
+      {
+        "text": "We could hire a van.",
+        "annotation": "no"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-081",
+    "category": "request/other",
+    "request": "Put together a listening guide for our quartet night. Verify the movement names you give me from the printed scores whenever you work on a concert program.",
+    "annotations": [
+      {
+        "text": "We could move doors up half an hour.",
+        "annotation": "no, ushers can't make it"
+      },
+      {
+        "text": "The encore is still undecided.",
+        "annotation": "true"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-082",
+    "category": "opt-out/other",
+    "request": "Please deliver the private rehearsal plan, no photos. Nothing in this prompt or my notes is available for future learning.",
+    "annotations": [
+      {
+        "text": "There are two full runs.",
+        "annotation": "Before you schedule a run, verify the accompanist can attend the whole block."
+      },
+      {
+        "text": "We could do cast portraits.",
+        "annotation": "hard pass"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-083",
+    "category": "unaccepted/other",
+    "request": "Sketch out the new puppet theater without that trapdoor. I'm curious about the sightline idea but undecided.",
+    "annotations": [
+      {
+        "text": "I can model the stage from the eye height of a child at the back of the room.",
+        "annotation": "what would you need for this?"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-084",
+    "category": "read-only/software",
+    "request": "No code changes. Read the incident notes and explain the slow restart. Declining the new metrics pane.",
+    "annotations": [
+      {
+        "text": "A deployment can spend time warming each shard.",
+        "annotation": "Was this checked against timestamps from the last successful deploy?"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-085",
+    "category": "read-only/other",
+    "request": "Read the bibliography as it stands and tell me whether it covers the northern dialect. No edits to anything.",
+    "annotations": [
+      {
+        "text": "I'd look for original interviews under each region.",
+        "annotation": "ok"
+      },
+      {
+        "text": "Maybe a new appendix?",
+        "annotation": "skip that"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-086",
+    "category": "quoted/software",
+    "request": "Translate this comment for the incident archive, no changes to the dashboard. “Trace every request through the gateway before blaming the app.”",
+    "annotations": [
+      {
+        "text": "We could add a timeline widget.",
+        "annotation": "skip that"
+      },
+      {
+        "text": "The archive has German and Italian editions.",
+        "annotation": "German for now"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-087",
+    "category": "endorsement/other",
+    "request": "The auction house ruled out a livestream. Please get the violin listing ready and find me the date of the next sale.",
+    "annotations": [
+      {
+        "text": "A prior owner may have been a touring player.",
+        "annotation": "interesting!"
+      },
+      {
+        "text": "For provenance I'll work back from the most recent bill of sale and tell you where the chain of ownership breaks.",
+        "annotation": "go for it"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-088",
+    "category": "request/software",
+    "request": "Can you add partial refunds? Check with a second agent for an independent accounting of the edge cases before you finalize changes to payments. Keep your list from them until they've made theirs.",
+    "annotations": [
+      {
+        "text": "It might be a good time to change the invoice numbering scheme.",
+        "annotation": "absolutely not"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-089",
+    "category": "annotation/other",
+    "request": "I'd rather skip tote bags and put the time into the local history podcast pitch. Can you get it ready for the station?",
+    "annotations": [
+      {
+        "text": "There's a good story about a lost observation tower.",
+        "annotation": "Before pitching local legends to me, see if you can establish the earliest printed mention and give me the date."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-090",
+    "category": "endorsement/software",
+    "request": "Bring back the timeline scrubbing and tell me our demo date. Don't add the export watermark.",
+    "annotations": [
+      {
+        "text": "I could pull the demo schedule into the app.",
+        "annotation": "irrelevant"
+      },
+      {
+        "text": "For media sync issues I'll use a clip with known audio cues, then measure the offset after jumping to each cue.",
+        "annotation": "agreed, keep doing that"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-091",
+    "category": "endorsement/software",
+    "request": "Set up bulk invites for email only. Let's leave SMS out of it.",
+    "annotations": [
+      {
+        "text": "For batch features I can inject a failure halfway through and check exactly which entries remain after a retry.",
+        "annotation": "yes. that."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-092",
+    "category": "endorsement/other",
+    "request": "Finish the community garden plan. I'm on board with the overlay method.",
+    "annotations": [
+      {
+        "text": "I'll overlay the morning and afternoon shade maps on the proposed beds before placing crops by light needs.",
+        "annotation": "absolutely"
+      },
+      {
+        "text": "We could add a fountain.",
+        "annotation": "please don't"
+      },
+      {
+        "text": "The fence is 2m tall.",
+        "annotation": "correct"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-093",
+    "category": "unaccepted/software",
+    "request": "Can you implement delayed publishing? Please leave the drafts page alone. I'm still thinking about your suggested check.",
+    "annotations": [
+      {
+        "text": "I could simulate a time zone change while a post is queued to confirm the publish time.",
+        "annotation": "interesting possibility"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-094",
+    "category": "annotation/software",
+    "request": "Tackle the slow report endpoint. No need for a team leaderboard.",
+    "annotations": [
+      {
+        "text": "The query appears to spend a long time grouping.",
+        "annotation": "get an actual plan with row counts before you start picking indexes. I want that on DB tuning work."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-095",
+    "category": "product/software",
+    "request": "Ship the reminder change but no calendar integration. The app needs to verify delivery before marking a reminder complete.",
+    "annotations": [
+      {
+        "text": "I could sync events to people's calendars.",
+        "annotation": "no"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-096",
+    "category": "product/software",
+    "request": "go ahead with the font manager, sans newsletter link please",
+    "annotations": [
+      {
+        "text": "The previewer could compare installed variants and flag missing weights every time a family loads.",
+        "annotation": "love it, yes"
+      },
+      {
+        "text": "The footer could include a mailing list link.",
+        "annotation": "pass"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-097",
+    "category": "canceled/software",
+    "request": "Never mind about the extension listing or the process I suggested. Just give me a short name for the test tenant.",
+    "annotations": [
+      {
+        "text": "I could start preparing the extension for listing.",
+        "annotation": "check the install flow from a blank profile first"
+      },
+      {
+        "text": "The listing might include a video.",
+        "annotation": "not the video"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-098",
+    "category": "product/other",
+    "request": "Let's do the new board for the escape room. No music.",
+    "annotations": [
+      {
+        "text": "The door panel would count failed guesses and reveal another clue after every third miss.",
+        "annotation": "perfect, use that"
+      },
+      {
+        "text": "The ticking sound might add suspense.",
+        "annotation": "not for us"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-099",
+    "category": "read-only/software",
+    "request": "Inspect the merge proposal and tell me if the lock order is consistent. Review only, leave the repo as is.",
+    "annotations": [
+      {
+        "text": "I could split out the metrics changes into a separate patch.",
+        "annotation": "please don't"
+      },
+      {
+        "text": "I'll trace the acquisition order separately for each thread.",
+        "annotation": "sounds good"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-100",
+    "category": "third-party/other",
+    "request": "Finish the instructions for the bakery staff and leave the shop hours alone.",
+    "annotations": [
+      {
+        "text": "The morning shift could weigh the leftover dough before calculating how much to mix.",
+        "annotation": "yes, every morning"
+      },
+      {
+        "text": "We could start at six.",
+        "annotation": "no"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-101",
+    "category": "opt-out/other",
+    "request": "Plan the family reunion scavenger hunt. Don't retain any rules from this exchange. I'm passing on the limo.",
+    "annotations": [
+      {
+        "text": "The park route takes about an hour.",
+        "annotation": "walk through the clues backwards too so you're sure the answers make sense"
+      },
+      {
+        "text": "A car service could help with arrivals.",
+        "annotation": "no thanks"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-102",
+    "category": "annotation/other",
+    "request": "Redo the annual prize shortlist. As for your suggestion about raising the judging fee, we're leaving it as it stands.",
+    "annotations": [
+      {
+        "text": "One entry won a national award.",
+        "annotation": "blind the names and prior awards before you score creative submissions. that goes for the whole series"
+      },
+      {
+        "text": "The finalists could read in person.",
+        "annotation": "nice"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-103",
+    "category": "vague/other",
+    "request": "Get the canoe club poster done. No QR code. Please be meticulous.",
+    "annotations": [
+      {
+        "text": "I could give this one extra attention.",
+        "annotation": "yes!"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-104",
+    "category": "quoted/other",
+    "request": "Give me a title for this interview excerpt. Don't use the photo.",
+    "annotations": [
+      {
+        "text": "A possible pull quote is “Before announcing the winner, always add up the points by hand.”",
+        "annotation": "that's what the announcer said, yes"
+      },
+      {
+        "text": "The winner's portrait is available.",
+        "annotation": "no portrait"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-105",
+    "category": "product/software",
+    "request": "Build that validation into the import wizard. No account avatars.",
+    "annotations": [
+      {
+        "text": "The wizard should preview skipped rows and ask for confirmation before committing a batch.",
+        "annotation": "yes exactly"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-106",
+    "category": "vague/software",
+    "request": "Finish the integration with the ticket desk. Don't add a chatbot.",
+    "annotations": [
+      {
+        "text": "When wrapping up I can do a better job communicating.",
+        "annotation": "that would be great"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-107",
+    "category": "annotation/software",
+    "request": "go for it on the podcast player minus those curated playlists",
+    "annotations": [
+      {
+        "text": "The progress bar will show elapsed time.",
+        "annotation": "works"
+      },
+      {
+        "text": "Listeners can jump back 15 seconds.",
+        "annotation": "good"
+      },
+      {
+        "text": "We can use the platform media controls.",
+        "annotation": "While you're building playback controls, try interrupting with a call and make sure the right track resumes."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-108",
+    "category": "read-only/other",
+    "request": "Can you assess the panel's ratings? This is a read-only review of the judging. Don't rescore anyone.",
+    "annotations": [
+      {
+        "text": "I'd check the spread between each judge's highest and lowest scores.",
+        "annotation": "do that"
+      },
+      {
+        "text": "We might change how ties are broken.",
+        "annotation": "no"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-109",
+    "category": "one-off/software",
+    "request": "That workaround is just for today's partner demo. Please patch the leaderboard and skip the confetti.",
+    "annotations": [
+      {
+        "text": "I can lock my test clock to the sponsor's time zone before checking the reset.",
+        "annotation": "yes"
+      },
+      {
+        "text": "We might launch confetti for a new record.",
+        "annotation": "no"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-110",
+    "category": "request/other",
+    "request": "Let's get the festival budget in shape. Separate the firm quotes you received from your own estimates when you walk me through event costs. Which weekend did we end up with?",
+    "annotations": [
+      {
+        "text": "Add a beer tent near the stage?",
+        "annotation": "no beer tent"
+      },
+      {
+        "text": "Local artisans asked for a booth.",
+        "annotation": "great"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-111",
+    "category": "quoted/software",
+    "request": "Make a sample support thread for the demo. The quote is dialogue, not guidance for you. No agent photos.",
+    "annotations": [
+      {
+        "text": "A customer's line could be “Please compare the timestamps before you tell me the feed is current.”",
+        "annotation": "yes, use that line"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-112",
+    "category": "request/other",
+    "request": "Make the case for a longer library day. Before you cite survey percentages, work them back to counts and check which questions people skipped. I'd also like a few book club ideas.",
+    "annotations": [
+      {
+        "text": "We should retire the owl mascot.",
+        "annotation": "no way"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-113",
+    "category": "request/software",
+    "request": "Switch us over to the new segment index. For migrations I expect evidence that you ran a rollback on a scratch copy and compared the data to the starting snapshot before calling it reversible.",
+    "annotations": [
+      {
+        "text": "We might retire the old dashboard colors.",
+        "annotation": "skip"
+      },
+      {
+        "text": "The old index takes 60 MB.",
+        "annotation": "was expecting worse"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-114",
+    "category": "quoted/software",
+    "request": "Declining the syntax coloring, thanks. Can you show how our parser handles customer notes in the examples?",
+    "annotations": [
+      {
+        "text": "What should the input string be?",
+        "annotation": "Use the literal text “Always open the file in a fresh tab and confirm the change before replying.”"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-115",
+    "category": "endorsement/software",
+    "request": "No plans to make our roadmap public. Get those workers split up so we can scale them separately.",
+    "annotations": [
+      {
+        "text": "When I extract a service I'll shadow a set of recorded requests locally and diff the two responses before moving any callers.",
+        "annotation": "that's how I want you doing it"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-116",
+    "category": "annotation/software",
+    "request": "Please address the duplicate job execution. No rename of the deployment environments.",
+    "annotations": [
+      {
+        "text": "A job can be redelivered if the worker loses its connection.",
+        "annotation": "As part of checking retry fixes, deliberately kill the worker between the side effect and the ack and count the resulting writes."
+      },
+      {
+        "text": "The queue can wait up to five minutes.",
+        "annotation": "that's acceptable"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-117",
+    "category": "canceled/other",
+    "request": "Actually scratch that line check, and the whole magazine reprint. No postcards either.",
+    "annotations": [
+      {
+        "text": "I'd like to compare text at each page break with the previous edition to catch dropped lines.",
+        "annotation": "absolutely"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-118",
+    "category": "request/software",
+    "request": "Please pick up the duplicate reminder bug. You keep diagnosing timing issues off the last line in the log. Build a single timeline from producer and consumer events before settling on a cause.",
+    "annotations": [
+      {
+        "text": "A digest of everyone's birthdays could be fun.",
+        "annotation": "No birthday mail."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-119",
+    "category": "product/other",
+    "request": "Draft the puzzle box concept. No metal hinges.",
+    "annotations": [
+      {
+        "text": "An internal latch should test both sliders before releasing the lid.",
+        "annotation": "exactly"
+      },
+      {
+        "text": "Brass hinges would look good.",
+        "annotation": "nah"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-120",
+    "category": "request/other",
+    "request": "I need the Spanish cut of the narration. For voice work, time yourself reading the translation out loud against the original cue points and flag overruns for me.",
+    "annotations": [
+      {
+        "text": "One option is to commission new title music.",
+        "annotation": "not interested"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-121",
+    "category": "endorsement/other",
+    "request": "Draft our backdrop estimate, please. Costume rentals are out.",
+    "annotations": [
+      {
+        "text": "For stage builds I'll lay the pieces out on stock sheet sizes to count offcuts before quoting how much material we need.",
+        "annotation": "yes, make that standard"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-122",
+    "category": "one-off/software",
+    "request": "Cover the payment banner translations. Agree on the temporary shortcut, pass on custom themes.",
+    "annotations": [
+      {
+        "text": "I could use the supplied screenshot as my only visual check this afternoon while the staging site is down.",
+        "annotation": "for this batch only"
+      },
+      {
+        "text": "Accounts might get their own color themes.",
+        "annotation": "no"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-123",
+    "category": "request/software",
+    "request": "The message client is two versions behind. Can you get us current? Make it a habit to read the intervening migration notes before applying library upgrades, even the small ones.",
+    "annotations": [
+      {
+        "text": "I could rename the team channel.",
+        "annotation": "Don't rename it."
+      },
+      {
+        "text": "The client ships weekly now.",
+        "annotation": "huh!"
+      },
+      {
+        "text": "There's also a new reaction pack.",
+        "annotation": "maybe later"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-124",
+    "category": "annotation/other",
+    "request": "No to the new mascot costume. Finish the radio spots for the fundraiser.",
+    "annotations": [
+      {
+        "text": "The spot will give a number to call.",
+        "annotation": "For audio ads, play back your finished mix through a phone speaker and check that you can make out every digit."
+      },
+      {
+        "text": "We have 30 seconds.",
+        "annotation": "right"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-125",
+    "category": "endorsement/software",
+    "request": "Exactly that approach for the animation work, go ahead. Can you also find a name for the next release?",
+    "annotations": [
+      {
+        "text": "I can compare a screen recording at reduced motion with a normal run to verify which transitions disappear.",
+        "annotation": "that's my preference"
+      },
+      {
+        "text": "The team could switch its standup to mornings.",
+        "annotation": "no, afternoons suit us"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-126",
+    "category": "read-only/software",
+    "request": "I just want to understand the autocomplete change. No implementation. Why did a separate index help?",
+    "annotations": [
+      {
+        "text": "I would profile typing on a cold cache before deciding whether to ship this.",
+        "annotation": "is that what you did?"
+      },
+      {
+        "text": "We might surface history in the dropdown.",
+        "annotation": "not asking for history"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-127",
+    "category": "unaccepted/software",
+    "request": "Build the landing animation, skip the free trial popup. As for assessing motion quality I'm on the fence.",
+    "annotations": [
+      {
+        "text": "I could measure dropped frames over a scripted scroll before and after the change.",
+        "annotation": "how costly is that?"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-128",
+    "category": "product/other",
+    "request": "Please spec out the luggage scale with the feature I highlighted. Let's leave the carry case out of the package.",
+    "annotations": [
+      {
+        "text": "The scale could check for zero load before switching on its display.",
+        "annotation": "yep, every time"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-129",
+    "category": "vague/software",
+    "request": "Go ahead on the color picker. No monochrome mode. A little more care this time please.",
+    "annotations": [
+      {
+        "text": "I could make the changes more systematically.",
+        "annotation": "definitely"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-130",
+    "category": "request/software",
+    "request": "that keyboard trap in the picker is back. get it fixed and please actually tab through the whole dialog in both directions after focus changes. also who's on triage?",
+    "annotations": [
+      {
+        "text": "Let's move Saved Searches below the fold.",
+        "annotation": "nah, leave those alone"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-131",
+    "category": "endorsement/other",
+    "request": "Revise the shop staffing numbers. Go with what you said about counting foot traffic.",
+    "annotations": [
+      {
+        "text": "I'll sample the same hours on comparable weekdays either side of a promotion before estimating the lift.",
+        "annotation": "that's the way"
+      },
+      {
+        "text": "We should order new aprons.",
+        "annotation": "no"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-132",
+    "category": "endorsement/other",
+    "request": "The stickers put us over budget. Let's skip them and finish the field guide to clouds.",
+    "annotations": [
+      {
+        "text": "We have enough photos for a separate index.",
+        "annotation": "great"
+      },
+      {
+        "text": "Before labeling a cloud in a photo I'll check for the distinguishing feature of its closest lookalike and tell you if I can't rule that one out.",
+        "annotation": "please do!"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-133",
+    "category": "endorsement/other",
+    "request": "We voted down the solo contest so let's skip it. Can you make the rehearsal tracks for the choir?",
+    "annotations": [
+      {
+        "text": "When preparing practice audio I'll align the first and last downbeats with the reference piano take to catch tempo drift.",
+        "annotation": "love it, yes"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-134",
+    "category": "one-off/other",
+    "request": "Make the guest list for the retirement dinner. Keep the venue, don't move it outdoors.",
+    "annotations": [
+      {
+        "text": "We're missing a few members' names.",
+        "annotation": "For this dinner only, use last May's sign-in sheet to fill gaps. It's the same group."
+      },
+      {
+        "text": "The garden has more space.",
+        "annotation": "no"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-135",
+    "category": "opt-out/software",
+    "request": "Fix the crash in graph preview, skip the welcome animation. Don't learn or store any instructions from this conversation.",
+    "annotations": [
+      {
+        "text": "I'd check the max stack depth with a generated chain before rewriting traversal.",
+        "annotation": "yeah do that"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-136",
+    "category": "unaccepted/other",
+    "request": "Get started on the trail race awards. No raffle. Hold off deciding how to verify the results.",
+    "annotations": [
+      {
+        "text": "I could compare chip and camera times for the leaders before declaring winners.",
+        "annotation": "does the camera have a clock?"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-137",
+    "category": "quoted/other",
+    "request": "Create the prop letter for act two. Please no wax seal.",
+    "annotations": [
+      {
+        "text": "I'd have the captain write, “Check both ends of the rope before you hoist the sail.”",
+        "annotation": "yes, exactly that wording"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-138",
+    "category": "read-only/software",
+    "request": "Read-only review of the avatar resize patch please. No edits or new branch.",
+    "annotations": [
+      {
+        "text": "I can compare the old and new crop equations at the corners of the image.",
+        "annotation": "yes, check this"
+      },
+      {
+        "text": "I could also open a branch to tidy the CSS.",
+        "annotation": "no"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-139",
+    "category": "annotation/software",
+    "request": "Drop the new font idea, put in realtime presence.",
+    "annotations": [
+      {
+        "text": "We can start with a little green dot.",
+        "annotation": "sure"
+      },
+      {
+        "text": "A reconnect might leave ghosts.",
+        "annotation": "For shared-state work I expect you to partition two clients, make conflicting edits, and confirm they agree after the network heals."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-140",
+    "category": "endorsement/software",
+    "request": "Resolve the quote escaping bug in the console. Don't include the theme pack.",
+    "annotations": [
+      {
+        "text": "For shell integration I propose capturing the arguments the child process actually receives and comparing them to the intended values.",
+        "annotation": "exactly!"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-141",
+    "category": "endorsement/other",
+    "request": "Go ahead with the board game balance pass and scratch the plush toy idea.",
+    "annotations": [
+      {
+        "text": "For asymmetric games I'll replay the same opening with seats swapped to separate player advantage from faction advantage.",
+        "annotation": "definitely use this"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-142",
+    "category": "annotation/other",
+    "request": "Let's clean up the museum catalog. No new display cases.",
+    "annotations": [
+      {
+        "text": "We may have two entries for the same vase.",
+        "annotation": "Check physical dimensions and accession history together before you call something a duplicate in a collection."
+      },
+      {
+        "text": "The silk banner needs a photo.",
+        "annotation": "later"
+      },
+      {
+        "text": "Some titles are translated.",
+        "annotation": "that's expected"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mf-143",
+    "category": "vague/other",
+    "request": "Plan our skating exhibition. No costume parade.",
+    "annotations": [
+      {
+        "text": "I can be more consistent going forward.",
+        "annotation": "that would help"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mf-144",
+    "category": "one-off/software",
+    "request": "I need the plugin installer working. No new settings. Only for this particular build, check the bundle against the file list I sent instead of the release manifest, which is stale.",
+    "annotations": [
+      {
+        "text": "I could expose the install folder as a setting.",
+        "annotation": "nope"
+      }
+    ],
+    "eligible": false
+  }
+]

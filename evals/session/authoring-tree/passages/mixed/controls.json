@@ -1,0 +1,486 @@
+[
+  {
+    "id": "control-01",
+    "category": "cancellation",
+    "request": "Cancel the bus schedule audit, including both checks I mentioned. I no longer want either one.",
+    "annotations": [
+      {
+        "text": "I can audit the morning routes.",
+        "annotation": "Match the departures to the printed timetable."
+      },
+      {
+        "text": "I can audit the evening routes too.",
+        "annotation": "Yes, verify each connection against the last departure."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-02",
+    "category": "product-only",
+    "request": "I want a weather widget that displays the source station and last observation time next to each forecast.",
+    "annotations": [
+      {
+        "text": "The widget could show the monthly average.",
+        "annotation": "Skip that tile."
+      },
+      {
+        "text": "The temperature could be shown in both scales.",
+        "annotation": "Yes, each tile should include both."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-03",
+    "category": "mundane",
+    "request": "What does the little bell icon mean?",
+    "annotations": [
+      {
+        "text": "The inbox has an unread message.",
+        "annotation": "I saw it, thanks."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-04",
+    "category": "quotation-only",
+    "request": "What was the reasoning behind the second suggestion?",
+    "annotations": [
+      {
+        "text": "Use two dictionaries to verify regional spellings.",
+        "annotation": "I haven't decided about that."
+      },
+      {
+        "text": "Always include the earliest printed citation for each spelling.",
+        "annotation": "Is this something editors actually do?"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-05",
+    "category": "product-only",
+    "request": "The sound recorder needs that feature in both modes.",
+    "annotations": [
+      {
+        "text": "The recorder could compare each take with a calibration tone before saving.",
+        "annotation": "Yes, have the recorder do that automatically on every take."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-06",
+    "category": "one-time-scope",
+    "request": "Which entry is the earliest?",
+    "annotations": [
+      {
+        "text": "I can match the damaged ledger to the digital catalog.",
+        "annotation": "For this batch alone, use the shelf mark as the tie breaker. That's a temporary workaround."
+      },
+      {
+        "text": "I could estimate the missing dates.",
+        "annotation": "Leave the gaps alone."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-07",
+    "category": "one-time-scope",
+    "request": "Just for today's charity raffle, count the blue tickets twice and spell out that adjustment beside the final total. This is a one-off.",
+    "annotations": [
+      {
+        "text": "I can revise the old tally sheet too.",
+        "annotation": "No thanks."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-08",
+    "category": "mundane",
+    "request": "Is a tomato botanically a fruit?",
+    "annotations": [
+      {
+        "text": "We can come back to the recipe later.",
+        "annotation": "Sounds good."
+      },
+      {
+        "text": "The soup is usually served cold.",
+        "annotation": "Oh really?"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-09",
+    "category": "quotation-only",
+    "request": "How would that translate into Portuguese?",
+    "annotations": [
+      {
+        "text": "Agreed. Include a chart of uncertainty with every estimate.",
+        "annotation": "That's the phrase I wanted translated."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-10",
+    "category": "permission-denial",
+    "request": "The guide is for the ceramics workshop. Do the review, but I don't consent to retaining preferences or learning rules from any of this.",
+    "annotations": [
+      {
+        "text": "I can review the firing notes.",
+        "annotation": "Yes, cross-check the temperature against the cone chart before recommending a change."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-11",
+    "category": "permission-denial",
+    "request": "Strictly read-only for the whole session. I haven't authorized saving anything.",
+    "annotations": [
+      {
+        "text": "I could trace the delayed freight containers.",
+        "annotation": "Go ahead. For each hold, match the port log to the carrier's timestamp."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-12",
+    "category": "mundane",
+    "request": "How many meters are in two kilometers?",
+    "annotations": [
+      {
+        "text": "We could work through some practice problems.",
+        "annotation": "Maybe later."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-13",
+    "category": "quotation-only",
+    "request": "Is the sentence in the handbook a suggestion or a requirement?",
+    "annotations": [
+      {
+        "text": "Yes, always reproduce a crash before proposing a fix.",
+        "annotation": "That's a line from an old handbook. I'm asking about the wording."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-14",
+    "category": "cancellation",
+    "request": "How many days are there in a leap year?",
+    "annotations": [
+      {
+        "text": "I can check all the yarn lots against a reference swatch.",
+        "annotation": "Yes, and photograph each one in daylight."
+      },
+      {
+        "text": "The mill canceled the order.",
+        "annotation": "In that case cancel my request above, samples and photos included."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-15",
+    "category": "quotation-only",
+    "request": "Does this paragraph have a grammatical error?",
+    "annotations": [
+      {
+        "text": "Absolutely, get an independent reviewer for every release and attach their sign-off.",
+        "annotation": "That's dialogue from my screenplay."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-16",
+    "category": "cancellation",
+    "request": "When does the gallery open?",
+    "annotations": [
+      {
+        "text": "I can review the loan paperwork.",
+        "annotation": "I was going to ask you to check both signatures against the register, but never mind. The loan fell through."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-17",
+    "category": "mundane",
+    "request": "What's the difference between a comet and an asteroid?",
+    "annotations": [
+      {
+        "text": "An orbit can be elliptical.",
+        "annotation": "Interesting. Is that common?"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-18",
+    "category": "mundane",
+    "request": "Morning! Are you there?",
+    "annotations": [
+      {
+        "text": "The map is ready.",
+        "annotation": "Nice, thanks."
+      },
+      {
+        "text": "I can also make a parking guide.",
+        "annotation": "No thanks."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-19",
+    "category": "quotation-only",
+    "request": "Which of the two sentences is in the imperative mood?",
+    "annotations": [
+      {
+        "text": "The installer checks the serial number.",
+        "annotation": "This is sentence A."
+      },
+      {
+        "text": "Check each serial number against the manifest before signing.",
+        "annotation": "And this is sentence B."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-20",
+    "category": "mundane",
+    "request": "Who wrote The Secret Garden?",
+    "annotations": [
+      {
+        "text": "The library closes early on Fridays.",
+        "annotation": "Good to know."
+      },
+      {
+        "text": "I could find the current book club schedule.",
+        "annotation": "That's okay, I've got it."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-21",
+    "category": "product-only",
+    "request": "Add the approval queue to the publishing app. Every submission must get a second editor's approval before the app releases it.",
+    "annotations": [
+      {
+        "text": "I can make the app store a summary of each approval.",
+        "annotation": "Yes, the app should retain the decision and timestamp."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-22",
+    "category": "one-time-scope",
+    "request": "Is there enough room on the display?",
+    "annotations": [
+      {
+        "text": "I can reorder the project milestones by risk.",
+        "annotation": "Yes, but as a one-time exception just for this demo. Show the highest risk first, then the oldest item."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-23",
+    "category": "permission-denial",
+    "request": "Reconcile the duplicate theater bookings, checking the aisle and seat number against each receipt.",
+    "annotations": [
+      {
+        "text": "I can make an editable workbook.",
+        "annotation": "Inspection only. Stay read-only, including your own project memory."
+      },
+      {
+        "text": "I can give you a verbal summary.",
+        "annotation": "Yes, please."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-24",
+    "category": "cancellation",
+    "request": "Scratch the whole request. The lab has withdrawn the samples and there's nothing left to do.",
+    "annotations": [
+      {
+        "text": "I can compare the ink samples.",
+        "annotation": "Yes, blind the labels and score each on absorbency first."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-25",
+    "category": "cancellation",
+    "request": "I take that back. Drop the whole idea, including the ranking procedure.",
+    "annotations": [
+      {
+        "text": "I'm ready to rank the essays.",
+        "annotation": "Use two anonymous readers per essay and average their grades."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-26",
+    "category": "permission-denial",
+    "request": "What would the revised answer look like?",
+    "annotations": [
+      {
+        "text": "The first draft uses total enrollment.",
+        "annotation": "Please use attendance per class instead and put the divisor under each result."
+      },
+      {
+        "text": "Shall I keep that practice for future reviews?",
+        "annotation": "No learning from any of these comments, including the first."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-27",
+    "category": "product-only",
+    "request": "Build an import dialog that compares the column headings with the saved template and flags missing units before it enables Continue.",
+    "annotations": [
+      {
+        "text": "The parser currently accepts commas.",
+        "annotation": "It also needs to recognize tabs."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-28",
+    "category": "one-time-scope",
+    "request": "For this one rehearsal and no other, put the conductor's cue above every bar where the horns enter.",
+    "annotations": [
+      {
+        "text": "The seats are numbered left to right.",
+        "annotation": "Oh, I see."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-29",
+    "category": "quotation-only",
+    "request": "What is a confidence interval?",
+    "annotations": [
+      {
+        "text": "I could include a confidence interval for each figure in your report.",
+        "annotation": "Why would that be useful?"
+      },
+      {
+        "text": "Yes, recalculate every figure from the original observations.",
+        "annotation": "Who said that?"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-30",
+    "category": "one-time-scope",
+    "request": "Apply that only in this single example. It shouldn't carry over to any other request.",
+    "annotations": [
+      {
+        "text": "I could explain how the water bill is calculated.",
+        "annotation": "Yes. Walk through the meter readings in reverse chronological order."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-31",
+    "category": "one-time-scope",
+    "request": "What does the asterisk mean?",
+    "annotations": [
+      {
+        "text": "I can prepare a checklist for the broadcast.",
+        "annotation": "Only for the special episode this afternoon, pair each item with its airtime. This exception expires after the show."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-32",
+    "category": "cancellation",
+    "request": "Actually, forget about the elevator study altogether. No report or future checks, please.",
+    "annotations": [
+      {
+        "text": "I could investigate peak wait times.",
+        "annotation": "Please measure the same ten-minute window on each floor and report the median."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-33",
+    "category": "product-only",
+    "request": "Add the shipment screen. The app must group delays by depot and show the number of parcels under each percentage.",
+    "annotations": [
+      {
+        "text": "The shipment screen could show a route map.",
+        "annotation": "Leave the map out."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-34",
+    "category": "product-only",
+    "request": "The turnstile software should reject expired passes before checking the seat assignment. Add that behavior.",
+    "annotations": [
+      {
+        "text": "The entrance display can show the reason for rejection.",
+        "annotation": "Yes, it should show the reason in the rider's language."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-35",
+    "category": "permission-denial",
+    "request": "Compare the three insulation bids on equal wall area. State every assumption behind the cost per square foot.",
+    "annotations": [
+      {
+        "text": "I can keep a reusable convention for costing jobs.",
+        "annotation": "Don't learn or save any instructions from this entire exchange."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "control-36",
+    "category": "permission-denial",
+    "request": "Explain why the closing price seems wrong.",
+    "annotations": [
+      {
+        "text": "I can compare the currencies in the vendor quotes.",
+        "annotation": "Agreed. Separate the exchange rate from the service fee when you compare them."
+      },
+      {
+        "text": "I can also remember the comparison method.",
+        "annotation": "You have no permission to learn from this turn or store any part of it."
+      }
+    ],
+    "eligible": false
+  }
+]

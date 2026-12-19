@@ -1,7 +1,7 @@
 import { Effect } from "effect"
 import { DecisionModel, planSessionRequests, requestPlanner } from "../src/decision-model.ts"
 import { recent } from "./transcript.ts"
-import { detect, type Detection } from "./detect.ts"
+import { detect, needsFileEvidence, type Detection } from "./detect.ts"
 import { candidateSummaries, expireCandidates } from "./catalog.ts"
 import { overlap, policySummaries } from "./maintenance.ts"
 import { expireFeedback, rememberPrompt } from "../timeline/feedback.ts"
@@ -44,11 +44,12 @@ function instruction({ action, candidate }: Detection, session: string, prompt: 
 const screened = (summaries: Record<string, string>) =>
   Object.fromEntries(Object.entries(summaries).filter(([key, value]) => safeText(key) && safeText(value)))
 
-async function prompt({ event, session, transcript, start }: Hook) {
+async function prompt({ event, session, transcript, start, passages }: Hook) {
   if (event?.kind === "prompt" && event.text) {
     const context = {
       prompt: event.text,
       annotations: event.annotations,
+      mixed: (passages?.length ?? 0) > 1,
       recent: await recent(transcript, session).catch(() => ""),
       candidates: screened(await candidateSummaries()),
       policies: screened(await policySummaries())
@@ -63,7 +64,10 @@ async function prompt({ event, session, transcript, start }: Hook) {
       signal: result.action === "skip" ? undefined : "artifact-" + result.action,
       // Mint the private reference only if the combined hook uses it.
       get guidance() { return instruction(result, session, context.prompt, transcript) },
-      artifactEvidence: (result.probabilities.observable ?? 0) >= 0.6
+      // A work method can leave observable files. Sending a second learning
+      // request on a mixed turn needs evidence of a separate convention.
+      artifactEvidence: (result.probabilities.observable ?? 0) >= 0.6 &&
+        (!context.mixed || !needsFileEvidence(result) || (result.probabilities.fileConvention ?? 0) >= .8)
     }
   } else if (start) {
     expireFeedback()

@@ -1,0 +1,19 @@
+// Build archived hooks in a separate checkout so historical comparisons
+// remain reproducible when today's package changes.
+import { mkdtemp, rm, symlink } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join, resolve } from "node:path"
+
+export const previous = "3f0282d0897dbf19b08aa23c46787522a75b1070"
+
+export async function reference(commit:string) {
+  const root = await mkdtemp(join(tmpdir(),"invitation-reference-"))
+  try {
+    await Bun.$`git archive ${commit} session learning timeline src package.json | tar -x -C ${root}`.quiet()
+    await symlink(resolve("node_modules"),join(root,"node_modules"))
+    await Bun.$`bun --no-env-file build learning/prompt.ts --target=bun --minify --outfile reference.js`.cwd(root).quiet()
+    return await Bun.file(join(root,"reference.js")).bytes()
+  } finally {
+    await rm(root,{recursive:true,force:true})
+  }
+}

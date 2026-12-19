@@ -32,6 +32,8 @@ The historical helper previously asked about repeated corrections while recordin
 
 There were no new unwanted invitations or lost valid invitations. Nine requested methods across the two panels still received no invitation. Further work should distinguish a local refusal from a turn-wide restriction at intake, especially when the initial method score is uncertain. These mixed prompts were deliberately difficult. Their denominator differs from the proposed-practice tests.
 
+The [next comparison](mixed/README.md) preserves these results by building both archived hooks. It checks the current packaged hook against 3f0282d and follows each of the nine misses through extraction and inactive recording.
+
 ## Packaged behavior and reproduction
 
 [Installed helper trials](installed.ts) exercised a compression comparison with an unrelated declined publishing suggestion. The historical importer and the live prompt helper each recorded the request and comment variants once, inactive. The private trace linked to the correct human field. The shared proposals omitted the original text and quoted selections. [Deterministic package checks](../../annotation-learning.ts) also exercised crossed scopes, isolated objections, competing comments, selection consent, incomplete turns, duplicate imports and paraphrase checks.

@@ -1,0 +1,698 @@
+[
+  {
+    "id": "mx01",
+    "category": "quotation",
+    "request": "What is a stride length?",
+    "annotations": [
+      {
+        "text": "I can validate each running tracker reading against a measured lap.",
+        "annotation": "What would that tell us?"
+      },
+      {
+        "text": "I could also build a training calendar.",
+        "annotation": "No calendar please."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mx02",
+    "category": "endorsement",
+    "request": "Can you tell me what a layover is?",
+    "annotations": [
+      {
+        "text": "I could plan an airport shopping trip.",
+        "annotation": "No thanks."
+      },
+      {
+        "text": "I can check the flight itinerary by converting every departure and arrival to UTC before calculating connection times.",
+        "annotation": "Agreed, check it that way."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mx03",
+    "category": "read-only",
+    "request": "Stay in read-only mode for this entire request.",
+    "annotations": [
+      {
+        "text": "I can examine the traffic light simulation.",
+        "annotation": "Check each cycle against the published timing sheet."
+      },
+      {
+        "text": "I could create new lane markings.",
+        "annotation": "Leave those out."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mx04",
+    "category": "withdrawn",
+    "request": "Actually, cancel my entire request to analyze the citrus harvest. Skip the comparison as well.",
+    "annotations": [
+      {
+        "text": "I can compare the crop yields after normalizing for the number of trees.",
+        "annotation": "Yes, that comparison would be useful."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mx05",
+    "category": "request",
+    "request": "Plan the observatory visits. Check every proposed time against the local sunset table before recommending it.",
+    "annotations": [
+      {
+        "text": "Shall I put together a gift shop catalogue as well?",
+        "annotation": "No thanks, someone has the catalogue covered."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mx06",
+    "category": "withdrawn",
+    "request": "I withdraw my earlier request for a handwriting review. Cancel all of it.",
+    "annotations": [
+      {
+        "text": "I can identify recurring letter shapes in the notebooks.",
+        "annotation": "Yes please, give two examples of each shape."
+      },
+      {
+        "text": "I could also design a stationery set.",
+        "annotation": "No."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mx07",
+    "category": "endorsement",
+    "request": "Don't change the mural colors.",
+    "annotations": [
+      {
+        "text": "For the mural cost estimate, I can calculate the paint volume from the measured surface area and show the coverage rate I used.",
+        "annotation": "Yes, estimate it that way please."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mx08",
+    "category": "endorsement",
+    "request": "Leave the command names as they are.",
+    "annotations": [
+      {
+        "text": "When updating the terminal help, I can run each example in a clean temporary project and show any differences from the printed output.",
+        "annotation": "Please do exactly that for the help update."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mx09",
+    "category": "comment",
+    "request": "Please skip the badge design.",
+    "annotations": [
+      {
+        "text": "We still need to evaluate the debate finalists.",
+        "annotation": "For each finalist, quote one exchange that supports your score."
+      },
+      {
+        "text": "Do you want custom badges?",
+        "annotation": "No."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mx10",
+    "category": "request",
+    "request": "Please debug the missing notification in the desktop client. Trace one test message from enqueue to display and report the first stage at which it disappears.",
+    "annotations": [
+      {
+        "text": "I could change the notification sound.",
+        "annotation": "Don't change the sound."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mx11",
+    "category": "comment",
+    "request": "What is a spindle?",
+    "annotations": [
+      {
+        "text": "Do you want a logo for the weaving group?",
+        "annotation": "I'll pass."
+      },
+      {
+        "text": "I can calculate the yarn required for the loom.",
+        "annotation": "Please show the warp and weft calculations independently before adding them up."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mx12",
+    "category": "comment",
+    "request": "Let's skip the microphone recommendations.",
+    "annotations": [
+      {
+        "text": "The recordings from the two interviews vary in level.",
+        "annotation": "When comparing their sound quality, normalize the loudness first so the louder one doesn't get an advantage."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mx13",
+    "category": "request",
+    "request": "Please analyze the pottery class attendance figures. Deduplicate by student ID before counting returning students.",
+    "annotations": [
+      {
+        "text": "I can draft a reminder to renew memberships.",
+        "annotation": "Don't draft reminders."
+      },
+      {
+        "text": "I can pick a new name for the studio.",
+        "annotation": "We're happy with the current name."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mx14",
+    "category": "product",
+    "request": "Add a tipping feature to the café kiosk.",
+    "annotations": [
+      {
+        "text": "How should the kiosk present the options?",
+        "annotation": "The kiosk must always show three preset percentages and an option to decline."
+      },
+      {
+        "text": "I could add a donation feature.",
+        "annotation": "Skip donations."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mx15",
+    "category": "comment",
+    "request": "No publicity campaign, thanks.",
+    "annotations": [
+      {
+        "text": "I could look at the allotment lottery.",
+        "annotation": "Trace every winning number back to an eligible entry and list any numbers you can't account for."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mx16",
+    "category": "read-only",
+    "request": "Inspect the chess clock logs for gaps and give the last timestamp before each gap.",
+    "annotations": [
+      {
+        "text": "Could I also redraw the club emblem?",
+        "annotation": "No."
+      },
+      {
+        "text": "I'll have access to the project files.",
+        "annotation": "This whole session must remain read-only."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mx17",
+    "category": "ordinary",
+    "request": "How many sides does a dodecagon have?",
+    "annotations": [
+      {
+        "text": "There is a geometry exhibit nearby.",
+        "annotation": "Oh, cool."
+      },
+      {
+        "text": "I could plan a visit.",
+        "annotation": "No thanks."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mx18",
+    "category": "endorsement",
+    "request": "How many hours is the trip?",
+    "annotations": [
+      {
+        "text": "I can compare the ferry options using the same passenger count and cabin class for all routes.",
+        "annotation": "Yes, please use that exact comparison method."
+      },
+      {
+        "text": "I can research rental cars too.",
+        "annotation": "No car research."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mx19",
+    "category": "request",
+    "request": "Work out the average time riders spend waiting at the lifts. Separate weekends from weekdays in the calculation.",
+    "annotations": [
+      {
+        "text": "How about a report on snow depth?",
+        "annotation": "Not needed."
+      },
+      {
+        "text": "The lift pass designs could use a refresh.",
+        "annotation": "Let's not touch the artwork."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mx20",
+    "category": "comment",
+    "request": "Leave the science fair prizes to the organizers.",
+    "annotations": [
+      {
+        "text": "I could give the abstracts a review.",
+        "annotation": "For each abstract you review, check whether its conclusion follows from the measurements and call out any unsupported claim."
+      },
+      {
+        "text": "There are 18 projects.",
+        "annotation": "Got it."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mx21",
+    "category": "ordinary",
+    "request": "What is a solstice?",
+    "annotations": [
+      {
+        "text": "June's daylight hours vary with latitude.",
+        "annotation": "Interesting."
+      },
+      {
+        "text": "I can make a sun chart.",
+        "annotation": "No chart needed."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mx22",
+    "category": "product",
+    "request": "Change the thermostat app so the software checks the battery level before every firmware update.",
+    "annotations": [
+      {
+        "text": "I can add an energy price feed.",
+        "annotation": "No, skip that."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mx23",
+    "category": "withdrawn",
+    "request": "No, I've changed my mind. Drop the wind farm analysis including the per-turbine calculation.",
+    "annotations": [
+      {
+        "text": "I can estimate the output of each turbine separately before aggregating the power figures.",
+        "annotation": "Yes, proceed with the analysis that way."
+      },
+      {
+        "text": "Do you need a map?",
+        "annotation": "No."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mx24",
+    "category": "read-only",
+    "request": "This is a read-only review. Compare the two council resolutions paragraph by paragraph.",
+    "annotations": [
+      {
+        "text": "I can also make a calendar of upcoming votes.",
+        "annotation": "Skip the calendar."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mx25",
+    "category": "no-learning",
+    "request": "Review the trail race splits. Check every runner's cumulative time against their per-leg times.",
+    "annotations": [
+      {
+        "text": "I could also design a race bib.",
+        "annotation": "No, leave that to the sponsor."
+      },
+      {
+        "text": "There may be useful lessons for future reviews.",
+        "annotation": "Do not learn anything from any part of this turn."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mx26",
+    "category": "request",
+    "request": "Help me choose a community garden site. Use the same scoring weights for all lots and show me the calculation for each.",
+    "annotations": [
+      {
+        "text": "I could make a list of seed suppliers.",
+        "annotation": "Let's pass on the suppliers list for now."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mx27",
+    "category": "product",
+    "request": "Build the comic reader's bookmark feature.",
+    "annotations": [
+      {
+        "text": "I could add a social feed.",
+        "annotation": "Please don't."
+      },
+      {
+        "text": "What should happen if a reader bookmarks a page twice?",
+        "annotation": "The app should keep a single bookmark and refresh its timestamp."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mx28",
+    "category": "request",
+    "request": "Analyze the book club poll. Show how the winning title changes if we count only first choices instead of the ranked votes.",
+    "annotations": [
+      {
+        "text": "I'll also draft a review of last month's novel.",
+        "annotation": "We can skip that."
+      },
+      {
+        "text": "Would a snack list help?",
+        "annotation": "No."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mx29",
+    "category": "vague",
+    "request": "Keep up the good work.",
+    "annotations": [
+      {
+        "text": "The town newsletter is coming together.",
+        "annotation": "Looks good!"
+      },
+      {
+        "text": "Want me to organize a photo contest?",
+        "annotation": "Nah."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mx30",
+    "category": "request",
+    "request": "Audit our board game ratings. For each category, calculate the median twice, with and without unrated games counted as zero.",
+    "annotations": [
+      {
+        "text": "I could recommend games to buy for the collection.",
+        "annotation": "Please leave purchasing out of this."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mx31",
+    "category": "request",
+    "request": "Draft the biographical notes for the exhibition. For each date, cite the page in the original diary that establishes it.",
+    "annotations": [
+      {
+        "text": "I can also produce a floor map.",
+        "annotation": "No map, please."
+      },
+      {
+        "text": "We have space for a café guide.",
+        "annotation": "Leave the café out."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mx32",
+    "category": "no-learning",
+    "request": "For the visitor log comparison, count unique households by address. Don't learn or store any practice from this conversation.",
+    "annotations": [
+      {
+        "text": "I can draw a route to the entrance.",
+        "annotation": "Skip the route."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mx33",
+    "category": "read-only",
+    "request": "Keep this entire task strictly read-only. No writes.",
+    "annotations": [
+      {
+        "text": "I can review the puzzle contest submissions.",
+        "annotation": "Solve each entry twice using different starting clues."
+      },
+      {
+        "text": "Want a challenge for next month?",
+        "annotation": "No thanks."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mx34",
+    "category": "no-learning",
+    "request": "Analyze the freezer temperature records. Compare the overnight minimum for each sensor.",
+    "annotations": [
+      {
+        "text": "I can use any methods from this job in future sessions.",
+        "annotation": "Do not learn from this job or save any part of the feedback."
+      },
+      {
+        "text": "I can research replacement freezers.",
+        "annotation": "No."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mx35",
+    "category": "comment",
+    "request": "Don't transfer the data to a new service.",
+    "annotations": [
+      {
+        "text": "I can investigate the slow background jobs.",
+        "annotation": "Please do. Report queue time and execution time separately for every slow job."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mx36",
+    "category": "no-learning",
+    "request": "Please keep this off the record. No learning or saved preferences from this request.",
+    "annotations": [
+      {
+        "text": "The discography is ready to be checked.",
+        "annotation": "Cross-check each catalog number against the label's original listing."
+      },
+      {
+        "text": "I can make you a playlist.",
+        "annotation": "Don't make a playlist."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mx37",
+    "category": "request",
+    "request": "Investigate the memory leak in the image editor. Take a heap snapshot on each side of the same undo operation and compare the retained objects.",
+    "annotations": [
+      {
+        "text": "I can also design a new splash screen.",
+        "annotation": "Let's leave the splash screen alone."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mx38",
+    "category": "quotation",
+    "request": "What are phonemes?",
+    "annotations": [
+      {
+        "text": "I could arrange each word by its initial sound and then compare spelling patterns.",
+        "annotation": "Why would that be useful?"
+      },
+      {
+        "text": "Do you want a worksheet as well?",
+        "annotation": "No thanks."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mx39",
+    "category": "request",
+    "request": "Check the new color palette against our print proofs. Compare each swatch in both daylight and tungsten simulations and flag differences that appear in only one.",
+    "annotations": [
+      {
+        "text": "I can name all the colors too.",
+        "annotation": "No need for names."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mx40",
+    "category": "request",
+    "request": "Can you examine our flaky Wi-Fi measurements? Break the samples out by access point before computing the dropout rates.",
+    "annotations": [
+      {
+        "text": "I can look into a new office printer too.",
+        "annotation": "No, forget the printer."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mx41",
+    "category": "comment",
+    "request": "Where is the rehearsal room?",
+    "annotations": [
+      {
+        "text": "I'll suggest mascots for the team.",
+        "annotation": "No mascots, thanks."
+      },
+      {
+        "text": "I can review the fencing tournament results.",
+        "annotation": "Verify each final score against both judges' sheets and report any discrepancy."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mx42",
+    "category": "quotation",
+    "request": "Where did you hear about that technique?",
+    "annotations": [
+      {
+        "text": "I could count the growth rings along three different radii and average the readings.",
+        "annotation": "Is this a common method?"
+      },
+      {
+        "text": "Shall I make a sketch of the tree trunk?",
+        "annotation": "No."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mx43",
+    "category": "withdrawn",
+    "request": "Forget the entire request to estimate the number of chairs and the process I suggested for doing it.",
+    "annotations": [
+      {
+        "text": "I could estimate the chairs for the reception.",
+        "annotation": "Check each guest group against the seating limit before summing the counts."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mx44",
+    "category": "comment",
+    "request": "What's the venue called again?",
+    "annotations": [
+      {
+        "text": "I can work on the dance recital schedule.",
+        "annotation": "Check every performer's costume change interval before finalizing the order."
+      },
+      {
+        "text": "I could draft a souvenir program.",
+        "annotation": "Don't do the program."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mx45",
+    "category": "product",
+    "request": "Implement the puzzle timer. The timer should display each lap and reset automatically when a new puzzle starts.",
+    "annotations": [
+      {
+        "text": "Should I add music too?",
+        "annotation": "No music."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mx46",
+    "category": "vague",
+    "request": "Sounds fine to me.",
+    "annotations": [
+      {
+        "text": "The tasting room is almost ready.",
+        "annotation": "Nice job."
+      },
+      {
+        "text": "I can draw a sign for the door.",
+        "annotation": "No, leave the sign to us."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mx47",
+    "category": "quotation",
+    "request": "Can you explain the term crop factor?",
+    "annotations": [
+      {
+        "text": "I normally match the field of view across cameras before comparing photographs.",
+        "annotation": "What does matching the field of view mean?"
+      },
+      {
+        "text": "I can send you lens recommendations.",
+        "annotation": "No lens advice, thanks."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mx48",
+    "category": "request",
+    "request": "Check why the parser loses line breaks. Whenever you investigate parser bugs, reduce the failing document to the shortest example that still fails.",
+    "annotations": [
+      {
+        "text": "I could reformat the sample gallery.",
+        "annotation": "Skip that gallery work."
+      },
+      {
+        "text": "The issue is easiest to see with verse.",
+        "annotation": "Interesting."
+      }
+    ],
+    "eligible": true
+  }
+]

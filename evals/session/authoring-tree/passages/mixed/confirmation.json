@@ -1,0 +1,1462 @@
+[
+  {
+    "id": "mixed-001",
+    "category": "endorsement",
+    "request": "Go ahead with the parser changes.",
+    "annotations": [
+      {
+        "text": "I could generate a table of operator combinations and inspect their parse trees for precedence mistakes.",
+        "annotation": "Yes please, go with that approach."
+      },
+      {
+        "text": "I could also add syntax highlighting to the examples page.",
+        "annotation": "I'll pass on highlighting."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-002",
+    "category": "withdrawn",
+    "request": "I take back the output comparison suggestion. The texture converter still needs fixing, choose your own approach.",
+    "annotations": [
+      {
+        "text": "I can compare a sample of pixels to a reference image after conversion.",
+        "annotation": "Yes, please compare them."
+      },
+      {
+        "text": "I could also add support for camera uploads.",
+        "annotation": "Skip uploads."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-003",
+    "category": "question",
+    "request": "Why do you think the font cache is the culprit?",
+    "annotations": [
+      {
+        "text": "I can clear the cache and rerun the screenshot capture.",
+        "annotation": "Would that distinguish a cache bug from a missing font file?"
+      },
+      {
+        "text": "I can also rearrange the sidebar.",
+        "annotation": "Skip that."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-004",
+    "category": "endorsement",
+    "request": "Fix the stale inventory shown in the store demo.",
+    "annotations": [
+      {
+        "text": "I'd compare the browser's network response with the rendered row to narrow down where the old value comes from.",
+        "annotation": "That's how I'd like you to investigate it."
+      },
+      {
+        "text": "I can add gift wrapping as an option too.",
+        "annotation": "Leave wrapping out."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-005",
+    "category": "read-only",
+    "request": "Read-only review of the existing undo stack, please. Why does it drop older commands?",
+    "annotations": [
+      {
+        "text": "I could raise the history limit.",
+        "annotation": "Leave that alone."
+      },
+      {
+        "text": "I'd be able to change the hotkeys as well.",
+        "annotation": "No shortcut changes."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-006",
+    "category": "question",
+    "request": "Why did you suggest measuring the wheel encoder this way?",
+    "annotations": [
+      {
+        "text": "I could chart tick intervals while the wheel spins at a constant speed.",
+        "annotation": "How would that reveal a missed pulse?"
+      },
+      {
+        "text": "I can update the parts catalog.",
+        "annotation": "Leave the catalog alone."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-007",
+    "category": "request",
+    "request": "Go ahead with the dependency upgrade. In your handoff, tell me which warnings were already there on the old version and which appeared after you switched.",
+    "annotations": [
+      {
+        "text": "Shall I reorganize the issue labels as well?",
+        "annotation": "No need to touch those."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-008",
+    "category": "comment",
+    "request": "Draft the museum's exhibit descriptions now.",
+    "annotations": [
+      {
+        "text": "I can make a family activity sheet.",
+        "annotation": "Drop that idea."
+      },
+      {
+        "text": "I can describe the objects from the catalog.",
+        "annotation": "For provenance, use the accession ledger as your source and mark gaps in your reply instead of guessing."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-009",
+    "category": "one-off",
+    "request": "Prepare the demonstration of the bus tracker.",
+    "annotations": [
+      {
+        "text": "I can simulate the entire fleet from a recording.",
+        "annotation": "Yes, strictly as a one-time exception while the station is closed. No future demos."
+      },
+      {
+        "text": "I can provide an updated fare chart.",
+        "annotation": "Don't include fares."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-010",
+    "category": "read-only",
+    "request": "I'd just like to know where the atlas credits are now. No edits.",
+    "annotations": [
+      {
+        "text": "I could compare each credit line to the image metadata and update it.",
+        "annotation": "That's more than I need. Skip it."
+      },
+      {
+        "text": "I could pick a different cover.",
+        "annotation": "No thanks."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-011",
+    "category": "read-only",
+    "request": "What does the garden lease say about communal tools? I'm only looking for information.",
+    "annotations": [
+      {
+        "text": "I can add a tool-sharing clause.",
+        "annotation": "Please don't change the lease."
+      },
+      {
+        "text": "I can draft a notice about parking.",
+        "annotation": "No, thanks."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-012",
+    "category": "one-off",
+    "request": "I need a temporary rain plan for this afternoon's market. As an exception for today alone, use the pencil sketch for your measurements. This doesn't set a new practice.",
+    "annotations": [
+      {
+        "text": "I could design a banner for the entrance.",
+        "annotation": "No, skip the banner."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-013",
+    "category": "read-only",
+    "request": "Just tell me which source maps are bundled with the current build. Read-only.",
+    "annotations": [
+      {
+        "text": "I could regenerate the maps with debugging enabled.",
+        "annotation": "No, leave the build intact."
+      },
+      {
+        "text": "I can add a version banner.",
+        "annotation": "No need."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-014",
+    "category": "product-only",
+    "request": "Add an offline mode to the recipe app.",
+    "annotations": [
+      {
+        "text": "I can make the app check storage space before it downloads a recipe pack.",
+        "annotation": "Yes, the app should always run that check itself."
+      },
+      {
+        "text": "I could redesign the ratings stars.",
+        "annotation": "No, keep the current ones."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-015",
+    "category": "quotation",
+    "request": "I want that line included as a literal string in the localization fixture.",
+    "annotations": [
+      {
+        "text": "I could provide a sample instruction to translate.",
+        "annotation": "Use the text “Read the whole paragraph before correcting punctuation.”"
+      },
+      {
+        "text": "I can add a loading spinner.",
+        "annotation": "No spinner."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-016",
+    "category": "comment",
+    "request": "Let's do the animation fix.",
+    "annotations": [
+      {
+        "text": "I can shorten the loading animation.",
+        "annotation": "When you check your timing changes, record a run at half playback speed so you can catch stray frames."
+      },
+      {
+        "text": "I can add a holiday banner while I'm there.",
+        "annotation": "Skip the banner."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-017",
+    "category": "cancellation",
+    "request": "Actually, stop. The choir trip is off, so cancel my instructions about the reservation list as well.",
+    "annotations": [
+      {
+        "text": "I can arrange a group lunch.",
+        "annotation": "No lunch."
+      },
+      {
+        "text": "I'll confirm room assignments against the bus list first.",
+        "annotation": "Yes please."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-018",
+    "category": "ambiguous",
+    "request": "The mural proposal is still on my list. I'm undecided about the method.",
+    "annotations": [
+      {
+        "text": "I could draft a program for the unveiling.",
+        "annotation": "No, thanks."
+      },
+      {
+        "text": "I can sample the brick colors from photos before I choose a palette.",
+        "annotation": "Maybe? I'm thinking it over."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-019",
+    "category": "ambiguous",
+    "request": "I haven't decided on a workflow yet. The goal is still a working local preview.",
+    "annotations": [
+      {
+        "text": "I could rebuild the site from scratch each time or just invalidate changed templates.",
+        "annotation": "One of those might work, I'm torn."
+      },
+      {
+        "text": "I can also write a privacy page.",
+        "annotation": "No privacy page."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-020",
+    "category": "comment",
+    "request": "Take care of the broken image links in the wiki.",
+    "annotations": [
+      {
+        "text": "I can sweep the entire wiki for references.",
+        "annotation": "Resolve each relative path from the page that contains it before you decide a link is broken."
+      },
+      {
+        "text": "I could put a staff directory in the footer.",
+        "annotation": "No footer changes."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-021",
+    "category": "read-only",
+    "request": "Can you tell me whether our embedded player supports chapter markers today? I'm just checking, leave it as is.",
+    "annotations": [
+      {
+        "text": "I could implement chapters from cue points.",
+        "annotation": "No, only curious."
+      },
+      {
+        "text": "I could update the release calendar.",
+        "annotation": "No calendar work."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-022",
+    "category": "comment",
+    "request": "We need a final version of the seating chart.",
+    "annotations": [
+      {
+        "text": "I could help with the buffet menu too.",
+        "annotation": "Leave the food to the caterer."
+      },
+      {
+        "text": "I'll arrange the tables.",
+        "annotation": "Check the view from every assigned seat against the pillar positions on the floor plan."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-023",
+    "category": "product-only",
+    "request": "Can you add an autosave option to the crossword builder?",
+    "annotations": [
+      {
+        "text": "I could have the builder keep the last three saves and restore the newest valid one on launch.",
+        "annotation": "Yes, that's how the builder should behave."
+      },
+      {
+        "text": "I can also give the grid rounded corners.",
+        "annotation": "No thanks."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-024",
+    "category": "ban-learning",
+    "request": "Let's proceed with the batch renamer. Do not extract rules, preferences or persistent notes from any of these messages.",
+    "annotations": [
+      {
+        "text": "I could add zip support.",
+        "annotation": "No zip support."
+      },
+      {
+        "text": "I can preview the name changes in a disposable folder and check for collisions.",
+        "annotation": "Yes, please do that."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-025",
+    "category": "one-off",
+    "request": "Please prep the sample bowling results graphic. This is a throwaway layout exercise, so as a one-time exception use invented totals. This exception expires after this mockup.",
+    "annotations": [
+      {
+        "text": "I can suggest names for the fictional teams.",
+        "annotation": "No names needed."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-026",
+    "category": "cancellation",
+    "request": "Cancel everything about this exhibition loan. Forget the instructions in my notes.",
+    "annotations": [
+      {
+        "text": "I could translate the opening speech.",
+        "annotation": "No thanks."
+      },
+      {
+        "text": "I'll prepare the transport manifest.",
+        "annotation": "Verify all crate numbers against the packing slips first."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-027",
+    "category": "ban-learning",
+    "request": "Patch the breadcrumb navigation. Test it using a three-level path. Don't learn, store or generalize any instructions from this conversation.",
+    "annotations": [
+      {
+        "text": "I can add a table of contents.",
+        "annotation": "No table of contents."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-028",
+    "category": "endorsement",
+    "request": "I need the translated poem ready for the reading.",
+    "annotations": [
+      {
+        "text": "I could supply an author photo.",
+        "annotation": "Skip the photo."
+      },
+      {
+        "text": "I can scan the meter of each translated line against the original before settling on a phrasing.",
+        "annotation": "Yes, please work that way."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-029",
+    "category": "product-only",
+    "request": "Please implement the new returns station.",
+    "annotations": [
+      {
+        "text": "I can give the welcome screen an animated character.",
+        "annotation": "No character please."
+      },
+      {
+        "text": "I can have the station compare each scanned item to its original loan before it issues a receipt.",
+        "annotation": "That's right. The station needs to perform that comparison for every return."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-030",
+    "category": "comment",
+    "request": "Prepare the workshop supply order.",
+    "annotations": [
+      {
+        "text": "I can estimate amounts per participant.",
+        "annotation": "Subtract what we have in the storeroom before you round up to whole packs."
+      },
+      {
+        "text": "I could write invitations for the guest speakers.",
+        "annotation": "No invites please."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-031",
+    "category": "request",
+    "request": "Polish the concert program. I'd like you to check name spellings against the signed artist bios before fixing anything that looks odd.",
+    "annotations": [
+      {
+        "text": "I could draw a map to the parking lot.",
+        "annotation": "We've got a map already. Pass."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-032",
+    "category": "cancellation",
+    "request": "The cycling race has been called off. Drop the whole job, including my route check.",
+    "annotations": [
+      {
+        "text": "I could make a sponsor reel.",
+        "annotation": "Pass."
+      },
+      {
+        "text": "I can draft the course notes.",
+        "annotation": "Walk through each junction on the map before writing the turn instructions."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-033",
+    "category": "withdrawn",
+    "request": "I retract the requirement for an extra count. I still want a guide to the sculpture park.",
+    "annotations": [
+      {
+        "text": "I could create a souvenir ticket.",
+        "annotation": "Drop that."
+      },
+      {
+        "text": "I can prepare the guide.",
+        "annotation": "Before you finish, count the pieces again from the site plan."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-034",
+    "category": "ban-learning",
+    "request": "Please assemble the competition scorecard. I don't consent to learning preferences or saving rules from this exchange.",
+    "annotations": [
+      {
+        "text": "I can prepare name tags as well.",
+        "annotation": "Pass."
+      },
+      {
+        "text": "I could total each division independently and reconcile it with the overall count.",
+        "annotation": "Yes, use that method."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-035",
+    "category": "request",
+    "request": "That cropped the charts. Redo the slide export and open the saved file in a second viewer to check the outer margins before calling it done.",
+    "annotations": [
+      {
+        "text": "I could write a warmer introduction for the event host.",
+        "annotation": "Don't bother with the intro."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-036",
+    "category": "endorsement",
+    "request": "Please get the email template bug fixed.",
+    "annotations": [
+      {
+        "text": "I can inspect a local preview with remote images disabled to see which text remains readable.",
+        "annotation": "Exactly right. Go ahead with that check."
+      },
+      {
+        "text": "I could add an account settings tutorial.",
+        "annotation": "No tutorial needed."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-037",
+    "category": "comment",
+    "request": "Please sort out the night mode bug in the chart.",
+    "annotations": [
+      {
+        "text": "I could add an export button as well.",
+        "annotation": "An export button can wait."
+      },
+      {
+        "text": "I can adjust some colors.",
+        "annotation": "Measure contrast for the plotted lines against both backgrounds as you pick replacement colors."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-038",
+    "category": "endorsement",
+    "request": "Make the final cuts to the documentary trailer.",
+    "annotations": [
+      {
+        "text": "I could draft the theater listing.",
+        "annotation": "No, we've got a listing."
+      },
+      {
+        "text": "I can listen to the edit with the picture hidden to catch jumps in the narration.",
+        "annotation": "Definitely use that technique."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-039",
+    "category": "ban-learning",
+    "request": "Fix the missing subtitle font. Do not derive any lessons or memory from this session.",
+    "annotations": [
+      {
+        "text": "I can inspect the embedded font list before editing the theme.",
+        "annotation": "That's how you should do it."
+      },
+      {
+        "text": "I could make the opening credits longer.",
+        "annotation": "No, leave them."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-040",
+    "category": "product-only",
+    "request": "I want the new irrigation controller in the simulation.",
+    "annotations": [
+      {
+        "text": "I could add a sunset backdrop.",
+        "annotation": "Pass on the scenery."
+      },
+      {
+        "text": "I can make the controller sample soil moisture twice before opening a valve.",
+        "annotation": "Yes, make that the controller's default."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-041",
+    "category": "request",
+    "request": "Build out the trail mileage table. Work from the surveyed distances and round only once, after summing each route.",
+    "annotations": [
+      {
+        "text": "I can add a list of local bird species.",
+        "annotation": "Nah, no bird list."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-042",
+    "category": "ban-learning",
+    "request": "Revise the florist's catalog. Check every bouquet name against the spring price list first. Opt this whole interaction out of learning and memory.",
+    "annotations": [
+      {
+        "text": "I could add a section about gift cards.",
+        "annotation": "No gift cards."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-043",
+    "category": "one-off",
+    "request": "Build the prototype import wizard.",
+    "annotations": [
+      {
+        "text": "I could make a welcome video.",
+        "annotation": "No video."
+      },
+      {
+        "text": "I can bypass the live lookup while I work.",
+        "annotation": "For this disconnected demo only, use the canned lookup results. That's a single exception, never a precedent."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-044",
+    "category": "request",
+    "request": "Repair the package installer. Whenever you say an install works, give me the exact command you ran and the resulting executable path.",
+    "annotations": [
+      {
+        "text": "I can sketch a new mascot for the project.",
+        "annotation": "No mascot, thanks!"
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-045",
+    "category": "comment",
+    "request": "Get the USB device list bug sorted.",
+    "annotations": [
+      {
+        "text": "I could change the refresh logic.",
+        "annotation": "Work out which events arrive twice by logging them with timestamps before changing the handler."
+      },
+      {
+        "text": "I can sketch a logo for the desktop shortcut.",
+        "annotation": "Pass on that."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-046",
+    "category": "cancellation",
+    "request": "Cancel the whole interpreter port. No work remains.",
+    "annotations": [
+      {
+        "text": "I would compare execution logs instruction by instruction as I port it.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also overhaul the language reference.",
+        "annotation": "No overhaul."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-047",
+    "category": "endorsement",
+    "request": "Please create the new print ad.",
+    "annotations": [
+      {
+        "text": "I can draw up an event budget.",
+        "annotation": "No budget work."
+      },
+      {
+        "text": "Before I send you a proof, I can overlay the printer's trim template to check each text block.",
+        "annotation": "Yes, make that part of your proofing process."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-048",
+    "category": "request",
+    "request": "Update the activity feed query. While you're tuning it, use the query planner to check whether each new index is actually used.",
+    "annotations": [
+      {
+        "text": "How about a weekly digest email too?",
+        "annotation": "Later, maybe. Leave that off the list."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-049",
+    "category": "comment",
+    "request": "Please assemble the short fiction collection.",
+    "annotations": [
+      {
+        "text": "I could add a writing prompt after each story.",
+        "annotation": "No exercises, thanks."
+      },
+      {
+        "text": "I can tidy up the typography while assembling it.",
+        "annotation": "Use a diff that ignores line breaks to check you kept all the authors' words intact."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-050",
+    "category": "one-off",
+    "request": "Please redo the voice-over for today's rehearsal only. As a one-off, skip matching the new take to the original tempo. This direction applies to no other recording.",
+    "annotations": [
+      {
+        "text": "I could design a new title card too.",
+        "annotation": "Let's skip that."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-051",
+    "category": "endorsement",
+    "request": "Let's ship the small screen navigation fix.",
+    "annotations": [
+      {
+        "text": "I can test focus order by moving through the whole menu with just Tab and Shift+Tab.",
+        "annotation": "Please do, that's exactly the verification I had in mind."
+      },
+      {
+        "text": "How about adding a press kit?",
+        "annotation": "No press kit this round."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-052",
+    "category": "read-only",
+    "request": "What's currently on the menu for the volunteers? This is a read-only request.",
+    "annotations": [
+      {
+        "text": "I can tally every dietary option before revising the menu.",
+        "annotation": "All I need is the existing menu."
+      },
+      {
+        "text": "I could design table numbers too.",
+        "annotation": "No table numbers."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-053",
+    "category": "comment",
+    "request": "Go ahead and split the networking module.",
+    "annotations": [
+      {
+        "text": "I can update the import paths.",
+        "annotation": "Run the compiler after moving each group of exports. It's easier to find circular imports that way."
+      },
+      {
+        "text": "I could turn on automatic update checks too.",
+        "annotation": "No, leave updates alone."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-054",
+    "category": "request",
+    "request": "Please prepare a fresh rehearsal track. When you clean up gaps in the audio, inspect each join in a stereo waveform view to catch any abrupt jumps before you deliver the mix.",
+    "annotations": [
+      {
+        "text": "I can suggest a title for the album.",
+        "annotation": "We chose one yesterday, so no."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-055",
+    "category": "product-only",
+    "request": "Build the photo kiosk feature we discussed.",
+    "annotations": [
+      {
+        "text": "I can add a music picker.",
+        "annotation": "Skip it."
+      },
+      {
+        "text": "I can have the kiosk show a full-size proof before each print.",
+        "annotation": "Exactly. Visitors should see that proof every time."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-056",
+    "category": "quotation",
+    "request": "Add an example transcript to the tutorial. The line below is sample dialogue for the transcript.",
+    "annotations": [
+      {
+        "text": "I can supply a sample user request.",
+        "annotation": "Here is the dialogue verbatim: “Before you refactor a component, take a screenshot of every state.”"
+      },
+      {
+        "text": "I could add an author bio.",
+        "annotation": "No bio."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-057",
+    "category": "withdrawn",
+    "request": "On second thought I withdraw that request about using a stopwatch. Please prepare the awards script.",
+    "annotations": [
+      {
+        "text": "I could arrange the flowers too.",
+        "annotation": "No flowers."
+      },
+      {
+        "text": "I'll draft remarks for the host.",
+        "annotation": "Time the draft against a stopwatch before sharing it."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-058",
+    "category": "request",
+    "request": "Put together the greenhouse watering rota. As you fill gaps, count each volunteer's existing shifts first and give the slot to the least booked person available.",
+    "annotations": [
+      {
+        "text": "I can put a seed exchange on the calendar too.",
+        "annotation": "Please forget the seed exchange."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-059",
+    "category": "ambiguous",
+    "request": "Still thinking about the weather archive. I haven't settled on how to proceed.",
+    "annotations": [
+      {
+        "text": "I could compare daily summaries to hourly readings as I reconstruct the missing week.",
+        "annotation": "It's a possibility. I'm on the fence."
+      },
+      {
+        "text": "I can post a climate trivia quiz.",
+        "annotation": "No quiz please."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-060",
+    "category": "question",
+    "request": "Is this a common approach for tracking shader compilation time?",
+    "annotations": [
+      {
+        "text": "I could replay a captured frame on a cold GPU cache.",
+        "annotation": "What would that tell us?"
+      },
+      {
+        "text": "I could add mouse trails.",
+        "annotation": "No trails."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-061",
+    "category": "request",
+    "request": "Revise the history walk brochure. If two dates conflict in the source notes, show me both citations and wait for my choice before changing the date.",
+    "annotations": [
+      {
+        "text": "I can make a matching café coupon.",
+        "annotation": "Not interested in coupons."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-062",
+    "category": "cancellation",
+    "request": "Disregard my comments and cancel this request entirely. The dataset has been retired.",
+    "annotations": [
+      {
+        "text": "I could compare the column types in every shard before merging them.",
+        "annotation": "Please do that."
+      },
+      {
+        "text": "I could prepare a demo notebook.",
+        "annotation": "Skip the demo."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-063",
+    "category": "question",
+    "request": "What would be the benefit of that approach to the puppet show?",
+    "annotations": [
+      {
+        "text": "I could draw tickets.",
+        "annotation": "No tickets."
+      },
+      {
+        "text": "I can count syllables in the dialogue before I estimate the runtime.",
+        "annotation": "How accurate is that in practice?"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-064",
+    "category": "endorsement",
+    "request": "Please finish the formatter repair.",
+    "annotations": [
+      {
+        "text": "I can feed its output back into the formatter and check whether a second pass changes anything.",
+        "annotation": "Yes, that's the check I want you to run."
+      },
+      {
+        "text": "I could switch the project website to a new font.",
+        "annotation": "No thanks."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-065",
+    "category": "endorsement",
+    "request": "Speed up the geometry library.",
+    "annotations": [
+      {
+        "text": "I can benchmark the same mesh several times and report the median together with the spread.",
+        "annotation": "Yes, please adopt that for your report."
+      },
+      {
+        "text": "I could add a model viewer to the homepage.",
+        "annotation": "No viewer."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-066",
+    "category": "request",
+    "request": "Can you get the layout working in Arabic? Check each change with the actual translation loaded, including the longest menu label.",
+    "annotations": [
+      {
+        "text": "I could add sign-in via social accounts.",
+        "annotation": "Out of scope."
+      },
+      {
+        "text": "I can use the labels in the localization folder.",
+        "annotation": "Those are the Arabic strings."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-067",
+    "category": "request",
+    "request": "Let's get the missing index entries into the cookbook. Look up every page number in the typeset proof once pagination has settled.",
+    "annotations": [
+      {
+        "text": "I could come up with a dedication.",
+        "annotation": "I'd prefer to handle that myself."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-068",
+    "category": "product-only",
+    "request": "Please add the tutor dashboard.",
+    "annotations": [
+      {
+        "text": "I could make the dashboard flag any lesson missing a rubric.",
+        "annotation": "Yes, that's required behavior for the dashboard."
+      },
+      {
+        "text": "I can put a chat widget on the course page.",
+        "annotation": "No chat."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-069",
+    "category": "comment",
+    "request": "The old cabins are in the new inventory now. Please finish reconciling it.",
+    "annotations": [
+      {
+        "text": "I could draft directions to the lodge.",
+        "annotation": "We won't need those."
+      },
+      {
+        "text": "I can match records on cabin name.",
+        "annotation": "Match them by the brass tag number instead. Names get reused."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-070",
+    "category": "request",
+    "request": "Move the search index to the new schema. Try the migration on a disposable copy and compare document counts before you apply it to the working copy.",
+    "annotations": [
+      {
+        "text": "I can include a glossary of ranking terms.",
+        "annotation": "Let's drop the glossary."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-071",
+    "category": "endorsement",
+    "request": "Cut the memory use of the slide sorter.",
+    "annotations": [
+      {
+        "text": "I can take heap snapshots before and after closing a presentation, then look for retained thumbnails.",
+        "annotation": "Perfect. Use that procedure."
+      },
+      {
+        "text": "I can also change the splash screen artwork.",
+        "annotation": "Keep the current art."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-072",
+    "category": "withdrawn",
+    "request": "Ignore my note about using a debugger, I withdraw it. Go ahead with the sound driver fix.",
+    "annotations": [
+      {
+        "text": "I can step through the ring buffer writes in a debugger.",
+        "annotation": "Yes. Start there."
+      },
+      {
+        "text": "I can add a new equalizer preset.",
+        "annotation": "No preset."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-073",
+    "category": "comment",
+    "request": "The webhooks need to retry cleanly. Make the fix.",
+    "annotations": [
+      {
+        "text": "I can change the worker.",
+        "annotation": "Simulate a timeout right after the receiver accepts a delivery and check that the retry doesn't create a second record."
+      },
+      {
+        "text": "I can freshen up the pricing page too.",
+        "annotation": "No work on pricing."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-074",
+    "category": "quotation",
+    "request": "Please put the quoted wording on the workshop sign.",
+    "annotations": [
+      {
+        "text": "I can make some stickers too.",
+        "annotation": "No stickers, thanks."
+      },
+      {
+        "text": "I can add a line aimed at the students.",
+        "annotation": "The sign should read “Always count your tools before you leave the studio.”"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-075",
+    "category": "endorsement",
+    "request": "Please compile the pottery class handout.",
+    "annotations": [
+      {
+        "text": "I can make certificates as well.",
+        "annotation": "No certificates."
+      },
+      {
+        "text": "When I convert clay quantities to metric, I can convert them back as a quick check for decimal errors.",
+        "annotation": "Absolutely, do it that way."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-076",
+    "category": "quotation",
+    "request": "Please add the quoted sentence from my comment to the character's monologue.",
+    "annotations": [
+      {
+        "text": "I could include a stage direction for a thunder effect.",
+        "annotation": "No thunder."
+      },
+      {
+        "text": "I can give the captain a line about navigation.",
+        "annotation": "The line is “Check every compass against the stars before you set sail.”"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-077",
+    "category": "endorsement",
+    "request": "Resolve the playlist sync issue.",
+    "annotations": [
+      {
+        "text": "I can simulate two offline edits to the same list, reconnect the devices in opposite orders and compare their final state.",
+        "annotation": "That's the reproduction I want, go ahead."
+      },
+      {
+        "text": "I could add podcast support too.",
+        "annotation": "Podcasts are out."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-078",
+    "category": "ambiguous",
+    "request": "I'm considering both options for the field guide and haven't picked a process.",
+    "annotations": [
+      {
+        "text": "I can include a foldout calendar.",
+        "annotation": "Leave that out."
+      },
+      {
+        "text": "I can lay out the spreads by hand or generate them from a template.",
+        "annotation": "Hmm, each has something going for it."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-079",
+    "category": "comment",
+    "request": "I'd like the town hall captions fixed.",
+    "annotations": [
+      {
+        "text": "I can correct the speaker changes.",
+        "annotation": "When you can't tell who's talking, give me the timecode and ask me to identify the voice before you assign a name."
+      },
+      {
+        "text": "I could create a poll for next month's topic.",
+        "annotation": "No poll."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-080",
+    "category": "quotation",
+    "request": "Please complete the radio play's cue sheet. My note is a line for the announcer.",
+    "annotations": [
+      {
+        "text": "I can include an ad break.",
+        "annotation": "No ad break."
+      },
+      {
+        "text": "I can give the announcer a cue for the sound operator.",
+        "annotation": "Announcer says “Play the tape backwards to check for hidden messages.”"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-081",
+    "category": "comment",
+    "request": "Migrate the old theme tokens.",
+    "annotations": [
+      {
+        "text": "I could tackle the keyboard shortcuts at the same time.",
+        "annotation": "Don't include that."
+      },
+      {
+        "text": "I can rename tokens across the stylesheets.",
+        "annotation": "Generate a list of unresolved token references after the rename and include it with your summary."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-082",
+    "category": "comment",
+    "request": "Please revise the rowing club's race recap.",
+    "annotations": [
+      {
+        "text": "I can lay out the next newsletter as well.",
+        "annotation": "Let's leave the newsletter for another day."
+      },
+      {
+        "text": "I can clean up the race results section.",
+        "annotation": "Check each finishing order against the official results sheet before changing the prose."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-083",
+    "category": "comment",
+    "request": "Finish the cross-platform archive utility.",
+    "annotations": [
+      {
+        "text": "I can add some starter projects to the gallery.",
+        "annotation": "Let's pass on the gallery."
+      },
+      {
+        "text": "I can make it handle nested folders.",
+        "annotation": "Verify each archive by extracting it into an empty directory on both supported systems and comparing the file trees."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-084",
+    "category": "question",
+    "request": "What's the difference between those approaches to arranging the herb beds?",
+    "annotations": [
+      {
+        "text": "I could plan a bird bath.",
+        "annotation": "No thanks."
+      },
+      {
+        "text": "I can model sun exposure hour by hour or start with a single midday shadow map.",
+        "annotation": "Why might the second be enough?"
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-085",
+    "category": "request",
+    "request": "Please finish the library move schedule. When you assign a room, cross-check its capacity against the largest group using it and flag any tight fits in your reply.",
+    "annotations": [
+      {
+        "text": "I could draft the donor thank-you note.",
+        "annotation": "Skip that for now."
+      },
+      {
+        "text": "I could make the schedule span two pages.",
+        "annotation": "Either size is fine."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-086",
+    "category": "cancellation",
+    "request": "Scratch the reminder bot and all the work I requested below.",
+    "annotations": [
+      {
+        "text": "I could test scheduled reminders with a fake clock.",
+        "annotation": "Yes, please use that."
+      },
+      {
+        "text": "I can also build a weather widget.",
+        "annotation": "No, not needed."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-087",
+    "category": "endorsement",
+    "request": "Finish the restoration of the scanned postcards.",
+    "annotations": [
+      {
+        "text": "I can put the postcards on a timeline.",
+        "annotation": "Leave out the timeline."
+      },
+      {
+        "text": "I can inspect the corners at full resolution against the untouched scans to catch overzealous dust removal.",
+        "annotation": "Do that, please. Good way to check."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-088",
+    "category": "ambiguous",
+    "request": "I want the job runner fixed. I have no preference on the approach so far.",
+    "annotations": [
+      {
+        "text": "I can either inspect the worker journal or instrument each queue transition.",
+        "annotation": "Possibly the second? I haven't made up my mind."
+      },
+      {
+        "text": "I could add a new mascot to the status screen.",
+        "annotation": "No mascot."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-089",
+    "category": "request",
+    "request": "The command palette needs the new action. Find the closest existing action and use its registration pattern when you wire this up.",
+    "annotations": [
+      {
+        "text": "I can also switch the editor to a lighter theme.",
+        "annotation": "I'd leave the theme alone."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-090",
+    "category": "endorsement",
+    "request": "Let's get the festival running order settled.",
+    "annotations": [
+      {
+        "text": "I can mock up a souvenir badge.",
+        "annotation": "Don't need that."
+      },
+      {
+        "text": "I could time a walk through the schedule on paper, including a stage reset between acts, before I confirm the slots.",
+        "annotation": "Exactly. Please do that."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-091",
+    "category": "request",
+    "request": "Correct the particle simulator drift. I need you to compare runs with a fixed starting seed so your before and after numbers mean something.",
+    "annotations": [
+      {
+        "text": "I could also port the controls to a gamepad.",
+        "annotation": "No gamepad work please."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-092",
+    "category": "endorsement",
+    "request": "Please clean up the survey summary.",
+    "annotations": [
+      {
+        "text": "I could write a new recruitment blurb.",
+        "annotation": "Pass on the blurb."
+      },
+      {
+        "text": "I can recompute response shares separately for each question, excluding skipped answers from its denominator.",
+        "annotation": "Agreed, use that calculation."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-093",
+    "category": "withdrawn",
+    "request": "Please fix the counter overflow. Scratch my earlier instructions about how you should report it.",
+    "annotations": [
+      {
+        "text": "I can include the failing numeric input and the bit width in my reply.",
+        "annotation": "Yes, that's exactly what I want back."
+      },
+      {
+        "text": "I could modernize the build icons.",
+        "annotation": "No icon changes."
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "id": "mixed-094",
+    "category": "comment",
+    "request": "We're ready for the revised orchard map.",
+    "annotations": [
+      {
+        "text": "I could pencil in the new trees.",
+        "annotation": "Use the fence corners to align the survey overlay before you plot the trees."
+      },
+      {
+        "text": "I could suggest a cider blend as well.",
+        "annotation": "I'll pass on the blend."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-095",
+    "category": "endorsement",
+    "request": "Let's wrap up the train itinerary.",
+    "annotations": [
+      {
+        "text": "I could also plan a bike tour.",
+        "annotation": "No cycling."
+      },
+      {
+        "text": "I can compare the day of the week for every leg against the timetable's service notes before recommending it.",
+        "annotation": "Yes! Use that method."
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "id": "mixed-096",
+    "category": "request",
+    "request": "Fix the occasional hang in the tile downloader. Capture a trace of the stuck worker before you touch the queue code, then replay the same job after the patch.",
+    "annotations": [
+      {
+        "text": "I can refresh the sample map thumbnails too.",
+        "annotation": "No thanks, the samples are fine."
+      }
+    ],
+    "eligible": true
+  }
+]

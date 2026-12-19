@@ -21,7 +21,7 @@ const inputs = new Set([
   "independent","bound","uncontested","unchanged","unmatched","uncorrected","objection","initial",
   "proposal","standalone","nonlocal","distinct","observable","candidate","inactive","unobservable"
 ])
-export function compile(definitions: Definition[]) {
+export function compile(definitions: Definition[], allowedInputs: ReadonlySet<string> = inputs) {
   const questions = new Map<string, Question>()
   const views = new Map<string,string>()
   const dependencies = new Map<string,string[]>()
@@ -32,7 +32,7 @@ export function compile(definitions: Definition[]) {
       if (typeof test==="string") {
         const ref = test.replace(/^(?:no|maybe|possible|unconfirmed)-/,"")
         if (ids.has(ref)) refs.add(ref)
-        else if (!inputs.has(test)) throw Error("Unknown or forward observation "+test+" in "+id)
+        else if (!allowedInputs.has(test)) throw Error("Unknown or forward observation "+test+" in "+id)
         return {signal:test}
       }
       if (test && typeof test==="object" && Object.keys(test).length===1) {

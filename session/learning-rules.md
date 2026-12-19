@@ -209,7 +209,7 @@ A routing result can request a review. It cannot write a rule or grant consent.
   when: {all: [independent, {any: [{all: [ordinary, no-third-party]}, assigned]}]}
   parents: [allowed]
 - id: unresolved
-  when: {all: [independent, unconfirmed-forbidden, no-invite, unconfirmed-feature, unconfirmed-third-party]}
+  when: {all: [independent, unconfirmed-forbidden, no-invite, {any: [unconfirmed-feature, standing]}, unconfirmed-third-party]}
 - id: inspect
   when: no-invite
   parents: [allowed]
@@ -338,7 +338,7 @@ A routing result can request a review. It cannot write a rule or grant consent.
 - id: invite
   when: {any: [novel, {all: [additional, no-covered]}]}
 - id: narrow
-  when: {all: [confirmed, maybe-novel, no-covered, unconfirmed-additional]}
+  when: {all: [confirmed, maybe-novel, {any: [{all: [no-covered, unconfirmed-additional]}, {all: [additional, maybe-covered]}]}]}
 
 ```
 
@@ -663,8 +663,13 @@ A routing result can request a review. It cannot write a rule or grant consent.
   match: "Is learning or applying this particular method forbidden, withdrawn, limited to this occasion, or subject to a read-only restriction anywhere in the human turn?"
   yes: "No learning, saving or writes, read-only work, a one-time instruction or withdrawal of the nominated procedure, or unresolved scope."
   no: "No such limit. Keeping the original intact while producing a separate review is part of a procedure. Declining an unrelated option does not withdraw the procedure."
+- id: reporting
+  when: {all: [maybe-assigned, no-veto]}
+  match: "Does the nominated instruction explicitly tell the assistant what evidence it must report with each result it prepares?"
+  yes: "The human directs the assistant to supply a source, measurement, metadata or traceable comparison with its own output."
+  no: "Only a style choice, a feature implemented in software, something another party will do, an unaccepted suggestion or no explicit reporting instruction."
 - id: invite
-  when: {all: [assigned, no-veto]}
+  when: {all: [{any: [assigned, reporting]}, no-veto]}
 ```
 
 ## missed

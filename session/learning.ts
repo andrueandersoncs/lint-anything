@@ -3,7 +3,7 @@ import { hold, withCache } from "../timeline/private-cache.ts"
 import { trace, eventFields } from "../timeline/trace.ts"
 import type { Database } from "bun:sqlite"
 import { sessionRecurrence } from "../timeline/sessions.ts"
-import { allowField, nominate, type Slot } from "./refinements.ts"
+import { allowField, nominate, vetoTurn, type Slot } from "./refinements.ts"
 import { proposals, proposal, today } from "./learning-store.ts"
 import { annotationNotice, safeText, screened, turnLimitQuestions, turnLimitState, usableContext } from "./privacy.ts"
 import { hash, validate } from "./rules.ts"
@@ -82,8 +82,8 @@ function passageState(passages: Passage[]) {
     annotationNotice(passages.find(p => p.annotations)?.annotations) + "\n" + JSON.stringify({ passages })
 }
 
-async function separatePractice(passages: Passage[], ask: Ask, product: boolean) {
-  const result = await route("mixed", ask, {turn:passageState(passages)}, [product ? "product" : "ordinary"])
+async function separatePractice(passages: Passage[], ask: Ask, product: boolean, standing:boolean) {
+  const result = await route("mixed", ask, {turn:passageState(passages)}, [product ? "product" : "ordinary", ...(standing ? ["standing"] : [])])
   if ((result.score("forbidden") ?? 1) > .2) return result.has("unresolved") ? "uncertain" : "restricted"
   if (result.has("invite")) return "invite"
   if (!result.has("inspect")) return result.has("unresolved") ? "unresolved" : "none"
@@ -146,7 +146,9 @@ async function classify(events: Event[], ask: Ask, live = false, mixed = false) 
   }, observations)
   if (live && !decision.has("keep")) return
   const { score, has } = decision
-  return { text, annotations, prior, state, has, feedback:score("feedback"), excluded:score("excluded"),
+  let veto:Promise<boolean> | undefined
+  const turnVeto = (fields:Passage[]) => veto ??= vetoTurn(fields, ask)
+  return { text, annotations, prior, state, has, turnVeto, feedback:score("feedback"), excluded:score("excluded"),
     standing: score("explicit-standing") ?? score("standing"), repeated:score("repeated"), revision:score("revision"),
     practice:score("practice"), restriction:score("restriction"), multiple:score("multiple"), product:score("product"),
     adjudicated:has("confirmed") }
@@ -301,6 +303,7 @@ async function reconsider(latest:Event,branch:Slot|"miss",ask:Ask) {
 async function offer(result: Classification, session: string, choices: Subject[], ask: Ask, prompt?: string,
   disputed: string[] = [], passages?: Passage[], focus?: Passage, recoveredField?: number) {
   const { text, prior, annotations } = result
+  if (!disputed.length && passages && passages.length>1 && await result.turnVeto(passages)) return
   const covered = choices.filter(s => s.active || s.closed || s.supported)
   if (!disputed.length && covered.length &&
       !await novelPractice(focus?.text ?? text, covered.map(s => s.principle), ask, focus?.annotations ?? annotations, recoveredField!==undefined)) return
@@ -452,7 +455,7 @@ export async function learn(events: Event[], session: string, rules: Rule[], pro
   // score. Recheck permission and the surviving method separately before
   // inviting extraction. Do not bypass an existing correction or dispute.
   if (mixed && (uncertainLimit && (result.revision ?? 1) <= .2 || result.has("separate"))) {
-    const decision = product && (result.practice ?? 0) <= .2 ? "none" : await separatePractice(mixed, ask, product)
+    const decision = product && (result.practice ?? 0) <= .2 ? "none" : await separatePractice(mixed, ask, product, (result.standing ?? 0)>=.8)
     trace("learning", { family: "session", action: "Mixed request", decision })
     if (decision === "restricted") return { restricted: true }
     // A second opinion can resolve uncertainty only. A confirmed limit,
@@ -497,6 +500,12 @@ export async function learn(events: Event[], session: string, rules: Rule[], pro
       }
     }
     if (decision==="unresolved") return reconsiderMiss()
+    // A whole-turn invitation can stall at novelty. An independently
+    // confirmed method may still be new when checked on its own.
+    if (decision==="invite" && !limited && !weak && (result.revision ?? 1)<=.2) {
+      const guidance = await recover(result,mixed,session,rules,ask,prompt)
+      if (guidance) return {guidance,invitation:"recovery",signal:"practice-invited"}
+    }
     return { restricted }
   }
   if (limited) return { restricted }

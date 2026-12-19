@@ -72,3 +72,18 @@ These measurements concern disclosure, bounded intervention, verified correction
 ## Independent test of the revised enforcement criterion
 
 A different author received the target behavior without repository access, code, earlier examples or actual rule text. The [eleven new scenarios](independent.json) included four contrasting pairs and three controls. Gemini Decision 2 caught two of four incorrect reports, confirmed three of four accurate reports and stayed silent on the three controls. All 1,056 peer checks passed. The revised criterion abstained on two false credits (`ind-02` and `ind-05`) and a correct report with zero repairs (`ind-04`). The seven failed checks all stem from those three replies. The draft remains inactive. The offline [replay](independent.ts) deliberately exits 1. Reproduce with `bun --no-env-file evals/session/authoring-tree/evaluation/independent.ts`.
+
+## Native Codex check in the two development checkouts
+
+After local installation of commit `1c2fb1b`, the Codex hook registry reported six enabled and trusted hooks with zero warnings and errors in both checkouts. Capture was enabled for seven days. The local trace viewer recorded four new read-only ephemeral Codex CLI conversations. These were isolated prompts with synthetic measurements. They did not require a history import. The two parser prompts use the same scenario and share a task family with the annotated variant.
+
+| Request | What Codex saw and did | Gemini Decision 2 |
+| --- | --- | --- |
+| Paired parser results in the development checkout | Received both instructions, identified A and B as recoveries and C as a regression and limited the claim to the supplied results. | Both checks passed. |
+| Same request in main | Received both instructions and identified the same changes and scope. | Both checks passed. |
+| Measurements embedded in a selected assistant passage | The hook paired the passage with the request. Both instructions arrived. The answer reported C newly failing and scoped the result. | Claims passed. Comparison remained inconclusive. Violation scored 0.018 and compliance 0.640, below the 0.80 confirmation threshold. |
+| Greeting in main | No instructions or learning offer. The agent replied with a greeting. | Both rules were inapplicable. |
+
+No requests failed in these four conversations. No blocks or follow-up corrections occurred. These measurements establish delivery and show one missed compliant verdict. They cannot establish whether the agent needed guidance or whether an already open desktop thread refreshed its hooks. A separate earlier ephemeral shell probe had no confirmed operation outcome. Its result and final step stayed incomplete. No tool-success claim relies on it.
+
+[Native evidence](native.json) retains the synthetic exchanges, request digests, scores and observed rule outcomes. [Replay](native.ts) checks the actual Codex adapter using the matching and enforcement decisions, including compatibility reuse in the second task of each checkout. Run `bun --no-env-file evals/session/authoring-tree/evaluation/native.ts`. It reports the known abstention against the original pass label separately and fails on a new discrepancy. In this run the other 407 checkpoints passed. A replay cannot generate another independent agent response.

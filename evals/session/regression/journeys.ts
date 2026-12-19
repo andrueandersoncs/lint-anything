@@ -153,7 +153,8 @@ type Value = boolean | string | number
 export type Check = { key: string; expected: Value; actual: Value; input?: string }
 
 export async function exercise(rules: Rule[], journeys: Journey[], ask: Ask, model: string,
-  normalized = false): Promise<Check[]> {
+  normalized = false, host: "claude" | "codex" = "claude",
+  installedReviews?: Map<string, number[]>): Promise<Check[]> {
   const versions = validate(rules)
   const rows: Check[] = []
   const strict: Ask = async (state, questions) => {
@@ -170,8 +171,8 @@ export async function exercise(rules: Rule[], journeys: Journey[], ask: Ask, mod
     const state = empty()
     const session = hash(id)
     const incremental = {model, matches:new Map<string,number>()}
-    const router = withCompatibility(strict, model, new Map())
-    await reviewCompatibility(rules, router)
+    const router = withCompatibility(strict, model, installedReviews ?? new Map())
+    if (!installedReviews) await reviewCompatibility(rules, router)
     const pending = new Map<string, number>()
     const identity = (o: Observation) => JSON.stringify([o.session,o.rule,o.version,o.opportunity])
     let followUp = false
@@ -183,7 +184,7 @@ export async function exercise(rules: Rule[], journeys: Journey[], ask: Ask, mod
         incremental.matches.clear()
       }
       advance(state, event)
-      const hook = {event, host:"claude" as const, session, followUp:event.kind === "stop" && followUp}
+      const hook = {event, host, session, followUp:event.kind === "stop" && followUp}
       const {reply, observations, decisions} = await assess(hook,
         {session, id:eventId, prior:[], revision:i+1, state}, rules, router, model, incremental)
       const output = respond(hook, reply) as {decision?:string; reason?:string; hookSpecificOutput?:{

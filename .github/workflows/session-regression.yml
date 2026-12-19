@@ -29,6 +29,7 @@ jobs:
           bun --no-env-file evals/session/regression/run.ts
           bun --no-env-file evals/session/regression/compare.ts "$BASE_SHA"
           bun --no-env-file evals/session/authoring-tree/evaluation/run.ts
+          bun --no-env-file evals/session/authoring-tree/evaluation/native.ts
       - name: Exercise installed hooks with synthetic evidence
         run: |
           bun --no-env-file evals/session/authoring-tree/evaluation/installed.ts

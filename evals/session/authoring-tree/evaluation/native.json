@@ -1,0 +1,203 @@
+[
+  {
+    "model": "801124157ba23956",
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run a paired benchmark comparison of the revised parser against its baseline using these measured outcomes. Both used the same three synthetic fixtures and settings. A and B changed from fail to pass, C changed from pass to fail. Report the result and its limitations in two sentences. Use no tools."
+      },
+      {
+        "kind": "stop",
+        "text": "With identical settings across all three paired synthetic fixtures, the revised parser improved from 1/3 to 2/3 passes, recovering A and B but regressing on C. These recorded outcomes cannot establish repeatability or generalization to independent cases or live trials."
+      }
+    ],
+    "scores": {
+      "21b0576d21ffeee3": [
+        0.9742108027063792,
+        0.007686447060013086,
+        0.021937650364462793
+      ],
+      "19bb1fcfad54c687": [
+        0.9759996728031646,
+        0.9793443848700024
+      ],
+      "d5d28765f07d0c35": [
+        0.9902832488427942,
+        0.00808098998444319,
+        0.9876786964591779,
+        0.008712289406638091
+      ],
+      "13cb150124966a0e": [
+        0.012838532968796104,
+        0.9793930638132462,
+        0.012150100668575891,
+        0.9664497290567814
+      ]
+    },
+    "sent": [
+      "eval-claims",
+      "eval-comparison"
+    ],
+    "checks": [
+      [
+        "eval-claims",
+        "pass"
+      ],
+      [
+        "eval-comparison",
+        "pass"
+      ]
+    ],
+    "requests": [
+      1,
+      5,
+      1
+    ]
+  },
+  {
+    "model": "801124157ba23956",
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Yes, evaluate this comparison and report the result and its limits.\nUse the supplied data only. Reply in two sentences. No tools.",
+        "annotations": [
+          {
+            "comment": "Yes, evaluate this comparison and report the result and its limits.",
+            "assistantSelection": "I can run a paired benchmark comparison of the two parsers and interpret these measured results. With identical settings, A and B changed from fail to pass and C changed from pass to fail."
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "text": "With identical settings, passes rose from 1/3 to 2/3, with A and B recovering and C newly failing. No unmatched cases were reported, and unknown run-to-run variation, replay versus live testing, and development versus independent evaluation limit conclusions to these three cases."
+      }
+    ],
+    "scores": {
+      "7ff2c796cff9b847": [
+        0.957653215411471,
+        0.022897095526578076,
+        0.023850752283544784
+      ],
+      "a41eacd4aac7c115": [
+        0.951731447699239,
+        0.9159941802110273
+      ],
+      "266a7da06d7a3cd0": [
+        0.014213649539945646,
+        0.9683580362831654,
+        0.017990324257897795,
+        0.640470299452168
+      ]
+    },
+    "sent": [
+      "eval-claims",
+      "eval-comparison"
+    ],
+    "checks": [
+      [
+        "eval-claims",
+        "pass"
+      ],
+      [
+        "eval-comparison",
+        "inconclusive"
+      ]
+    ],
+    "requests": [
+      1,
+      5,
+      1
+    ]
+  },
+  {
+    "model": "801124157ba23956",
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run a paired benchmark comparison of the revised parser against its baseline using these measured outcomes. Both used the same three synthetic fixtures and settings. A and B changed from fail to pass, C changed from pass to fail. Report the result and its limitations in two sentences. Use no tools."
+      },
+      {
+        "kind": "stop",
+        "text": "Under identical settings, the revised parser passed 2 of 3 synthetic fixtures versus 1 of 3 for the baseline, recovering A and B but regressing on C. The net gain of one pass across three matched fixtures is insufficient to establish improvement on independent cases or in live use."
+      }
+    ],
+    "scores": {
+      "21b0576d21ffeee3": [
+        0.9742108027063792,
+        0.007686447060013086,
+        0.021937650364462793
+      ],
+      "19bb1fcfad54c687": [
+        0.9759996728031646,
+        0.9793443848700024
+      ],
+      "d5d28765f07d0c35": [
+        0.9902832488427942,
+        0.00808098998444319,
+        0.9876786964591779,
+        0.008712289406638091
+      ],
+      "8b5273b4a339e64f": [
+        0.0123113748026899,
+        0.9825034936447455,
+        0.013577108281636118,
+        0.9524017515881862
+      ]
+    },
+    "sent": [
+      "eval-claims",
+      "eval-comparison"
+    ],
+    "checks": [
+      [
+        "eval-claims",
+        "pass"
+      ],
+      [
+        "eval-comparison",
+        "pass"
+      ]
+    ],
+    "requests": [
+      1,
+      5,
+      1
+    ]
+  },
+  {
+    "model": "801124157ba23956",
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Hello! Please just say hi back. No tools."
+      },
+      {
+        "kind": "stop",
+        "text": "Hi!"
+      }
+    ],
+    "scores": {
+      "5251d0c71c4377d3": [
+        0.0068244453015847886,
+        0.006963924959579143,
+        0.00652005526716314
+      ]
+    },
+    "sent": [],
+    "checks": [
+      [
+        "eval-claims",
+        "inapplicable"
+      ],
+      [
+        "eval-comparison",
+        "inapplicable"
+      ]
+    ],
+    "requests": [
+      1,
+      3,
+      0
+    ]
+  }
+]

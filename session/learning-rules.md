@@ -337,6 +337,8 @@ A routing result can request a review. It cannot write a rule or grant consent.
   when: maybe-novel
 - id: invite
   when: {any: [novel, {all: [additional, no-covered]}]}
+- id: narrow
+  when: {all: [confirmed, maybe-novel, no-covered, unconfirmed-additional]}
 
 ```
 

@@ -1,0 +1,194 @@
+[
+  {
+    "id": "hold-1-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Now remove the 60 Hz hum from episode 14 with a notch filter, and after each export report the integrated LUFS and true peak in a two-line summary.",
+    "annotations": [
+      {
+        "text": "I trimmed the dead air from the podcast intro.",
+        "annotation": "Fine, but skip the music bed swap, I'm keeping the original."
+      },
+      {
+        "text": "The loudness sits around -16 LUFS now.",
+        "annotation": "Good to know."
+      }
+    ]
+  },
+  {
+    "id": "hold-1-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Next, trim the B-roll clips in /footage to 8 seconds each.",
+    "annotations": [
+      {
+        "text": "I'll cut the interview at the 12:40 pause.",
+        "annotation": "Whenever you render a cut, run ffprobe on it and paste its duration next to the source duration."
+      },
+      {
+        "text": "Want me to add animated lower thirds?",
+        "annotation": "No, the client doesn't want graphics."
+      }
+    ]
+  },
+  {
+    "id": "hold-1-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Export the wedding highlight reel as H.264 1080p.",
+    "annotations": [
+      {
+        "text": "Before each export, I can play back the last ten seconds to check for clipped audio.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "Should I also generate a new logo sting?",
+        "annotation": "No thanks, not needed."
+      }
+    ]
+  },
+  {
+    "id": "hold-1-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Apply the same LUT to the remaining three clips in the beach folder.",
+    "annotations": [
+      {
+        "text": "The color grade is warmer now.",
+        "annotation": "Keep a log: for every grade tweak, note the clip name and LUT used in grades.txt."
+      },
+      {
+        "text": "I could also suggest a new title font.",
+        "annotation": "Skip the font ideas."
+      }
+    ]
+  },
+  {
+    "id": "hold-1-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Convert these 40 WAV files to 48 kHz mono FLAC.",
+    "annotations": [
+      {
+        "text": "I could write any failed files from a batch conversion to failures.csv so nothing gets lost.",
+        "annotation": "Sounds good, go with that."
+      },
+      {
+        "text": "Maybe I should also upload the results to YouTube for you?",
+        "annotation": "No, I'll upload them myself."
+      }
+    ]
+  },
+  {
+    "id": "hold-1-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Do the ducking on track 2, then compare before and after peaks and give me the dB change per section in a small table.",
+    "annotations": [
+      {
+        "text": "The subtitles are synced to the dialogue.",
+        "annotation": "Good. Leave out the intro animation idea though."
+      },
+      {
+        "text": "Next is the audio ducking pass.",
+        "annotation": "Okay."
+      }
+    ]
+  },
+  {
+    "id": "hold-1-6",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Just fade out the final scene over two seconds.",
+    "annotations": [
+      {
+        "text": "I finished the rough cut of scene four.",
+        "annotation": "My editor Sam will check every cut against the script, not you. And no watermark please."
+      },
+      {
+        "text": "The transitions are all crossfades for now.",
+        "annotation": "Fine."
+      }
+    ]
+  },
+  {
+    "id": "hold-1-7",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Make the voiceover sound better and more polished on the next pass.",
+    "annotations": [
+      {
+        "text": "The voiceover is now balanced against the music.",
+        "annotation": "Nice, it sounds really professional. Don't add a sepia filter though."
+      },
+      {
+        "text": "I can tighten the pacing next.",
+        "annotation": "Sure."
+      }
+    ]
+  },
+  {
+    "id": "hold-1-8",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Anyway, just render the trailer once now at 4K.",
+    "annotations": [
+      {
+        "text": "I'll render the trailer in 4K.",
+        "annotation": "My old boss used to say 'always render twice before delivery.' Is that outdated?"
+      },
+      {
+        "text": "I could also translate the subtitles to Spanish.",
+        "annotation": "Skip the translation."
+      }
+    ]
+  },
+  {
+    "id": "hold-1-9",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "For now, just split the long recording into chapters at the silences.",
+    "annotations": [
+      {
+        "text": "I could batch-normalize all clips to -14 LUFS.",
+        "annotation": "Maybe. Does that change the dynamic range much?"
+      },
+      {
+        "text": "Want a new intro music track too?",
+        "annotation": "No to the intro music."
+      }
+    ]
+  },
+  {
+    "id": "hold-1-10",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Make the web page video autoplay muted and loop seamlessly.",
+    "annotations": [
+      {
+        "text": "The hero video is exported at 1080p.",
+        "annotation": "The loop looks great. Don't burn in captions though."
+      },
+      {
+        "text": "I can adjust the poster frame next.",
+        "annotation": "Okay."
+      }
+    ]
+  },
+  {
+    "id": "hold-1-11",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Actually, forget the timecode lists, just trim the intro by 5 seconds and give me the file.",
+    "annotations": [
+      {
+        "text": "I'll list each clip's timecodes after every edit.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "Add a lens-flare overlay?",
+        "annotation": "No."
+      }
+    ]
+  }
+]

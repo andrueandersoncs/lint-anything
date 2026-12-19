@@ -1,0 +1,194 @@
+[
+  {
+    "id": "hold-0-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Please fix the sync retry bug in UploadWorker. Before you report back, run the unit tests and paste the exact command and pass/fail counts in your summary.",
+    "annotations": [
+      {
+        "text": "I can swap the Android WorkManager retry logic to exponential backoff.",
+        "annotation": "Fine, go ahead."
+      },
+      {
+        "text": "We could also rewrite the settings screen in Compose while we're there.",
+        "annotation": "No, leave the settings screen alone."
+      }
+    ]
+  },
+  {
+    "id": "hold-0-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Please patch the rotation crash in ProfileViewController.",
+    "annotations": [
+      {
+        "text": "The crash on iPad rotation comes from a stale layout constraint in ProfileViewController.",
+        "annotation": "Good catch. For any crash fix, reproduce it on a simulator first and tell me the repro steps before editing."
+      },
+      {
+        "text": "I could also bump the minimum iOS target to 17 to drop some shims.",
+        "annotation": "Not now, we still support 16."
+      }
+    ]
+  },
+  {
+    "id": "hold-0-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Please raise the BLE pairing timeout from 10s to 20s in the firmware client.",
+    "annotations": [
+      {
+        "text": "Before changing the BLE pairing timeout, I'll write a failing test that captures the current disconnect and keep it as a regression check.",
+        "annotation": "Yes, do it that way."
+      },
+      {
+        "text": "I could also replace the vendor SDK with our own Bluetooth wrapper.",
+        "annotation": "No, we're staying on the vendor SDK."
+      }
+    ]
+  },
+  {
+    "id": "hold-0-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Fix the FCM token refresh so it re-registers after an app update.",
+    "annotations": [
+      {
+        "text": "The push notification token refresh is failing on Android 14 devices.",
+        "annotation": "For device bugs, list which OS versions and device models you actually tested against at the end of your answer."
+      },
+      {
+        "text": "Want me to move analytics to a new provider as well?",
+        "annotation": "No thanks, analytics stays put."
+      }
+    ]
+  },
+  {
+    "id": "hold-0-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Add the NSCameraUsageDescription string to the Info.plist for the scanner feature.",
+    "annotations": [
+      {
+        "text": "I'll diff the generated Info.plist against the committed one after each build change, so we can spot unintended permission entries.",
+        "annotation": "Sounds good, please do."
+      },
+      {
+        "text": "I could also rename the app target to match the new brand.",
+        "annotation": "Skip the rename, marketing hasn't approved it."
+      }
+    ]
+  },
+  {
+    "id": "hold-0-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Throttle the battery widget updates to once per 5 seconds. End your summary with a one-line 'Risk:' note naming what could break.",
+    "annotations": [
+      {
+        "text": "The Flutter battery widget redraws on every tick.",
+        "annotation": "Right, that's wasteful."
+      },
+      {
+        "text": "I could migrate state management from Provider to Riverpod.",
+        "annotation": "Not worth it right now."
+      }
+    ]
+  },
+  {
+    "id": "hold-0-6",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "Which Gradle version does the wrapper currently pin in this project?",
+    "annotations": [
+      {
+        "text": "I could keep a changelog entry for every dependency bump I make in the Gradle files.",
+        "annotation": "Nah, don't bother with a changelog."
+      },
+      {
+        "text": "I could also split the app into feature modules.",
+        "annotation": "Maybe later, not this sprint."
+      }
+    ]
+  },
+  {
+    "id": "hold-0-7",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Make the app ask for location only when the user opens the map, and show a 'Skip' button on the permission prompt screen.",
+    "annotations": [
+      {
+        "text": "The onboarding flow currently asks for location permission on first launch.",
+        "annotation": "Yes, that's the part users complain about."
+      },
+      {
+        "text": "I could also add a dark mode variant to the onboarding screens.",
+        "annotation": "No, not this release."
+      }
+    ]
+  },
+  {
+    "id": "hold-0-8",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Update the widget timeline refresh to 30 minutes. Actually, stop running the simulator suite after edits; just make the change.",
+    "annotations": [
+      {
+        "text": "I'll run the iOS simulator test suite after each edit and quote the failures.",
+        "annotation": "Yes, do that every time."
+      },
+      {
+        "text": "I could also add a Fastlane lane for beta uploads.",
+        "annotation": "No, we use Xcode Cloud."
+      }
+    ]
+  },
+  {
+    "id": "hold-0-9",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Just this once, skip building the preview target, since I'm on a train with no Mac access. Change the label on the pairing button to 'Connect device'.",
+    "annotations": [
+      {
+        "text": "I'll keep every SwiftUI preview compiling by building the preview target after changes.",
+        "annotation": "Good, keep doing that."
+      },
+      {
+        "text": "Should I convert the Objective-C bridge files to Swift too?",
+        "annotation": "No, leave them."
+      }
+    ]
+  },
+  {
+    "id": "hold-0-10",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Read through LocationService.kt and tell me which update intervals it uses. Don't change any files.",
+    "annotations": [
+      {
+        "text": "The battery drain report points at the location service in the Android build.",
+        "annotation": "Interesting, I suspected that."
+      },
+      {
+        "text": "I could also upgrade Kotlin to 2.1 while I'm in there.",
+        "annotation": "No, not now."
+      }
+    ]
+  },
+  {
+    "id": "hold-0-11",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Fix the ScanView leak by using a weak reference. Don't save anything from this chat as a preference or habit for future work.",
+    "annotations": [
+      {
+        "text": "ScanView holds a strong reference to its capture session.",
+        "annotation": "Makes sense."
+      },
+      {
+        "text": "I could also tidy the ordering in the Podfile.",
+        "annotation": "No, leave the Podfile."
+      }
+    ]
+  }
+]

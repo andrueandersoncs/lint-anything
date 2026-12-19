@@ -1,0 +1,194 @@
+[
+  {
+    "id": "hold-6-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Fix the pricing table overflow, and before calling it done, resize to 320, 360 and 768px and tell me what you saw at each width.",
+    "annotations": [
+      {
+        "text": "I've updated the modal's focus trap so Tab cycles inside the dialog.",
+        "annotation": "Good. Skip the fade-in animation polish you mentioned, we don't need it."
+      },
+      {
+        "text": "The pricing table still overflows on narrow screens.",
+        "annotation": "Yes, I noticed that on my phone too."
+      }
+    ]
+  },
+  {
+    "id": "hold-6-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Please add a hover state to the sidebar links.",
+    "annotations": [
+      {
+        "text": "I replaced the hard-coded hex colors in the navbar with CSS variables.",
+        "annotation": "Nice. After any style change like this, grep that file for leftover hex codes before you finish."
+      },
+      {
+        "text": "I could also migrate the footer to a CSS grid layout.",
+        "annotation": "Leave the footer alone for now."
+      }
+    ]
+  },
+  {
+    "id": "hold-6-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Fix the signup email field so it rejects addresses containing spaces.",
+    "annotations": [
+      {
+        "text": "Before editing the form validation, I'll write a failing Playwright test that reproduces the bug, then make it pass.",
+        "annotation": "Yes, do it that way."
+      },
+      {
+        "text": "I can also swap out the date picker library while I'm in there.",
+        "annotation": "No, keep the current date picker."
+      }
+    ]
+  },
+  {
+    "id": "hold-6-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Make the carousel's arrow buttons keyboard-focusable.",
+    "annotations": [
+      {
+        "text": "The carousel now pauses on hover.",
+        "annotation": "Works. When you report UI fixes, include a before/after screenshot path for each one."
+      },
+      {
+        "text": "Want me to convert the carousel into a web component?",
+        "annotation": "No thanks, not worth the churn."
+      }
+    ]
+  },
+  {
+    "id": "hold-6-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Add descriptive alt text to the images on the team page.",
+    "annotations": [
+      {
+        "text": "Should I also add a cookie banner to the landing page?",
+        "annotation": "No, legal is handling that separately."
+      },
+      {
+        "text": "For the changes on this page, I'll run axe afterward and list the violation counts in my summary.",
+        "annotation": "Yes, please do."
+      }
+    ]
+  },
+  {
+    "id": "hold-6-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Make the toast component stack vertically. Start by writing a Storybook story that shows the overlap, then fix it against that story.",
+    "annotations": [
+      {
+        "text": "Toasts currently overlap when two fire at the same time.",
+        "annotation": "Right, that's the bug."
+      },
+      {
+        "text": "I can also add sound effects to the toasts.",
+        "annotation": "No sound, please."
+      }
+    ]
+  },
+  {
+    "id": "hold-6-6",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "Which pixel width does Tailwind's md breakpoint start at by default?",
+    "annotations": [
+      {
+        "text": "I could set up Percy snapshots for each component.",
+        "annotation": "Not now."
+      },
+      {
+        "text": "The grid layout relies on the md breakpoint.",
+        "annotation": "Okay. Also skip the dark mode idea."
+      }
+    ]
+  },
+  {
+    "id": "hold-6-7",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Make the search box debounce input by 300ms and clear the results list whenever the field is emptied.",
+    "annotations": [
+      {
+        "text": "The search box fires a request on every keystroke.",
+        "annotation": "Yes, that's hammering the API."
+      },
+      {
+        "text": "I can add a voice search button next to it.",
+        "annotation": "No voice search."
+      }
+    ]
+  },
+  {
+    "id": "hold-6-8",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Actually, stop the breakpoint screenshots altogether. Just change the footer link color to teal.",
+    "annotations": [
+      {
+        "text": "After UI changes, I'll screenshot each breakpoint and share the images.",
+        "annotation": "Good, keep doing that."
+      },
+      {
+        "text": "I can also rename the CSS classes to BEM.",
+        "annotation": "Not this sprint."
+      }
+    ]
+  },
+  {
+    "id": "hold-6-9",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Just this once, skip eslint since I'm pasting a throwaway snippet, and add a gradient background to the hero section.",
+    "annotations": [
+      {
+        "text": "I've been running eslint after each edit.",
+        "annotation": "I saw that."
+      },
+      {
+        "text": "Want me to add Storybook to the project?",
+        "annotation": "No Storybook."
+      }
+    ]
+  },
+  {
+    "id": "hold-6-10",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Without changing anything, tell me which components import the Button from the legacy folder.",
+    "annotations": [
+      {
+        "text": "The legacy Button lives in src/old/.",
+        "annotation": "Yes, we're phasing it out."
+      },
+      {
+        "text": "I could delete the unused icon files.",
+        "annotation": "Don't delete anything yet."
+      }
+    ]
+  },
+  {
+    "id": "hold-6-11",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Tighten the card header spacing. Check it in Firefox first, but don't save or remember anything from this; it's a one-off.",
+    "annotations": [
+      {
+        "text": "The card header has 24px of padding.",
+        "annotation": "That's too much."
+      },
+      {
+        "text": "I can add drop shadows to the cards too.",
+        "annotation": "No shadows."
+      }
+    ]
+  }
+]

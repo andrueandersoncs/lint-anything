@@ -1,0 +1,194 @@
+[
+  {
+    "id": "hold-4-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Fix the flaky timeout in retry.go. Before you finish, run that test with -count=20 and report the exact pass count in your summary.",
+    "annotations": [
+      {
+        "text": "The retry loop sleeps before it checks the context.",
+        "annotation": "Right, that's the bug."
+      },
+      {
+        "text": "I could also rename the package to something shorter.",
+        "annotation": "No, leave the package name alone."
+      }
+    ]
+  },
+  {
+    "id": "hold-4-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now handle the byte-order mark at the start of the file.",
+    "annotations": [
+      {
+        "text": "I updated the CSV parser to handle quoted newlines.",
+        "annotation": "Nice. For parser bugs, reproduce each one with a failing test first and show me that failure before the fix."
+      },
+      {
+        "text": "Want me to add a Slack notifier for CI failures?",
+        "annotation": "No Slack, we don't use it."
+      }
+    ]
+  },
+  {
+    "id": "hold-4-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Go ahead and add the nullable discount column to the orders table.",
+    "annotations": [
+      {
+        "text": "Before touching the migration, I'll save per-table row counts to a file so we can diff them afterward.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also swap the ORM for a newer one.",
+        "annotation": "No, not now."
+      }
+    ]
+  },
+  {
+    "id": "hold-4-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Bump eslint to the latest version and fix any new warnings.",
+    "annotations": [
+      {
+        "text": "The Dockerfile now pins Node 22.",
+        "annotation": "Good. When you change dependencies, paste the exact commands you ran and their raw output, not a summary."
+      },
+      {
+        "text": "Should I convert the README to reStructuredText?",
+        "annotation": "Nope, Markdown stays."
+      }
+    ]
+  },
+  {
+    "id": "hold-4-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Refactor the auth middleware so token parsing lives in its own function.",
+    "annotations": [
+      {
+        "text": "I'll end each report with the list of changed files and one command that verifies each change.",
+        "annotation": "Sounds good."
+      },
+      {
+        "text": "Maybe I should add emoji to the commit messages?",
+        "annotation": "Skip the emoji."
+      }
+    ]
+  },
+  {
+    "id": "hold-4-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Add pagination to /users. Check it by curling page 1, the last page, and an out-of-range page, then list the three status codes in your summary.",
+    "annotations": [
+      {
+        "text": "The /users endpoint currently returns every user at once.",
+        "annotation": "Yes, that's slow."
+      },
+      {
+        "text": "I could also expose this through GraphQL.",
+        "annotation": "No GraphQL."
+      }
+    ]
+  },
+  {
+    "id": "hold-4-6",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Write the changelog entry for version 2.4.0 from the merged PR titles I pasted.",
+    "annotations": [
+      {
+        "text": "The release needs a smoke test on staging.",
+        "annotation": "QA runs the staging smoke test themselves before every release."
+      },
+      {
+        "text": "I can add a Helm chart for deployment too.",
+        "annotation": "Not needed."
+      }
+    ]
+  },
+  {
+    "id": "hold-4-7",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Now build the logging module, and try to keep it just as clean.",
+    "annotations": [
+      {
+        "text": "I split the util file into three modules.",
+        "annotation": "Nice, much cleaner."
+      },
+      {
+        "text": "Want me to add a benchmark suite?",
+        "annotation": "No benchmarks for now."
+      }
+    ]
+  },
+  {
+    "id": "hold-4-8",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Summarize what CONTRIBUTING.md says about rebasing versus squashing. Don't edit anything.",
+    "annotations": [
+      {
+        "text": "The wiki says: 'always rebase before opening a PR.'",
+        "annotation": "Is that line still true? Someone said it's outdated."
+      },
+      {
+        "text": "I could also draft a PR template.",
+        "annotation": "No template, thanks."
+      }
+    ]
+  },
+  {
+    "id": "hold-4-9",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "Just answer the mypy question for now and don't change any files.",
+    "annotations": [
+      {
+        "text": "I could add a pre-commit hook that runs the type checker.",
+        "annotation": "Maybe. Does mypy even support Python 3.13 yet?"
+      },
+      {
+        "text": "I could migrate the project to Poetry.",
+        "annotation": "No Poetry."
+      }
+    ]
+  },
+  {
+    "id": "hold-4-10",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Implement that summary line in the upload command.",
+    "annotations": [
+      {
+        "text": "The upload command shows a progress bar.",
+        "annotation": "When it finishes it should print a summary line with total bytes sent and elapsed seconds."
+      },
+      {
+        "text": "Should I add anonymous usage telemetry?",
+        "annotation": "No telemetry."
+      }
+    ]
+  },
+  {
+    "id": "hold-4-11",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Scrap running the full suite after each edit, it takes 20 minutes. Just fix the null check in cart.ts.",
+    "annotations": [
+      {
+        "text": "I'll run the full test suite after every edit.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "Want a Makefile target for it?",
+        "annotation": "No Makefile."
+      }
+    ]
+  }
+]

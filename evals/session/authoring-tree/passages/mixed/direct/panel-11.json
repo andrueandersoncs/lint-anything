@@ -1,0 +1,194 @@
+[
+  {
+    "id": "hold-11-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Warm up the palette, and when you finish, list each hex value you changed as old → new.",
+    "annotations": [
+      {
+        "text": "I can recolor the poster in a warmer palette and add a QR code.",
+        "annotation": "Skip the QR code, it isn't needed."
+      },
+      {
+        "text": "The current palette is mostly cool blues.",
+        "annotation": "Yes, it feels cold."
+      }
+    ]
+  },
+  {
+    "id": "hold-11-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now cut the outro to 15 seconds.",
+    "annotations": [
+      {
+        "text": "I trimmed the podcast intro down to 20 seconds.",
+        "annotation": "Nice. Before exporting, play the last 3 seconds of each cut to catch clipped words."
+      },
+      {
+        "text": "I could also add a pop-up shop banner to the episode art.",
+        "annotation": "No banner, that's unrelated."
+      }
+    ]
+  },
+  {
+    "id": "hold-11-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Export the logo at 64, 128, and 512 px.",
+    "annotations": [
+      {
+        "text": "For the logo set, I'll export each size, then open every PNG at 100% to check for edge fringing before I report back.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "Want me to build a merch mockup as well?",
+        "annotation": "No mockup, thanks."
+      }
+    ]
+  },
+  {
+    "id": "hold-11-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Rewrite the captions for scene two so they're shorter.",
+    "annotations": [
+      {
+        "text": "The storyboard has 14 frames across three scenes.",
+        "annotation": "Good. When you summarize storyboard edits, group them by scene, one line each."
+      },
+      {
+        "text": "I could write a theme song for the short too.",
+        "annotation": "No theme song needed."
+      }
+    ]
+  },
+  {
+    "id": "hold-11-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Tighten the gallery wall text for the ceramics show.",
+    "annotations": [
+      {
+        "text": "When I revise copy, I can end with a before/after table so you see every edit side by side.",
+        "annotation": "Sounds good, go with that."
+      },
+      {
+        "text": "I might also pitch a new tagline for the brand.",
+        "annotation": "Leave the tagline alone."
+      }
+    ]
+  },
+  {
+    "id": "hold-11-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Recalculate the paint quantities for the mural, and show your arithmetic line by line so I can check it.",
+    "annotations": [
+      {
+        "text": "The mural sketch is scaled at 1:20.",
+        "annotation": "Right, that's what the wall needs."
+      },
+      {
+        "text": "Should I draft a crowdfunding page for it?",
+        "annotation": "No crowdfunding, funding is sorted."
+      }
+    ]
+  },
+  {
+    "id": "hold-11-6",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "For this delivery only, put everything flat in one folder, no subfolders. I'll say if I ever want that again.",
+    "annotations": [
+      {
+        "text": "I exported the renders into dated subfolders.",
+        "annotation": "Usually handy, yes."
+      },
+      {
+        "text": "Want me to set up a client review portal?",
+        "annotation": "No portal, they hate those."
+      }
+    ]
+  },
+  {
+    "id": "hold-11-7",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Read-only please: check each layer's opacity and list those under 50%, sorted by name. Don't edit the file.",
+    "annotations": [
+      {
+        "text": "The PSD has 42 layers.",
+        "annotation": "That's more than I expected."
+      },
+      {
+        "text": "I could flatten the background layers to simplify it.",
+        "annotation": "No flattening."
+      }
+    ]
+  },
+  {
+    "id": "hold-11-8",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Proof the zine text word by word from the last page backward this time, but don't keep that as a habit for later.",
+    "annotations": [
+      {
+        "text": "I rewrote the zine's back-cover blurb.",
+        "annotation": "Good. Please don't store any preferences from this chat."
+      },
+      {
+        "text": "Shall I add a risograph color palette?",
+        "annotation": "No, we're printing black only."
+      }
+    ]
+  },
+  {
+    "id": "hold-11-9",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Maya will check each swatch against the Pantone book before sign-off. You just rename the files brand-color-01 onward.",
+    "annotations": [
+      {
+        "text": "The swatch files are named swatch_final2 and similar.",
+        "annotation": "Messy, I know."
+      },
+      {
+        "text": "I could also reorder the palette by hue.",
+        "annotation": "Leave the order."
+      }
+    ]
+  },
+  {
+    "id": "hold-11-10",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Keep everything feeling polished and high quality as you tweak the lower thirds.",
+    "annotations": [
+      {
+        "text": "I smoothed the easing on the title animation.",
+        "annotation": "Love it, really nice work."
+      },
+      {
+        "text": "I could add a particle burst at the end.",
+        "annotation": "No particles."
+      }
+    ]
+  },
+  {
+    "id": "hold-11-11",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Do you think 'log every take in a spreadsheet before editing' suits a two-day shoot? Just discussing, don't do it.",
+    "annotations": [
+      {
+        "text": "I trimmed the interview by 40 seconds.",
+        "annotation": "Thanks. My old mentor used to say 'always cut on action'."
+      },
+      {
+        "text": "Should I color grade the intro next?",
+        "annotation": "Not yet, no grading."
+      }
+    ]
+  }
+]

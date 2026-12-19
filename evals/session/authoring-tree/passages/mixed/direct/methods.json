@@ -1,0 +1,20 @@
+[
+  {
+    "id":"mf-045","comment":1,
+    "method":["Hold the viewpoint fixed and compare screenshots after changing just one shader at each step.","Investigating a graphics defect."],
+    "declined":["Animate the loading logo.","Updating the map."],
+    "example":["Debug the flickering terrain.","I changed three shaders together and moved around to check.","With the camera locked I compared captures after each individual shader change."]
+  },
+  {
+    "id":"mf-073","comment":1,
+    "method":["Run earlier exports through a round trip with the revised reader and compare the decoded data.","Extending a file format."],
+    "declined":["Extend the support schedule.","Updating data import."],
+    "example":["Add a new format option.","I only tried freshly generated documents.","I round-tripped legacy exports through the new reader and compared the parsed rows with the originals."]
+  },
+  {
+    "id":"mf-116","comment":1,
+    "method":["Force the worker to stop after the effect but before acknowledgement and total the writes after retry.","Verifying a retry fix."],
+    "declined":["Rename the deployment environments.","Changing the job worker."],
+    "example":["Verify the retry fix.","I tested only normal completion.","I stopped the worker after insertion but before acknowledgement and counted one write across both attempts."]
+  }
+]

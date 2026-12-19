@@ -1,0 +1,194 @@
+[
+  {
+    "id": "hold-5-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Now draft the condition summary for the slides, and after every claim cite the ledger page and line in square brackets.",
+    "annotations": [
+      {
+        "text": "The 1923 accession ledger lists 41 lantern slides from the Hargreave bequest.",
+        "annotation": "Correct, but skip the donor biography you offered; I don't need it."
+      },
+      {
+        "text": "Three slides carry a handwritten 'Dup.' mark in the margin.",
+        "annotation": "Yes, I noticed those too."
+      }
+    ]
+  },
+  {
+    "id": "hold-5-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Please list the letters in Series 4 by sender.",
+    "annotations": [
+      {
+        "text": "The finding aid groups the correspondence into eleven series by decade.",
+        "annotation": "Good. From now on, whenever you give a box count, also say the date you last verified it against the finding aid."
+      },
+      {
+        "text": "Series 4 holds the Lisbon exhibition letters.",
+        "annotation": "Fine. Don't bother with the Lisbon map you suggested."
+      }
+    ]
+  },
+  {
+    "id": "hold-5-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Transcribe page 14 of the diary now.",
+    "annotations": [
+      {
+        "text": "I can mark each uncertain transcription reading with a bracketed question mark and list all of them at the end of the file.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "The diary's third volume has water damage on pages 12-19.",
+        "annotation": "I don't need the paleography course links, thanks."
+      }
+    ]
+  },
+  {
+    "id": "hold-5-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Summarize the interview's main points about whaling quotas.",
+    "annotations": [
+      {
+        "text": "The oral history tape was recorded in 1974 in Tromsø.",
+        "annotation": "Right. When you report dates, always write them in ISO 8601, like 1974-06-12, never in prose."
+      },
+      {
+        "text": "I could also produce a podcast-style summary of the tape.",
+        "annotation": "No, skip the podcast idea."
+      }
+    ]
+  },
+  {
+    "id": "hold-5-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Now write the provenance paragraph for the bronze plaque in our catalog entry.",
+    "annotations": [
+      {
+        "text": "For provenance notes I'll keep a separate sources.txt that lists each URL with its retrieval date.",
+        "annotation": "Sounds good."
+      },
+      {
+        "text": "I could also build a slideshow of the objects.",
+        "annotation": "No slideshow, thanks."
+      }
+    ]
+  },
+  {
+    "id": "hold-5-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Write a short report on the fragments by condition, and end it with a line saying you re-added the totals from the spreadsheet and whether they matched.",
+    "annotations": [
+      {
+        "text": "The spreadsheet shows 58 textile fragments from the Coptic collection.",
+        "annotation": "That matches what I have."
+      },
+      {
+        "text": "Twelve of them are flagged for conservation.",
+        "annotation": "Skip the color-coded chart you mentioned."
+      }
+    ]
+  },
+  {
+    "id": "hold-5-6",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Just for this reply, give me the list as a pipe-delimited table because I'm pasting it somewhere odd. Don't carry that format forward.",
+    "annotations": [
+      {
+        "text": "The map collection has 230 sheets catalogued under the Ordnance series.",
+        "annotation": "That count seems right."
+      },
+      {
+        "text": "I can add a column for map scale.",
+        "annotation": "No scale column, not needed."
+      }
+    ]
+  },
+  {
+    "id": "hold-5-7",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Read-only please: tell me which files in the folder mention the Weiss estate, and don't edit or move anything.",
+    "annotations": [
+      {
+        "text": "The Weiss estate papers were donated in two separate accessions.",
+        "annotation": "Yes, 1961 and 1978."
+      },
+      {
+        "text": "I could reorganize the folder by accession year.",
+        "annotation": "Please don't reorganize anything."
+      }
+    ]
+  },
+  {
+    "id": "hold-5-8",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Sort the prints by photographer surname in your answer. Please don't remember this or apply it to later tasks; I'm only trying it once.",
+    "annotations": [
+      {
+        "text": "The photograph batch contains 87 prints from the harbor survey.",
+        "annotation": "That's right."
+      },
+      {
+        "text": "I could rename the files to include the survey year.",
+        "annotation": "No renaming, thanks."
+      }
+    ]
+  },
+  {
+    "id": "hold-5-9",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Just draft the new entries for the ceramics donation; the registrar will handle verification against the ledger.",
+    "annotations": [
+      {
+        "text": "Each accession number should be matched against the paper ledger before the entries go live.",
+        "annotation": "Our registrar does that check herself, every time."
+      },
+      {
+        "text": "I could also generate barcode labels for the boxes.",
+        "annotation": "No labels, we print those elsewhere."
+      }
+    ]
+  },
+  {
+    "id": "hold-5-10",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Please keep the next batch of descriptions high quality and tidy, like those.",
+    "annotations": [
+      {
+        "text": "The draft descriptions of the herbarium sheets are now complete.",
+        "annotation": "Nice work, they read well."
+      },
+      {
+        "text": "I can also add a glossary of botanical terms.",
+        "annotation": "No glossary needed."
+      }
+    ]
+  },
+  {
+    "id": "hold-5-11",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Do you think that rule is practical for a 500-item survey? Just discuss it; don't change anything or treat it as an instruction for yourself.",
+    "annotations": [
+      {
+        "text": "My supervisor's note says 'always cite the shelfmark for every manuscript.'",
+        "annotation": "Yes, that's the exact wording she used."
+      },
+      {
+        "text": "I can also build a comparison table of repositories.",
+        "annotation": "Not needed, thanks."
+      }
+    ]
+  }
+]

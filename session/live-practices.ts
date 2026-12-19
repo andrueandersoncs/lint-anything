@@ -102,7 +102,9 @@ export async function extract({ session, source, principles }: typeof Extract.Ty
     const focus = seed.endorsedComment === undefined ? undefined :
       seed.passages?.find(p => p.kind === "comment" && p.number === seed.endorsedComment)
     const endorsement = focus && { passage: focus, confirmed: new Set<string>() }
-    const relations = await assessPrinciples(events, principles, ask, undefined, endorsement)
+    const direct = !focus && seed.passages && seed.passages.length > 1
+      ? { fields: seed.passages, confirmed: new Map<string, Passage>() } : undefined
+    const relations = await assessPrinciples(events, principles, ask, undefined, endorsement, direct)
     for (const item of principles) {
       const { id, principle, when } = item
       const current = choices.find(s => s.id === id)
@@ -114,9 +116,10 @@ export async function extract({ session, source, principles }: typeof Extract.Ty
       if (relation === "conflict") { conflicts.push(id); continue }
       if (relation === "exception") { exceptions.push(id); continue }
       const passage = relation === "support" && !current?.supported && !seed.disputed?.includes(id)
-        ? await supportingPassage(seed, item, ask, kind => (kind === "conflict" ? conflicts : exceptions).push(id))
+        ? await supportingPassage(seed, item, ask, kind => (kind === "conflict" ? conflicts : exceptions).push(id), !!direct)
         : undefined
-      if (!passage || endorsement?.confirmed.has(id) && passage !== focus) {
+      if (!passage || endorsement?.confirmed.has(id) && passage !== focus ||
+          direct?.confirmed.has(id) && direct.confirmed.get(id) !== passage) {
         review.add(id)
         continue
       }

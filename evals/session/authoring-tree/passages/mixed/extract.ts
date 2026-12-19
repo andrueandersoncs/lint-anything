@@ -23,6 +23,7 @@ async function frozen<T>(name:string, digest:string): Promise<T[]> {
 }
 const cases = await frozen<Case>("extract-cases","799db16e21cdc5f69b9306dc5dae2b834f2f0a81f571801aff9e453ecc8bba39")
 const approvals = await frozen<Case>("approval-cases","cdc58081bd968c7055ebeb0ae9f09b9632f17216d4ea3b70ef6e52bede3a9517")
+const direct = await frozen<Case>("direct/methods","9d6ee2178dec55a986f4895570ff5bdbc09b486152b4ffc1b4f28f4271b6db00")
 const panel = [
   ...await frozen<Message>("final","f75ed333f117e758b26a4100d3ecc1ed846cac5123a0139f1a3d8dab507e6015"),
   ...await frozen<Message>("../invites","1559961c6dc82d1d8401e1e7d47e7f2000d05d76284e316f7c4d421a5a240162"),
@@ -133,7 +134,7 @@ async function exercise({id,comment,method,declined,example}:Case) {
   } finally { await p.close() }
 }
 
-for (const [name,examples] of [["extract",cases],["approval",approvals]] as const) {
+for (const [name,examples] of [["direct/method",direct],["extract",cases],["approval",approvals]] as const) {
   const rows = []
   for (const test of examples) {
     const row = await exercise(test)

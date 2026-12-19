@@ -1,0 +1,194 @@
+[
+  {
+    "id": "hold-9-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Please build the Lisbon to Prague itinerary, and for every fare you list, add the source site and the time you checked it in a trailing column.",
+    "annotations": [
+      {
+        "text": "I can pull the cheapest flights from Lisbon to Prague for the March dates.",
+        "annotation": "Fine, go ahead."
+      },
+      {
+        "text": "I could also add a rental car quote for the trip.",
+        "annotation": "No, we're doing trains only."
+      }
+    ]
+  },
+  {
+    "id": "hold-9-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now draft the Friday delivery schedule for the Rotterdam dock.",
+    "annotations": [
+      {
+        "text": "Here's the draft pickup schedule for the three warehouse drivers.",
+        "annotation": "From now on, list all schedule times in 24-hour format with the timezone abbreviation next to each one."
+      },
+      {
+        "text": "Want me to also order new pallet jacks for the dock?",
+        "annotation": "Nope, no budget for that this quarter."
+      }
+    ]
+  },
+  {
+    "id": "hold-9-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Now sort out the Denver to Austin flights for the sales team next week.",
+    "annotations": [
+      {
+        "text": "Before finalizing each booking, I can re-check the confirmation number against the airline's own page and note that it matched.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also sign you up for the airline's credit card.",
+        "annotation": "No thanks, skip that."
+      }
+    ]
+  },
+  {
+    "id": "hold-9-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Please fill out the customs form for the Calgary shipment too.",
+    "annotations": [
+      {
+        "text": "The customs form for the Vancouver shipment is filled out.",
+        "annotation": "Going forward, end each form summary with a one-line list of the fields you left blank."
+      },
+      {
+        "text": "I can also suggest a cheaper courier for these.",
+        "annotation": "Not this time, we're staying with DHL."
+      }
+    ]
+  },
+  {
+    "id": "hold-9-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Revise the Osaka route plan so day two starts at the station.",
+    "annotations": [
+      {
+        "text": "I'll attach a short changelog to each revised route plan showing what moved and why.",
+        "annotation": "Sounds good."
+      },
+      {
+        "text": "Should I also look into upgrading your hotel room in Kyoto?",
+        "annotation": "No, the standard room is fine."
+      }
+    ]
+  },
+  {
+    "id": "hold-9-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Compare the three Berlin hotels by price, and recompute each total including tax yourself before answering, then say that you did.",
+    "annotations": [
+      {
+        "text": "The three Berlin hotel options are ready for review.",
+        "annotation": "Looks fine to me."
+      },
+      {
+        "text": "I could add a tour of the brewery district to the plan.",
+        "annotation": "Skip the brewery, not interested."
+      }
+    ]
+  },
+  {
+    "id": "hold-9-6",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "How many miles is Chicago to Denver by road?",
+    "annotations": [
+      {
+        "text": "I could keep a running mileage tally in a separate CSV for each trip.",
+        "annotation": "Nah, don't bother with a CSV."
+      },
+      {
+        "text": "I can also pick window seats for the return flight.",
+        "annotation": "No seat selection, thanks."
+      }
+    ]
+  },
+  {
+    "id": "hold-9-7",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Please format the checklist so each day sits on its own page with empty checkboxes next to every item.",
+    "annotations": [
+      {
+        "text": "The packing checklist for the Iceland trip is drafted.",
+        "annotation": "Looks good."
+      },
+      {
+        "text": "Maybe I should add a guide for the glacier hike.",
+        "annotation": "Don't add that, we're skipping the glacier."
+      }
+    ]
+  },
+  {
+    "id": "hold-9-8",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Quote the sea freight rates from Busan to Hamburg, and stop adding the tariff page citations; just give me the numbers.",
+    "annotations": [
+      {
+        "text": "I'll cite the carrier's tariff page beside every freight rate I quote.",
+        "annotation": "Good, keep doing that."
+      },
+      {
+        "text": "I can also draft a note to your customs broker.",
+        "annotation": "No need, I'll write that myself."
+      }
+    ]
+  },
+  {
+    "id": "hold-9-9",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Just for this message, write the Miami quotes as plain sentences instead; I'm pasting it into a text.",
+    "annotations": [
+      {
+        "text": "I put the rental quotes into a table, one row per company.",
+        "annotation": "Handy, thanks."
+      },
+      {
+        "text": "Would you like me to add airport shuttle times?",
+        "annotation": "No, we're taking a taxi."
+      }
+    ]
+  },
+  {
+    "id": "hold-9-10",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Just read manifest.txt and tell me how many containers are bound for Rotterdam; don't modify the file.",
+    "annotations": [
+      {
+        "text": "The manifest lists containers grouped by port of origin.",
+        "annotation": "Okay."
+      },
+      {
+        "text": "I can also reorder the containers by weight.",
+        "annotation": "Don't reorder anything."
+      }
+    ]
+  },
+  {
+    "id": "hold-9-11",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Add a Doha stopover to the Sydney itinerary, and don't treat how I want this done as a preference to remember later.",
+    "annotations": [
+      {
+        "text": "I'll list layover times in minutes for each leg of the trip.",
+        "annotation": "Minutes works fine here."
+      },
+      {
+        "text": "Shall I also look up the visa rules for Qatar?",
+        "annotation": "No, we already have visas sorted."
+      }
+    ]
+  }
+]

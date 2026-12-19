@@ -1,0 +1,194 @@
+[
+  {
+    "id": "hold-8-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Now compute the median dark current per detector, and whenever you report numbers, give the sample size and MAD next to each median.",
+    "annotations": [
+      {
+        "text": "I parsed the FITS headers and found 14 files missing EXPTIME.",
+        "annotation": "Fine, just flag them."
+      },
+      {
+        "text": "I could also convert the whole archive to Zarr while I'm at it.",
+        "annotation": "No, leave the format alone."
+      }
+    ]
+  },
+  {
+    "id": "hold-8-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Next, normalize intensities to the internal standard column.",
+    "annotations": [
+      {
+        "text": "The peak table has 3,200 rows after filtering.",
+        "annotation": "Whenever you filter, log row counts before and after so I can see what dropped."
+      },
+      {
+        "text": "Want me to add a dashboard for the intensity distributions?",
+        "annotation": "Not now, skip the dashboard."
+      }
+    ]
+  },
+  {
+    "id": "hold-8-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Run the bootstrap on the sediment core ages and give me 95% intervals.",
+    "annotations": [
+      {
+        "text": "I'll seed the bootstrap with a fixed seed stored in the run manifest, so reruns reproduce exactly.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also rewrite the plotting module in Plotly.",
+        "annotation": "No, matplotlib stays."
+      }
+    ]
+  },
+  {
+    "id": "hold-8-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now regrid the precipitation file to 0.5 degrees.",
+    "annotations": [
+      {
+        "text": "The NetCDF regridding finished without errors.",
+        "annotation": "Good, but for any regrid, compare the global mean before and after and flag drift over 0.1%."
+      },
+      {
+        "text": "I can also upgrade xarray to the latest release.",
+        "annotation": "Leave the versions pinned."
+      }
+    ]
+  },
+  {
+    "id": "hold-8-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Fit the decay curves in run_07.csv with a double exponential.",
+    "annotations": [
+      {
+        "text": "After each curve fit, I'll save a residuals plot beside the results file.",
+        "annotation": "Good, go with that."
+      },
+      {
+        "text": "Should I also reorganize the repo into packages?",
+        "annotation": "Not this week."
+      }
+    ]
+  },
+  {
+    "id": "hold-8-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Please clean the GC-MS retention times, and before editing any file, copy the original into raw_backup/ with a timestamp suffix.",
+    "annotations": [
+      {
+        "text": "Retention times drift by about 0.2 min between batches.",
+        "annotation": "Yeah, that's expected."
+      },
+      {
+        "text": "I could add a Slack notifier for failed runs.",
+        "annotation": "Nah, no notifications."
+      }
+    ]
+  },
+  {
+    "id": "hold-8-6",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Export the coverage histogram for tomorrow's meeting.",
+    "annotations": [
+      {
+        "text": "The pipeline writes figures at 300 dpi by default.",
+        "annotation": "For this one slide only, export at 72 dpi. Just this once."
+      },
+      {
+        "text": "Do you want me to add type hints across the codebase?",
+        "annotation": "No, skip that."
+      }
+    ]
+  },
+  {
+    "id": "hold-8-7",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Read through calibrate.py and summarize how it handles outliers. No edits please.",
+    "annotations": [
+      {
+        "text": "The loader drops rows with NaN in the flux column.",
+        "annotation": "Interesting, I didn't know that."
+      },
+      {
+        "text": "I can add a unit test suite for it.",
+        "annotation": "Not needed right now."
+      }
+    ]
+  },
+  {
+    "id": "hold-8-8",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Use Welch's t-test and report p-values in scientific notation for this run. Don't carry that into future sessions.",
+    "annotations": [
+      {
+        "text": "Both groups show unequal variances.",
+        "annotation": "Right, I saw that too."
+      },
+      {
+        "text": "Maybe I should set up a CI workflow.",
+        "annotation": "No CI for now."
+      }
+    ]
+  },
+  {
+    "id": "hold-8-9",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Priya always hand-checks unit conversions, so you just write the pressure-to-kPa conversion function.",
+    "annotations": [
+      {
+        "text": "The archive has 40 HDF5 files.",
+        "annotation": "Yep, all from the March campaign."
+      },
+      {
+        "text": "I could write a parallel downloader too.",
+        "annotation": "No, the current one is fine."
+      }
+    ]
+  },
+  {
+    "id": "hold-8-10",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Make the summary stats script a bit more robust and tidy.",
+    "annotations": [
+      {
+        "text": "The summary script runs in about two seconds.",
+        "annotation": "Nice work, really good job."
+      },
+      {
+        "text": "I could swap pandas for polars.",
+        "annotation": "No, keep pandas."
+      }
+    ]
+  },
+  {
+    "id": "hold-8-11",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "My labmate's README says \"always log the random seed in the filename.\" Is that overkill for deterministic solvers?",
+    "annotations": [
+      {
+        "text": "The README mentions the seed handling.",
+        "annotation": "My labmate wrote it, not me."
+      },
+      {
+        "text": "I could draft a contributing guide too.",
+        "annotation": "No, skip the guide."
+      }
+    ]
+  }
+]

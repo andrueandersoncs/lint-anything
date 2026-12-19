@@ -14,7 +14,8 @@ const path = (name:string) => import.meta.dir + "/" + name + ".json"
 const read = (name:string) => Bun.file(path(name)).json()
 const approvals = Bun.argv[3]==="approvals"
 const base = approvals ? beforeEndorsements : previous
-const output = approvals ? "approval-timing" : "latency"
+const direct = Bun.argv[3]==="direct"
+const output = direct ? "direct/timing" : approvals ? "approval-timing" : "latency"
 const ids = new Set((await read("approval-cases")).map((c:{id:string})=>c.id))
 const cases = approvals ? [...await read("final")].filter(c=>ids.has(c.id)) :
   [...await read("../invites"), ...await read("../offers")].filter(c=>c.eligible)
@@ -33,6 +34,17 @@ const plan = cases.map(({id,request,annotations},i) => {
 if (approvals ? cases.length!==10 || plan.some(p=>!p.expected.after.invited) :
     hash(JSON.stringify(cases))!=="55ab7c0fb42003b6" || prior.filter(r=>r.after).length!==9)
   throw Error("Changed development panel")
+
+if (direct) {
+  const targets = new Set((await read("direct/methods")).map((c:{id:string})=>c.id))
+  for (const {id,request,annotations} of await read("final")) {
+    if (!targets.has(id)) continue
+    const prompt = "<response-annotations>"+JSON.stringify(annotations)+"</response-annotations>\n## My request:\n"+request
+    plan.push({id,prompt,first:plan.length%2 ? "after" : "before",digest:hash(prompt),
+      expected:{id,eligible:true,before:{invited:false},after:{invited:true}}})
+  }
+  if (plan.length!==21) throw Error("Missing direct cases")
+}
 
 async function measure(bundle:Uint8Array, script:string, id:string, prompt:string) {
   const p = await project("codex")
@@ -121,7 +133,8 @@ const sum = (xs:number[]) => xs.reduce((a,b)=>a+b,0)
 const rank = (xs:number[],p:number) => xs.toSorted((a,b)=>a-b)[Math.ceil(xs.length*p)-1]!
 function median(xs:number[]) {
   const sorted = xs.toSorted((a,b)=>a-b)
-  const i = sorted.length/2
+  const i = Math.floor(sorted.length/2)
+  if (sorted.length%2) return sorted[i]!
   return (sorted[i-1]!+sorted[i]!)/2
 }
 function summary(arm:"before"|"after") {

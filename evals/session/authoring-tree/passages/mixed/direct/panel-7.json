@@ -1,0 +1,194 @@
+[
+  {
+    "id": "hold-7-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Draft week 3 of my 10K plan, and end with a one-line Assumptions list stating the weekly mileage and easy pace you assumed.",
+    "annotations": [
+      {
+        "text": "Here's a 10K plan skeleton built around three runs a week.",
+        "annotation": "Good start. Skip the suggestion about a heart-rate strap, I don't want another gadget."
+      },
+      {
+        "text": "I could also add a section on race-day nutrition.",
+        "annotation": "Not yet, we'll get to that later."
+      }
+    ]
+  },
+  {
+    "id": "hold-7-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now write three passing drills for Thursday's session.",
+    "annotations": [
+      {
+        "text": "I've drafted the pre-season conditioning outline for your U14 soccer squad.",
+        "annotation": "Good. For each drill, put player count and pitch size in brackets right after its name so I can scan quickly."
+      },
+      {
+        "text": "Want me to also research local sponsors for the team kit?",
+        "annotation": "No sponsors, the parents' committee handles that."
+      }
+    ]
+  },
+  {
+    "id": "hold-7-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Write the gear list for a two-night Cairngorms winter hike.",
+    "annotations": [
+      {
+        "text": "I could also recommend a new camera for summit photos.",
+        "annotation": "No camera, my phone is fine."
+      },
+      {
+        "text": "Before finalizing the gear list, I'll check each item's temperature rating against the forecast low and flag any that fall short.",
+        "annotation": "Yes, please do that."
+      }
+    ]
+  },
+  {
+    "id": "hold-7-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now write Saturday's open-water session.",
+    "annotations": [
+      {
+        "text": "Should I also write a social media post about the new swim set?",
+        "annotation": "No, the club's committee handles socials."
+      },
+      {
+        "text": "Here is the revised swim set for your triathlon group.",
+        "annotation": "Nice, but add a closing line totaling distance by stroke so I can verify it at a glance."
+      }
+    ]
+  },
+  {
+    "id": "hold-7-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Summarize the bouldering group's logged progress for November.",
+    "annotations": [
+      {
+        "text": "I can compare each climber's November send times with October's and mark any drop over 10% for review.",
+        "annotation": "Sounds good, go with that."
+      },
+      {
+        "text": "I could also recommend a new chalk brand for the gym.",
+        "annotation": "No chalk talk, we're staying with what we have."
+      }
+    ]
+  },
+  {
+    "id": "hold-7-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Write the rescue-drill instructions for the group, and after each step name the one failure sign a coach should watch for.",
+    "annotations": [
+      {
+        "text": "The kayak safety briefing is ready for Saturday's paddle.",
+        "annotation": "Thanks, that reads fine."
+      },
+      {
+        "text": "Maybe add a section on buying a drysuit.",
+        "annotation": "Skip the drysuit, we rent them for the season."
+      }
+    ]
+  },
+  {
+    "id": "hold-7-6",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Build the bracket for 16 archers seeded by qualifying score.",
+    "annotations": [
+      {
+        "text": "I'll prepare the tournament bracket for the archery club.",
+        "annotation": "Good. Marta will check every score sheet against the bracket herself, so you don't need to."
+      },
+      {
+        "text": "Shall I propose a new range layout too?",
+        "annotation": "No, the layout stays as it is."
+      }
+    ]
+  },
+  {
+    "id": "hold-7-7",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Now outline the hill-climb intervals for week two.",
+    "annotations": [
+      {
+        "text": "Here's the updated cycling cadence plan for your club riders.",
+        "annotation": "Great work, really solid stuff."
+      },
+      {
+        "text": "I could also suggest a bike fitting studio nearby.",
+        "annotation": "No thanks. Just keep the quality high."
+      }
+    ]
+  },
+  {
+    "id": "hold-7-8",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Explain whether junior rowers benefit from split logging.",
+    "annotations": [
+      {
+        "text": "Your coach's rule is to log every split to the tenth of a second.",
+        "annotation": "My old coach used to say 'record every split', but is that overkill for juniors?"
+      },
+      {
+        "text": "I could pull up rowing machine reviews as well.",
+        "annotation": "No reviews needed, we already own the erg machines."
+      }
+    ]
+  },
+  {
+    "id": "hold-7-9",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "What flow rate range is comfortable for wading on a chalk stream?",
+    "annotations": [
+      {
+        "text": "I could weigh each fly rod's action against river speed before recommending one.",
+        "annotation": "Not sure yet. What's a typical June flow rate on the Test?"
+      },
+      {
+        "text": "I might also suggest booking a guide for the day.",
+        "annotation": "No guide, I'm confident on that water."
+      }
+    ]
+  },
+  {
+    "id": "hold-7-10",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Write the spec for the lap timer screen of the track club app.",
+    "annotations": [
+      {
+        "text": "The track club app currently shows laps and average pace.",
+        "annotation": "It should buzz when a runner drops below target pace."
+      },
+      {
+        "text": "Do you want me to add a dark mode?",
+        "annotation": "Skip dark mode for now."
+      }
+    ]
+  },
+  {
+    "id": "hold-7-11",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Actually, drop the temperature-range thing; just give me the three wax picks for tomorrow's classic race.",
+    "annotations": [
+      {
+        "text": "I'll list each ski wax with the snow temperature range it was tested at.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also suggest a ski-rental shop near the venue.",
+        "annotation": "No rentals, we own our skis."
+      }
+    ]
+  }
+]

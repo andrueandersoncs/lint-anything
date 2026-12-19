@@ -1,0 +1,194 @@
+[
+  {
+    "id": "hold-10-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Reschedule the vendor call to Friday morning, and in your reply list every changed event as old time → new time, one per line.",
+    "annotations": [
+      {
+        "text": "I can move the Thursday standup to 10:30 so it clears the dentist block.",
+        "annotation": "Fine by me."
+      },
+      {
+        "text": "I could also color-code your calendar by project.",
+        "annotation": "No, leave the colors alone."
+      }
+    ]
+  },
+  {
+    "id": "hold-10-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now reply to Marcus about moving the sync to Tuesday.",
+    "annotations": [
+      {
+        "text": "I drafted a reply to Dana confirming the 3 pm review.",
+        "annotation": "Good. Whenever you draft a reply, quote the original message's date line at the top so I can verify what you answered."
+      },
+      {
+        "text": "Want me to also set up a weekly digest of unread threads?",
+        "annotation": "No thanks, I don't want a digest."
+      }
+    ]
+  },
+  {
+    "id": "hold-10-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Send the invite for the Lisbon planning call next week.",
+    "annotations": [
+      {
+        "text": "Before sending any invite, I'll check each attendee's time zone against working hours and flag conflicts.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also auto-archive old RSVPs.",
+        "annotation": "No, keep them where they are."
+      }
+    ]
+  },
+  {
+    "id": "hold-10-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Book the small room for Wednesday's retro.",
+    "annotations": [
+      {
+        "text": "The conference-room booking is confirmed for Monday at 9.",
+        "annotation": "Thanks. For any booking, first search for overlapping events and tell me how many you found."
+      },
+      {
+        "text": "Should I post a celebratory message in the team channel?",
+        "annotation": "Nope, no announcements."
+      }
+    ]
+  },
+  {
+    "id": "hold-10-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Summarize today's messages from the design channel.",
+    "annotations": [
+      {
+        "text": "I can mute the noisy #deploys channel for you.",
+        "annotation": "No, leave it on."
+      },
+      {
+        "text": "For message summaries, I'll end each one with a line naming the threads I didn't open.",
+        "annotation": "Sounds good, use that."
+      }
+    ]
+  },
+  {
+    "id": "hold-10-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Decline the 2 pm and propose Thursday. After changing it, reopen the event and confirm the saved time matches what you intended.",
+    "annotations": [
+      {
+        "text": "Your 2 pm is double-booked with the budget review.",
+        "annotation": "Right, the budget review wins."
+      },
+      {
+        "text": "I could suggest a new lunch spot near the office.",
+        "annotation": "Skip the lunch ideas."
+      }
+    ]
+  },
+  {
+    "id": "hold-10-6",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Send the all-hands invite to the staff list.",
+    "annotations": [
+      {
+        "text": "I've drafted the all-hands invite for Jan 8.",
+        "annotation": "Priya always double-checks the attendee list before anything goes out, so that's her job."
+      },
+      {
+        "text": "I can also add a Zoom backup link.",
+        "annotation": "No Zoom, we use Meet."
+      }
+    ]
+  },
+  {
+    "id": "hold-10-7",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Keep the invites tidy and professional going forward, and now set up the Monday 1:1 with Ravi.",
+    "annotations": [
+      {
+        "text": "I rescheduled the Friday sync to 11.",
+        "annotation": "Nice work, that's exactly what I wanted."
+      },
+      {
+        "text": "Want me to turn on read receipts for your team chats?",
+        "annotation": "No, not needed."
+      }
+    ]
+  },
+  {
+    "id": "hold-10-8",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Create the invite for the Q1 kickoff on Jan 12 at 10.",
+    "annotations": [
+      {
+        "text": "I'll label the invite with the project name.",
+        "annotation": "Our old guide says 'always CC the assistant on every invite'. Is that still sensible? Just curious."
+      },
+      {
+        "text": "I could add emoji to event titles.",
+        "annotation": "No emojis."
+      }
+    ]
+  },
+  {
+    "id": "hold-10-9",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "Reply to Kenji that Thursday works.",
+    "annotations": [
+      {
+        "text": "I could check each reply's timestamp against the sender's time zone before answering.",
+        "annotation": "Maybe. Do the messages even carry time zone info?"
+      },
+      {
+        "text": "I can also pin the thread.",
+        "annotation": "Don't pin it."
+      }
+    ]
+  },
+  {
+    "id": "hold-10-10",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Write the settings description for the reminder feature in two sentences.",
+    "annotations": [
+      {
+        "text": "The reminder app can send an alert before each event.",
+        "annotation": "It should ping people 15 minutes before and stay silent overnight."
+      },
+      {
+        "text": "I could add a bonus weekly summary email.",
+        "annotation": "No, skip the summary."
+      }
+    ]
+  },
+  {
+    "id": "hold-10-11",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Move the Tuesday demo to 4 pm. Actually, forget the old-to-new listing; just say done.",
+    "annotations": [
+      {
+        "text": "I'll list each moved event as old time to new time in my report.",
+        "annotation": "Yes, that works."
+      },
+      {
+        "text": "I can add a travel-time buffer to every event.",
+        "annotation": "No buffers."
+      }
+    ]
+  }
+]

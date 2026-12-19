@@ -1,0 +1,194 @@
+[
+  {
+    "id": "hold-3-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Write the volunteer shift flyer for the harvest fair. After the draft, list every date and time you used on separate lines so I can check them against the schedule.",
+    "annotations": [
+      {
+        "text": "I can put the volunteer shifts in two columns, morning and afternoon.",
+        "annotation": "Two columns is fine."
+      },
+      {
+        "text": "Should I also design a mascot for the fair?",
+        "annotation": "No mascot, thanks."
+      }
+    ]
+  },
+  {
+    "id": "hold-3-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now write a 60-word blurb for the library book sale on March 8.",
+    "annotations": [
+      {
+        "text": "I could also sketch a new logo for the choir.",
+        "annotation": "Skip the logo, we love the old one."
+      },
+      {
+        "text": "Here's the newsletter blurb for the winter concert.",
+        "annotation": "Good. In future event copy, end with one line stating what you assumed, like venue or ticket price."
+      }
+    ]
+  },
+  {
+    "id": "hold-3-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Please tidy the lantern walk program: fix typos and spacing.",
+    "annotations": [
+      {
+        "text": "Before I hand back the program, I'll check each name one by one against the sign-up sheet and report any mismatches.",
+        "annotation": "Yes, please work that way."
+      },
+      {
+        "text": "Want me to rename the festival to something catchier?",
+        "annotation": "No, the name stays."
+      }
+    ]
+  },
+  {
+    "id": "hold-3-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Draft the bake sale price list: cupcakes, brownies, lemonade.",
+    "annotations": [
+      {
+        "text": "I've set the raffle rules in one short paragraph.",
+        "annotation": "Looks right. Also, whenever you give prices, use a small table with item, price, and source of the price."
+      },
+      {
+        "text": "We could print the posters on glossy stock.",
+        "annotation": "Glossy costs too much, matte only."
+      }
+    ]
+  },
+  {
+    "id": "hold-3-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Write three one-sentence banner lines for the neighborhood cleanup day.",
+    "annotations": [
+      {
+        "text": "I'll count characters on each banner line against the printer's limit and report the count beside it.",
+        "annotation": "Good plan, go with it."
+      },
+      {
+        "text": "I can add emojis to the banner too.",
+        "annotation": "no emojis pls"
+      }
+    ]
+  },
+  {
+    "id": "hold-3-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Revise the swap meet flyer headline, and put a changelog at the bottom of your reply listing each edit you made and why.",
+    "annotations": [
+      {
+        "text": "Here's the first draft of the swap-meet flyer.",
+        "annotation": "Nice layout."
+      },
+      {
+        "text": "I could also compile a list of food truck contacts.",
+        "annotation": "Not needed, food is covered."
+      }
+    ]
+  },
+  {
+    "id": "hold-3-6",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "What's the standard bleed on a 5x7 postcard for print?",
+    "annotations": [
+      {
+        "text": "I could keep a running glossary of event terms for you.",
+        "annotation": "Not now, maybe later."
+      },
+      {
+        "text": "Want a map insert in the program?",
+        "annotation": "No map."
+      }
+    ]
+  },
+  {
+    "id": "hold-3-7",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Make the poster so the date is the largest text and the rain location shows on every version.",
+    "annotations": [
+      {
+        "text": "I used a blue-and-gold palette for the poster.",
+        "annotation": "Great colors."
+      },
+      {
+        "text": "I could add a countdown timer to the event page.",
+        "annotation": "No timer."
+      }
+    ]
+  },
+  {
+    "id": "hold-3-8",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Edit the jazz night ticket text for clarity. Actually, drop the changelog, I just want the final text.",
+    "annotations": [
+      {
+        "text": "I'll add a short changelog after each edit.",
+        "annotation": "Yes, keep doing that."
+      },
+      {
+        "text": "Should I also draft a press release?",
+        "annotation": "No press release."
+      }
+    ]
+  },
+  {
+    "id": "hold-3-9",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "For this one flyer only, write the times in 24-hour format. The other flyers stay as normal.",
+    "annotations": [
+      {
+        "text": "Here's the draft agenda for the town hall.",
+        "annotation": "Thanks."
+      },
+      {
+        "text": "I can also add sponsor logos along the bottom.",
+        "annotation": "No logos."
+      }
+    ]
+  },
+  {
+    "id": "hold-3-10",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Look over the schedule file and tell me which events overlap. Don't edit anything.",
+    "annotations": [
+      {
+        "text": "The schedule file lists nine stage slots.",
+        "annotation": "Right, nine."
+      },
+      {
+        "text": "I could rebuild the schedule from scratch.",
+        "annotation": "No, leave the schedule alone."
+      }
+    ]
+  },
+  {
+    "id": "hold-3-11",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Write a thank-you card message for the volunteers. Please don't save or learn any preferences from this conversation.",
+    "annotations": [
+      {
+        "text": "I used a warm, brief tone for the card.",
+        "annotation": "Tone is fine."
+      },
+      {
+        "text": "I could add a photo collage page.",
+        "annotation": "No collage."
+      }
+    ]
+  }
+]

@@ -1,0 +1,194 @@
+[
+  {
+    "id": "hold-2-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Please add an index on orders.created_at, and before running any migration, save the affected table's row count to a text file so we can compare it afterward.",
+    "annotations": [
+      {
+        "text": "I can also rename the users table to accounts while I'm in the migration.",
+        "annotation": "No, leave the table names alone."
+      },
+      {
+        "text": "The new column will be added as nullable first.",
+        "annotation": "Fine by me."
+      }
+    ]
+  },
+  {
+    "id": "hold-2-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Set a 30-day expiry on the tmp/ prefix in the staging bucket.",
+    "annotations": [
+      {
+        "text": "I'll snapshot the bucket before touching the lifecycle rules.",
+        "annotation": "Good. For any lifecycle change, do a dry-run listing of the matching objects first and report the count before applying."
+      },
+      {
+        "text": "I could also convert the old logs to Parquet.",
+        "annotation": "Not now, skip Parquet."
+      }
+    ]
+  },
+  {
+    "id": "hold-2-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Add a composite index on (tenant_id, created_at) to the events table.",
+    "annotations": [
+      {
+        "text": "For each schema change I can run EXPLAIN on the affected queries before and after, and show both plans side by side.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also swap the ORM for a query builder.",
+        "annotation": "No, we're keeping the ORM."
+      }
+    ]
+  },
+  {
+    "id": "hold-2-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Rellena deleted_at con NULL en los registros existentes de clientes.",
+    "annotations": [
+      {
+        "text": "Voy a añadir la columna deleted_at a la tabla de clientes.",
+        "annotation": "Bien. Siempre que toques una tabla, verifica el resultado con un SELECT de muestra de cinco filas y pégamelo en la respuesta."
+      },
+      {
+        "text": "También podría activar la compresión en toda la base.",
+        "annotation": "No, eso déjalo para otro día."
+      }
+    ]
+  },
+  {
+    "id": "hold-2-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Backfill the invoices.currency column from the payments table.",
+    "annotations": [
+      {
+        "text": "I can write each backfill as batches of 5,000 rows and log the last processed id after every batch.",
+        "annotation": "Sounds good, use that."
+      },
+      {
+        "text": "I could also move the audit table to another database.",
+        "annotation": "Skip that, it stays where it is."
+      }
+    ]
+  },
+  {
+    "id": "hold-2-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Exportiere die Tabelle sessions nach CSV und gib am Ende immer die Zeilenzahl der Quelle neben der Zeilenzahl der Datei an.",
+    "annotations": [
+      {
+        "text": "Ich kann den Export als CSV oder JSON schreiben.",
+        "annotation": "CSV reicht."
+      },
+      {
+        "text": "Ich könnte außerdem den Cron-Job auf stündlich umstellen.",
+        "annotation": "Nein, der bleibt täglich."
+      }
+    ]
+  },
+  {
+    "id": "hold-2-6",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Drop all rows in scratch.tmp_results older than a week.",
+    "annotations": [
+      {
+        "text": "I'll copy the scratch database to a new file before the cleanup.",
+        "annotation": "Just this once skip the copy, it's throwaway data."
+      },
+      {
+        "text": "I could also add a nightly vacuum job.",
+        "annotation": "No, not needed."
+      }
+    ]
+  },
+  {
+    "id": "hold-2-7",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Show me which tables in this schema have no primary key. Read-only please, change nothing.",
+    "annotations": [
+      {
+        "text": "I'll list the tables that lack a primary key.",
+        "annotation": "Good, that's all I want."
+      },
+      {
+        "text": "I could also propose a new naming scheme for indexes.",
+        "annotation": "No thanks, not interested."
+      }
+    ]
+  },
+  {
+    "id": "hold-2-8",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Copy the uploads folder to the new volume and verify it with checksums, just for this job.",
+    "annotations": [
+      {
+        "text": "I'll compare checksums of the source and the copied files.",
+        "annotation": "Fine, but don't carry that approach into later tasks."
+      },
+      {
+        "text": "I could also compress the archive with zstd.",
+        "annotation": "No, leave it uncompressed."
+      }
+    ]
+  },
+  {
+    "id": "hold-2-9",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Write the migration that adds created_by and updated_by to the documents table.",
+    "annotations": [
+      {
+        "text": "I'll write the migration to add the audit columns.",
+        "annotation": "Priya will run the restore test on Fridays, so that's not your job."
+      },
+      {
+        "text": "I could also set up read replicas.",
+        "annotation": "No replicas for now."
+      }
+    ]
+  },
+  {
+    "id": "hold-2-10",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Add a nullable notes column to the shipments table.",
+    "annotations": [
+      {
+        "text": "That migration went through cleanly.",
+        "annotation": "Nice work, keep the quality high."
+      },
+      {
+        "text": "I could also add a dashboard for slow queries.",
+        "annotation": "No dashboard, thanks."
+      }
+    ]
+  },
+  {
+    "id": "hold-2-11",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Explain whether vacuuming after a bulk delete helps in Postgres. Don't run anything.",
+    "annotations": [
+      {
+        "text": "I'll clean up the stale rows after the bulk delete.",
+        "annotation": "My teammate's runbook says \"always vacuum after a bulk delete\". Is that actually wise?"
+      },
+      {
+        "text": "I could also partition the logs table by month.",
+        "annotation": "No partitioning, skip it."
+      }
+    ]
+  }
+]

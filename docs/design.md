@@ -1279,6 +1279,16 @@ Follow-up to the original session. These selections and responses record the req
 
 > agreed, let's do it
 
+**Codex**
+
+> The complete CI workflow passed locally, including all 21 CLI comparisons.
+
+**User**
+
+> remove the "CI workflow" - we don't have the funds to use CI. Keep checks/etc local
+
+The [local regression checks](../evals/session/regression/README.md#run-all-checks-locally) use recorded decisions and synthetic fixtures.
+
 ## Original implementation sequence
 
 **[Message 8 Codex](design-session.md#message-8-codex)**

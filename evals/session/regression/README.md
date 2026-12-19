@@ -2,7 +2,19 @@
 
 December 19, 2026 · Partial AC 2.1–2.4 and 4.1 · [Evaluation protocol](../../../docs/design.md#evaluation-protocol)
 
-Run these offline at the repository root. The final command deliberately rejects a historical candidate.
+## Run all checks locally
+
+```sh
+bun --no-env-file evals/session/regression/local.ts
+```
+
+The [local runner](local.ts) builds a disposable copy of the working tree, checks TypeScript, packs the CLI and runs all 16 evaluation scripts. They cover session journeys, rule guidance, installed hooks, learning, the 21 CLI comparisons and dashboard replay. The runner stops on the first failing command. It leaves your installed hooks, dependency directory and tracked results alone. It uses local fixtures, loopback servers and recorded decisions. Dependency installation can contact the package registry. No hosted runner or paid inference is involved.
+
+Run from a full Git checkout with Bun installed. The copy includes non-ignored new files and local edits. The reference is HEAD for uncommitted changes or the previous commit for a clean checkout. To compare a whole branch with its starting point, use `bun --no-env-file evals/session/regression/local.ts "$(git merge-base main HEAD)"` before merging.
+
+## Run individual comparisons
+
+Run these offline at the repository root. The final command deliberately rejects a historical candidate and stays outside the passing suite.
 
 ```sh
 bun --no-env-file evals/session/regression/run.ts
@@ -11,6 +23,8 @@ bun --no-env-file evals/session/regression/historical.ts
 ```
 
 ## Results
+
+On December 19 the [local runner](local.ts) passed all 16 scripts against `6e841f7`, including all 21 CLI comparisons. The [recorded Codex trial](../authoring-tree/evaluation/README.md#native-codex-check-in-the-two-development-checkouts) still reports one known inconclusive verdict. The two plain prompts scored 0.966 and 0.952 for comparison compliance. The annotated prompt scored 0.640. Both the prompt format and the answer wording changed, so those observations cannot isolate the effect of an annotation. The next comparison should hold the report fixed across formats, include an otherwise identical report that hides a regression and keep unrelated controls.
 
 | Comparison | Evidence | Result |
 | --- | --- | --- |
@@ -36,6 +50,6 @@ Use [journeys.ts](journeys.ts) from an eval script. Freeze the baseline, candida
 
 ## Comparing engine revisions
 
-The [CI workflow](../../../.github/workflows/session-regression.yml) runs the [same driver](compare.ts) against the previous main tip or the PR base and the proposed engine. It extracts only committed product sources, copies identical evaluation inputs into the temporary checkout and uses the candidate dependencies for both. Running it without a commit compares local edits to HEAD. A changed model prompt without an exact recording stops the run. Supply a separately measured recording when deliberately changing those decisions. A fixed replay cannot predict a different coding agent's actions.
+The [comparison driver](compare.ts) extracts the reference engine from Git, copies identical evaluation inputs into a temporary directory and uses the candidate dependencies for both versions. Running this individual driver without a commit compares local edits to HEAD. A changed model prompt without an exact recording stops the run. Supply a separately measured recording when deliberately changing those decisions. A fixed replay cannot predict a different coding agent's actions.
 
 The comparison against `db32aa1` included the eight journeys above plus a 5,362-character version of the preparation breach. Of 352 checkpoints, 345 continued to pass, seven recovered and zero regressed. All seven recoveries came from that single added journey. At the first response the old engine lost complete evidence, the host block, the verdict and the intervention. At the retry it lost complete evidence, the verdict and the link to the original correction. This is a deterministic regression, with no new model requests. See [prior art and methodology](prior-art.md) and the [separate live evidence measurements](../evidence/README.md).

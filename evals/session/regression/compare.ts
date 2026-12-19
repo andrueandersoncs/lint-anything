@@ -1,5 +1,5 @@
 // Overlay the exact same scenarios and labels on two engine versions.
-// Use the merge base for a PR, the previous tip on main and HEAD for edits.
+// The local suite supplies a reference commit. A standalone run defaults to HEAD.
 import { cp, mkdtemp, rm, symlink } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { resolve, join } from "node:path"

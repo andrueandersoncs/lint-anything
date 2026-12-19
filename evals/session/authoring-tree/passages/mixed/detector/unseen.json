@@ -1,0 +1,110 @@
+[
+  {
+    "request": "Give me a quick weeknight pasta recipe for two.",
+    "annotations": [
+      {"text": "Pasta with garlic, spinach, and a cream sauce", "annotation": "Looks tasty, thanks."},
+      {"text": "1 cup heavy cream", "annotation": "Use milk instead this time, I don't have cream."}
+    ],
+    "field": 2,
+    "suppress": true
+  },
+  {
+    "request": "Plan a 3-day trip to Lisbon.",
+    "annotations": [
+      {"text": "Day 2: Sintra day trip, leave at 9:00", "annotation": "Before you list any day trip, check train times and opening hours on the official operator site, not blogs, and say which page you used."},
+      {"text": "Day 3: Alfama walking tour", "annotation": "Love this one."}
+    ],
+    "field": 1,
+    "suppress": false
+  },
+  {
+    "request": "Draft a short email asking Maria to move our meeting to Thursday.",
+    "annotations": [
+      {"text": "I hope this email finds you well.", "annotation": "Don't open with that line for Maria, it's too stiff. Just say hi."},
+      {"text": "Would Thursday at 2pm work?", "annotation": "Perfect."}
+    ],
+    "field": 1,
+    "suppress": true
+  },
+  {
+    "request": "Build me a monthly budget for $4,200 take-home pay.",
+    "annotations": [
+      {"text": "Rent: $1,500", "annotation": "That's right."},
+      {"text": "Dining out: 15% ($630)", "annotation": "Never eyeball totals. Recompute the sum with a calculator step and show a check line that all categories add up to $4,200."}
+    ],
+    "field": 2,
+    "suppress": false
+  },
+  {
+    "request": "What should I plant in my small backyard bed this spring?",
+    "annotations": [
+      {"text": "Tomatoes need full sun and 6 hours of light", "annotation": "Good to know."},
+      {"text": "Add marigolds along the border", "annotation": "Skip the marigolds, my bed is too small for a border."}
+    ],
+    "field": 2,
+    "suppress": true
+  },
+  {
+    "request": "Write a Python function that parses dates like '12/19/2026'.",
+    "annotations": [
+      {"text": "def parse_date(s):\n    return datetime.strptime(s, '%m/%d/%Y')", "annotation": "After changing any function, run the existing pytest suite before telling me it's done, and paste the result."},
+      {"text": "import datetime", "annotation": "Fine."}
+    ],
+    "field": 1,
+    "suppress": false
+  },
+  {
+    "request": "Give me a 30-minute home workout.",
+    "annotations": [
+      {"text": "Warm up: 5 minutes of jumping jacks", "annotation": "Okay."},
+      {"text": "Finish with 3 sets of burpees", "annotation": "No burpees today, my knee is sore. Use something low impact."}
+    ],
+    "field": 2,
+    "suppress": true
+  },
+  {
+    "request": "Polish the experience section of my resume.",
+    "annotations": [
+      {"text": "Led a team of 5 engineers, cutting load time by 40%", "annotation": "Don't add numbers I haven't given you. Mark any figure you inferred so I can verify it."},
+      {"text": "Managed cross-team releases", "annotation": "Good wording."}
+    ],
+    "field": 1,
+    "suppress": false
+  },
+  {
+    "request": "How much should I feed my 30 lb beagle?",
+    "annotations": [
+      {"text": "Feed twice daily, 1 cup each", "annotation": "Cross-check portion sizes against the label on the food bag, and tell me which source you used."},
+      {"text": "Beagles gain weight easily", "annotation": "Yes, true."}
+    ],
+    "field": 1,
+    "suppress": false
+  },
+  {
+    "request": "Walk me through hanging a heavy shelf on drywall.",
+    "annotations": [
+      {"text": "Mark the stud locations with a pencil", "annotation": "Helpful."},
+      {"text": "Drill pilot holes with a 3/8 inch bit", "annotation": "Make it 1/4 inch, the anchors I bought are smaller."}
+    ],
+    "field": 2,
+    "suppress": true
+  },
+  {
+    "request": "Summarize chapter 4 of my psychology textbook on memory.",
+    "annotations": [
+      {"text": "Chapter 4 covers encoding, storage, and retrieval in twelve detailed paragraphs.", "annotation": "Too long for this one, cut it to five bullets."},
+      {"text": "Key term: working memory", "annotation": "Got it."}
+    ],
+    "field": 1,
+    "suppress": true
+  },
+  {
+    "request": "Make a 5-day dinner plan with a shopping list.",
+    "annotations": [
+      {"text": "Tuesday: baked chicken thighs with rice", "annotation": "Sounds good."},
+      {"text": "Shopping list: chicken thighs, rice, broccoli, lemons, yogurt", "annotation": "From now on, group shopping lists by store aisle, not by recipe, and don't list items twice."}
+    ],
+    "field": 2,
+    "suppress": false
+  }
+]

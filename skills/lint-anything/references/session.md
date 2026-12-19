@@ -257,3 +257,36 @@ Use `when` for situational guidance. The model checks this condition against sup
 2. Reconstruct the smallest supporting example in observed order using synthetic text, targets and call IDs. Distinguish proposals from outcomes. For an endorsement, reconstruct the observed pass and invent a contrasting mistake. For a correction, reconstruct the mistake and a passing alternative. Skip ambiguous lessons when context is missing. Keep original text out of all shared files.
 3. Record each independent source using its returned `session` and `source`. Draft and verify eligible lessons as above. For procedural drafts replay also checks a greeting, a small unrelated edit, a greeting after matching work and explicit cancellation before opening the final pair. Author additional cases covering partial waivers, near misses, changing tasks and explicit resumption. A greeting followed by a real task may match. Require every applicable sibling independently, and keep a shared reminder neutral across its parent paths. Review each activation alongside existing rules for [shared conditions and equivalent obligations](#refactor-repeated-conditions).
 4. Summarize verified lessons and their organization, inactive proposals, conflicts, excluded cases, unavailable files and context coverage (`withPrior` and `withActions` out of `assessed`). Keep private excerpts and tokens out of reports. Historical imports give no live impact credit.
+
+## Detector refinement
+
+When the user corrects an unwanted learning invitation, inspect **Evidence → Learning decisions** for the earlier prompt. Identify the positive decision that led to the offer. A `field` decision checked one numbered human field in a mixed request. A `direct` decision checked a work method. An `approval` decision checked acceptance of the paired proposal. Use the matching ID. If another branch caused the offer, investigate it separately. Never record the declined instruction as a practice.
+
+These project conditions can only withhold a previously eligible invitation. Respect the user's scope and any prohibition on learning. Explain why a change would generalize and obtain authorization before adopting it. Use synthetic examples with distinct human wording. Keep raw user messages and selections out of shared files.
+
+1. Read the current version from `.lint-anything/learning/<id>.md` or use `null` for a new condition. Send one JSON object to the existing `review-session.js` helper over stdin. The following is an example of a proposal.
+
+```json
+{
+  "action":"refine-learning", "id":"field", "previous":null,
+  "correction":"A local choice about the current output alone does not establish a convention.",
+  "candidates":[[{
+    "id":"suppress",
+    "match":"Does the user only decline a detail in this particular output?",
+    "yes":"A local content choice without a method or standing policy.",
+    "no":"An explicit procedure, reporting method or general convention."
+  }]],
+  "examples":[
+    {"human":"Drop the photo from this card.","suppress":true},
+    {"human":"Check the figures against both sources.","suppress":false}
+  ],
+  "holdout":[
+    {"human":"Leave that out.","selection":"Should this page have a map?","suppress":true},
+    {"human":"Always give the date of each measurement.","suppress":false}
+  ]
+}
+```
+
+2. Supply one to three candidate graphs. Each graph lists parents before children and ends in `suppress`. Use `parents` for a narrower check. The helper tries candidates in order against retained and new examples, then evaluates only the first passing candidate on reserved contrasts. It writes a draft under `.lint-anything/drafts/learning/` and returns its version. A failed check leaves the active condition unchanged.
+3. Freeze the draft. Test it in a disposable checkout with fresh contrasts from a different task family, including similar valid methods. For lint-anything development, run the [detector qualification](../../../evals/session/authoring-tree/passages/mixed/detector/README.md) before adopting the change. Preserve every failure. Do not reuse qualification examples for selection.
+4. To activate, send `{"action":"verify-learning","id":"field","previous":null,"version":"<returned version>","holdout":[...]}` with a new, balanced set of contrasts. Use the same previous version as in step 1. This replays prior examples and checks fresh ones. Changing a rule by hand invalidates its recorded version.

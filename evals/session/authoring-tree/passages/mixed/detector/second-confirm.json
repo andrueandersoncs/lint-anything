@@ -1,0 +1,10 @@
+{
+  "action": "verify-learning",
+  "id": "field",
+  "previous": null,
+  "version": "906db69356d2d87d",
+  "holdout": [
+    {"human":"Drop that last photo from this brochure.","suppress":true},
+    {"human":"Use the same time interval for both groups and include their sample sizes.","suppress":false}
+  ]
+}

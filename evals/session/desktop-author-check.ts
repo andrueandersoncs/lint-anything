@@ -114,7 +114,7 @@ for (const { host, id, markdown, narrow } of rules) {
       // Both previous packages used the raw artifact decision even with
       // no preceding work or observable evidence. Reconstruct that flag
       // from its twelve scores when replaying those measurements.
-      const artifact = historical ? classify(row.batches.find(b => b.scores.length === 12)!.scores, [], false).action !== "skip"
+      const artifact = historical ? (await classify(row.batches.find(b => b.scores.length === 12)!.scores, [], false)).action !== "skip"
         : text.includes("references/learning.md")
       if (historical && artifact && !text) row.extra = true
       if (row.extra) console.log(host, c.id, {

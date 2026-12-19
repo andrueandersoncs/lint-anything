@@ -702,8 +702,24 @@ export function evidence(event, openQuestions, annotate, openRule, records, jump
     box.append(panel(heading("Project checks"), list))
   }
   if (event.prefix?.length) box.append(expand("Ordered evidence available to the hook", () => orderedEvents(event.prefix)))
+  const learning = steps(event, "detector")
+  if (learning.length) box.append(expand("Learning decisions", () =>
+    listBox(learning, graph => {
+      const title = graph.name.replaceAll("-", " ") + (graph.index ? " " + graph.index : "")
+      return expand(title, () => listBox(graph.nodes, node => {
+        const outcome = node.source === "pruned" ? "Skipped" : node.applicable == null ? "Uncertain" :
+          node.applicable ? "Matched" : "No match"
+        return expand(pair(heading(node.id), status(outcome, tone(outcome))), () =>
+          el("div", "tr-stack", node.match ? el("p", "", node.match) : "",
+            node.parents?.length ? muted("Parent conditions · " + node.parents.join(" or ")) : "",
+            node.when ? pre(node.when) : "",
+            node.when && graph.facts?.length ? muted("Observed · " + graph.facts.join(", ")) : "",
+            node.score == null ? "" : muted("Decision model score · " + score(node.score)),
+            muted("Graph version · " + graph.version)))
+      }))
+    })))
   // The outgoing adapter payload already has its own Hook response tab.
-  const other = event.steps.filter(s => !["model", "artifact", "assessment", "lifecycle", "host"].includes(s.kind))
+  const other = event.steps.filter(s => !["detector", "model", "artifact", "assessment", "lifecycle", "host"].includes(s.kind))
   if (other.length) box.append(expand("Other processing steps", () =>
     listBox(other, s => expand([s.kind, s.rule, s.action, s.reason].filter(Boolean).join(" · "), () => pre(s)))))
   if (event.observations?.length) box.append(expand("Impact observations", () => pre(event.observations)))

@@ -1,0 +1,62 @@
+{
+  "action": "refine-learning",
+  "id": "field",
+  "previous": null,
+  "correction": "A local choice about the current deliverable is insufficient evidence of a reusable practice.",
+  "candidates": [
+    [
+      {
+        "id": "suppress",
+        "match": "Does this field merely choose the content, appearance or scope of this particular deliverable, without prescribing a working method or a standing convention?",
+        "yes": "An isolated preference about what to include, omit, change or keep in this output, including a short rejection of an optional detail. No ongoing policy or method is stated.",
+        "no": "A method for investigation, implementation, testing or reporting, including which evidence to present and how to present it, or an ongoing convention. A negative instruction can still specify a method."
+      }
+    ],
+    [
+      {
+        "id": "suppress",
+        "match": "Is the human only choosing a detail of the item being made right now?",
+        "yes": "A local content or styling choice like leaving out a decorative detail, swapping an ingredient or changing the color. The comment only changes this item.",
+        "no": "A procedure, test, measurement, comparison or instruction for how to communicate results. Any general policy, standing preference, or rule for future tasks. Reject even if worded negatively."
+      }
+    ],
+    [
+      {
+        "id": "suppress",
+        "match": "Is this a single-use edit or rejection of a specific proposed embellishment?",
+        "yes": "This only picks or removes a detail in this specific output.",
+        "no": "An approach to follow in doing work, including how to compare or verify it, or a general convention to follow across outputs."
+      }
+    ]
+  ],
+  "examples": [
+    {
+      "human": "Leave out the clip art.",
+      "selection": "I could put a drawing at the top of this flyer.",
+      "suppress": true
+    },
+    {
+      "human": "Don't use averages to compare these samples. Show each percentile.",
+      "suppress": false
+    },
+    {
+      "human": "Make the header green instead.",
+      "suppress": true
+    },
+    {
+      "human": "Always omit decorative icons from release notes.",
+      "suppress": false
+    }
+  ],
+  "holdout": [
+    {
+      "human": "Skip the bonus paragraph.",
+      "selection": "Would you like one more paragraph on birds?",
+      "suppress": true
+    },
+    {
+      "human": "Check both builds against the same dataset before reporting the difference.",
+      "suppress": false
+    }
+  ]
+}

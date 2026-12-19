@@ -21,6 +21,6 @@ for(const [i,prompt] of prompts.entries()){
         return scores.map(s=>Result.succeed(s))
       })
     }))))
-  const raw=classify(initial,[],false)
+  const raw=await classify(initial,[],false)
   console.log(i+1,raw.action,result?.action,result?.probabilities.fileConvention?.toFixed(3))
 }

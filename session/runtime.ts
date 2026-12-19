@@ -160,7 +160,7 @@ async function handle(hook: Hook, artifact?: Action, load?: ProjectLoader): Prom
       op.intervention.stage === current.prior.at(-1)?.kind)
     : []
   const learning = prompt && rules ? withModel(ask =>
-    learn([...current.prior, event], current.session, rules, ask, current.id, priorBlocks, hook.passages), 5000, deadline).catch(() => {
+    learn([...current.prior, event], current.session, rules, ask, current.id, priorBlocks, hook.passages, current.previousInvitation), 5000, deadline).catch(() => {
     unavailable("learning")
     return fallback
   }) : fallback
@@ -211,6 +211,7 @@ async function handle(hook: Hook, artifact?: Action, load?: ProjectLoader): Prom
     }, project ? 116_000 : 5000, undefined, deadline).catch(() => project ? failed() : unavailable("assessment")) : undefined,
     offers
   ])
+  if (prompt && lesson?.invitation) current.state.invitation = lesson.invitation
   if (delivery && commit(delivery, session?.observations) === false) {
     eventFields({ decisions: session?.decisions, skipped: "Superseded by a later event" })
     return {}

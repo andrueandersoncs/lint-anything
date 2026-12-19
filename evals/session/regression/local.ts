@@ -51,6 +51,9 @@ try {
     ["authoring-tree/passages/mixed/direct/regression"],
     ["authoring-tree/passages/mixed/direct/confirmation/regression"],
     ["authoring-tree/passages/mixed/extract"],
+    ["authoring-tree/passages/mixed/detector/files"],
+    ["authoring-tree/passages/mixed/detector/installed"],
+    ["authoring-tree/passages/mixed/detector/qualify"],
     ["authoring-tree/passages/mixed/latency"],
     ["authoring-tree/passages/mixed/latency","offline","approvals"],
     ["authoring-tree/passages/mixed/latency","offline","direct"],
@@ -78,7 +81,8 @@ try {
     "evaluation/repair/scope",
     "progressive/first/run",
     "progressive/first/transfer",
-    "progressive/next/run"
+    "progressive/next/run",
+    "passages/mixed/detector/timing"
   ]
   for (const study of studies) await run("evals/session/authoring-tree/" + study + ".ts", "reproduce")
   await run("evals/session/authoring-tree/passages/mixed/latency.ts","reproduce","confirmation")

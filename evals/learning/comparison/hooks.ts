@@ -83,7 +83,7 @@ async function pair(turn: Turn, n: number, attempt: number) {
       trace.scores.length !== 12
     )
       throw new Error("Invalid trace for " + n)
-    const { action, probabilities } = classify(trace.scores, [], Boolean(turn.warning))
+    const { action, probabilities } = await classify(trace.scores, [], Boolean(turn.warning))
     if ((action === "skip") !== !context) throw new Error("Detector and output disagree")
     return { ms, context, action, probabilities, tokens: trace.tokens, digest: trace.digest }
   }

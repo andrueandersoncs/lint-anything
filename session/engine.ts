@@ -24,6 +24,14 @@ export interface Match {
 }
 
 export interface Options {
+  // Pure routing graphs can bind a question to a narrower evidence view.
+  // Dependencies order observations. Only parents establish alternative paths.
+  routing?: {
+    dependencies: Map<string, string[]>
+    observations: (results: Map<string, boolean | undefined>) => string[]
+    input: (id: string) => string
+    question: (id: string) => Question
+  }
   graph?: Map<string, Match>
   // Scores for eligible instructions, including incremental hits. Collect
   // without requiring full decision traces or another provider request.
@@ -84,16 +92,19 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
   const trimmed = new Set<string>()
   const next = new Map<string, number>()
   const states = new Map<string, string>()
+  const routing = options.routing
   // A rejected path cannot hide a second path. Uncertain ancestors never prune.
   while (matched.size < rules.length) {
-    const level = rules.filter(rule => !matched.has(rule.id) && rule.parents?.every(p => matched.has(p)) !== false)
+    const level = rules.filter(rule => !matched.has(rule.id) && rule.parents?.every(p => matched.has(p)) !== false &&
+      routing?.dependencies.get(rule.id)?.every(p => matched.has(p)) !== false)
+    if (!level.length) throw Error("Cyclic or unresolved rule dependencies")
     const batches = new Map<string, Rule[]>()
     // Reuse the same expression evaluator for branch entry and later enforcement.
     // Only evaluate guards on reachable paths, with the complete ordered turn.
     const guarded = level.filter(r => r.when && (!r.parents?.length ||
       r.parents.some(id => !unavailable.has(id) && matched.get(id) !== false)))
     const conditions = await guardChecks(guarded.map(r => ({ ...r, enforce: r.when })),
-      events, ask, options.thresholds?.match)
+      routing ? [{kind:"prompt", signals:routing.observations(matched)}] : events, ask, options.thresholds?.match)
     for (const original of level) {
       // A closed path is not an alternative a model can choose. An uncertain
       // semantic match can still be resolved by a more specific descendant.
@@ -145,12 +156,12 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
       // A greeting must not inherit the last task's completed edit.
       const currentTurn = rule.id === projectRoot || rule.project && !parents.length
       const evidence = projection(rule, ancestors)
-      const key = rule.id === projectRoot ? "project:" + evidence :
+      const key = routing ? routing.input(rule.id) : rule.id === projectRoot ? "project:" + evidence :
         currentTurn ? "turn:" + evidence : rule.project ? "selector:" + evidence : evidence
       if (!states.has(key)) {
         const selected = new Set(evidence.split(","))
         const window = currentTurn ? events.slice(Math.max(0, events.findLastIndex(e => e.kind === "prompt"))) : events
-        states.set(key, stateOf(evidence === "*" ? window : window.filter(e => selected.has(e.kind))))
+        states.set(key, routing ? key : stateOf(evidence === "*" ? window : window.filter(e => selected.has(e.kind))))
       }
       if (!batches.has(key)) batches.set(key, [])
       batches.get(key)!.push(rule)
@@ -168,7 +179,7 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
       ])) : undefined
       const saved = group && incremental ? batch.map((_, i) => incremental.matches.get(group + ":" + i)) : undefined
       const scores = saved?.every(p => p !== undefined) ? saved :
-        await ask(state, batch.map(rule => matchQuestion(rule, [...scopes.get(rule.id)!])))
+        await ask(state, batch.map(rule => routing ? routing.question(rule.id) : matchQuestion(rule, [...scopes.get(rule.id)!])))
       // Never fill holes in one response with scores from another attempt.
       if (group && scores.length === batch.length && scores.every(p => p !== undefined && p >= 0 && p <= 1)) {
         scores.forEach((score, i) => next.set(group + ":" + i, score!))

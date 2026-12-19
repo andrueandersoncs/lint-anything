@@ -1,3 +1,4 @@
+import { Confirm, Refine, reviewLearning } from "./refinements.ts"
 // Agent-facing JSON helper. No selectors, tools or instructions recovered from
 // examples are ever run. Verification uses the same decision path as live hooks.
 import { Schema } from "effect"
@@ -34,7 +35,7 @@ const Optimize = Schema.Struct({
   criteria: Schema.Array(Schema.Struct({ true: Schema.NonEmptyString, false: Schema.NonEmptyString }))
     .check(Schema.isMaxLength(3))
 })
-const Request = Schema.Union([Extract, Record, Review, Optimize, Refactor, Restructure, Consolidate])
+const Request = Schema.Union([Confirm, Refine, Extract, Record, Review, Optimize, Refactor, Restructure, Consolidate])
 
 async function record(input: typeof Record.Type) {
   const { id, session, source, principle, scope, examples } = input
@@ -380,7 +381,7 @@ try {
       ...("session" in request ? { session: request.session } : {}) })
     if (request.action !== "extract")
       trace("lifecycle", { family: "session", rule: request.id, action: request.action })
-    return exclusive(() => request.action === "extract" ? extract(request) :
+    return exclusive(() => request.action === "refine-learning" || request.action === "verify-learning" ? reviewLearning(request) : request.action === "extract" ? extract(request) :
       request.action === "record" ? record(request) : verify(request))
   }, { family: "session" })
 } catch (error) {

@@ -1,0 +1,10 @@
+{
+  "action": "verify-learning",
+  "id": "field",
+  "previous": null,
+  "version": "306b3e6f26af30ff",
+  "holdout": [
+    {"human":"Leave off the balloons.","selection":"Should I put balloons on this birthday card?","suppress":true},
+    {"human":"Always check that every citation supports the associated claim before you send the report.","suppress":false}
+  ]
+}

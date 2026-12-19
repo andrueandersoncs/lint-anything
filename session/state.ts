@@ -20,6 +20,7 @@ interface Opportunity {
 }
 
 export interface State {
+  invitation?: import("./refinements.ts").Slot
   turn?: string
   prompt?: string
   events: Event[]
@@ -39,6 +40,7 @@ export interface Delivery {
   revision: number
   id: string
   state: State
+  previousInvitation?: State["invitation"]
   prior: Event[]
   previous?: State["matches"]
 }
@@ -165,6 +167,11 @@ export function receive(hook: Hook) {
       const denied = event.kind === "request" && state.events.some(e => e.call === event.call && e.denied)
       return { skip: true, denied } as const
     }
+    // Consume only the routing label, even on an annotated reply where
+    // previous prompt text is deliberately excluded from the evidence.
+    const previousInvitation = prompt && !state.canceled && !state.restartOnPrompt &&
+      !incomplete(state.events) ? state.invitation : undefined
+    if (prompt) delete state.invitation
     let prior: Event[] = []
     // Take the scores out of the row on reservation. A timeout, crash or
     // overlapping delivery leaves a cold traversal, never a stale snapshot.
@@ -190,7 +197,7 @@ export function receive(hook: Hook) {
     state.seen = [...state.seen.slice(-127), id]
     advance(state, event)
     save()
-    return { skip: false, session, revision, id, state, prior, previous } as const
+    return { skip: false, session, revision, id, state, prior, previous, previousInvitation } as const
   })
 }
 

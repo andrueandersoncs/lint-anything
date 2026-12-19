@@ -176,11 +176,11 @@ async function run(i: number, mode: (typeof modes)[number]) {
   const source = await Bun.file(join(cwd, turn.path)).text()
   const selection =
     trace &&
-    classify(
+    (await classify(
       Object.keys(trace.questions).map((id) => trace.answers[id].noul),
       [],
       "active" in turn
-    ).action
+    )).action
   if (mode !== "fixed" && "action" in call.args) throw new Error("Unexpected LLM classification")
   if (mode === "selective" && Boolean(context) !== (selection !== "skip")) throw new Error("Hook and trace disagree")
   const action = mode === "selective" ? selection : (call.args.action ?? "disabled")

@@ -1289,6 +1289,28 @@ Follow-up to the original session. These selections and responses record the req
 
 The [local regression checks](../evals/session/regression/README.md#run-all-checks-locally) use recorded decisions and synthetic fixtures.
 
+### Learning detector · December 19, 2026
+
+**Codex** (selection from turn `01a28fae-fb95-71f2-8301-802ae5e32866`)
+
+> I'd express the learning detector itself as an ordinary recursive rule hierarchy, with a small set of additional runtime-defined consequences.
+
+> The semantic knowledge determining when those consequences are appropriate would live in the rule hierarchy.
+
+**User** (annotation `b255b6b6-70dc-4a7c-8e9f-2be07f016703`)
+
+> I love it. Brilliant idea. Do it.
+
+**Codex** (selection from the same turn)
+
+> Under the proposed architecture, your correction could produce a candidate refinement to the relevant learning condition. The system could generate contrasting examples, evaluate the refinement against our existing 836 regression cases, verify it on unseen examples and adopt it if successful.
+
+**User** (annotation `72c7882c-b82f-40b8-a9c6-e490eb5664f5`)
+
+> absolutely. do it.
+
+[Measured behavior and remaining limits](../evals/session/authoring-tree/passages/mixed/detector/README.md)
+
 ## Original implementation sequence
 
 **[Message 8 Codex](design-session.md#message-8-codex)**

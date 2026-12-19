@@ -1311,6 +1311,14 @@ The [local regression checks](../evals/session/regression/README.md#run-all-chec
 
 [Measured behavior and remaining limits](../evals/session/authoring-tree/passages/mixed/detector/README.md)
 
+### Learning from missed invitations
+
+**User** (follow-up to the learning detector decision)
+
+> why does self-refinement only work in one direction? let's make it capable of learning from missed invitations too, then use it to address those two remaining misses and qualify the desktop hooks
+
+[Recovery experiment and desktop qualification](../evals/session/authoring-tree/passages/mixed/detector/recovery/README.md)
+
 ## Original implementation sequence
 
 **[Message 8 Codex](design-session.md#message-8-codex)**

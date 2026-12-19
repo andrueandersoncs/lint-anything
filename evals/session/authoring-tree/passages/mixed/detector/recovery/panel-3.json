@@ -1,0 +1,194 @@
+[
+  {
+    "id": "recovery-3-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Trim spread 5 to under 20 words, and after any text edit, finish with a small table of before and after word counts.",
+    "annotations": [
+      {
+        "text": "I've laid out all 14 spreads of the board book in a thumbnail grid.",
+        "annotation": "Looks tidy. Skip the die-cut cover idea though, too pricey for this print run."
+      },
+      {
+        "text": "Spread 5 has 31 words, which is long for a toddler book.",
+        "annotation": "Yeah, I noticed that too."
+      }
+    ]
+  },
+  {
+    "id": "recovery-3-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now choose text colors for the title page and the dedication page.",
+    "annotations": [
+      {
+        "text": "I drafted a color palette for the ocean-themed picture book.",
+        "annotation": "Nice start. Whenever you pick colors, give me the hex code plus the contrast ratio against the page background."
+      },
+      {
+        "text": "I could also add a glossary of sea creatures at the back.",
+        "annotation": "No glossary, the readers are three years old."
+      }
+    ]
+  },
+  {
+    "id": "recovery-3-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Please export the final proofs for the bedtime story.",
+    "annotations": [
+      {
+        "text": "Before exporting, I can open each PDF page at 100% zoom and confirm no text sits within 3mm of the trim edge.",
+        "annotation": "Yes, please proceed with that check."
+      },
+      {
+        "text": "Would you like a pop-up shark on the final spread?",
+        "annotation": "No, our printer cannot handle pop-ups."
+      }
+    ]
+  },
+  {
+    "id": "recovery-3-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Suggest a replacement title font for the dinosaur book.",
+    "annotations": [
+      {
+        "text": "The font pairing uses a rounded sans for the body and a brush script for titles.",
+        "annotation": "Script is hard for early readers. When you propose any font, show a sample line of 'The quick brown fox' at 24pt first."
+      },
+      {
+        "text": "I can also add a sticker sheet insert.",
+        "annotation": "Not now, skip the stickers."
+      }
+    ]
+  },
+  {
+    "id": "recovery-3-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Tighten the rhyme in the third stanza of the lullaby.",
+    "annotations": [
+      {
+        "text": "When I revise the rhyme, I'll count syllables on every line and flag any line that is off by more than two beats.",
+        "annotation": "Sounds good, go with that."
+      },
+      {
+        "text": "Should I also translate the book into Spanish?",
+        "annotation": "Not this time, English only."
+      }
+    ]
+  },
+  {
+    "id": "recovery-3-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Rewrite the owl's dialogue on page 9, and end your reply with a one-line Flesch-Kincaid grade for the new text.",
+    "annotations": [
+      {
+        "text": "Page 9 shows the fox meeting the owl under the oak tree.",
+        "annotation": "Good, but the owl feels flat to me."
+      },
+      {
+        "text": "I can add a forest map as the endpaper.",
+        "annotation": "Skip the endpaper, the budget is tight."
+      }
+    ]
+  },
+  {
+    "id": "recovery-3-6",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "What bleed size do US printers usually require for a hardcover picture book?",
+    "annotations": [
+      {
+        "text": "I could keep a changelog file listing every illustration revision.",
+        "annotation": "Not sure I need that yet."
+      },
+      {
+        "text": "I could also give the cover a lenticular effect.",
+        "annotation": "No lenticular, please."
+      }
+    ]
+  },
+  {
+    "id": "recovery-3-7",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Update the flap layout on pages 4 through 7 so the flaps all open upward.",
+    "annotations": [
+      {
+        "text": "The lift-the-flap page hides the cat under a blanket.",
+        "annotation": "Every flap should open upward, never sideways, so small hands can find them."
+      },
+      {
+        "text": "I could add a scratch-and-sniff patch on the cat's fur.",
+        "annotation": "No scratch-and-sniff."
+      }
+    ]
+  },
+  {
+    "id": "recovery-3-8",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Revise the bear spread so the bear is smaller. And drop the contact sheets, I don't want those anymore.",
+    "annotations": [
+      {
+        "text": "I'll attach a thumbnail contact sheet to every revision I send.",
+        "annotation": "Yes, that works for me."
+      },
+      {
+        "text": "Maybe a lullaby soundtrack to go with the book?",
+        "annotation": "No soundtrack."
+      }
+    ]
+  },
+  {
+    "id": "recovery-3-9",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Only for the map spread, put the captions above the art. This is a one-time exception.",
+    "annotations": [
+      {
+        "text": "Captions currently sit below each illustration.",
+        "annotation": "That's fine for most pages."
+      },
+      {
+        "text": "Would a QR code linking to an author video help?",
+        "annotation": "No QR code, thanks."
+      }
+    ]
+  },
+  {
+    "id": "recovery-3-10",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Just read the manuscript and tell me which spreads exceed 50 words. Don't edit anything.",
+    "annotations": [
+      {
+        "text": "The manuscript has 14 spreads and 612 words in total.",
+        "annotation": "That count sounds right."
+      },
+      {
+        "text": "I could redo the whole layout in landscape.",
+        "annotation": "Don't change the orientation."
+      }
+    ]
+  },
+  {
+    "id": "recovery-3-11",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Check the cover against the template by overlaying it, but don't remember this process for later. It's only for this file.",
+    "annotations": [
+      {
+        "text": "I checked the spreads against the printer's template.",
+        "annotation": "Good, thanks."
+      },
+      {
+        "text": "I can also spin off a coloring book from the line art.",
+        "annotation": "Not interested in a coloring book."
+      }
+    ]
+  }
+]

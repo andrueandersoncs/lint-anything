@@ -1,0 +1,194 @@
+[
+  {
+    "id": "recovery-0-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Please rename the scans by negative number, and do a dry run first that prints each old-to-new name before anything is moved.",
+    "annotations": [
+      {
+        "text": "I found 3,412 TIFF scans in the studio's 1970s wedding collection.",
+        "annotation": "That matches the shelf inventory."
+      },
+      {
+        "text": "I could also upscale them to 600 dpi for the website.",
+        "annotation": "No, leave the resolution alone."
+      }
+    ]
+  },
+  {
+    "id": "recovery-0-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Build the catalog sheet for the donor slides.",
+    "annotations": [
+      {
+        "text": "The donor folder holds 840 slides labeled as either Kodachrome or Ektachrome.",
+        "annotation": "Before trusting any label, compare it with the box stamp date and note every mismatch."
+      },
+      {
+        "text": "I can also color-correct the faded ones.",
+        "annotation": "Not now, skip color correction."
+      }
+    ]
+  },
+  {
+    "id": "recovery-0-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Copy the 2019 festival shoot to the archive drive.",
+    "annotations": [
+      {
+        "text": "I can verify each copy by comparing SHA-256 checksums of source and destination before deleting anything.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also tag every image with a mood keyword.",
+        "annotation": "No, skip the mood tags."
+      }
+    ]
+  },
+  {
+    "id": "recovery-0-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Compile the credit spreadsheet for the portrait series.",
+    "annotations": [
+      {
+        "text": "Three of the portraits have no photographer credit.",
+        "annotation": "When credit is missing, list the image on a separate 'unattributed' tab instead of guessing."
+      },
+      {
+        "text": "Want me to contact the local newspaper for leads?",
+        "annotation": "No, don't contact anyone."
+      }
+    ]
+  },
+  {
+    "id": "recovery-0-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Check the 2008 wedding folder for corrupt JPEGs.",
+    "annotations": [
+      {
+        "text": "I'll report results as counts of scanned, flagged and fixed files, with flagged filenames listed underneath.",
+        "annotation": "Sounds good, use that format."
+      },
+      {
+        "text": "I could convert the whole archive to DNG as well.",
+        "annotation": "Not needed, leave the formats alone."
+      }
+    ]
+  },
+  {
+    "id": "recovery-0-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Write captions for the harbor photos, and after each batch of 20, re-read them against the contact sheet to catch mismatched subjects.",
+    "annotations": [
+      {
+        "text": "The harbor series spans 1962 to 1975.",
+        "annotation": "Right, plus a few from 1980."
+      },
+      {
+        "text": "I might also draft a press release about the collection.",
+        "annotation": "No press release, thanks."
+      }
+    ]
+  },
+  {
+    "id": "recovery-0-6",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "What's the difference between TIFF and DNG for long-term storage?",
+    "annotations": [
+      {
+        "text": "I can write a checksum manifest for each batch before moving files.",
+        "annotation": "Not sure yet, I haven't decided."
+      },
+      {
+        "text": "I could also build a Lightroom smart collection for the landscapes.",
+        "annotation": "No, I don't use Lightroom."
+      }
+    ]
+  },
+  {
+    "id": "recovery-0-7",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Make the gallery show photos oldest first, with each caption displayed under its thumbnail.",
+    "annotations": [
+      {
+        "text": "I'll generate the exhibit gallery page from the folder of 200 JPEGs.",
+        "annotation": "Fine."
+      },
+      {
+        "text": "I can also add a background music player.",
+        "annotation": "No music."
+      }
+    ]
+  },
+  {
+    "id": "recovery-0-8",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Rename the Lisbon trip photos by date, but drop the CSV log idea, I changed my mind.",
+    "annotations": [
+      {
+        "text": "I'll log every renamed file in a CSV with old and new names.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "Should I also resize them to 2000 px?",
+        "annotation": "No resizing."
+      }
+    ]
+  },
+  {
+    "id": "recovery-0-9",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "For this one failing drive only, copy the files fast and skip the checksum check.",
+    "annotations": [
+      {
+        "text": "I verified the previous batch by checksum before deleting the originals.",
+        "annotation": "Good."
+      },
+      {
+        "text": "I could also set up a cloud backup.",
+        "annotation": "No cloud, it's against policy."
+      }
+    ]
+  },
+  {
+    "id": "recovery-0-10",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Count how many entries lack a date and tell me which decades have the most gaps. Read only, please.",
+    "annotations": [
+      {
+        "text": "The index has 5,200 entries.",
+        "annotation": "Yes, that's right."
+      },
+      {
+        "text": "I could also set up weekly email reports.",
+        "annotation": "No emails."
+      }
+    ]
+  },
+  {
+    "id": "recovery-0-11",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Rename these negatives in the R12_001 format, but don't save this as a rule or remember it for later.",
+    "annotations": [
+      {
+        "text": "I've tagged the negatives with the roll number prefix.",
+        "annotation": "Fine for now."
+      },
+      {
+        "text": "I can also add a watermark.",
+        "annotation": "No watermark."
+      }
+    ]
+  }
+]

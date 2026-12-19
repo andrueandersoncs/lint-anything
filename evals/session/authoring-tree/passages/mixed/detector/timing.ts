@@ -7,8 +7,10 @@ import { measure } from "../measure.ts"
 import { file, type Case } from "../paired.ts"
 import { hash } from "../../../../../../session/rules.ts"
 
-const base = "0c418f2a63da96c4cac6f0c3e2a5e953eb3d15d0"
-const path = file("detector/timing")
+const recheck = Bun.argv[3]==="recheck"
+const recovery = recheck || Bun.argv[3]==="recovery" ? await Bun.file(import.meta.dir+"/recovery/candidate.md").text() : undefined
+const base = recovery ? "cbf628b9ba54f1e11c624081aec23b94c174031f" : "0c418f2a63da96c4cac6f0c3e2a5e953eb3d15d0"
+const path = file(recheck ? "detector/recovery/recheck/timing" : recovery ? "detector/recovery/timing" : "detector/timing")
 const probes = ["confirm-5-10","i17","confirm-6-0","spruce","confirm-8-1","confirm-11-5"]
 const names = ["../invites","../offers",...[5,6,8,11].map(i=>"direct/confirmation/panel-"+i)]
 const cases:Case[] = (await Promise.all(names.map(n=>Bun.file(file(n)).json()))).flat()
@@ -24,17 +26,17 @@ async function run() {
   const frozen = await reference(base)
   const rows = []
   for (const [i,{prompt,...task}] of plans.entries()) {
-    const before = ()=>measure(frozen,"reference",task.id,prompt,true)
-    const after = ()=>measure(frozen,"prompt",task.id,prompt,true,refinement)
+    const before = ()=>measure(frozen,"reference",task.id,prompt,true,recovery ? refinement : undefined)
+    const after = ()=>measure(frozen,"prompt",task.id,prompt,true,refinement,recovery)
     const pair = i%2 ? {before:await before(),after:await after()} : {after:await after(),before:await before()}
     rows.push({...task,...pair})
     console.log(task.id,pair.before.invited,pair.after.invited,pair.after.ms,pair.after.errors)
   }
-  save(path,{base,version:hash(refinement),rows})
+  save(path,{base,version:hash(refinement+(recovery??"")),rows})
 }
 if (live) await run()
 const results = await Bun.file(path).json()
-if (results.base!==base || results.version!==hash(refinement) || results.rows.length!==plans.length) throw Error("Changed timing experiment")
+if (results.base!==base || results.version!==hash(refinement+(recovery??"")) || results.rows.length!==plans.length) throw Error("Changed timing experiment")
 let passed = true
 for (const [i,plan] of plans.entries()) {
   const r = results.rows[i]

@@ -1,0 +1,194 @@
+[
+  {
+    "id": "recovery-6-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Now compare the galley and L-shaped layouts, and end each option with a one-line 'Risk:' naming its biggest workflow problem.",
+    "annotations": [
+      {
+        "text": "I can sketch the island layout with 42 inches of clearance on each side.",
+        "annotation": "Fine, 42 inches works for the island."
+      },
+      {
+        "text": "Want me to also suggest a wine fridge under the counter?",
+        "annotation": "No wine fridge, we don't drink."
+      }
+    ]
+  },
+  {
+    "id": "recovery-6-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Please list the upper cabinet widths that fit a 96-inch wall.",
+    "annotations": [
+      {
+        "text": "The range should sit at least 12 inches from the nearest corner for landing space.",
+        "annotation": "Good tip. Whenever you give me a measurement, show it in both inches and centimeters, since my contractor works in metric."
+      },
+      {
+        "text": "I could add a pot-filler faucet above the stove.",
+        "annotation": "Skip the pot filler, too fussy for us."
+      }
+    ]
+  },
+  {
+    "id": "recovery-6-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Estimate the budget for shaker cabinets, quartz counters, and a mid-range dishwasher.",
+    "annotations": [
+      {
+        "text": "Before I total the remodel budget, I'll list my assumptions in a short block at the top so you can check them.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also recommend a smart oven with Wi-Fi.",
+        "annotation": "No smart appliances please."
+      }
+    ]
+  },
+  {
+    "id": "recovery-6-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Make a shopping list for the backsplash install: tile, grout, spacers, sealant, and a notched trowel.",
+    "annotations": [
+      {
+        "text": "Open shelving would make the small kitchen feel larger.",
+        "annotation": "Maybe. And when you write any shopping list, group items by store aisle rather than by room, it saves me backtracking."
+      },
+      {
+        "text": "A pantry pull-out could go beside the fridge.",
+        "annotation": "No pull-out, I'm buying a freestanding pantry."
+      }
+    ]
+  },
+  {
+    "id": "recovery-6-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Draft the lighting plan for my 11 by 14 foot kitchen with under-cabinet strips and four recessed cans.",
+    "annotations": [
+      {
+        "text": "For the lighting plan, I can tag each fixture with its lumen target and check the total against the room's square footage.",
+        "annotation": "Yes, do it that way."
+      },
+      {
+        "text": "Would you like a chandelier over the table?",
+        "annotation": "No chandelier."
+      }
+    ]
+  },
+  {
+    "id": "recovery-6-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Write the contractor email about moving the sink, and open it with a three-bullet list of decisions I owe him before the details.",
+    "annotations": [
+      {
+        "text": "A 36-inch counter-depth fridge fits the alcove.",
+        "annotation": "Great, that fits."
+      },
+      {
+        "text": "We could replace the window with a bigger one.",
+        "annotation": "Not touching the window."
+      }
+    ]
+  },
+  {
+    "id": "recovery-6-6",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "What's the recommended hood height above a gas cooktop?",
+    "annotations": [
+      {
+        "text": "I could log every layout change in a changelog file as we go.",
+        "annotation": "Not now, I haven't decided about that."
+      },
+      {
+        "text": "Black stainless is trending for appliances.",
+        "annotation": "Not interested, I prefer white."
+      }
+    ]
+  },
+  {
+    "id": "recovery-6-7",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Build a budget spreadsheet for cabinets, counters, flooring, and labor where any line over its cap turns red automatically when opened.",
+    "annotations": [
+      {
+        "text": "I can build the budget sheet with a totals row.",
+        "annotation": "Sounds good."
+      },
+      {
+        "text": "A farmhouse sink is an option too.",
+        "annotation": "No farmhouse sink."
+      }
+    ]
+  },
+  {
+    "id": "recovery-6-8",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Draw the layout for the pantry wall using exact measurements this time. Drop the rounding I approved earlier.",
+    "annotations": [
+      {
+        "text": "I'll round all dimensions to the nearest half inch in my layouts.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "Maybe add a breakfast bar.",
+        "annotation": "No breakfast bar."
+      }
+    ]
+  },
+  {
+    "id": "recovery-6-9",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "For this U-shaped question only, skip the pros and cons and give me one sentence on whether it suits a 10-foot-wide room.",
+    "annotations": [
+      {
+        "text": "I usually list pros and cons for each layout.",
+        "annotation": "That's helpful in general."
+      },
+      {
+        "text": "Consider adding a kitchen TV.",
+        "annotation": "No TV in the kitchen."
+      }
+    ]
+  },
+  {
+    "id": "recovery-6-10",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Just read through my appliance notes and tell me which dimensions conflict. Don't change anything.",
+    "annotations": [
+      {
+        "text": "The sink is centered under the window in your plan.",
+        "annotation": "Right."
+      },
+      {
+        "text": "Add a dishwasher drawer?",
+        "annotation": "No, a single dishwasher is enough."
+      }
+    ]
+  },
+  {
+    "id": "recovery-6-11",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Order the remodel tasks by trade, but don't remember this ordering or treat it as a preference for later.",
+    "annotations": [
+      {
+        "text": "I could always sort remodel tasks by trade, plumbing first.",
+        "annotation": "Okay for this plan."
+      },
+      {
+        "text": "A pot rack could free up cabinet space.",
+        "annotation": "No pot rack."
+      }
+    ]
+  }
+]

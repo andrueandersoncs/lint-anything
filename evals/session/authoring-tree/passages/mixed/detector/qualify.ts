@@ -1,13 +1,13 @@
+// Reproduce the original request ledger. The current package runs in detector/recovery/regression.ts.
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { Schema } from "effect"
 import { Refine, refine, Confirm, confirm, allowField } from "../../../../../../session/refinements.ts"
-import { hash } from "../../../../../../session/rules.ts"
 import { recorded, save, live } from "../../../decision.ts"
 import { paired, file, type Case } from "../paired.ts"
 import { metrics } from "../metrics.ts"
-import { controls, variants } from "./controls.ts"
+import { cases } from "./cases.ts"
 
 const here = (name:string)=>file("detector/"+name)
 const reference = "0c418f2a63da96c4cac6f0c3e2a5e953eb3d15d0"
@@ -48,13 +48,7 @@ try {
   }
 } finally { process.chdir(cwd); await rm(dir,{recursive:true,force:true}) }
 
-const names = ["../invites","../offers","blind","controls","confirmation","transfer","final",
-  ...["direct/confirmation","direct"].flatMap(folder=>Array.from({length:12},(_,i)=>folder+"/panel-"+i))]
-const cases:Case[] = [...(await Promise.all(names.map(name=>Bun.file(file(name)).json()))).flat(), ...controls, ...variants]
-if (cases.length!==836 || new Set(cases.map(c=>c.id)).size!==836) throw Error("Invalid regression set")
-const identity = hash(JSON.stringify(cases))
-if (identity!=="17afe49d19f2f16d") throw Error("Changed paired inputs")
-const {evaluate} = await paired(reference,undefined,markdown)
+const {evaluate} = await paired(reference,"cbf628b",markdown)
 const rows = await evaluate(cases)
 const m = metrics(rows)
 const changed = rows.filter(r=>!Bun.deepEquals(r.before,r.after))

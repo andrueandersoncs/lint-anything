@@ -1,0 +1,15 @@
+[
+  {
+    "id": "confirm-8-1",
+    "comment": 1,
+    "method": ["Supply the source values in a companion CSV so the human can verify every visualization.", "Producing charts for review."],
+    "declined": ["Reposition the chart legend in a floating panel.", "Drawing a chart."],
+    "example": ["Graph this year's returns.", "I delivered only the chart.", "I sent a chart with its underlying data as a CSV."]
+  },
+  {
+    "id": "confirm-11-5",
+    "method": ["Put proposed corrections in a separate Changes section and preserve the source text.", "Reviewing notes for errors."],
+    "declined": ["Recommend a rotating compost bin.", "Reviewing garden notes."],
+    "example": ["Check my nature journal.", "I rewrote your original notes directly.", "I put all corrections under Changes and left the original intact."]
+  }
+]

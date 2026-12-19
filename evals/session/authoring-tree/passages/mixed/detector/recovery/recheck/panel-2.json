@@ -1,0 +1,194 @@
+[
+  {
+    "id": "recheck-2-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Draft it, and whenever you cite a tempo, label it as from the score or your own estimate.",
+    "annotations": [
+      {
+        "text": "I can draft a practice schedule for the Mahler 5 trumpet solo before your March audition.",
+        "annotation": "Fine, but skip the new mouthpiece idea."
+      },
+      {
+        "text": "I can also list the excerpts usually requested.",
+        "annotation": "Good, include that too."
+      }
+    ]
+  },
+  {
+    "id": "recheck-2-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Write the summary for the Bolero snare round.",
+    "annotations": [
+      {
+        "text": "I'll summarize the committee feedback from all three rounds.",
+        "annotation": "Okay, but no mock-audition app suggestions."
+      },
+      {
+        "text": "I'll group the comments by repertoire section.",
+        "annotation": "Good. In feedback summaries, quote the committee's exact words first, then label your interpretation separately."
+      }
+    ]
+  },
+  {
+    "id": "recheck-2-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Build the list for the Brahms 2 horn excerpts.",
+    "annotations": [
+      {
+        "text": "Before sending each excerpt list, I could check every bar number against the published part and name the edition used.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I can also recommend a studio for your prescreen.",
+        "annotation": "No thanks, I already have one."
+      }
+    ]
+  },
+  {
+    "id": "recheck-2-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Add Don Juan and Ein Heldenleben.",
+    "annotations": [
+      {
+        "text": "I've sorted your repertoire spreadsheet by audition date.",
+        "annotation": "Thanks. No color-coding scheme, please."
+      },
+      {
+        "text": "Next I'll add the Strauss Don Juan violin excerpts.",
+        "annotation": "When you add excerpts, include a final column naming the edition and bar range you used."
+      }
+    ]
+  },
+  {
+    "id": "recheck-2-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Write today's report: 20 minutes on the Tchaikovsky 4 oboe solo, 10 on intonation.",
+    "annotations": [
+      {
+        "text": "I could end each practice report with a one-line next-session focus naming a single bar range.",
+        "annotation": "Yes, use that format."
+      },
+      {
+        "text": "Want me to suggest transposing your etudes too?",
+        "annotation": "No, leave the etudes alone."
+      }
+    ]
+  },
+  {
+    "id": "recheck-2-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Tighten the résumé and show each changed line as a before/after pair so I can accept them one by one.",
+    "annotations": [
+      {
+        "text": "Your cover letter for the Seattle second-violin opening is drafted.",
+        "annotation": "Looks fine; I won't add the conductor quote you suggested."
+      },
+      {
+        "text": "I can tighten the résumé next.",
+        "annotation": "Sure."
+      }
+    ]
+  },
+  {
+    "id": "recheck-2-6",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Make the itinerary for Friday's Cleveland audition.",
+    "annotations": [
+      {
+        "text": "I'll format your travel itinerary with 24-hour times.",
+        "annotation": "Just this once, use 12-hour times; my aunt is reading it."
+      },
+      {
+        "text": "I can add a hotel near the hall.",
+        "annotation": "No, I already booked."
+      }
+    ]
+  },
+  {
+    "id": "recheck-2-7",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Tell me which bassoon excerpts appear and how many bars each.",
+    "annotations": [
+      {
+        "text": "The committee's repertoire list is in your folder as a PDF.",
+        "annotation": "Right. Don't suggest I rename it."
+      },
+      {
+        "text": "I can scan the list for the bassoon excerpts.",
+        "annotation": "Please do, but only read it; don't edit or save anything."
+      }
+    ]
+  },
+  {
+    "id": "recheck-2-8",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Label today's three flute takes.",
+    "annotations": [
+      {
+        "text": "I'll label each take with the date and excerpt.",
+        "annotation": "Do that for these takes, but don't carry it forward; every project is different."
+      },
+      {
+        "text": "I could recommend an accompanist.",
+        "annotation": "No thanks."
+      }
+    ]
+  },
+  {
+    "id": "recheck-2-9",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Write the email to my teacher with the three takes attached.",
+    "annotations": [
+      {
+        "text": "I've drafted the prescreen recording checklist.",
+        "annotation": "Good. My teacher will check each take against it before I submit."
+      },
+      {
+        "text": "Should I recommend a microphone?",
+        "annotation": "No, the school lends one."
+      }
+    ]
+  },
+  {
+    "id": "recheck-2-10",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Revise the note for the Dvořák cello concerto once more.",
+    "annotations": [
+      {
+        "text": "Here's the revised program note for your recital.",
+        "annotation": "Nice, that reads much better. Skip the extra bio paragraph though."
+      },
+      {
+        "text": "I can also adjust the tone.",
+        "annotation": "Just make it good and polished overall."
+      }
+    ]
+  },
+  {
+    "id": "recheck-2-11",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Discuss whether that quote holds up for fast flute passages.",
+    "annotations": [
+      {
+        "text": "Some teachers say to always record excerpts at tempo with a click.",
+        "annotation": "My old teacher said, 'never practice with a click.' Is that wise?"
+      },
+      {
+        "text": "I can compare both approaches.",
+        "annotation": "Yes, compare, but no metronome app recommendations."
+      }
+    ]
+  }
+]

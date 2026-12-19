@@ -1,0 +1,194 @@
+[
+  {
+    "id": "recheck-9-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Rebalance the cereal facings to fit 16, and end your reply with a before/after table of facings per brand.",
+    "annotations": [
+      {
+        "text": "The aisle 4 planogram has 18 facings of cereal on the middle shelf.",
+        "annotation": "Right, that matches what I counted."
+      },
+      {
+        "text": "I can also suggest adding a floor display near the entrance.",
+        "annotation": "Skip the entrance display, not this season."
+      }
+    ]
+  },
+  {
+    "id": "recheck-9-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now shift the impulse rack in lane 2 by the same distance.",
+    "annotations": [
+      {
+        "text": "I moved the checkout candy rack three feet toward the exit lane.",
+        "annotation": "Good. From now on, when you change a layout, recompute the walkway width after each change and quote it in meters."
+      },
+      {
+        "text": "I can also add a seasonal gift-wrap kiosk by the doors.",
+        "annotation": "No kiosk, we lack the space."
+      }
+    ]
+  },
+  {
+    "id": "recheck-9-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Please update zones.csv so the bakery zone is 12 square meters.",
+    "annotations": [
+      {
+        "text": "Before editing the floor-plan CSV, I'll copy it to a dated backup such as zones_2026-12-19.csv each time.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "Want me to also reorganize the toy section by brand?",
+        "annotation": "No, toys stay as they are."
+      }
+    ]
+  },
+  {
+    "id": "recheck-9-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Should the battery end-cap face the main aisle instead?",
+    "annotations": [
+      {
+        "text": "The battery end-cap currently faces the east wall.",
+        "annotation": "Correct. Whenever you propose a layout move, name the one nearby fixture most likely to be blocked before giving your answer."
+      },
+      {
+        "text": "I could also repaint the floor markers in yellow.",
+        "annotation": "Don't repaint anything."
+      }
+    ]
+  },
+  {
+    "id": "recheck-9-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Count the shelves in aisles 7 and 8 from the notes in aisle_notes.txt.",
+    "annotations": [
+      {
+        "text": "For the shelf-count audit, I'll tally each aisle twice and only report a number when both tallies match.",
+        "annotation": "Sounds good."
+      },
+      {
+        "text": "I might also propose a new color scheme for the signs.",
+        "annotation": "No, no color changes."
+      }
+    ]
+  },
+  {
+    "id": "recheck-9-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Draft a queue layout for the pharmacy, and before showing it, check that each lane is at least 1.2 m wide.",
+    "annotations": [
+      {
+        "text": "The pharmacy counter sits at the rear left corner.",
+        "annotation": "Yes, that's the current spot."
+      },
+      {
+        "text": "I could suggest relocating the returns desk too.",
+        "annotation": "Leave returns where it is."
+      }
+    ]
+  },
+  {
+    "id": "recheck-9-6",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "Add a banana table to the produce rows in fixtures.csv.",
+    "annotations": [
+      {
+        "text": "I'd suggest keeping a changelog of every fixture move in moves.md.",
+        "annotation": "Not sure about that yet. How many fixtures are in the produce area now?"
+      },
+      {
+        "text": "I could also add a mirror display in the fitting rooms.",
+        "annotation": "No mirrors."
+      }
+    ]
+  },
+  {
+    "id": "recheck-9-7",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Make the floor-plan viewer render aisle labels in bold and zoom into an aisle when it's clicked.",
+    "annotations": [
+      {
+        "text": "The viewer currently shows aisle labels in gray.",
+        "annotation": "Yes, too faint."
+      },
+      {
+        "text": "I can also add a dark mode.",
+        "annotation": "No dark mode."
+      }
+    ]
+  },
+  {
+    "id": "recheck-9-8",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Scrap the rounding idea. Give the dairy wall measurements exactly as recorded, in whatever form is simplest.",
+    "annotations": [
+      {
+        "text": "I'll round every shelf measurement to the nearest centimeter and note the rounding in the summary.",
+        "annotation": "OK, go ahead."
+      },
+      {
+        "text": "Maybe I should also add a loyalty-card kiosk.",
+        "annotation": "Not needed."
+      }
+    ]
+  },
+  {
+    "id": "recheck-9-9",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Just this once, reply with only the number of columns that fit on a 5.4 m wall at 0.9 m each. No explanation, I'm in a hurry.",
+    "annotations": [
+      {
+        "text": "The cosmetics wall is laid out in 6 columns.",
+        "annotation": "Yes."
+      },
+      {
+        "text": "I could add testers on every shelf.",
+        "annotation": "No, theft risk."
+      }
+    ]
+  },
+  {
+    "id": "recheck-9-10",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Don't change anything. Just read store_plan.json and tell me how many checkout lanes it lists.",
+    "annotations": [
+      {
+        "text": "The plan file lists the lanes under a checkout key.",
+        "annotation": "Okay."
+      },
+      {
+        "text": "I could add self-checkout lanes.",
+        "annotation": "No, not budgeted."
+      }
+    ]
+  },
+  {
+    "id": "recheck-9-11",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Sort the signage list by aisle number, then shelf height. Don't remember this approach for later; treat it as a one-off.",
+    "annotations": [
+      {
+        "text": "The signage list is in no particular order.",
+        "annotation": "True."
+      },
+      {
+        "text": "I can also redesign the sign fonts.",
+        "annotation": "No font changes."
+      }
+    ]
+  }
+]

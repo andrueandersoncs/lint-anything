@@ -1,0 +1,194 @@
+[
+  {
+    "id": "recovery-5-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Now tabulate the remaining 40 stations by lithology, and for every table you give me, end with a line listing which stations lacked a GPS fix so I can see the gaps.",
+    "annotations": [
+      {
+        "text": "I've grouped the outcrop stations into the Marlow Ridge sandstone and the underlying shale units.",
+        "annotation": "Fine, but skip the offer to build a 3D block model; not needed for this."
+      },
+      {
+        "text": "The strike and dip readings cluster around 045/30 SE on the northern limb.",
+        "annotation": "ok that matches my notebook"
+      }
+    ]
+  },
+  {
+    "id": "recovery-5-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Next, summarize the offset on the western fault segment.",
+    "annotations": [
+      {
+        "text": "The fault trace on sheet 14 offsets the contact by roughly 200 m dextrally.",
+        "annotation": "Good. Whenever you give me an offset, state the measuring direction and which contact you measured against, in the same sentence."
+      },
+      {
+        "text": "I could also overlay a satellite-derived lineament layer to compare.",
+        "annotation": "No lineaments, I don't trust that layer here."
+      }
+    ]
+  },
+  {
+    "id": "recovery-5-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Merge the digitized polygons for the Tolliver quadrangle into one layer.",
+    "annotations": [
+      {
+        "text": "Before merging the digitized polygons, I'll check each one for gaps and overlaps against the topology rules and report the counts.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "Want me to also generate a colorful poster for the field day?",
+        "annotation": "No poster, thanks."
+      }
+    ]
+  },
+  {
+    "id": "recovery-5-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "List the units exposed along the southern traverse.",
+    "annotations": [
+      {
+        "text": "The unit labeled Qal is mapped as alluvium along Cedar Creek.",
+        "annotation": "Right. For any unit you cite, give the map symbol first and then the full name, e.g. Qal (alluvium), every time."
+      },
+      {
+        "text": "I can also draft a grant proposal paragraph about the creek.",
+        "annotation": "Not now, leave the grant stuff alone."
+      }
+    ]
+  },
+  {
+    "id": "recovery-5-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Convert the sample coordinates in samples.csv to UTM.",
+    "annotations": [
+      {
+        "text": "When I convert your coordinates, I'll state the datum and projection in the output header, e.g. WGS84 / UTM 33N, so nothing is ambiguous.",
+        "annotation": "Sounds good, go with that."
+      },
+      {
+        "text": "Should I rename all your field photos by date as well?",
+        "annotation": "Leave the photos alone."
+      }
+    ]
+  },
+  {
+    "id": "recovery-5-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Draft the legend for the sheet, and before you hand it over, check every unit in the legend against the map polygons and tell me any that appear in only one place.",
+    "annotations": [
+      {
+        "text": "The granite body shows a sharp intrusive contact with the schist to the east.",
+        "annotation": "Yes, it's sharp. No need to suggest a thin-section campaign, we're out of budget."
+      },
+      {
+        "text": "Foliation in the schist dips steeply to the west.",
+        "annotation": "Agreed."
+      }
+    ]
+  },
+  {
+    "id": "recovery-5-6",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Rewrite the Hallett Formation description for the reviewer.",
+    "annotations": [
+      {
+        "text": "I've formatted the unit descriptions with age first, then lithology.",
+        "annotation": "Good. Just this once, put lithology first for the Hallett Formation, since the reviewer asked."
+      },
+      {
+        "text": "I could also recolor the whole legend in a colorblind-safe palette.",
+        "annotation": "Not now, the colors stay as they are."
+      }
+    ]
+  },
+  {
+    "id": "recovery-5-7",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Just read boreholes/BH07.txt and tell me the water table depth. Don't edit anything.",
+    "annotations": [
+      {
+        "text": "The borehole log shows 12 m of till over weathered limestone.",
+        "annotation": "Thanks."
+      },
+      {
+        "text": "I can also clean up the log file's column headers.",
+        "annotation": "Don't touch the file; leave the headers as is."
+      }
+    ]
+  },
+  {
+    "id": "recovery-5-8",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Now convert the lineation readings to azimuth too, but please don't save this as a preference or carry it over to other files.",
+    "annotations": [
+      {
+        "text": "I normalized the dip directions to azimuth format.",
+        "annotation": "Fine for this dataset. Don't adopt that as a habit, though."
+      },
+      {
+        "text": "Shall I also set up an automatic backup script?",
+        "annotation": "No backup script."
+      }
+    ]
+  },
+  {
+    "id": "recovery-5-9",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Write the shipping note for the 18 specimens going to the lab.",
+    "annotations": [
+      {
+        "text": "The sample list includes 18 rock specimens for geochemistry.",
+        "annotation": "Yes. Our lab tech will check each specimen ID against the tray label before shipping, so that's covered."
+      },
+      {
+        "text": "Would you like me to sketch a cross-section for the report?",
+        "annotation": "No cross-section for now."
+      }
+    ]
+  },
+  {
+    "id": "recovery-5-10",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Draft the description of the Redwater section, and make it good and professional.",
+    "annotations": [
+      {
+        "text": "I've drafted the stratigraphic column for the Redwater section.",
+        "annotation": "Nice work, looks great. Keep the quality up."
+      },
+      {
+        "text": "I can also add a fossil range chart if you'd like.",
+        "annotation": "Skip the fossil chart."
+      }
+    ]
+  },
+  {
+    "id": "recovery-5-11",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Is that note right? Just explain it, no need to apply it to anything.",
+    "annotations": [
+      {
+        "text": "The mapped thrust places older limestone over younger shale.",
+        "annotation": "Yes. My supervisor's old note says 'always draw thrust teeth on the upper plate'. Is that actually standard?"
+      },
+      {
+        "text": "I could also add a short history of the thrust's discovery.",
+        "annotation": "No history section."
+      }
+    ]
+  }
+]

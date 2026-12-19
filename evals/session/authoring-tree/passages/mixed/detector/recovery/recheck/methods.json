@@ -1,0 +1,8 @@
+[
+  {
+    "id":"recheck-2-3", "comment":2,
+    "method":["For each new excerpt, document the edition and bar range in the table's last column.", "Adding musical excerpts to a repertoire list."],
+    "declined":["Assign a color to each entry in the table.", "Maintaining the repertoire list."],
+    "example":["Add this excerpt to the list.", "I listed only the piece and composer.", "The last column now lists the edition and bar range."]
+  }
+]

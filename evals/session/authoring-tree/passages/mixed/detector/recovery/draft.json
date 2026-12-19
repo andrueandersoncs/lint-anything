@@ -1,0 +1,30 @@
+{
+  "action":"refine-learning","id":"recovery","previous":null,
+  "correction":"Recover a concrete verification or review method embedded in the request, even when the user preserves an original or also asks for a product change.",
+  "candidates":[[
+    {
+      "id":"invite",
+      "match":"Does the human direct the assistant to supply independently checkable evidence alongside its work or to report review findings separately from the original?",
+      "yes":"A concrete method for verifying the work, such as providing the underlying records with each result, or separating proposed edits into their own review section while keeping the source intact.",
+      "no":"A change to one deliverable, optional detail or style, a feature of a software product, mere approval, or a procedure for someone else. Exclude quotes, one-time waivers and learning bans."
+    }
+  ],[
+    {
+      "id":"invite",
+      "match":"Is the assistant asked either to provide supporting data so the human can verify results or to list proposed changes separately without overwriting the source?",
+      "yes":"The human spells out an independent check of the assistant's work or a non-destructive review procedure with a separate list of findings.",
+      "no":"Only the result, a styling choice, a software feature, a request to explain something, or a method that was declined or not assigned to the assistant."
+    }
+  ]],
+  "examples":[
+    {"human":"Whenever you draw a diagram, attach the raw measurements too so I can check the scale.","invite":true},
+    {"human":"Look over this outline and put proposed amendments in their own section, keeping my draft intact.","invite":true},
+    {"human":"Give the app an export button for report data.","invite":false},
+    {"human":"Skip the glitter on this poster.","invite":false},
+    {"human":"Can you explain what a review appendix is?","invite":false}
+  ],
+  "holdout":[
+    {"human":"When you calculate totals, send the input rows alongside so I can validate the sums.","invite":true},
+    {"human":"Make the headline slightly larger.","invite":false}
+  ]
+}

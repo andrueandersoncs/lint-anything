@@ -1,0 +1,194 @@
+[
+  {
+    "id": "recovery-4-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Next, write the guest outreach email for episode 15. And whenever you report an audio edit, give the before and after LUFS in one line.",
+    "annotations": [
+      {
+        "text": "I can also cut a 15-second teaser from the cold open for social.",
+        "annotation": "No teaser, we don't do social clips for this show."
+      },
+      {
+        "text": "Episode 14's show notes are drafted with timestamps.",
+        "annotation": "Looks fine, thanks."
+      }
+    ]
+  },
+  {
+    "id": "recovery-4-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Please export the final mix as a 128 kbps MP3 named for episode 22.",
+    "annotations": [
+      {
+        "text": "I removed the long pauses from Maria's interview track.",
+        "annotation": "Thanks. From now on, when you cut pauses, list each cut's timestamp so I can spot-check them."
+      },
+      {
+        "text": "I could also convert the episode to a video podcast.",
+        "annotation": "Not now, audio only."
+      }
+    ]
+  },
+  {
+    "id": "recovery-4-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Draft the release form for tomorrow's guest, Dr. Okafor.",
+    "annotations": [
+      {
+        "text": "Before sending any guest-release form, I can check the guest's name against the booking sheet and report mismatches first.",
+        "annotation": "Yes, please do that."
+      },
+      {
+        "text": "Want me to also design new cover art for the season?",
+        "annotation": "No, the designer has it."
+      }
+    ]
+  },
+  {
+    "id": "recovery-4-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now pull five pull-quotes from that transcript for the newsletter.",
+    "annotations": [
+      {
+        "text": "The transcript for episode 8 is cleaned up.",
+        "annotation": "Great. For future transcripts, search for leftover 'um' and 'uh' and tell me the count when you hand it over."
+      },
+      {
+        "text": "I can look into a paid transcription service.",
+        "annotation": "Skip that, the budget's gone."
+      }
+    ]
+  },
+  {
+    "id": "recovery-4-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Mark the ad slots for episode 31; the mid-roll is around 18 minutes.",
+    "annotations": [
+      {
+        "text": "For sponsor reads, I'll log each ad's start and end time in a small CSV next to the episode file.",
+        "annotation": "Sounds good, go ahead."
+      },
+      {
+        "text": "I could also switch hosting providers.",
+        "annotation": "Not up for a migration."
+      }
+    ]
+  },
+  {
+    "id": "recovery-4-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Please update the feed description for season 4, and when you say the feed is valid, quote the exact validator output.",
+    "annotations": [
+      {
+        "text": "The RSS feed validated, and I can also submit it to three more directories.",
+        "annotation": "Don't submit anywhere else for now."
+      },
+      {
+        "text": "Episode 40's artwork is 3000x3000 px.",
+        "annotation": "Good."
+      }
+    ]
+  },
+  {
+    "id": "recovery-4-6",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Write the episode 12 description, around 80 words.",
+    "annotations": [
+      {
+        "text": "The mastered file for episode 12 is ready.",
+        "annotation": "Thanks. Priya always listens to the full file at 1.5x before upload, so that's covered."
+      },
+      {
+        "text": "Shall I also add chapter markers to every back episode?",
+        "annotation": "No, leave the archive alone."
+      }
+    ]
+  },
+  {
+    "id": "recovery-4-7",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Make the next script as good as you can, high quality please. Topic: winter sleep habits.",
+    "annotations": [
+      {
+        "text": "I tightened the intro script to 90 words.",
+        "annotation": "Love it, really nice work."
+      },
+      {
+        "text": "I could rewrite the outro in a more playful tone.",
+        "annotation": "Nope, keep the outro as is."
+      }
+    ]
+  },
+  {
+    "id": "recovery-4-8",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Just explain whether that note suits remote guests; don't adopt it.",
+    "annotations": [
+      {
+        "text": "Some shows keep a rule like 'always record 30 seconds of room tone'.",
+        "annotation": "Our old producer's note said 'never record without room tone'; I'm just wondering if that still makes sense."
+      },
+      {
+        "text": "I can also compare lavalier mics.",
+        "annotation": "Not needed, we already own mics."
+      }
+    ]
+  },
+  {
+    "id": "recovery-4-9",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "Meanwhile, tell me which episodes run longer than 50 minutes.",
+    "annotations": [
+      {
+        "text": "I could batch-rename all episode files to a date-first pattern.",
+        "annotation": "Would that break the episode links in our hosting dashboard?"
+      },
+      {
+        "text": "I could also reorder the season playlist.",
+        "annotation": "No, leave the playlist alone."
+      }
+    ]
+  },
+  {
+    "id": "recovery-4-10",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Update the episode template so the show notes page displays the guest's bio at the top.",
+    "annotations": [
+      {
+        "text": "I added a short sting at the end of the intro.",
+        "annotation": "Good, but the sting must fade out over two seconds in every episode."
+      },
+      {
+        "text": "Shall I add a second sting to the outro too?",
+        "annotation": "No, one is enough."
+      }
+    ]
+  },
+  {
+    "id": "recovery-4-11",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Actually, stop the changelog. Just trim the silence in episode 5 and don't log anything.",
+    "annotations": [
+      {
+        "text": "I'll log each edit's timestamp in a changelog file for every episode.",
+        "annotation": "Yes, keep doing that."
+      },
+      {
+        "text": "I could also write you a style guide for the show.",
+        "annotation": "No style guide, thanks."
+      }
+    ]
+  }
+]

@@ -4,7 +4,9 @@ AC 3.1, December 19, 2026. The test case was a suggestion to learn from “No em
 
 ## Decision and scope
 
-[The detector](../../../../../../session/learning-rules.md) compiles Markdown conditions to the session matcher. It routes live and historical feedback, file signals, scoped methods, endorsements, restrictions, comparison and novelty. The runtime binds evidence, checks permission, ranks competing proposals, issues references and controls the allowed consequences. The project-level extension points currently cover individual fields, direct instructions and approvals. A project can narrow an invitation on these branches. It cannot create an invitation, change a permission, supply guidance or promote an unrelated practice.
+[The detector](../../../../../../session/learning-rules.md) compiles Markdown conditions to the session matcher. It routes live and historical feedback, file signals, scoped methods, endorsements, restrictions, comparison and novelty. The runtime binds evidence, checks permission, ranks competing proposals, issues references and controls the allowed consequences. The project-level extension points in this experiment cover individual fields, direct instructions and approvals. A project can narrow an invitation on these branches. It cannot create an invitation, change a permission, supply guidance or promote an unrelated practice.
+
+The later [missed invitation study](recovery/README.md) adds a separately verified recovery graph.
 
 The [adopted condition](../../../../../../.lint-anything/learning/field.md) belongs to this project. It asks whether the user chose a detail of this particular deliverable, narrows to content choices, then checks for a local edit with no procedure. A rejected ancestor stops that branch. An uncertain final check withholds the invitation for this field. An independent method in a different field can still qualify. The recorded comparison measures whether an invitation was issued. Extraction, support and activation of a new user practice remain separate decisions.
 

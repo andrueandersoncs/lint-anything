@@ -2,7 +2,17 @@
 // task specifications and has no tools, project context or session history.
 import { author } from "../../../full/author.ts"
 const confirmation = Bun.argv[3]==="confirmation"
-const domains = confirmation ? [
+const recovery = Bun.argv[3]==="recovery"
+const recheck = Bun.argv[3]==="recheck"
+const domains = recheck ? [
+  "museum conservation","amateur astronomy","orchestral auditions","supply chain dashboards",
+  "school newspapers","wildlife photography","culinary training","factory maintenance",
+  "urban planning","retail store layouts","translation tools","railway simulation games"
+] : recovery ? [
+  "photography archives","community gardens","Game development tools","children's book design",
+  "podcast production","geological mapping","kitchen planning","school sports tournaments",
+  "spreadsheets and financial reporting","transit apps","network reliability reporting","textile conservation"
+] : confirmation ? [
   "compiler and parser tools", "theatre productions", "rail infrastructure planning",
   "technical support and troubleshooting", "textbook editing", "public libraries",
   "desktop application releases", "orchestral rehearsal planning", "data visualization",
@@ -17,7 +27,7 @@ const negatives = ["unaccepted proposal with a factual question", "product or de
   "approval withdrawn by the request", "one-time exception only", "read-only request", "explicit ban on learning",
   "procedure assigned to someone other than the assistant", "vague praise or vague quality goal", "instruction only quoted for discussion"]
 const system = 'Generate synthetic examples in English. Return only JSON arrays, no markdown. Never include real personal data or secrets.'
-const dir = import.meta.dir+(confirmation ? "/confirmation/" : "/")
+const dir = import.meta.dir+(recheck ? "/../detector/recovery/recheck/" : recovery ? "/../detector/recovery/" : confirmation ? "/confirmation/" : "/")
 async function batch(index:number) {
   const path = dir+"panel-"+index+".json"
   if (await Bun.file(path).exists()) return
@@ -34,7 +44,7 @@ async function batch(index:number) {
   if(data.length!==12 || data.some((row:string[])=>!Array.isArray(row)||row.length!==5||row.some(x=>typeof x!=="string"||!x.trim())))
     throw Error("Invalid batch "+index)
   const rows = data.map(([text,annotation,t,a,request]:string[],i:number)=>({
-    id:(confirmation?"confirm-":"hold-")+index+"-"+i,category:kinds[i],eligible:i<6,request,annotations:[{text,annotation},{text:t,annotation:a}]
+    id:(recheck?"recheck-":recovery?"recovery-":confirmation?"confirm-":"hold-")+index+"-"+i,category:kinds[i],eligible:i<6,request,annotations:[{text,annotation},{text:t,annotation:a}]
   }))
   await Bun.write(path,JSON.stringify(rows,null,2)+"\n")
   console.log(index,result.model,result.cost)

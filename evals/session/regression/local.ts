@@ -54,10 +54,21 @@ try {
     ["authoring-tree/passages/mixed/detector/files"],
     ["authoring-tree/passages/mixed/detector/installed"],
     ["authoring-tree/passages/mixed/detector/qualify"],
+    ["authoring-tree/passages/mixed/detector/recovery/stage"],
+    ["authoring-tree/passages/mixed/detector/recovery/desktop"],
+    ["authoring-tree/passages/mixed/detector/recovery/defaults"],
+    ["authoring-tree/passages/mixed/detector/recovery/recheck/regression"],
+    ["authoring-tree/passages/mixed/detector/timing","offline","recheck"],
+    ["authoring-tree/passages/mixed/detector/recovery/corrections"],
+    ["authoring-tree/passages/mixed/detector/recovery/regression","offline","recheck"],
+    ["authoring-tree/passages/mixed/extract","offline","recovery"],
+    ["authoring-tree/passages/mixed/detector/timing","offline","recovery"],
+    ["authoring-tree/passages/mixed/latency","offline","recovery"],
     ["authoring-tree/passages/mixed/latency"],
     ["authoring-tree/passages/mixed/latency","offline","approvals"],
     ["authoring-tree/passages/mixed/latency","offline","direct"],
     ["authoring-tree/passages/mixed/latency","offline","diagnose"],
+    ["authoring-tree/passages/mixed/latency","offline","interrupted"],
     ["evidence/installed"],
     ["incremental-hooks-limits", "production"],
     ["live-practice-transfer", "replay"],
@@ -82,11 +93,14 @@ try {
     "progressive/first/run",
     "progressive/first/transfer",
     "progressive/next/run",
+    "passages/mixed/detector/recovery/independent",
+    "passages/mixed/detector/recovery/recheck/independent",
     "passages/mixed/detector/timing"
   ]
   for (const study of studies) await run("evals/session/authoring-tree/" + study + ".ts", "reproduce")
   await run("evals/session/authoring-tree/passages/mixed/latency.ts","reproduce","confirmation")
-  console.log("Reproduced", studies.length+1, "experimental studies. Eligibility is reported separately.")
+  await run("evals/session/authoring-tree/passages/mixed/latency.ts","reproduce","recheck")
+  console.log("Reproduced", studies.length+2, "experimental studies. Eligibility is reported separately.")
 } finally {
   await rm(root, {recursive:true, force:true})
 }

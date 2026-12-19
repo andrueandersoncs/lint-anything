@@ -1,0 +1,194 @@
+[
+  {
+    "id": "recheck-4-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Please cut the editorial to 500 words, and after editing, add a table pairing each factual claim with its source line for our fact-checker.",
+    "annotations": [
+      {
+        "text": "The cafeteria price editorial runs about 650 words.",
+        "annotation": "Fine. Skip the lunch-line photo sidebar, no room."
+      },
+      {
+        "text": "I can pull quotes from the council minutes next.",
+        "annotation": "Okay, go ahead."
+      }
+    ]
+  },
+  {
+    "id": "recheck-4-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now write a headline for the robotics club's state qualifier win.",
+    "annotations": [
+      {
+        "text": "Here's a headline for the swim feature: 'Making Waves at Regionals.'",
+        "annotation": "Cute, but for any headline you write for us, give three options ranked by character count, shortest first."
+      },
+      {
+        "text": "I could add a pun-based subhead.",
+        "annotation": "No pun subhead, please."
+      }
+    ]
+  },
+  {
+    "id": "recheck-4-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Next, smooth the flow of the tribute's second paragraph.",
+    "annotations": [
+      {
+        "text": "Before sending the tribute to Mr. Alvarez, I'll check every name and date against your original notes and flag mismatches.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also add a black border to the page.",
+        "annotation": "Not needed, keep the layout."
+      }
+    ]
+  },
+  {
+    "id": "recheck-4-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Summarize the freshman results in two sentences.",
+    "annotations": [
+      {
+        "text": "Results show 62% of seniors prefer a later start time.",
+        "annotation": "Good. When reporting our survey numbers, always put the sample size and collection date right beside the percentage."
+      },
+      {
+        "text": "Want me to add a pie chart too?",
+        "annotation": "No chart, we're text-only this issue."
+      }
+    ]
+  },
+  {
+    "id": "recheck-4-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Write the recap section about the chess club's booth.",
+    "annotations": [
+      {
+        "text": "For the club-fair recap, I'll end each section by listing which quotes I used and who said them, so you can verify attributions.",
+        "annotation": "Sounds good, go with that."
+      },
+      {
+        "text": "Should I open with a joke?",
+        "annotation": "Nah, keep the opening straight."
+      }
+    ]
+  },
+  {
+    "id": "recheck-4-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Proofread it, and mark every change in brackets with the original word first, like [teh→the], so I can undo anything fast.",
+    "annotations": [
+      {
+        "text": "I drafted the spring musical review in a warm, upbeat tone.",
+        "annotation": "Tone's fine. Don't bother with a cast list sidebar."
+      },
+      {
+        "text": "The ending paragraph praises the lighting crew.",
+        "annotation": "Nice touch."
+      }
+    ]
+  },
+  {
+    "id": "recheck-4-6",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Just write the caption for the bake sale photo from the details I gave you.",
+    "annotations": [
+      {
+        "text": "The photo captions still need names for the back row.",
+        "annotation": "Maya, our photo editor, checks every name against the yearbook before print, so that's on her."
+      },
+      {
+        "text": "I can suggest a full-bleed photo layout.",
+        "annotation": "No, we're keeping the grid."
+      }
+    ]
+  },
+  {
+    "id": "recheck-4-7",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Rework the second paragraph so it reads more engaging.",
+    "annotations": [
+      {
+        "text": "Here's the opening of the piece on the new bike racks.",
+        "annotation": "Love it, really nice work."
+      },
+      {
+        "text": "I can add a quote from the principal.",
+        "annotation": "Skip the principal quote. Just make it better and more professional overall."
+      }
+    ]
+  },
+  {
+    "id": "recheck-4-8",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Is numerals-in-headlines standard AP style, or just our old habit?",
+    "annotations": [
+      {
+        "text": "The style guide says to spell out numbers under ten.",
+        "annotation": "Funny, our old advisor's note said 'always use numerals in headlines.' Do you think that's outdated?"
+      },
+      {
+        "text": "I could convert the sports scores to a table.",
+        "annotation": "No table, thanks."
+      }
+    ]
+  },
+  {
+    "id": "recheck-4-9",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "Answer that, then trim the library-hours story's lede to under 30 words.",
+    "annotations": [
+      {
+        "text": "One option is to log every interview in a shared spreadsheet with timestamps.",
+        "annotation": "Maybe. Does Google Sheets keep edit history on free accounts?"
+      },
+      {
+        "text": "I could also draft a podcast version.",
+        "annotation": "No podcast, we have no equipment."
+      }
+    ]
+  },
+  {
+    "id": "recheck-4-10",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Write that confirmation email, friendly and under 60 words, and show a thank-you message on the page after submit.",
+    "annotations": [
+      {
+        "text": "The newsletter sign-up form collects name and email.",
+        "annotation": "It should send a confirmation email right after someone submits."
+      },
+      {
+        "text": "I can add a dark mode toggle.",
+        "annotation": "No dark mode, thanks."
+      }
+    ]
+  },
+  {
+    "id": "recheck-4-11",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Actually, scrap the source notes; this piece goes out without them. Just cut it to 400 words.",
+    "annotations": [
+      {
+        "text": "I'll attach a one-line source note after each statistic in the budget article.",
+        "annotation": "Yes, good idea."
+      },
+      {
+        "text": "I could add a cartoon to lighten it up.",
+        "annotation": "No cartoon."
+      }
+    ]
+  }
+]

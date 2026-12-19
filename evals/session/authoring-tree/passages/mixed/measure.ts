@@ -5,9 +5,10 @@ import type { ModelTrace } from "../../../../../src/model-trace.ts"
 import { pkg, project } from "../../../hosts-project.ts"
 import { model, url } from "../../../incremental-plan.ts"
 
-export async function measure(bundle:Uint8Array, script:string, id:string, prompt:string, diagnostic:boolean, refinement?:string) {
+export async function measure(bundle:Uint8Array, script:string, id:string, prompt:string, diagnostic:boolean, refinement?:string, recovery?:string) {
   const p = await project("codex")
   try {
+    if (recovery) await Bun.write(p.path(".lint-anything/learning/recovery.md"),recovery)
     if (refinement) await Bun.write(p.path(".lint-anything/learning/field.md"),refinement)
     const scripts = pkg+"/skills/lint-anything/scripts/"
     if (script==="reference") await Bun.write(p.path(scripts+"reference.js"),bundle)

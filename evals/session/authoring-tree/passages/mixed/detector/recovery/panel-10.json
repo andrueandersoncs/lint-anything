@@ -1,0 +1,194 @@
+[
+  {
+    "id": "recovery-10-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Draft the weekly uptime summary, and for every percentage you cite, put the raw downtime minutes and the window in parentheses right after it so I can recompute it.",
+    "annotations": [
+      {
+        "text": "I can pull the weekly uptime figures for the three edge regions from the incident log.",
+        "annotation": "Fine. Don't bother adding a Slack alert for it, nobody reads that channel."
+      },
+      {
+        "text": "The EU-West numbers show two outages above the SLA threshold.",
+        "annotation": "ok, that matches what I remember"
+      }
+    ]
+  },
+  {
+    "id": "recovery-10-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Write the paragraph on Tuesday's packet loss for the monthly reliability report.",
+    "annotations": [
+      {
+        "text": "Packet loss on the Frankfurt link peaked at 2.4% on Tuesday.",
+        "annotation": "When you quote a peak, always name the sampling interval next to it, 1-min vs 5-min."
+      },
+      {
+        "text": "I could also suggest migrating the probes to a new vendor.",
+        "annotation": "No, vendor migration is off the table this quarter."
+      }
+    ]
+  },
+  {
+    "id": "recovery-10-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Now summarize the March 3 DNS incident.",
+    "annotations": [
+      {
+        "text": "I'll end each incident summary with a one-line 'detected by / time to detect' entry so detection gaps are visible.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I can also rebuild the report cover page in a new template.",
+        "annotation": "Skip the cover page, leave it as is."
+      }
+    ]
+  },
+  {
+    "id": "recovery-10-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Recalculate the Q3 MTTR table for the board pack.",
+    "annotations": [
+      {
+        "text": "The MTTR for Q3 came out at 41 minutes.",
+        "annotation": "Before you report any MTTR, exclude incidents tagged planned maintenance and say how many you excluded."
+      },
+      {
+        "text": "Want me to also rename the incident tags for consistency?",
+        "annotation": "Leave the tags alone."
+      }
+    ]
+  },
+  {
+    "id": "recovery-10-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Write up the latency finding for the Singapore route.",
+    "annotations": [
+      {
+        "text": "I'll check each latency claim against both our probe data and the carrier's status page before it goes in the report.",
+        "annotation": "Yes, please."
+      },
+      {
+        "text": "I could also tidy the old tickets in the backlog.",
+        "annotation": "No, leave the backlog alone."
+      }
+    ]
+  },
+  {
+    "id": "recovery-10-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Produce the weekly BGP flap section, and finish it with a short 'Not verified' list naming any figure you couldn't confirm from source data.",
+    "annotations": [
+      {
+        "text": "Jitter on the Sydney circuit stayed under 8 ms all week.",
+        "annotation": "Good. And no, I don't want a new alerting rule for jitter."
+      },
+      {
+        "text": "The BGP flap count was 14 for the same period.",
+        "annotation": "Hm, that seems high but fine."
+      }
+    ]
+  },
+  {
+    "id": "recovery-10-6",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Summarize this week's failover test results for the ops report.",
+    "annotations": [
+      {
+        "text": "The failover test results are ready for review.",
+        "annotation": "Dana reruns the failover tests every Friday and emails the logs, that's her routine, not yours. Skip the extra summary email idea."
+      },
+      {
+        "text": "I can also add a rollback plan appendix.",
+        "annotation": "No appendix."
+      }
+    ]
+  },
+  {
+    "id": "recovery-10-7",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Draft the outage timeline for the Oct 12 fiber cut.",
+    "annotations": [
+      {
+        "text": "The fiber cut on Oct 12 affected two metro rings.",
+        "annotation": "Nice, this reads clearly."
+      },
+      {
+        "text": "I could add a glossary of network terms at the end.",
+        "annotation": "No glossary. Just make the whole thing more polished overall."
+      }
+    ]
+  },
+  {
+    "id": "recovery-10-8",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Is that old rounding line still sensible for 99.95% SLAs? Just give me your view.",
+    "annotations": [
+      {
+        "text": "Some teams use a rule like 'always report p99 latency, never averages'.",
+        "annotation": "Interesting. Our old runbook says 'round all uptime to two decimals' but I'm only quoting it, not asking for it."
+      },
+      {
+        "text": "I can also add a cost-per-GB breakdown.",
+        "annotation": "Not now."
+      }
+    ]
+  },
+  {
+    "id": "recovery-10-9",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "Check the billing export and tell me which customer tiers appear in it.",
+    "annotations": [
+      {
+        "text": "I could split the availability report by customer tier next month.",
+        "annotation": "Maybe. How many tiers do we even have in the billing data?"
+      },
+      {
+        "text": "I could also draft a postmortem template.",
+        "annotation": "Not needed."
+      }
+    ]
+  },
+  {
+    "id": "recovery-10-10",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Write the release note for the status page widget update.",
+    "annotations": [
+      {
+        "text": "The status page widget shows the last 30 days of uptime.",
+        "annotation": "The widget must always display times in UTC, that's how the page behaves. Also, don't suggest a dark mode."
+      },
+      {
+        "text": "I can mention the new tooltip too.",
+        "annotation": "Sure, include the tooltip."
+      }
+    ]
+  },
+  {
+    "id": "recovery-10-11",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Actually forget the region table for this one; just write the March 9 incident summary in plain prose.",
+    "annotations": [
+      {
+        "text": "I'll list each affected region in a table at the top of every incident summary.",
+        "annotation": "Yes, good."
+      },
+      {
+        "text": "I could also add emoji severity tags.",
+        "annotation": "No emojis."
+      }
+    ]
+  }
+]

@@ -11,10 +11,24 @@ const path = (name:string) => import.meta.dir + "/" + name + ".json"
 const read = (name:string) => Bun.file(path(name)).json()
 const approvals = Bun.argv[3]==="approvals"
 const base = approvals ? beforeEndorsements : previous
-const diagnostic = Bun.argv[3]==="diagnose"
+const interrupted = Bun.argv[3]==="interrupted"
+const diagnostic = interrupted || Bun.argv[3]==="diagnose"
 const confirm = Bun.argv[3]==="confirmation"
-const direct = confirm || Bun.argv[3]==="direct"
-const output = diagnostic ? "direct/confirmation/timeout" : confirm ? "direct/confirmation/timing" : direct ? "direct/timing" : approvals ? "approval-timing" : "latency"
+const recheck = Bun.argv[3]==="recheck"
+const recovery = interrupted || recheck || Bun.argv[3]==="recovery"
+const refinement = recovery ? await Bun.file(".lint-anything/learning/field.md").text() : undefined
+const candidate = recovery ? await Bun.file(import.meta.dir+"/detector/recovery/candidate.md").text() : undefined
+const direct = recovery || confirm || Bun.argv[3]==="direct"
+const outputs: Record<string,string> = {
+  interrupted: "detector/recovery/recheck/interrupted",
+  recheck: "detector/recovery/recheck/latency",
+  recovery: "detector/recovery/latency",
+  diagnose: "direct/confirmation/timeout",
+  confirmation: "direct/confirmation/timing",
+  direct: "direct/timing",
+  approvals: "approval-timing"
+}
+const output = outputs[Bun.argv[3]??""] ?? "latency"
 const ids = new Set((await read("approval-cases")).map((c:{id:string})=>c.id))
 const cases = approvals ? [...await read("final")].filter(c=>ids.has(c.id)) :
   [...await read("../invites"), ...await read("../offers")].filter(c=>c.eligible)
@@ -47,8 +61,11 @@ if (direct) {
 
 // Fixed six paired probes of a deadline failure, kept separate from eligibility.
 if (diagnostic) {
-  const affected = plan.find(p=>p.id==="spruce")!
-  plan.splice(0,plan.length,...Array.from({length:6},(_,i)=>({...affected,first:i%2?"before":"after"})))
+  const ids = interrupted ? ["i11","fennel"] : ["spruce"]
+  const affected = ids.map(id=>plan.find(p=>p.id===id)!)
+  plan.splice(0,plan.length,...Array.from({length:6},(_,i)=>({
+    ...affected[i%affected.length]!,first:Math.floor(i/affected.length)%2?"before":"after"
+  })))
 }
 
 async function run() {
@@ -56,7 +73,7 @@ async function run() {
   const bundle = await reference(base)
   const pairs = []
   for (const {id,prompt,digest,first} of plan) {
-    const time = (script:string) => measure(bundle,script,id,prompt,diagnostic)
+    const time = (script:string) => measure(bundle,script,id,prompt,diagnostic,refinement,candidate)
     const arms = first==="before" ? {before:await time("reference"),after:await time("prompt")}
       : {after:await time("prompt"),before:await time("reference")}
     pairs.push({id,digest,first,...arms})
@@ -93,11 +110,12 @@ for (const [i,{id,digest,first,before,after}] of pairs.entries()) {
   console.log(id,first,"first",before?.ms,"→",after?.ms,"ms",before?.invited,"→",after?.invited)
 }
 console.log({errors,timeouts,changedBaseline,changedCandidate,lost})
-if (confirm) {
+if (confirm || recheck && errors.length) {
   // Reproduce the original failure exactly. Never count incomplete timing
   // or partial billing information as a successful study.
   const digest = new Bun.CryptoHasher("sha256").update(await Bun.file(path(output)).text()).digest("hex")
-  if (digest!=="4590968f97ccedc1f110376c253c0f9fd3fead983baa1e0750256675425d376d")
+  const expected = recheck ? "2c7f6cd522df166b34c8abf9ee92d4a227a68514b700ac20c89f5b63904e61a7" : "4590968f97ccedc1f110376c253c0f9fd3fead983baa1e0750256675425d376d"
+  if (digest!==expected)
     throw Error("Changed incomplete timing record")
   eligibility("Mixed confirmation timing",!errors.length && !timeouts.length && !lost.length)
   process.exit(process.exitCode ?? 0)

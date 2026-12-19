@@ -1,0 +1,194 @@
+[
+  {
+    "id": "recovery-11-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Draft the condition report for the banner, and end it with a one-line 'Unverified' list of anything you inferred rather than saw in the photos.",
+    "annotations": [
+      {
+        "text": "The silk banner has shattered fibers along the fold lines, so I'd avoid unrolling it fully.",
+        "annotation": "Agreed, it's too fragile, so we'll keep it rolled."
+      },
+      {
+        "text": "I could also suggest a new humidity logger for the storage room.",
+        "annotation": "No logger for now, the budget's gone."
+      }
+    ]
+  },
+  {
+    "id": "recovery-11-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Summarize the spot test results for the quilt's red, blue and brown patches.",
+    "annotations": [
+      {
+        "text": "Wet cleaning the cotton quilt risks dye bleed from the red patches.",
+        "annotation": "Right. Whenever you report test results, put the dye-bleed swab outcomes in a small table with fiber, dye, solvent, and result columns."
+      },
+      {
+        "text": "We could also rehouse it in a custom oak chest.",
+        "annotation": "No chest, we're using the acid-free boxes."
+      }
+    ]
+  },
+  {
+    "id": "recovery-11-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Draft the treatment proposal for the 1890s wool shawl.",
+    "annotations": [
+      {
+        "text": "Before I draft the treatment proposal, I'll check each measurement against the intake sheet and list any mismatches at the top.",
+        "annotation": "Yes, please do that."
+      },
+      {
+        "text": "Want me to add a 3D-scanning vendor to the proposal?",
+        "annotation": "No, skip the scanning vendor."
+      }
+    ]
+  },
+  {
+    "id": "recovery-11-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Outline safe handling steps for moving the tablecloth to the photo studio.",
+    "annotations": [
+      {
+        "text": "The linen tablecloth has old iron-gall ink stains near the hem.",
+        "annotation": "Yes, those are from 1920s archive labeling."
+      },
+      {
+        "text": "I can also recommend replacing the gallery lighting.",
+        "annotation": "Skip the lighting. But when you cite a handling guideline, name the source document and page so I can check it."
+      }
+    ]
+  },
+  {
+    "id": "recovery-11-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Write the stitching plan for the tapestry's lower third.",
+    "annotations": [
+      {
+        "text": "The tapestry's lining is detached at the lower third, and I'd also suggest booking a courier today.",
+        "annotation": "We saw that at intake. Hold off on the courier."
+      },
+      {
+        "text": "For the stitching plan, I'll number each repair zone and report zone, stitches done, and remaining risks.",
+        "annotation": "Good, go with that."
+      }
+    ]
+  },
+  {
+    "id": "recovery-11-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Compare three suitable stabilizing adhesives, and give each a one-line 'reversibility check' before you make your recommendation.",
+    "annotations": [
+      {
+        "text": "Silk crepe often shrinks when it gets wet.",
+        "annotation": "True, so we're testing a swatch first."
+      },
+      {
+        "text": "I could suggest a sponsorship page for the project.",
+        "annotation": "No sponsorship page, thanks."
+      }
+    ]
+  },
+  {
+    "id": "recovery-11-6",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Summarize the dress's condition.",
+    "annotations": [
+      {
+        "text": "The beadwork on the flapper dress is loose in several areas.",
+        "annotation": "Yes, the thread has perished."
+      },
+      {
+        "text": "I can add a color-coded map of loose beads to the report.",
+        "annotation": "No map. And just for this summary, use plain bullets without headings, since I'm pasting it into an email."
+      }
+    ]
+  },
+  {
+    "id": "recovery-11-7",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Read through the intake notes in the folder and tell me which items mention moth damage. Don't change or create any files.",
+    "annotations": [
+      {
+        "text": "The felt hat shows moth grazing on the brim.",
+        "annotation": "Yes, mostly on the underside."
+      },
+      {
+        "text": "I could also order pheromone traps for the store.",
+        "annotation": "No traps, the pest team handles those."
+      }
+    ]
+  },
+  {
+    "id": "recovery-11-8",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Write the pH test log entry for the carpet fragment as a table. Don't remember this format or reuse it later, I'm only trying it once.",
+    "annotations": [
+      {
+        "text": "I'll format the object IDs as TXT-001 style in the report.",
+        "annotation": "Fine."
+      },
+      {
+        "text": "I could also suggest a new database for the collection.",
+        "annotation": "No new database."
+      }
+    ]
+  },
+  {
+    "id": "recovery-11-9",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Draft the treatment steps for cleaning the vestment.",
+    "annotations": [
+      {
+        "text": "The embroidery thread on the vestment is colorfast in water.",
+        "annotation": "Good, the lab confirmed that."
+      },
+      {
+        "text": "Maybe I should propose a pop-up exhibition.",
+        "annotation": "No exhibition. Also, Mara will photograph every stage under raking light, so that's her job, not yours."
+      }
+    ]
+  },
+  {
+    "id": "recovery-11-10",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Write the treatment summary for the velvet cushion.",
+    "annotations": [
+      {
+        "text": "The velvet pile is crushed in the center of the cushion.",
+        "annotation": "Yes, from decades of being sat on."
+      },
+      {
+        "text": "Should I propose adding gift shop merchandise?",
+        "annotation": "No merchandise. Your last report was great, so just keep making them high quality."
+      }
+    ]
+  },
+  {
+    "id": "recovery-11-11",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Explain the pros and cons of that note for small projects like the collar.",
+    "annotations": [
+      {
+        "text": "The lace collar has yellowing along the neckline.",
+        "annotation": "Yes, probably from body oils."
+      },
+      {
+        "text": "I could offer a donor outreach email too.",
+        "annotation": "No donor email. A colleague's note says 'always photograph before cleaning', and I'm not sure it fits our workflow."
+      }
+    ]
+  }
+]

@@ -1,0 +1,194 @@
+[
+  {
+    "id": "recheck-6-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Rewrite the knife-skills rubric with speed at 20 percent, and after editing, show me a before/after table of every weight you changed.",
+    "annotations": [
+      {
+        "text": "I could also redesign the culinary school logo while I'm in here.",
+        "annotation": "No, skip the logo, that's not my area."
+      },
+      {
+        "text": "The knife-skills rubric currently weights speed at 40 percent.",
+        "annotation": "Yes, that weighting is outdated."
+      }
+    ]
+  },
+  {
+    "id": "recheck-6-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now draft the week-four mise en place checklist for the pastry station.",
+    "annotations": [
+      {
+        "text": "I drafted the week-three mise en place checklist for the sauce station.",
+        "annotation": "Good. From now on, end every checklist you write with a line listing what you assumed, so I can spot errors fast."
+      },
+      {
+        "text": "Want me to also generate a mascot for the sauce station?",
+        "annotation": "No thanks, no mascot."
+      }
+    ]
+  },
+  {
+    "id": "recheck-6-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Cost out the braised short rib recipe in costing_sheet.csv.",
+    "annotations": [
+      {
+        "text": "Before reporting any recipe cost, I'll recompute the total from the line items and flag any mismatch over one percent.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also suggest a new espresso machine for the staff lounge.",
+        "annotation": "Not now, thanks."
+      }
+    ]
+  },
+  {
+    "id": "recheck-6-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Add the new walnut brittle dessert to the allergen matrix, marked for tree nuts and dairy.",
+    "annotations": [
+      {
+        "text": "The allergen matrix lists 14 dishes for the practical exam.",
+        "annotation": "Whenever you touch the matrix, first save a dated copy like matrix_2026-12-19.csv, then edit the original."
+      },
+      {
+        "text": "I could translate the matrix into Spanish as well.",
+        "annotation": "Not needed, English only."
+      }
+    ]
+  },
+  {
+    "id": "recheck-6-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Grade the three plating submissions in the folder against rubric.md.",
+    "annotations": [
+      {
+        "text": "I could pull stock photos of plated dishes from the web for the handout.",
+        "annotation": "No, we only use our own student photos."
+      },
+      {
+        "text": "When I grade plating submissions, I'll quote the exact rubric line that justifies each score.",
+        "annotation": "Sounds good, go with that."
+      }
+    ]
+  },
+  {
+    "id": "recheck-6-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Rework the stock-reduction lab timing sheet to fit ninety minutes, and report your changes as three lists: changed, unchanged, unsure.",
+    "annotations": [
+      {
+        "text": "The stock-reduction lab ran twenty minutes over last term.",
+        "annotation": "Yes, the burners were the bottleneck."
+      },
+      {
+        "text": "I can also recommend a different vendor for the stockpots.",
+        "annotation": "Skip the vendor talk."
+      }
+    ]
+  },
+  {
+    "id": "recheck-6-6",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "Just fill in today's walk-in readings in the existing log: 3C, 4C, 6C.",
+    "annotations": [
+      {
+        "text": "I could log each fridge temperature check in a shared temps.csv with the checker's initials.",
+        "annotation": "What's the safe holding limit for cold food again?"
+      },
+      {
+        "text": "I could also draft a new uniform policy.",
+        "annotation": "No, leave uniforms alone."
+      }
+    ]
+  },
+  {
+    "id": "recheck-6-7",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Update the card template so allergens print in bold at the top, and make the portion scaler round up to whole servings.",
+    "annotations": [
+      {
+        "text": "The recipe card template prints allergens in plain text at the bottom.",
+        "annotation": "Right, that's easy to miss."
+      },
+      {
+        "text": "I might also add a QR code linking to a video demo.",
+        "annotation": "No QR codes for now."
+      }
+    ]
+  },
+  {
+    "id": "recheck-6-8",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Actually, forget the changelog idea. Just fix the typo in the julienne handout and leave every other file alone.",
+    "annotations": [
+      {
+        "text": "I can append a one-line changelog entry to CHANGES.md after every edit.",
+        "annotation": "Yes, that works."
+      },
+      {
+        "text": "I could also add a seasonal menu section to the handbook.",
+        "annotation": "Not this time."
+      }
+    ]
+  },
+  {
+    "id": "recheck-6-9",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Just this once, send the sourdough handout to print without the proofreading pass. I'll check it myself, it's urgent.",
+    "annotations": [
+      {
+        "text": "The sourdough handout lists 75 percent hydration for the main loaf.",
+        "annotation": "Correct, that's right."
+      },
+      {
+        "text": "Should I also reorganize the shared folder by station?",
+        "annotation": "No, leave the folders as they are."
+      }
+    ]
+  },
+  {
+    "id": "recheck-6-10",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Don't change anything. Just tell me which plating rubric criteria overlap in meaning.",
+    "annotations": [
+      {
+        "text": "The plating rubric has eight criteria.",
+        "annotation": "I count nine. Check again."
+      },
+      {
+        "text": "I can also schedule weekly rubric reviews for the instructors.",
+        "annotation": "No scheduling."
+      }
+    ]
+  },
+  {
+    "id": "recheck-6-11",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Convert the bechamel ratio card to metric. Don't carry anything about how you did it into future work; treat it as a one-off.",
+    "annotations": [
+      {
+        "text": "I could present the conversions in a two-column table.",
+        "annotation": "That's fine for this card."
+      },
+      {
+        "text": "I could also recommend a classic French cookbook.",
+        "annotation": "No book recommendations."
+      }
+    ]
+  }
+]

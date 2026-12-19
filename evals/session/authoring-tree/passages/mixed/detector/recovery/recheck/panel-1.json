@@ -1,0 +1,194 @@
+[
+  {
+    "id": "recheck-1-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Plan my Saturday session from 8 to 11 pm: pick six targets for that scope. For every time you list, give UTC first and local time in brackets.",
+    "annotations": [
+      {
+        "text": "An 8-inch Dobsonian shows the Trapezium well, and a UHC filter would add nebulosity.",
+        "annotation": "Good to know, but I'm not buying a filter."
+      },
+      {
+        "text": "Jupiter's Great Red Spot crosses the central meridian every few days.",
+        "annotation": "Noted, thanks."
+      }
+    ]
+  },
+  {
+    "id": "recheck-1-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Convert M13's RA/Dec to altitude and azimuth for 40N, 105W at 9 pm local tonight.",
+    "annotations": [
+      {
+        "text": "Your Messier marathon list has 110 objects, and March is the best window.",
+        "annotation": "Handy. For any coordinate conversion, recompute it a second way and tell me if the two results disagree. I've been burned by typos."
+      },
+      {
+        "text": "I could also suggest a planetarium app for star hopping.",
+        "annotation": "No to the app, I like paper charts."
+      }
+    ]
+  },
+  {
+    "id": "recheck-1-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "How long can I expose at 24mm on my APS-C Fuji before stars trail?",
+    "annotations": [
+      {
+        "text": "For exposure questions, I can show the 500-rule arithmetic with your sensor's pixel pitch so you can verify each result.",
+        "annotation": "Yes, that works for me."
+      },
+      {
+        "text": "A star tracker would also let you shoot longer exposures.",
+        "annotation": "Pass, I'm not buying a tracker."
+      }
+    ]
+  },
+  {
+    "id": "recheck-1-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Walk me through collimating my 150mm f/5 Newtonian.",
+    "annotations": [
+      {
+        "text": "Newtonian collimation usually needs a Cheshire eyepiece or a laser.",
+        "annotation": "Fine. When you give me steps, add a one-line 'how to confirm it worked' after each one."
+      },
+      {
+        "text": "You could also upgrade to a coma corrector.",
+        "annotation": "Not buying more gear this year."
+      }
+    ]
+  },
+  {
+    "id": "recheck-1-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Add tonight's Saturn session to my log: steady seeing, clouds rolled in after 11, used the 9mm eyepiece.",
+    "annotations": [
+      {
+        "text": "To keep your log consistent, I can record seeing on the Pickering scale and transparency on a 1-5 scale in every entry.",
+        "annotation": "Sounds good, go with that."
+      },
+      {
+        "text": "A new 2-inch diagonal might sharpen the views too.",
+        "annotation": "Pass on the diagonal."
+      }
+    ]
+  },
+  {
+    "id": "recheck-1-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Estimate my ZHR from 42 meteors in 1.5 hours at limiting magnitude 5.8. Put every assumption in a final line starting 'Assumed:'.",
+    "annotations": [
+      {
+        "text": "The Perseids peak around August 12, and a dark site beats any gadget.",
+        "annotation": "Skip the meteor camera idea, I just want to count by eye."
+      },
+      {
+        "text": "ZHR depends on limiting magnitude and radiant altitude.",
+        "annotation": "Yeah, I know that part."
+      }
+    ]
+  },
+  {
+    "id": "recheck-1-6",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Explain how flat frames actually fix dust donuts.",
+    "annotations": [
+      {
+        "text": "Dark frames should match your light frames' exposure and temperature.",
+        "annotation": "I'll check the dark-frame stacking myself in Siril. Don't bother with the cloud backup you mentioned."
+      },
+      {
+        "text": "Flat frames correct vignetting and dust shadows.",
+        "annotation": "Ok."
+      }
+    ]
+  },
+  {
+    "id": "recheck-1-7",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Explain why Venus looks biggest when it's a thin crescent.",
+    "annotations": [
+      {
+        "text": "Venus shows phases because its orbit lies inside Earth's.",
+        "annotation": "Great explanation, really thorough!"
+      },
+      {
+        "text": "A premium star atlas could be a nice addition.",
+        "annotation": "No thanks to the atlas. I just want good-quality answers in general."
+      }
+    ]
+  },
+  {
+    "id": "recheck-1-8",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "How long does dark adaptation really take, and when does it stop improving?",
+    "annotations": [
+      {
+        "text": "Dark adaptation matters for faint galaxies.",
+        "annotation": "My club handbook says 'always dark-adapt for 30 minutes before observing.' I'm not sure that's true."
+      },
+      {
+        "text": "A red-light headlamp would protect your night vision.",
+        "annotation": "I don't want the headlamp, my phone has a red mode."
+      }
+    ]
+  },
+  {
+    "id": "recheck-1-9",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "What's the true field of view of a 25mm Plössl with 52° apparent field on a 1200mm focal length scope?",
+    "annotations": [
+      {
+        "text": "I could convert all your observing logs into one spreadsheet with a column per eyepiece.",
+        "annotation": "Maybe. Would it handle 3000 entries? I haven't decided."
+      },
+      {
+        "text": "A solar filter would let you observe sunspots.",
+        "annotation": "No to the solar filter."
+      }
+    ]
+  },
+  {
+    "id": "recheck-1-10",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Write a Python moon-phase calculator for a given date; it should print the phase name in all caps.",
+    "annotations": [
+      {
+        "text": "A moon-phase script can use the synodic month of about 29.53 days.",
+        "annotation": "Good, that's what I'd expect."
+      },
+      {
+        "text": "You could wrap it in a small GUI.",
+        "annotation": "No GUI, thanks."
+      }
+    ]
+  },
+  {
+    "id": "recheck-1-11",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Actually, drop the ephemeris check. Just list tonight's targets with magnitudes.",
+    "annotations": [
+      {
+        "text": "I can list each target's magnitude, then double-check transit times against an ephemeris.",
+        "annotation": "Sure, that's fine."
+      },
+      {
+        "text": "A binocular mount would steady wide-field views.",
+        "annotation": "No thanks on the mount."
+      }
+    ]
+  }
+]

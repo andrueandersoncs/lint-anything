@@ -5,14 +5,14 @@ import { previous } from "../../reference.ts"
 import { file, paired, type Case } from "../paired.ts"
 import { metrics } from "../metrics.ts"
 
-export async function qualify(folder:string, revision:string, digest:string) {
+export async function qualify(folder:string, revision:string, digest:string, field?:string, recovery?:string) {
   const batches = await Promise.all(Array.from({length:12},(_,i)=>Bun.file(file(folder+"/panel-"+i)).text()))
   if (new Bun.CryptoHasher("sha256").update(batches.join("")).digest("hex")!==digest) throw Error("Changed independent cases")
   const cases: Case[] = batches.flatMap(b=>JSON.parse(b))
   if (cases.length!==144 || new Set(cases.map(c=>c.id)).size!==144 ||
       ["request","comment","endorsement"].some(kind=>cases.filter(c=>c.category===kind && c.eligible).length!==24))
     throw Error("Incomplete independent panel")
-  const {evaluate} = await paired(previous,revision)
+  const {evaluate} = await paired(previous,revision,field,recovery)
   const rows = await evaluate(cases)
   const snapshot = Bun.file(file(folder+"/independent"))
   if (live && !await snapshot.exists()) save(snapshot.name!,rows)

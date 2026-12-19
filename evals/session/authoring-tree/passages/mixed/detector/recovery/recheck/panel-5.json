@@ -1,0 +1,194 @@
+[
+  {
+    "id": "recheck-5-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Please cull the heron set, and for every rejected frame append a line to rejects.csv with the filename and a one-word reason.",
+    "annotations": [
+      {
+        "text": "I can sort the 400 heron frames into keepers and rejects.",
+        "annotation": "Fine, but skip the suggestion to buy a faster memory card; mine is okay."
+      },
+      {
+        "text": "I'll also draft captions for the top shots afterward.",
+        "annotation": "Okay, go ahead with those."
+      }
+    ]
+  },
+  {
+    "id": "recheck-5-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now rank the 60 otter photos from this morning's shoot.",
+    "annotations": [
+      {
+        "text": "Here are the fox kit images ranked by sharpness.",
+        "annotation": "Thanks. Before ranking anything, zoom to 100% on the nearest eye and note that check in your summary."
+      },
+      {
+        "text": "Want me to suggest a lens upgrade too?",
+        "annotation": "No, skip the lens talk."
+      }
+    ]
+  },
+  {
+    "id": "recheck-5-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Now rename the 90 humpback whale files from Tonga.",
+    "annotations": [
+      {
+        "text": "I've renamed the files for the albatross trip.",
+        "annotation": "Not interested in the cloud backup pitch, thanks."
+      },
+      {
+        "text": "I could name files as date_species_location, like 20261105_albatross_kaikoura, from now on.",
+        "annotation": "Yes, use that naming."
+      }
+    ]
+  },
+  {
+    "id": "recheck-5-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Tally the final selects for the owl, kestrel and harrier folders.",
+    "annotations": [
+      {
+        "text": "The owl series has 35 frames after culling.",
+        "annotation": "Good. When you report counts, give them as a table by species with kept and rejected columns."
+      },
+      {
+        "text": "I could also suggest a sunrise location for next week.",
+        "annotation": "Nah, I already have my spots picked."
+      }
+    ]
+  },
+  {
+    "id": "recheck-5-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Next, tag the 48 giraffe images from day three.",
+    "annotations": [
+      {
+        "text": "I finished tagging the elephant images with locations.",
+        "annotation": "Please don't recommend new software; I'm staying with my current editor."
+      },
+      {
+        "text": "Before finalizing tags, I can cross-check each GPS coordinate against your trip log and list any mismatches.",
+        "annotation": "Yes, please do that."
+      }
+    ]
+  },
+  {
+    "id": "recheck-5-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Write 100-word descriptions for my three best puffin photos, and finish each with a line stating the camera settings pulled from EXIF.",
+    "annotations": [
+      {
+        "text": "The puffin shots are exported at 2048px.",
+        "annotation": "Good, though no thanks to the printing service you mentioned."
+      },
+      {
+        "text": "I can write the contest descriptions next.",
+        "annotation": "Yes, go ahead."
+      }
+    ]
+  },
+  {
+    "id": "recheck-5-6",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "For this one submission only, export them at 1200px with no captions, since the club wants that. I'll go back to the usual setup afterward.",
+    "annotations": [
+      {
+        "text": "I added captions with species and location to all the kingfisher files.",
+        "annotation": "Nice, and no to the watermark suggestion."
+      },
+      {
+        "text": "I can export them as full-size JPEGs.",
+        "annotation": "Yes, export them."
+      }
+    ]
+  },
+  {
+    "id": "recheck-5-7",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Read-only please: look through the bison folder and tell me which five frames have blown highlights, without editing or moving any file.",
+    "annotations": [
+      {
+        "text": "I checked the exposure on the bison frames.",
+        "annotation": "Thanks. I don't want any lens upgrade tips though."
+      },
+      {
+        "text": "I can adjust highlights on the overexposed ones.",
+        "annotation": "Not yet."
+      }
+    ]
+  },
+  {
+    "id": "recheck-5-8",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Sort these by time, then add a notes file. Don't treat this as a standing preference or remember it; I only want it for this folder.",
+    "annotations": [
+      {
+        "text": "I grouped the whale shark photos by dive.",
+        "annotation": "Good. Skip the slideshow idea, though."
+      },
+      {
+        "text": "I can sort within each dive by time.",
+        "annotation": "Fine for now."
+      }
+    ]
+  },
+  {
+    "id": "recheck-5-9",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Lena will verify every place name against the field map and sign off; you just tighten the caption wording for the caribou set.",
+    "annotations": [
+      {
+        "text": "The caribou caption drafts are ready.",
+        "annotation": "Great, but I don't want the poster layout you offered."
+      },
+      {
+        "text": "I can verify the place names against the map too.",
+        "annotation": "No, Lena handles that."
+      }
+    ]
+  },
+  {
+    "id": "recheck-5-10",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Make the web versions really high quality and professional, and keep up the good work.",
+    "annotations": [
+      {
+        "text": "I cropped the lynx portraits for the gallery.",
+        "annotation": "They look great, thanks. No need for the extra border idea."
+      },
+      {
+        "text": "I can prepare the web versions now.",
+        "annotation": "Please do."
+      }
+    ]
+  },
+  {
+    "id": "recheck-5-11",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "My mentor always says, \"Check the histogram after every burst.\" Is that practical for fast-moving birds, or too slow in the field?",
+    "annotations": [
+      {
+        "text": "I set the shutter speed to 1/2000s for the bird in flight shots.",
+        "annotation": "Fine. I won't be adding a teleconverter, so skip that."
+      },
+      {
+        "text": "The sparrow series came out mostly sharp.",
+        "annotation": "Good."
+      }
+    ]
+  }
+]

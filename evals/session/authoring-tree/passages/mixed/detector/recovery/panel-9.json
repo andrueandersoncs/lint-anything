@@ -1,0 +1,194 @@
+[
+  {
+    "id": "recovery-9-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Please fix the stale arrival times on the stop page, and before you report back, run the parser against the saved sample feed and paste the before/after output for three stops.",
+    "annotations": [
+      {
+        "text": "The departures screen refreshes every 30 seconds from the GTFS-realtime feed.",
+        "annotation": "Fine, that interval is okay."
+      },
+      {
+        "text": "I could also add an animated map of live vehicles to that screen.",
+        "annotation": "No, skip the animated map."
+      }
+    ]
+  },
+  {
+    "id": "recovery-9-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Update the fare calculator to handle the new 90-minute transfer window.",
+    "annotations": [
+      {
+        "text": "The fare calculator rounds transfer discounts down to the nearest cent.",
+        "annotation": "Whenever you change fare math, write a test case with a worked example from the official fare table first."
+      },
+      {
+        "text": "I can also refresh the fare screen with a new color palette.",
+        "annotation": "Not now, leave the colors alone."
+      }
+    ]
+  },
+  {
+    "id": "recovery-9-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Fix the bug where walking legs over 2 km disappear from itineraries.",
+    "annotations": [
+      {
+        "text": "For the route-planner bug, I'll reproduce it with a failing test before touching any code, and I'll do that for every bug fix.",
+        "annotation": "Yes, do it that way."
+      },
+      {
+        "text": "Want me to migrate the app to a different map SDK while I'm there?",
+        "annotation": "No, not that."
+      }
+    ]
+  },
+  {
+    "id": "recovery-9-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Sort alerts by severity first, then by time, on the alerts list.",
+    "annotations": [
+      {
+        "text": "The service alerts list is sorted by time posted.",
+        "annotation": "Good. When you summarize changes to me, lead with a one-line list of the files touched, then the reasoning."
+      },
+      {
+        "text": "Should I also add push notifications for new alerts?",
+        "annotation": "No, not this sprint."
+      }
+    ]
+  },
+  {
+    "id": "recovery-9-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Shift the Line 7 weekend timetable 5 minutes later after 8pm.",
+    "annotations": [
+      {
+        "text": "I'll check each timetable edit by diffing the generated JSON against the previous export and listing every changed trip.",
+        "annotation": "Sounds good, go with that."
+      },
+      {
+        "text": "I could rename the Stops module to Stations for consistency.",
+        "annotation": "Leave the name alone."
+      }
+    ]
+  },
+  {
+    "id": "recovery-9-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Add a low-battery badge to e-bike markers. For every change you make here, finish with a short note listing what you tested and what you didn't.",
+    "annotations": [
+      {
+        "text": "The bike-share map clusters docks when zoomed out.",
+        "annotation": "Right, that's intended."
+      },
+      {
+        "text": "I could add a weekly leaderboard for riders.",
+        "annotation": "Nope, no leaderboard."
+      }
+    ]
+  },
+  {
+    "id": "recovery-9-6",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "What's the maximum number of rows the GTFS spec allows in a single stop_times.txt file?",
+    "annotations": [
+      {
+        "text": "I could log every API response to a CSV so we can compare releases side by side.",
+        "annotation": "Not sure about that yet."
+      },
+      {
+        "text": "I might also add a tide overlay to the ferry map.",
+        "annotation": "No overlay, thanks."
+      }
+    ]
+  },
+  {
+    "id": "recovery-9-7",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Make the app show arrival times in 24-hour format when the phone's region is Japan, and keep the 12-hour default everywhere else.",
+    "annotations": [
+      {
+        "text": "Arrival times currently follow the device locale.",
+        "annotation": "Yes, that's how it works now."
+      },
+      {
+        "text": "I could add a widget for the home screen too.",
+        "annotation": "Skip the widget."
+      }
+    ]
+  },
+  {
+    "id": "recovery-9-8",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Actually, stop adding CHANGES.md entries. Just fix the tram icon alignment on the stop card.",
+    "annotations": [
+      {
+        "text": "I'll add an entry to CHANGES.md after each edit I make.",
+        "annotation": "Yes, good idea."
+      },
+      {
+        "text": "I could also compress the tram icon set.",
+        "annotation": "No, leave the icons compressed as they are."
+      }
+    ]
+  },
+  {
+    "id": "recovery-9-9",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Just this once, skip the tests and push the hotfix for the broken night-bus deep link. I need it out in ten minutes.",
+    "annotations": [
+      {
+        "text": "I run the unit tests before finishing each fix.",
+        "annotation": "Good, keep doing that."
+      },
+      {
+        "text": "Want me to bump the build number too?",
+        "annotation": "No, I'll handle versioning."
+      }
+    ]
+  },
+  {
+    "id": "recovery-9-10",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Don't change anything, just list which files reference the fare zone lookup and what each one uses it for.",
+    "annotations": [
+      {
+        "text": "The fare zone lookup lives somewhere in the pricing code.",
+        "annotation": "Yes, I think so."
+      },
+      {
+        "text": "I could refactor the zone lookup into a single class.",
+        "annotation": "No refactor, please."
+      }
+    ]
+  },
+  {
+    "id": "recovery-9-11",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Sort the stop list by distance and check it with a screenshot, but don't remember that as a habit or rule. It's only for this ticket.",
+    "annotations": [
+      {
+        "text": "The stop list is currently sorted alphabetically.",
+        "annotation": "That's right."
+      },
+      {
+        "text": "I could add a favorites tab as well.",
+        "annotation": "No favorites tab."
+      }
+    ]
+  }
+]

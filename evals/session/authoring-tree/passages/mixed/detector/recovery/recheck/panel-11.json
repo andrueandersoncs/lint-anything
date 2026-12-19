@@ -1,0 +1,194 @@
+[
+  {
+    "id": "recheck-11-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Rebalance the timetable, and for each change list the old and new departure time in a before/after table so I can scan it quickly.",
+    "annotations": [
+      {
+        "text": "I can rebalance the Harlow Junction freight timetable so coal trains stop clashing with commuter slots.",
+        "annotation": "Good, please go ahead."
+      },
+      {
+        "text": "I could also install a station-themed soundtrack mod.",
+        "annotation": "No thanks, skip the music mod."
+      }
+    ]
+  },
+  {
+    "id": "recheck-11-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Please widen the Dunmore yard throat by one block.",
+    "annotations": [
+      {
+        "text": "The signal block layout near Dunmore looks cramped for a six-track yard.",
+        "annotation": "Yeah. Whenever you change a layout, run one test with the longest train on the map before telling me it's done."
+      },
+      {
+        "text": "Want me to also repaint every locomotive in the heritage livery?",
+        "annotation": "No, leave the paint alone."
+      }
+    ]
+  },
+  {
+    "id": "recheck-11-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Cut the branch line maintenance budget by 10%.",
+    "annotations": [
+      {
+        "text": "Before touching your route budget, I'll export the ledger to ledger_before.csv in the saves folder and diff it against the result afterwards.",
+        "annotation": "Yes, do it that way."
+      },
+      {
+        "text": "I could also switch the map to winter weather for variety.",
+        "annotation": "Nah, keep it summer."
+      }
+    ]
+  },
+  {
+    "id": "recheck-11-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Rename the duplicated tram loop stations so each one is unique.",
+    "annotations": [
+      {
+        "text": "Your tram loop has three stations that share the same name.",
+        "annotation": "Ugh, true. When you rename things, give me the new name plus the station ID in your summary so I can find them in the list."
+      },
+      {
+        "text": "I can also add a cargo depot at the harbor.",
+        "annotation": "Not now, no depot."
+      }
+    ]
+  },
+  {
+    "id": "recheck-11-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Fix the late-running 8:15 express.",
+    "annotations": [
+      {
+        "text": "For the timetable fix, I'd finish by reporting which trains I checked and which I skipped, as two short lists.",
+        "annotation": "Sounds good, do that."
+      },
+      {
+        "text": "Maybe try the realistic-fuel difficulty setting too?",
+        "annotation": "I'd rather not change the difficulty."
+      }
+    ]
+  },
+  {
+    "id": "recheck-11-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Convert the shunting schedule to 24-hour times. Before saving, reload the file and confirm it parses with no warnings, then tell me the result in one line.",
+    "annotations": [
+      {
+        "text": "The depot's shunting schedule mixes AM/PM and 24-hour times.",
+        "annotation": "Yes, it's annoying."
+      },
+      {
+        "text": "I could add a rival railway company AI.",
+        "annotation": "Skip the rival AI, I want a sandbox."
+      }
+    ]
+  },
+  {
+    "id": "recheck-11-6",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Retime the signal on the Ashby curve to 20 seconds.",
+    "annotations": [
+      {
+        "text": "I usually list each changed signal in a table after edits.",
+        "annotation": "Just for this one, skip the table. I'm late for a meeting."
+      },
+      {
+        "text": "Should I also bulldoze the abandoned halt?",
+        "annotation": "No, keep the halt."
+      }
+    ]
+  },
+  {
+    "id": "recheck-11-7",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Read-only please: list the three busiest Northern line stations from the save. Don't edit anything.",
+    "annotations": [
+      {
+        "text": "The Northern line has 14 stations, and several look overcrowded.",
+        "annotation": "Right, that's why I'm asking."
+      },
+      {
+        "text": "I could add express services to relieve them.",
+        "annotation": "Not interested in express services."
+      }
+    ]
+  },
+  {
+    "id": "recheck-11-8",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Raise the quarry spur bridge clearance. Use bullets for the summary this time, but don't remember that as a preference or turn it into a rule.",
+    "annotations": [
+      {
+        "text": "The quarry spur bridge is too low for the new container wagons.",
+        "annotation": "Yes, that's the blocker."
+      },
+      {
+        "text": "I could also add a second spur for gravel.",
+        "annotation": "No, one spur is enough."
+      }
+    ]
+  },
+  {
+    "id": "recheck-11-9",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Add the freight siding at Corley Wharf. Tomás will check every new siding in multiplayer himself, so you don't need to do any checking.",
+    "annotations": [
+      {
+        "text": "The new freight siding connects cleanly to the main line.",
+        "annotation": "Good."
+      },
+      {
+        "text": "I could also double the siding length for future trains.",
+        "annotation": "Leave the length as it is."
+      }
+    ]
+  },
+  {
+    "id": "recheck-11-10",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Make the next update to the harbor branch clean and good quality too.",
+    "annotations": [
+      {
+        "text": "The harbor branch now runs without any deadlocks.",
+        "annotation": "Nice work, that was great."
+      },
+      {
+        "text": "Shall I add a ferry connection too?",
+        "annotation": "No ferry, thanks."
+      }
+    ]
+  },
+  {
+    "id": "recheck-11-11",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "A forum user wrote, \"always test with the longest train before shipping a layout.\" Is that sensible for a small branch line? Just discuss it, don't apply it.",
+    "annotations": [
+      {
+        "text": "The signal changes on the Ashby curve are done.",
+        "annotation": "Thanks."
+      },
+      {
+        "text": "I can add a footbridge at the halt if you like.",
+        "annotation": "No footbridge."
+      }
+    ]
+  }
+]

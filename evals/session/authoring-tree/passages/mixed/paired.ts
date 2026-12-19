@@ -15,7 +15,7 @@ const original:Record<string,Meter> = await Bun.file(file("../invitation-scores"
 const ask = await recorded("passages/mixed/scores")
 const records = Bun.file(file("scores"))
 let ledger:Record<string,Meter> = await records.exists() ? await records.json() : {}
-export async function paired(commit:string, candidate?:string, refinement?:string) {
+export async function paired(commit:string, candidate?:string, refinement?:string, recovery?:string) {
   const baseline = await reference(commit)
   const frozen = candidate && await reference(candidate)
 
@@ -62,6 +62,7 @@ export async function paired(commit:string, candidate?:string, refinement?:strin
     try {
       await Bun.write(p.path(scripts+"reference.js"),baseline)
       if (refinement) await Bun.write(p.path(".lint-anything/learning/field.md"),refinement)
+      if (recovery) await Bun.write(p.path(".lint-anything/learning/recovery.md"),recovery)
       if (frozen) await Bun.write(p.path(scripts+"prompt.js"),frozen)
       await p.run([process.execPath,"--no-env-file","-e",
         `import {changeTrace} from "./${pkg}/timeline/trace-store.ts";changeTrace({action:"capture",enabled:true,days:1})`])

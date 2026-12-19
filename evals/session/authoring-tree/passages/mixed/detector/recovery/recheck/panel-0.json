@@ -1,0 +1,194 @@
+[
+  {
+    "id": "recheck-0-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Please draft the treatment proposal for the portrait, and cite the photo ID in brackets after each claim it rests on.",
+    "annotations": [
+      {
+        "text": "I could also propose rehousing the textile fragments in new boxes.",
+        "annotation": "Not now, boxes are budgeted for next year."
+      },
+      {
+        "text": "The craquelure map shows lifting along the lower left edge.",
+        "annotation": "Yes, that matches what I saw."
+      }
+    ]
+  },
+  {
+    "id": "recheck-0-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now write the treatment notes for rejoining the bowl.",
+    "annotations": [
+      {
+        "text": "The old adhesive on the ceramic looks shellac-based.",
+        "annotation": "Plausible. When you state an identification, label it confirmed or inferred so I can tell which is which."
+      },
+      {
+        "text": "I could also reorganize the loan folder by lender.",
+        "annotation": "No, leave the folder alone."
+      }
+    ]
+  },
+  {
+    "id": "recheck-0-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Summarize last quarter's RH data for the textile gallery.",
+    "annotations": [
+      {
+        "text": "Before drafting, I'll list each humidity reading with its logger ID and date, and flag any gaps.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also redesign the gallery signage.",
+        "annotation": "No, signage isn't our concern."
+      }
+    ]
+  },
+  {
+    "id": "recheck-0-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Redacta el informe del análisis de pigmentos de la tabla gótica.",
+    "annotations": [
+      {
+        "text": "El análisis indica pigmento azul de azurita en el manto.",
+        "annotation": "Bien. Al final de cada informe, añade una lista de lo que no verificaste."
+      },
+      {
+        "text": "Podría proponer una nueva vitrina climatizada.",
+        "annotation": "No, ahora no hay presupuesto."
+      }
+    ]
+  },
+  {
+    "id": "recheck-0-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Update the loan checklist with the new courier dates.",
+    "annotations": [
+      {
+        "text": "After editing the loan checklist, I'll recount its rows against the object list to confirm none dropped.",
+        "annotation": "Sounds good, go ahead."
+      },
+      {
+        "text": "Want me to also repaint the mount sketches in color?",
+        "annotation": "No, black and white is fine."
+      }
+    ]
+  },
+  {
+    "id": "recheck-0-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Rédige la fiche de traitement de l'estampe et présente chaque mélange de solvants dans un tableau avec rapport et volume en ml.",
+    "annotations": [
+      {
+        "text": "Le papier présente des taches de foxing, surtout en marge.",
+        "annotation": "Oui, c'est ce que j'ai noté."
+      },
+      {
+        "text": "Je peux aussi suggérer un nouveau logo pour l'atelier.",
+        "annotation": "Non merci."
+      }
+    ]
+  },
+  {
+    "id": "recheck-0-6",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "Quick question: what pH range is typical for deionized water in a conservation lab?",
+    "annotations": [
+      {
+        "text": "I could log every cleaning test in a shared spreadsheet from now on.",
+        "annotation": "I'm not adopting that yet."
+      },
+      {
+        "text": "I could also order extra nitrile gloves.",
+        "annotation": "No, we have plenty."
+      }
+    ]
+  },
+  {
+    "id": "recheck-0-7",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Write the bronze statue condition summary, with the corrosion section first.",
+    "annotations": [
+      {
+        "text": "I'll write the condition summary for the bronze statue.",
+        "annotation": "Keep it to one page for the curators."
+      },
+      {
+        "text": "I can add a color-coded risk chart.",
+        "annotation": "No chart, thanks."
+      }
+    ]
+  },
+  {
+    "id": "recheck-0-8",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Write up the paper mend findings, but no thumbnails this time or going forward. Text only.",
+    "annotations": [
+      {
+        "text": "I'll attach a thumbnail of each photographed area to every finding.",
+        "annotation": "Yes, good idea."
+      },
+      {
+        "text": "I could also reformat the vendor contacts list.",
+        "annotation": "Leave that alone."
+      }
+    ]
+  },
+  {
+    "id": "recheck-0-9",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "For this one report only, sort findings by room, since the movers need it. Normal ordering applies to later reports.",
+    "annotations": [
+      {
+        "text": "I'll list findings in order of urgency.",
+        "annotation": "Fine."
+      },
+      {
+        "text": "I could also draft a press blurb for the exhibit.",
+        "annotation": "No press yet."
+      }
+    ]
+  },
+  {
+    "id": "recheck-0-10",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Just read the log and tell me how many days exceeded 24°C. Don't change any files.",
+    "annotations": [
+      {
+        "text": "The storage log shows temperature spikes on March 3.",
+        "annotation": "Right, the HVAC failed that day."
+      },
+      {
+        "text": "I could rename the log files by date.",
+        "annotation": "Don't rename anything."
+      }
+    ]
+  },
+  {
+    "id": "recheck-0-11",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Fasse die XRF-Ergebnisse der Ikone zusammen. Bitte lerne oder speichere nichts davon als Gewohnheit.",
+    "annotations": [
+      {
+        "text": "Ich kann die Pigmentbefunde der Ikone zusammenfassen.",
+        "annotation": "Gut."
+      },
+      {
+        "text": "Ich könnte außerdem ein Dashboard bauen.",
+        "annotation": "Nein, kein Dashboard."
+      }
+    ]
+  }
+]

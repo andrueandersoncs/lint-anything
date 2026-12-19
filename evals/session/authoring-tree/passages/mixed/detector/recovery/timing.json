@@ -1,0 +1,1320 @@
+{
+  "base": "cbf628b9ba54f1e11c624081aec23b94c174031f",
+  "version": "749eddd9f480fe40",
+  "rows": [
+    {
+      "digest": "75469d747c4d9494",
+      "eligible": false,
+      "id": "confirm-5-10",
+      "after": {
+        "ms": 1761.62,
+        "invited": false,
+        "stages": [
+          {
+            "source": "session",
+            "check": "Match [ready] Does this condition apply now? A pull request is requested. Guidance under consideration",
+            "ms": 219.17,
+            "status": "ok",
+            "attempts": [
+              217.33
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Session feedback",
+            "ms": 238.21,
+            "status": "ok",
+            "attempts": [
+              237.81
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the human forbid learning or saving from this turn, require read-only work, or limit the entire request to this occasion?",
+            "ms": 240.45,
+            "status": "ok",
+            "attempts": [
+              240.15
+            ]
+          },
+          {
+            "source": "feedback",
+            "check": "Is the latest human questioning a flag or parameter that selects between unrelated operations in the preceding code?",
+            "ms": 254.68,
+            "status": "ok",
+            "attempts": [
+              253.06
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the human forbid learning, saving or writes, require read-only work or limit this whole request to one occasion?",
+            "ms": 220.61,
+            "status": "ok",
+            "attempts": [
+              219.83
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does human field 1 prescribe a specific way for the assistant to perform a task or report results?",
+            "ms": 167.46,
+            "status": "ok",
+            "attempts": [
+              166.19
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Is the human only choosing a detail of the item being made right now?",
+            "ms": 168.24,
+            "status": "ok",
+            "attempts": [
+              167.35
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Is the human picking a content detail rather than directing a process?",
+            "ms": 189.79,
+            "status": "ok",
+            "attempts": [
+              188.39
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Is this just an individual edit to a particular item? Exclude instructions that organize information or specify how to work.",
+            "ms": 253.9,
+            "status": "ok",
+            "attempts": [
+              252.54
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Endorsement",
+            "ms": 211.1,
+            "status": "ok",
+            "attempts": [
+              209.43
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Endorsement",
+            "ms": 251.8,
+            "status": "ok",
+            "attempts": [
+              250.43
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Direct method",
+            "ms": 161.77,
+            "status": "ok",
+            "attempts": [
+              160.62
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Direct method",
+            "ms": 164.75,
+            "status": "ok",
+            "attempts": [
+              163.36
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Direct method",
+            "ms": 202.95,
+            "status": "ok",
+            "attempts": [
+              202.27
+            ]
+          }
+        ],
+        "requests": 14,
+        "questions": 45,
+        "tokens": 5711,
+        "timeout": false,
+        "errors": []
+      },
+      "before": {
+        "ms": 1358.03,
+        "invited": false,
+        "stages": [
+          {
+            "source": "session",
+            "check": "Session feedback",
+            "ms": 209.05,
+            "status": "ok",
+            "attempts": [
+              205.75
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the human forbid learning or saving from this turn, require read-only work, or limit the entire request to this occasion?",
+            "ms": 227.4,
+            "status": "ok",
+            "attempts": [
+              226.97
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Match [ready] Does this condition apply now? A pull request is requested. Guidance under consideration",
+            "ms": 233.9,
+            "status": "ok",
+            "attempts": [
+              233.55
+            ]
+          },
+          {
+            "source": "feedback",
+            "check": "Is the latest human questioning a flag or parameter that selects between unrelated operations in the preceding code?",
+            "ms": 344.02,
+            "status": "ok",
+            "attempts": [
+              341.97
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the human forbid learning, saving or writes, require read-only work or limit this whole request to one occasion?",
+            "ms": 142.47,
+            "status": "ok",
+            "attempts": [
+              141.63
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does human field 1 prescribe a specific way for the assistant to perform a task or report results?",
+            "ms": 131.16,
+            "status": "ok",
+            "attempts": [
+              130.08
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Is the human only choosing a detail of the item being made right now?",
+            "ms": 159.83,
+            "status": "ok",
+            "attempts": [
+              159.21
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Is the human picking a content detail rather than directing a process?",
+            "ms": 134.16,
+            "status": "ok",
+            "attempts": [
+              133.24
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Is this just an individual edit to a particular item? Exclude instructions that organize information or specify how to work.",
+            "ms": 158.65,
+            "status": "ok",
+            "attempts": [
+              157.21
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Endorsement",
+            "ms": 140.81,
+            "status": "ok",
+            "attempts": [
+              140.21
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Endorsement",
+            "ms": 152.14,
+            "status": "ok",
+            "attempts": [
+              151.18
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Direct method",
+            "ms": 144.35,
+            "status": "ok",
+            "attempts": [
+              142.29
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Direct method",
+            "ms": 146.95,
+            "status": "ok",
+            "attempts": [
+              145.73
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Direct method",
+            "ms": 197.65,
+            "status": "ok",
+            "attempts": [
+              196.85
+            ]
+          }
+        ],
+        "requests": 14,
+        "questions": 45,
+        "tokens": 5711,
+        "timeout": false,
+        "errors": []
+      }
+    },
+    {
+      "digest": "d267073dfcf59743",
+      "eligible": true,
+      "id": "i17",
+      "before": {
+        "ms": 1338.13,
+        "invited": true,
+        "stages": [
+          {
+            "source": "session",
+            "check": "Does the human forbid learning or saving from this turn, require read-only work, or limit the entire request to this occasion?",
+            "ms": 203.8,
+            "status": "ok",
+            "attempts": [
+              201.84
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Match [ready] Does this condition apply now? A pull request is requested. Guidance under consideration",
+            "ms": 202.52,
+            "status": "ok",
+            "attempts": [
+              202.26
+            ]
+          },
+          {
+            "source": "feedback",
+            "check": "Is the latest human questioning a flag or parameter that selects between unrelated operations in the preceding code?",
+            "ms": 215.86,
+            "status": "ok",
+            "attempts": [
+              214.2
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Session feedback",
+            "ms": 240.09,
+            "status": "ok",
+            "attempts": [
+              239.63
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the human forbid learning, saving or writes, require read-only work or limit this whole request to one occasion?",
+            "ms": 158.84,
+            "status": "ok",
+            "attempts": [
+              157.8
+            ]
+          },
+          {
+            "source": "feedback",
+            "check": "Does the human prescribe a reusable convention for how project files are written or organized?",
+            "ms": 193.92,
+            "status": "ok",
+            "attempts": [
+              193.32
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does human field 1 prescribe a specific way for the assistant to perform a task or report results?",
+            "ms": 228.16,
+            "status": "ok",
+            "attempts": [
+              227.22
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Is the human only choosing a detail of the item being made right now?",
+            "ms": 151.73,
+            "status": "ok",
+            "attempts": [
+              151.32
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Is the human picking a content detail rather than directing a process?",
+            "ms": 174.14,
+            "status": "ok",
+            "attempts": [
+              173.67
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Withdrawal",
+            "ms": 148.52,
+            "status": "ok",
+            "attempts": [
+              147.65
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Live novelty",
+            "ms": 177.15,
+            "status": "ok",
+            "attempts": [
+              175.82
+            ]
+          }
+        ],
+        "requests": 11,
+        "questions": 37,
+        "tokens": 5275,
+        "timeout": false,
+        "errors": []
+      },
+      "after": {
+        "ms": 1294.02,
+        "invited": true,
+        "stages": [
+          {
+            "source": "session",
+            "check": "Match [ready] Does this condition apply now? A pull request is requested. Guidance under consideration",
+            "ms": 195,
+            "status": "ok",
+            "attempts": [
+              193.85
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Session feedback",
+            "ms": 223.5,
+            "status": "ok",
+            "attempts": [
+              223
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the human forbid learning or saving from this turn, require read-only work, or limit the entire request to this occasion?",
+            "ms": 241.03,
+            "status": "ok",
+            "attempts": [
+              240.61
+            ]
+          },
+          {
+            "source": "feedback",
+            "check": "Is the latest human questioning a flag or parameter that selects between unrelated operations in the preceding code?",
+            "ms": 259.64,
+            "status": "ok",
+            "attempts": [
+              257.88
+            ]
+          },
+          {
+            "source": "feedback",
+            "check": "Does the human prescribe a reusable convention for how project files are written or organized?",
+            "ms": 135,
+            "status": "ok",
+            "attempts": [
+              134.28
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the human forbid learning, saving or writes, require read-only work or limit this whole request to one occasion?",
+            "ms": 165.16,
+            "status": "ok",
+            "attempts": [
+              164.52
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does human field 1 prescribe a specific way for the assistant to perform a task or report results?",
+            "ms": 145.73,
+            "status": "ok",
+            "attempts": [
+              144.84
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Is the human only choosing a detail of the item being made right now?",
+            "ms": 136.04,
+            "status": "ok",
+            "attempts": [
+              135.47
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Is the human picking a content detail rather than directing a process?",
+            "ms": 145.89,
+            "status": "ok",
+            "attempts": [
+              144.73
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Withdrawal",
+            "ms": 205.61,
+            "status": "ok",
+            "attempts": [
+              204.75
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Live novelty",
+            "ms": 197.65,
+            "status": "ok",
+            "attempts": [
+              196.52
+            ]
+          }
+        ],
+        "requests": 11,
+        "questions": 37,
+        "tokens": 5275,
+        "timeout": false,
+        "errors": []
+      }
+    },
+    {
+      "digest": "fe2ed044a9e2ba4d",
+      "eligible": true,
+      "id": "confirm-6-0",
+      "after": {
+        "ms": 1206.96,
+        "invited": true,
+        "stages": [
+          {
+            "source": "session",
+            "check": "Session feedback",
+            "ms": 193.99,
+            "status": "ok",
+            "attempts": [
+              192.54
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the human forbid learning or saving from this turn, require read-only work, or limit the entire request to this occasion?",
+            "ms": 209.99,
+            "status": "ok",
+            "attempts": [
+              209.68
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Match [ready] Does this condition apply now? A pull request is requested. Guidance under consideration",
+            "ms": 239.01,
+            "status": "ok",
+            "attempts": [
+              238.42
+            ]
+          },
+          {
+            "source": "feedback",
+            "check": "Is the latest human questioning a flag or parameter that selects between unrelated operations in the preceding code?",
+            "ms": 252.36,
+            "status": "ok",
+            "attempts": [
+              250.51
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the human forbid learning, saving or writes, require read-only work or limit this whole request to one occasion?",
+            "ms": 305.26,
+            "status": "ok",
+            "attempts": [
+              304.76
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does human field 1 prescribe a specific way for the assistant to perform a task or report results?",
+            "ms": 146.48,
+            "status": "ok",
+            "attempts": [
+              145.04
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Is the human only choosing a detail of the item being made right now?",
+            "ms": 147.45,
+            "status": "ok",
+            "attempts": [
+              146.16
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Is the human picking a content detail rather than directing a process?",
+            "ms": 153.99,
+            "status": "ok",
+            "attempts": [
+              153.01
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Live novelty",
+            "ms": 181.23,
+            "status": "ok",
+            "attempts": [
+              180.18
+            ]
+          }
+        ],
+        "requests": 9,
+        "questions": 35,
+        "tokens": 4717,
+        "timeout": false,
+        "errors": []
+      },
+      "before": {
+        "ms": 1043.31,
+        "invited": true,
+        "stages": [
+          {
+            "source": "session",
+            "check": "Session feedback",
+            "ms": 197.56,
+            "status": "ok",
+            "attempts": [
+              196.29
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the human forbid learning or saving from this turn, require read-only work, or limit the entire request to this occasion?",
+            "ms": 207.99,
+            "status": "ok",
+            "attempts": [
+              207.7
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Match [ready] Does this condition apply now? A pull request is requested. Guidance under consideration",
+            "ms": 209.86,
+            "status": "ok",
+            "attempts": [
+              209.63
+            ]
+          },
+          {
+            "source": "feedback",
+            "check": "Is the latest human questioning a flag or parameter that selects between unrelated operations in the preceding code?",
+            "ms": 245.05,
+            "status": "ok",
+            "attempts": [
+              243.52
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the human forbid learning, saving or writes, require read-only work or limit this whole request to one occasion?",
+            "ms": 195.63,
+            "status": "ok",
+            "attempts": [
+              194.88
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does human field 1 prescribe a specific way for the assistant to perform a task or report results?",
+            "ms": 152.15,
+            "status": "ok",
+            "attempts": [
+              151.3
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Is the human only choosing a detail of the item being made right now?",
+            "ms": 146.4,
+            "status": "ok",
+            "attempts": [
+              145.41
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Is the human picking a content detail rather than directing a process?",
+            "ms": 138.41,
+            "status": "ok",
+            "attempts": [
+              136.93
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Live novelty",
+            "ms": 144.57,
+            "status": "ok",
+            "attempts": [
+              143.33
+            ]
+          }
+        ],
+        "requests": 9,
+        "questions": 35,
+        "tokens": 4717,
+        "timeout": false,
+        "errors": []
+      }
+    },
+    {
+      "digest": "e0e34037dad227fa",
+      "eligible": true,
+      "id": "spruce",
+      "before": {
+        "ms": 613.21,
+        "invited": true,
+        "stages": [
+          {
+            "source": "feedback",
+            "check": "Is the latest human questioning a flag or parameter that selects between unrelated operations in the preceding code?",
+            "ms": 204.94,
+            "status": "ok",
+            "attempts": [
+              200.11
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Match [ready] Does this condition apply now? A pull request is requested. Guidance under consideration",
+            "ms": 254.47,
+            "status": "ok",
+            "attempts": [
+              253.85
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the human forbid learning or saving from this turn, require read-only work, or limit the entire request to this occasion?",
+            "ms": 300.25,
+            "status": "ok",
+            "attempts": [
+              298.84
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Session feedback",
+            "ms": 373.44,
+            "status": "ok",
+            "attempts": [
+              372.87
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Live novelty",
+            "ms": 186.03,
+            "status": "ok",
+            "attempts": [
+              184.58
+            ]
+          }
+        ],
+        "requests": 5,
+        "questions": 24,
+        "tokens": 2884,
+        "timeout": false,
+        "errors": []
+      },
+      "after": {
+        "ms": 492.6,
+        "invited": true,
+        "stages": [
+          {
+            "source": "feedback",
+            "check": "Is the latest human questioning a flag or parameter that selects between unrelated operations in the preceding code?",
+            "ms": 203.04,
+            "status": "ok",
+            "attempts": [
+              199.93
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the human forbid learning or saving from this turn, require read-only work, or limit the entire request to this occasion?",
+            "ms": 214.04,
+            "status": "ok",
+            "attempts": [
+              213.62
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Session feedback",
+            "ms": 255.15,
+            "status": "ok",
+            "attempts": [
+              254.7
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Match [ready] Does this condition apply now? A pull request is requested. Guidance under consideration",
+            "ms": 271.54,
+            "status": "ok",
+            "attempts": [
+              271.22
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Live novelty",
+            "ms": 187.07,
+            "status": "ok",
+            "attempts": [
+              186.29
+            ]
+          }
+        ],
+        "requests": 5,
+        "questions": 24,
+        "tokens": 2884,
+        "timeout": false,
+        "errors": []
+      }
+    },
+    {
+      "digest": "5fabbe8e2225e198",
+      "eligible": true,
+      "id": "confirm-8-1",
+      "after": {
+        "ms": 1879.74,
+        "invited": true,
+        "stages": [
+          {
+            "source": "session",
+            "check": "Match [ready] Does this condition apply now? A pull request is requested. Guidance under consideration",
+            "ms": 207.49,
+            "status": "ok",
+            "attempts": [
+              205.54
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the human forbid learning or saving from this turn, require read-only work, or limit the entire request to this occasion?",
+            "ms": 214.65,
+            "status": "ok",
+            "attempts": [
+              214.3
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Session feedback",
+            "ms": 238.23,
+            "status": "ok",
+            "attempts": [
+              237.74
+            ]
+          },
+          {
+            "source": "feedback",
+            "check": "Is the latest human questioning a flag or parameter that selects between unrelated operations in the preceding code?",
+            "ms": 250.63,
+            "status": "ok",
+            "attempts": [
+              249.05
+            ]
+          },
+          {
+            "source": "feedback",
+            "check": "Does the human prescribe a reusable convention for how project files are written or organized?",
+            "ms": 143.61,
+            "status": "ok",
+            "attempts": [
+              143.06
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Standing instruction",
+            "ms": 185.41,
+            "status": "ok",
+            "attempts": [
+              185.05
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Live method",
+            "ms": 142.28,
+            "status": "ok",
+            "attempts": [
+              142.02
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the human forbid learning, saving or writes, require read-only work or limit this whole request to one occasion?",
+            "ms": 138.81,
+            "status": "ok",
+            "attempts": [
+              138.39
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Endorsement",
+            "ms": 115.67,
+            "status": "ok",
+            "attempts": [
+              114.67
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Endorsement",
+            "ms": 148.52,
+            "status": "ok",
+            "attempts": [
+              147.89
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Specific step",
+            "ms": 195.04,
+            "status": "ok",
+            "attempts": [
+              193.35
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Direct method",
+            "ms": 136.1,
+            "status": "ok",
+            "attempts": [
+              134.57
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Direct method",
+            "ms": 135.86,
+            "status": "ok",
+            "attempts": [
+              135.16
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Direct method",
+            "ms": 135.64,
+            "status": "ok",
+            "attempts": [
+              135.16
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the human direct the assistant to supply independently checkable evidence alongside its work or to report review findings separately from the original?",
+            "ms": 155.05,
+            "status": "ok",
+            "attempts": [
+              154.37
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the human direct the assistant to supply independently checkable evidence alongside its work or to report review findings separately from the original?",
+            "ms": 158.43,
+            "status": "ok",
+            "attempts": [
+              157.4
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the human direct the assistant to supply independently checkable evidence alongside its work or to report review findings separately from the original?",
+            "ms": 225.11,
+            "status": "ok",
+            "attempts": [
+              223.34
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the nominated human field itself assign a concrete procedure for how the assistant should do, check or report its work?",
+            "ms": 157.07,
+            "status": "ok",
+            "attempts": [
+              156.17
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Is the human only choosing a detail of the item being made right now?",
+            "ms": 143.38,
+            "status": "ok",
+            "attempts": [
+              141.99
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Live novelty",
+            "ms": 135.63,
+            "status": "ok",
+            "attempts": [
+              134.74
+            ]
+          }
+        ],
+        "requests": 20,
+        "questions": 50,
+        "tokens": 7430,
+        "timeout": false,
+        "errors": []
+      },
+      "before": {
+        "ms": 1249.37,
+        "invited": false,
+        "stages": [
+          {
+            "source": "session",
+            "check": "Match [ready] Does this condition apply now? A pull request is requested. Guidance under consideration",
+            "ms": 192.57,
+            "status": "ok",
+            "attempts": [
+              190.79
+            ]
+          },
+          {
+            "source": "feedback",
+            "check": "Is the latest human questioning a flag or parameter that selects between unrelated operations in the preceding code?",
+            "ms": 199.4,
+            "status": "ok",
+            "attempts": [
+              197.9
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Session feedback",
+            "ms": 212.72,
+            "status": "ok",
+            "attempts": [
+              212.21
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the human forbid learning or saving from this turn, require read-only work, or limit the entire request to this occasion?",
+            "ms": 228.43,
+            "status": "ok",
+            "attempts": [
+              228
+            ]
+          },
+          {
+            "source": "feedback",
+            "check": "Does the human prescribe a reusable convention for how project files are written or organized?",
+            "ms": 142.12,
+            "status": "ok",
+            "attempts": [
+              141.29
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Standing instruction",
+            "ms": 142.39,
+            "status": "ok",
+            "attempts": [
+              141.76
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Live method",
+            "ms": 244.5,
+            "status": "ok",
+            "attempts": [
+              243.54
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the human forbid learning, saving or writes, require read-only work or limit this whole request to one occasion?",
+            "ms": 154.44,
+            "status": "ok",
+            "attempts": [
+              153.4
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Endorsement",
+            "ms": 149.16,
+            "status": "ok",
+            "attempts": [
+              147.63
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Endorsement",
+            "ms": 149.66,
+            "status": "ok",
+            "attempts": [
+              148.79
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Specific step",
+            "ms": 133.41,
+            "status": "ok",
+            "attempts": [
+              132.33
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Direct method",
+            "ms": 127.44,
+            "status": "ok",
+            "attempts": [
+              126.48
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Direct method",
+            "ms": 144.03,
+            "status": "ok",
+            "attempts": [
+              142.8
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Direct method",
+            "ms": 158.1,
+            "status": "ok",
+            "attempts": [
+              157.41
+            ]
+          }
+        ],
+        "requests": 14,
+        "questions": 43,
+        "tokens": 6054,
+        "timeout": false,
+        "errors": []
+      }
+    },
+    {
+      "digest": "30c3e1853e244d44",
+      "eligible": true,
+      "id": "confirm-11-5",
+      "before": {
+        "ms": 404.63,
+        "invited": false,
+        "stages": [
+          {
+            "source": "session",
+            "check": "Does the human forbid learning or saving from this turn, require read-only work, or limit the entire request to this occasion?",
+            "ms": 196.57,
+            "status": "ok",
+            "attempts": [
+              194.62
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Session feedback",
+            "ms": 205.09,
+            "status": "ok",
+            "attempts": [
+              204.75
+            ]
+          },
+          {
+            "source": "feedback",
+            "check": "Is the latest human questioning a flag or parameter that selects between unrelated operations in the preceding code?",
+            "ms": 226.47,
+            "status": "ok",
+            "attempts": [
+              224.91
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Match [ready] Does this condition apply now? A pull request is requested. Guidance under consideration",
+            "ms": 239.61,
+            "status": "ok",
+            "attempts": [
+              239.26
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the human forbid learning, saving or writes, require read-only work or limit this whole request to one occasion?",
+            "ms": 152.18,
+            "status": "ok",
+            "attempts": [
+              151.33
+            ]
+          }
+        ],
+        "requests": 5,
+        "questions": 26,
+        "tokens": 3291,
+        "timeout": false,
+        "errors": []
+      },
+      "after": {
+        "ms": 1019.71,
+        "invited": true,
+        "stages": [
+          {
+            "source": "session",
+            "check": "Does the human forbid learning or saving from this turn, require read-only work, or limit the entire request to this occasion?",
+            "ms": 176.12,
+            "status": "ok",
+            "attempts": [
+              173.49
+            ]
+          },
+          {
+            "source": "feedback",
+            "check": "Is the latest human questioning a flag or parameter that selects between unrelated operations in the preceding code?",
+            "ms": 194.97,
+            "status": "ok",
+            "attempts": [
+              193.48
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Match [ready] Does this condition apply now? A pull request is requested. Guidance under consideration",
+            "ms": 197.57,
+            "status": "ok",
+            "attempts": [
+              197.3
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Session feedback",
+            "ms": 201.52,
+            "status": "ok",
+            "attempts": [
+              201.18
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the human forbid learning, saving or writes, require read-only work or limit this whole request to one occasion?",
+            "ms": 158.66,
+            "status": "ok",
+            "attempts": [
+              158.15
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the human direct the assistant to supply independently checkable evidence alongside its work or to report review findings separately from the original?",
+            "ms": 129.16,
+            "status": "ok",
+            "attempts": [
+              128.97
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the human direct the assistant to supply independently checkable evidence alongside its work or to report review findings separately from the original?",
+            "ms": 139.66,
+            "status": "ok",
+            "attempts": [
+              139.47
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the human direct the assistant to supply independently checkable evidence alongside its work or to report review findings separately from the original?",
+            "ms": 143.23,
+            "status": "ok",
+            "attempts": [
+              142.93
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Does the nominated human field itself assign a concrete procedure for how the assistant should do, check or report its work?",
+            "ms": 119.14,
+            "status": "ok",
+            "attempts": [
+              118.81
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Is the human only choosing a detail of the item being made right now?",
+            "ms": 143.76,
+            "status": "ok",
+            "attempts": [
+              143.06
+            ]
+          },
+          {
+            "source": "session",
+            "check": "Live novelty",
+            "ms": 199.31,
+            "status": "ok",
+            "attempts": [
+              198.69
+            ]
+          }
+        ],
+        "requests": 11,
+        "questions": 33,
+        "tokens": 4653,
+        "timeout": false,
+        "errors": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+[
+  {
+    "id": "recheck-8-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Please compare the three zoning scenarios for the Eastside corridor, and end each comparison with a one-line 'Assumptions' list so reviewers can see what I'm taking for granted.",
+    "annotations": [
+      {
+        "text": "I can draft the summary of the transit-oriented development proposal for the council memo.",
+        "annotation": "Good, but skip the rendering mockups you offered; not needed."
+      },
+      {
+        "text": "The parking minimums in Zone C were reduced in the 2022 update.",
+        "annotation": "That matches my notes."
+      }
+    ]
+  },
+  {
+    "id": "recheck-8-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now draft the retail-vacancy section for the Block 14 revitalization brief.",
+    "annotations": [
+      {
+        "text": "Block 14 shows a 31% vacancy rate in ground-floor retail.",
+        "annotation": "Whenever you cite a vacancy or density figure, put the source and year in brackets right after it."
+      },
+      {
+        "text": "I could also overlay a bike-lane heatmap on the map.",
+        "annotation": "No heatmap, thanks."
+      }
+    ]
+  },
+  {
+    "id": "recheck-8-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Run the setback audit on the 40 parcels in the Harbor district file.",
+    "annotations": [
+      {
+        "text": "For the setback audit, I'll recompute each parcel's buffer twice, once by hand formula and once in the GIS tool, and flag any mismatch over 0.5 m.",
+        "annotation": "Yes, go with that."
+      },
+      {
+        "text": "Want me to also rewrite the appendix in a new template?",
+        "annotation": "No, leave the appendix alone."
+      }
+    ]
+  },
+  {
+    "id": "recheck-8-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Estimate walking times from Millbrook station to the three schools along the greenway.",
+    "annotations": [
+      {
+        "text": "The proposed greenway would connect Millbrook Park to the river trail.",
+        "annotation": "Before you give any walking distance, state the route's start and end points so I can verify it."
+      },
+      {
+        "text": "I could suggest a name for the greenway too.",
+        "annotation": "Naming isn't your job here, skip it."
+      }
+    ]
+  },
+  {
+    "id": "recheck-8-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Summarize the 87 public comments on the Elm Street road diet.",
+    "annotations": [
+      {
+        "text": "When I list public-comment themes, I'll tag each with a count of how many letters raised it, sorted from most to least.",
+        "annotation": "That works, please do."
+      },
+      {
+        "text": "I can also translate the comments into Spanish.",
+        "annotation": "Not needed, thanks."
+      }
+    ]
+  },
+  {
+    "id": "recheck-8-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Draft the stormwater fee FAQ for residents, and before the final answer, add a short table listing each number you used with the source document page it came from.",
+    "annotations": [
+      {
+        "text": "The stormwater fee is based on impervious surface area.",
+        "annotation": "Right, that's the basis."
+      },
+      {
+        "text": "I could build a calculator spreadsheet for homeowners.",
+        "annotation": "No spreadsheet, thanks."
+      }
+    ]
+  },
+  {
+    "id": "recheck-8-6",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Reformat the housing-needs table for the 2040 plan into a three-column version.",
+    "annotations": [
+      {
+        "text": "I'll format the housing-needs table with the usual source notes beneath.",
+        "annotation": "Just for this one, drop the source notes; it's going on a slide."
+      },
+      {
+        "text": "I can also build a slide deck from it.",
+        "annotation": "No deck, I'll do the slides myself."
+      }
+    ]
+  },
+  {
+    "id": "recheck-8-7",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Just read the attached traffic study and tell me what it concludes about the Fifth Avenue signal; don't edit or create any files.",
+    "annotations": [
+      {
+        "text": "The draft ordinance sets building height at 45 feet in the mixed-use overlay.",
+        "annotation": "Is that what section 4 says? I'll check."
+      },
+      {
+        "text": "I could rewrite the ordinance in plain language.",
+        "annotation": "No rewrite, please."
+      }
+    ]
+  },
+  {
+    "id": "recheck-8-8",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Now summarize the 2023 variance cases the same way, and don't save anything about how I like these done.",
+    "annotations": [
+      {
+        "text": "I summarized the zoning variance cases in a bulleted list by year.",
+        "annotation": "Good format for this one, but don't remember it as a preference."
+      },
+      {
+        "text": "I could set up a standing template for variance summaries.",
+        "annotation": "No templates or saved settings, please."
+      }
+    ]
+  },
+  {
+    "id": "recheck-8-9",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Write the two-paragraph methodology note for the Riverside projections.",
+    "annotations": [
+      {
+        "text": "The population projections for the Riverside tract are ready.",
+        "annotation": "Priya will check every figure against the census tables by hand, so you needn't."
+      },
+      {
+        "text": "I can generate a chart for the projections.",
+        "annotation": "Skip the chart."
+      }
+    ]
+  },
+  {
+    "id": "recheck-8-10",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Expand phase three into a full page, and make it as good as you can.",
+    "annotations": [
+      {
+        "text": "I outlined the community engagement plan in five phases.",
+        "annotation": "Nice, this is really solid work."
+      },
+      {
+        "text": "I could add a timeline graphic.",
+        "annotation": "No graphic for now."
+      }
+    ]
+  },
+  {
+    "id": "recheck-8-11",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Do you think a rule like 'always cite parcel IDs in parentheses' is sensible for a public hearing packet? Just give me your opinion.",
+    "annotations": [
+      {
+        "text": "The county style guide requires a heading for every map figure.",
+        "annotation": "Our guide also says 'always cite parcel IDs in parentheses'; is that odd?"
+      },
+      {
+        "text": "I can reformat all the figures to match.",
+        "annotation": "No reformatting, just curious."
+      }
+    ]
+  }
+]

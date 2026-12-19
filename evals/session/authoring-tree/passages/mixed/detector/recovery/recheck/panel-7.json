@@ -1,0 +1,194 @@
+[
+  {
+    "id": "recheck-7-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Summarize the motor trips from those logs, and put a short evidence tag after each claim citing the log file name and line number so I can check it fast.",
+    "annotations": [
+      {
+        "text": "I can pull the conveyor motor logs for last week.",
+        "annotation": "Fine, go ahead."
+      },
+      {
+        "text": "I could also repaint the guard rail labels in the report template.",
+        "annotation": "No, leave the labels alone."
+      }
+    ]
+  },
+  {
+    "id": "recheck-7-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Draft the checklist for the press 4 seal job.",
+    "annotations": [
+      {
+        "text": "The hydraulic press 4 seal replacement is scheduled for Friday.",
+        "annotation": "Good. Whenever you give me a torque value, put the source manual page right next to it, every time."
+      },
+      {
+        "text": "I can also suggest a new vendor for the hoses.",
+        "annotation": "Not now, no new vendors."
+      }
+    ]
+  },
+  {
+    "id": "recheck-7-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Write the lockout steps for the packaging line 2 filler.",
+    "annotations": [
+      {
+        "text": "I'll draft the checklist, then re-read each step against the OEM manual and mark any step I can't match as unverified.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also reorder the spare parts shelf list.",
+        "annotation": "Skip that, it's unrelated."
+      }
+    ]
+  },
+  {
+    "id": "recheck-7-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Check the pump 7 and pump 8 readings and tell me which need attention.",
+    "annotations": [
+      {
+        "text": "Bearing temperature on pump 7 hit 82C yesterday.",
+        "annotation": "Thanks. From now on, report temperatures with units and the alarm limit beside them, like 82C / limit 90C."
+      },
+      {
+        "text": "Want me to order a thermal camera?",
+        "annotation": "No camera, we already have one."
+      }
+    ]
+  },
+  {
+    "id": "recheck-7-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Go through this week's CNC work orders and report them.",
+    "annotations": [
+      {
+        "text": "I'd list each work order's downtime in minutes before stating its cause.",
+        "annotation": "Sounds good, use that."
+      },
+      {
+        "text": "I could also draft a note about the new break room schedule.",
+        "annotation": "No, unrelated."
+      }
+    ]
+  },
+  {
+    "id": "recheck-7-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Write the PM schedule for the compressor and, before you finish, check that no two tasks fall on the same day, then tell me what you checked.",
+    "annotations": [
+      {
+        "text": "The air compressor filter was changed on Monday.",
+        "annotation": "Correct."
+      },
+      {
+        "text": "I can also propose moving the compressor to the annex.",
+        "annotation": "Don't, the annex has no power."
+      }
+    ]
+  },
+  {
+    "id": "recheck-7-6",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Write the notice to the shift lead about the boiler downtime.",
+    "annotations": [
+      {
+        "text": "The boiler inspection needs a pressure test.",
+        "annotation": "Maria will do the pressure test and log each reading with the gauge ID herself."
+      },
+      {
+        "text": "I could also book an outside contractor.",
+        "annotation": "No contractor."
+      }
+    ]
+  },
+  {
+    "id": "recheck-7-7",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Now do the same for the conveyor belt wear report, and keep the quality high.",
+    "annotations": [
+      {
+        "text": "I summarized the gearbox oil analysis.",
+        "annotation": "Nice work, that was really clear."
+      },
+      {
+        "text": "I can also add a chart of viscosity trends.",
+        "annotation": "No chart needed."
+      }
+    ]
+  },
+  {
+    "id": "recheck-7-8",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "What are the downsides of that photo note? Just discuss it, don't adopt it.",
+    "annotations": [
+      {
+        "text": "I found a note on the whiteboard photo.",
+        "annotation": "It says 'photograph every valve before closing it'. That's just what Tom wrote."
+      },
+      {
+        "text": "I could also scan the rest of the board.",
+        "annotation": "No, skip the rest."
+      }
+    ]
+  },
+  {
+    "id": "recheck-7-9",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "Count the November vibration alerts from the export first.",
+    "annotations": [
+      {
+        "text": "I could log every vibration alert in a separate sheet by sensor.",
+        "annotation": "Maybe. How many alerts did we get in November?"
+      },
+      {
+        "text": "I could also replace the sensor cables.",
+        "annotation": "No, the cables are fine."
+      }
+    ]
+  },
+  {
+    "id": "recheck-7-10",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Update the dashboard tile code so it does that.",
+    "annotations": [
+      {
+        "text": "The dashboard shows machine status in real time.",
+        "annotation": "The status tile should turn red when a spindle stops for over two minutes."
+      },
+      {
+        "text": "I could add sound alerts too.",
+        "annotation": "No sound alerts, the floor is loud."
+      }
+    ]
+  },
+  {
+    "id": "recheck-7-11",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "For this lubrication report, forget the tag idea; just give plain findings.",
+    "annotations": [
+      {
+        "text": "I'll attach the sensor tag to every finding in the report.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also reformat the cover page.",
+        "annotation": "No, leave the cover."
+      }
+    ]
+  }
+]

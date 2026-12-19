@@ -1,0 +1,194 @@
+[
+  {
+    "id": "recheck-3-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Next, add a late-shipments table, and list each query's row count in your summary so I can sanity-check it.",
+    "annotations": [
+      {
+        "text": "I could also add a carrier-logo carousel to the dashboard header.",
+        "annotation": "No, skip the carousel."
+      },
+      {
+        "text": "The on-time delivery chart is now filtered to the Rotterdam DC.",
+        "annotation": "Looks right."
+      }
+    ]
+  },
+  {
+    "id": "recheck-3-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now add days-of-supply to the same widget.",
+    "annotations": [
+      {
+        "text": "I'll rebuild the inventory-turns widget from the weekly snapshot.",
+        "annotation": "Fine. And whenever you change a metric, diff it against last week's export before telling me it's done."
+      },
+      {
+        "text": "Want me to also animate the map markers?",
+        "annotation": "No thanks, not needed."
+      }
+    ]
+  },
+  {
+    "id": "recheck-3-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Please add a fill-rate KPI by supplier.",
+    "annotations": [
+      {
+        "text": "I'd suggest checking each new KPI against a hand-calculated sample of five SKUs before we ship it.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also migrate the whole dashboard to a different charting library.",
+        "annotation": "Not now, leave the library alone."
+      }
+    ]
+  },
+  {
+    "id": "recheck-3-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Add a supplier lead-time histogram.",
+    "annotations": [
+      {
+        "text": "Backorder aging is grouped into 0-7, 8-14, and 15+ day buckets.",
+        "annotation": "Good. For any chart you build, put the data source and refresh time in a footer line."
+      },
+      {
+        "text": "I can also set up Slack alerts for every threshold breach.",
+        "annotation": "Skip alerts, too noisy."
+      }
+    ]
+  },
+  {
+    "id": "recheck-3-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Fix the freight cost total, it double-counts returns.",
+    "annotations": [
+      {
+        "text": "For each dashboard fix, I can write a one-line before/after note showing the figure that changed.",
+        "annotation": "Yes, please."
+      },
+      {
+        "text": "Should I rename the tabs to match the new org chart?",
+        "annotation": "No, tabs stay as they are."
+      }
+    ]
+  },
+  {
+    "id": "recheck-3-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Add a port-delay heatmap, and first run a null-value check on the source columns and report the counts.",
+    "annotations": [
+      {
+        "text": "The dashboard currently refreshes every hour.",
+        "annotation": "Correct."
+      },
+      {
+        "text": "I could swap the palette to colorblind-safe tones.",
+        "annotation": "No, the palette is fine."
+      }
+    ]
+  },
+  {
+    "id": "recheck-3-6",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "Which timezone does the ETA column use?",
+    "annotations": [
+      {
+        "text": "I could snapshot the raw feed before every transform so we can replay issues.",
+        "annotation": "Not sure we need that."
+      },
+      {
+        "text": "Maybe add a dark mode toggle too.",
+        "annotation": "No dark mode."
+      }
+    ]
+  },
+  {
+    "id": "recheck-3-7",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Make the late-order tile turn red above 5% and show a tooltip with the order count.",
+    "annotations": [
+      {
+        "text": "The late-order tile currently stays gray at any level.",
+        "annotation": "That's the issue."
+      },
+      {
+        "text": "I could also add an export-to-PDF button.",
+        "annotation": "No PDF export."
+      }
+    ]
+  },
+  {
+    "id": "recheck-3-8",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Add a returns-rate chart. Actually, drop the validation summaries; just give me the chart.",
+    "annotations": [
+      {
+        "text": "I'll include a short validation summary after each change, okay?",
+        "annotation": "Yes, that works."
+      },
+      {
+        "text": "Want a weekly email digest too?",
+        "annotation": "No digest."
+      }
+    ]
+  },
+  {
+    "id": "recheck-3-9",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Just for this release, skip the tests and push the scorecard fix; we're on a deadline.",
+    "annotations": [
+      {
+        "text": "The supplier scorecard now loads in two seconds.",
+        "annotation": "Nice."
+      },
+      {
+        "text": "I can add a forecast overlay too.",
+        "annotation": "No overlay."
+      }
+    ]
+  },
+  {
+    "id": "recheck-3-10",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Read the inventory config and tell me which warehouses are excluded. Don't change anything.",
+    "annotations": [
+      {
+        "text": "The pipeline pulls from three ERP extracts.",
+        "annotation": "Right."
+      },
+      {
+        "text": "Should I convert the extracts to Parquet?",
+        "annotation": "No, leave the formats."
+      }
+    ]
+  },
+  {
+    "id": "recheck-3-11",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Add an OTIF column to the carrier table. Don't remember anything from this task or turn it into a rule.",
+    "annotations": [
+      {
+        "text": "The carrier table shows on-time percentage only.",
+        "annotation": "Yes, OTIF is missing."
+      },
+      {
+        "text": "I could also add a carrier logo column.",
+        "annotation": "No logos."
+      }
+    ]
+  }
+]

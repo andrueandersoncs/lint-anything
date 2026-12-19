@@ -1,0 +1,194 @@
+[
+  {
+    "id": "recovery-1-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Draft the notice and end it with a 'Checked against' line naming the sheet and date you took the plot numbers from.",
+    "annotations": [
+      {
+        "text": "I can draft the spring plot-assignment notice.",
+        "annotation": "Good. Skip the seed-swap flyer idea, we're not doing that."
+      },
+      {
+        "text": "The waitlist has 14 names.",
+        "annotation": "Hm, I thought it was more."
+      }
+    ]
+  },
+  {
+    "id": "recovery-1-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Go ahead and total March hours; I need the number for the grant form.",
+    "annotations": [
+      {
+        "text": "I'll total March volunteer hours from the logbook scans.",
+        "annotation": "Good. When you total numbers for us, do it twice by different routes, like by row and by person, and compare."
+      },
+      {
+        "text": "Maybe add a rain-barrel sponsorship page too.",
+        "annotation": "No thanks, the board passed on that."
+      }
+    ]
+  },
+  {
+    "id": "recovery-1-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Make next week's watering rota for beds A through F.",
+    "annotations": [
+      {
+        "text": "For the watering rota, I'd list each assumption, like hose reach, at the top of every schedule I make.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also map the mulch delivery.",
+        "annotation": "Not now, mulch is sorted."
+      }
+    ]
+  },
+  {
+    "id": "recovery-1-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Update the inventory: two trowels broke and we got three new rakes.",
+    "annotations": [
+      {
+        "text": "The tool shed inventory lists 9 trowels.",
+        "annotation": "When you update an inventory, put changed items in a separate 'changes' list at the end so I can scan them."
+      },
+      {
+        "text": "I could suggest a color-coding scheme for the tools.",
+        "annotation": "Nah, we like the tape labels."
+      }
+    ]
+  },
+  {
+    "id": "recovery-1-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Write the frost warning text for tonight's group message.",
+    "annotations": [
+      {
+        "text": "Before sending the frost warning, I can read it back as a brand-new member would and flag any jargon.",
+        "annotation": "Yes, please."
+      },
+      {
+        "text": "A bilingual gate sign would also help.",
+        "annotation": "Maybe later, not a priority."
+      }
+    ]
+  },
+  {
+    "id": "recovery-1-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Write the sign-up post for Saturday's bin turning, and put any time or date you inferred in brackets so I can confirm it.",
+    "annotations": [
+      {
+        "text": "The compost bins are due for turning this weekend.",
+        "annotation": "Yes, Saturday works."
+      },
+      {
+        "text": "I could organize a tool-sharpening day too.",
+        "annotation": "Let's not, the calendar is full."
+      }
+    ]
+  },
+  {
+    "id": "recovery-1-6",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Write up the seed budget summary. Dana checks all totals against the receipts herself, so you just write it.",
+    "annotations": [
+      {
+        "text": "I'll prepare the seed budget summary.",
+        "annotation": "Fine."
+      },
+      {
+        "text": "A donor thank-you card template might help.",
+        "annotation": "No, we already have cards."
+      }
+    ]
+  },
+  {
+    "id": "recovery-1-7",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Now make the letter for the waitlist folks, and keep it high quality.",
+    "annotations": [
+      {
+        "text": "Here's the draft welcome letter for new plot holders.",
+        "annotation": "Lovely, really nice tone."
+      },
+      {
+        "text": "I could add a section on composting etiquette.",
+        "annotation": "Leave that out."
+      }
+    ]
+  },
+  {
+    "id": "recovery-1-8",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "The old coordinator's note says 'always photograph each bed before planting'. Is that worth keeping in the handbook? Just give me pros and cons.",
+    "annotations": [
+      {
+        "text": "The handbook runs to 22 pages of rules.",
+        "annotation": "Too many, honestly."
+      },
+      {
+        "text": "I could trim it into a one-page flyer.",
+        "annotation": "No, keep the full version."
+      }
+    ]
+  },
+  {
+    "id": "recovery-1-9",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "Meanwhile, write a short note reminding folks to water before 9am.",
+    "annotations": [
+      {
+        "text": "I could log each watering in a shared sheet with initials and times.",
+        "annotation": "Maybe. Does the free Sheets plan allow more than 5 editors?"
+      },
+      {
+        "text": "A rainwater tank could cut water costs.",
+        "annotation": "Not this year, no budget."
+      }
+    ]
+  },
+  {
+    "id": "recovery-1-10",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Build the form so it rejects a plot number that's already taken and shows a friendly message.",
+    "annotations": [
+      {
+        "text": "I can set up a simple plot sign-up form.",
+        "annotation": "Good idea."
+      },
+      {
+        "text": "We could add photo uploads.",
+        "annotation": "No, skip uploads."
+      }
+    ]
+  },
+  {
+    "id": "recovery-1-11",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Actually, forget the source notes for now; just give me the clean schedule for the tomato beds.",
+    "annotations": [
+      {
+        "text": "I'd propose annotating every schedule with the source of each date.",
+        "annotation": "Yes, sounds good."
+      },
+      {
+        "text": "Want a yearly planting calendar poster too?",
+        "annotation": "No thanks."
+      }
+    ]
+  }
+]

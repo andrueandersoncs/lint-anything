@@ -1,0 +1,194 @@
+[
+  {
+    "id": "recheck-10-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Translate the first three sections now, and after each section list any glossary term you rendered differently from the glossary, with the line number.",
+    "annotations": [
+      {
+        "text": "I can convert the Spanish onboarding guide into Brazilian Portuguese this afternoon.",
+        "annotation": "Fine, but skip the offer to add a pronunciation appendix; nobody needs it."
+      },
+      {
+        "text": "The glossary has 40 product terms that may need review.",
+        "annotation": "Yes, those matter more than the intro."
+      }
+    ]
+  },
+  {
+    "id": "recheck-10-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Now translate the patient intake questionnaire from German into English.",
+    "annotations": [
+      {
+        "text": "I translated the clinic consent form from German into English.",
+        "annotation": "Good. Whenever you finish a form, back-translate the risky clauses into German and compare them before sending."
+      },
+      {
+        "text": "I could also redesign the form layout as a two-column template.",
+        "annotation": "No thanks, keep the layout as it is."
+      }
+    ]
+  },
+  {
+    "id": "recheck-10-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Please translate the attached French episode subtitles into English.",
+    "annotations": [
+      {
+        "text": "Before I deliver subtitles, I can run a check that flags any line over 42 characters or longer than two lines.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I can also add emoji for sound cues.",
+        "annotation": "No, leave emoji out."
+      }
+    ]
+  },
+  {
+    "id": "recheck-10-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Next, translate the Japanese settings menu labels into English.",
+    "annotations": [
+      {
+        "text": "The Japanese error messages are now in English.",
+        "annotation": "Thanks. For future batches, keep a running table of every string you were unsure about, with your alternate wording."
+      },
+      {
+        "text": "Want me to rewrite the app's tooltips to sound friendlier?",
+        "annotation": "No, tooltips stay as they are."
+      }
+    ]
+  },
+  {
+    "id": "recheck-10-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Translate the next five headnotes from Italian into English.",
+    "annotations": [
+      {
+        "text": "I translated the Italian recipe headnotes into English.",
+        "annotation": "Looks right, but no need for a cooking glossary."
+      },
+      {
+        "text": "For the remaining notes, I can mark each metric conversion in brackets so you can verify it quickly.",
+        "annotation": "Good, go with that."
+      }
+    ]
+  },
+  {
+    "id": "recheck-10-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Revise the draft, and for every date or number you change, put the original value in a comment beside it.",
+    "annotations": [
+      {
+        "text": "I finished the Korean-to-English press release draft.",
+        "annotation": "The tone is close. Please don't offer a social media version."
+      },
+      {
+        "text": "Several dates are written in the Korean style.",
+        "annotation": "Right, those need care."
+      }
+    ]
+  },
+  {
+    "id": "recheck-10-6",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Translate the Dutch addendum into English.",
+    "annotations": [
+      {
+        "text": "I translated the Dutch contract summary into English.",
+        "annotation": "Our lawyer will check every clause against the Dutch original before it goes out."
+      },
+      {
+        "text": "I can also prepare a cover memo.",
+        "annotation": "No memo needed."
+      }
+    ]
+  },
+  {
+    "id": "recheck-10-7",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Please translate the Polish release notes too and keep the quality high.",
+    "annotations": [
+      {
+        "text": "I localized the Polish app store description into English.",
+        "annotation": "Nice, this reads really well."
+      },
+      {
+        "text": "I could add keyword suggestions.",
+        "annotation": "Skip keywords."
+      }
+    ]
+  },
+  {
+    "id": "recheck-10-8",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Do you think that rule suits marketing copy? Also translate the Arabic customer email I pasted earlier into English.",
+    "annotations": [
+      {
+        "text": "I kept the Arabic idioms literal in the first draft.",
+        "annotation": "A style guide I found says \"always replace idioms with local equivalents.\" I'm not sure that fits us."
+      },
+      {
+        "text": "I can add translator footnotes.",
+        "annotation": "No footnotes."
+      }
+    ]
+  },
+  {
+    "id": "recheck-10-9",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "Does TMX support storing context notes for each segment?",
+    "annotations": [
+      {
+        "text": "I can build a translation memory from your old Swedish manuals.",
+        "annotation": "Maybe later. What file formats can it import?"
+      },
+      {
+        "text": "I could also convert the manuals to PDF.",
+        "annotation": "No, keep them as Word files."
+      }
+    ]
+  },
+  {
+    "id": "recheck-10-10",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Translate the cart error messages into Turkish so none of them wrap onto a second line.",
+    "annotations": [
+      {
+        "text": "I drafted the Turkish checkout screen strings.",
+        "annotation": "The Buy button text must always fit in 12 characters."
+      },
+      {
+        "text": "Should I add a dark-mode screenshot set?",
+        "annotation": "No screenshots."
+      }
+    ]
+  },
+  {
+    "id": "recheck-10-11",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Translate the Greek brochure into English. Actually, skip that glossary check this time and just return the translation.",
+    "annotations": [
+      {
+        "text": "I can check each Greek paragraph against the glossary before returning it.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also offer alternate headlines.",
+        "annotation": "No alternates."
+      }
+    ]
+  }
+]

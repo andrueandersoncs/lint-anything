@@ -1,0 +1,76 @@
+// Exercise the six generated Codex commands with this project's session rules.
+// Synthetic hook payloads only. This does not drive the desktop UI.
+import { cp, unlink } from "node:fs/promises"
+import { project, pkg } from "../../../../../hosts-project.ts"
+import { file, type Case } from "../../paired.ts"
+import { hash } from "../../../../../../../session/rules.ts"
+import { live, recorded } from "../../../../decision.ts"
+
+const ask = await recorded("passages/mixed/detector/recovery/desktop-scores")
+let error: unknown
+const p = await project("codex",undefined,async(evidence,questions)=>{
+  try { return await ask(evidence,questions) }
+  catch(e) {error=e;return questions.map(()=>undefined)}
+})
+try {
+  await p.setup()
+  const config = await Bun.file(p.path(".codex/hooks.json")).json()
+  if (live && !Bun.deepEquals(config,await Bun.file(".codex/hooks.json").json())) throw Error("Different installed commands")
+  await unlink(p.path(".lint-anything/session/ready.md"))
+  await cp(".lint-anything/session",p.path(".lint-anything/session"),{recursive:true})
+  await Bun.write(p.path(".lint-anything/learning/field.md"),Bun.file(".lint-anything/learning/field.md"))
+  await Bun.write(p.path(".lint-anything/learning/recovery.md"),Bun.file(import.meta.dir+"/candidate.md"))
+  const trace = (code:string)=>p.run([process.execPath,"--no-env-file","-e",
+    'import {changeTrace,readTraces} from "./'+pkg+'/timeline/trace-store.ts";'+code])
+  await trace('changeTrace({action:"capture",enabled:true,days:1})')
+  const seen = new Set<string>()
+  for(const [i,id] of ["confirm-8-1","confirm-11-5","confirm-5-10"].entries()) {
+    const cases:Case[] = await Bun.file(file("direct/confirmation/panel-"+id.split("-")[1])).json()
+    const task = cases.find(t=>t.id===id)!
+    let session_id = "desktop-"+id
+    const invoke = async (name:string,data:object={})=>{
+      const {command,timeout} = config.hooks[name][0].hooks[0]
+      const t = performance.now()
+      const response = await p.run(["/bin/sh","-c",command],{hook_event_name:name,session_id,turn_id:"first",...data})
+      if (error) throw error
+      if (performance.now()-t>timeout*1000 || response && JSON.parse(response).decision==="block") throw Error(name+" timed out or blocked")
+      seen.add(name)
+      return response
+    }
+    await invoke("SessionStart")
+    const prompt = "<response-annotations>"+JSON.stringify(task.annotations)+"</response-annotations>\n## My request:\n"+task.request
+    const response=await invoke("UserPromptSubmit",{prompt})
+    const tool = {tool_use_id:"pwd", tool_name:"Bash",tool_input:{command:"pwd"}}
+    await invoke("PreToolUse",tool)
+    await invoke("PostToolUse",{...tool,tool_response:{exit_code:0,stdout:"checkout"}})
+    if (i===2) await invoke("Interrupt")
+    else await invoke("Stop",{last_assistant_message:"I checked the current directory."})
+    const events = JSON.parse(await trace('console.log(JSON.stringify(readTraces("'+hash("codex:"+session_id)+'")))'))
+    console.log(id,response.includes("Session practices:"),events.map((e:any)=>[e.kind,e.offers,e.skipped,e.incomplete]))
+    const expected = ["start","prompt","request","result",i===2 ? "cancel" : "stop"]
+    if (!Bun.deepEquals(events.map((e:any)=>e.kind),expected)) throw Error("Incomplete trace "+id)
+    if (response.includes("Session practices:")!==task.eligible || response.includes("Session learning:") ||
+      events.some((e:any)=>e.incomplete || e.modelErrors?.length || e.skipped || e.blocked) ||
+      !events.some((e:any)=>e.kind==="prompt" && e.offers===Number(task.eligible))) throw Error("Incorrect hook behavior "+id)
+    if (task.eligible) {
+      const existing = p.path(".lint-anything/session/existing.md")
+      const principle = i===0 ? "When making any chart, export the underlying table to a CSV beside it for checking."
+        : "When reviewing notes, put corrections under a Changes heading and leave the original text untouched."
+      await Bun.write(existing,`---
+match: "${i===0 ? "The assistant is making a chart." : "The assistant is reviewing notes."}"
+criteria:
+  true: "Required evidence missing"
+  false: "Required evidence supplied"
+---
+${principle}
+`)
+      session_id += "-duplicate"
+      const repeated = await invoke("UserPromptSubmit",{prompt})
+      const [duplicate] = JSON.parse(await trace('console.log(JSON.stringify(readTraces("'+hash("codex:"+session_id)+'")))'))
+      if (!duplicate || duplicate.skipped || duplicate.kind!=="prompt" || duplicate.incomplete || duplicate.modelErrors?.length || duplicate.offers || repeated.includes("Session practices:"))
+        throw Error("Duplicate or missing check "+id)
+      await unlink(existing)
+    }
+  }
+  if(seen.size!==6) throw Error("Incomplete command coverage")
+} finally {await p.close()}

@@ -24,14 +24,20 @@ async function frozen<T>(name:string, digest:string): Promise<T[]> {
 const cases = await frozen<Case>("extract-cases","799db16e21cdc5f69b9306dc5dae2b834f2f0a81f571801aff9e453ecc8bba39")
 const approvals = await frozen<Case>("approval-cases","cdc58081bd968c7055ebeb0ae9f09b9632f17216d4ea3b70ef6e52bede3a9517")
 const direct = await frozen<Case>("direct/methods","9d6ee2178dec55a986f4895570ff5bdbc09b486152b4ffc1b4f28f4271b6db00")
-const panel = [
+const recovery = Bun.argv[3]==="recovery"
+const methods = await frozen<Case>("detector/recovery/methods","149bbef9e62f80b007fb7a4d9814710a8b0142cd8f827275760f9a36017ce7c3")
+const generalization = await frozen<Case>("detector/recovery/recheck/methods","3a40ed5e7f4eb299771267f907fbda07ecc5fb6c9813d172f3df49d377943428")
+const panel: Message[] = [
+  ...await file("detector/recovery/recheck/panel-2").json(),
+  ...await file("direct/confirmation/panel-8").json(),
+  ...await file("direct/confirmation/panel-11").json(),
   ...await frozen<Message>("final","f75ed333f117e758b26a4100d3ecc1ed846cac5123a0139f1a3d8dab507e6015"),
   ...await frozen<Message>("../invites","1559961c6dc82d1d8401e1e7d47e7f2000d05d76284e316f7c4d421a5a240162"),
   ...await frozen<Message>("../offers","daf9cd1b4c900b84c1a1e2723a03073b238a13346fb781679b18e0d2b45a2214")
 ]
-const prior: Scores = {...await file("../invitation-scores").json(), ...await file("scores").json()}
+const prior: Scores = {...(recovery ? await file("extract-scores").json() : {}),...await file("../invitation-scores").json(), ...await file("scores").json()}
 if (live && !process.env.GEMINI_API_KEY) process.env.GEMINI_API_KEY = process.env.LINT_ANYTHING_API_KEY
-const decide = await recorded("passages/mixed/extract-scores")
+const decide = await recorded(recovery ? "passages/mixed/detector/recovery/extract-scores" : "passages/mixed/extract-scores")
 
 async function exercise({id,comment,method,declined,example}:Case) {
   const message = panel.find(row=>row.id===id && row.eligible)
@@ -72,6 +78,10 @@ async function exercise({id,comment,method,declined,example}:Case) {
     console.log(JSON.stringify([...new Set(traceIndex().events.map(e=>e.session))].flatMap(readTraces)))
   `]))
   try {
+    if (recovery) {
+      await Bun.write(p.path(".lint-anything/learning/field.md"),Bun.file(".lint-anything/learning/field.md"))
+      await Bun.write(p.path(".lint-anything/learning/recovery.md"),Bun.file(import.meta.dir+"/detector/recovery/candidate.md"))
+    }
     await p.run([process.execPath,"--no-env-file","-e",
       `import {changeTrace} from "./${pkg}/timeline/trace-store.ts";changeTrace({action:"capture",enabled:true,days:1})`])
     const reply = await helper("prompt",{session_id:"prompt"+id,turn_id:"first",hook_event_name:"UserPromptSubmit",prompt})
@@ -134,7 +144,12 @@ async function exercise({id,comment,method,declined,example}:Case) {
   } finally { await p.close() }
 }
 
-for (const [name,examples] of [["direct/method",direct],["extract",cases],["approval",approvals]] as const) {
+const studies = recovery ? [
+  ["detector/recovery/method",methods],
+  ["detector/recovery/recheck/method",generalization],
+  ["detector/recovery/previous", [...direct,...cases,...approvals]]
+] as const : [["direct/method",direct],["extract",cases],["approval",approvals]] as const
+for (const [name,examples] of studies) {
   const rows = []
   for (const test of examples) {
     const row = await exercise(test)

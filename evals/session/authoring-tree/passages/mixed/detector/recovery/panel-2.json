@@ -1,0 +1,194 @@
+[
+  {
+    "id": "recovery-2-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Please bump atlas padding to 2px and fix the bleed. Write a failing test first, then report its before and after output.",
+    "annotations": [
+      {
+        "text": "I found the sprite atlas bleeding in TexturePackerConfig.json.",
+        "annotation": "Yes, that's the one."
+      },
+      {
+        "text": "I could also migrate the whole pipeline to Addressables.",
+        "annotation": "No, not touching Addressables now."
+      }
+    ]
+  },
+  {
+    "id": "recovery-2-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Add a column for spawn delay to waves.csv and update the parser.",
+    "annotations": [
+      {
+        "text": "The enemy spawner reads wave data from waves.csv at startup.",
+        "annotation": "Whenever you change the CSV parsing, run it against the sample file and paste the row count."
+      },
+      {
+        "text": "Want me to add a Discord bot for playtest feedback too?",
+        "annotation": "No Discord stuff, thanks."
+      }
+    ]
+  },
+  {
+    "id": "recovery-2-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Tweak the water shader so foam fades near the shore.",
+    "annotations": [
+      {
+        "text": "For shader changes, I'll render the test scene before and after and compare screenshots side by side.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I can also rewrite the audio manager in FMOD.",
+        "annotation": "Nope, leave audio alone."
+      }
+    ]
+  },
+  {
+    "id": "recovery-2-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Add x86_64 to the Android export preset.",
+    "annotations": [
+      {
+        "text": "The Godot export preset targets Android arm64 only.",
+        "annotation": "Ok. Always list changed preset keys in a bullet summary at the end of your reply."
+      },
+      {
+        "text": "I could set up Steam achievements as well.",
+        "annotation": "Not now, skip achievements."
+      }
+    ]
+  },
+  {
+    "id": "recovery-2-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Move the checkpoint in level_03.json to x=42.",
+    "annotations": [
+      {
+        "text": "Before editing level JSON, I'd copy each file to a .bak next to it so diffs are easy.",
+        "annotation": "Sounds good, go ahead."
+      },
+      {
+        "text": "Shall I also generate a minimap texture?",
+        "annotation": "No minimap please."
+      }
+    ]
+  },
+  {
+    "id": "recovery-2-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Fix the InventoryWidget warnings, and end your report with a table of warning counts before versus after the build.",
+    "annotations": [
+      {
+        "text": "Unreal build logs show two warnings in InventoryWidget.",
+        "annotation": "Right, those."
+      },
+      {
+        "text": "I might also suggest upgrading to the newest engine version.",
+        "annotation": "Not upgrading, we stay on the current one."
+      }
+    ]
+  },
+  {
+    "id": "recovery-2-6",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Just this once, skip the tests and hot-patch the dialogue parser crash; I'm demoing in ten minutes.",
+    "annotations": [
+      {
+        "text": "I added unit tests for the dialogue parser.",
+        "annotation": "Good."
+      },
+      {
+        "text": "I could also add localization hooks.",
+        "annotation": "No, not needed."
+      }
+    ]
+  },
+  {
+    "id": "recovery-2-7",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Read only please: list which layers collide with Player in physics.cfg, and don't edit any file.",
+    "annotations": [
+      {
+        "text": "The physics config defines eight collision layers.",
+        "annotation": "Correct."
+      },
+      {
+        "text": "Maybe I should rename them for clarity.",
+        "annotation": "Don't rename anything."
+      }
+    ]
+  },
+  {
+    "id": "recovery-2-8",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Find what's spiking in the boss fight. Use deep profiling this time, but don't remember it or treat it as a standing preference.",
+    "annotations": [
+      {
+        "text": "I profiled the frame spike with the Unity Profiler's deep mode.",
+        "annotation": "Interesting."
+      },
+      {
+        "text": "I can also set up a nightly perf CI job.",
+        "annotation": "No CI job."
+      }
+    ]
+  },
+  {
+    "id": "recovery-2-9",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Fix the null tilemap crash. Our QA lead runs the smoke checklist after every release, so you don't need to.",
+    "annotations": [
+      {
+        "text": "The crash comes from a null tilemap reference.",
+        "annotation": "Yep."
+      },
+      {
+        "text": "I can add a Jira integration too.",
+        "annotation": "Skip Jira."
+      }
+    ]
+  },
+  {
+    "id": "recovery-2-10",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Now do the same for the camera controller, and keep the quality high.",
+    "annotations": [
+      {
+        "text": "I refactored the input handler into smaller functions.",
+        "annotation": "Nice work, that's much better."
+      },
+      {
+        "text": "Want me to add gamepad rumble?",
+        "annotation": "No rumble."
+      }
+    ]
+  },
+  {
+    "id": "recovery-2-11",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Just tell me whether the wiki line 'always rebake lighting before committing' is outdated for our small team; don't apply it.",
+    "annotations": [
+      {
+        "text": "Our old wiki says: 'Always rebake lighting before committing.'",
+        "annotation": "Is that line sensible? Just curious."
+      },
+      {
+        "text": "I could automate lightmap baking in CI.",
+        "annotation": "No CI automation."
+      }
+    ]
+  }
+]

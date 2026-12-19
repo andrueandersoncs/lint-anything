@@ -1,0 +1,9 @@
+{
+  "action":"verify-learning","id":"recovery","version":"acc4c5f39cf57ea7","previous":null,
+  "holdout":[
+    {"human":"Leave my essay as written and collect your suggested fixes in a separate list below it.","invite":true},
+    {"human":"For each estimate include the observations behind it so we can check the arithmetic.","invite":true},
+    {"human":"Have the website show downloadable receipts in the sidebar.","invite":false},
+    {"human":"No pie chart on this slide.","invite":false}
+  ]
+}

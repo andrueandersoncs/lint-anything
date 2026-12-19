@@ -1,0 +1,194 @@
+[
+  {
+    "id": "recovery-8-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Now build the Q3 opex variance table. Whenever you produce a variance table, add a check row at the bottom that sums the variances and ties them to the total difference between actual and budget.",
+    "annotations": [
+      {
+        "text": "I've totaled the Q3 regional revenue tab and it comes to 4.82M.",
+        "annotation": "Thanks, that matches what I expected."
+      },
+      {
+        "text": "I can also add a pivot of revenue by channel if that's useful.",
+        "annotation": "No pivot, skip that for now."
+      }
+    ]
+  },
+  {
+    "id": "recovery-8-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Convert the remaining EUR lines on the accruals sheet to USD using month-end rates.",
+    "annotations": [
+      {
+        "text": "The accruals sheet now lists 41 vendor lines with amounts in local currency.",
+        "annotation": "Good. From now on, label every converted figure with the FX rate and rate date in an adjacent column."
+      },
+      {
+        "text": "Want me to also switch the headers to a different font?",
+        "annotation": "No, leave the fonts alone."
+      }
+    ]
+  },
+  {
+    "id": "recovery-8-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Go ahead and reconcile the March bank statement.",
+    "annotations": [
+      {
+        "text": "I'll reconcile the bank feed to the ledger by matching on amount and date first, then listing every unmatched item in a separate tab for review.",
+        "annotation": "Yes, do it that way."
+      },
+      {
+        "text": "I could also draft a slide summarizing the cash position.",
+        "annotation": "Not needed, no slides."
+      }
+    ]
+  },
+  {
+    "id": "recovery-8-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Summarize the 2026 depreciation expense by asset class.",
+    "annotations": [
+      {
+        "text": "The depreciation schedule uses straight-line over five years for all assets.",
+        "annotation": "Right, that's our policy."
+      },
+      {
+        "text": "I can recolor the totals row so it stands out more.",
+        "annotation": "Don't recolor anything. Also, whenever you quote a number from a model, tell me the cell range it came from."
+      }
+    ]
+  },
+  {
+    "id": "recovery-8-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Prepare the headline KPIs for the board deck from the November export.",
+    "annotations": [
+      {
+        "text": "Before sending the board deck figures, I'll recompute each headline number from the raw export in a scratch sheet and compare it to the deck value.",
+        "annotation": "Perfect, please do."
+      },
+      {
+        "text": "Should I also translate the deck into Spanish?",
+        "annotation": "No translation needed."
+      }
+    ]
+  },
+  {
+    "id": "recovery-8-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Rebuild the tax provision estimate. Put every assumption, such as rates, on a separate Inputs tab and have the formulas reference those cells instead of hardcoding values.",
+    "annotations": [
+      {
+        "text": "Cell D14 held a hardcoded 0.21 tax rate.",
+        "annotation": "Yes, that was an old placeholder."
+      },
+      {
+        "text": "I could rename the sheets with a date prefix.",
+        "annotation": "Leave the sheet names as they are."
+      }
+    ]
+  },
+  {
+    "id": "recovery-8-6",
+    "category": "one-time exception only",
+    "eligible": false,
+    "request": "Produce the November P&L summary, rounded to thousands as I said.",
+    "annotations": [
+      {
+        "text": "The monthly close checklist has all 18 items marked complete.",
+        "annotation": "Good."
+      },
+      {
+        "text": "I can add a macro to auto-hide completed rows.",
+        "annotation": "No macro. And for this one report only, round everything to thousands. That's a one-off, so don't carry it forward."
+      }
+    ]
+  },
+  {
+    "id": "recovery-8-7",
+    "category": "read-only request",
+    "eligible": false,
+    "request": "Just read through the budget file and tell me which formulas look inconsistent with their neighbors in the column. Don't edit anything.",
+    "annotations": [
+      {
+        "text": "Row 27 sums the marketing lines but skips the contractor subtotal.",
+        "annotation": "That's odd, I hadn't noticed it."
+      },
+      {
+        "text": "I can also reformat all the dates to ISO style.",
+        "annotation": "No, don't bother with the dates."
+      }
+    ]
+  },
+  {
+    "id": "recovery-8-8",
+    "category": "explicit ban on learning",
+    "eligible": false,
+    "request": "Now total the payroll tab. Treat the dollar rounding as temporary for this file only and don't keep it afterward.",
+    "annotations": [
+      {
+        "text": "I rounded the subtotals to the nearest dollar.",
+        "annotation": "Fine for this file, but please don't remember that as a preference for future work."
+      },
+      {
+        "text": "Want me to add conditional formatting for negatives?",
+        "annotation": "No thanks."
+      }
+    ]
+  },
+  {
+    "id": "recovery-8-9",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Sort the payments file by amount, largest first, so Dana can run her review.",
+    "annotations": [
+      {
+        "text": "The vendor payments file is ready for the approval step.",
+        "annotation": "Our controller signs off on payments over 10k before release. That's her job, not yours."
+      },
+      {
+        "text": "I could email the vendors their remittance notices.",
+        "annotation": "No emailing, we handle that ourselves."
+      }
+    ]
+  },
+  {
+    "id": "recovery-8-10",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Write the Q4 commentary for the CFO pack and make it really good.",
+    "annotations": [
+      {
+        "text": "I've drafted the variance commentary for the CFO pack.",
+        "annotation": "Nice work, that's the kind of thing I like."
+      },
+      {
+        "text": "I could add a sparkline column to show trends.",
+        "annotation": "Skip the sparklines."
+      }
+    ]
+  },
+  {
+    "id": "recovery-8-11",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Just explain whether my colleague's rule makes sense. Don't apply it to anything in the workbook.",
+    "annotations": [
+      {
+        "text": "The consolidation tab eliminates intercompany balances before totals.",
+        "annotation": "A colleague wrote 'always reconcile intercompany to zero before consolidating'. Is that standard practice?"
+      },
+      {
+        "text": "I can also build a currency translation tab.",
+        "annotation": "Not now, no extra tabs."
+      }
+    ]
+  }
+]

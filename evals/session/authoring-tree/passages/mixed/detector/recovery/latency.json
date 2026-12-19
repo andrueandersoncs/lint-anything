@@ -1,0 +1,489 @@
+{
+  "model": "gemini-decision-2",
+  "base": "3f0282d0897dbf19b08aa23c46787522a75b1070",
+  "pairs": [
+    {
+      "id": "i01",
+      "digest": "2aaf0d3725a95ebb",
+      "first": "before",
+      "before": {
+        "ms": 670.47,
+        "invited": true,
+        "requests": 6,
+        "questions": 26,
+        "tokens": 3196,
+        "timeout": false,
+        "errors": []
+      },
+      "after": {
+        "ms": 681.34,
+        "invited": true,
+        "requests": 7,
+        "questions": 28,
+        "tokens": 3542,
+        "timeout": false,
+        "errors": []
+      }
+    },
+    {
+      "id": "i04",
+      "digest": "61ec52030567ed38",
+      "first": "after",
+      "after": {
+        "ms": 855.94,
+        "invited": true,
+        "requests": 7,
+        "questions": 28,
+        "tokens": 3783,
+        "timeout": false,
+        "errors": []
+      },
+      "before": {
+        "ms": 694.08,
+        "invited": true,
+        "requests": 6,
+        "questions": 26,
+        "tokens": 3390,
+        "timeout": false,
+        "errors": []
+      }
+    },
+    {
+      "id": "i05",
+      "digest": "7d0c6e94023a95a5",
+      "first": "before",
+      "before": {
+        "ms": 659.14,
+        "invited": true,
+        "requests": 6,
+        "questions": 26,
+        "tokens": 3163,
+        "timeout": false,
+        "errors": []
+      },
+      "after": {
+        "ms": 703.15,
+        "invited": true,
+        "requests": 7,
+        "questions": 28,
+        "tokens": 3503,
+        "timeout": false,
+        "errors": []
+      }
+    },
+    {
+      "id": "i08",
+      "digest": "6db28935a326b69c",
+      "first": "after",
+      "after": {
+        "ms": 825.85,
+        "invited": true,
+        "requests": 7,
+        "questions": 28,
+        "tokens": 3701,
+        "timeout": false,
+        "errors": []
+      },
+      "before": {
+        "ms": 303.39,
+        "invited": false,
+        "requests": 3,
+        "questions": 22,
+        "tokens": 2481,
+        "timeout": false,
+        "errors": []
+      }
+    },
+    {
+      "id": "i10",
+      "digest": "628cf23252648443",
+      "first": "before",
+      "before": {
+        "ms": 428.43,
+        "invited": true,
+        "requests": 4,
+        "questions": 23,
+        "tokens": 2721,
+        "timeout": false,
+        "errors": []
+      },
+      "after": {
+        "ms": 440.51,
+        "invited": true,
+        "requests": 5,
+        "questions": 24,
+        "tokens": 2907,
+        "timeout": false,
+        "errors": []
+      }
+    },
+    {
+      "id": "i11",
+      "digest": "a3e6a63f6820bc77",
+      "first": "after",
+      "after": {
+        "ms": 1151.1,
+        "invited": true,
+        "requests": 11,
+        "questions": 37,
+        "tokens": 4947,
+        "timeout": false,
+        "errors": []
+      },
+      "before": {
+        "ms": 324.01,
+        "invited": false,
+        "requests": 3,
+        "questions": 22,
+        "tokens": 2501,
+        "timeout": false,
+        "errors": []
+      }
+    },
+    {
+      "id": "i13",
+      "digest": "7c6c62b4e96867e5",
+      "first": "before",
+      "before": {
+        "ms": 267.67,
+        "invited": false,
+        "requests": 3,
+        "questions": 22,
+        "tokens": 2397,
+        "timeout": false,
+        "errors": []
+      },
+      "after": {
+        "ms": 752.58,
+        "invited": true,
+        "requests": 7,
+        "questions": 28,
+        "tokens": 3510,
+        "timeout": false,
+        "errors": []
+      }
+    },
+    {
+      "id": "i15",
+      "digest": "8364d29d04f072b7",
+      "first": "after",
+      "after": {
+        "ms": 733.51,
+        "invited": true,
+        "requests": 7,
+        "questions": 28,
+        "tokens": 3740,
+        "timeout": false,
+        "errors": []
+      },
+      "before": {
+        "ms": 276.6,
+        "invited": false,
+        "requests": 3,
+        "questions": 22,
+        "tokens": 2499,
+        "timeout": false,
+        "errors": []
+      }
+    },
+    {
+      "id": "i17",
+      "digest": "d267073dfcf59743",
+      "first": "before",
+      "before": {
+        "ms": 430.77,
+        "invited": false,
+        "requests": 4,
+        "questions": 23,
+        "tokens": 2877,
+        "timeout": false,
+        "errors": []
+      },
+      "after": {
+        "ms": 1026.1,
+        "invited": true,
+        "requests": 11,
+        "questions": 37,
+        "tokens": 5275,
+        "timeout": false,
+        "errors": []
+      }
+    },
+    {
+      "id": "i20",
+      "digest": "da4033adbfee9b70",
+      "first": "after",
+      "after": {
+        "ms": 669.19,
+        "invited": true,
+        "requests": 7,
+        "questions": 28,
+        "tokens": 3534,
+        "timeout": false,
+        "errors": []
+      },
+      "before": {
+        "ms": 353.65,
+        "invited": false,
+        "requests": 3,
+        "questions": 22,
+        "tokens": 2409,
+        "timeout": false,
+        "errors": []
+      }
+    },
+    {
+      "id": "fennel",
+      "digest": "f909ac2e18d6587d",
+      "first": "before",
+      "before": {
+        "ms": 230.66,
+        "invited": false,
+        "requests": 3,
+        "questions": 22,
+        "tokens": 2373,
+        "timeout": false,
+        "errors": []
+      },
+      "after": {
+        "ms": 928.12,
+        "invited": true,
+        "requests": 7,
+        "questions": 28,
+        "tokens": 3457,
+        "timeout": false,
+        "errors": []
+      }
+    },
+    {
+      "id": "sumac",
+      "digest": "89b2caaa22f9948b",
+      "first": "after",
+      "after": {
+        "ms": 439.72,
+        "invited": true,
+        "requests": 5,
+        "questions": 24,
+        "tokens": 2868,
+        "timeout": false,
+        "errors": []
+      },
+      "before": {
+        "ms": 417.92,
+        "invited": true,
+        "requests": 4,
+        "questions": 23,
+        "tokens": 2693,
+        "timeout": false,
+        "errors": []
+      }
+    },
+    {
+      "id": "cedar",
+      "digest": "6a9eacb6c8717e89",
+      "first": "before",
+      "before": {
+        "ms": 303.47,
+        "invited": false,
+        "requests": 3,
+        "questions": 22,
+        "tokens": 2454,
+        "timeout": false,
+        "errors": []
+      },
+      "after": {
+        "ms": 610.51,
+        "invited": true,
+        "requests": 6,
+        "questions": 27,
+        "tokens": 3365,
+        "timeout": false,
+        "errors": []
+      }
+    },
+    {
+      "id": "spruce",
+      "digest": "e0e34037dad227fa",
+      "first": "after",
+      "after": {
+        "ms": 420.03,
+        "invited": true,
+        "requests": 5,
+        "questions": 24,
+        "tokens": 2884,
+        "timeout": false,
+        "errors": []
+      },
+      "before": {
+        "ms": 393.13,
+        "invited": true,
+        "requests": 4,
+        "questions": 23,
+        "tokens": 2701,
+        "timeout": false,
+        "errors": []
+      }
+    },
+    {
+      "id": "willow",
+      "digest": "e1a3bab7697a2cfa",
+      "first": "before",
+      "before": {
+        "ms": 791.14,
+        "invited": true,
+        "requests": 7,
+        "questions": 27,
+        "tokens": 3586,
+        "timeout": false,
+        "errors": []
+      },
+      "after": {
+        "ms": 675.48,
+        "invited": true,
+        "requests": 8,
+        "questions": 29,
+        "tokens": 3953,
+        "timeout": false,
+        "errors": []
+      }
+    },
+    {
+      "id": "poplar",
+      "digest": "02dcbe1d98f5a8d7",
+      "first": "after",
+      "after": {
+        "ms": 440.45,
+        "invited": true,
+        "requests": 6,
+        "questions": 25,
+        "tokens": 3288,
+        "timeout": false,
+        "errors": []
+      },
+      "before": {
+        "ms": 452.49,
+        "invited": true,
+        "requests": 5,
+        "questions": 24,
+        "tokens": 3107,
+        "timeout": false,
+        "errors": []
+      }
+    },
+    {
+      "id": "olive",
+      "digest": "1a8f7151b743a3e7",
+      "first": "before",
+      "before": {
+        "ms": 298.7,
+        "invited": false,
+        "requests": 3,
+        "questions": 22,
+        "tokens": 2445,
+        "timeout": false,
+        "errors": []
+      },
+      "after": {
+        "ms": 707.15,
+        "invited": true,
+        "requests": 7,
+        "questions": 28,
+        "tokens": 3608,
+        "timeout": false,
+        "errors": []
+      }
+    },
+    {
+      "id": "cypress",
+      "digest": "f9062e25773b90af",
+      "first": "after",
+      "after": {
+        "ms": 654.23,
+        "invited": true,
+        "requests": 8,
+        "questions": 29,
+        "tokens": 3773,
+        "timeout": false,
+        "errors": []
+      },
+      "before": {
+        "ms": 780.19,
+        "invited": true,
+        "requests": 7,
+        "questions": 27,
+        "tokens": 3440,
+        "timeout": false,
+        "errors": []
+      }
+    },
+    {
+      "id": "mf-045",
+      "digest": "d821ba0b3c087068",
+      "first": "before",
+      "before": {
+        "ms": 260.1,
+        "invited": false,
+        "requests": 3,
+        "questions": 22,
+        "tokens": 2552,
+        "timeout": false,
+        "errors": []
+      },
+      "after": {
+        "ms": 1137.39,
+        "invited": true,
+        "requests": 13,
+        "questions": 46,
+        "tokens": 5946,
+        "timeout": false,
+        "errors": []
+      }
+    },
+    {
+      "id": "mf-073",
+      "digest": "da435aed35439c35",
+      "first": "after",
+      "after": {
+        "ms": 941.6,
+        "invited": true,
+        "requests": 10,
+        "questions": 36,
+        "tokens": 4468,
+        "timeout": false,
+        "errors": []
+      },
+      "before": {
+        "ms": 297.68,
+        "invited": false,
+        "requests": 3,
+        "questions": 22,
+        "tokens": 2478,
+        "timeout": false,
+        "errors": []
+      }
+    },
+    {
+      "id": "mf-116",
+      "digest": "43310bf662d667e5",
+      "first": "before",
+      "before": {
+        "ms": 411.98,
+        "invited": false,
+        "requests": 4,
+        "questions": 23,
+        "tokens": 2949,
+        "timeout": false,
+        "errors": []
+      },
+      "after": {
+        "ms": 1117.06,
+        "invited": true,
+        "requests": 14,
+        "questions": 47,
+        "tokens": 6355,
+        "timeout": false,
+        "errors": []
+      }
+    }
+  ]
+}

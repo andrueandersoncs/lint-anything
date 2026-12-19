@@ -1,9 +1,10 @@
+// Reproduce the original request ledger. The current package runs in detector/recovery/regression.ts.
 import { live, save } from "../../decision.ts"
 import { metrics, type Row } from "./metrics.ts"
 import { file, paired, type Case } from "./paired.ts"
 import { beforeDirect } from "../reference.ts"
 
-const {panel,evaluate} = await paired(beforeDirect)
+const {panel,evaluate} = await paired(beforeDirect,"cbf628b")
 
 // Change only the comment, its selection or a later human limit. These
 // controls share their parent task and do not count as independent trials.

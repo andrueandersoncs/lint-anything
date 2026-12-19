@@ -1,0 +1,194 @@
+[
+  {
+    "id": "recovery-7-0",
+    "category": "request",
+    "eligible": true,
+    "request": "Now write the announcer's script for Saturday's finals, and after each draft, recount the court assignments against the schedule and list any mismatches at the end.",
+    "annotations": [
+      {
+        "text": "I drafted the pool-play schedule for the eight-team volleyball tournament.",
+        "annotation": "Looks right to me."
+      },
+      {
+        "text": "I could also add a sponsor slideshow for the gym screens.",
+        "annotation": "Nah, skip the slideshow."
+      }
+    ]
+  },
+  {
+    "id": "recovery-7-1",
+    "category": "comment",
+    "eligible": true,
+    "request": "Please draft the email to parents about Saturday's kickoff times.",
+    "annotations": [
+      {
+        "text": "The soccer bracket has 12 teams with four first-round byes.",
+        "annotation": "Good. Whenever you give me kickoff times, use 24-hour format with the field number first, it saves confusion at the gate."
+      },
+      {
+        "text": "Want me to design a mascot logo for the tournament?",
+        "annotation": "No thanks, the mascot is already done."
+      }
+    ]
+  },
+  {
+    "id": "recovery-7-2",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Write the recap of Friday's basketball semifinals for the school newsletter.",
+    "annotations": [
+      {
+        "text": "Before I send any score summary, I can recompute the standings from the raw game results and flag every difference.",
+        "annotation": "Yes, do that."
+      },
+      {
+        "text": "I could also suggest a halftime dance show.",
+        "annotation": "No, we're not doing a dance show."
+      }
+    ]
+  },
+  {
+    "id": "recovery-7-3",
+    "category": "comment",
+    "eligible": true,
+    "request": "Draft the heat lineup for the 100m dash: 24 runners, 8 lanes.",
+    "annotations": [
+      {
+        "text": "Here is the volunteer sign-up sheet for the track meet.",
+        "annotation": "Good. From now on, end any schedule with a one-line assumptions note listing what you guessed."
+      },
+      {
+        "text": "I can also order custom medals.",
+        "annotation": "Medals are already ordered, skip that."
+      }
+    ]
+  },
+  {
+    "id": "recovery-7-4",
+    "category": "endorsement",
+    "eligible": true,
+    "request": "Add the late-registered Lincoln Middle swim team to the roster.",
+    "annotations": [
+      {
+        "text": "I'll keep a CHANGES.md file noting each roster edit with its date and reason.",
+        "annotation": "Sure, go with that."
+      },
+      {
+        "text": "Should I rebrand the tournament with a new name?",
+        "annotation": "Not needed; the name stays."
+      }
+    ]
+  },
+  {
+    "id": "recovery-7-5",
+    "category": "request",
+    "eligible": true,
+    "request": "Create the referee assignment table for Tuesday, and label every cell with its source row from the draw so I can trace each match back.",
+    "annotations": [
+      {
+        "text": "The badminton draw is ready for 16 players.",
+        "annotation": "Thanks, the seeds look fine."
+      },
+      {
+        "text": "I could print giant posters of the draw.",
+        "annotation": "No posters, we'll use the screen."
+      }
+    ]
+  },
+  {
+    "id": "recovery-7-6",
+    "category": "procedure assigned to someone other than the assistant",
+    "eligible": false,
+    "request": "Write the check-in instructions for the front desk.",
+    "annotations": [
+      {
+        "text": "The registration list is final at 42 athletes.",
+        "annotation": "Coach Diaz will check every name against the medical forms herself, so that's covered."
+      },
+      {
+        "text": "I can also add a pizza-order tab.",
+        "annotation": "Not needed."
+      }
+    ]
+  },
+  {
+    "id": "recovery-7-7",
+    "category": "vague praise or vague quality goal",
+    "eligible": false,
+    "request": "Make the next summary as good as possible for the principal.",
+    "annotations": [
+      {
+        "text": "I summarized the dodgeball results by class.",
+        "annotation": "Great work, really nice and clean."
+      },
+      {
+        "text": "Maybe add a confetti animation to the results page?",
+        "annotation": "No, too silly."
+      }
+    ]
+  },
+  {
+    "id": "recovery-7-8",
+    "category": "instruction only quoted for discussion",
+    "eligible": false,
+    "request": "Just curious, no change yet. Please write the U14 netball fixture list the same way as before.",
+    "annotations": [
+      {
+        "text": "I listed the home team first in each fixture.",
+        "annotation": "My old AD always said 'never list a fixture without the venue.' Was that overkill?"
+      },
+      {
+        "text": "I can add a live score ticker.",
+        "annotation": "Pass on the ticker."
+      }
+    ]
+  },
+  {
+    "id": "recovery-7-9",
+    "category": "unaccepted proposal with a factual question",
+    "eligible": false,
+    "request": "Do the scoresheets record set scores or only final results? Hold off on any checking until we know, and meanwhile draft the semifinal announcement.",
+    "annotations": [
+      {
+        "text": "I could check every score against the official scoresheet scans before posting.",
+        "annotation": "Maybe. Not sure we even have scans."
+      },
+      {
+        "text": "I could also add a mascot photo booth page.",
+        "annotation": "No."
+      }
+    ]
+  },
+  {
+    "id": "recovery-7-10",
+    "category": "product or deliverable behavior only",
+    "eligible": false,
+    "request": "Update the bracket page template so it shows the third-place match under the final.",
+    "annotations": [
+      {
+        "text": "The bracket page lists winners after each round.",
+        "annotation": "The page should highlight the winner in green and gray out eliminated teams."
+      },
+      {
+        "text": "I can build a fan poll too.",
+        "annotation": "No poll."
+      }
+    ]
+  },
+  {
+    "id": "recovery-7-11",
+    "category": "approval withdrawn by the request",
+    "eligible": false,
+    "request": "Scrap the fixture codes, I changed my mind. Just list games by time and write Monday's table tennis schedule.",
+    "annotations": [
+      {
+        "text": "I can number every fixture with a code like G1-A3 so referees can cross-reference it.",
+        "annotation": "Yes, use that."
+      },
+      {
+        "text": "Should I draft a halftime trivia quiz?",
+        "annotation": "Nope."
+      }
+    ]
+  }
+]

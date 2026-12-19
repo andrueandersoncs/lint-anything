@@ -154,6 +154,8 @@ At startup, the hook can suggest reviewing repeated conditions or equivalent ins
 
 **Correcting an unwanted learning suggestion.** A short reply like “No emoji” can decline a single design choice. If lint-anything mistakes it for a reusable convention, you can correct that suggestion on the next turn. The agent can propose a narrower [learning condition](skills/lint-anything/references/session.md#detector-refinement) and test it against examples of both local edits and real practices. A draft takes effect only after separate verification.
 
+**Correcting a missed suggestion.** If a mixed request contains a reusable practice that the hook overlooked, you can point it out on the next turn. For uncertain matches the hook can ask the agent to review the detector. A separately verified project condition can nominate a specific human passage in a future request. The hook still checks permission, scope and existing rules. The earlier message grants no permission to record a practice. The [recovery experiment](evals/session/authoring-tree/passages/mixed/detector/recovery/README.md) remains inactive.
+
 The [detector](session/learning-rules.md) uses the recursive session matcher. In a captured event, open **Evidence → Learning decisions** to follow each branch. This repository's [verified refinement](.lint-anything/learning/field.md) applies only to individual fields in the mixed-message fallback. See the [paired replay](evals/session/authoring-tree/passages/mixed/detector/README.md) for its coverage.
 
 When an agent learns from past conversations in this repository, a [shared condition](.lint-anything/session/history-learning.md) routes it to three ordinary session rules.

@@ -1,11 +1,11 @@
 // Check the working graph. The rejected alternative has a separate report.
 // Public synthetic conversations and recorded Gemini decisions only.
 import { loadRules } from "../../../../session/rules.ts"
+import { review as recorded } from "./contrast/graph.ts"
 import { exercise, preflight, report, separate } from "../../regression/journeys.ts"
 import { model } from "../../incremental-plan.ts"
 import { comparison, claims, journeys } from "./journeys.ts"
 import { cases, withoutEnforcement } from "./cases.ts"
-import { recorded } from "../decision.ts"
 import { baseline } from "./baseline.ts"
 import freezes from "./freezes.json"
 
@@ -55,3 +55,7 @@ for (const [i, set] of [development, fresh].entries()) {
 }
 
 await import("./peers.ts")
+
+// Recheck original annotation failures and all later contrast panels.
+await import("./contrast/run.ts")
+await import("./contrast/preservation.ts")

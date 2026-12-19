@@ -1,6 +1,7 @@
 // Check the inactive revised enforcement criterion against a new author's
 // blind cases. Keep peer differences, silence and abstentions visible.
-import { loadRules, parseRule } from "../../../../session/rules.ts"
+import { archived as loadRules } from "./contrast/graph.ts"
+import { parseRule } from "../../../../session/rules.ts"
 import { exercise, preflight, report, separate } from "../../regression/journeys.ts"
 import { model } from "../../incremental-plan.ts"
 import { recorded } from "../decision.ts"

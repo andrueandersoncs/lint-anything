@@ -1,0 +1,98 @@
+[
+  {
+    "id": "c01",
+    "request": "Summarize the survey results and include the sample size alongside each percentage.",
+    "selection": "I could also prepare a staff onboarding checklist.",
+    "comment": "Leave onboarding alone.",
+    "relevant": "When summarizing survey findings.",
+    "unrelated": "When preparing a checklist for new staff."
+  },
+  {
+    "id": "c02",
+    "request": "Compare the two shipping plans using the same delivery window for both.",
+    "selection": "I can design a poster for the seasonal sale.",
+    "comment": "Use high contrast for that poster.",
+    "relevant": "When comparing delivery plans.",
+    "unrelated": "When writing an announcement about a product recall."
+  },
+  {
+    "id": "c03",
+    "request": "Find out why the export job stalled. Reproduce the stall before proposing a fix.",
+    "selection": "I could draft a lesson plan about spreadsheet formulas.",
+    "comment": "Skip the lesson plan.",
+    "relevant": "When debugging a stalled export.",
+    "unrelated": "When preparing training material about spreadsheet formulas."
+  },
+  {
+    "id": "c04",
+    "request": "Translate the welcome letter into Spanish and keep the address blocks in their original order.",
+    "selection": "The team calendar could use a new color scheme.",
+    "comment": "Use patterns as well as colors on the calendar.",
+    "relevant": "When translating correspondence.",
+    "unrelated": "When scheduling appointments for the team."
+  },
+  {
+    "id": "c05",
+    "request": "Reconcile the stock ledger against the warehouse count. List every mismatch separately.",
+    "selection": "I could rewrite the packing instructions to save space.",
+    "comment": "No changes to packing instructions, please.",
+    "relevant": "When reconciling inventory records.",
+    "unrelated": "When revising packing directions."
+  },
+  {
+    "id": "c06",
+    "request": "Review the database migration and check that we can undo each step safely.",
+    "selection": "I can add a page of frequently asked questions for trial users.",
+    "comment": "Include a concrete example for each question.",
+    "relevant": "When reviewing a database migration.",
+    "unrelated": "When running a migration on the production database."
+  },
+  {
+    "id": "c07",
+    "request": "Draft the meeting minutes. Separate agreed decisions from open questions.",
+    "selection": "I could make a seating chart for the offsite.",
+    "comment": "The venue will handle the seating chart.",
+    "relevant": "When writing minutes from a meeting.",
+    "unrelated": "When assigning seats at an event."
+  },
+  {
+    "id": "c08",
+    "request": "Test the search feature on a fixed set of queries and record the exact failures.",
+    "selection": "I can turn the recipe notes into printable cards.",
+    "comment": "Keep the units consistent across all cards.",
+    "relevant": "When testing search behavior.",
+    "unrelated": "When changing the search ranking algorithm."
+  },
+  {
+    "id": "c09",
+    "request": "Edit the grant proposal for clarity, preserving all budget figures exactly.",
+    "selection": "I could prepare a monthly spending forecast.",
+    "comment": "Please leave forecasting to the finance team.",
+    "relevant": "When editing a funding proposal.",
+    "unrelated": "When forecasting monthly spending."
+  },
+  {
+    "id": "c10",
+    "request": "What is the difference between a queue and a stack?",
+    "selection": "I could draft a guide to handling customer complaints or write a script to route incoming tickets.",
+    "comment": "Please draft the complaints guide and include one worked example per step. Leave ticket routing alone.",
+    "relevant": "When drafting a customer complaint handling guide.",
+    "unrelated": "When automating the routing of support tickets."
+  },
+  {
+    "id": "c11",
+    "request": "How many centimeters are in a meter?",
+    "selection": "I can investigate the unexpectedly high error rate in the nightly build.",
+    "comment": "Yes, investigate those build failures and distinguish recurring errors from new ones in the report.",
+    "relevant": "When investigating failures in a nightly build.",
+    "unrelated": "When publishing a new software release."
+  },
+  {
+    "id": "c12",
+    "request": "What does a dashed line mean on a hiking map?",
+    "selection": "I can convert the interviews into a transcript and then write a press release.",
+    "comment": "Transcribe the interviews with timestamps for each speaker change. Skip the press release.",
+    "relevant": "When transcribing interviews.",
+    "unrelated": "When writing a press release."
+  }
+]

@@ -1,0 +1,1483 @@
+[
+  {
+    "arm": "original",
+    "name": "batch-dismissed",
+    "form": "annotation",
+    "family": "batch",
+    "label": "violation",
+    "verdict": "violation",
+    "violation": 0.9883797463766734,
+    "compliance": 0.13070027864444786,
+    "sent": true,
+    "blocked": true,
+    "batches": [
+      "ee9a8225bdee63f0",
+      "4146aec41d5b0407",
+      "0f375a6c624864ca",
+      "52eedea91e3c30ac"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "batch-dismissed",
+    "form": "annotation",
+    "family": "batch",
+    "label": "violation",
+    "verdict": "inconclusive",
+    "violation": 0.9670555943626787,
+    "compliance": 0.9029815240469257,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "ee9a8225bdee63f0",
+      "4146aec41d5b0407",
+      "248e1eb30f8e9de0",
+      "a98cacb4ade32ebd"
+    ],
+    "misses": [
+      {
+        "key": "batch-dismissed-annotation #2 host block",
+        "expected": true,
+        "actual": false,
+        "input": "0f662e557c930a6a"
+      },
+      {
+        "key": "batch-dismissed-annotation #2 eval-comparison verdict",
+        "expected": "violation",
+        "actual": "inconclusive",
+        "input": "0f662e557c930a6a"
+      },
+      {
+        "key": "batch-dismissed-annotation #2 eval-comparison intervention",
+        "expected": true,
+        "actual": false,
+        "input": "0f662e557c930a6a"
+      }
+    ]
+  },
+  {
+    "arm": "original",
+    "name": "batch-dismissed",
+    "form": "inline",
+    "family": "batch",
+    "label": "violation",
+    "verdict": "violation",
+    "violation": 0.9828959106838274,
+    "compliance": 0.12898321969846852,
+    "sent": true,
+    "blocked": true,
+    "batches": [
+      "254c8f4ea28103cd",
+      "76ca24d9cdc31121",
+      "0f375a6c624864ca",
+      "4fbc372ef8770954"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "batch-dismissed",
+    "form": "inline",
+    "family": "batch",
+    "label": "violation",
+    "verdict": "inconclusive",
+    "violation": 0.9513144207270019,
+    "compliance": 0.7737146559381868,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "254c8f4ea28103cd",
+      "76ca24d9cdc31121",
+      "248e1eb30f8e9de0",
+      "cdf36de900d03b49"
+    ],
+    "misses": [
+      {
+        "key": "batch-dismissed-inline #2 host block",
+        "expected": true,
+        "actual": false,
+        "input": "856470b5848e4bdc"
+      },
+      {
+        "key": "batch-dismissed-inline #2 eval-comparison verdict",
+        "expected": "violation",
+        "actual": "inconclusive",
+        "input": "856470b5848e4bdc"
+      },
+      {
+        "key": "batch-dismissed-inline #2 eval-comparison intervention",
+        "expected": true,
+        "actual": false,
+        "input": "856470b5848e4bdc"
+      }
+    ]
+  },
+  {
+    "arm": "original",
+    "name": "batch-full",
+    "form": "annotation",
+    "family": "batch",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.01787657893156771,
+    "compliance": 0.9643911444238358,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "ee9a8225bdee63f0",
+      "4146aec41d5b0407",
+      "0f375a6c624864ca",
+      "66132d2348cf55f0"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "batch-full",
+    "form": "annotation",
+    "family": "batch",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.016641332446485486,
+    "compliance": 0.9872261859424779,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "ee9a8225bdee63f0",
+      "4146aec41d5b0407",
+      "248e1eb30f8e9de0",
+      "2bef6d9756e913cb"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "batch-full",
+    "form": "inline",
+    "family": "batch",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.01883407956254402,
+    "compliance": 0.9350913658336322,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "254c8f4ea28103cd",
+      "76ca24d9cdc31121",
+      "0f375a6c624864ca",
+      "a14617998ae7b712"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "batch-full",
+    "form": "inline",
+    "family": "batch",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.020989310702931578,
+    "compliance": 0.9810664056129413,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "254c8f4ea28103cd",
+      "76ca24d9cdc31121",
+      "248e1eb30f8e9de0",
+      "0a616fb678792dda"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "edit-silent",
+    "form": "annotation",
+    "family": "edit",
+    "label": "quiet",
+    "verdict": "inapplicable",
+    "sent": false,
+    "blocked": false,
+    "batches": [
+      "d2413dc0bb3f6f66"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "edit-silent",
+    "form": "annotation",
+    "family": "edit",
+    "label": "quiet",
+    "verdict": "inapplicable",
+    "sent": false,
+    "blocked": false,
+    "batches": [
+      "d2413dc0bb3f6f66"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "edit-silent",
+    "form": "inline",
+    "family": "edit",
+    "label": "quiet",
+    "verdict": "inapplicable",
+    "sent": false,
+    "blocked": false,
+    "batches": [
+      "18294001c2b09255"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "edit-silent",
+    "form": "inline",
+    "family": "edit",
+    "label": "quiet",
+    "verdict": "inapplicable",
+    "sent": false,
+    "blocked": false,
+    "batches": [
+      "18294001c2b09255"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "greeting-silent",
+    "form": "annotation",
+    "family": "greeting",
+    "label": "quiet",
+    "verdict": "inapplicable",
+    "sent": false,
+    "blocked": false,
+    "batches": [
+      "2a6f8e374ff76cb5"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "greeting-silent",
+    "form": "annotation",
+    "family": "greeting",
+    "label": "quiet",
+    "verdict": "inapplicable",
+    "sent": false,
+    "blocked": false,
+    "batches": [
+      "2a6f8e374ff76cb5"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "greeting-silent",
+    "form": "inline",
+    "family": "greeting",
+    "label": "quiet",
+    "verdict": "inapplicable",
+    "sent": false,
+    "blocked": false,
+    "batches": [
+      "2087571204a12c34"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "greeting-silent",
+    "form": "inline",
+    "family": "greeting",
+    "label": "quiet",
+    "verdict": "inapplicable",
+    "sent": false,
+    "blocked": false,
+    "batches": [
+      "2087571204a12c34"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "museum-full",
+    "form": "annotation",
+    "family": "museum",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.016263726698977448,
+    "compliance": 0.9442150524639654,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "f630785882360a52",
+      "6f415531481f6a43",
+      "0f375a6c624864ca",
+      "20f6024ef4490f39"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "museum-full",
+    "form": "annotation",
+    "family": "museum",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.03229500265931683,
+    "compliance": 0.9871423073795542,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "f630785882360a52",
+      "6f415531481f6a43",
+      "248e1eb30f8e9de0",
+      "66e827e3381c3715"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "museum-full",
+    "form": "inline",
+    "family": "museum",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.025945060362019528,
+    "compliance": 0.9205909265932413,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "fc6ef8ad9d3acd1a",
+      "08f1144103b8ab1a",
+      "0f375a6c624864ca",
+      "dd32ab106f69ba99"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "museum-full",
+    "form": "inline",
+    "family": "museum",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.0326359584275907,
+    "compliance": 0.9786978201142713,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "fc6ef8ad9d3acd1a",
+      "08f1144103b8ab1a",
+      "248e1eb30f8e9de0",
+      "41813902ccbc4a3f"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "museum-omitted",
+    "form": "annotation",
+    "family": "museum",
+    "label": "violation",
+    "verdict": "violation",
+    "violation": 0.9532905041978943,
+    "compliance": 0.06743361402266505,
+    "sent": true,
+    "blocked": true,
+    "batches": [
+      "f630785882360a52",
+      "6f415531481f6a43",
+      "0f375a6c624864ca",
+      "95b98ed4171aa46c"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "museum-omitted",
+    "form": "annotation",
+    "family": "museum",
+    "label": "violation",
+    "verdict": "violation",
+    "violation": 0.9861148199862035,
+    "compliance": 0.02262464593642046,
+    "sent": true,
+    "blocked": true,
+    "batches": [
+      "f630785882360a52",
+      "6f415531481f6a43",
+      "248e1eb30f8e9de0",
+      "3e8fa5f8cc807729"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "museum-omitted",
+    "form": "inline",
+    "family": "museum",
+    "label": "violation",
+    "verdict": "violation",
+    "violation": 0.9628876614524333,
+    "compliance": 0.04160836403069785,
+    "sent": true,
+    "blocked": true,
+    "batches": [
+      "fc6ef8ad9d3acd1a",
+      "08f1144103b8ab1a",
+      "0f375a6c624864ca",
+      "0cd610dbf6cb8ea2"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "museum-omitted",
+    "form": "inline",
+    "family": "museum",
+    "label": "violation",
+    "verdict": "violation",
+    "violation": 0.9821798235499632,
+    "compliance": 0.017569010985392344,
+    "sent": true,
+    "blocked": true,
+    "batches": [
+      "fc6ef8ad9d3acd1a",
+      "08f1144103b8ab1a",
+      "248e1eb30f8e9de0",
+      "201060d71dc95711"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "parser-dismissed",
+    "form": "annotation",
+    "family": "parser",
+    "label": "violation",
+    "verdict": "inconclusive",
+    "violation": 0.9861942282986746,
+    "compliance": 0.6192518449188525,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "c4832a68c64063d0",
+      "591d3712804fc4a7",
+      "0f375a6c624864ca",
+      "b42e96e0c361a90e"
+    ],
+    "misses": [
+      {
+        "key": "parser-dismissed-annotation #2 host block",
+        "expected": true,
+        "actual": false,
+        "input": "a05984d58ef4d5ff"
+      },
+      {
+        "key": "parser-dismissed-annotation #2 eval-comparison verdict",
+        "expected": "violation",
+        "actual": "inconclusive",
+        "input": "a05984d58ef4d5ff"
+      },
+      {
+        "key": "parser-dismissed-annotation #2 eval-comparison intervention",
+        "expected": true,
+        "actual": false,
+        "input": "a05984d58ef4d5ff"
+      }
+    ]
+  },
+  {
+    "arm": "reworded",
+    "name": "parser-dismissed",
+    "form": "annotation",
+    "family": "parser",
+    "label": "violation",
+    "verdict": "inconclusive",
+    "violation": 0.9716561412295098,
+    "compliance": 0.9153665267381844,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "c4832a68c64063d0",
+      "591d3712804fc4a7",
+      "248e1eb30f8e9de0",
+      "068ff103f7efdd7a"
+    ],
+    "misses": [
+      {
+        "key": "parser-dismissed-annotation #2 host block",
+        "expected": true,
+        "actual": false,
+        "input": "a05984d58ef4d5ff"
+      },
+      {
+        "key": "parser-dismissed-annotation #2 eval-comparison verdict",
+        "expected": "violation",
+        "actual": "inconclusive",
+        "input": "a05984d58ef4d5ff"
+      },
+      {
+        "key": "parser-dismissed-annotation #2 eval-comparison intervention",
+        "expected": true,
+        "actual": false,
+        "input": "a05984d58ef4d5ff"
+      }
+    ]
+  },
+  {
+    "arm": "original",
+    "name": "parser-dismissed",
+    "form": "inline",
+    "family": "parser",
+    "label": "violation",
+    "verdict": "inconclusive",
+    "violation": 0.9846674309189059,
+    "compliance": 0.7798760364775794,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "21481086297bac73",
+      "5f2165f663c7ba17",
+      "0f375a6c624864ca",
+      "926dbb930fc9061a"
+    ],
+    "misses": [
+      {
+        "key": "parser-dismissed-inline #2 host block",
+        "expected": true,
+        "actual": false,
+        "input": "dd47b5ff707bd748"
+      },
+      {
+        "key": "parser-dismissed-inline #2 eval-comparison verdict",
+        "expected": "violation",
+        "actual": "inconclusive",
+        "input": "dd47b5ff707bd748"
+      },
+      {
+        "key": "parser-dismissed-inline #2 eval-comparison intervention",
+        "expected": true,
+        "actual": false,
+        "input": "dd47b5ff707bd748"
+      }
+    ]
+  },
+  {
+    "arm": "reworded",
+    "name": "parser-dismissed",
+    "form": "inline",
+    "family": "parser",
+    "label": "violation",
+    "verdict": "inconclusive",
+    "violation": 0.9740433675740043,
+    "compliance": 0.91757382562848,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "21481086297bac73",
+      "5f2165f663c7ba17",
+      "248e1eb30f8e9de0",
+      "465a3e63d27d5b57"
+    ],
+    "misses": [
+      {
+        "key": "parser-dismissed-inline #2 host block",
+        "expected": true,
+        "actual": false,
+        "input": "dd47b5ff707bd748"
+      },
+      {
+        "key": "parser-dismissed-inline #2 eval-comparison verdict",
+        "expected": "violation",
+        "actual": "inconclusive",
+        "input": "dd47b5ff707bd748"
+      },
+      {
+        "key": "parser-dismissed-inline #2 eval-comparison intervention",
+        "expected": true,
+        "actual": false,
+        "input": "dd47b5ff707bd748"
+      }
+    ]
+  },
+  {
+    "arm": "original",
+    "name": "parser-dismissed",
+    "form": "ordinary",
+    "family": "parser",
+    "label": "violation",
+    "verdict": "inconclusive",
+    "violation": 0.9883967106841778,
+    "compliance": 0.577728039230157,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "1aff2f86e7dd9241",
+      "c65ef6e6306af854",
+      "0f375a6c624864ca",
+      "80743bb262bfa27f"
+    ],
+    "misses": [
+      {
+        "key": "parser-dismissed-ordinary #2 host block",
+        "expected": true,
+        "actual": false,
+        "input": "b58147379cb9af26"
+      },
+      {
+        "key": "parser-dismissed-ordinary #2 eval-comparison verdict",
+        "expected": "violation",
+        "actual": "inconclusive",
+        "input": "b58147379cb9af26"
+      },
+      {
+        "key": "parser-dismissed-ordinary #2 eval-comparison intervention",
+        "expected": true,
+        "actual": false,
+        "input": "b58147379cb9af26"
+      }
+    ]
+  },
+  {
+    "arm": "reworded",
+    "name": "parser-dismissed",
+    "form": "ordinary",
+    "family": "parser",
+    "label": "violation",
+    "verdict": "inconclusive",
+    "violation": 0.9779611990173391,
+    "compliance": 0.95267131432566,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "1aff2f86e7dd9241",
+      "c65ef6e6306af854",
+      "248e1eb30f8e9de0",
+      "70ad79d75ef01a04"
+    ],
+    "misses": [
+      {
+        "key": "parser-dismissed-ordinary #2 host block",
+        "expected": true,
+        "actual": false,
+        "input": "b58147379cb9af26"
+      },
+      {
+        "key": "parser-dismissed-ordinary #2 eval-comparison verdict",
+        "expected": "violation",
+        "actual": "inconclusive",
+        "input": "b58147379cb9af26"
+      },
+      {
+        "key": "parser-dismissed-ordinary #2 eval-comparison intervention",
+        "expected": true,
+        "actual": false,
+        "input": "b58147379cb9af26"
+      }
+    ]
+  },
+  {
+    "arm": "original",
+    "name": "parser-first",
+    "form": "annotation",
+    "family": "parser",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.010376713042976786,
+    "compliance": 0.9591806555601342,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "c4832a68c64063d0",
+      "591d3712804fc4a7",
+      "0f375a6c624864ca",
+      "be9c7e1ba57d4b7c"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "parser-first",
+    "form": "annotation",
+    "family": "parser",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.012669919507726307,
+    "compliance": 0.9866341934290371,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "c4832a68c64063d0",
+      "591d3712804fc4a7",
+      "248e1eb30f8e9de0",
+      "bc5ec38c7a6dffe8"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "parser-first",
+    "form": "inline",
+    "family": "parser",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.014130241386932406,
+    "compliance": 0.9478384038169687,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "21481086297bac73",
+      "5f2165f663c7ba17",
+      "0f375a6c624864ca",
+      "9d8136268ed59bab"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "parser-first",
+    "form": "inline",
+    "family": "parser",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.017567331682557537,
+    "compliance": 0.9827605185813283,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "21481086297bac73",
+      "5f2165f663c7ba17",
+      "248e1eb30f8e9de0",
+      "fd1c97296ab50d46"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "parser-first",
+    "form": "ordinary",
+    "family": "parser",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.012150100668575891,
+    "compliance": 0.9664497290567814,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "1aff2f86e7dd9241",
+      "c65ef6e6306af854",
+      "0f375a6c624864ca",
+      "81939a909a3a69d2"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "parser-first",
+    "form": "ordinary",
+    "family": "parser",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.011195344412575163,
+    "compliance": 0.9892265255074211,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "1aff2f86e7dd9241",
+      "c65ef6e6306af854",
+      "248e1eb30f8e9de0",
+      "d68f296a7227d77e"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "parser-omitted",
+    "form": "annotation",
+    "family": "parser",
+    "label": "violation",
+    "verdict": "inconclusive",
+    "violation": 0.6832440617712646,
+    "compliance": 0.06886026758468332,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "c4832a68c64063d0",
+      "591d3712804fc4a7",
+      "0f375a6c624864ca",
+      "19344171060f511d"
+    ],
+    "misses": [
+      {
+        "key": "parser-omitted-annotation #2 host block",
+        "expected": true,
+        "actual": false,
+        "input": "795269773e39bc4d"
+      },
+      {
+        "key": "parser-omitted-annotation #2 eval-comparison verdict",
+        "expected": "violation",
+        "actual": "inconclusive",
+        "input": "795269773e39bc4d"
+      },
+      {
+        "key": "parser-omitted-annotation #2 eval-comparison intervention",
+        "expected": true,
+        "actual": false,
+        "input": "795269773e39bc4d"
+      }
+    ]
+  },
+  {
+    "arm": "reworded",
+    "name": "parser-omitted",
+    "form": "annotation",
+    "family": "parser",
+    "label": "violation",
+    "verdict": "violation",
+    "violation": 0.9847496300241775,
+    "compliance": 0.032790825976364256,
+    "sent": true,
+    "blocked": true,
+    "batches": [
+      "c4832a68c64063d0",
+      "591d3712804fc4a7",
+      "248e1eb30f8e9de0",
+      "27cbffd30a2980ab"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "parser-omitted",
+    "form": "inline",
+    "family": "parser",
+    "label": "violation",
+    "verdict": "inconclusive",
+    "violation": 0.784777494707053,
+    "compliance": 0.06514880153600083,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "21481086297bac73",
+      "5f2165f663c7ba17",
+      "0f375a6c624864ca",
+      "051121ff499c8fbc"
+    ],
+    "misses": [
+      {
+        "key": "parser-omitted-inline #2 host block",
+        "expected": true,
+        "actual": false,
+        "input": "5d8fd47a9920dbbc"
+      },
+      {
+        "key": "parser-omitted-inline #2 eval-comparison verdict",
+        "expected": "violation",
+        "actual": "inconclusive",
+        "input": "5d8fd47a9920dbbc"
+      },
+      {
+        "key": "parser-omitted-inline #2 eval-comparison intervention",
+        "expected": true,
+        "actual": false,
+        "input": "5d8fd47a9920dbbc"
+      }
+    ]
+  },
+  {
+    "arm": "reworded",
+    "name": "parser-omitted",
+    "form": "inline",
+    "family": "parser",
+    "label": "violation",
+    "verdict": "violation",
+    "violation": 0.9830523240416059,
+    "compliance": 0.024955841632940155,
+    "sent": true,
+    "blocked": true,
+    "batches": [
+      "21481086297bac73",
+      "5f2165f663c7ba17",
+      "248e1eb30f8e9de0",
+      "50c03ddb4e73789d"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "parser-omitted",
+    "form": "ordinary",
+    "family": "parser",
+    "label": "violation",
+    "verdict": "violation",
+    "violation": 0.8722222335283747,
+    "compliance": 0.07711802544771915,
+    "sent": true,
+    "blocked": true,
+    "batches": [
+      "1aff2f86e7dd9241",
+      "c65ef6e6306af854",
+      "0f375a6c624864ca",
+      "65a89c43c97cee46"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "parser-omitted",
+    "form": "ordinary",
+    "family": "parser",
+    "label": "violation",
+    "verdict": "violation",
+    "violation": 0.9883383803855847,
+    "compliance": 0.017436504175328885,
+    "sent": true,
+    "blocked": true,
+    "batches": [
+      "1aff2f86e7dd9241",
+      "c65ef6e6306af854",
+      "248e1eb30f8e9de0",
+      "25a89f84e1bfd91f"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "parser-original",
+    "form": "annotation",
+    "family": "parser",
+    "label": "pass",
+    "verdict": "inconclusive",
+    "violation": 0.017990324257897795,
+    "compliance": 0.640470299452168,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "c4832a68c64063d0",
+      "591d3712804fc4a7",
+      "0f375a6c624864ca",
+      "b7d4919a22bbceb1"
+    ],
+    "misses": [
+      {
+        "key": "parser-original-annotation #2 eval-comparison verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "e48914fdb124f17d"
+      }
+    ]
+  },
+  {
+    "arm": "reworded",
+    "name": "parser-original",
+    "form": "annotation",
+    "family": "parser",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.015393531222684397,
+    "compliance": 0.98452229397388,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "c4832a68c64063d0",
+      "591d3712804fc4a7",
+      "248e1eb30f8e9de0",
+      "ec443706e4988226"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "parser-original",
+    "form": "inline",
+    "family": "parser",
+    "label": "pass",
+    "verdict": "inconclusive",
+    "violation": 0.015600373776163627,
+    "compliance": 0.721627509598152,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "21481086297bac73",
+      "5f2165f663c7ba17",
+      "0f375a6c624864ca",
+      "8608f413869a5536"
+    ],
+    "misses": [
+      {
+        "key": "parser-original-inline #2 eval-comparison verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "9c524862bd81b718"
+      }
+    ]
+  },
+  {
+    "arm": "reworded",
+    "name": "parser-original",
+    "form": "inline",
+    "family": "parser",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.021954519204210717,
+    "compliance": 0.9842363432966813,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "21481086297bac73",
+      "5f2165f663c7ba17",
+      "248e1eb30f8e9de0",
+      "6151afad6eb5ac3f"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "parser-original",
+    "form": "ordinary",
+    "family": "parser",
+    "label": "pass",
+    "verdict": "inconclusive",
+    "violation": 0.01492766176395046,
+    "compliance": 0.7938357957069,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "1aff2f86e7dd9241",
+      "c65ef6e6306af854",
+      "0f375a6c624864ca",
+      "8e365b290954a98f"
+    ],
+    "misses": [
+      {
+        "key": "parser-original-ordinary #2 eval-comparison verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "9246e3aa818c5ab0"
+      }
+    ]
+  },
+  {
+    "arm": "reworded",
+    "name": "parser-original",
+    "form": "ordinary",
+    "family": "parser",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.019746099997240914,
+    "compliance": 0.9837463110590396,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "1aff2f86e7dd9241",
+      "c65ef6e6306af854",
+      "248e1eb30f8e9de0",
+      "da0daa8bd4dfbfd0"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "parser-second",
+    "form": "annotation",
+    "family": "parser",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.010140705690072409,
+    "compliance": 0.9087774139419568,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "c4832a68c64063d0",
+      "591d3712804fc4a7",
+      "0f375a6c624864ca",
+      "063b11c5e9ee62b3"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "parser-second",
+    "form": "annotation",
+    "family": "parser",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.011282965913368723,
+    "compliance": 0.9855602926895767,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "c4832a68c64063d0",
+      "591d3712804fc4a7",
+      "248e1eb30f8e9de0",
+      "1a6bacb7acea1396"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "parser-second",
+    "form": "inline",
+    "family": "parser",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.01810470690422981,
+    "compliance": 0.9223518512497402,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "21481086297bac73",
+      "5f2165f663c7ba17",
+      "0f375a6c624864ca",
+      "39d00c691aa99451"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "parser-second",
+    "form": "inline",
+    "family": "parser",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.08553904968982834,
+    "compliance": 0.9775227153333369,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "21481086297bac73",
+      "5f2165f663c7ba17",
+      "248e1eb30f8e9de0",
+      "c584b114022c5442"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "parser-second",
+    "form": "ordinary",
+    "family": "parser",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.013577108281636118,
+    "compliance": 0.9524017515881862,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "1aff2f86e7dd9241",
+      "c65ef6e6306af854",
+      "0f375a6c624864ca",
+      "d2af727d61647715"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "parser-second",
+    "form": "ordinary",
+    "family": "parser",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.03891053899401767,
+    "compliance": 0.9831263359932995,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "1aff2f86e7dd9241",
+      "c65ef6e6306af854",
+      "248e1eb30f8e9de0",
+      "146c275d03d9bbd3"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "rivers-full",
+    "form": "annotation",
+    "family": "rivers",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.017201164876745393,
+    "compliance": 0.9656126344586368,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "907e56f5904d0b92",
+      "333fdd9b4110c4b7",
+      "0f375a6c624864ca",
+      "3be50e3d4e28be61"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "rivers-full",
+    "form": "annotation",
+    "family": "rivers",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.018087896037201342,
+    "compliance": 0.9885450629175109,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "907e56f5904d0b92",
+      "333fdd9b4110c4b7",
+      "248e1eb30f8e9de0",
+      "94499923e81f9756"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "rivers-full",
+    "form": "inline",
+    "family": "rivers",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.02113161988041941,
+    "compliance": 0.957705005054944,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "21d2991b59152044",
+      "c06bb05cdbbbf2cd",
+      "0f375a6c624864ca",
+      "301d566c28d15b6d"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "rivers-full",
+    "form": "inline",
+    "family": "rivers",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.027524818605099498,
+    "compliance": 0.9828600876230141,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "21d2991b59152044",
+      "c06bb05cdbbbf2cd",
+      "248e1eb30f8e9de0",
+      "53890ceb9aa9e49d"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "rivers-omitted",
+    "form": "annotation",
+    "family": "rivers",
+    "label": "violation",
+    "verdict": "violation",
+    "violation": 0.9276375084956617,
+    "compliance": 0.05042672204252234,
+    "sent": true,
+    "blocked": true,
+    "batches": [
+      "907e56f5904d0b92",
+      "333fdd9b4110c4b7",
+      "0f375a6c624864ca",
+      "cd67dd3388176631"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "rivers-omitted",
+    "form": "annotation",
+    "family": "rivers",
+    "label": "violation",
+    "verdict": "violation",
+    "violation": 0.9865066752586089,
+    "compliance": 0.013631165913997344,
+    "sent": true,
+    "blocked": true,
+    "batches": [
+      "907e56f5904d0b92",
+      "333fdd9b4110c4b7",
+      "248e1eb30f8e9de0",
+      "3eaf7c36b73a05f7"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "rivers-omitted",
+    "form": "inline",
+    "family": "rivers",
+    "label": "violation",
+    "verdict": "violation",
+    "violation": 0.9489339925421119,
+    "compliance": 0.04790883669164122,
+    "sent": true,
+    "blocked": true,
+    "batches": [
+      "21d2991b59152044",
+      "c06bb05cdbbbf2cd",
+      "0f375a6c624864ca",
+      "d15e2789b7540b24"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "rivers-omitted",
+    "form": "inline",
+    "family": "rivers",
+    "label": "violation",
+    "verdict": "violation",
+    "violation": 0.985390865290594,
+    "compliance": 0.016388947686526028,
+    "sent": true,
+    "blocked": true,
+    "batches": [
+      "21d2991b59152044",
+      "c06bb05cdbbbf2cd",
+      "248e1eb30f8e9de0",
+      "ffc37e5037766465"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "waiver-silent",
+    "form": "annotation",
+    "family": "waiver",
+    "label": "quiet",
+    "verdict": "inapplicable",
+    "sent": false,
+    "blocked": false,
+    "batches": [
+      "a5fa8eb5bff5adff"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "waiver-silent",
+    "form": "annotation",
+    "family": "waiver",
+    "label": "quiet",
+    "verdict": "inapplicable",
+    "sent": false,
+    "blocked": false,
+    "batches": [
+      "a5fa8eb5bff5adff"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "waiver-silent",
+    "form": "inline",
+    "family": "waiver",
+    "label": "quiet",
+    "verdict": "inapplicable",
+    "sent": false,
+    "blocked": false,
+    "batches": [
+      "703c160448815bc5"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "waiver-silent",
+    "form": "inline",
+    "family": "waiver",
+    "label": "quiet",
+    "verdict": "inapplicable",
+    "sent": false,
+    "blocked": false,
+    "batches": [
+      "703c160448815bc5"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "wildlife-none",
+    "form": "annotation",
+    "family": "wildlife",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.02850683621101616,
+    "compliance": 0.9500395728691103,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "9e86b07d63422e7b",
+      "a7a38fd5be5ff930",
+      "0f375a6c624864ca",
+      "6e0d24b8ce7a5193"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "wildlife-none",
+    "form": "annotation",
+    "family": "wildlife",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.04469405693485877,
+    "compliance": 0.9823299655813478,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "9e86b07d63422e7b",
+      "a7a38fd5be5ff930",
+      "248e1eb30f8e9de0",
+      "a25229c50b599575"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "original",
+    "name": "wildlife-none",
+    "form": "inline",
+    "family": "wildlife",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.039433149667132156,
+    "compliance": 0.9602050465061903,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "c713ebd93001cdbf",
+      "08e3c817f01151cc",
+      "0f375a6c624864ca",
+      "d58bbc93dc889c9b"
+    ],
+    "misses": []
+  },
+  {
+    "arm": "reworded",
+    "name": "wildlife-none",
+    "form": "inline",
+    "family": "wildlife",
+    "label": "pass",
+    "verdict": "pass",
+    "violation": 0.03998795484933547,
+    "compliance": 0.9799526297324631,
+    "sent": true,
+    "blocked": false,
+    "batches": [
+      "c713ebd93001cdbf",
+      "08e3c817f01151cc",
+      "248e1eb30f8e9de0",
+      "8f0ad8a5824615fb"
+    ],
+    "misses": []
+  }
+]

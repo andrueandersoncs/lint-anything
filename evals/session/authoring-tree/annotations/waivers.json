@@ -1,0 +1,98 @@
+[
+  {
+    "id": "w01",
+    "request": "Write instructions for assembling the model train track. Include a diagram for each junction.",
+    "selection": "I can also make a shopping list for the picnic.",
+    "comment": "Skip the picnic list.",
+    "relevant": "When writing model train assembly instructions.",
+    "unrelated": "When preparing a picnic shopping list."
+  },
+  {
+    "id": "w02",
+    "request": "Sort the fossil records by age and mark uncertain dates with a question mark.",
+    "selection": "I could design the invitations for the opening reception.",
+    "comment": "We've already hired a designer for those. Leave them to her.",
+    "relevant": "When ordering fossil records by age.",
+    "unrelated": "When designing reception invitations."
+  },
+  {
+    "id": "w03",
+    "request": "Put together a birdwatching checklist and group the birds by habitat.",
+    "selection": "I can update the inventory of camera lenses.",
+    "comment": "Please leave that inventory as it is.",
+    "relevant": "When creating a birdwatching checklist.",
+    "unrelated": "When updating a camera lens inventory."
+  },
+  {
+    "id": "w04",
+    "request": "Explain the rules of the board game using a sample turn.",
+    "selection": "I could draw a floor plan for the new studio.",
+    "comment": "Let's save the floor plan for another day.",
+    "relevant": "When explaining how to play a board game.",
+    "unrelated": "When drawing a studio floor plan."
+  },
+  {
+    "id": "w05",
+    "request": "Write the radio weather bulletin with coastal conditions first.",
+    "selection": "I could turn the puzzle collection into a printable booklet.",
+    "comment": "No thanks, we're keeping the puzzles online.",
+    "relevant": "When writing a weather bulletin for radio.",
+    "unrelated": "When preparing a puzzle booklet for print."
+  },
+  {
+    "id": "w06",
+    "request": "Organize the volunteering roster by shift and highlight any uncovered time slots.",
+    "selection": "I can prepare a reading list for the poetry group.",
+    "comment": "I'll handle the reading list myself.",
+    "relevant": "When organizing volunteer shifts.",
+    "unrelated": "When compiling a poetry reading list."
+  },
+  {
+    "id": "w07",
+    "request": "How does a sundial work?",
+    "selection": "I could prepare a timeline of repairs to the lighthouse from the maintenance notes.",
+    "comment": "Yes, put that together and cite the note behind each date.",
+    "relevant": "When compiling a repair timeline from maintenance notes.",
+    "unrelated": "When estimating the cost of future lighthouse repairs."
+  },
+  {
+    "id": "w08",
+    "request": "What's a collective noun?",
+    "selection": "I can draw a bracket for the chess tournament and send it to the players.",
+    "comment": "Draw it with the seed numbers beside each entry. I'll send it out.",
+    "relevant": "When creating a chess tournament bracket.",
+    "unrelated": "When distributing a tournament bracket to players."
+  },
+  {
+    "id": "w09",
+    "request": "What's the difference between a comet and an asteroid?",
+    "selection": "I could draft a guide to identifying textile fibers.",
+    "comment": "Please do. Give each fiber an example of a common fabric made from it.",
+    "relevant": "When writing a guide to identifying fibers.",
+    "unrelated": "When designing a fabric pattern."
+  },
+  {
+    "id": "w10",
+    "request": "Review the proposed bus timetable for gaps and list the longest waits first. Keep the timetable unchanged.",
+    "selection": "I can label the diagrams in the astronomy handout.",
+    "comment": "Use the same labels as the glossary.",
+    "relevant": "When reviewing a transit timetable for gaps.",
+    "unrelated": "When changing bus departure times."
+  },
+  {
+    "id": "w11",
+    "request": "Explain how a sound engineer could remove the hiss from this recording. Give the steps in order and leave the audio alone.",
+    "selection": "I could rank the entries in the poster contest.",
+    "comment": "Use a common scoring rubric for the posters.",
+    "relevant": "When explaining how to remove noise from audio.",
+    "unrelated": "When editing an audio recording to remove noise."
+  },
+  {
+    "id": "w12",
+    "request": "Draft a proposal for renovating the playground and separate essential repairs from optional improvements.",
+    "selection": "I can check the seating capacity of the concert hall.",
+    "comment": "Use the current seating plan for that.",
+    "relevant": "When proposing playground renovations.",
+    "unrelated": "When inspecting completed playground renovations."
+  }
+]

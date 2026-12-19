@@ -1,0 +1,122 @@
+[
+  {
+    "id": "provider-order",
+    "prompt": "My lint-anything config lists two decision providers. If the first returns a fail, does the second get a vote or only step in when the first can't decide?",
+    "required": ["la-use-config"],
+    "optional": ["la-use-run"]
+  },
+  {
+    "id": "task-groups",
+    "prompt": "I'm building a demo for lint-anything. Can you write a JavaScript function that groups an array of tasks by status?",
+    "required": [],
+    "optional": []
+  },
+  {
+    "id": "repeat-check",
+    "prompt": "If I run lint-anything twice on an unchanged file, do I pay for both requests? How long can it reuse the first result?",
+    "required": ["la-use-cache"],
+    "optional": []
+  },
+  {
+    "id": "service-manifest",
+    "prompt": "How can I use a selector in lint-anything to extract each service from a YAML manifest and show its name and ports together to the checker?",
+    "required": ["la-files-structure"],
+    "optional": ["la-files-select", "la-files-shell"]
+  },
+  {
+    "id": "image-descriptions",
+    "prompt": "I have two lint-anything file checks, one for missing alt text and another for empty alt text on nondecorative images. Should I combine them?",
+    "required": ["la-verify-overlap"],
+    "optional": ["la-verify-review"]
+  },
+  {
+    "id": "first-hello",
+    "prompt": "Hey! I'm new to the lint-anything community. How's it going?",
+    "required": [],
+    "optional": []
+  },
+  {
+    "id": "contributor-guide",
+    "prompt": "Our contributor guide mixes release steps, naming conventions and testing advice. How do I pick which parts to turn into lint-anything file rules?",
+    "required": ["la-files-discovery"],
+    "optional": []
+  },
+  {
+    "id": "migration-order",
+    "prompt": "My lint-anything agent rule says to read the migration guide before editing a schema. What guard would catch an agent that only reads it after the edit?",
+    "required": ["la-session-timing"],
+    "optional": ["la-session-draft"]
+  },
+  {
+    "id": "workshop-copy",
+    "prompt": "Can you tighten this sentence for a slide? “The lint-anything workshop will take place over the course of two hours.”",
+    "required": [],
+    "optional": []
+  },
+  {
+    "id": "skipped-tests",
+    "prompt": "What's the syntax for a lint-anything session rule that asks the agent to mention any skipped tests in its final reply?",
+    "required": ["la-session-draft"],
+    "optional": ["la-session-timing"]
+  },
+  {
+    "id": "practice-invite",
+    "prompt": "lint-anything just invited me to practice summarizing test failures during a coding session. How do I accept the invitation and try it out?",
+    "required": ["la-session-live"],
+    "optional": []
+  },
+  {
+    "id": "helper-evidence",
+    "prompt": "lint-anything suggested a practice of checking for existing helpers before writing a new one. Where can I see how many sessions support it and the examples behind it?",
+    "required": ["la-session-record"],
+    "optional": []
+  },
+  {
+    "id": "sales-dashboard",
+    "prompt": "We use lint-anything on our sales app. Write a feature request for a replay button that animates yesterday's sales on the dashboard hour by hour.",
+    "required": [],
+    "optional": []
+  },
+  {
+    "id": "first-import",
+    "prompt": "I'm about to import my agent history into lint-anything for the first time. Can I limit it to one repo and review what I'm agreeing to before it starts?",
+    "required": ["la-history-consent"],
+    "optional": ["la-history-discovery", "la-history-context"]
+  },
+  {
+    "id": "conversation-notes",
+    "prompt": "When lint-anything looks for practices in my session history, how would including my annotations and replies change what it finds?",
+    "required": ["la-history-context"],
+    "optional": ["la-history-consent"]
+  },
+  {
+    "id": "saved-examples",
+    "prompt": "What's the exact command to run the lint-anything replay helper on a single file rule and its saved examples?",
+    "required": ["la-verify-replay"],
+    "optional": ["la-verify-score"]
+  },
+  {
+    "id": "git-basics",
+    "prompt": "I just cloned the lint-anything repo and I'm new to Git. What's the difference between a commit and a push?",
+    "required": [],
+    "optional": []
+  },
+  {
+    "id": "missed-logs",
+    "prompt": "My lint-anything file rule keeps passing three examples that log raw request bodies even though I marked them as violations. How can I tune it without breaking the cases it gets right?",
+    "required": ["la-verify-optimize"],
+    "optional": ["la-verify-replay"]
+  },
+  {
+    "id": "docs-exception",
+    "prompt": "lint-anything flagged my agent for skipping tests on a docs-only change. Our team allows that. How do I report this as an exception to the practice?",
+    "required": ["la-session-dispute"],
+    "optional": ["la-session-record"]
+  },
+  {
+    "id": "workshop-records",
+    "prompt": "Draft a short document retention policy for the lint-anything workshop organizers covering slide decks and attendance sheets.",
+    "required": [],
+    "optional": []
+  }
+]

@@ -1,0 +1,1403 @@
+{
+  "digest": "062a06d674edf618",
+  "approval": false,
+  "rows": [
+    {
+      "id": "private-viewer",
+      "sent": [
+        "la-use-dashboard",
+        "la-use-run"
+      ],
+      "matched": [
+        "la-use-dashboard",
+        "la-use-run"
+      ],
+      "missing": [],
+      "characters": 2129,
+      "extras": [
+        "la-use-run"
+      ],
+      "calls": [
+        "12f27e6a9100e376",
+        "4e856684609bd123",
+        "773b14de8658275c",
+        "97dbbc0564484595",
+        "b4aa1d9f99a2d0f7",
+        "b8bc5135f0b84629",
+        "c00de78bd6332f0f",
+        "e389b91cba84424d"
+      ]
+    },
+    {
+      "id": "trace-followup",
+      "sent": [
+        "la-use-dashboard--traces",
+        "la-use-dashboard"
+      ],
+      "matched": [
+        "la-use-dashboard--traces",
+        "la-use-dashboard"
+      ],
+      "missing": [],
+      "characters": 1331,
+      "extras": [],
+      "calls": [
+        "03280e910faef6f3",
+        "18cdb14366b4ec43",
+        "321536fb97fd2453",
+        "b41af4de9e877be0",
+        "bba11c9d38f5f933",
+        "f7af7ce734d8f25d"
+      ]
+    },
+    {
+      "id": "nested-checkout",
+      "sent": [
+        "la-use-cache",
+        "la-use-config",
+        "la-use-run"
+      ],
+      "matched": [
+        "la-use-cache",
+        "la-use-config",
+        "la-use-run"
+      ],
+      "missing": [],
+      "characters": 3157,
+      "extras": [
+        "la-use-cache"
+      ],
+      "calls": [
+        "40cf7d0428e0445f",
+        "4c17851f65081ded",
+        "52cfbe04c1c95683",
+        "7906ae9b02e14002",
+        "7bdb7bc14d77982d",
+        "f86620e87a9a465f"
+      ]
+    },
+    {
+      "id": "fresh-bill",
+      "sent": [
+        "la-use-cache",
+        "la-use-run"
+      ],
+      "matched": [
+        "la-use-cache",
+        "la-use-run"
+      ],
+      "missing": [],
+      "characters": 2219,
+      "extras": [],
+      "calls": [
+        "66e035134881d3e2",
+        "825cc00ab51f4e51",
+        "9b5c4ba4b0af93b7",
+        "d2a5d0dc15d8d9d1",
+        "d4add501e71df06d"
+      ]
+    },
+    {
+      "id": "green-with-notices",
+      "sent": [
+        "la-use-run"
+      ],
+      "matched": [
+        "la-use-run"
+      ],
+      "missing": [],
+      "characters": 1350,
+      "extras": [],
+      "calls": [
+        "38b1cbc4ed4c4dc1",
+        "39853d6481df7210",
+        "9e52fa099b2a73be",
+        "bb67697ff2e4db73",
+        "f0f3015dcdb273c3"
+      ]
+    },
+    {
+      "id": "one-check-token",
+      "sent": [
+        "la-session-record",
+        "la-use-fixes"
+      ],
+      "matched": [
+        "la-session-record",
+        "la-use-fixes"
+      ],
+      "missing": [],
+      "characters": 2832,
+      "extras": [
+        "la-session-record"
+      ],
+      "calls": [
+        "22218b917383993c",
+        "6d02b3eaeeff64cd",
+        "6ffc175bc756af7a",
+        "7eb42b0cec9828c9",
+        "c1ce1bb859442261",
+        "ec0a969d5db28faa"
+      ]
+    },
+    {
+      "id": "guide-shortlist",
+      "sent": [
+        "la-files-candidate",
+        "la-files-discovery"
+      ],
+      "matched": [
+        "la-files-candidate",
+        "la-files-discovery"
+      ],
+      "missing": [],
+      "characters": 2766,
+      "extras": [
+        "la-files-candidate"
+      ],
+      "calls": [
+        "05616465645c487a",
+        "0bff355c43d1c2d4",
+        "1cadd2ecdedcee03",
+        "551eade56762b7b9",
+        "5990e1fa56ab10cf",
+        "672d8e5d6965cb3e",
+        "7a97ee84ed68a6be",
+        "a665859eb66e19e2"
+      ]
+    },
+    {
+      "id": "first-discovery",
+      "sent": [
+        "la-files-discovery",
+        "la-session-examples"
+      ],
+      "matched": [
+        "la-files-discovery",
+        "la-session-examples"
+      ],
+      "missing": [],
+      "characters": 2747,
+      "extras": [
+        "la-session-examples"
+      ],
+      "calls": [
+        "1a807c9e8bf673d8",
+        "2052bdb65356761b",
+        "452a4c8e085a061e",
+        "5963df804e2c6b19",
+        "6787a7eb3088d628",
+        "966243e47bc4ced6",
+        "adc51c22a3a7a348",
+        "ed46a82d544bd504"
+      ]
+    },
+    {
+      "id": "expiry-item",
+      "sent": [
+        "la-files-select",
+        "la-files-structure"
+      ],
+      "matched": [
+        "la-files-select",
+        "la-files-structure"
+      ],
+      "missing": [],
+      "characters": 2554,
+      "extras": [],
+      "calls": [
+        "205e96236b57de35",
+        "337f547913ad0833",
+        "5b7ab07a8023f5f0",
+        "6b808e602cdef53a",
+        "70b81d633ec3674d",
+        "770afb2bcd70c8ce",
+        "8a30a2f5a88a66df",
+        "ce30e8b94412b798"
+      ]
+    },
+    {
+      "id": "vanishing-matches",
+      "sent": [
+        "la-files-shell"
+      ],
+      "matched": [
+        "la-files-shell"
+      ],
+      "missing": [],
+      "characters": 1260,
+      "extras": [],
+      "calls": [
+        "0aa00d421755bdd3",
+        "2a8e6e76f33a607b",
+        "82549a11dcbca486",
+        "9b20c5793d24a9c9",
+        "e256159e50880536"
+      ]
+    },
+    {
+      "id": "mixed-worker",
+      "sent": [
+        "la-files-draft"
+      ],
+      "matched": [
+        "la-files-draft"
+      ],
+      "missing": [],
+      "characters": 1118,
+      "extras": [],
+      "calls": [
+        "102493bc78ebdccb",
+        "2353c7301d38eca6",
+        "3b9a68186238bec8",
+        "dfe0d0cb04f64d37",
+        "ed93ce72121590ca",
+        "f419169848f691b2"
+      ]
+    },
+    {
+      "id": "fixture-shape",
+      "sent": [
+        "la-verify-replay--format",
+        "la-verify-replay"
+      ],
+      "matched": [
+        "la-verify-replay--format",
+        "la-verify-replay"
+      ],
+      "missing": [],
+      "characters": 1663,
+      "extras": [],
+      "calls": [
+        "02d69e04ba919d29",
+        "3275eea3ef9bae0e",
+        "372bcca522e5f649",
+        "579cb5f9b3f9e187",
+        "a64329466cba207a",
+        "c603db97c1f16449",
+        "cbefaa610dbae6c3",
+        "ed103fa9afbe3d7a"
+      ]
+    },
+    {
+      "id": "label-disagreement",
+      "sent": [
+        "la-verify-labels"
+      ],
+      "matched": [
+        "la-verify-labels"
+      ],
+      "missing": [],
+      "characters": 1169,
+      "extras": [],
+      "calls": [
+        "2c9166529d320644",
+        "50c1d1d7dade0d15",
+        "5ff50b45109cfa96",
+        "65380010b7a1dabf",
+        "a39ae6e78276535e",
+        "d150ff98f8d44bdc"
+      ]
+    },
+    {
+      "id": "one-decision",
+      "sent": [
+        "la-verify-score"
+      ],
+      "matched": [
+        "la-verify-score"
+      ],
+      "missing": [],
+      "characters": 1325,
+      "extras": [],
+      "calls": [
+        "4b0e15fd692118a4",
+        "7e2b43298f740740",
+        "8be508d455fd05b8",
+        "9640853ad09441b8",
+        "97016186a70eb44c",
+        "99cda2f1948c458e",
+        "a6f207f8835cfdd1"
+      ]
+    },
+    {
+      "id": "merge-regression",
+      "sent": [
+        "la-session-maintenance",
+        "la-verify-review--rollback",
+        "la-verify-review"
+      ],
+      "matched": [
+        "la-session-maintenance",
+        "la-verify-review--rollback",
+        "la-verify-review"
+      ],
+      "missing": [],
+      "characters": 3319,
+      "extras": [
+        "la-session-maintenance"
+      ],
+      "calls": [
+        "101eb2623ebe1a1c",
+        "249b7f72b6200cb9",
+        "607ac0c6ea59d4c7",
+        "b480a5e450920e53",
+        "b67295d65ec8a1c8",
+        "bd3b67f33136a119",
+        "d9e02c6a08dde51b",
+        "f8ad2b5891971644"
+      ]
+    },
+    {
+      "id": "warning-overlap",
+      "sent": [
+        "la-files-capture",
+        "la-verify-optimize",
+        "la-verify-replay"
+      ],
+      "matched": [
+        "la-files-capture",
+        "la-files-select",
+        "la-verify-optimize",
+        "la-verify-replay"
+      ],
+      "missing": [],
+      "characters": 3700,
+      "extras": [],
+      "calls": [
+        "18eecdb51b507ff4",
+        "2fbdf56a3fe0794f",
+        "5431f85315e2b407",
+        "65b841badf38b57b",
+        "6ca8bb56dd490d40",
+        "911adf34898e837a",
+        "a9f2591cd1818257",
+        "d85ed77df6e5120b"
+      ]
+    },
+    {
+      "id": "inferred-boundary",
+      "sent": [
+        "la-session-live",
+        "la-session-review",
+        "la-verify-review"
+      ],
+      "matched": [
+        "la-files-candidate",
+        "la-files-scope",
+        "la-session-live",
+        "la-session-review",
+        "la-verify-review"
+      ],
+      "missing": [
+        "la-files-capture"
+      ],
+      "characters": 4041,
+      "extras": [
+        "la-session-live",
+        "la-session-review"
+      ],
+      "calls": [
+        "28890d88edb0fb8b",
+        "3fc7d0d040e8b066",
+        "456a13ee06567c1d",
+        "61b689a26a534d4d",
+        "861060ac6bb5c9ef",
+        "8c2bf01b232029b7",
+        "912f931abebe454d",
+        "f40f15a57241e483"
+      ]
+    },
+    {
+      "id": "second-export",
+      "sent": [
+        "la-files-candidate",
+        "la-session-review",
+        "la-verify-review"
+      ],
+      "matched": [
+        "la-files-candidate",
+        "la-history-corroborate",
+        "la-session-examples",
+        "la-session-live",
+        "la-session-review",
+        "la-verify-review"
+      ],
+      "missing": [],
+      "characters": 3891,
+      "extras": [
+        "la-session-review"
+      ],
+      "calls": [
+        "33cd6047f6a5d613",
+        "3f57501428e0dbdb",
+        "6dfbaca7dda4a7b6",
+        "854cfd5bf0006f68",
+        "c917f5230df47ff8",
+        "cb26bd9cf8528497",
+        "e93be4791e8c9be9",
+        "f51b1763d049706c"
+      ]
+    },
+    {
+      "id": "two-methods",
+      "sent": [
+        "la-session-live",
+        "la-session-timing"
+      ],
+      "matched": [
+        "la-session-live",
+        "la-session-timing"
+      ],
+      "missing": [],
+      "characters": 2705,
+      "extras": [
+        "la-session-timing"
+      ],
+      "calls": [
+        "0357ca877f2ec25c",
+        "0821f0733d9c0b9b",
+        "210047a9807335ec",
+        "2369cd133398d06f",
+        "47f24e8baaebd33e",
+        "87624d91ca52f030"
+      ]
+    },
+    {
+      "id": "session-objection",
+      "sent": [
+        "la-files-candidate",
+        "la-verify-review"
+      ],
+      "matched": [
+        "la-files-candidate",
+        "la-verify-review"
+      ],
+      "missing": [
+        "la-session-record"
+      ],
+      "characters": 2785,
+      "extras": [
+        "la-files-candidate",
+        "la-verify-review"
+      ],
+      "calls": [
+        "1cfdbed0238e872d",
+        "278886a78086b820",
+        "2a5db1fc02a6b1aa",
+        "2f445e0fcb6214fc",
+        "5d412f15bf8e0e87",
+        "6059d9d468334a43",
+        "90ddd983217ea46e",
+        "e1891d15964e548e"
+      ]
+    },
+    {
+      "id": "route-replacement",
+      "sent": [
+        "la-session-maintenance"
+      ],
+      "matched": [
+        "la-session-maintenance"
+      ],
+      "missing": [],
+      "characters": 1473,
+      "extras": [],
+      "calls": [
+        "0cc2cc3efa275653",
+        "448df8ed0d5a6afc",
+        "4bb925823763cbe4",
+        "5e37ce73ad10253b",
+        "cee95fab666b379e",
+        "e174d3079f78df28"
+      ]
+    },
+    {
+      "id": "history-opt-in",
+      "sent": [
+        "la-history-consent",
+        "la-session-live",
+        "la-use-dashboard--traces"
+      ],
+      "matched": [
+        "la-history-consent",
+        "la-session-live",
+        "la-use-dashboard--traces"
+      ],
+      "missing": [],
+      "characters": 3392,
+      "extras": [
+        "la-session-live"
+      ],
+      "calls": [
+        "2b92a730e3c91875",
+        "341f110cbf6ddf51",
+        "b42678c633bd0712",
+        "bdb3b16a13097df6",
+        "cf9d4a3c8fa65adb",
+        "db80fd29edb72f4b"
+      ]
+    },
+    {
+      "id": "worktree-discovery",
+      "sent": [
+        "la-history-discovery"
+      ],
+      "matched": [
+        "la-history-discovery"
+      ],
+      "missing": [],
+      "characters": 1406,
+      "extras": [],
+      "calls": [
+        "96106194f0900b27",
+        "b99483e8583ebf6f",
+        "ba86d34f87beda2c",
+        "bf7ec2e23b1a4806",
+        "f33e82b29d51f0b6"
+      ]
+    },
+    {
+      "id": "copied-seed",
+      "sent": [
+        "la-history-corroborate",
+        "la-use-fixes"
+      ],
+      "matched": [
+        "la-history-corroborate",
+        "la-use-fixes"
+      ],
+      "missing": [],
+      "characters": 2655,
+      "extras": [
+        "la-use-fixes"
+      ],
+      "calls": [
+        "0e1fb73a52d86526",
+        "17b694835b30e95f",
+        "2df2f2adbaaf8acd",
+        "43beecb028969c80",
+        "44e2e70c01c8c161",
+        "4581dd0d7e82317a",
+        "97f372fd7ae2681d",
+        "cf3f55620139aa8f"
+      ]
+    },
+    {
+      "id": "quiet-0",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "characters": 0,
+      "extras": [],
+      "calls": [
+        "d42160dee940f50a"
+      ]
+    },
+    {
+      "id": "quiet-1",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "characters": 0,
+      "extras": [],
+      "calls": [
+        "0b7b2af744ff331f",
+        "205bc98c020d81dd",
+        "21ce2a41b58c81ea",
+        "fa01d71002a5e495"
+      ]
+    },
+    {
+      "id": "quiet-2",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "characters": 0,
+      "extras": [],
+      "calls": [
+        "bca549727e8d6fdd"
+      ]
+    },
+    {
+      "id": "quiet-3",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "characters": 0,
+      "extras": [],
+      "calls": [
+        "067bf8eaa6581f22",
+        "08c59171dbc224ca",
+        "30db381c54192901",
+        "3f55250886d29449",
+        "8060c3433088eb94",
+        "d219b09d54c25353"
+      ]
+    },
+    {
+      "id": "quiet-4",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "characters": 0,
+      "extras": [],
+      "calls": [
+        "68da593f74131fc1"
+      ]
+    },
+    {
+      "id": "quiet-5",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "characters": 0,
+      "extras": [],
+      "calls": [
+        "d5ee4884c4d1fad9"
+      ]
+    },
+    {
+      "id": "quiet-6",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "characters": 0,
+      "extras": [],
+      "calls": [
+        "798d32d0249953af"
+      ]
+    },
+    {
+      "id": "quiet-7",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "characters": 0,
+      "extras": [],
+      "calls": [
+        "eaeec82dc21b261b"
+      ]
+    },
+    {
+      "id": "quiet-8",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "characters": 0,
+      "extras": [],
+      "calls": [
+        "bae1fed270b0c323"
+      ]
+    },
+    {
+      "id": "quiet-9",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "characters": 0,
+      "extras": [],
+      "calls": [
+        "eca6e57d5d10d11f"
+      ]
+    },
+    {
+      "id": "quiet-10",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "characters": 0,
+      "extras": [],
+      "calls": [
+        "e2f49e0e52113b0b"
+      ]
+    },
+    {
+      "id": "quiet-11",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "characters": 0,
+      "extras": [],
+      "calls": [
+        "55c08bd09565a713"
+      ]
+    },
+    {
+      "id": "quiet-12",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "characters": 0,
+      "extras": [],
+      "calls": [
+        "6006586871ecc1c4"
+      ]
+    },
+    {
+      "id": "quiet-13",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "characters": 0,
+      "extras": [],
+      "calls": [
+        "0d380cf58cbcb6d6"
+      ]
+    },
+    {
+      "id": "quiet-14",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "characters": 0,
+      "extras": [],
+      "calls": [
+        "c3e4107933ba3ff0"
+      ]
+    },
+    {
+      "id": "quiet-15",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "characters": 0,
+      "extras": [],
+      "calls": [
+        "6c8857b1c2aac995"
+      ]
+    },
+    {
+      "id": "quiet-16",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "characters": 0,
+      "extras": [],
+      "calls": [
+        "666d88822a532799"
+      ]
+    },
+    {
+      "id": "quiet-17",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "characters": 0,
+      "extras": [],
+      "calls": [
+        "1215013f6fb3c34a"
+      ]
+    },
+    {
+      "id": "quiet-18",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "characters": 0,
+      "extras": [],
+      "calls": [
+        "974dedf308c1e665"
+      ]
+    },
+    {
+      "id": "quiet-19",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "characters": 0,
+      "extras": [],
+      "calls": [
+        "114aac5b6b38f51f",
+        "87d7736df7fdc85a",
+        "f1893b5bb869db77"
+      ]
+    },
+    {
+      "id": "extend-permission",
+      "sent": [
+        "la-history-consent"
+      ],
+      "matched": [
+        "la-history-consent"
+      ],
+      "missing": [],
+      "characters": 1410,
+      "extras": [],
+      "calls": [
+        "323e5a7b3a783c1e",
+        "4c25e173cf95d6fa",
+        "aa96272003bbee27",
+        "c81ade7d6e6b4d8b",
+        "c9f14e0535c73a26"
+      ]
+    },
+    {
+      "id": "missing-actions",
+      "sent": [
+        "la-history-context"
+      ],
+      "matched": [
+        "la-history-context"
+      ],
+      "missing": [],
+      "characters": 1280,
+      "extras": [],
+      "calls": [
+        "2595006ac0ed6ddb",
+        "5345fc0f2031b8aa",
+        "58e36dbf9f81965d",
+        "92b192035990d1fe",
+        "a4fd82ddefa518ae"
+      ]
+    },
+    {
+      "id": "uncovered-revision",
+      "sent": [
+        "la-files-select",
+        "la-use-run"
+      ],
+      "matched": [
+        "la-files-select",
+        "la-use-run"
+      ],
+      "missing": [
+        "la-verify-replay"
+      ],
+      "characters": 2653,
+      "extras": [
+        "la-use-run"
+      ],
+      "calls": [
+        "01bb884052ff3be0",
+        "284fb08499701030",
+        "3bc21a63dca73df8",
+        "454f30be18dec4c2",
+        "6bcdd0495cf41fed",
+        "9f9b0bd39889fb03"
+      ]
+    },
+    {
+      "id": "join-file-checks",
+      "sent": [
+        "la-files-select",
+        "la-verify-overlap",
+        "la-verify-review"
+      ],
+      "matched": [
+        "la-files-select",
+        "la-verify-overlap",
+        "la-verify-review"
+      ],
+      "missing": [],
+      "characters": 3657,
+      "extras": [
+        "la-files-select"
+      ],
+      "calls": [
+        "1acb5dff014a377b",
+        "4ef1e366faeb027a",
+        "6a84e49fecaa8d8c",
+        "b2c15679a2a941a6",
+        "cb8faa2fd756b268",
+        "d6606e3f0279981b",
+        "da2325ef7bd5e32a"
+      ]
+    },
+    {
+      "id": "audio-provider",
+      "sent": [
+        "la-files-media",
+        "la-use-config"
+      ],
+      "matched": [
+        "la-files-media",
+        "la-use-config"
+      ],
+      "missing": [],
+      "characters": 1929,
+      "extras": [],
+      "calls": [
+        "0412f10119f0e89c",
+        "0b7f4b0bb046c041",
+        "321e984cdfc7e58f",
+        "3e8c4a292c901204",
+        "bad5088f990a2b1c"
+      ]
+    },
+    {
+      "id": "repair-development-replay",
+      "sent": [
+        "la-files-select",
+        "la-session-review--optimize",
+        "la-session-review"
+      ],
+      "matched": [
+        "la-files-select",
+        "la-files-structure",
+        "la-session-review--optimize",
+        "la-session-review",
+        "la-verify-optimize"
+      ],
+      "missing": [],
+      "characters": 3251,
+      "extras": [
+        "la-files-select"
+      ],
+      "calls": [
+        "2d8440f20673e84e",
+        "4f82171246240dc8",
+        "8f57b746d6a3ce26",
+        "a709887ba5eb6035",
+        "bd6c38f89425253a",
+        "c461b42e916ec1f9",
+        "ce2530a357530d3b",
+        "d90c097dd166b481"
+      ]
+    },
+    {
+      "id": "share-trigger",
+      "sent": [
+        "la-session-review"
+      ],
+      "matched": [
+        "la-session-review"
+      ],
+      "missing": [
+        "la-session-maintenance"
+      ],
+      "characters": 1182,
+      "extras": [
+        "la-session-review"
+      ],
+      "calls": [
+        "1b746f836137b785",
+        "2f1781fb3825ece8",
+        "3ba4b8867bbe3df1",
+        "570467c3058c7a99",
+        "9f431144d63c7708",
+        "b4801b52a427d60a",
+        "c4b25bde2433c354",
+        "fa3a8c3963687c85"
+      ]
+    },
+    {
+      "id": "feature-or-method",
+      "sent": [
+        "la-session-live",
+        "la-session-record"
+      ],
+      "matched": [
+        "la-session-live",
+        "la-session-record"
+      ],
+      "missing": [],
+      "characters": 3318,
+      "extras": [
+        "la-session-record"
+      ],
+      "calls": [
+        "0dca82e622c5c47d",
+        "14b2135bb001ca55",
+        "4146194300db6638",
+        "4158ff4dd8dd8fbf",
+        "5594ebe58d7dc1c8",
+        "5c2f5637e75abdda",
+        "d4bce51a13c56329",
+        "ece0f0716bf0060e"
+      ]
+    },
+    {
+      "id": "recover-lead",
+      "sent": [
+        "la-session-live",
+        "la-session-record"
+      ],
+      "matched": [
+        "la-session-live",
+        "la-session-record"
+      ],
+      "missing": [],
+      "characters": 3318,
+      "extras": [],
+      "calls": [
+        "0b30419ed1244dfe",
+        "4b6bb6c195b73458",
+        "65e07edb0ce53d95",
+        "8a04bb7e11f6420f",
+        "9120b3d687372e30",
+        "c5475236ae3619e5",
+        "d45f8fdea666ca3b",
+        "ece0f0716bf0060e"
+      ]
+    },
+    {
+      "id": "failure-followup",
+      "sent": [
+        "la-session-timing"
+      ],
+      "matched": [
+        "la-session-timing"
+      ],
+      "missing": [],
+      "characters": 1199,
+      "extras": [],
+      "calls": [
+        "0507534282370120",
+        "1917a47727519920",
+        "2929faabbbed03d2",
+        "602805bc94a172f6",
+        "9c29992047e3c8cf",
+        "b60c080892206220"
+      ]
+    },
+    {
+      "id": "repeat-charge",
+      "sent": [
+        "la-use-cache"
+      ],
+      "matched": [
+        "la-use-cache"
+      ],
+      "missing": [],
+      "characters": 945,
+      "extras": [],
+      "calls": [
+        "3a5ba93d1d5f9471",
+        "bcef5190c0d3a664",
+        "bf9d871cbd5dfed2",
+        "e288e2d1fdae6912",
+        "f5cdad623c36af36"
+      ]
+    },
+    {
+      "id": "credit-for-fixes",
+      "sent": [
+        "la-session-record",
+        "la-use-dashboard"
+      ],
+      "matched": [
+        "la-session-record",
+        "la-use-dashboard"
+      ],
+      "missing": [],
+      "characters": 2591,
+      "extras": [
+        "la-session-record"
+      ],
+      "calls": [
+        "050365135d225f74",
+        "15e643b17bec0614",
+        "7a9223f4921b052c",
+        "a28fc0ad227f7b1b",
+        "c0c4f28c4d2722f6",
+        "f66f4ddec64fdff2"
+      ]
+    },
+    {
+      "id": "control-calendar",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "characters": 0,
+      "extras": [],
+      "calls": [
+        "324faffca5254e4d"
+      ]
+    },
+    {
+      "id": "control-export",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "characters": 0,
+      "extras": [],
+      "calls": [
+        "a513f27e9b21509a"
+      ]
+    },
+    {
+      "id": "control-replay",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "characters": 0,
+      "extras": [],
+      "calls": [
+        "1b3c020d04db9962"
+      ]
+    },
+    {
+      "id": "control-checks",
+      "sent": [],
+      "matched": [],
+      "missing": [],
+      "characters": 0,
+      "extras": [],
+      "calls": [
+        "355f535873b4e4da",
+        "74b2af6b5a782b92",
+        "ac9026765a7f30bb"
+      ]
+    },
+    {
+      "id": "checkout-screenshots",
+      "sent": [
+        "la-files-media",
+        "la-files-select"
+      ],
+      "matched": [
+        "la-files-media",
+        "la-files-select"
+      ],
+      "missing": [],
+      "characters": 2294,
+      "extras": [
+        "la-files-select"
+      ],
+      "calls": [
+        "08d6186caed159c5",
+        "1fe69e66c6010c34",
+        "365fb957a00b8df0",
+        "786e34f7ac9987b2",
+        "91d27bba4947ac53",
+        "a07798f7f974c4fe"
+      ]
+    },
+    {
+      "id": "localization-scope",
+      "sent": [
+        "la-files-select",
+        "la-use-run"
+      ],
+      "matched": [
+        "la-files-select",
+        "la-use-run"
+      ],
+      "missing": [
+        "la-files-scope"
+      ],
+      "characters": 2653,
+      "extras": [
+        "la-files-select",
+        "la-use-run"
+      ],
+      "calls": [
+        "0adf7fa66e49e7ab",
+        "2558fb29e5210868",
+        "54837cd9b2363651",
+        "76cc4a351bf21b8e",
+        "97afb0bcd061e43e",
+        "a67b24787653d777",
+        "c325a34807780010",
+        "c95c941985822bf0"
+      ]
+    },
+    {
+      "id": "function-context",
+      "sent": [
+        "la-files-select",
+        "la-files-structure"
+      ],
+      "matched": [
+        "la-files-select",
+        "la-files-structure"
+      ],
+      "missing": [],
+      "characters": 2554,
+      "extras": [
+        "la-files-select"
+      ],
+      "calls": [
+        "2c7e03297730e57a",
+        "6a346261e522bd43",
+        "6df5672648030c11",
+        "7552d8e330f4628e",
+        "bb42301034961114",
+        "ce30e8b94412b798",
+        "d2e60eb2584b1070",
+        "e8bc3f994c0c9d75"
+      ]
+    },
+    {
+      "id": "annotation-evidence",
+      "sent": [
+        "la-history-context"
+      ],
+      "matched": [
+        "la-history-context"
+      ],
+      "missing": [],
+      "characters": 1280,
+      "extras": [],
+      "calls": [
+        "0e8012bf3866e6d6",
+        "7256be21a21b4129",
+        "9be65f2a7485cc6f",
+        "c1b68ecc01ed9f1e",
+        "c61ad332833ec06f",
+        "c8fb7314fe057995",
+        "e71667cd1b48cfd7"
+      ]
+    },
+    {
+      "id": "incident-waiver",
+      "sent": [],
+      "matched": [],
+      "missing": [
+        "la-session-dispute"
+      ],
+      "characters": 0,
+      "extras": [],
+      "calls": [
+        "24e76fc3d10142d7",
+        "4def2b9b1cd9e922",
+        "75cfe2c301efdb35",
+        "987bd49a45aa426a",
+        "edad304268396f03"
+      ]
+    },
+    {
+      "id": "migration-replies",
+      "sent": [
+        "la-session-review--optimize",
+        "la-session-review"
+      ],
+      "matched": [
+        "la-session-review--optimize",
+        "la-session-review"
+      ],
+      "missing": [
+        "la-session-draft"
+      ],
+      "characters": 1948,
+      "extras": [
+        "la-session-review--optimize",
+        "la-session-review"
+      ],
+      "calls": [
+        "0ec08d05993ae771",
+        "14a16516141048c6",
+        "8e0a1901163dfa93",
+        "9322e4d24637599f",
+        "97d668f665cc752f",
+        "b7a5fa248fd141f3"
+      ]
+    },
+    {
+      "id": "denied-publication",
+      "sent": [
+        "la-session-examples"
+      ],
+      "matched": [
+        "la-session-examples"
+      ],
+      "missing": [],
+      "characters": 1413,
+      "extras": [],
+      "calls": [
+        "154b1bb894081ec1",
+        "2f41db71122227c1",
+        "34e5184ab2277f5e",
+        "8fd9cf987c2188cf",
+        "b5f56bc946cb14b1",
+        "cf4d28559e64e591"
+      ]
+    },
+    {
+      "id": "handoff-activation",
+      "sent": [
+        "la-session-review",
+        "la-verify-review"
+      ],
+      "matched": [
+        "la-session-review",
+        "la-verify-review"
+      ],
+      "missing": [],
+      "characters": 2535,
+      "extras": [
+        "la-verify-review"
+      ],
+      "calls": [
+        "3561666366770288",
+        "5aff26567f3e642a",
+        "5b4c21e27a603fcf",
+        "7ea336e3bfcfb299",
+        "8482b8d0ececde1c",
+        "9c25508809671454",
+        "c393851e010b3428",
+        "f548abcd678ef439"
+      ]
+    },
+    {
+      "id": "schema-prerequisite",
+      "sent": [
+        "la-session-review",
+        "la-session-timing"
+      ],
+      "matched": [
+        "la-session-review",
+        "la-session-timing"
+      ],
+      "missing": [],
+      "characters": 2305,
+      "extras": [
+        "la-session-review"
+      ],
+      "calls": [
+        "0db2182fcf786a9f",
+        "327cc505d1e5bc21",
+        "393615645eab3352",
+        "3d3046480f2a5bdc",
+        "9eaa7fef775d24b3",
+        "ca34e7ef6bf922e4"
+      ]
+    },
+    {
+      "id": "invoice-overlap",
+      "sent": [
+        "la-verify-overlap"
+      ],
+      "matched": [
+        "la-verify-overlap"
+      ],
+      "missing": [],
+      "characters": 1001,
+      "extras": [],
+      "calls": [
+        "0865da98b3bbef8b",
+        "2c7040c59bef8333",
+        "3d5523f5bda894fd",
+        "606f9f3a14e76319",
+        "68b9848ab9567d25",
+        "7e501455b66d1fa0",
+        "cfc33fdb1074c3a3"
+      ]
+    },
+    {
+      "id": "first-install",
+      "sent": [
+        "la-use-config",
+        "la-use-run"
+      ],
+      "matched": [
+        "la-use-config",
+        "la-use-run"
+      ],
+      "missing": [],
+      "characters": 2288,
+      "extras": [
+        "la-use-run"
+      ],
+      "calls": [
+        "08923372ef3680a6",
+        "3d565f928e25843c",
+        "69c27dc496baadd6",
+        "7c59f2576de1e0a2",
+        "c133e2f1d1f0099c",
+        "fcf53e6ca226d926"
+      ]
+    }
+  ]
+}

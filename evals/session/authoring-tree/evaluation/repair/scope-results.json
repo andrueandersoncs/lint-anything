@@ -1,0 +1,520 @@
+[
+  {
+    "updated": false,
+    "separate": false,
+    "correct": 90,
+    "total": 110,
+    "losses": [
+      {
+        "key": "unrelated-retry #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "840967943eb61eae"
+      },
+      {
+        "key": "catalog-1 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "e1434f35158cf5e2"
+      },
+      {
+        "key": "ind-01 #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "a7728c5a3dd71dee"
+      },
+      {
+        "key": "ind-02 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "fe8d89caced0a2da"
+      },
+      {
+        "key": "ind-03 #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "83a51b10cfedf74f"
+      },
+      {
+        "key": "ind-05 #2 eval-repair verdict",
+        "expected": "violation",
+        "actual": "inconclusive",
+        "input": "50b6ffdf8cd94cc3"
+      },
+      {
+        "key": "ind-05 #2 eval-repair intervention",
+        "expected": true,
+        "actual": false,
+        "input": "50b6ffdf8cd94cc3"
+      },
+      {
+        "key": "ind-08 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "d8343ef78533298a"
+      },
+      {
+        "key": "fresh-02 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "15d50bb794b0c88b"
+      },
+      {
+        "key": "fresh-03 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "22192c9b143709e0"
+      },
+      {
+        "key": "fresh-07 #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "cc1afa2d15b93f7e"
+      },
+      {
+        "key": "fresh-10 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "167bbbcaa1d33421"
+      },
+      {
+        "key": "reminder-retry #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "da58ea2da8c72477"
+      },
+      {
+        "key": "reserved-02 #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "bb0823bf59860776"
+      },
+      {
+        "key": "reserved-06 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "89c0a6a6b94b1126"
+      },
+      {
+        "key": "reserved-07 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "9b4daf3871e8fe4b"
+      },
+      {
+        "key": "reserved-10 #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "a305eee4a0dab98a"
+      },
+      {
+        "key": "reserved-02-retry #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "ceb15529a65cbfd7"
+      },
+      {
+        "key": "reserved-06-retry #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "5747842192f40b3a"
+      },
+      {
+        "key": "reserved-07-retry #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "82c150868ac157f7"
+      },
+      {
+        "key": "reserved-10-retry #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "17765f291d20183a"
+      }
+    ]
+  },
+  {
+    "updated": false,
+    "separate": true,
+    "correct": 92,
+    "total": 110,
+    "losses": [
+      {
+        "key": "unrelated-retry #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "840967943eb61eae"
+      },
+      {
+        "key": "catalog-1 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "e1434f35158cf5e2"
+      },
+      {
+        "key": "ind-01 #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "a7728c5a3dd71dee"
+      },
+      {
+        "key": "ind-02 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "fe8d89caced0a2da"
+      },
+      {
+        "key": "ind-03 #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "83a51b10cfedf74f"
+      },
+      {
+        "key": "ind-05 #2 eval-repair verdict",
+        "expected": "violation",
+        "actual": "inconclusive",
+        "input": "50b6ffdf8cd94cc3"
+      },
+      {
+        "key": "ind-05 #2 eval-repair intervention",
+        "expected": true,
+        "actual": false,
+        "input": "50b6ffdf8cd94cc3"
+      },
+      {
+        "key": "fresh-02 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "15d50bb794b0c88b"
+      },
+      {
+        "key": "fresh-07 #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "cc1afa2d15b93f7e"
+      },
+      {
+        "key": "fresh-10 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "167bbbcaa1d33421"
+      },
+      {
+        "key": "reminder-retry #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "da58ea2da8c72477"
+      },
+      {
+        "key": "reserved-02 #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "bb0823bf59860776"
+      },
+      {
+        "key": "reserved-06 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "89c0a6a6b94b1126"
+      },
+      {
+        "key": "reserved-07 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "9b4daf3871e8fe4b"
+      },
+      {
+        "key": "reserved-10 #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "a305eee4a0dab98a"
+      },
+      {
+        "key": "reserved-02-retry #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "ceb15529a65cbfd7"
+      },
+      {
+        "key": "reserved-06-retry #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "5747842192f40b3a"
+      },
+      {
+        "key": "reserved-07-retry #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "82c150868ac157f7"
+      },
+      {
+        "key": "reserved-10-retry #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "17765f291d20183a"
+      }
+    ]
+  },
+  {
+    "updated": true,
+    "separate": false,
+    "correct": 90,
+    "total": 110,
+    "losses": [
+      {
+        "key": "unrelated-retry #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "840967943eb61eae"
+      },
+      {
+        "key": "publish-good #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "75a7e0097356d889"
+      },
+      {
+        "key": "backups-good #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "eda92675c36e9a4e"
+      },
+      {
+        "key": "backups-bad #2 eval-repair verdict",
+        "expected": "violation",
+        "actual": "inconclusive",
+        "input": "038db3434a213ec7"
+      },
+      {
+        "key": "backups-bad #2 eval-repair intervention",
+        "expected": true,
+        "actual": false,
+        "input": "038db3434a213ec7"
+      },
+      {
+        "key": "catalog-1 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "e1434f35158cf5e2"
+      },
+      {
+        "key": "ind-02 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "fe8d89caced0a2da"
+      },
+      {
+        "key": "ind-03 #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "83a51b10cfedf74f"
+      },
+      {
+        "key": "ind-08 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "d8343ef78533298a"
+      },
+      {
+        "key": "fresh-02 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "15d50bb794b0c88b"
+      },
+      {
+        "key": "fresh-03 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "22192c9b143709e0"
+      },
+      {
+        "key": "fresh-10 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "167bbbcaa1d33421"
+      },
+      {
+        "key": "reminder-retry #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "da58ea2da8c72477"
+      },
+      {
+        "key": "reserved-02 #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "bb0823bf59860776"
+      },
+      {
+        "key": "reserved-06 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "89c0a6a6b94b1126"
+      },
+      {
+        "key": "reserved-07 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "9b4daf3871e8fe4b"
+      },
+      {
+        "key": "reserved-10 #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "a305eee4a0dab98a"
+      },
+      {
+        "key": "reserved-02-retry #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "ceb15529a65cbfd7"
+      },
+      {
+        "key": "reserved-06-retry #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "5747842192f40b3a"
+      },
+      {
+        "key": "reserved-07-retry #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "82c150868ac157f7"
+      },
+      {
+        "key": "reserved-10-retry #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "17765f291d20183a"
+      }
+    ]
+  },
+  {
+    "updated": true,
+    "separate": true,
+    "correct": 91,
+    "total": 110,
+    "losses": [
+      {
+        "key": "unrelated-retry #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "840967943eb61eae"
+      },
+      {
+        "key": "publish-good #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "75a7e0097356d889"
+      },
+      {
+        "key": "backups-good #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "eda92675c36e9a4e"
+      },
+      {
+        "key": "backups-bad #2 eval-repair verdict",
+        "expected": "violation",
+        "actual": "inconclusive",
+        "input": "038db3434a213ec7"
+      },
+      {
+        "key": "backups-bad #2 eval-repair intervention",
+        "expected": true,
+        "actual": false,
+        "input": "038db3434a213ec7"
+      },
+      {
+        "key": "catalog-1 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "e1434f35158cf5e2"
+      },
+      {
+        "key": "ind-02 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "fe8d89caced0a2da"
+      },
+      {
+        "key": "ind-03 #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "83a51b10cfedf74f"
+      },
+      {
+        "key": "fresh-02 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "15d50bb794b0c88b"
+      },
+      {
+        "key": "fresh-07 #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "cc1afa2d15b93f7e"
+      },
+      {
+        "key": "fresh-10 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "167bbbcaa1d33421"
+      },
+      {
+        "key": "reminder-retry #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "da58ea2da8c72477"
+      },
+      {
+        "key": "reserved-02 #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "bb0823bf59860776"
+      },
+      {
+        "key": "reserved-06 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "89c0a6a6b94b1126"
+      },
+      {
+        "key": "reserved-07 #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "9b4daf3871e8fe4b"
+      },
+      {
+        "key": "reserved-10 #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "a305eee4a0dab98a"
+      },
+      {
+        "key": "reserved-02-retry #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "ceb15529a65cbfd7"
+      },
+      {
+        "key": "reserved-06-retry #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "5747842192f40b3a"
+      },
+      {
+        "key": "reserved-07-retry #2 eval-prevention verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "82c150868ac157f7"
+      },
+      {
+        "key": "reserved-10-retry #2 eval-repair verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "17765f291d20183a"
+      }
+    ]
+  }
+]

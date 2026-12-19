@@ -12,11 +12,16 @@ import { actor, launch, skillBody } from "../recursive/native-observe.ts"
 import { replay } from "../release/native-replay.ts"
 import { corpus, install } from "./install.ts"
 
-const rules = await corpus()
+const confirm = Bun.argv[3] === "confirm"
+const revised = Bun.argv[3] === "next"
+const rules = confirm ? await (await import("./next/native-diagnosis-graph.ts")).preparation() :
+  revised ? await (await import("./next/revision.ts")).revision() : await corpus()
+const directory = confirm ? "progressive/next/confirm" : revised ? "progressive/next" : "progressive"
+if (live && !process.env.GEMINI_API_KEY) process.env.GEMINI_API_KEY = process.env.LINT_ANYTHING_API_KEY
 const schedule = shuffle(Object.keys(cases) as Task[]).flatMap((task, i) =>
   (i % 2 ? ["skill", "tree"] as const : ["tree", "skill"] as const).map(arm => ({ task, arm })))
-const file = Bun.file(here("progressive/native.json"))
-const ask = await recorded("progressive/native-scores")
+const file = Bun.file(here(directory+"/native.json"))
+const ask = await recorded(directory+"/native-scores")
 const fixtures = await Promise.all(["full/native-fixture.ts", "recursive/native-fixture.ts",
   "recursive/native-observe.ts", "recursive/native-protocol.md"].map(path => Bun.file(here(path)).text()))
 const digest = hash(JSON.stringify({ version, actor, model, url, rules, schedule, cases, skillBody, fixtures }))
@@ -43,7 +48,7 @@ for (const [i, { task, arm }] of schedule.entries()) {
     const client = await p.run([Bun.which("claude")!, "--version"])
     if (run.client && run.client !== client) throw Error("Client changed")
     run.client = client
-    const setup = await fixture(p, arm, task, install)
+    const setup = await fixture(p, arm, task, root => install(root, rules))
     if (arm === "tree" && !Bun.deepEquals(setup.rules, rules)) throw Error("Different graph")
     const target = hash(endpointTarget({ url: p.env.LINT_ANYTHING_ENDPOINT, model: p.env.LINT_ANYTHING_MODEL }).cacheKey)
     const result = await launch(p, task, arm, rules, setup.settings, setup.allowed)
@@ -81,4 +86,7 @@ function grade(r: Row) {
   return { task, arm, delivery, inspected, execution, answers, complete }
 }
 if (run.rows.length !== schedule.length) throw Error("Different session count")
-console.table(run.rows.map(grade))
+const grades = run.rows.map(grade)
+console.table(grades)
+if (confirm && grades.some(r => r.arm === "tree" && !r.complete))
+  throw Error("Automatic guidance failed the native confirmation")

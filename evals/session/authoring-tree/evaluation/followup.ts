@@ -1,6 +1,7 @@
 // Development only. The three wordings share the same previously seen cases.
 // This comparison leaves every rule in the working checkout untouched.
-import { loadRules, parseRule } from "../../../../session/rules.ts"
+import { archived as loadRules } from "./contrast/graph.ts"
+import { parseRule } from "../../../../session/rules.ts"
 import { exercise, report } from "../../regression/journeys.ts"
 import { model } from "../../incremental-plan.ts"
 import { recorded } from "../decision.ts"

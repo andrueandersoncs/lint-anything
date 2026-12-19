@@ -1,0 +1,3 @@
+# Quantitative losses
+
+Before fresh scores, fix the positive criterion to include quantitative losses. The second draft lost three previously correct verdicts in the 74-conversation regression corpus. Preserve that corpus, its 48 saved examples and all prior contrast observations as development data. Evaluate each revision against all original conversations and all previously collected contrast cases. Withhold the etching, sorter, lamp and metro cases until the third revision. Keep the original protocol, including no lost checks, no new peer misses and no comparison misses in either the earlier data or these 16 fresh reports. Report uncertainty even on a perfect score.

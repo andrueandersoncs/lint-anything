@@ -1,8 +1,8 @@
 import { Schema } from "effect"
 import { loadRules } from "../../../../session/rules.ts"
+import { review as recorded } from "./contrast/graph.ts"
 import { Suite, verifyTraces } from "../../../../session/learning-store.ts"
 import { replay, verifyFresh, type Suites } from "../../../../session/replay.ts"
-import { recorded } from "../decision.ts"
 import { baseline } from "./baseline.ts"
 import { claims, comparison } from "./journeys.ts"
 

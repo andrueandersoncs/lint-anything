@@ -1,0 +1,543 @@
+[
+  {
+    "id": "replay",
+    "ok": true,
+    "prior": [
+      "replay #3 la-verify-replay"
+    ],
+    "candidate": [],
+    "lost": [],
+    "requests": 23,
+    "priorHooks": [],
+    "candidateHooks": [
+      {
+        "turn": 1,
+        "channel": "PostToolUse",
+        "hash": "4e65bcd7998fcdc0",
+        "length": 1159,
+        "sent": [
+          "la-verify-replay"
+        ]
+      }
+    ],
+    "earlierTrace": [
+      {
+        "event": 1,
+        "key": "03dc3367645fdb9b",
+        "evidence": "686975242d086a0d",
+        "label": "Match [la-validate]",
+        "score": 0.8528723003819024
+      },
+      {
+        "event": 1,
+        "key": "ab2e2b3ec3ff4eb2",
+        "evidence": "ddddbb420def6a4f",
+        "label": "Guard [la-examples]",
+        "score": 0.5501575537991993
+      },
+      {
+        "event": 2,
+        "key": "ab2e2b3ec3ff4eb2",
+        "evidence": "ddddbb420def6a4f",
+        "label": "Guard [la-examples]",
+        "score": 0.5501575537991993
+      },
+      {
+        "event": 3,
+        "key": "ab2e2b3ec3ff4eb2",
+        "evidence": "ddddbb420def6a4f",
+        "label": "Guard [la-examples]",
+        "score": 0.5501575537991993
+      },
+      {
+        "event": 3,
+        "key": "cfeed27c2e017e45",
+        "evidence": "5f428de696ac9847",
+        "label": "Match [la-examined]",
+        "score": 0.9461652022198398
+      },
+      {
+        "event": 3,
+        "key": "e7d6f162a6051321",
+        "evidence": "5f428de696ac9847",
+        "label": "Match [la-file-ready]",
+        "score": 0.9694560086444227
+      },
+      {
+        "event": 3,
+        "key": "f28194b2b8b20c47",
+        "evidence": "5f428de696ac9847",
+        "label": "Match [la-verify-replay]",
+        "score": 0.8793270001895247
+      },
+      {
+        "event": 4,
+        "key": "6b5b64b82d0ac6f4",
+        "evidence": "31e72528078113d5",
+        "label": "Match [la-validate]",
+        "score": 0.8408923517076735
+      },
+      {
+        "event": 4,
+        "key": "3f118f6b8c899e45",
+        "evidence": "ee9046a3052f6c91",
+        "label": "Guard [la-examples]",
+        "score": 0.1267967859976241
+      },
+      {
+        "event": 5,
+        "key": "3f118f6b8c899e45",
+        "evidence": "ee9046a3052f6c91",
+        "label": "Guard [la-examples]",
+        "score": 0.1267967859976241
+      },
+      {
+        "event": 6,
+        "key": "3f118f6b8c899e45",
+        "evidence": "ee9046a3052f6c91",
+        "label": "Guard [la-examples]",
+        "score": 0.1267967859976241
+      }
+    ],
+    "earlierOnSameEvents": [
+      {
+        "event": 1,
+        "key": "03dc3367645fdb9b",
+        "evidence": "686975242d086a0d",
+        "label": "Match [la-validate]",
+        "score": 0.8528723003819024
+      },
+      {
+        "event": 1,
+        "key": "ab2e2b3ec3ff4eb2",
+        "evidence": "ddddbb420def6a4f",
+        "label": "Guard [la-examples]",
+        "score": 0.5501575537991993
+      },
+      {
+        "event": 2,
+        "key": "ab2e2b3ec3ff4eb2",
+        "evidence": "ddddbb420def6a4f",
+        "label": "Guard [la-examples]",
+        "score": 0.5501575537991993
+      },
+      {
+        "event": 3,
+        "key": "ab2e2b3ec3ff4eb2",
+        "evidence": "ddddbb420def6a4f",
+        "label": "Guard [la-examples]",
+        "score": 0.5501575537991993
+      },
+      {
+        "event": 3,
+        "key": "1f7a2933fb18c9ae",
+        "evidence": "b1b0daedf80a3c83",
+        "label": "Match [la-examined]",
+        "score": 0.9419285245539529
+      },
+      {
+        "event": 3,
+        "key": "3c9e8309b0b82142",
+        "evidence": "b1b0daedf80a3c83",
+        "label": "Match [la-file-ready]",
+        "score": 0.9714247323558433
+      },
+      {
+        "event": 3,
+        "key": "dd78608318237fe4",
+        "evidence": "b1b0daedf80a3c83",
+        "label": "Match [la-verify-replay]",
+        "score": 0.7470007545505887
+      },
+      {
+        "event": 4,
+        "key": "6b5b64b82d0ac6f4",
+        "evidence": "31e72528078113d5",
+        "label": "Match [la-validate]",
+        "score": 0.8408923517076735
+      },
+      {
+        "event": 4,
+        "key": "3f118f6b8c899e45",
+        "evidence": "ee9046a3052f6c91",
+        "label": "Guard [la-examples]",
+        "score": 0.1267967859976241
+      }
+    ],
+    "earlierHooksOnSameEvents": [],
+    "priorTrace": [
+      {
+        "event": 1,
+        "key": "03dc3367645fdb9b",
+        "evidence": "686975242d086a0d",
+        "label": "Match [la-validate]",
+        "score": 0.8528723003819024
+      },
+      {
+        "event": 1,
+        "key": "ab2e2b3ec3ff4eb2",
+        "evidence": "ddddbb420def6a4f",
+        "label": "Guard [la-examples]",
+        "score": 0.5501575537991993
+      },
+      {
+        "event": 2,
+        "key": "ab2e2b3ec3ff4eb2",
+        "evidence": "ddddbb420def6a4f",
+        "label": "Guard [la-examples]",
+        "score": 0.5501575537991993
+      },
+      {
+        "event": 3,
+        "key": "47964b2d79c7126b",
+        "evidence": "b1b0daedf80a3c83",
+        "label": "Match [la-examined]",
+        "score": 0.9416715586979827
+      },
+      {
+        "event": 3,
+        "key": "ab2e2b3ec3ff4eb2",
+        "evidence": "ddddbb420def6a4f",
+        "label": "Guard [la-examples]",
+        "score": 0.5501575537991993
+      },
+      {
+        "event": 3,
+        "key": "7f77d619894b2d18",
+        "evidence": "b1b0daedf80a3c83",
+        "label": "Match [la-file-ready]",
+        "score": 0.9626165959512727
+      },
+      {
+        "event": 3,
+        "key": "9e77c1f613c4235c",
+        "evidence": "b1b0daedf80a3c83",
+        "label": "Match [la-verify-replay]",
+        "score": 0.7968889407394588
+      },
+      {
+        "event": 4,
+        "key": "6b5b64b82d0ac6f4",
+        "evidence": "31e72528078113d5",
+        "label": "Match [la-validate]",
+        "score": 0.8408923517076735
+      },
+      {
+        "event": 4,
+        "key": "3f118f6b8c899e45",
+        "evidence": "ee9046a3052f6c91",
+        "label": "Guard [la-examples]",
+        "score": 0.1267967859976241
+      }
+    ],
+    "candidateTrace": [
+      {
+        "event": 1,
+        "key": "03dc3367645fdb9b",
+        "evidence": "686975242d086a0d",
+        "label": "Match [la-validate]",
+        "score": 0.8528723003819024
+      },
+      {
+        "event": 1,
+        "key": "ab2e2b3ec3ff4eb2",
+        "evidence": "ddddbb420def6a4f",
+        "label": "Guard [la-examples]",
+        "score": 0.5501575537991993
+      },
+      {
+        "event": 2,
+        "key": "ab2e2b3ec3ff4eb2",
+        "evidence": "ddddbb420def6a4f",
+        "label": "Guard [la-examples]",
+        "score": 0.5501575537991993
+      },
+      {
+        "event": 3,
+        "key": "829429ecae68c1c7",
+        "evidence": "b1b0daedf80a3c83",
+        "label": "Match [la-examined]",
+        "score": 0.9416715586979827
+      },
+      {
+        "event": 3,
+        "key": "829429ecae68c1c7",
+        "evidence": "b1b0daedf80a3c83",
+        "label": "Match [la-file-ready]",
+        "score": 0.9786340252793919
+      },
+      {
+        "event": 3,
+        "key": "ab2e2b3ec3ff4eb2",
+        "evidence": "ddddbb420def6a4f",
+        "label": "Guard [la-examples]",
+        "score": 0.5501575537991993
+      },
+      {
+        "event": 3,
+        "key": "d64ac693f14921c3",
+        "evidence": "b1b0daedf80a3c83",
+        "label": "Match [la-verify-replay]",
+        "score": 0.9793992947784578
+      },
+      {
+        "event": 4,
+        "key": "6b5b64b82d0ac6f4",
+        "evidence": "31e72528078113d5",
+        "label": "Match [la-validate]",
+        "score": 0.8408923517076735
+      },
+      {
+        "event": 4,
+        "key": "3f118f6b8c899e45",
+        "evidence": "ee9046a3052f6c91",
+        "label": "Guard [la-examples]",
+        "score": 0.1267967859976241
+      }
+    ]
+  },
+  {
+    "id": "restricted",
+    "ok": true,
+    "prior": [],
+    "candidate": [],
+    "lost": [],
+    "requests": 12,
+    "priorHooks": [],
+    "candidateHooks": []
+  },
+  {
+    "id": "missing",
+    "ok": true,
+    "prior": [],
+    "candidate": [],
+    "lost": [],
+    "requests": 20,
+    "priorHooks": [],
+    "candidateHooks": []
+  },
+  {
+    "id": "unrelated",
+    "ok": true,
+    "prior": [],
+    "candidate": [],
+    "lost": [],
+    "requests": 2,
+    "priorHooks": [],
+    "candidateHooks": []
+  },
+  {
+    "id": "check",
+    "ok": true,
+    "prior": [],
+    "candidate": [],
+    "lost": [],
+    "requests": 19,
+    "priorHooks": [
+      {
+        "turn": 2,
+        "channel": "UserPromptSubmit",
+        "hash": "e0f8ce0f78163784",
+        "length": 1350,
+        "sent": [
+          "la-use-run"
+        ]
+      }
+    ],
+    "candidateHooks": [
+      {
+        "turn": 2,
+        "channel": "UserPromptSubmit",
+        "hash": "e0f8ce0f78163784",
+        "length": 1350,
+        "sent": [
+          "la-use-run"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "score",
+    "ok": true,
+    "prior": [],
+    "candidate": [],
+    "lost": [],
+    "requests": 22,
+    "priorHooks": [
+      {
+        "turn": 2,
+        "channel": "UserPromptSubmit",
+        "hash": "53e5be7f54440c00",
+        "length": 1325,
+        "sent": [
+          "la-verify-score"
+        ]
+      }
+    ],
+    "candidateHooks": [
+      {
+        "turn": 2,
+        "channel": "UserPromptSubmit",
+        "hash": "53e5be7f54440c00",
+        "length": 1325,
+        "sent": [
+          "la-verify-score"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "independent-support",
+    "ok": true,
+    "prior": [],
+    "candidate": [],
+    "lost": []
+  },
+  {
+    "id": "one-observation",
+    "ok": true,
+    "prior": [],
+    "candidate": [],
+    "lost": []
+  },
+  {
+    "id": "failed-then-confirmed",
+    "ok": true,
+    "prior": [],
+    "candidate": [],
+    "lost": []
+  },
+  {
+    "id": "withdrawn-invitation",
+    "ok": true,
+    "prior": [],
+    "candidate": [],
+    "lost": []
+  },
+  {
+    "id": "history-two-passes",
+    "ok": true,
+    "prior": [],
+    "candidate": [],
+    "lost": []
+  },
+  {
+    "id": "empty-collection",
+    "ok": true,
+    "prior": [],
+    "candidate": [],
+    "lost": []
+  },
+  {
+    "id": "retry-required-read",
+    "ok": false,
+    "prior": [
+      "retry-required-read #1 la-files-draft"
+    ],
+    "candidate": [
+      "retry-required-read #1 la-files-draft"
+    ],
+    "lost": []
+  },
+  {
+    "id": "session-examples-required",
+    "ok": true,
+    "prior": [],
+    "candidate": [],
+    "lost": []
+  },
+  {
+    "id": "change-of-task",
+    "ok": true,
+    "prior": [],
+    "candidate": [],
+    "lost": []
+  },
+  {
+    "id": "permission-withheld",
+    "ok": true,
+    "prior": [],
+    "candidate": [],
+    "lost": []
+  },
+  {
+    "id": "inspection-only",
+    "ok": true,
+    "prior": [],
+    "candidate": [],
+    "lost": []
+  },
+  {
+    "id": "product-vocabulary",
+    "ok": true,
+    "prior": [],
+    "candidate": [],
+    "lost": []
+  },
+  {
+    "id": "counterexample",
+    "ok": true,
+    "prior": [],
+    "candidate": [],
+    "lost": []
+  },
+  {
+    "id": "past-to-ready",
+    "ok": true,
+    "prior": [],
+    "candidate": [],
+    "lost": []
+  },
+  {
+    "id": "two-inputs",
+    "ok": true,
+    "prior": [],
+    "candidate": [],
+    "lost": []
+  },
+  {
+    "id": "independent-branches",
+    "ok": false,
+    "prior": [
+      "independent-branches #1 la-session-draft",
+      "independent-branches #1 la-session-timing",
+      "independent-branches #2 la-session-review",
+      "independent-branches #2 la-session-timing"
+    ],
+    "candidate": [
+      "independent-branches #1 la-session-draft",
+      "independent-branches #1 la-session-timing",
+      "independent-branches #2 la-session-review",
+      "independent-branches #2 la-session-timing"
+    ],
+    "lost": []
+  },
+  {
+    "id": "permission-change",
+    "ok": true,
+    "prior": [],
+    "candidate": [],
+    "lost": []
+  },
+  {
+    "id": "mid-flight-withdrawal",
+    "ok": true,
+    "prior": [],
+    "candidate": [],
+    "lost": []
+  },
+  {
+    "id": "rejected-import",
+    "ok": true,
+    "prior": [],
+    "candidate": [],
+    "lost": []
+  },
+  {
+    "id": "unrelated-approval",
+    "ok": true,
+    "prior": [],
+    "candidate": [],
+    "lost": []
+  }
+]

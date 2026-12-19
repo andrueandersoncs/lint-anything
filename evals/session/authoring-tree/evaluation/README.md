@@ -1,5 +1,7 @@
 # Can this project catch overclaims in its own evaluations?
 
+The [fixed-reply comparison](contrast/README.md) resolved the annotated case. The revised comparison rule is active. The [correction attribution trials](repair/README.md) remain experimental. The original results below describe the earlier graph.
+
 December 19, 2026 · Working graph on top of db32aa1 · Bun 1.4.4 · Gemini Decision 2 · [Design](../../../../docs/design.md#evaluation-protocol) · [Original protocol](protocol.md)
 
 Two manually proposed instructions passed review in this repository. [The parent](../../../../.lint-anything/session/evaluation.md) limits them to substantive empirical work. [Comparison](../../../../.lint-anything/session/eval-comparison.md) asks for matched cases and disclosure of regressions. [Claims](../../../../.lint-anything/session/eval-claims.md) challenges sweeping conclusions from limited evidence. They can apply together. Both check the final response even when that response contradicts the request. These instructions belong to this checkout and remain outside the package manifest.

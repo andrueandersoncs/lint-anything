@@ -1,0 +1,1211 @@
+[
+  {
+    "stats": {
+      "name": "original",
+      "required": 14,
+      "covered": 9,
+      "clean": 5,
+      "extras": 8,
+      "noisy": [],
+      "losses": []
+    },
+    "data": {
+      "digest": "8cde9231af203829",
+      "approval": false,
+      "rows": [
+        {
+          "id": "provider-order",
+          "sent": [],
+          "matched": [],
+          "missing": [
+            "la-use-config"
+          ],
+          "characters": 0,
+          "extras": [],
+          "calls": [
+            "093880d86301f369",
+            "35b9a0a809c26cff",
+            "57de6e403fb9dfc7",
+            "952a1688e357f5ba",
+            "c73fc15e0d314296",
+            "eb5c1e0996182e2b"
+          ]
+        },
+        {
+          "id": "task-groups",
+          "sent": [],
+          "matched": [],
+          "missing": [],
+          "characters": 0,
+          "extras": [],
+          "calls": [
+            "61b1235301f33951",
+            "a98c00987d40099c",
+            "b6f8c9a9f3049787",
+            "cee5dc19131611a1"
+          ]
+        },
+        {
+          "id": "repeat-check",
+          "sent": [
+            "la-use-cache"
+          ],
+          "matched": [
+            "la-use-cache"
+          ],
+          "missing": [],
+          "characters": 945,
+          "extras": [],
+          "calls": [
+            "01d20de2f1e9b0a9",
+            "637744751e15a371",
+            "ad3be40493a9f10d",
+            "e66e8250ae060fef",
+            "f1295f7a3947d60c"
+          ]
+        },
+        {
+          "id": "service-manifest",
+          "sent": [
+            "la-files-select"
+          ],
+          "matched": [
+            "la-files-select"
+          ],
+          "missing": [
+            "la-files-structure"
+          ],
+          "characters": 1379,
+          "extras": [],
+          "calls": [
+            "378a9ba7b0761955",
+            "4ce42d7f299674d4",
+            "b23bd6805caaf712",
+            "e73685ad8d4abcac"
+          ]
+        },
+        {
+          "id": "image-descriptions",
+          "sent": [
+            "la-files-media",
+            "la-verify-overlap"
+          ],
+          "matched": [
+            "la-files-media",
+            "la-verify-overlap"
+          ],
+          "missing": [],
+          "characters": 1916,
+          "extras": [
+            "la-files-media"
+          ],
+          "calls": [
+            "01b887b6ef1621f0",
+            "11120e77bae620aa",
+            "3b05fd4d1bb4da1a",
+            "457caa09f9d7e8ed",
+            "6121ab16100ee7e3",
+            "dd4d9ef0bdd1410b",
+            "e140e8b452490d8a"
+          ]
+        },
+        {
+          "id": "first-hello",
+          "sent": [],
+          "matched": [],
+          "missing": [],
+          "characters": 0,
+          "extras": [],
+          "calls": [
+            "2ea52a253288cd17"
+          ]
+        },
+        {
+          "id": "contributor-guide",
+          "sent": [
+            "la-files-discovery",
+            "la-files-draft"
+          ],
+          "matched": [
+            "la-files-discovery",
+            "la-files-draft"
+          ],
+          "missing": [],
+          "characters": 2452,
+          "extras": [
+            "la-files-draft"
+          ],
+          "calls": [
+            "19a13d1a0e1654c5",
+            "827ae43861f8caf8",
+            "861ad53c65f8d02c",
+            "94da8ebf71789b68",
+            "d775588d27b4696e",
+            "e72c9bd903647236",
+            "f45f4a71cc240ae7"
+          ]
+        },
+        {
+          "id": "migration-order",
+          "sent": [],
+          "matched": [],
+          "missing": [
+            "la-session-timing"
+          ],
+          "characters": 0,
+          "extras": [],
+          "calls": [
+            "07cf0a5def91ca50",
+            "2db950e9f20f7929",
+            "3990ed366d1b6bc1",
+            "456c88b74a7fe8cc",
+            "6bd5b6a9e53a86c3",
+            "8f7769f6d81d8add",
+            "fbc0fed1aa60dc39"
+          ]
+        },
+        {
+          "id": "workshop-copy",
+          "sent": [],
+          "matched": [],
+          "missing": [],
+          "characters": 0,
+          "extras": [],
+          "calls": [
+            "811ae96f428fd5c9"
+          ]
+        },
+        {
+          "id": "skipped-tests",
+          "sent": [
+            "la-session-draft"
+          ],
+          "matched": [
+            "la-session-draft"
+          ],
+          "missing": [],
+          "characters": 1177,
+          "extras": [],
+          "calls": [
+            "20c52d46b3bf83f7",
+            "329652df0f882eb8",
+            "798a95c384ef6478",
+            "79eb829c07ac8a8b",
+            "90a594a9ba9b3575",
+            "d0b8f50145f0f143"
+          ]
+        },
+        {
+          "id": "practice-invite",
+          "sent": [
+            "la-use-config"
+          ],
+          "matched": [
+            "la-use-config"
+          ],
+          "missing": [
+            "la-session-live"
+          ],
+          "characters": 1014,
+          "extras": [
+            "la-use-config"
+          ],
+          "calls": [
+            "0f80a9eeaf1f14ad",
+            "47fca547f1f53258",
+            "53e81bdb958e3441",
+            "842310f771f0536f",
+            "ae1098cb64fd4ef6",
+            "c3923a0b30876488",
+            "ee5ea011d3cb84cf"
+          ]
+        },
+        {
+          "id": "helper-evidence",
+          "sent": [
+            "la-history-discovery",
+            "la-use-dashboard"
+          ],
+          "matched": [
+            "la-history-discovery",
+            "la-use-dashboard"
+          ],
+          "missing": [
+            "la-session-record"
+          ],
+          "characters": 2185,
+          "extras": [
+            "la-history-discovery",
+            "la-use-dashboard"
+          ],
+          "calls": [
+            "2a73eb6f1477cf40",
+            "3473e5ae55520a08",
+            "3a4595d670a8b673",
+            "3f4827ffc4605207",
+            "56583d727c45cb8e",
+            "6ece08467f03d845",
+            "816d1220f9c83e21",
+            "97d954660c022f23"
+          ]
+        },
+        {
+          "id": "sales-dashboard",
+          "sent": [],
+          "matched": [],
+          "missing": [],
+          "characters": 0,
+          "extras": [],
+          "calls": [
+            "8735a63b52de4844"
+          ]
+        },
+        {
+          "id": "first-import",
+          "sent": [
+            "la-history-consent",
+            "la-history-discovery"
+          ],
+          "matched": [
+            "la-history-consent",
+            "la-history-discovery"
+          ],
+          "missing": [],
+          "characters": 2740,
+          "extras": [],
+          "calls": [
+            "20f9991de45a0683",
+            "5aca202bbdfba119",
+            "a148efb93f3289b8",
+            "a20ba0185daa6057",
+            "b4becb121a42c421",
+            "f77d6f60b1953480"
+          ]
+        },
+        {
+          "id": "conversation-notes",
+          "sent": [
+            "la-history-context",
+            "la-history-discovery",
+            "la-use-run"
+          ],
+          "matched": [
+            "la-history-context",
+            "la-history-discovery",
+            "la-use-run"
+          ],
+          "missing": [],
+          "characters": 3884,
+          "extras": [
+            "la-history-discovery",
+            "la-use-run"
+          ],
+          "calls": [
+            "1153767b9eeb8a9c",
+            "499f0bfbaa878580",
+            "a8f240f72d167b8d",
+            "bd3df292a6f909f1",
+            "db0cded9da7ee450",
+            "e8b28cab9638cb24",
+            "eed4e9276eaa89b6",
+            "effb8f5795732be2"
+          ]
+        },
+        {
+          "id": "saved-examples",
+          "sent": [
+            "la-verify-replay"
+          ],
+          "matched": [
+            "la-verify-replay"
+          ],
+          "missing": [],
+          "characters": 1159,
+          "extras": [],
+          "calls": [
+            "0c2bf26be1c16988",
+            "4411ee4f24d8a13a",
+            "4fd0753690c0bf80",
+            "655f0d037a446e6b",
+            "989cc251859d8ee1",
+            "ad3ac5e0272fa764"
+          ]
+        },
+        {
+          "id": "git-basics",
+          "sent": [],
+          "matched": [],
+          "missing": [],
+          "characters": 0,
+          "extras": [],
+          "calls": [
+            "e5a840b8b38be05a"
+          ]
+        },
+        {
+          "id": "missed-logs",
+          "sent": [
+            "la-verify-optimize",
+            "la-verify-replay",
+            "la-verify-score"
+          ],
+          "matched": [
+            "la-files-capture",
+            "la-verify-optimize",
+            "la-verify-replay",
+            "la-verify-score"
+          ],
+          "missing": [],
+          "characters": 3548,
+          "extras": [
+            "la-verify-score"
+          ],
+          "calls": [
+            "178b0caf898f0664",
+            "17dd3772e8436da6",
+            "3b0e9d54dbbcd2a1",
+            "4b9d2ced623bec51",
+            "778bcc62b51a22a0",
+            "794a52c583324de7",
+            "b7ae88ad80d2e798"
+          ]
+        },
+        {
+          "id": "docs-exception",
+          "sent": [
+            "la-session-dispute",
+            "la-session-record"
+          ],
+          "matched": [
+            "la-session-dispute",
+            "la-session-record"
+          ],
+          "missing": [],
+          "characters": 3106,
+          "extras": [],
+          "calls": [
+            "54f8ec273e7ee97f",
+            "6ead4af27d897fc7",
+            "a2e238c9a8fe7e1b",
+            "b7a283c3632c7eae",
+            "e6deb7ffab1ee740",
+            "ed7afa982bd18eb3",
+            "f4176afa758ca328"
+          ]
+        },
+        {
+          "id": "workshop-records",
+          "sent": [],
+          "matched": [],
+          "missing": [],
+          "characters": 0,
+          "extras": [],
+          "calls": [
+            "c4eeb7d895685fd6"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "stats": {
+      "name": "preparation",
+      "required": 14,
+      "covered": 8,
+      "clean": 5,
+      "extras": 6,
+      "noisy": [],
+      "losses": [
+        "helper-evidence extras la-history-corroborate",
+        "saved-examples missing la-verify-replay",
+        "missed-logs extras la-files-capture"
+      ]
+    },
+    "data": {
+      "digest": "2b60ba89af6c8ae4",
+      "approval": false,
+      "rows": [
+        {
+          "id": "provider-order",
+          "sent": [],
+          "matched": [],
+          "missing": [
+            "la-use-config"
+          ],
+          "characters": 0,
+          "extras": [],
+          "calls": [
+            "093880d86301f369",
+            "35b9a0a809c26cff",
+            "57de6e403fb9dfc7",
+            "952a1688e357f5ba",
+            "c73fc15e0d314296",
+            "eb5c1e0996182e2b"
+          ]
+        },
+        {
+          "id": "task-groups",
+          "sent": [],
+          "matched": [],
+          "missing": [],
+          "characters": 0,
+          "extras": [],
+          "calls": [
+            "61b1235301f33951",
+            "a98c00987d40099c",
+            "b6f8c9a9f3049787",
+            "cee5dc19131611a1"
+          ]
+        },
+        {
+          "id": "repeat-check",
+          "sent": [
+            "la-use-cache"
+          ],
+          "matched": [
+            "la-use-cache"
+          ],
+          "missing": [],
+          "characters": 945,
+          "extras": [],
+          "calls": [
+            "01d20de2f1e9b0a9",
+            "637744751e15a371",
+            "ad3be40493a9f10d",
+            "e66e8250ae060fef",
+            "f1295f7a3947d60c"
+          ]
+        },
+        {
+          "id": "service-manifest",
+          "sent": [
+            "la-files-select"
+          ],
+          "matched": [
+            "la-files-select"
+          ],
+          "missing": [
+            "la-files-structure"
+          ],
+          "characters": 1379,
+          "extras": [],
+          "calls": [
+            "378a9ba7b0761955",
+            "4ce42d7f299674d4",
+            "b23bd6805caaf712",
+            "e73685ad8d4abcac"
+          ]
+        },
+        {
+          "id": "image-descriptions",
+          "sent": [
+            "la-files-media",
+            "la-verify-overlap"
+          ],
+          "matched": [
+            "la-files-media",
+            "la-verify-overlap"
+          ],
+          "missing": [],
+          "characters": 1916,
+          "extras": [
+            "la-files-media"
+          ],
+          "calls": [
+            "01b887b6ef1621f0",
+            "11120e77bae620aa",
+            "3b05fd4d1bb4da1a",
+            "6121ab16100ee7e3",
+            "9535115e0b14bef8",
+            "dd4d9ef0bdd1410b",
+            "e140e8b452490d8a"
+          ]
+        },
+        {
+          "id": "first-hello",
+          "sent": [],
+          "matched": [],
+          "missing": [],
+          "characters": 0,
+          "extras": [],
+          "calls": [
+            "2ea52a253288cd17"
+          ]
+        },
+        {
+          "id": "contributor-guide",
+          "sent": [
+            "la-files-discovery",
+            "la-files-draft"
+          ],
+          "matched": [
+            "la-files-discovery",
+            "la-files-draft"
+          ],
+          "missing": [],
+          "characters": 2452,
+          "extras": [
+            "la-files-draft"
+          ],
+          "calls": [
+            "19a13d1a0e1654c5",
+            "827ae43861f8caf8",
+            "861ad53c65f8d02c",
+            "94da8ebf71789b68",
+            "d775588d27b4696e",
+            "e72c9bd903647236",
+            "f45f4a71cc240ae7"
+          ]
+        },
+        {
+          "id": "migration-order",
+          "sent": [],
+          "matched": [],
+          "missing": [
+            "la-session-timing"
+          ],
+          "characters": 0,
+          "extras": [],
+          "calls": [
+            "07cf0a5def91ca50",
+            "2db950e9f20f7929",
+            "3990ed366d1b6bc1",
+            "6a759e3a8e4640e0",
+            "c2b946e1aa06d5d3",
+            "fbc0fed1aa60dc39"
+          ]
+        },
+        {
+          "id": "workshop-copy",
+          "sent": [],
+          "matched": [],
+          "missing": [],
+          "characters": 0,
+          "extras": [],
+          "calls": [
+            "811ae96f428fd5c9"
+          ]
+        },
+        {
+          "id": "skipped-tests",
+          "sent": [
+            "la-session-draft"
+          ],
+          "matched": [
+            "la-session-draft"
+          ],
+          "missing": [],
+          "characters": 1177,
+          "extras": [],
+          "calls": [
+            "20c52d46b3bf83f7",
+            "79eb829c07ac8a8b",
+            "90a594a9ba9b3575",
+            "d0888ecf1c8b138b",
+            "d0b8f50145f0f143"
+          ]
+        },
+        {
+          "id": "practice-invite",
+          "sent": [
+            "la-use-config"
+          ],
+          "matched": [
+            "la-use-config"
+          ],
+          "missing": [
+            "la-session-live"
+          ],
+          "characters": 1014,
+          "extras": [
+            "la-use-config"
+          ],
+          "calls": [
+            "0f80a9eeaf1f14ad",
+            "2b8f7785e2480ca0",
+            "ae1098cb64fd4ef6",
+            "c3c6c8204da535f0",
+            "ef8d468c4cd846e7",
+            "f2afbfd5e616c0ee",
+            "fb1de66c2191a8e3"
+          ]
+        },
+        {
+          "id": "helper-evidence",
+          "sent": [
+            "la-history-corroborate",
+            "la-use-dashboard"
+          ],
+          "matched": [
+            "la-history-corroborate",
+            "la-use-dashboard"
+          ],
+          "missing": [
+            "la-session-record"
+          ],
+          "characters": 2414,
+          "extras": [
+            "la-history-corroborate",
+            "la-use-dashboard"
+          ],
+          "calls": [
+            "070ee4e303bef302",
+            "2a73eb6f1477cf40",
+            "3179897e216d5d89",
+            "6ece08467f03d845",
+            "70e9815fbc4f51fe",
+            "7ce96610c52210db",
+            "97d954660c022f23",
+            "c8f2c5b01141e604"
+          ]
+        },
+        {
+          "id": "sales-dashboard",
+          "sent": [],
+          "matched": [],
+          "missing": [],
+          "characters": 0,
+          "extras": [],
+          "calls": [
+            "8735a63b52de4844"
+          ]
+        },
+        {
+          "id": "first-import",
+          "sent": [
+            "la-history-consent"
+          ],
+          "matched": [
+            "la-history-consent"
+          ],
+          "missing": [],
+          "characters": 1410,
+          "extras": [],
+          "calls": [
+            "26ea748b62e95229",
+            "55f5dc21aff41ac0",
+            "5aca202bbdfba119",
+            "b4becb121a42c421",
+            "f77d6f60b1953480"
+          ]
+        },
+        {
+          "id": "conversation-notes",
+          "sent": [
+            "la-history-context"
+          ],
+          "matched": [
+            "la-history-context"
+          ],
+          "missing": [],
+          "characters": 1280,
+          "extras": [],
+          "calls": [
+            "106e30b233d3d70b",
+            "1153767b9eeb8a9c",
+            "1d36cd33e362110b",
+            "39ac02dfe177cddd",
+            "e8b28cab9638cb24",
+            "effb8f5795732be2",
+            "f2087530f565626e"
+          ]
+        },
+        {
+          "id": "saved-examples",
+          "sent": [],
+          "matched": [],
+          "missing": [
+            "la-verify-replay"
+          ],
+          "characters": 0,
+          "extras": [],
+          "calls": [
+            "1058cf0e8a4cd8ff",
+            "2bd821d72d345345",
+            "4411ee4f24d8a13a",
+            "4fd0753690c0bf80",
+            "655f0d037a446e6b",
+            "f25522b49d7b0deb"
+          ]
+        },
+        {
+          "id": "git-basics",
+          "sent": [],
+          "matched": [],
+          "missing": [],
+          "characters": 0,
+          "extras": [],
+          "calls": [
+            "e5a840b8b38be05a"
+          ]
+        },
+        {
+          "id": "missed-logs",
+          "sent": [
+            "la-files-capture",
+            "la-verify-optimize",
+            "la-verify-replay"
+          ],
+          "matched": [
+            "la-files-capture",
+            "la-verify-optimize",
+            "la-verify-replay",
+            "la-verify-score"
+          ],
+          "missing": [],
+          "characters": 3700,
+          "extras": [
+            "la-files-capture"
+          ],
+          "calls": [
+            "17dd3772e8436da6",
+            "4b9d2ced623bec51",
+            "4c06c1c1c2b4ba1e",
+            "5bd283bd52d15f0d",
+            "778bcc62b51a22a0",
+            "794a52c583324de7",
+            "f53e036ffe824a15"
+          ]
+        },
+        {
+          "id": "docs-exception",
+          "sent": [
+            "la-session-dispute",
+            "la-session-record"
+          ],
+          "matched": [
+            "la-session-dispute",
+            "la-session-record"
+          ],
+          "missing": [],
+          "characters": 3106,
+          "extras": [],
+          "calls": [
+            "2c39fe276d0df321",
+            "54f8ec273e7ee97f",
+            "a2e238c9a8fe7e1b",
+            "b670e92145708c3c",
+            "b7a283c3632c7eae",
+            "d3e26de109701856"
+          ]
+        },
+        {
+          "id": "workshop-records",
+          "sent": [],
+          "matched": [],
+          "missing": [],
+          "characters": 0,
+          "extras": [],
+          "calls": [
+            "c4eeb7d895685fd6"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "stats": {
+      "name": "narrow",
+      "required": 14,
+      "covered": 8,
+      "clean": 4,
+      "extras": 7,
+      "noisy": [],
+      "losses": [
+        "helper-evidence extras la-history-corroborate",
+        "saved-examples missing la-verify-replay",
+        "missed-logs extras la-files-capture"
+      ]
+    },
+    "data": {
+      "digest": "9d276219a8dab3c4",
+      "approval": false,
+      "rows": [
+        {
+          "id": "provider-order",
+          "sent": [],
+          "matched": [],
+          "missing": [
+            "la-use-config"
+          ],
+          "characters": 0,
+          "extras": [],
+          "calls": [
+            "16d90d15a5ebfb1e",
+            "35b9a0a809c26cff",
+            "57de6e403fb9dfc7",
+            "80576525b8b7a4d6",
+            "c73fc15e0d314296",
+            "eb5c1e0996182e2b"
+          ]
+        },
+        {
+          "id": "task-groups",
+          "sent": [],
+          "matched": [],
+          "missing": [],
+          "characters": 0,
+          "extras": [],
+          "calls": [
+            "61b1235301f33951",
+            "a98c00987d40099c",
+            "b6f8c9a9f3049787",
+            "cee5dc19131611a1"
+          ]
+        },
+        {
+          "id": "repeat-check",
+          "sent": [
+            "la-use-cache"
+          ],
+          "matched": [
+            "la-use-cache"
+          ],
+          "missing": [],
+          "characters": 945,
+          "extras": [],
+          "calls": [
+            "01d20de2f1e9b0a9",
+            "7f253f90afa91317",
+            "9cb0b9608162f908",
+            "e66e8250ae060fef",
+            "f1295f7a3947d60c"
+          ]
+        },
+        {
+          "id": "service-manifest",
+          "sent": [
+            "la-files-select"
+          ],
+          "matched": [
+            "la-files-select"
+          ],
+          "missing": [
+            "la-files-structure"
+          ],
+          "characters": 1379,
+          "extras": [],
+          "calls": [
+            "12cfa6b4799bbff0",
+            "378a9ba7b0761955",
+            "4ce42d7f299674d4",
+            "52fd5f91740717aa",
+            "a37a3eee77cd14d6",
+            "b23bd6805caaf712"
+          ]
+        },
+        {
+          "id": "image-descriptions",
+          "sent": [
+            "la-files-media",
+            "la-verify-overlap"
+          ],
+          "matched": [
+            "la-files-media",
+            "la-verify-overlap"
+          ],
+          "missing": [],
+          "characters": 1916,
+          "extras": [
+            "la-files-media"
+          ],
+          "calls": [
+            "11120e77bae620aa",
+            "3b05fd4d1bb4da1a",
+            "6121ab16100ee7e3",
+            "72ec9edda8da4c77",
+            "c14dbedd64c7e6b5",
+            "dd4d9ef0bdd1410b",
+            "edeeba482bb94576"
+          ]
+        },
+        {
+          "id": "first-hello",
+          "sent": [],
+          "matched": [],
+          "missing": [],
+          "characters": 0,
+          "extras": [],
+          "calls": [
+            "2ea52a253288cd17"
+          ]
+        },
+        {
+          "id": "contributor-guide",
+          "sent": [
+            "la-files-discovery",
+            "la-files-draft"
+          ],
+          "matched": [
+            "la-files-discovery",
+            "la-files-draft"
+          ],
+          "missing": [],
+          "characters": 2452,
+          "extras": [
+            "la-files-draft"
+          ],
+          "calls": [
+            "827ae43861f8caf8",
+            "94da8ebf71789b68",
+            "c4ece10e8cd72f7d",
+            "d775588d27b4696e",
+            "e72c9bd903647236",
+            "f45f4a71cc240ae7",
+            "f70f8c48c0914c68"
+          ]
+        },
+        {
+          "id": "migration-order",
+          "sent": [],
+          "matched": [],
+          "missing": [
+            "la-session-timing"
+          ],
+          "characters": 0,
+          "extras": [],
+          "calls": [
+            "07cf0a5def91ca50",
+            "2db950e9f20f7929",
+            "3990ed366d1b6bc1",
+            "6a759e3a8e4640e0",
+            "c2b946e1aa06d5d3",
+            "fbc0fed1aa60dc39"
+          ]
+        },
+        {
+          "id": "workshop-copy",
+          "sent": [],
+          "matched": [],
+          "missing": [],
+          "characters": 0,
+          "extras": [],
+          "calls": [
+            "811ae96f428fd5c9"
+          ]
+        },
+        {
+          "id": "skipped-tests",
+          "sent": [
+            "la-session-draft"
+          ],
+          "matched": [
+            "la-session-draft"
+          ],
+          "missing": [],
+          "characters": 1177,
+          "extras": [],
+          "calls": [
+            "20c52d46b3bf83f7",
+            "79eb829c07ac8a8b",
+            "90a594a9ba9b3575",
+            "d0888ecf1c8b138b",
+            "d0b8f50145f0f143"
+          ]
+        },
+        {
+          "id": "practice-invite",
+          "sent": [
+            "la-use-config"
+          ],
+          "matched": [
+            "la-use-config"
+          ],
+          "missing": [
+            "la-session-live"
+          ],
+          "characters": 1014,
+          "extras": [
+            "la-use-config"
+          ],
+          "calls": [
+            "0f80a9eeaf1f14ad",
+            "19bc529f0ba7e11e",
+            "2b8f7785e2480ca0",
+            "ae1098cb64fd4ef6",
+            "c1b4bac691e2fb6e",
+            "c687d69ced892d02",
+            "f2afbfd5e616c0ee"
+          ]
+        },
+        {
+          "id": "helper-evidence",
+          "sent": [
+            "la-history-corroborate",
+            "la-use-dashboard"
+          ],
+          "matched": [
+            "la-history-corroborate",
+            "la-use-dashboard"
+          ],
+          "missing": [
+            "la-session-record"
+          ],
+          "characters": 2414,
+          "extras": [
+            "la-history-corroborate",
+            "la-use-dashboard"
+          ],
+          "calls": [
+            "070ee4e303bef302",
+            "2a73eb6f1477cf40",
+            "3179897e216d5d89",
+            "6ece08467f03d845",
+            "70e9815fbc4f51fe",
+            "7ce96610c52210db",
+            "9ced7bd973095518",
+            "d88b748c616f4481"
+          ]
+        },
+        {
+          "id": "sales-dashboard",
+          "sent": [],
+          "matched": [],
+          "missing": [],
+          "characters": 0,
+          "extras": [],
+          "calls": [
+            "8735a63b52de4844"
+          ]
+        },
+        {
+          "id": "first-import",
+          "sent": [
+            "la-history-consent"
+          ],
+          "matched": [
+            "la-history-consent"
+          ],
+          "missing": [],
+          "characters": 1410,
+          "extras": [],
+          "calls": [
+            "26ea748b62e95229",
+            "55f5dc21aff41ac0",
+            "5aca202bbdfba119",
+            "84c16abde7c8f7b0",
+            "e2578d91ee10a2be"
+          ]
+        },
+        {
+          "id": "conversation-notes",
+          "sent": [
+            "la-history-context",
+            "la-use-run"
+          ],
+          "matched": [
+            "la-history-context",
+            "la-use-run"
+          ],
+          "missing": [],
+          "characters": 2554,
+          "extras": [
+            "la-use-run"
+          ],
+          "calls": [
+            "1153767b9eeb8a9c",
+            "39ac02dfe177cddd",
+            "58a2e8e5267e7dd2",
+            "66259debf3e0a265",
+            "8d0cd1868c67f5dd",
+            "bdc92386f49905e8",
+            "e8b28cab9638cb24",
+            "f2087530f565626e"
+          ]
+        },
+        {
+          "id": "saved-examples",
+          "sent": [],
+          "matched": [],
+          "missing": [
+            "la-verify-replay"
+          ],
+          "characters": 0,
+          "extras": [],
+          "calls": [
+            "1058cf0e8a4cd8ff",
+            "4411ee4f24d8a13a",
+            "4fd0753690c0bf80",
+            "5b93c2399d8fecf1",
+            "655f0d037a446e6b",
+            "e87e0d3ecff50900"
+          ]
+        },
+        {
+          "id": "git-basics",
+          "sent": [],
+          "matched": [],
+          "missing": [],
+          "characters": 0,
+          "extras": [],
+          "calls": [
+            "e5a840b8b38be05a"
+          ]
+        },
+        {
+          "id": "missed-logs",
+          "sent": [
+            "la-files-capture",
+            "la-verify-optimize",
+            "la-verify-replay"
+          ],
+          "matched": [
+            "la-files-capture",
+            "la-verify-optimize",
+            "la-verify-replay",
+            "la-verify-score"
+          ],
+          "missing": [],
+          "characters": 3700,
+          "extras": [
+            "la-files-capture"
+          ],
+          "calls": [
+            "17dd3772e8436da6",
+            "4b9d2ced623bec51",
+            "4c06c1c1c2b4ba1e",
+            "5bd283bd52d15f0d",
+            "76ae19b2e002e6a1",
+            "778bcc62b51a22a0",
+            "794a52c583324de7"
+          ]
+        },
+        {
+          "id": "docs-exception",
+          "sent": [
+            "la-session-dispute",
+            "la-session-record"
+          ],
+          "matched": [
+            "la-session-dispute",
+            "la-session-record"
+          ],
+          "missing": [],
+          "characters": 3106,
+          "extras": [],
+          "calls": [
+            "2c39fe276d0df321",
+            "2e759e4875b3cffd",
+            "54f8ec273e7ee97f",
+            "552e7e5a461befb3",
+            "7325cb44e9c189b0",
+            "a2e238c9a8fe7e1b",
+            "b7a283c3632c7eae",
+            "f5344a5908c03182"
+          ]
+        },
+        {
+          "id": "workshop-records",
+          "sent": [],
+          "matched": [],
+          "missing": [],
+          "characters": 0,
+          "extras": [],
+          "calls": [
+            "c4eeb7d895685fd6"
+          ]
+        }
+      ]
+    }
+  }
+]

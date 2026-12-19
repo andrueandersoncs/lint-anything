@@ -38,6 +38,8 @@ try {
     ["authoring-tree/evaluation/run"],
     ["authoring-tree/evaluation/native"],
     ["authoring-tree/evaluation/installed"],
+    ["authoring-tree/progressive/next/native-diagnosis", "offline", "ids"],
+    ["authoring-tree/progressive/native", "offline", "confirm"],
     ["codex-annotations"],
     ["history-context"],
     ["annotation-learning"],
@@ -51,7 +53,20 @@ try {
     ["trace-replay"]
   ]
   for (const [file, ...args] of checks) await run("evals/session/" + file + ".ts", ...args)
-  console.log("Passed", checks.length, "local evaluation scripts against", base)
+  console.log("Passed", checks.length, "local checks against", base)
+  // Reproduce the full record of rejected proposals. Keep every mismatch
+  // fatal. An unchanged failed experiment grants no release approval.
+  const studies = [
+    "annotations/run",
+    "evaluation/repair/paired",
+    "evaluation/repair/balance",
+    "evaluation/repair/scope",
+    "progressive/first/run",
+    "progressive/first/transfer",
+    "progressive/next/run"
+  ]
+  for (const study of studies) await run("evals/session/authoring-tree/" + study + ".ts", "reproduce")
+  console.log("Reproduced", studies.length, "experimental studies. Eligibility is reported separately.")
 } finally {
   await rm(root, {recursive:true, force:true})
 }

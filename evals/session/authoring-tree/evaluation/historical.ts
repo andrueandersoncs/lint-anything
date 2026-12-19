@@ -1,6 +1,7 @@
 // Historical rejection. A current success cannot repair the old release verdict.
 // Synthetic evidence only. Every proposed evaluation leaf
 // must independently reach its final check, even on an incorrect reply.
+import { original } from "./contrast/graph.ts"
 import { parseRule, validate } from "../../../../session/rules.ts"
 import { model } from "../../incremental-plan.ts"
 import { exercise, preflight, report, separate, type Journey } from "../../regression/journeys.ts"
@@ -14,7 +15,8 @@ const sha = (text: string) => new Bun.CryptoHasher("sha256").update(text).digest
 const prior = await baseline()
 const source: Record<string,string> = {}
 for (const id of [...ids, "evaluation"])
-  source[id] = freezes.draft.originals[id as keyof typeof freezes.draft.originals] ?? await Bun.file(".lint-anything/session/"+id+".md").text()
+  source[id] = freezes.draft.originals[id as keyof typeof freezes.draft.originals] ??
+    (id === "eval-comparison" ? await original() : await Bun.file(".lint-anything/session/"+id+".md").text())
 
 function graph({ originals, sha256 }: {originals: Record<string,string>; sha256: Record<string,string>}) {
   const rules = prior.slice()

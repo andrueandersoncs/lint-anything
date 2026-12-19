@@ -1,5 +1,7 @@
 # Progressive disclosure across the authoring hierarchy
 
+See the [new timed trials](next/README.md) and [first-turn and native comparisons](first/README.md) for the follow-up. The earlier results below remain the baseline.
+
 December 18, 2026 · Partial AC 2.1, 2.2, 3.1 and 6.3 · Bun 1.4.4 · Gemini Decision 2 · Claude Code 2.1.347
 
 **Keep the current skill.** Two narrower changes belong in the live learning path. [Reporting](reporting.md) recognizes a specific obligation in the developer's reply even when the human never asked for a new test. [File learning](files.md) checks that a feature request actually establishes a convention for project files. The experimental replacement is confined to disposable checkouts.

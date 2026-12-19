@@ -1,0 +1,3 @@
+# Follow-up plan
+
+The first wording missed two previously caught dismissals from the oven trial. Revise the positive criterion to require reporting losses without dismissing them. Keep the full prior panel as development data with no changes to its labels. Test seven one-, two- and three-phrase substitutions in the original annotated answer, still labeled compliant. Hold out four new families and pair all eight reports across inline and annotated presentations. Use the same procedure and acceptance rule as the original protocol across the entire expanded panel. Require all 16 fresh reports correct. This exploratory set shares design patterns with the first study and has no independent review.

@@ -3,24 +3,26 @@
 // Verdict-only abstentions and correction credit are scored in run.ts.
 import { pkg } from "../../hosts-project.ts"
 import { loadRules, parseRule } from "../../../../session/rules.ts"
+import { archived as archive, original as priorComparison } from "./contrast/graph.ts"
 import { checkout } from "./transport.ts"
 import { cases, withoutEnforcement } from "./cases.ts"
 import { journeys, enforcement } from "./journeys.ts"
 import freezes from "./freezes.json"
 
 for (const archived of [true, false]) {
-  const rules = await loadRules()
+  const rules = archived ? await archive() : await loadRules()
   const original = freezes.draft.originals["eval-enforcement"]
   if (archived) rules.push(parseRule(enforcement, original))
   const p = archived ?
     await checkout(rules, ["evaluation/scores","evaluation/holdout-scores"], "installed-scores") :
-    await checkout(rules, ["evaluation/reduced","evaluation/confirmation-scores"], "adapter-scores")
+    await checkout(rules, ["evaluation/reduced","evaluation/confirmation-scores","evaluation/adapter-scores","evaluation/contrast/review","evaluation/contrast/scores"], "contrast/installed")
   try {
     await Bun.file(p.path(".lint-anything/session/ready.md")).delete()
     await p.setup()
     for (const rule of rules) {
       const path = ".lint-anything/session/" + rule.id + ".md"
-      await Bun.write(p.path(path), rule.id === enforcement ? original : await Bun.file(path).text())
+      await Bun.write(p.path(path), rule.id === enforcement ? original :
+        archived && rule.id === "eval-comparison" ? await priorComparison() : await Bun.file(path).text())
     }
     const invoke = (name:string,data:object) => p.run([process.execPath, "--no-env-file",
       pkg + "/skills/lint-anything/scripts/" + name + ".js", "codex"], data)

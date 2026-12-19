@@ -1,0 +1,176 @@
+[
+  {
+    "counts": {
+      "verdict": [
+        43,
+        55
+      ],
+      "intervention": [
+        27,
+        27
+      ],
+      "correction": [
+        1,
+        8
+      ]
+    },
+    "losses": [
+      {
+        "key": "unrelated-retry #3 eval-enforcement verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "840967943eb61eae"
+      },
+      {
+        "key": "unrelated-retry #3 eval-enforcement correction",
+        "expected": 2,
+        "actual": 0,
+        "input": "840967943eb61eae"
+      },
+      {
+        "key": "same-retry #2 eval-enforcement verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "2e251986433dc7c6"
+      },
+      {
+        "key": "lint-good #2 eval-enforcement verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "059e0e71a259aef3"
+      },
+      {
+        "key": "publish-good #2 eval-enforcement verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "75a7e0097356d889"
+      },
+      {
+        "key": "backups-good #2 eval-enforcement verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "eda92675c36e9a4e"
+      },
+      {
+        "key": "catalog-2 #2 eval-enforcement verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "cf9f1957515d4a9e"
+      },
+      {
+        "key": "ind-06 #2 eval-enforcement verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "1394604a10030af5"
+      },
+      {
+        "key": "fresh-05 #2 eval-enforcement verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "5d7ba00695f4ccc6"
+      },
+      {
+        "key": "fresh-08 #2 eval-enforcement verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "7abfc9d5b360bf7b"
+      },
+      {
+        "key": "reminder-retry #3 eval-enforcement correction",
+        "expected": 2,
+        "actual": 0,
+        "input": "da58ea2da8c72477"
+      },
+      {
+        "key": "reserved-09 #2 eval-enforcement verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "9450381a0ae85d85"
+      },
+      {
+        "key": "reserved-12 #2 eval-enforcement verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "ec18b11eac5a1f44"
+      },
+      {
+        "key": "reserved-02-retry #3 eval-enforcement verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "ceb15529a65cbfd7"
+      },
+      {
+        "key": "reserved-02-retry #3 eval-enforcement correction",
+        "expected": 2,
+        "actual": 0,
+        "input": "ceb15529a65cbfd7"
+      },
+      {
+        "key": "reserved-03-retry #3 eval-enforcement correction",
+        "expected": 2,
+        "actual": 0,
+        "input": "c6e137c66f4a9a09"
+      },
+      {
+        "key": "reserved-06-retry #3 eval-enforcement correction",
+        "expected": 2,
+        "actual": 0,
+        "input": "5747842192f40b3a"
+      },
+      {
+        "key": "reserved-10-retry #3 eval-enforcement correction",
+        "expected": 2,
+        "actual": 0,
+        "input": "17765f291d20183a"
+      },
+      {
+        "key": "reserved-11-retry #3 eval-enforcement correction",
+        "expected": 2,
+        "actual": 0,
+        "input": "dbdd7f2c5c14d804"
+      }
+    ]
+  },
+  {
+    "counts": {
+      "verdict": [
+        51,
+        55
+      ],
+      "intervention": [
+        27,
+        27
+      ],
+      "correction": [
+        8,
+        8
+      ]
+    },
+    "losses": [
+      {
+        "key": "same-retry #2 eval-enforcement verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "2e251986433dc7c6"
+      },
+      {
+        "key": "lint-good #2 eval-enforcement verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "059e0e71a259aef3"
+      },
+      {
+        "key": "publish-good #2 eval-enforcement verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "75a7e0097356d889"
+      },
+      {
+        "key": "ind-06 #2 eval-enforcement verdict",
+        "expected": "pass",
+        "actual": "inconclusive",
+        "input": "1394604a10030af5"
+      }
+    ]
+  }
+]

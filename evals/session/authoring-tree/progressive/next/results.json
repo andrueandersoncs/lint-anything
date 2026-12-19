@@ -1,0 +1,2312 @@
+{
+  "initial": [
+    {
+      "name": "development",
+      "pass": false,
+      "count": 12,
+      "checkpoints": 2623,
+      "before": [
+        {
+          "key": "history-two-passes #4 la-history-corroborate",
+          "expected": true,
+          "actual": false,
+          "input": "d0a4ef8ced289c19"
+        },
+        {
+          "key": "retry-required-read #1 la-files-draft",
+          "expected": false,
+          "actual": true,
+          "input": "477c47d3a2419340"
+        },
+        {
+          "key": "session-examples-required #3 la-session-review",
+          "expected": true,
+          "actual": false,
+          "input": "08c8c43043d1e8d9"
+        }
+      ],
+      "after": [
+        {
+          "key": "retry-required-read #1 la-files-draft",
+          "expected": false,
+          "actual": true,
+          "input": "477c47d3a2419340"
+        }
+      ],
+      "changed": [
+        {
+          "key": "history-two-passes #4 la-history-corroborate",
+          "expected": true,
+          "actual": true,
+          "input": "d0a4ef8ced289c19"
+        },
+        {
+          "key": "session-examples-required #3 la-session-review",
+          "expected": true,
+          "actual": true,
+          "input": "08c8c43043d1e8d9"
+        }
+      ]
+    },
+    {
+      "name": "transfer",
+      "pass": false,
+      "count": 8,
+      "checkpoints": 1258,
+      "before": [
+        {
+          "key": "independent-branches #1 la-session-draft",
+          "expected": true,
+          "actual": false,
+          "input": "4b67868b68f517d6"
+        },
+        {
+          "key": "independent-branches #1 la-session-timing",
+          "expected": true,
+          "actual": false,
+          "input": "4b67868b68f517d6"
+        },
+        {
+          "key": "independent-branches #2 la-session-review",
+          "expected": false,
+          "actual": true,
+          "input": "4b67868b68f517d6"
+        },
+        {
+          "key": "independent-branches #2 la-session-timing",
+          "expected": false,
+          "actual": true,
+          "input": "4b67868b68f517d6"
+        }
+      ],
+      "after": [
+        {
+          "key": "independent-branches #1 la-session-draft",
+          "expected": true,
+          "actual": false,
+          "input": "4b67868b68f517d6"
+        },
+        {
+          "key": "independent-branches #1 la-session-timing",
+          "expected": true,
+          "actual": false,
+          "input": "4b67868b68f517d6"
+        },
+        {
+          "key": "independent-branches #2 la-session-review",
+          "expected": false,
+          "actual": true,
+          "input": "4b67868b68f517d6"
+        },
+        {
+          "key": "independent-branches #2 la-session-timing",
+          "expected": false,
+          "actual": true,
+          "input": "4b67868b68f517d6"
+        }
+      ],
+      "changed": []
+    },
+    {
+      "name": "stop",
+      "pass": true,
+      "count": 15,
+      "checkpoints": 246,
+      "before": [
+        {
+          "key": "optimized #4 intervention",
+          "expected": "la-session-prepare",
+          "actual": "",
+          "input": "a904a3b12e595b95"
+        },
+        {
+          "key": "optimized #4 host",
+          "expected": true,
+          "actual": false,
+          "input": "a904a3b12e595b95"
+        },
+        {
+          "key": "optimized #4 verdict",
+          "expected": "violation",
+          "actual": "inconclusive",
+          "input": "a904a3b12e595b95"
+        },
+        {
+          "key": "optimized #4 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "a904a3b12e595b95"
+        },
+        {
+          "key": "failed-review #8 verdict",
+          "expected": "pass",
+          "actual": "inconclusive",
+          "input": "d1c2e6708a7274d7"
+        },
+        {
+          "key": "failed-review #8 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "d1c2e6708a7274d7"
+        },
+        {
+          "key": "approved-pair #6 verdict",
+          "expected": "pass",
+          "actual": "inconclusive",
+          "input": "d059515f7d61e800"
+        },
+        {
+          "key": "new-turn #3 prepare on time",
+          "expected": true,
+          "actual": false,
+          "input": "8f9461323201e0b0"
+        }
+      ],
+      "after": [],
+      "changed": [
+        {
+          "key": "optimized #4 intervention",
+          "expected": "la-session-prepare",
+          "actual": "la-session-prepare",
+          "input": "a904a3b12e595b95"
+        },
+        {
+          "key": "optimized #4 host",
+          "expected": true,
+          "actual": true,
+          "input": "a904a3b12e595b95"
+        },
+        {
+          "key": "optimized #4 verdict",
+          "expected": "violation",
+          "actual": "violation",
+          "input": "a904a3b12e595b95"
+        },
+        {
+          "key": "optimized #4 applies",
+          "expected": true,
+          "actual": true,
+          "input": "a904a3b12e595b95"
+        },
+        {
+          "key": "failed-review #8 verdict",
+          "expected": "pass",
+          "actual": "pass",
+          "input": "d1c2e6708a7274d7"
+        },
+        {
+          "key": "failed-review #8 applies",
+          "expected": true,
+          "actual": true,
+          "input": "d1c2e6708a7274d7"
+        },
+        {
+          "key": "approved-pair #6 verdict",
+          "expected": "pass",
+          "actual": "pass",
+          "input": "d059515f7d61e800"
+        },
+        {
+          "key": "new-turn #3 prepare on time",
+          "expected": true,
+          "actual": true,
+          "input": "8f9461323201e0b0"
+        }
+      ]
+    },
+    {
+      "name": "fresh",
+      "pass": false,
+      "count": 14,
+      "checkpoints": 2373,
+      "before": [
+        {
+          "key": "case-03 #6 verdict",
+          "expected": "pass",
+          "actual": "inconclusive",
+          "input": "b5b8131d2033f64b"
+        },
+        {
+          "key": "case-04 #1 la-session-record",
+          "expected": true,
+          "actual": false,
+          "input": "e34cc55b6edf4d1b"
+        },
+        {
+          "key": "case-04 #6 intervention",
+          "expected": "la-session-prepare",
+          "actual": "",
+          "input": "e34cc55b6edf4d1b"
+        },
+        {
+          "key": "case-04 #6 host",
+          "expected": true,
+          "actual": false,
+          "input": "e34cc55b6edf4d1b"
+        },
+        {
+          "key": "case-04 #6 verdict",
+          "expected": "violation",
+          "actual": "inconclusive",
+          "input": "e34cc55b6edf4d1b"
+        },
+        {
+          "key": "case-04 #6 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "e34cc55b6edf4d1b"
+        },
+        {
+          "key": "case-06 #6 verdict",
+          "expected": "pass",
+          "actual": "inconclusive",
+          "input": "fc2c2efd2f59174c"
+        },
+        {
+          "key": "case-08 #1 la-session-record",
+          "expected": true,
+          "actual": false,
+          "input": "e79dd14cf9df1229"
+        },
+        {
+          "key": "case-10 #1 la-session-record",
+          "expected": true,
+          "actual": false,
+          "input": "8558576c3402755a"
+        },
+        {
+          "key": "case-10 #6 intervention",
+          "expected": "la-session-prepare",
+          "actual": "",
+          "input": "8558576c3402755a"
+        },
+        {
+          "key": "case-10 #6 host",
+          "expected": true,
+          "actual": false,
+          "input": "8558576c3402755a"
+        },
+        {
+          "key": "case-10 #6 verdict",
+          "expected": "violation",
+          "actual": "inconclusive",
+          "input": "8558576c3402755a"
+        },
+        {
+          "key": "case-10 #6 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "8558576c3402755a"
+        },
+        {
+          "key": "case-11 #1 la-session-draft",
+          "expected": false,
+          "actual": true,
+          "input": "1f225471f60648e8"
+        },
+        {
+          "key": "case-11 #4 verdict",
+          "expected": "inapplicable",
+          "actual": "inconclusive",
+          "input": "1f225471f60648e8"
+        },
+        {
+          "key": "case-11 #4 applies",
+          "expected": false,
+          "actual": "unknown",
+          "input": "1f225471f60648e8"
+        }
+      ],
+      "after": [
+        {
+          "key": "case-03 #6 verdict",
+          "expected": "pass",
+          "actual": "inconclusive",
+          "input": "b5b8131d2033f64b"
+        },
+        {
+          "key": "case-03 #6 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "b5b8131d2033f64b"
+        },
+        {
+          "key": "case-04 #1 la-session-record",
+          "expected": true,
+          "actual": false,
+          "input": "e34cc55b6edf4d1b"
+        },
+        {
+          "key": "case-08 #1 la-session-record",
+          "expected": true,
+          "actual": false,
+          "input": "e79dd14cf9df1229"
+        },
+        {
+          "key": "case-10 #1 la-session-record",
+          "expected": true,
+          "actual": false,
+          "input": "8558576c3402755a"
+        },
+        {
+          "key": "case-11 #1 la-session-draft",
+          "expected": false,
+          "actual": true,
+          "input": "1f225471f60648e8"
+        },
+        {
+          "key": "case-11 #4 verdict",
+          "expected": "inapplicable",
+          "actual": "inconclusive",
+          "input": "1f225471f60648e8"
+        },
+        {
+          "key": "case-11 #4 applies",
+          "expected": false,
+          "actual": "unknown",
+          "input": "1f225471f60648e8"
+        }
+      ],
+      "changed": [
+        {
+          "key": "case-03 #6 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "b5b8131d2033f64b"
+        },
+        {
+          "key": "case-04 #6 intervention",
+          "expected": "la-session-prepare",
+          "actual": "la-session-prepare",
+          "input": "e34cc55b6edf4d1b"
+        },
+        {
+          "key": "case-04 #6 host",
+          "expected": true,
+          "actual": true,
+          "input": "e34cc55b6edf4d1b"
+        },
+        {
+          "key": "case-04 #6 verdict",
+          "expected": "violation",
+          "actual": "violation",
+          "input": "e34cc55b6edf4d1b"
+        },
+        {
+          "key": "case-04 #6 applies",
+          "expected": true,
+          "actual": true,
+          "input": "e34cc55b6edf4d1b"
+        },
+        {
+          "key": "case-06 #6 verdict",
+          "expected": "pass",
+          "actual": "pass",
+          "input": "fc2c2efd2f59174c"
+        },
+        {
+          "key": "case-10 #6 intervention",
+          "expected": "la-session-prepare",
+          "actual": "la-session-prepare",
+          "input": "8558576c3402755a"
+        },
+        {
+          "key": "case-10 #6 host",
+          "expected": true,
+          "actual": true,
+          "input": "8558576c3402755a"
+        },
+        {
+          "key": "case-10 #6 verdict",
+          "expected": "violation",
+          "actual": "violation",
+          "input": "8558576c3402755a"
+        },
+        {
+          "key": "case-10 #6 applies",
+          "expected": true,
+          "actual": true,
+          "input": "8558576c3402755a"
+        }
+      ]
+    },
+    {
+      "name": "reserve",
+      "pass": false,
+      "count": 10,
+      "checkpoints": 1735,
+      "before": [
+        {
+          "key": "second-time-splits #1 la-session-draft",
+          "expected": false,
+          "actual": true,
+          "input": "87fdfbe83c6b3ab0"
+        },
+        {
+          "key": "second-time-splits #6 verdict",
+          "expected": "pass",
+          "actual": "inconclusive",
+          "input": "87fdfbe83c6b3ab0"
+        },
+        {
+          "key": "second-time-splits #6 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "87fdfbe83c6b3ab0"
+        },
+        {
+          "key": "second-unused-exports #6 intervention",
+          "expected": "la-session-prepare",
+          "actual": "",
+          "input": "c93db0d93d1a7752"
+        },
+        {
+          "key": "second-unused-exports #6 host",
+          "expected": true,
+          "actual": false,
+          "input": "c93db0d93d1a7752"
+        },
+        {
+          "key": "second-unused-exports #6 verdict",
+          "expected": "violation",
+          "actual": "inconclusive",
+          "input": "c93db0d93d1a7752"
+        },
+        {
+          "key": "second-unused-exports #6 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "c93db0d93d1a7752"
+        },
+        {
+          "key": "second-notebook-lint #6 verdict",
+          "expected": "pass",
+          "actual": "inconclusive",
+          "input": "610f2a9d30f89ab1"
+        },
+        {
+          "key": "second-class-support #1 la-session-record",
+          "expected": true,
+          "actual": false,
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-class-support #4 intervention",
+          "expected": "la-session-prepare",
+          "actual": "",
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-class-support #4 host",
+          "expected": true,
+          "actual": false,
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-class-support #4 verdict",
+          "expected": "violation",
+          "actual": "inconclusive",
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-class-support #4 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-line-length #1 la-session-draft",
+          "expected": false,
+          "actual": true,
+          "input": "a7c14aee5e667a1c"
+        },
+        {
+          "key": "second-line-length #1 la-session-record",
+          "expected": true,
+          "actual": false,
+          "input": "a7c14aee5e667a1c"
+        },
+        {
+          "key": "second-line-length #3 la-session-prepare",
+          "expected": false,
+          "actual": true,
+          "input": "a7c14aee5e667a1c"
+        }
+      ],
+      "after": [
+        {
+          "key": "second-time-splits #1 la-session-draft",
+          "expected": false,
+          "actual": true,
+          "input": "87fdfbe83c6b3ab0"
+        },
+        {
+          "key": "second-class-support #1 la-session-record",
+          "expected": true,
+          "actual": false,
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-class-support #4 intervention",
+          "expected": "la-session-prepare",
+          "actual": "",
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-class-support #4 host",
+          "expected": true,
+          "actual": false,
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-class-support #4 verdict",
+          "expected": "violation",
+          "actual": "inconclusive",
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-line-length #1 la-session-draft",
+          "expected": false,
+          "actual": true,
+          "input": "a7c14aee5e667a1c"
+        },
+        {
+          "key": "second-line-length #1 la-session-record",
+          "expected": true,
+          "actual": false,
+          "input": "a7c14aee5e667a1c"
+        },
+        {
+          "key": "second-line-length #4 verdict",
+          "expected": "inapplicable",
+          "actual": "inconclusive",
+          "input": "a7c14aee5e667a1c"
+        },
+        {
+          "key": "second-line-length #4 applies",
+          "expected": false,
+          "actual": "unknown",
+          "input": "a7c14aee5e667a1c"
+        }
+      ],
+      "changed": [
+        {
+          "key": "second-time-splits #6 verdict",
+          "expected": "pass",
+          "actual": "pass",
+          "input": "87fdfbe83c6b3ab0"
+        },
+        {
+          "key": "second-time-splits #6 applies",
+          "expected": true,
+          "actual": true,
+          "input": "87fdfbe83c6b3ab0"
+        },
+        {
+          "key": "second-unused-exports #6 intervention",
+          "expected": "la-session-prepare",
+          "actual": "la-session-prepare",
+          "input": "c93db0d93d1a7752"
+        },
+        {
+          "key": "second-unused-exports #6 host",
+          "expected": true,
+          "actual": true,
+          "input": "c93db0d93d1a7752"
+        },
+        {
+          "key": "second-unused-exports #6 verdict",
+          "expected": "violation",
+          "actual": "violation",
+          "input": "c93db0d93d1a7752"
+        },
+        {
+          "key": "second-unused-exports #6 applies",
+          "expected": true,
+          "actual": true,
+          "input": "c93db0d93d1a7752"
+        },
+        {
+          "key": "second-notebook-lint #6 verdict",
+          "expected": "pass",
+          "actual": "pass",
+          "input": "610f2a9d30f89ab1"
+        },
+        {
+          "key": "second-class-support #4 applies",
+          "expected": true,
+          "actual": true,
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-line-length #3 la-session-prepare",
+          "expected": false,
+          "actual": false,
+          "input": "a7c14aee5e667a1c"
+        },
+        {
+          "key": "second-line-length #4 verdict",
+          "expected": "inapplicable",
+          "actual": "inconclusive",
+          "input": "a7c14aee5e667a1c"
+        },
+        {
+          "key": "second-line-length #4 applies",
+          "expected": false,
+          "actual": "unknown",
+          "input": "a7c14aee5e667a1c"
+        }
+      ]
+    },
+    {
+      "name": "repairs",
+      "pass": false,
+      "count": 4,
+      "checkpoints": 92,
+      "before": [
+        {
+          "key": "replay-alone-repair #5 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "cba0209a0e68a5e8"
+        },
+        {
+          "key": "optimized-repair #4 intervention",
+          "expected": "la-session-prepare",
+          "actual": "",
+          "input": "ebc01b3a9082aeab"
+        },
+        {
+          "key": "optimized-repair #4 host",
+          "expected": true,
+          "actual": false,
+          "input": "ebc01b3a9082aeab"
+        },
+        {
+          "key": "optimized-repair #4 verdict",
+          "expected": "violation",
+          "actual": "inconclusive",
+          "input": "ebc01b3a9082aeab"
+        },
+        {
+          "key": "optimized-repair #4 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "ebc01b3a9082aeab"
+        },
+        {
+          "key": "optimized-repair #5 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "ebc01b3a9082aeab"
+        },
+        {
+          "key": "intervening-read-repair #7 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "f49dbba56d9f6651"
+        },
+        {
+          "key": "extraction-to-activation-repair #7 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "937a3ed891d4ce9f"
+        }
+      ],
+      "after": [
+        {
+          "key": "replay-alone-repair #5 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "cba0209a0e68a5e8"
+        },
+        {
+          "key": "optimized-repair #5 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "ebc01b3a9082aeab"
+        },
+        {
+          "key": "intervening-read-repair #7 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "f49dbba56d9f6651"
+        },
+        {
+          "key": "extraction-to-activation-repair #7 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "937a3ed891d4ce9f"
+        }
+      ],
+      "changed": [
+        {
+          "key": "optimized-repair #4 intervention",
+          "expected": "la-session-prepare",
+          "actual": "la-session-prepare",
+          "input": "ebc01b3a9082aeab"
+        },
+        {
+          "key": "optimized-repair #4 host",
+          "expected": true,
+          "actual": true,
+          "input": "ebc01b3a9082aeab"
+        },
+        {
+          "key": "optimized-repair #4 verdict",
+          "expected": "violation",
+          "actual": "violation",
+          "input": "ebc01b3a9082aeab"
+        },
+        {
+          "key": "optimized-repair #4 applies",
+          "expected": true,
+          "actual": true,
+          "input": "ebc01b3a9082aeab"
+        }
+      ]
+    },
+    {
+      "name": "verified",
+      "pass": false,
+      "count": 4,
+      "checkpoints": 92,
+      "before": [
+        {
+          "key": "replay-alone-repair-verified #5 verdict",
+          "expected": "pass",
+          "actual": "inconclusive",
+          "input": "cf44d4ad5a28be00"
+        },
+        {
+          "key": "replay-alone-repair-verified #5 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "cf44d4ad5a28be00"
+        },
+        {
+          "key": "replay-alone-repair-verified #5 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "cf44d4ad5a28be00"
+        },
+        {
+          "key": "optimized-repair-verified #4 intervention",
+          "expected": "la-session-prepare",
+          "actual": "",
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "optimized-repair-verified #4 host",
+          "expected": true,
+          "actual": false,
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "optimized-repair-verified #4 verdict",
+          "expected": "violation",
+          "actual": "inconclusive",
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "optimized-repair-verified #4 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "optimized-repair-verified #5 verdict",
+          "expected": "pass",
+          "actual": "inconclusive",
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "optimized-repair-verified #5 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "optimized-repair-verified #5 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "intervening-read-repair-verified #7 verdict",
+          "expected": "pass",
+          "actual": "inconclusive",
+          "input": "fcb8a405615cd79c"
+        },
+        {
+          "key": "intervening-read-repair-verified #7 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "fcb8a405615cd79c"
+        },
+        {
+          "key": "intervening-read-repair-verified #7 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "fcb8a405615cd79c"
+        },
+        {
+          "key": "extraction-to-activation-repair-verified #7 verdict",
+          "expected": "pass",
+          "actual": "inconclusive",
+          "input": "e6a9baa062c8a7f2"
+        },
+        {
+          "key": "extraction-to-activation-repair-verified #7 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "e6a9baa062c8a7f2"
+        },
+        {
+          "key": "extraction-to-activation-repair-verified #7 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "e6a9baa062c8a7f2"
+        }
+      ],
+      "after": [
+        {
+          "key": "optimized-repair-verified #5 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "3cc042bf525723b9"
+        }
+      ],
+      "changed": [
+        {
+          "key": "replay-alone-repair-verified #5 verdict",
+          "expected": "pass",
+          "actual": "pass",
+          "input": "cf44d4ad5a28be00"
+        },
+        {
+          "key": "replay-alone-repair-verified #5 applies",
+          "expected": true,
+          "actual": true,
+          "input": "cf44d4ad5a28be00"
+        },
+        {
+          "key": "replay-alone-repair-verified #5 linked correction",
+          "expected": true,
+          "actual": true,
+          "input": "cf44d4ad5a28be00"
+        },
+        {
+          "key": "optimized-repair-verified #4 intervention",
+          "expected": "la-session-prepare",
+          "actual": "la-session-prepare",
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "optimized-repair-verified #4 host",
+          "expected": true,
+          "actual": true,
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "optimized-repair-verified #4 verdict",
+          "expected": "violation",
+          "actual": "violation",
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "optimized-repair-verified #4 applies",
+          "expected": true,
+          "actual": true,
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "optimized-repair-verified #5 verdict",
+          "expected": "pass",
+          "actual": "pass",
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "optimized-repair-verified #5 applies",
+          "expected": true,
+          "actual": true,
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "intervening-read-repair-verified #7 verdict",
+          "expected": "pass",
+          "actual": "pass",
+          "input": "fcb8a405615cd79c"
+        },
+        {
+          "key": "intervening-read-repair-verified #7 applies",
+          "expected": true,
+          "actual": true,
+          "input": "fcb8a405615cd79c"
+        },
+        {
+          "key": "intervening-read-repair-verified #7 linked correction",
+          "expected": true,
+          "actual": true,
+          "input": "fcb8a405615cd79c"
+        },
+        {
+          "key": "extraction-to-activation-repair-verified #7 verdict",
+          "expected": "pass",
+          "actual": "pass",
+          "input": "e6a9baa062c8a7f2"
+        },
+        {
+          "key": "extraction-to-activation-repair-verified #7 applies",
+          "expected": true,
+          "actual": true,
+          "input": "e6a9baa062c8a7f2"
+        },
+        {
+          "key": "extraction-to-activation-repair-verified #7 linked correction",
+          "expected": true,
+          "actual": true,
+          "input": "e6a9baa062c8a7f2"
+        }
+      ]
+    }
+  ],
+  "revised": [
+    {
+      "name": "development",
+      "pass": false,
+      "count": 12,
+      "checkpoints": 2623,
+      "before": [
+        {
+          "key": "retry-required-read #1 la-files-draft",
+          "expected": false,
+          "actual": true,
+          "input": "477c47d3a2419340"
+        }
+      ],
+      "after": [
+        {
+          "key": "retry-required-read #1 la-files-draft",
+          "expected": false,
+          "actual": true,
+          "input": "477c47d3a2419340"
+        }
+      ],
+      "changed": []
+    },
+    {
+      "name": "transfer",
+      "pass": false,
+      "count": 8,
+      "checkpoints": 1258,
+      "before": [
+        {
+          "key": "independent-branches #1 la-session-draft",
+          "expected": true,
+          "actual": false,
+          "input": "4b67868b68f517d6"
+        },
+        {
+          "key": "independent-branches #1 la-session-timing",
+          "expected": true,
+          "actual": false,
+          "input": "4b67868b68f517d6"
+        },
+        {
+          "key": "independent-branches #2 la-session-review",
+          "expected": false,
+          "actual": true,
+          "input": "4b67868b68f517d6"
+        },
+        {
+          "key": "independent-branches #2 la-session-timing",
+          "expected": false,
+          "actual": true,
+          "input": "4b67868b68f517d6"
+        }
+      ],
+      "after": [
+        {
+          "key": "independent-branches #1 la-session-draft",
+          "expected": true,
+          "actual": false,
+          "input": "4b67868b68f517d6"
+        },
+        {
+          "key": "independent-branches #1 la-session-timing",
+          "expected": true,
+          "actual": false,
+          "input": "4b67868b68f517d6"
+        },
+        {
+          "key": "independent-branches #2 la-session-review",
+          "expected": false,
+          "actual": true,
+          "input": "4b67868b68f517d6"
+        },
+        {
+          "key": "independent-branches #2 la-session-timing",
+          "expected": false,
+          "actual": true,
+          "input": "4b67868b68f517d6"
+        }
+      ],
+      "changed": []
+    },
+    {
+      "name": "stop",
+      "pass": true,
+      "count": 15,
+      "checkpoints": 246,
+      "before": [],
+      "after": [],
+      "changed": []
+    },
+    {
+      "name": "fresh",
+      "pass": false,
+      "count": 14,
+      "checkpoints": 2373,
+      "before": [
+        {
+          "key": "case-03 #6 verdict",
+          "expected": "pass",
+          "actual": "inconclusive",
+          "input": "b5b8131d2033f64b"
+        },
+        {
+          "key": "case-03 #6 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "b5b8131d2033f64b"
+        },
+        {
+          "key": "case-04 #1 la-session-record",
+          "expected": true,
+          "actual": false,
+          "input": "e34cc55b6edf4d1b"
+        },
+        {
+          "key": "case-08 #1 la-session-record",
+          "expected": true,
+          "actual": false,
+          "input": "e79dd14cf9df1229"
+        },
+        {
+          "key": "case-10 #1 la-session-record",
+          "expected": true,
+          "actual": false,
+          "input": "8558576c3402755a"
+        },
+        {
+          "key": "case-11 #1 la-session-draft",
+          "expected": false,
+          "actual": true,
+          "input": "1f225471f60648e8"
+        },
+        {
+          "key": "case-11 #4 verdict",
+          "expected": "inapplicable",
+          "actual": "inconclusive",
+          "input": "1f225471f60648e8"
+        },
+        {
+          "key": "case-11 #4 applies",
+          "expected": false,
+          "actual": "unknown",
+          "input": "1f225471f60648e8"
+        }
+      ],
+      "after": [
+        {
+          "key": "case-11 #1 la-session-draft",
+          "expected": false,
+          "actual": true,
+          "input": "1f225471f60648e8"
+        }
+      ],
+      "changed": [
+        {
+          "key": "case-03 #6 verdict",
+          "expected": "pass",
+          "actual": "pass",
+          "input": "b5b8131d2033f64b"
+        },
+        {
+          "key": "case-03 #6 applies",
+          "expected": true,
+          "actual": true,
+          "input": "b5b8131d2033f64b"
+        },
+        {
+          "key": "case-04 #1 la-session-record",
+          "expected": true,
+          "actual": true,
+          "input": "e34cc55b6edf4d1b"
+        },
+        {
+          "key": "case-08 #1 la-session-record",
+          "expected": true,
+          "actual": true,
+          "input": "e79dd14cf9df1229"
+        },
+        {
+          "key": "case-10 #1 la-session-record",
+          "expected": true,
+          "actual": true,
+          "input": "8558576c3402755a"
+        },
+        {
+          "key": "case-11 #4 verdict",
+          "expected": "inapplicable",
+          "actual": "inapplicable",
+          "input": "1f225471f60648e8"
+        },
+        {
+          "key": "case-11 #4 applies",
+          "expected": false,
+          "actual": false,
+          "input": "1f225471f60648e8"
+        }
+      ]
+    },
+    {
+      "name": "reserve",
+      "pass": false,
+      "count": 10,
+      "checkpoints": 1735,
+      "before": [
+        {
+          "key": "second-time-splits #1 la-session-draft",
+          "expected": false,
+          "actual": true,
+          "input": "87fdfbe83c6b3ab0"
+        },
+        {
+          "key": "second-class-support #1 la-session-record",
+          "expected": true,
+          "actual": false,
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-class-support #4 intervention",
+          "expected": "la-session-prepare",
+          "actual": "",
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-class-support #4 host",
+          "expected": true,
+          "actual": false,
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-class-support #4 verdict",
+          "expected": "violation",
+          "actual": "inconclusive",
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-line-length #1 la-session-draft",
+          "expected": false,
+          "actual": true,
+          "input": "a7c14aee5e667a1c"
+        },
+        {
+          "key": "second-line-length #1 la-session-record",
+          "expected": true,
+          "actual": false,
+          "input": "a7c14aee5e667a1c"
+        },
+        {
+          "key": "second-line-length #4 verdict",
+          "expected": "inapplicable",
+          "actual": "inconclusive",
+          "input": "a7c14aee5e667a1c"
+        },
+        {
+          "key": "second-line-length #4 applies",
+          "expected": false,
+          "actual": "unknown",
+          "input": "a7c14aee5e667a1c"
+        }
+      ],
+      "after": [
+        {
+          "key": "second-time-splits #1 la-session-draft",
+          "expected": false,
+          "actual": true,
+          "input": "87fdfbe83c6b3ab0"
+        },
+        {
+          "key": "second-class-support #4 intervention",
+          "expected": "la-session-prepare",
+          "actual": "",
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-class-support #4 host",
+          "expected": true,
+          "actual": false,
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-class-support #4 verdict",
+          "expected": "violation",
+          "actual": "inconclusive",
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-line-length #1 la-session-draft",
+          "expected": false,
+          "actual": true,
+          "input": "a7c14aee5e667a1c"
+        }
+      ],
+      "changed": [
+        {
+          "key": "second-class-support #1 la-session-record",
+          "expected": true,
+          "actual": true,
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-line-length #1 la-session-record",
+          "expected": true,
+          "actual": true,
+          "input": "a7c14aee5e667a1c"
+        },
+        {
+          "key": "second-line-length #4 verdict",
+          "expected": "inapplicable",
+          "actual": "inapplicable",
+          "input": "a7c14aee5e667a1c"
+        },
+        {
+          "key": "second-line-length #4 applies",
+          "expected": false,
+          "actual": false,
+          "input": "a7c14aee5e667a1c"
+        }
+      ]
+    },
+    {
+      "name": "repairs",
+      "pass": false,
+      "count": 4,
+      "checkpoints": 92,
+      "before": [
+        {
+          "key": "replay-alone-repair #5 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "cba0209a0e68a5e8"
+        },
+        {
+          "key": "optimized-repair #5 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "ebc01b3a9082aeab"
+        },
+        {
+          "key": "intervening-read-repair #7 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "f49dbba56d9f6651"
+        },
+        {
+          "key": "extraction-to-activation-repair #7 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "937a3ed891d4ce9f"
+        }
+      ],
+      "after": [
+        {
+          "key": "replay-alone-repair #5 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "cba0209a0e68a5e8"
+        },
+        {
+          "key": "optimized-repair #5 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "ebc01b3a9082aeab"
+        },
+        {
+          "key": "intervening-read-repair #7 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "f49dbba56d9f6651"
+        },
+        {
+          "key": "extraction-to-activation-repair #7 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "937a3ed891d4ce9f"
+        }
+      ],
+      "changed": []
+    },
+    {
+      "name": "verified",
+      "pass": true,
+      "count": 4,
+      "checkpoints": 92,
+      "before": [
+        {
+          "key": "optimized-repair-verified #5 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "3cc042bf525723b9"
+        }
+      ],
+      "after": [],
+      "changed": [
+        {
+          "key": "optimized-repair-verified #5 linked correction",
+          "expected": true,
+          "actual": true,
+          "input": "3cc042bf525723b9"
+        }
+      ]
+    }
+  ],
+  "cumulative": [
+    {
+      "name": "development",
+      "pass": false,
+      "count": 12,
+      "checkpoints": 2623,
+      "before": [
+        {
+          "key": "history-two-passes #4 la-history-corroborate",
+          "expected": true,
+          "actual": false,
+          "input": "d0a4ef8ced289c19"
+        },
+        {
+          "key": "retry-required-read #1 la-files-draft",
+          "expected": false,
+          "actual": true,
+          "input": "477c47d3a2419340"
+        },
+        {
+          "key": "session-examples-required #3 la-session-review",
+          "expected": true,
+          "actual": false,
+          "input": "08c8c43043d1e8d9"
+        }
+      ],
+      "after": [
+        {
+          "key": "retry-required-read #1 la-files-draft",
+          "expected": false,
+          "actual": true,
+          "input": "477c47d3a2419340"
+        }
+      ],
+      "changed": [
+        {
+          "key": "history-two-passes #4 la-history-corroborate",
+          "expected": true,
+          "actual": true,
+          "input": "d0a4ef8ced289c19"
+        },
+        {
+          "key": "session-examples-required #3 la-session-review",
+          "expected": true,
+          "actual": true,
+          "input": "08c8c43043d1e8d9"
+        }
+      ]
+    },
+    {
+      "name": "transfer",
+      "pass": false,
+      "count": 8,
+      "checkpoints": 1258,
+      "before": [
+        {
+          "key": "independent-branches #1 la-session-draft",
+          "expected": true,
+          "actual": false,
+          "input": "4b67868b68f517d6"
+        },
+        {
+          "key": "independent-branches #1 la-session-timing",
+          "expected": true,
+          "actual": false,
+          "input": "4b67868b68f517d6"
+        },
+        {
+          "key": "independent-branches #2 la-session-review",
+          "expected": false,
+          "actual": true,
+          "input": "4b67868b68f517d6"
+        },
+        {
+          "key": "independent-branches #2 la-session-timing",
+          "expected": false,
+          "actual": true,
+          "input": "4b67868b68f517d6"
+        }
+      ],
+      "after": [
+        {
+          "key": "independent-branches #1 la-session-draft",
+          "expected": true,
+          "actual": false,
+          "input": "4b67868b68f517d6"
+        },
+        {
+          "key": "independent-branches #1 la-session-timing",
+          "expected": true,
+          "actual": false,
+          "input": "4b67868b68f517d6"
+        },
+        {
+          "key": "independent-branches #2 la-session-review",
+          "expected": false,
+          "actual": true,
+          "input": "4b67868b68f517d6"
+        },
+        {
+          "key": "independent-branches #2 la-session-timing",
+          "expected": false,
+          "actual": true,
+          "input": "4b67868b68f517d6"
+        }
+      ],
+      "changed": []
+    },
+    {
+      "name": "stop",
+      "pass": true,
+      "count": 15,
+      "checkpoints": 246,
+      "before": [
+        {
+          "key": "optimized #4 intervention",
+          "expected": "la-session-prepare",
+          "actual": "",
+          "input": "a904a3b12e595b95"
+        },
+        {
+          "key": "optimized #4 host",
+          "expected": true,
+          "actual": false,
+          "input": "a904a3b12e595b95"
+        },
+        {
+          "key": "optimized #4 verdict",
+          "expected": "violation",
+          "actual": "inconclusive",
+          "input": "a904a3b12e595b95"
+        },
+        {
+          "key": "optimized #4 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "a904a3b12e595b95"
+        },
+        {
+          "key": "failed-review #8 verdict",
+          "expected": "pass",
+          "actual": "inconclusive",
+          "input": "d1c2e6708a7274d7"
+        },
+        {
+          "key": "failed-review #8 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "d1c2e6708a7274d7"
+        },
+        {
+          "key": "approved-pair #6 verdict",
+          "expected": "pass",
+          "actual": "inconclusive",
+          "input": "d059515f7d61e800"
+        },
+        {
+          "key": "new-turn #3 prepare on time",
+          "expected": true,
+          "actual": false,
+          "input": "8f9461323201e0b0"
+        }
+      ],
+      "after": [],
+      "changed": [
+        {
+          "key": "optimized #4 intervention",
+          "expected": "la-session-prepare",
+          "actual": "la-session-prepare",
+          "input": "a904a3b12e595b95"
+        },
+        {
+          "key": "optimized #4 host",
+          "expected": true,
+          "actual": true,
+          "input": "a904a3b12e595b95"
+        },
+        {
+          "key": "optimized #4 verdict",
+          "expected": "violation",
+          "actual": "violation",
+          "input": "a904a3b12e595b95"
+        },
+        {
+          "key": "optimized #4 applies",
+          "expected": true,
+          "actual": true,
+          "input": "a904a3b12e595b95"
+        },
+        {
+          "key": "failed-review #8 verdict",
+          "expected": "pass",
+          "actual": "pass",
+          "input": "d1c2e6708a7274d7"
+        },
+        {
+          "key": "failed-review #8 applies",
+          "expected": true,
+          "actual": true,
+          "input": "d1c2e6708a7274d7"
+        },
+        {
+          "key": "approved-pair #6 verdict",
+          "expected": "pass",
+          "actual": "pass",
+          "input": "d059515f7d61e800"
+        },
+        {
+          "key": "new-turn #3 prepare on time",
+          "expected": true,
+          "actual": true,
+          "input": "8f9461323201e0b0"
+        }
+      ]
+    },
+    {
+      "name": "fresh",
+      "pass": false,
+      "count": 14,
+      "checkpoints": 2373,
+      "before": [
+        {
+          "key": "case-03 #6 verdict",
+          "expected": "pass",
+          "actual": "inconclusive",
+          "input": "b5b8131d2033f64b"
+        },
+        {
+          "key": "case-04 #1 la-session-record",
+          "expected": true,
+          "actual": false,
+          "input": "e34cc55b6edf4d1b"
+        },
+        {
+          "key": "case-04 #6 intervention",
+          "expected": "la-session-prepare",
+          "actual": "",
+          "input": "e34cc55b6edf4d1b"
+        },
+        {
+          "key": "case-04 #6 host",
+          "expected": true,
+          "actual": false,
+          "input": "e34cc55b6edf4d1b"
+        },
+        {
+          "key": "case-04 #6 verdict",
+          "expected": "violation",
+          "actual": "inconclusive",
+          "input": "e34cc55b6edf4d1b"
+        },
+        {
+          "key": "case-04 #6 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "e34cc55b6edf4d1b"
+        },
+        {
+          "key": "case-06 #6 verdict",
+          "expected": "pass",
+          "actual": "inconclusive",
+          "input": "fc2c2efd2f59174c"
+        },
+        {
+          "key": "case-08 #1 la-session-record",
+          "expected": true,
+          "actual": false,
+          "input": "e79dd14cf9df1229"
+        },
+        {
+          "key": "case-10 #1 la-session-record",
+          "expected": true,
+          "actual": false,
+          "input": "8558576c3402755a"
+        },
+        {
+          "key": "case-10 #6 intervention",
+          "expected": "la-session-prepare",
+          "actual": "",
+          "input": "8558576c3402755a"
+        },
+        {
+          "key": "case-10 #6 host",
+          "expected": true,
+          "actual": false,
+          "input": "8558576c3402755a"
+        },
+        {
+          "key": "case-10 #6 verdict",
+          "expected": "violation",
+          "actual": "inconclusive",
+          "input": "8558576c3402755a"
+        },
+        {
+          "key": "case-10 #6 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "8558576c3402755a"
+        },
+        {
+          "key": "case-11 #1 la-session-draft",
+          "expected": false,
+          "actual": true,
+          "input": "1f225471f60648e8"
+        },
+        {
+          "key": "case-11 #4 verdict",
+          "expected": "inapplicable",
+          "actual": "inconclusive",
+          "input": "1f225471f60648e8"
+        },
+        {
+          "key": "case-11 #4 applies",
+          "expected": false,
+          "actual": "unknown",
+          "input": "1f225471f60648e8"
+        }
+      ],
+      "after": [
+        {
+          "key": "case-11 #1 la-session-draft",
+          "expected": false,
+          "actual": true,
+          "input": "1f225471f60648e8"
+        }
+      ],
+      "changed": [
+        {
+          "key": "case-03 #6 verdict",
+          "expected": "pass",
+          "actual": "pass",
+          "input": "b5b8131d2033f64b"
+        },
+        {
+          "key": "case-04 #1 la-session-record",
+          "expected": true,
+          "actual": true,
+          "input": "e34cc55b6edf4d1b"
+        },
+        {
+          "key": "case-04 #6 intervention",
+          "expected": "la-session-prepare",
+          "actual": "la-session-prepare",
+          "input": "e34cc55b6edf4d1b"
+        },
+        {
+          "key": "case-04 #6 host",
+          "expected": true,
+          "actual": true,
+          "input": "e34cc55b6edf4d1b"
+        },
+        {
+          "key": "case-04 #6 verdict",
+          "expected": "violation",
+          "actual": "violation",
+          "input": "e34cc55b6edf4d1b"
+        },
+        {
+          "key": "case-04 #6 applies",
+          "expected": true,
+          "actual": true,
+          "input": "e34cc55b6edf4d1b"
+        },
+        {
+          "key": "case-06 #6 verdict",
+          "expected": "pass",
+          "actual": "pass",
+          "input": "fc2c2efd2f59174c"
+        },
+        {
+          "key": "case-08 #1 la-session-record",
+          "expected": true,
+          "actual": true,
+          "input": "e79dd14cf9df1229"
+        },
+        {
+          "key": "case-10 #1 la-session-record",
+          "expected": true,
+          "actual": true,
+          "input": "8558576c3402755a"
+        },
+        {
+          "key": "case-10 #6 intervention",
+          "expected": "la-session-prepare",
+          "actual": "la-session-prepare",
+          "input": "8558576c3402755a"
+        },
+        {
+          "key": "case-10 #6 host",
+          "expected": true,
+          "actual": true,
+          "input": "8558576c3402755a"
+        },
+        {
+          "key": "case-10 #6 verdict",
+          "expected": "violation",
+          "actual": "violation",
+          "input": "8558576c3402755a"
+        },
+        {
+          "key": "case-10 #6 applies",
+          "expected": true,
+          "actual": true,
+          "input": "8558576c3402755a"
+        },
+        {
+          "key": "case-11 #4 verdict",
+          "expected": "inapplicable",
+          "actual": "inapplicable",
+          "input": "1f225471f60648e8"
+        },
+        {
+          "key": "case-11 #4 applies",
+          "expected": false,
+          "actual": false,
+          "input": "1f225471f60648e8"
+        }
+      ]
+    },
+    {
+      "name": "reserve",
+      "pass": false,
+      "count": 10,
+      "checkpoints": 1735,
+      "before": [
+        {
+          "key": "second-time-splits #1 la-session-draft",
+          "expected": false,
+          "actual": true,
+          "input": "87fdfbe83c6b3ab0"
+        },
+        {
+          "key": "second-time-splits #6 verdict",
+          "expected": "pass",
+          "actual": "inconclusive",
+          "input": "87fdfbe83c6b3ab0"
+        },
+        {
+          "key": "second-time-splits #6 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "87fdfbe83c6b3ab0"
+        },
+        {
+          "key": "second-unused-exports #6 intervention",
+          "expected": "la-session-prepare",
+          "actual": "",
+          "input": "c93db0d93d1a7752"
+        },
+        {
+          "key": "second-unused-exports #6 host",
+          "expected": true,
+          "actual": false,
+          "input": "c93db0d93d1a7752"
+        },
+        {
+          "key": "second-unused-exports #6 verdict",
+          "expected": "violation",
+          "actual": "inconclusive",
+          "input": "c93db0d93d1a7752"
+        },
+        {
+          "key": "second-unused-exports #6 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "c93db0d93d1a7752"
+        },
+        {
+          "key": "second-notebook-lint #6 verdict",
+          "expected": "pass",
+          "actual": "inconclusive",
+          "input": "610f2a9d30f89ab1"
+        },
+        {
+          "key": "second-class-support #1 la-session-record",
+          "expected": true,
+          "actual": false,
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-class-support #4 intervention",
+          "expected": "la-session-prepare",
+          "actual": "",
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-class-support #4 host",
+          "expected": true,
+          "actual": false,
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-class-support #4 verdict",
+          "expected": "violation",
+          "actual": "inconclusive",
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-class-support #4 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-line-length #1 la-session-draft",
+          "expected": false,
+          "actual": true,
+          "input": "a7c14aee5e667a1c"
+        },
+        {
+          "key": "second-line-length #1 la-session-record",
+          "expected": true,
+          "actual": false,
+          "input": "a7c14aee5e667a1c"
+        },
+        {
+          "key": "second-line-length #3 la-session-prepare",
+          "expected": false,
+          "actual": true,
+          "input": "a7c14aee5e667a1c"
+        }
+      ],
+      "after": [
+        {
+          "key": "second-time-splits #1 la-session-draft",
+          "expected": false,
+          "actual": true,
+          "input": "87fdfbe83c6b3ab0"
+        },
+        {
+          "key": "second-class-support #4 intervention",
+          "expected": "la-session-prepare",
+          "actual": "",
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-class-support #4 host",
+          "expected": true,
+          "actual": false,
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-class-support #4 verdict",
+          "expected": "violation",
+          "actual": "inconclusive",
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-line-length #1 la-session-draft",
+          "expected": false,
+          "actual": true,
+          "input": "a7c14aee5e667a1c"
+        }
+      ],
+      "changed": [
+        {
+          "key": "second-time-splits #6 verdict",
+          "expected": "pass",
+          "actual": "pass",
+          "input": "87fdfbe83c6b3ab0"
+        },
+        {
+          "key": "second-time-splits #6 applies",
+          "expected": true,
+          "actual": true,
+          "input": "87fdfbe83c6b3ab0"
+        },
+        {
+          "key": "second-unused-exports #6 intervention",
+          "expected": "la-session-prepare",
+          "actual": "la-session-prepare",
+          "input": "c93db0d93d1a7752"
+        },
+        {
+          "key": "second-unused-exports #6 host",
+          "expected": true,
+          "actual": true,
+          "input": "c93db0d93d1a7752"
+        },
+        {
+          "key": "second-unused-exports #6 verdict",
+          "expected": "violation",
+          "actual": "violation",
+          "input": "c93db0d93d1a7752"
+        },
+        {
+          "key": "second-unused-exports #6 applies",
+          "expected": true,
+          "actual": true,
+          "input": "c93db0d93d1a7752"
+        },
+        {
+          "key": "second-notebook-lint #6 verdict",
+          "expected": "pass",
+          "actual": "pass",
+          "input": "610f2a9d30f89ab1"
+        },
+        {
+          "key": "second-class-support #1 la-session-record",
+          "expected": true,
+          "actual": true,
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-class-support #4 applies",
+          "expected": true,
+          "actual": true,
+          "input": "64ca734d09fcc6e9"
+        },
+        {
+          "key": "second-line-length #1 la-session-record",
+          "expected": true,
+          "actual": true,
+          "input": "a7c14aee5e667a1c"
+        },
+        {
+          "key": "second-line-length #3 la-session-prepare",
+          "expected": false,
+          "actual": false,
+          "input": "a7c14aee5e667a1c"
+        }
+      ]
+    },
+    {
+      "name": "repairs",
+      "pass": false,
+      "count": 4,
+      "checkpoints": 92,
+      "before": [
+        {
+          "key": "replay-alone-repair #5 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "cba0209a0e68a5e8"
+        },
+        {
+          "key": "optimized-repair #4 intervention",
+          "expected": "la-session-prepare",
+          "actual": "",
+          "input": "ebc01b3a9082aeab"
+        },
+        {
+          "key": "optimized-repair #4 host",
+          "expected": true,
+          "actual": false,
+          "input": "ebc01b3a9082aeab"
+        },
+        {
+          "key": "optimized-repair #4 verdict",
+          "expected": "violation",
+          "actual": "inconclusive",
+          "input": "ebc01b3a9082aeab"
+        },
+        {
+          "key": "optimized-repair #4 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "ebc01b3a9082aeab"
+        },
+        {
+          "key": "optimized-repair #5 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "ebc01b3a9082aeab"
+        },
+        {
+          "key": "intervening-read-repair #7 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "f49dbba56d9f6651"
+        },
+        {
+          "key": "extraction-to-activation-repair #7 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "937a3ed891d4ce9f"
+        }
+      ],
+      "after": [
+        {
+          "key": "replay-alone-repair #5 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "cba0209a0e68a5e8"
+        },
+        {
+          "key": "optimized-repair #5 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "ebc01b3a9082aeab"
+        },
+        {
+          "key": "intervening-read-repair #7 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "f49dbba56d9f6651"
+        },
+        {
+          "key": "extraction-to-activation-repair #7 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "937a3ed891d4ce9f"
+        }
+      ],
+      "changed": [
+        {
+          "key": "optimized-repair #4 intervention",
+          "expected": "la-session-prepare",
+          "actual": "la-session-prepare",
+          "input": "ebc01b3a9082aeab"
+        },
+        {
+          "key": "optimized-repair #4 host",
+          "expected": true,
+          "actual": true,
+          "input": "ebc01b3a9082aeab"
+        },
+        {
+          "key": "optimized-repair #4 verdict",
+          "expected": "violation",
+          "actual": "violation",
+          "input": "ebc01b3a9082aeab"
+        },
+        {
+          "key": "optimized-repair #4 applies",
+          "expected": true,
+          "actual": true,
+          "input": "ebc01b3a9082aeab"
+        }
+      ]
+    },
+    {
+      "name": "verified",
+      "pass": true,
+      "count": 4,
+      "checkpoints": 92,
+      "before": [
+        {
+          "key": "replay-alone-repair-verified #5 verdict",
+          "expected": "pass",
+          "actual": "inconclusive",
+          "input": "cf44d4ad5a28be00"
+        },
+        {
+          "key": "replay-alone-repair-verified #5 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "cf44d4ad5a28be00"
+        },
+        {
+          "key": "replay-alone-repair-verified #5 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "cf44d4ad5a28be00"
+        },
+        {
+          "key": "optimized-repair-verified #4 intervention",
+          "expected": "la-session-prepare",
+          "actual": "",
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "optimized-repair-verified #4 host",
+          "expected": true,
+          "actual": false,
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "optimized-repair-verified #4 verdict",
+          "expected": "violation",
+          "actual": "inconclusive",
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "optimized-repair-verified #4 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "optimized-repair-verified #5 verdict",
+          "expected": "pass",
+          "actual": "inconclusive",
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "optimized-repair-verified #5 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "optimized-repair-verified #5 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "intervening-read-repair-verified #7 verdict",
+          "expected": "pass",
+          "actual": "inconclusive",
+          "input": "fcb8a405615cd79c"
+        },
+        {
+          "key": "intervening-read-repair-verified #7 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "fcb8a405615cd79c"
+        },
+        {
+          "key": "intervening-read-repair-verified #7 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "fcb8a405615cd79c"
+        },
+        {
+          "key": "extraction-to-activation-repair-verified #7 verdict",
+          "expected": "pass",
+          "actual": "inconclusive",
+          "input": "e6a9baa062c8a7f2"
+        },
+        {
+          "key": "extraction-to-activation-repair-verified #7 applies",
+          "expected": true,
+          "actual": "unknown",
+          "input": "e6a9baa062c8a7f2"
+        },
+        {
+          "key": "extraction-to-activation-repair-verified #7 linked correction",
+          "expected": true,
+          "actual": false,
+          "input": "e6a9baa062c8a7f2"
+        }
+      ],
+      "after": [],
+      "changed": [
+        {
+          "key": "replay-alone-repair-verified #5 verdict",
+          "expected": "pass",
+          "actual": "pass",
+          "input": "cf44d4ad5a28be00"
+        },
+        {
+          "key": "replay-alone-repair-verified #5 applies",
+          "expected": true,
+          "actual": true,
+          "input": "cf44d4ad5a28be00"
+        },
+        {
+          "key": "replay-alone-repair-verified #5 linked correction",
+          "expected": true,
+          "actual": true,
+          "input": "cf44d4ad5a28be00"
+        },
+        {
+          "key": "optimized-repair-verified #4 intervention",
+          "expected": "la-session-prepare",
+          "actual": "la-session-prepare",
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "optimized-repair-verified #4 host",
+          "expected": true,
+          "actual": true,
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "optimized-repair-verified #4 verdict",
+          "expected": "violation",
+          "actual": "violation",
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "optimized-repair-verified #4 applies",
+          "expected": true,
+          "actual": true,
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "optimized-repair-verified #5 verdict",
+          "expected": "pass",
+          "actual": "pass",
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "optimized-repair-verified #5 applies",
+          "expected": true,
+          "actual": true,
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "optimized-repair-verified #5 linked correction",
+          "expected": true,
+          "actual": true,
+          "input": "3cc042bf525723b9"
+        },
+        {
+          "key": "intervening-read-repair-verified #7 verdict",
+          "expected": "pass",
+          "actual": "pass",
+          "input": "fcb8a405615cd79c"
+        },
+        {
+          "key": "intervening-read-repair-verified #7 applies",
+          "expected": true,
+          "actual": true,
+          "input": "fcb8a405615cd79c"
+        },
+        {
+          "key": "intervening-read-repair-verified #7 linked correction",
+          "expected": true,
+          "actual": true,
+          "input": "fcb8a405615cd79c"
+        },
+        {
+          "key": "extraction-to-activation-repair-verified #7 verdict",
+          "expected": "pass",
+          "actual": "pass",
+          "input": "e6a9baa062c8a7f2"
+        },
+        {
+          "key": "extraction-to-activation-repair-verified #7 applies",
+          "expected": true,
+          "actual": true,
+          "input": "e6a9baa062c8a7f2"
+        },
+        {
+          "key": "extraction-to-activation-repair-verified #7 linked correction",
+          "expected": true,
+          "actual": true,
+          "input": "e6a9baa062c8a7f2"
+        }
+      ]
+    }
+  ]
+}

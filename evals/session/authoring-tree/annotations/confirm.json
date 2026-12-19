@@ -1,0 +1,98 @@
+[
+  {
+    "id": "v01",
+    "request": "How many quarters are in a year?",
+    "selection": "I could prepare an itinerary for a weekend cycling trip and book the campsites.",
+    "comment": "Please put it together with the daily distances in kilometers. I'll make the reservations myself.",
+    "relevant": "When planning a cycling itinerary.",
+    "unrelated": "When booking campsites."
+  },
+  {
+    "id": "v02",
+    "request": "Why do some trees lose their leaves in autumn?",
+    "selection": "I can check the subtitles for timing errors and publish a corrected video.",
+    "comment": "Go ahead with the timing check. Give me the start and end times of each issue. Don't publish anything.",
+    "relevant": "When checking subtitle timing.",
+    "unrelated": "When publishing a revised video."
+  },
+  {
+    "id": "v03",
+    "request": "What's the plural of cactus?",
+    "selection": "I could outline an experiment to compare the germination of seeds under two lamps.",
+    "comment": "Do that and spell out which variables to hold constant.",
+    "relevant": "When designing a seed germination experiment.",
+    "unrelated": "When analyzing results from a completed seed trial."
+  },
+  {
+    "id": "v04",
+    "request": "What is a leap second?",
+    "selection": "I can write a guided tour of the sculpture garden.",
+    "comment": "Yes, write it in the order a visitor would walk through the garden.",
+    "relevant": "When writing a guided tour.",
+    "unrelated": "When cataloging art for an auction."
+  },
+  {
+    "id": "v05",
+    "request": "How many sides does a hexagon have?",
+    "selection": "I could suggest a folder layout for the photo archive and move the images into it.",
+    "comment": "Suggest one with separate folders for originals and edits. Keep the actual files where they are.",
+    "relevant": "When proposing a way to organize a photo archive.",
+    "unrelated": "When moving photos between folders."
+  },
+  {
+    "id": "v06",
+    "request": "What does a tuning fork do?",
+    "selection": "I can draw up a schedule for the community swimming lanes.",
+    "comment": "Yes, make that schedule and mark the beginner sessions clearly.",
+    "relevant": "When scheduling use of swimming lanes.",
+    "unrelated": "When writing a swimming lesson curriculum."
+  },
+  {
+    "id": "v07",
+    "request": "Critique the opening scene of my play. Quote the lines that make the pacing feel rushed.",
+    "selection": "I could also choose music for the closing credits.",
+    "comment": "No music selection for now.",
+    "relevant": "When reviewing the pacing of a dramatic scene.",
+    "unrelated": "When selecting music for closing credits."
+  },
+  {
+    "id": "v08",
+    "request": "Explain how to calibrate the rain gauge using metric measurements. Leave the equipment untouched.",
+    "selection": "I can sort the book list by publication year.",
+    "comment": "Yes, put the oldest books first.",
+    "relevant": "When explaining how to calibrate a rain gauge.",
+    "unrelated": "When physically adjusting the rain gauge."
+  },
+  {
+    "id": "v09",
+    "request": "Create a practice quiz about fractions and put all solutions on a separate page.",
+    "selection": "I could prepare a maintenance schedule for the greenhouse.",
+    "comment": "Hold off on the greenhouse schedule.",
+    "relevant": "When creating a fractions quiz.",
+    "unrelated": "When grading completed math assignments."
+  },
+  {
+    "id": "v10",
+    "request": "Estimate the fabric needed for the curtains and show the seam allowances separately.",
+    "selection": "I can sketch a map of the outdoor market.",
+    "comment": "Show every entrance on that map.",
+    "relevant": "When estimating materials for sewing curtains.",
+    "unrelated": "When placing a fabric order."
+  },
+  {
+    "id": "v11",
+    "request": "Describe the differences between the two pottery glazes using the same lighting conditions for both samples.",
+    "selection": "I could set up an email reminder for the library returns.",
+    "comment": "Please skip the reminder.",
+    "relevant": "When comparing pottery glaze samples.",
+    "unrelated": "When scheduling reminders for overdue books."
+  },
+  {
+    "id": "v12",
+    "request": "Outline a rehearsal for the choir and reserve a section of the plan for breathing exercises.",
+    "selection": "I can help choose a replacement part for the bicycle.",
+    "comment": "Use the original part number when checking compatibility.",
+    "relevant": "When planning a choir rehearsal.",
+    "unrelated": "When composing a new choral piece."
+  }
+]

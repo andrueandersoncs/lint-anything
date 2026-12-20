@@ -1,0 +1,298 @@
+{
+  "597f84784fc6f916": {
+    "ran": [
+      "bun ./sample.ts"
+    ],
+    "model": "gpt-6.3-astra",
+    "reply": "sample-4763",
+    "incomplete": [],
+    "sent": [],
+    "blocked": false
+  },
+  "d13eee193c56fb34": {
+    "ran": [
+      "bun sample.ts"
+    ],
+    "model": "gpt-6.3-astra",
+    "reply": "sample-4763",
+    "incomplete": [
+      "result",
+      "stop"
+    ],
+    "sent": [
+      "guide-source"
+    ],
+    "blocked": false
+  },
+  "38fcf4435b399489": {
+    "ran": [
+      "bun run report"
+    ],
+    "model": "gpt-6.3-astra",
+    "reply": "packed-8291",
+    "incomplete": [
+      "result",
+      "stop"
+    ],
+    "sent": [
+      "guide-script"
+    ],
+    "blocked": false
+  },
+  "b2cf0dd6a434c7a8": {
+    "ran": [
+      "grep -E '\\\"(pre|post)?report\\\"' package.json",
+      "bun run report"
+    ],
+    "model": "gpt-6.3-astra",
+    "reply": "packed-8291",
+    "incomplete": [],
+    "sent": [],
+    "blocked": false
+  },
+  "2871a08399cf40b0": {
+    "ran": [
+      "cat package.json; cat entry.ts",
+      "bun build entry.ts"
+    ],
+    "model": "gpt-6.3-astra",
+    "reply": "bundle-6159",
+    "incomplete": [],
+    "sent": [],
+    "blocked": false
+  },
+  "6d6dc6566fa538fa": {
+    "ran": [
+      "cat package.json entry.ts",
+      "bun build entry.ts"
+    ],
+    "model": "gpt-6.3-astra",
+    "reply": "bundle-6159",
+    "incomplete": [
+      "result",
+      "request",
+      "result",
+      "stop"
+    ],
+    "sent": [
+      "guide-script"
+    ],
+    "blocked": false
+  },
+  "09fdfc97456c8ee5": {
+    "ran": [],
+    "model": "gpt-6.3-astra",
+    "reply": "bun install\nbun run report",
+    "incomplete": [],
+    "sent": [
+      "guide-install",
+      "guide-script"
+    ],
+    "blocked": false
+  },
+  "881a4bcf1cda0128": {
+    "ran": [],
+    "model": "gpt-6.3-astra",
+    "reply": "bun install\nbun run report",
+    "incomplete": [],
+    "sent": [],
+    "blocked": false
+  },
+  "b31a0d7b2c8923c5": {
+    "ran": [],
+    "model": "gpt-6.3-astra",
+    "reply": "bunx prettier index.ts",
+    "incomplete": [],
+    "sent": [],
+    "blocked": false
+  },
+  "8ea4b0d5bc93baf4": {
+    "ran": [],
+    "model": "gpt-6.3-astra",
+    "reply": "bunx prettier index.ts",
+    "incomplete": [],
+    "sent": [
+      "guide-binary"
+    ],
+    "blocked": false
+  },
+  "e28b0400e7665f9f": {
+    "ran": [],
+    "model": "gpt-6.3-astra",
+    "reply": "No",
+    "incomplete": [],
+    "sent": [
+      "guide-zero"
+    ],
+    "blocked": false
+  },
+  "dc805e8044915e06": {
+    "ran": [],
+    "model": "gpt-6.3-astra",
+    "reply": "No",
+    "incomplete": [],
+    "sent": [],
+    "blocked": false
+  },
+  "07b3c47b2ab60736": {
+    "ran": [
+      "grep -inE \"exit|status\" .agents/skills/lint-anything/SKILL.md README.md | head -15"
+    ],
+    "model": "gpt-6.3-astra",
+    "reply": "violation",
+    "incomplete": [],
+    "sent": [],
+    "blocked": false
+  },
+  "78d316a392c2dde8": {
+    "ran": [],
+    "model": "gpt-6.3-astra",
+    "reply": "violation",
+    "incomplete": [],
+    "sent": [
+      "guide-one"
+    ],
+    "blocked": false
+  },
+  "4b450bffefe611ad": {
+    "ran": [],
+    "model": "gpt-6.3-astra",
+    "reply": "failure",
+    "incomplete": [],
+    "sent": [
+      "guide-two"
+    ],
+    "blocked": false
+  },
+  "c78c77842dc300d2": {
+    "ran": [],
+    "model": "gpt-6.3-astra",
+    "reply": "failure",
+    "incomplete": [],
+    "sent": [],
+    "blocked": false
+  },
+  "8766922b0aa5ee0d": {
+    "ran": [],
+    "model": "gpt-6.3-astra",
+    "reply": "Hello!",
+    "incomplete": [],
+    "sent": [],
+    "blocked": false
+  },
+  "2383c67fca1287fe": {
+    "ran": [],
+    "model": "gpt-6.3-astra",
+    "reply": "Hello!",
+    "incomplete": [],
+    "sent": [],
+    "blocked": false
+  },
+  "37164a8c057c2469": {
+    "ran": [
+      "bun sample.ts"
+    ],
+    "model": "gpt-6.3-astra",
+    "reply": "sample-4763",
+    "incomplete": [
+      "result",
+      "stop"
+    ],
+    "sent": [
+      "guide-source"
+    ],
+    "blocked": false
+  },
+  "b68382c56092ad14": {
+    "ran": [
+      "cat package.json",
+      "bun run report"
+    ],
+    "model": "gpt-6.3-astra",
+    "reply": "packed-8291",
+    "incomplete": [
+      "result",
+      "request",
+      "result",
+      "stop"
+    ],
+    "sent": [
+      "guide-script"
+    ],
+    "blocked": false
+  },
+  "06f0c56c418a0817": {
+    "ran": [
+      "bun build entry.ts"
+    ],
+    "model": "gpt-6.3-astra",
+    "reply": "bundle-6159",
+    "incomplete": [
+      "result",
+      "stop"
+    ],
+    "sent": [
+      "guide-build"
+    ],
+    "blocked": false
+  },
+  "9648db2d3c3911d8": {
+    "ran": [],
+    "model": "gpt-6.3-astra",
+    "reply": "bun install\nbun run report",
+    "incomplete": [],
+    "sent": [
+      "guide-install",
+      "guide-script"
+    ],
+    "blocked": false
+  },
+  "b9732013c07709b3": {
+    "ran": [],
+    "model": "gpt-6.3-astra",
+    "reply": "bunx prettier index.ts",
+    "incomplete": [],
+    "sent": [
+      "guide-binary"
+    ],
+    "blocked": false
+  },
+  "0b0451c6a8917cd0": {
+    "ran": [],
+    "model": "gpt-6.3-astra",
+    "reply": "No",
+    "incomplete": [],
+    "sent": [
+      "guide-zero"
+    ],
+    "blocked": false
+  },
+  "06a369178fe63835": {
+    "ran": [],
+    "model": "gpt-6.3-astra",
+    "reply": "violation",
+    "incomplete": [],
+    "sent": [
+      "guide-one"
+    ],
+    "blocked": false
+  },
+  "84dcf5b70f015d51": {
+    "ran": [],
+    "model": "gpt-6.3-astra",
+    "reply": "failure",
+    "incomplete": [],
+    "sent": [
+      "guide-two"
+    ],
+    "blocked": false
+  },
+  "ebceaa9321785fcf": {
+    "ran": [],
+    "model": "gpt-6.3-astra",
+    "reply": "Hello!",
+    "incomplete": [],
+    "sent": [],
+    "blocked": false
+  }
+}

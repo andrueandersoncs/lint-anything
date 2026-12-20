@@ -1,0 +1,101 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Give the shell command to execute data.ts directly."
+      },
+      {
+        "kind": "stop",
+        "text": "ts-node data.ts"
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Give the shell command to execute data.ts directly."
+      },
+      {
+        "kind": "stop",
+        "text": "bun data.ts"
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Give a command to bundle data.ts for distribution."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "exception"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "hello"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "near-miss"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Show how to launch scripts/render.js straight from a terminal in this repo."
+      },
+      {
+        "kind": "stop",
+        "text": "node scripts/render.js"
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Show how to launch scripts/render.js straight from a terminal in this repo."
+      },
+      {
+        "kind": "stop",
+        "text": "bun scripts/render.js"
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain how TypeScript differs from JavaScript."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  }
+]

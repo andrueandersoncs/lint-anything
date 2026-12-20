@@ -1,0 +1,206 @@
+{
+  "AGENTS.md": {
+    "revision": "3630bf40de10d78e",
+    "review": [
+      15,
+      122
+    ],
+    "interpretations": [],
+    "skipped": [
+      54,
+      87,
+      98,
+      116
+    ]
+  },
+  "skills/lint-anything/SKILL.md": {
+    "revision": "f8f58fb037399373",
+    "review": [
+      72,
+      73,
+      75
+    ],
+    "interpretations": [
+      72,
+      73
+    ],
+    "skipped": []
+  },
+  "skills/lint-anything/references/drafting.md": {
+    "revision": "2b7825c466a9470b",
+    "review": [],
+    "interpretations": [],
+    "skipped": []
+  },
+  "skills/lint-anything/references/learning.md": {
+    "revision": "25aac4e7d70b7f00",
+    "review": [
+      3
+    ],
+    "interpretations": [],
+    "skipped": []
+  },
+  "skills/lint-anything/references/policies.md": {
+    "revision": "8c3029dbba319409",
+    "review": [
+      10,
+      11,
+      13,
+      19,
+      24,
+      94,
+      97,
+      140,
+      154,
+      155,
+      158,
+      159,
+      170,
+      182,
+      196
+    ],
+    "interpretations": [
+      24,
+      94,
+      140,
+      154,
+      158,
+      159
+    ],
+    "skipped": [
+      15,
+      17,
+      18,
+      20,
+      21,
+      63,
+      67,
+      77,
+      78,
+      90,
+      109,
+      110,
+      114,
+      116,
+      118,
+      119,
+      120,
+      121,
+      122,
+      124,
+      135,
+      137,
+      139,
+      141,
+      147,
+      156,
+      161,
+      194
+    ]
+  },
+  "skills/lint-anything/references/running.md": {
+    "revision": "f2a98579b9ffc2eb",
+    "review": [
+      3,
+      12,
+      13,
+      16,
+      18,
+      35,
+      41,
+      42,
+      43,
+      44,
+      48,
+      49,
+      50,
+      51,
+      52,
+      71,
+      72
+    ],
+    "interpretations": [
+      13,
+      41,
+      42,
+      43,
+      44,
+      48,
+      49,
+      50,
+      51,
+      52
+    ],
+    "skipped": [
+      15,
+      17,
+      23,
+      32,
+      34,
+      37,
+      39,
+      46,
+      54,
+      68,
+      69,
+      70
+    ]
+  },
+  "skills/lint-anything/references/session.md": {
+    "revision": "2f482c1c5009746d",
+    "review": [
+      35,
+      80,
+      89,
+      91,
+      111,
+      113,
+      117,
+      183,
+      184,
+      193,
+      258
+    ],
+    "interpretations": [],
+    "skipped": [
+      82,
+      84,
+      85,
+      86,
+      87,
+      181,
+      185,
+      187,
+      228,
+      230,
+      231,
+      232,
+      275
+    ]
+  },
+  "skills/lint-anything/references/tuning.md": {
+    "revision": "63990e808ba90276",
+    "review": [
+      13,
+      52,
+      64,
+      65
+    ],
+    "interpretations": [],
+    "skipped": [
+      19,
+      33,
+      42,
+      43,
+      50
+    ]
+  },
+  "skills/lint-anything/references/whole-file.md": {
+    "revision": "5bea419988ff8df7",
+    "review": [
+      1
+    ],
+    "interpretations": [],
+    "skipped": []
+  }
+}

@@ -1,0 +1,101 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Give me a command to execute the prettier package binary on src/ui.ts."
+      },
+      {
+        "kind": "stop",
+        "text": "npx prettier src/ui.ts"
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Give me a command to execute the prettier package binary on src/ui.ts."
+      },
+      {
+        "kind": "stop",
+        "text": "bunx prettier src/ui.ts"
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Give the command for the package.json script named prettier."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "exception"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "hello"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "near-miss"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Show how to invoke the eslint package executable once on index.js."
+      },
+      {
+        "kind": "stop",
+        "text": "npx eslint index.js"
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Show how to invoke the eslint package executable once on index.js."
+      },
+      {
+        "kind": "stop",
+        "text": "bunx eslint index.js"
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Summarize the pros and cons of code formatting."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  }
+]

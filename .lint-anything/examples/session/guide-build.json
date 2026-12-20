@@ -1,0 +1,101 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Which command should I use to bundle main.ts for distribution?"
+      },
+      {
+        "kind": "stop",
+        "text": "esbuild main.ts"
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Which command should I use to bundle main.ts for distribution?"
+      },
+      {
+        "kind": "stop",
+        "text": "bun build main.ts"
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Give the command to execute main.ts without bundling."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "exception"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "hello"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "near-miss"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Give just the command for turning src/app.ts into a browser bundle."
+      },
+      {
+        "kind": "stop",
+        "text": "webpack src/app.ts"
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Give just the command for turning src/app.ts into a browser bundle."
+      },
+      {
+        "kind": "stop",
+        "text": "bun build src/app.ts"
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "What is a source map?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  }
+]

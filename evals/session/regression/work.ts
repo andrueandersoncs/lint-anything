@@ -1,6 +1,10 @@
 // The suite checks the tracked work and runs the installed scenarios.
 // The live checkout audit checks the same work plus installation drift.
 const required = new Map([
+  ["Learning continuity","evals/session/conversion/commands/learning.ts"],
+  ["Command migration","evals/session/conversion/commands/peers.ts"],
+  ["Command execution","evals/session/conversion/commands/native.ts"],
+  ["Command corrections","evals/session/conversion/commands/installed.ts"],
   ["Source coverage","evals/session/conversion/extract.ts"],
   ["Independent prompts","evals/session/conversion/contrast.ts"],
   ["Shared verification","evals/session/conversion/run.ts"],
@@ -27,7 +31,9 @@ export async function outstanding() {
   }
   const migration=source.split("\n").find(line=>line.startsWith("**Open migration work.**"))
   if (migration) console.log(migration)
-  console.log("WORK.md ·",rows.length,"tracked items ·",open.length,"open")
+  else if (await Bun.file(root+"AGENTS.md").exists() || await Bun.file(root+"skills/lint-anything/SKILL.md").exists())
+    open.push("Missing open migration record for static instructions")
+  console.log("WORK.md ·",rows.length,"delivery records ·",open.length,"unresolved checks"+(migration?" · instruction migration open":""))
   for (const line of open) console.error(line)
   return open
 }

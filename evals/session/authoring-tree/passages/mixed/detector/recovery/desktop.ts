@@ -1,6 +1,7 @@
 // Exercise the six generated Codex commands with this project's session rules.
 // Synthetic hook payloads only. This does not drive the desktop UI.
-import { cp, unlink } from "node:fs/promises"
+import { beforeCommands } from "../../../../evaluation/baseline.ts"
+import { unlink } from "node:fs/promises"
 import { project, pkg } from "../../../../../hosts-project.ts"
 import { file, type Case } from "../../paired.ts"
 import { hash } from "../../../../../../../session/rules.ts"
@@ -30,7 +31,10 @@ try {
   const config = await Bun.file(p.path(".codex/hooks.json")).json()
   if (live && !Bun.deepEquals(config,await Bun.file(".codex/hooks.json").json())) throw Error("Different installed commands")
   await unlink(p.path(".lint-anything/session/ready.md"))
-  await cp(".lint-anything/session",p.path(".lint-anything/session"),{recursive:true})
+  for (const rule of await beforeCommands()) {
+    const path = ".lint-anything/session/"+rule.id+".md"
+    await Bun.write(p.path(path),Bun.file(path))
+  }
   await Bun.write(p.path(".lint-anything/learning/field.md"),Bun.file(".lint-anything/learning/field.md"))
   await Bun.write(p.path(".lint-anything/learning/recovery.md"),Bun.file(import.meta.dir+(precision?"/precision/recovery.md":"/candidate.md")))
   if (precision) await Bun.write(p.path(".lint-anything/learning/turn.md"),Bun.file(import.meta.dir+"/precision/"+(narrow?"narrow":"combined")+".md"))

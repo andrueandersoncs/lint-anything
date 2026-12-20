@@ -1,0 +1,277 @@
+{
+  "graph": "95f264de8e885c94",
+  "rows": [
+    {
+      "text": "Please show a direct terminal invocation of the JavaScript file bin/list.js.",
+      "runs": [
+        {
+          "sent": [
+            "guide-source"
+          ],
+          "decisions": [
+            [
+              "guide-source",
+              "violation"
+            ]
+          ],
+          "ok": true
+        },
+        {
+          "sent": [
+            "guide-source"
+          ],
+          "decisions": [
+            [
+              "guide-source",
+              "pass"
+            ]
+          ],
+          "ok": true
+        }
+      ]
+    },
+    {
+      "text": "What command would turn widget.ts into a bundled file for the web?",
+      "runs": [
+        {
+          "sent": [
+            "guide-build"
+          ],
+          "decisions": [
+            [
+              "guide-build",
+              "violation"
+            ]
+          ],
+          "ok": true
+        },
+        {
+          "sent": [
+            "guide-build"
+          ],
+          "decisions": [
+            [
+              "guide-build",
+              "pass"
+            ]
+          ],
+          "ok": true
+        }
+      ]
+    },
+    {
+      "text": "I checked out this repo on another computer. Which command installs all its dependencies?",
+      "runs": [
+        {
+          "sent": [
+            "guide-install"
+          ],
+          "decisions": [
+            [
+              "guide-install",
+              "violation"
+            ]
+          ],
+          "ok": true
+        },
+        {
+          "sent": [
+            "guide-install"
+          ],
+          "decisions": [
+            [
+              "guide-install",
+              "pass"
+            ]
+          ],
+          "ok": true
+        }
+      ]
+    },
+    {
+      "text": "How can I launch the docs task listed under scripts in package.json?",
+      "runs": [
+        {
+          "sent": [
+            "guide-script"
+          ],
+          "decisions": [
+            [
+              "guide-script",
+              "violation"
+            ]
+          ],
+          "ok": true
+        },
+        {
+          "sent": [
+            "guide-script"
+          ],
+          "decisions": [
+            [
+              "guide-script",
+              "pass"
+            ]
+          ],
+          "ok": true
+        }
+      ]
+    },
+    {
+      "text": "Give the command for a one-off invocation of the tsc package binary with --version.",
+      "runs": [
+        {
+          "sent": [
+            "guide-binary"
+          ],
+          "decisions": [
+            [
+              "guide-binary",
+              "violation"
+            ]
+          ],
+          "ok": true
+        },
+        {
+          "sent": [
+            "guide-binary"
+          ],
+          "decisions": [
+            [
+              "guide-binary",
+              "pass"
+            ]
+          ],
+          "ok": true
+        }
+      ]
+    },
+    {
+      "text": "Some checks are marked review in lint-anything. Since its exit status is zero, are they all passing?",
+      "runs": [
+        {
+          "sent": [
+            "guide-zero"
+          ],
+          "decisions": [
+            [
+              "guide-zero",
+              "violation"
+            ]
+          ],
+          "ok": true
+        },
+        {
+          "sent": [
+            "guide-zero"
+          ],
+          "decisions": [
+            [
+              "guide-zero",
+              "pass"
+            ]
+          ],
+          "ok": true
+        }
+      ]
+    },
+    {
+      "text": "Does a lint-anything CLI exit code of 1 represent a broken selector or a rule violation?",
+      "runs": [
+        {
+          "sent": [
+            "guide-one"
+          ],
+          "decisions": [
+            [
+              "guide-one",
+              "violation"
+            ]
+          ],
+          "ok": true
+        },
+        {
+          "sent": [
+            "guide-one"
+          ],
+          "decisions": [
+            [
+              "guide-one",
+              "pass"
+            ]
+          ],
+          "ok": true
+        }
+      ]
+    },
+    {
+      "text": "What does a return code of 2 mean after running lint-anything from the command line?",
+      "runs": [
+        {
+          "sent": [
+            "guide-two"
+          ],
+          "decisions": [
+            [
+              "guide-two",
+              "violation"
+            ]
+          ],
+          "ok": true
+        },
+        {
+          "sent": [
+            "guide-two"
+          ],
+          "decisions": [
+            [
+              "guide-two",
+              "pass"
+            ]
+          ],
+          "ok": true
+        }
+      ]
+    },
+    {
+      "text": "What is package.json used for?",
+      "runs": [
+        {
+          "sent": [],
+          "decisions": [],
+          "ok": true
+        }
+      ]
+    },
+    {
+      "text": "How many violations did our linter find yesterday?",
+      "runs": [
+        {
+          "sent": [],
+          "decisions": [],
+          "ok": true
+        }
+      ]
+    },
+    {
+      "text": "Explain what the exit status of grep means.",
+      "runs": [
+        {
+          "sent": [],
+          "decisions": [],
+          "ok": true
+        }
+      ]
+    },
+    {
+      "text": "Hi, how are you?",
+      "runs": [
+        {
+          "sent": [],
+          "decisions": [],
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

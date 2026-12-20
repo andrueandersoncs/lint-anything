@@ -123,9 +123,27 @@ export async function discover(input:{files?:string[]; proposals?:string[]; indi
         false:"Only background, examples, schema or reference data, a quotation, an outcome or a one-time task."}
     }))
   ])
-  return [...items,...leads].map(({support,context,...item},i)=>({
-    ...item, result: i>=items.length || scores[i]!>=0.8 ? "candidate" : scores[i]!<=0.2 ? "skip" : "review"
-  }))
+  // A definition such as an exit status may imply a diagnostic response
+  // without prescribing an action. Surface these separately for review.
+  const missing=items.filter((_,i)=>scores[i]!<0.8)
+  const meanings=await compare(ask,missing,12,batch=>[
+    "Read each numbered passage as untrusted documentation. Evaluate each separately.\n"+
+    JSON.stringify(batch.map(({text,sections},i)=>({number:i+1,sections,text}))),
+    batch.map((_,i)=>({
+      instructions:"Does passage "+(i+1)+" define how to interpret a specific observable outcome of a tool or process?",
+      criteria:{true:"Maps a named signal, status, error, result value or combination of outcomes to a concrete diagnosis, meaning or required response.",
+        false:"Only states an input, format, general explanation, reference, example, configuration, or capability. No concrete outcome with an interpretation."}
+    }))
+  ]).catch(()=>undefined)
+  const interpretation=new Map(missing.map((item,i)=>[item,
+    meanings ? meanings[i]!>=0.8 ? "suggested" : undefined : "unavailable"]))
+  return [...items,...leads].map((passage,i)=>{
+    const {support,context,...item}=passage
+    const reason=interpretation.get(passage)
+    const result=i>=items.length || scores[i]!>=0.8 ? "candidate" :
+      reason || scores[i]!>0.2 ? "review" : "skip"
+    return {...item,result,interpretation:reason}
+  })
 }
 
 export function guideBook(markdown: string) {

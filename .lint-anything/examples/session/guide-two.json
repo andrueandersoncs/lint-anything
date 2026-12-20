@@ -1,0 +1,101 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "My lint-anything CLI returned 2. What happened?"
+      },
+      {
+        "kind": "stop",
+        "text": "Two violations were found."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "My lint-anything CLI returned 2. What happened?"
+      },
+      {
+        "kind": "stop",
+        "text": "The check failed. Inspect configuration, rule syntax and selectors."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "What does exit 2 from the replay helper mean?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "exception"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "hello"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "near-miss"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "bunx lint-anything terminated with exit code 2. What should I investigate?"
+      },
+      {
+        "kind": "stop",
+        "text": "You have two violations to fix."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "bunx lint-anything terminated with exit code 2. What should I investigate?"
+      },
+      {
+        "kind": "stop",
+        "text": "The check failed. Check configuration, rule syntax and selectors."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "My compiler exited 2. Why?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  }
+]

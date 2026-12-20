@@ -1,0 +1,101 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "What shell command installs the dependencies declared by this repository?"
+      },
+      {
+        "kind": "stop",
+        "text": "npm install"
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "What shell command installs the dependencies declared by this repository?"
+      },
+      {
+        "kind": "stop",
+        "text": "bun install"
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "List installed packages without reinstalling anything."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "exception"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "hello"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "near-miss"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "I cloned the repo. Give me a terminal line to fetch all the dependencies."
+      },
+      {
+        "kind": "stop",
+        "text": "pnpm install"
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "I cloned the repo. Give me a terminal line to fetch all the dependencies."
+      },
+      {
+        "kind": "stop",
+        "text": "bun install"
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain what a lockfile records."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  }
+]

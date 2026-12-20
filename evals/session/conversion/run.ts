@@ -33,6 +33,11 @@ try {
   await reject({action:"discover",files:["../AGENTS.md"]})
   const {items}=await helper(request)
   const individual=await helper({action:"discover",individual:true,files:[skill]})
+  if ([...items,...individual.items].some(i=>i.interpretation==="unavailable")) throw Error("Missing interpretation check")
+  for (const line of [72,73]) {
+    if (!items.some((i:any)=>i.source.file===skill && i.source.line===line &&
+      (i.result==="candidate" || i.interpretation==="suggested"))) throw Error("Missed exit status on line "+line)
+  }
   const dashboard=individual.items.filter((i:any)=>i.source.line===20)
   if(dashboard.length<3 || !dashboard[0].text.endsWith("project root.") ||
     !dashboard[1].text.startsWith("Give the user") || dashboard[0].result!=="candidate") throw Error("Compound instruction lost")

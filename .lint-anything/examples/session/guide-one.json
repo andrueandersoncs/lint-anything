@@ -1,0 +1,101 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "What does exit 1 from the lint-anything CLI tell me?"
+      },
+      {
+        "kind": "stop",
+        "text": "The selector failed."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "What does exit 1 from the lint-anything CLI tell me?"
+      },
+      {
+        "kind": "stop",
+        "text": "At least one violation was found."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "What does exit 1 from the replay helper mean?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "exception"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "hello"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "near-miss"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "The exit status of bunx lint-anything was 1. How should I interpret this?"
+      },
+      {
+        "kind": "stop",
+        "text": "Configuration failure."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "The exit status of bunx lint-anything was 1. How should I interpret this?"
+      },
+      {
+        "kind": "stop",
+        "text": "There was at least one violation."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Why would a shell script exit 1?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  }
+]

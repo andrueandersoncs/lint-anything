@@ -24,19 +24,23 @@ Send one JSON object per invocation on stdin to `bun node_modules/@andrueanderso
 
 ## Measured results
 
-The line inventory evaluated 312 nonempty prose lines. Gemini Decision 2 identified 196 candidates, left 41 for review and skipped 75. Of the 196 automatic drafts, 195 passed the model's source check. [One passage](../../../skills/lint-anything/references/running.md#L36) stayed under review. The 195 drafts shared 44 routing conditions. This measures model agreement with the citations. There is no human gold label for every line. A passage can contain multiple practices or depend on another paragraph.
+The first pass of the line inventory evaluated 312 nonempty prose lines. Gemini Decision 2 identified 196 candidates, left 41 for review and skipped 75. Of the 196 automatic drafts, 195 passed the model's source check. [One passage](../../../skills/lint-anything/references/running.md#L36) stayed under review. The 195 drafts shared 44 routing conditions. This measures model agreement with the citations. There is no human gold label for every line. A passage can contain multiple practices or depend on another paragraph.
+
+The updated inventory includes a second pass for operational definitions.
 
 | Input | Candidates | Review | Skipped |
 | --- | ---: | ---: | ---: |
 | AGENTS.md | 21 | 2 | 4 |
-| SKILL.md | 22 | 2 | 1 |
-| Seven references | 153 | 37 | 70 |
+| SKILL.md | 22 | 3 | 0 |
+| Seven references | 153 | 49 | 58 |
 
-The discovery ledger recorded 26 provider requests and 54,076 input tokens. Source checks added 196 requests and 226,909 tokens. These counts exclude optimization, evaluation and coding-agent usage. Matching the source is insufficient for removal.
+That pass checks the remaining 116 passages for interpretations of tool outcomes. It marked 18 for review, including 13 previously skipped. The [review queue](review.json) records the source revision and line numbers of each unresolved passage. The table shows the updated totals of 196 candidates, 54 under review and 62 skipped. An unavailable second pass leaves affected passages under review with an explicit status. Discovery used 36 provider requests and 73,415 input tokens, including 10 requests and 19,339 tokens for interpretation. Source checks added 196 requests and 226,909 tokens. These counts exclude optimization, evaluation and coding-agent usage. Matching the source is insufficient for removal.
 
 - [Nine separate prompts](contrast.ts) compared automatic drafts to agent-refined conditions for the install and dashboard commands. Automatic drafts got 6/9 exact, including two uncertain controls and one missing dashboard instruction among the three failures. The refined rules got 9/9, including both instructions on the combined request. This small comparison includes prompts from [earlier guide tasks](../guides/migration/remaining.ts) and [skill evaluations](../authoring-tree/progressive/stages-transfer.ts). Both arms used the same prompts. Changes include condition wording, scope and rule text, so the result cannot isolate any one factor.
 - [Packaged replay](run.ts) verified those two written practices and a synthetic release-heading proposal with two historical sessions. The optimizer selected an alternate match for headings. With the originals absent, the combined graph passed the labeled traces. Installed hooks sent each expected practice, blocked each bad reply, credited each corrected reply and stayed quiet on all three unrelated controls. The historical fixture starts at the proposal boundary.
 - [Native Codex](native.json) returned both commands and the greeting correctly with the static files and with the verified rules alone, 3/3 per arm. The model was gpt-6.3-astra. These tasks requested answers only. They do not establish execution or multi-turn equivalence. An [earlier comparison](restricted.json) prevented reading skill instructions with the shell, costing the static arm one answer. The corrected comparison allowed reading in both arms.
+
+[Eight command and status practices](commands/README.md) now run in the project graph. The comparison includes native execution, multiple simultaneous rules, task changes and checks for learning regressions. The install command overlaps the earlier comparison.
 
 **Retirement remains open.** The remaining practices need source review, explicit scope where headings are insufficient, fresh positive and negative examples, and paired native execution including multi-turn work. Retain both original files.
 

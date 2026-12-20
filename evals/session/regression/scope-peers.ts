@@ -4,13 +4,13 @@ import {Schema} from "effect"
 import {Suite,verifyTraces} from "../../../session/learning-store.ts"
 import {replay,type Suites} from "../../../session/replay.ts"
 import {withCompatibility} from "../../../session/compatibility.ts"
-import {hash,loadRules} from "../../../session/rules.ts"
-import {beforeVerdictScopes} from "../authoring-tree/evaluation/baseline.ts"
+import {hash} from "../../../session/rules.ts"
+import {beforeCommands,beforeVerdictScopes} from "../authoring-tree/evaluation/baseline.ts"
 import {here,recorded,live} from "../authoring-tree/decision.ts"
 import {model,url} from "../incremental-plan.ts"
 
 if(live && !process.env.GEMINI_API_KEY) process.env.GEMINI_API_KEY = process.env.LINT_ANYTHING_API_KEY
-const current=await loadRules()
+const current=await beforeCommands()
 const suites:Suites = new Map()
 for(const r of current) if(r.criteria) {
   const traces=Schema.decodeUnknownSync(Suite)(await Bun.file(".lint-anything/examples/session/"+r.id+".json").json())

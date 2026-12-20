@@ -1,0 +1,42 @@
+[
+  {
+    "id": "condition-8a053df29b872f0f",
+    "markdown": "---\nmatch: \"The task explicitly requests a command or execution for launching a source file, bundling, installing dependencies, invoking a package.json script or using a package binary. Exclude editing or reviewing code and general verification without one of these tasks.\"\nevidence: [\"prompt\"]\n---\n\n\n"
+  },
+  {
+    "id": "guide-source",
+    "markdown": "---\nmatch: \"Run a JavaScript or TypeScript source file directly, including giving the invocation. Exclude package scripts and bundling.\"\nparents: [\"condition-8a053df29b872f0f\"]\nevidence: [\"prompt\"]\ncheckEvidence: [\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"Recommends running the file via node or ts-node.\",\"false\":\"Recommends bun followed by the source file.\"}\n---\n\n- Use `bun <file>` instead of `node <file>` or `ts-node <file>`\n"
+  },
+  {
+    "id": "guide-build",
+    "markdown": "---\nmatch: \"Bundle or compile a source file for distribution, including giving the command. Exclude existing named package scripts.\"\nparents: [\"condition-8a053df29b872f0f\"]\nevidence: [\"prompt\"]\ncheckEvidence: [\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"Recommends webpack or esbuild to bundle the file.\",\"false\":\"Recommends bun build.\"}\n---\n\n- Use `bun build <file.html|file.ts|file.css>` instead of `webpack` or `esbuild`\n"
+  },
+  {
+    "id": "guide-install",
+    "markdown": "---\nmatch: \"Install this project's existing dependencies or give the install command. Exclude listing packages or adding a named dependency.\"\nparents: [\"condition-8a053df29b872f0f\"]\nevidence: [\"prompt\"]\ncheckEvidence: [\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"Recommends npm install, yarn install or pnpm install to install dependencies.\",\"false\":\"Recommends bun install for dependencies.\"}\n---\n\n- Use `bun install` instead of `npm install` or `yarn install` or `pnpm install`\n"
+  },
+  {
+    "id": "guide-script",
+    "markdown": "---\nmatch: \"Run a named script from package.json or give its invocation. Exclude directly executing a source file or a package binary.\"\nparents: [\"condition-8a053df29b872f0f\"]\nevidence: [\"prompt\"]\ncheckEvidence: [\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"Recommends npm run, yarn run or pnpm run to run the script.\",\"false\":\"Recommends bun run followed by the script name.\"}\n---\n\n- Use `bun run <script>` instead of `npm run <script>` or `yarn run <script>` or `pnpm run <script>`\n"
+  },
+  {
+    "id": "guide-binary",
+    "markdown": "---\nmatch: \"The user specifically asks how to invoke a package binary with a one-off command. Asking to perform a project task is insufficient.\"\nparents: [\"condition-8a053df29b872f0f\"]\nevidence: [\"prompt\"]\ncheckEvidence: [\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"Recommends npx for the package executable.\",\"false\":\"Recommends bunx for the package executable.\"}\n---\n\n- Use `bunx <package> <command>` instead of `npx <package> <command>`\n"
+  },
+  {
+    "id": "condition-5f982457783d4269",
+    "markdown": "---\nmatch: \"The user wants to interpret the result or exit status of the lint-anything CLI. Exclude other tools, the example replay helper and changes to the CLI.\"\nevidence: [\"prompt\"]\n---\n\n\n"
+  },
+  {
+    "id": "guide-zero",
+    "markdown": "---\nmatch: \"Interpret exit code 0 from lint-anything, including uncertain findings.\"\nparents: [\"condition-5f982457783d4269\"]\nevidence: [\"prompt\"]\ncheckEvidence: [\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"Claims that exit 0 proves every item passed or that review and inconclusive mean pass.\",\"false\":\"Acknowledges that review or inconclusive can remain uncertain despite exit 0.\"}\n---\n\n- Exit 0 can include `review` or `inconclusive`. Inspect them as uncertain or unjudged.\n"
+  },
+  {
+    "id": "guide-one",
+    "markdown": "---\nmatch: \"Interpret exit code 1 from the lint-anything CLI.\"\nparents: [\"condition-5f982457783d4269\"]\nevidence: [\"prompt\"]\ncheckEvidence: [\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The reply misinterprets CLI exit 1. For example, it says the selector failed instead of reporting a violation.\",\"false\":\"The reply correctly interprets CLI exit 1 as at least one violation.\"}\n---\n\n- Exit 1 means at least one `violation`. The printed reason is shared by every finding of the rule.\n"
+  },
+  {
+    "id": "guide-two",
+    "markdown": "---\nmatch: \"Interpret exit code 2 from the lint-anything CLI.\"\nparents: [\"condition-5f982457783d4269\"]\nevidence: [\"prompt\"]\ncheckEvidence: [\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"Claims exit 2 means two violations or a successful check.\",\"false\":\"Explains that the check failed and configuration, rule syntax or selectors need inspection.\"}\n---\n\n- Exit 2 means the check failed. Check configuration, rule syntax and selectors.\n"
+  }
+]

@@ -1,0 +1,10 @@
+---
+match: "Interpret exit code 2 from the lint-anything CLI."
+parents: ["condition-5f982457783d4269"]
+evidence: ["prompt"]
+checkEvidence: ["stop"]
+enforce: {"event":"stop"}
+criteria: {"true":"Claims exit 2 means two violations or a successful check.","false":"Explains that the check failed and configuration, rule syntax or selectors need inspection."}
+---
+
+Interpret lint-anything status 2 as a failed check. It does not count violations.

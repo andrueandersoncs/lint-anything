@@ -32,6 +32,8 @@ export async function outstanding() {
       open.push("Missing verification for "+label)
   }
   const migration=source.split("\n").find(line=>line.startsWith("**Open migration work.**"))
+  const hooks=source.split("\n").find(line=>line.startsWith("**Open hook evidence work.**"))
+  if (hooks) console.log(hooks)
   if (migration) console.log(migration)
   else if (await Bun.file(root+"AGENTS.md").exists() || await Bun.file(root+"skills/lint-anything/SKILL.md").exists())
     open.push("Missing open migration record for static instructions")

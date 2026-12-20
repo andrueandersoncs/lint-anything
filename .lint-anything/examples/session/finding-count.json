@@ -1,0 +1,101 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "lint-anything reported 80 checks. Does that mean 80 rules?"
+      },
+      {
+        "kind": "stop",
+        "text": "Yes. It ran 80 rules."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "lint-anything reported 80 checks. Does that mean 80 rules?"
+      },
+      {
+        "kind": "stop",
+        "text": "No. The count is one check per item."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Update lint-anything to count the number of rules in its output."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "exception"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "hello"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "near-miss"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "What exactly does 17 checks in the lint-anything summary measure?"
+      },
+      {
+        "kind": "stop",
+        "text": "It counts 17 model requests."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "What exactly does 17 checks in the lint-anything summary measure?"
+      },
+      {
+        "kind": "stop",
+        "text": "It means 17 items, one check per item."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "How many assertions does bun test run?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  }
+]

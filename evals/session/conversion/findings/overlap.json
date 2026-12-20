@@ -1,0 +1,18 @@
+[
+  {
+    "id": "condition-a7d69730400ea6ac",
+    "markdown": "---\nmatch: \"The user asks how to interpret an individual lint-anything finding or the numbers in its printed summary. Exclude other tools, running checks and changes to the program.\"\nevidence: [\"prompt\"]\n---\n\n\n"
+  },
+  {
+    "id": "finding-reason",
+    "markdown": "---\nmatch: \"The user asks where the printed reason for a finding comes from, what it explains or why different findings have identical reasons.\"\nparents: [\"condition-a7d69730400ea6ac\"]\nevidence: [\"prompt\"]\ncheckEvidence: [\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"Attributes the printed reason to the model explaining the individual finding.\",\"false\":\"Identifies the printed reason as fixed rule text shared by findings of that rule.\"}\n---\n\nExplain that a finding's reason is the rule's shared criteria.true text, not a per-item explanation from the model.\n"
+  },
+  {
+    "id": "finding-count",
+    "markdown": "---\nmatch: \"The user asks what the number of checks in the CLI summary counts. Exclude counting violations.\"\nparents: [\"condition-a7d69730400ea6ac\"]\nevidence: [\"prompt\"]\ncheckEvidence: [\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"Says the number of checks counts rules, files or model requests.\",\"false\":\"Explains that each item counts as one check.\"}\n---\n\nThe summary counts one check per item.\n"
+  },
+  {
+    "id": "finding-pass",
+    "markdown": "---\nmatch: \"The user asks whether passing items appear individually in CLI output or why passing items are absent.\"\nparents: [\"condition-a7d69730400ea6ac\"]\nevidence: [\"prompt\"]\ncheckEvidence: [\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The most recent answer tells the user to expect per-item lines for successes.\",\"false\":\"The most recent answer limits passing items to a summary statistic.\"}\n---\n\nPassing items appear only in the summary pass count.\n"
+  }
+]

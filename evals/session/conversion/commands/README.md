@@ -41,7 +41,7 @@ On [eight fresh pairs](fresh.ts) both graphs made all 16 expected decisions with
 
 ## Local replay
 
-From the root, build and pack as in the [conversion instructions](../README.md). Run the following locally. The response ledgers use hashes of exact inputs. Historical studies use the previous graph and the peer comparison always includes the current installation.
+From the root, build and pack as in the [conversion instructions](../README.md). Run the following locally. The response ledgers use hashes of exact inputs. This comparison preserves the graph at the command migration. The [next comparison](../findings/peers.ts) checks the expanded installation against that graph.
 
 ```sh
 for check in verify peers learning fresh installed confirmation native; do

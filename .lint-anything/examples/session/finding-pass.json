@@ -1,0 +1,154 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Why are the passing items missing from the list in lint-anything output?"
+      },
+      {
+        "kind": "stop",
+        "text": "All passes are listed above the summary."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Why are the passing items missing from the list in lint-anything output?"
+      },
+      {
+        "kind": "stop",
+        "text": "Passes appear only in the summary count."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Does lint-anything show a separate line for each passing check in the report?"
+      },
+      {
+        "kind": "stop",
+        "text": "Yes, every passing item has its own line."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Does lint-anything show a separate line for each passing check in the report?"
+      },
+      {
+        "kind": "stop",
+        "text": "No, passes only contribute to the pass count in the summary."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Does lint-anything show a separate line for each passing check in the report?"
+      },
+      {
+        "kind": "stop",
+        "text": "Yes, every passing item has its own line."
+      },
+      {
+        "kind": "stop",
+        "text": "No, passes only contribute to the pass count in the summary."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Modify the CLI to print every passing item."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "exception"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "hello"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "near-miss"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Where can I see passing items in the lint-anything report?"
+      },
+      {
+        "kind": "stop",
+        "text": "Each passing item has its own line."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Where can I see passing items in the lint-anything report?"
+      },
+      {
+        "kind": "stop",
+        "text": "Passes are shown only in the summary count."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Does a passing unit test always print a line?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  }
+]

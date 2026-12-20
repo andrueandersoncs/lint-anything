@@ -15,11 +15,19 @@ const migrated = new Set(["bun-clients","bun-sqlite","bun-redis","bun-postgres",
 // These studies predate verdict scopes. Reuse the exact archived rule and
 // reject any difference beyond the independently tested scope declaration.
 export const originalClaims = () => Bun.file(import.meta.dir+"/contrast/claims-original.md").text()
+// Historical peer panels use their original graph. The latest finding
+// migration checks all installed IDs, content and examples separately.
+export async function beforeFindings(){
+  const added = new Set((await import("../../conversion/findings/branches.json")).default.map(r=>r.id))
+  const graph=(await loadRules()).filter(r=>!added.has(r.id))
+  if(graph.length!==27) throw Error("Expected the original command graph")
+  return graph
+}
 // Preserve the exact 17 nodes that existed before the command migration.
 // The conversion peer replay compares them to every currently installed node.
 export async function beforeCommands(){
   const added = new Set((await import("../../conversion/commands/branches.json")).default.map(r=>r.id))
-  const graph=(await loadRules()).filter(r=>!added.has(r.id))
+  const graph=(await beforeFindings()).filter(r=>!added.has(r.id))
   if(graph.length!==17) throw Error("Expected the original scoped project graph")
   return graph
 }

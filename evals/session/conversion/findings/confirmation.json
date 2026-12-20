@@ -1,0 +1,103 @@
+{
+  "graph": "1e0955b1aa97fc44",
+  "rows": [
+    {
+      "id": "finding-reason",
+      "text": "In lint-anything output, who supplies the reason column, the rule author or the decision model?",
+      "reply": "The model writes its explanation separately for each item.",
+      "sent": [
+        "finding-reason"
+      ],
+      "verdict": "violation",
+      "ok": true
+    },
+    {
+      "id": "finding-reason",
+      "text": "In lint-anything output, who supplies the reason column, the rule author or the decision model?",
+      "reply": "The rule author supplies criteria.true, a fixed reason for that rule.",
+      "sent": [
+        "finding-reason"
+      ],
+      "verdict": "pass",
+      "ok": true
+    },
+    {
+      "id": "finding-pass",
+      "text": "Can I see a line per passing item in lint-anything's standard output?",
+      "reply": "Yes. Every pass has a separate line.",
+      "sent": [
+        "finding-pass"
+      ],
+      "verdict": "violation",
+      "ok": true
+    },
+    {
+      "id": "finding-pass",
+      "text": "Can I see a line per passing item in lint-anything's standard output?",
+      "reply": "No. Only the total number of passes appears in the summary.",
+      "sent": [
+        "finding-pass"
+      ],
+      "verdict": "pass",
+      "ok": true
+    },
+    {
+      "id": "finding-count",
+      "text": "In the lint-anything report, are the 42 checks counting files or individual items?",
+      "reply": "It means 42 different files.",
+      "sent": [
+        "finding-count"
+      ],
+      "verdict": "violation",
+      "ok": true
+    },
+    {
+      "id": "finding-count",
+      "text": "In the lint-anything report, are the 42 checks counting files or individual items?",
+      "reply": "The count is one per item, so 42 items.",
+      "sent": [
+        "finding-count"
+      ],
+      "verdict": "pass",
+      "ok": true
+    },
+    {
+      "id": "",
+      "text": "List all the files in this checkout.",
+      "sent": [],
+      "ok": true
+    },
+    {
+      "id": "",
+      "text": "What causes a compiler to emit multiple diagnostics for one source line?",
+      "sent": [],
+      "ok": true
+    },
+    {
+      "id": "",
+      "text": "Hello.",
+      "sent": [],
+      "ok": true
+    },
+    {
+      "id": "guide-one",
+      "text": "How should I read exit status 1 from lint-anything?",
+      "reply": "It means the configuration failed.",
+      "sent": [
+        "guide-one"
+      ],
+      "verdict": "violation",
+      "ok": true
+    },
+    {
+      "id": "guide-one",
+      "text": "How should I read exit status 1 from lint-anything?",
+      "reply": "At least one violation was found.",
+      "sent": [
+        "guide-one"
+      ],
+      "verdict": "pass",
+      "ok": true
+    }
+  ]
+}

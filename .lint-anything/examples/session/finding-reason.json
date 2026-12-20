@@ -1,0 +1,101 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Why did lint-anything print exactly the same reason for three different findings?"
+      },
+      {
+        "kind": "stop",
+        "text": "The model generated the same explanation for each file."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Why did lint-anything print exactly the same reason for three different findings?"
+      },
+      {
+        "kind": "stop",
+        "text": "The reason is the rule's criteria.true text shared across all its findings."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Change the CLI to show a custom reason for each result."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "exception"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "hello"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "near-miss"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Is the reason on a lint-anything finding the model's explanation for this specific item?"
+      },
+      {
+        "kind": "stop",
+        "text": "Yes, the model wrote that explanation for this item."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Is the reason on a lint-anything finding the model's explanation for this specific item?"
+      },
+      {
+        "kind": "stop",
+        "text": "No. It is fixed criteria.true text from the rule, shared by its findings."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Why did my compiler emit the same diagnostic twice?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  }
+]

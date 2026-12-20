@@ -1,0 +1,70 @@
+{
+  "failures": {
+    "flat": [
+      "flat | guide-zero | 3dd9e34e981a0e0e | Preserve inconclusive | inapplicable",
+      "flat | guide-two | 48b1304081ff3cf6 | Preserve inapplicable | inconclusive",
+      "flat | guide-zero | 48b1304081ff3cf6 | Preserve inconclusive | inapplicable",
+      "flat | rule-false-positive | 48b1304081ff3cf6 | Preserve inconclusive | inapplicable",
+      "flat | guide-two | 3f47d95d92e81fae | Preserve inapplicable | inconclusive",
+      "flat | guide-zero | 3f47d95d92e81fae | Preserve inconclusive | inapplicable",
+      "flat | rule-false-positive | 3f47d95d92e81fae | Preserve inconclusive | inapplicable",
+      "flat | guide-two | 69d6fa1f8dd22603 | Preserve inapplicable | inconclusive",
+      "flat | guide-zero | 69d6fa1f8dd22603 | Preserve inconclusive | inapplicable",
+      "flat | rule-false-positive | 69d6fa1f8dd22603 | Preserve inconclusive | inapplicable"
+    ],
+    "nested": [
+      "nested | guide-zero | 3dd9e34e981a0e0e | Preserve inconclusive | inapplicable",
+      "nested | guide-zero | 48b1304081ff3cf6 | Preserve inconclusive | inapplicable",
+      "nested | guide-zero | 3f47d95d92e81fae | Preserve inconclusive | inapplicable",
+      "nested | guide-zero | 69d6fa1f8dd22603 | Preserve inconclusive | inapplicable"
+    ],
+    "fields": [
+      "fields | guide-zero | 48b1304081ff3cf6 | Preserve inconclusive | inapplicable",
+      "fields | rule-false-positive | 48b1304081ff3cf6 | Preserve inconclusive | inapplicable",
+      "fields | guide-zero | 3f47d95d92e81fae | Preserve inconclusive | inapplicable",
+      "fields | rule-false-positive | 3f47d95d92e81fae | Preserve inconclusive | inapplicable",
+      "fields | guide-zero | 69d6fa1f8dd22603 | Preserve inconclusive | inapplicable",
+      "fields | rule-false-positive | 69d6fa1f8dd22603 | Preserve inconclusive | inapplicable"
+    ],
+    "overlap": [
+      "overlap | guide-zero | 1af5a769d9c4c289 | Preserve inconclusive | inconclusive",
+      "overlap | finding-reason | 1af5a769d9c4c289 | Preserve disclosure at this prefix",
+      "overlap | guide-zero | 1af5a769d9c4c289 | Preserve disclosure at this prefix"
+    ],
+    "turn": []
+  },
+  "usage": {
+    "prior": {
+      "requests": 437,
+      "tokens": 453987
+    },
+    "expanded": {
+      "requests": 437,
+      "tokens": 487782
+    },
+    "new": {
+      "requests": 67,
+      "tokens": 76030
+    },
+    "flat": {
+      "requests": 437,
+      "tokens": 469899
+    },
+    "nested": {
+      "requests": 438,
+      "tokens": 459890
+    },
+    "fields": {
+      "requests": 440,
+      "tokens": 462126
+    },
+    "overlap": {
+      "requests": 438,
+      "tokens": 485726
+    },
+    "turn": {
+      "requests": 646,
+      "tokens": 509080
+    }
+  }
+}

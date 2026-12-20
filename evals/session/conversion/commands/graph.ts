@@ -1,5 +1,6 @@
 import branches from "./branches.json"
-import { loadRules,parseRule,serialize,validate } from "../../../../session/rules.ts"
+import { beforeFindings } from "../../authoring-tree/evaluation/baseline.ts"
+import { parseRule,serialize,validate } from "../../../../session/rules.ts"
 import { cases,fileFor,input } from "./practices.ts"
 import { challenges } from "./final.ts"
 import { items } from "../inventory.ts"
@@ -13,7 +14,7 @@ for(const row of cases) {
   const {examples:dev,final}=input(row,item.source,challenges[id]!)
   examples.set("guide-"+id,[...dev,...final])
 }
-const active = await loadRules()
+const active = await beforeFindings()
 export const prior=active.filter(r=>!additions.some(a=>a.id===r.id))
 export const graph=[...prior,...additions].sort((a,b)=>a.id<b.id?-1:1)
 validate(graph)

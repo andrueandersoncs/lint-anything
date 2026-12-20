@@ -1,6 +1,7 @@
 // The suite checks the tracked work and runs the installed scenarios.
 // The live checkout audit checks the same work plus installation drift.
 const required = new Map([
+  ["Finding interpretation","evals/session/conversion/findings/peers.ts"],
   ["Learning continuity","evals/session/conversion/commands/learning.ts"],
   ["Command migration","evals/session/conversion/commands/peers.ts"],
   ["Command execution","evals/session/conversion/commands/native.ts"],

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "condition-5f982457783d4269",
+    "markdown": "---\nmatch: \"The user wants to interpret the result or exit status of the lint-anything CLI. Exclude other tools, the example replay helper and changes to the CLI.\"\nevidence: [\"prompt\"]\n---\n\n\n"
+  },
+  {
+    "id": "condition-7868884417b7d5ce",
+    "markdown": "---\nmatch: \"The question concerns lint-anything output formatting, including the meaning of printed fields, the summary, counts, and how the CLI lists items.\"\nparents: [\"condition-5f982457783d4269\"]\nevidence: [\"prompt\"]\n---\n\n\n"
+  },
+  {
+    "id": "finding-reason",
+    "markdown": "---\nmatch: \"The user asks where the printed reason for a finding comes from, what it explains or why different findings have identical reasons.\"\nparents: [\"condition-7868884417b7d5ce\"]\nevidence: [\"prompt\"]\ncheckEvidence: [\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"Attributes the printed reason to the model explaining the individual finding.\",\"false\":\"Identifies the printed reason as fixed rule text shared by findings of that rule.\"}\n---\n\nThe printed reason is criteria.true from the rule, shared across its findings. The model gives no item-specific explanation. Inspect the item and rule to understand a particular finding.\n"
+  },
+  {
+    "id": "finding-count",
+    "markdown": "---\nmatch: \"The user asks what the number of checks in the CLI summary counts. Exclude counting violations.\"\nparents: [\"condition-7868884417b7d5ce\"]\nevidence: [\"prompt\"]\ncheckEvidence: [\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"Says the number of checks counts rules, files or model requests.\",\"false\":\"Explains that each item counts as one check.\"}\n---\n\nThe summary counts one check per item.\n"
+  },
+  {
+    "id": "finding-pass",
+    "markdown": "---\nmatch: \"The user asks whether passing items appear individually in CLI output or why passing items are absent.\"\nparents: [\"condition-7868884417b7d5ce\"]\nevidence: [\"prompt\"]\ncheckEvidence: [\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"Claims that passing items are individually listed in the output.\",\"false\":\"Explains that passes appear only as a summary count.\"}\n---\n\nPassing items appear only in the summary pass count. The CLI prints individual findings only for non-passing items.\n"
+  }
+]

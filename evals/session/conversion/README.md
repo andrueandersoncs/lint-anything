@@ -16,6 +16,8 @@ Send one JSON object per invocation on stdin to `bun node_modules/@andrueanderso
 
 2. **Draft** a branch. Given a returned item, send `{action:"draft",consent:true,practices:[{source:item.source}]}` as JSON. The source includes a revision and either a file location or a proposal ID. Keep it unchanged. The default draft uses the passage, headings and scope. A coding agent can split obligations further, supply a narrower `body`, describe parent conditions in `path` and provide an explicit `match`, evidence scopes, applicability and enforcement guards and violation criteria. Identical parent paths share nodes. See [actual inputs](cases.ts).
 
+   When the current turn alone determines applicability, a practice or path condition can specify `"matchWindow":"turn"`. All ancestors of a node with that setting must specify it too. See the [conversion comparison](findings/verify.ts) for a branch with this setting on both nodes.
+
 3. **Check the source.** Drafting returns Markdown only for supported practices. A changed source requires rediscovery. A decision model checks the proposed text, scope and checks against the cited passage and context. An unsupported reading stays under review. Inspect source readings for conditional language and exceptions before continuing.
 
 4. **Optimize and verify.** Submit `{action:"verify",consent:true,practice,examples,alternatives,final}`. The optional alternatives contain `matches` and `criteria` arrays. Use [labeled session examples](cases.ts), including a failure, a pass, a near miss and an exception. Existing session peers need saved examples. The helper compares peer decisions and disclosures, checks the selected wording against the source again and requires guidance before the verdict. The final examples need a fresh passing and failing pair and an unrelated case. Opening the panel consumes its fingerprints in the local cache even on failure. Use separate authors or frozen tasks to check independence. Fingerprints only guard against literal and cosmetic reuse.
@@ -41,6 +43,8 @@ That pass checks the remaining 116 passages for interpretations of tool outcomes
 - [Native Codex](native.json) returned both commands and the greeting correctly with the static files and with the verified rules alone, 3/3 per arm. The model was gpt-6.3-astra. These tasks requested answers only. They do not establish execution or multi-turn equivalence. An [earlier comparison](restricted.json) prevented reading skill instructions with the shell, costing the static arm one answer. The corrected comparison allowed reading in both arms.
 
 [Eight command and status practices](commands/README.md) now run in the project graph. The comparison includes native execution, multiple simultaneous rules, task changes and checks for learning regressions. The install command overlaps the earlier comparison.
+
+[Three report interpretation practices](findings/README.md) cover the meaning of the printed reason, the check count and the presentation of passing items. The narrower interpretation of line 36 passed verification. Looking up the rule file from its name remains under review.
 
 **Retirement remains open.** The remaining practices need source review, explicit scope where headings are insufficient, fresh positive and negative examples, and paired native execution including multi-turn work. Retain both original files.
 

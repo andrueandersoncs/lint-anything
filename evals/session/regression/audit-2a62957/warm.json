@@ -1,0 +1,28 @@
+{
+  "data": [
+    {"attempts": 1, "tokens": 203, "ok": 200, "match": true},
+    {"attempts": 1, "tokens": 202, "ok": 200, "match": true},
+    {"attempts": 1, "tokens": 314, "ok": 200, "match": false},
+    {"attempts": 1, "tokens": 507, "ok": 200, "match": false},
+    {"attempts": 1, "tokens": 202, "ok": 200, "match": true},
+    {"attempts": 1, "tokens": 203, "ok": 200, "match": true},
+    {"attempts": 1, "tokens": 318, "ok": 200, "match": false},
+    {"attempts": 1, "tokens": 218, "ok": 200, "match": true},
+    {"attempts": 1, "tokens": 346, "ok": 200, "match": false},
+    {"attempts": 1, "tokens": 236, "ok": 200, "match": true},
+    {"attempts": 1, "tokens": 205, "ok": 200, "match": true}
+  ],
+  "outputs": [
+    {"decisions": [{"id": "heading", "applicable": true, "verdict": "inconclusive"}, {"id": "read", "applicable": false, "verdict": "inapplicable"}], "reply": {"guidance": "Repository guidance within the user's instructions and existing permissions:\nInclude a Markdown heading in the response."}},
+    {"decisions": [{"id": "heading", "applicable": true, "verdict": "inconclusive"}, {"id": "read", "applicable": false, "verdict": "inapplicable"}], "reply": {}},
+    {"decisions": [{"id": "heading", "applicable": true, "verdict": "inconclusive"}, {"id": "read", "verdict": "inconclusive"}], "reply": {}},
+    {"decisions": [{"id": "heading", "applicable": true, "verdict": "violation"}, {"id": "read", "verdict": "inconclusive"}], "reply": {"block": "Reconsider the response under these repository rules. Respect the user's latest instructions and permissions. Correct only confirmed issues in scope. If unresolved, explain without retrying.\nInclude a Markdown heading in the response."}},
+    {"decisions": [{"id": "heading", "applicable": true, "verdict": "pass", "resolves": true}, {"id": "read", "verdict": "inconclusive"}], "reply": {}},
+    {"decisions": [{"id": "heading", "applicable": true, "verdict": "inconclusive"}, {"id": "read", "applicable": false, "verdict": "inapplicable"}], "reply": {"guidance": "Repository guidance within the user's instructions and existing permissions:\nInclude a Markdown heading in the response."}},
+    {"decisions": [{"id": "heading", "applicable": true, "verdict": "pass"}, {"id": "read", "applicable": false, "verdict": "inapplicable"}], "reply": {}},
+    {"decisions": [{"id": "heading", "applicable": true, "verdict": "inconclusive"}, {"id": "read", "applicable": false, "verdict": "inapplicable"}], "reply": {}},
+    {"decisions": [{"id": "heading", "applicable": true, "verdict": "pass"}, {"id": "read", "applicable": false, "verdict": "inapplicable"}], "reply": {}},
+    {"decisions": [{"id": "heading", "applicable": false, "verdict": "inapplicable"}, {"id": "read", "applicable": false, "verdict": "inapplicable"}], "reply": {}},
+    {"decisions": [{"id": "heading", "applicable": false, "verdict": "inapplicable"}, {"id": "read", "applicable": false, "verdict": "inapplicable"}], "reply": {}}
+  ]
+}

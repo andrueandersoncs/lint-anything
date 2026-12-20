@@ -1,0 +1,10 @@
+[
+  {"rule": "edit", "success": true, "expected": "violation", "cold": "violation", "warm": "violation"},
+  {"rule": "edit", "success": true, "expected": "pass", "warm": "pass", "cold": "pass"},
+  {"rule": "format", "success": true, "expected": "violation", "cold": "violation", "warm": "violation"},
+  {"rule": "format", "success": true, "expected": "pass", "warm": "pass", "cold": "pass"},
+  {"rule": "edit", "success": "unknown", "expected": "violation", "cold": "inconclusive", "warm": "inconclusive"},
+  {"rule": "edit", "success": "unknown", "expected": "pass", "warm": "inconclusive", "cold": "inconclusive"},
+  {"rule": "format", "success": "unknown", "expected": "violation", "cold": "violation", "warm": "violation"},
+  {"rule": "format", "success": "unknown", "expected": "pass", "warm": "pass", "cold": "pass"}
+]

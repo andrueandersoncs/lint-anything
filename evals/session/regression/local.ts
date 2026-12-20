@@ -37,6 +37,8 @@ try {
   const checks = [
     ["regression/delivery"],
     ["regression/delivery-gemini"],
+    ["regression/scopes"],
+    ["regression/scope-peers"],
     ["regression/run"],
     ["regression/compare", base],
     ["regression/collection"],

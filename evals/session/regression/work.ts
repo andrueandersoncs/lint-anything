@@ -5,6 +5,9 @@ const required = new Map([
   ["Enforcement continuity","evals/session/regression/delivery-gemini.ts"],
   ["Cross-turn reuse","evals/session/regression/delivery.ts"],
   ["Autonomous optimization","evals/session/regression/delivery.ts"],
+  ["Tool verdicts","evals/session/regression/scopes.ts"],
+  ["Holdout evidence","evals/session/regression/delivery.ts"],
+  ["Reviewer outcomes","evals/session/regression/delivery.ts"],
   ["Cleanup","evals/session/regression/dogfood.ts"]
 ])
 export async function outstanding() {

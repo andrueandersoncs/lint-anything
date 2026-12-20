@@ -6,6 +6,7 @@ import { Schema } from "effect"
 import { withCache } from "../timeline/private-cache.ts"
 import { safeText } from "./privacy.ts"
 import { hash } from "./rules.ts"
+import { dispatchSignal, toolName } from "./operations.ts"
 import type { Event } from "./types.ts"
 
 export const Id = Schema.String.check(Schema.isPattern(/^[a-z0-9][a-z0-9_-]{0,79}$/))
@@ -195,13 +196,17 @@ export function verifyEvents(events: Trace["events"]) {
   const commands = new Map<string, string | undefined>()
   const seen = new Set<string>()
   for (const e of events) {
+    if (e.tool !== undefined && !toolName(e.tool)) throw Error("Use the exact host tool name")
+    const dispatch = e.kind === "result" && dispatchSignal(e.tool)
+    if (dispatch && e.success === true) throw Error("Dispatch does not establish a successful review")
     if (e.signals) {
       const allowed = e.kind === "prompt" ? promptSignals :
+        dispatch && e.success === undefined ? [dispatch] :
         e.kind === "result" && e.success && e.call && commands.get(e.call) === e.text
           ? helperSignals.get(e.text ?? "") : undefined
       if (!allowed || !e.signals.length || e.incomplete || new Set(e.signals).size !== e.signals.length ||
           !e.signals.every(signal => allowed.includes(signal)))
-        throw new Error("Use distinct prompt observations or signals from the linked successful helper")
+        throw new Error("Use distinct prompt observations or signals from a linked dispatch or successful helper")
     }
     if ((e.kind === "prompt" || e.kind === "stop") && (e.call !== undefined || e.tool !== undefined) ||
         e.kind !== "result" && e.success !== undefined || e.kind !== "request" && e.denied !== undefined)

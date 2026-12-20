@@ -1,7 +1,8 @@
 import { lstatSync, readdirSync } from "node:fs"
 import { safeText } from "./privacy.ts"
+import { toolName } from "./operations.ts"
 import type { Policy } from "../src/policy.ts"
-import type { Guard, Rule } from "./types.ts"
+import type { Event, Guard, Rule } from "./types.ts"
 
 export const hash = (value: string) => new Bun.CryptoHasher("sha256").update(value).digest("hex").slice(0, 16)
 export const version = (rule: Rule) => hash(serialize(rule))
@@ -54,6 +55,11 @@ export function isGuard(value: unknown): value is Guard {
   return visit(value, 1)
 }
 
+export function inCheckScope({checkEvidence, checkTools}: Rule, event: Event) {
+  return !checkEvidence || event.kind === "prompt" || checkEvidence.includes(event.kind) &&
+    (!checkTools || event.kind === "stop" || !event.tool || checkTools.includes(event.tool))
+}
+
 function check(rule: Rule) {
   const { id, match, parents, conflicts, evidence, body, criteria } = rule
   const selector = rule.project !== undefined
@@ -67,6 +73,11 @@ function check(rule: Rule) {
       check.some(k => !["prompt","request","result","stop"].includes(k)) ||
       check.includes("result") && !check.includes("request")))
     throw Error("Invalid verdict evidence. Include requests when checking results.")
+  const tools = rule.checkTools
+  if (tools !== undefined && (!criteria || !check?.includes("request") || !Array.isArray(tools) ||
+      !tools.length || new Set(tools).size !== tools.length ||
+      !tools.every(toolName)))
+    throw Error("Verdict tools require request evidence and distinct host tool names.")
   if (rule.enforce !== undefined && (!criteria || !isGuard(rule.enforce)))
     throw new Error("Invalid enforcement guard on session rule")
   if (rule.when !== undefined && (selector || id === projectRoot || !isGuard(rule.when)))
@@ -89,7 +100,7 @@ export function parseRule(id: string, source: string): Rule {
   if (!header) throw new Error("Missing session rule frontmatter")
   const fields = Bun.YAML.parse(header[1]!) as Omit<Rule, "id" | "body">
   if (!fields || typeof fields !== "object" ||
-    Object.keys(fields).some(key => !["match", "parents", "conflicts", "evidence", "matchWindow", "checkEvidence", "criteria", "enforce", "when"].includes(key))) {
+    Object.keys(fields).some(key => !["match", "parents", "conflicts", "evidence", "matchWindow", "checkEvidence","checkTools", "criteria", "enforce", "when"].includes(key))) {
     throw new Error("Unknown session rule field")
   }
   const rule = { ...fields, match: fields.match === undefined ? "" : fields.match, id, body: source.slice(header[0].length).trim() }
@@ -99,8 +110,8 @@ export function parseRule(id: string, source: string): Rule {
 
 export function serialize(rule: Rule) {
   check(rule)
-  const { match, parents, conflicts, evidence, matchWindow, checkEvidence, when, enforce, criteria, body } = rule
-  const fields = Object.entries({ match, parents, conflicts, evidence, matchWindow, checkEvidence, when, enforce, criteria })
+  const { match, parents, conflicts, evidence, matchWindow, checkEvidence, checkTools, when, enforce, criteria, body } = rule
+  const fields = Object.entries({ match, parents, conflicts, evidence, matchWindow, checkEvidence, checkTools, when, enforce, criteria })
     .filter(([, value]) => value !== undefined)
     .map(([key, value]) => key + ": " + JSON.stringify(value))
   const source = ["---", ...fields, "---", "", body.trim(), ""].join("\n")

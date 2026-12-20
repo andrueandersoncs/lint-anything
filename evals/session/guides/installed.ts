@@ -1,3 +1,4 @@
+import { serialize } from "../../../session/rules.ts"
 import { pkg } from "../hosts-project.ts"
 import { auditGraph } from "../authoring-tree/evaluation/baseline.ts"
 import { checkout } from "../authoring-tree/evaluation/transport.ts"
@@ -14,7 +15,7 @@ try {
   if (await Bun.file(p.path("AGENTS.md")).exists()) throw Error("Unexpected static instructions")
   for (const r of rules) {
     const path = ".lint-anything/session/" + r.id + ".md"
-    await Bun.write(p.path(path), await Bun.file(path).text())
+    await Bun.write(p.path(path), serialize(r))
   }
   const hooks = (await Bun.file(p.path(".codex/hooks.json")).json()).hooks
   let failures = 0

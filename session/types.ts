@@ -63,6 +63,8 @@ export interface Rule {
   // Independent scope for a verdict. Always retain prompts and require the
   // current event. Without this declaration every outcome is required.
   checkEvidence?: Kind[]
+  // Only include proposals and results for these exact host tool names.
+  checkTools?: string[]
   // An observable condition for entering this branch, including routers.
   when?: Guard
   enforce?: Guard

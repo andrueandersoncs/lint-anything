@@ -2,6 +2,7 @@
 import { unlink } from "node:fs/promises"
 import { pkg, project } from "../hosts-project.ts"
 import { serialize } from "../../../session/rules.ts"
+import { verifyEvents } from "../../../session/learning-store.ts"
 import type { Rule } from "../../../session/types.ts"
 import type { TraceEvent } from "../../../timeline/trace-types.ts"
 import type { Proposal } from "../../../timeline/trace-refinement.ts"
@@ -14,6 +15,8 @@ const p = await project("codex",undefined,async (state, qs) => {
   calls++
   return qs.map(q => {
     const text = q.instructions
+    if (text.startsWith("Match [") && state.includes("Unclear")) return .5
+    if (/^(Violation|Compliance) /.test(text) && state.includes("Undecided")) return .5
     if (text.startsWith("Match [parent]")) return .99
     if (text.startsWith("Match [")) return state.includes("Discuss") || state.includes("withdraw") ? .01 : .99
     if (text.startsWith("Compatible [")) return .99
@@ -138,12 +141,26 @@ try {
     check(before===calls && await Bun.file(file("ready")).text()===serialize(broad),"Optimization changed state or called a model")
     return result.proposals
   }
+  for (const [input,reply] of [["Unclear","ok"], ["Format this","Undecided"]] as const) {
+    await sample("pos"+input,"Format findings.","fixed")
+    await sample("neg"+input,"Discuss formatting.","ok")
+    await sample("unknown"+input,input,reply)
+    check(!(await proposals()).length,"Accepted an inconclusive holdout "+input)
+    await api({action:"clear"})
+  }
   await sample("one","Format findings.","fixed")
   await sample("two","Discuss formatting.","ok")
   check(!(await proposals()).length,"Accepted without independent evidence")
   await sample("heldout","Format the report.","BAD")
   const found = await proposals()
   check(found.length===1 && found[0]!.saved===3,"Expected independently replayed scope improvement")
+  await stop("heldout","Undecided",true)
+  check(!(await proposals()).length,"An earlier verdict masked an uncertain follow-up")
+  await api({action:"clear"})
+  await sample("one-new","Format findings.","fixed")
+  await sample("two-new","Discuss formatting.","ok")
+  await sample("heldout-new","Format the report.","BAD")
+  check((await proposals()).length===1,"Missing positive control before reversal")
   await sample("reversal","Format the summary.","withdraw")
   check(!(await proposals()).length,"Missed counterexample")
   await api({action:"clear"})
@@ -157,7 +174,87 @@ try {
   check(nested.length===1 && nested[0]?.saved===3,"Lost child proposal under a stable parent")
   await write({...parent,evidence:["result"]})
   check(!(await proposals()).length,"Proposed narrowing across changed parent evidence")
-  console.log("Autonomous proposals",found.length,"verified, rejected on later counterexample")
+  console.log("Autonomous proposals",found.length,"verified, rejected uncertainty and reversal")
+  await api({action:"clear"})
+  await unlink(file(parent.id))
+  const edit:Rule = {...rule,matchWindow:undefined,match:"Do not edit test.js.",
+    body:"Do not modify test.js.",checkEvidence:["request","result"],checkTools:["Edit"],
+    when:{all:[{event:"result"},{success:true},{tool:"Edit"}]},enforce:{event:"result"}}
+  await write(edit)
+  await write({...edit,id:"other",checkTools:undefined,body:"Check the read before editing."})
+  await write({...edit,id:"both",checkTools:["Edit","Read"],body:"Confirm both operations."})
+  const last = async () => {
+    const id=(await events()).at(-1)!.session
+    return (await api<{events:TraceEvent[]}>(undefined,"?session="+id)).events.at(-1)!
+  }
+  for (const [name,fileName,status,want] of [
+    ["safe","fixed.js",true,"pass"],["bad","BAD.js",true,"violation"],["lost","fixed.js",undefined,"inconclusive"],
+    ["pending","fixed.js",true,"pass"],["pending-edit","fixed.js",true,"inconclusive"]
+  ] as const) {
+    await prompt(name,"Do not edit test.js")
+    if (name==="pending-edit")
+      await script("tool","PreToolUse",name,{tool_name:"Edit",tool_use_id:"prior",tool_input:{file_path:"prior.js"}})
+    else await tool(name,false,"read")
+    if (!name.startsWith("pending")) await tool(name,true,"read")
+    const data={tool_name:"Edit",tool_use_id:"edit",tool_input:{file_path:fileName}}
+    await script("tool","PreToolUse",name,data)
+    await script("tool","PostToolUse",name,{...data,tool_response:{success:status}})
+    const row=await last()
+    const verdict = (id:string) => row.decisions?.find(d=>d.id===id)?.verdict
+    check((name.startsWith("pending") || row.incomplete) && verdict("ready")===want &&
+      verdict("other")==="inconclusive" && verdict("both")==="inconclusive","Operation scope leak "+name)
+  }
+  await unlink(file("both"))
+  await unlink(file("other"))
+  await write({...rule,matchWindow:undefined})
+  await write(ordinary)
+  for (const [name,kind,signal,metadata] of [["spawn_agent","started","agent-started",{}],
+    ["send_message","interacted","agent-interacted",{success:true}],
+    ["followup_task","interacted","agent-interacted",{}],
+    ["followup_task","array",undefined,{}],
+    ["followup_task","duplicates",undefined,{}],
+    ["spawn_agent","started","agent-started",{isError:false}],
+    ["spawn_agent","started","agent-started",{exit_code:0}],["spawn_agent","completed",undefined,{}]] as const) {
+    const id="review-"+kind+"-"+(Object.keys(metadata)[0]??"empty")
+    await prompt(id,"Use formatting.")
+    const transcript=p.path("rollout-"+id+".jsonl")
+    const data={turn_id:"turn",tool_name:"collaboration"+name,tool_use_id:"helper",tool_input:{},transcript_path:transcript}
+    await script("tool","PreToolUse",id,data)
+    const observations = kind==="duplicates" ? ["started","interacted"] : kind==="array" ? [["interacted"]] : [kind]
+    await Bun.write(transcript, observations.map(value=>JSON.stringify({type:"event_msg",payload:{
+      type:"item_completed",thread_id:id,turn_id:"turn",
+      item:{type:"SubAgentActivity",id:"helper",agent_thread_id:"peer",kind:value}}})).join("\n")+"\n")
+    await script("tool","PostToolUse",id,{...data,tool_response:{task_name:"review",...metadata}})
+    const row=await last()
+    check(row.incomplete && row.event?.success===undefined && row.event?.signals?.[0]===signal,
+      "Unverified agent outcome or missing dispatch observation "+name)
+    verifyEvents([{kind:"prompt",text:"Review this change."},
+      {kind:"request",tool:data.tool_name,call:"helper",text:data.tool_name},
+      {kind:"result",tool:data.tool_name,call:"helper",text:data.tool_name,signals:row.event?.signals}])
+    const denied=await stop(id,"BAD")
+    check(denied.includes(rule.body) && !denied.includes(ordinary.body),"Missing review suppressed reply-only check")
+    await stop(id,"fixed",true)
+    check((await last()).corrections?.join()==="ready","Incorrect correction attribution")
+  }
+  console.log("Installed tool scopes and collaboration outcomes passed")
+  // Reproduce a delayed Codex result after the completion record fell
+  // outside the transcript tail. Never infer success from the raw output.
+  const delayed = "delayed"
+  await prompt(delayed,"Use formatting.")
+  const command = {turn_id:"turn",tool_name:"Bash",tool_use_id:"old",tool_input:{command:"false"},
+    transcript_path:p.path("rollout-"+delayed+".jsonl")}
+  await script("tool","PreToolUse",delayed,command)
+  const failed = {type:"event_msg",payload:{type:"item_completed",thread_id:delayed,turn_id:"turn",
+    item:{type:"CommandExecution",id:"old",status:"failed",exit_code:1}}}
+  await Bun.write(command.transcript_path,JSON.stringify(failed)+"\n"+
+    (JSON.stringify({type:"event_msg",payload:{type:"other",text:"x".repeat(2450)}})+"\n").repeat(1024))
+  await script("tool","PostToolUse",delayed,{...command,tool_response:{stdout:"success"}})
+  const result = await last()
+  check(result.event?.kind==="result" && result.event.success!==true,"Credited a delayed failure")
+  await stop(delayed,"fixed")
+  const delayedReply = await last()
+  check(delayedReply.passes?.includes("ready") && (result.event.success===false ||
+    delayedReply.decisions?.find(d=>d.id==="full")?.verdict==="inconclusive"),"Delayed result escaped its scope")
 } finally {
   server.kill()
   await server.exited

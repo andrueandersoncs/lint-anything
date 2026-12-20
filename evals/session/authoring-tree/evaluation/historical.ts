@@ -6,7 +6,7 @@ import { parseRule, validate } from "../../../../session/rules.ts"
 import { model } from "../../incremental-plan.ts"
 import { exercise, preflight, report, separate, type Journey } from "../../regression/journeys.ts"
 import { recorded } from "../decision.ts"
-import { baseline } from "./baseline.ts"
+import { baseline, originalClaims } from "./baseline.ts"
 import { cases } from "./cases.ts"
 import { ids, journeys } from "./journeys.ts"
 import freezes from "./freezes.json"
@@ -16,7 +16,8 @@ const prior = await baseline()
 const source: Record<string,string> = {}
 for (const id of [...ids, "evaluation"])
   source[id] = freezes.draft.originals[id as keyof typeof freezes.draft.originals] ??
-    (id === "eval-comparison" ? await original() : await Bun.file(".lint-anything/session/"+id+".md").text())
+    (id === "eval-comparison" ? await original() : id === "eval-claims" ? await originalClaims() :
+      await Bun.file(".lint-anything/session/"+id+".md").text())
 
 function graph({ originals, sha256 }: {originals: Record<string,string>; sha256: Record<string,string>}) {
   const rules = prior.slice()

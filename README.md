@@ -94,6 +94,8 @@ Use `matchWindow: turn` only if earlier turns cannot change the match. Every anc
 
 The hook checks behavior afresh with all available evidence by default. A rule about reply formatting can declare `checkEvidence: [stop]` to check only replies, with the human messages for context. It can still catch a formatting error if a tool failed to report success. A claim about whether a test passed needs the tool results. When listing `result`, include `request` so each outcome has its proposal.
 
+For a rule that checks only edits made through the host's `Edit` tool, use `checkEvidence: [request, result]` with `checkTools: [Edit]`. A missing `Read` outcome then leaves that check intact. If the rule requires reading the file before editing, include both tools. Tool names are exact and case-sensitive. Leave the list out if other tools could affect the verdict. A trigger such as `when: {tool: Edit}` alone says nothing about which earlier operations the check needs.
+
 When eligible instructions exceed the 4,000-character allowance, the strongest matches get space first. The hook includes whole instructions and breaks ties in filename order. All applicable rules still participate in enforcement.
 
 ### Guidance and enforcement

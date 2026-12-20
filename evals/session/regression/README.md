@@ -8,7 +8,7 @@ December 19, 2026 · Partial AC 2.1–2.4 and 4.1 · [Evaluation protocol](../..
 bun --no-env-file evals/session/regression/local.ts
 ```
 
-The [local runner](local.ts) builds a disposable copy of the working tree, checks TypeScript, packs the CLI, runs 71 checks including [paired discovery](../discovery/README.md) and reproduces twenty research studies. They cover session journeys, rule guidance, installed hooks, learning, the 21 CLI comparisons and dashboard replay. The runner stops on the first failing command. It leaves your installed hooks, dependency directory and tracked results alone. It uses local fixtures, loopback servers and recorded decisions. Dependency installation can contact the package registry. The default suite uses local execution without inference fees. Paid model trials can run locally and use separate ledgers.
+The [local runner](local.ts) builds a disposable copy of the working tree, checks TypeScript, packs the CLI, runs 73 checks including [paired discovery](../discovery/README.md) and reproduces twenty research studies. They cover session journeys, rule guidance, installed hooks, learning, the 21 CLI comparisons and dashboard replay. The runner stops on the first failing command. It leaves your installed hooks, dependency directory and tracked results alone. It uses local fixtures, loopback servers and recorded decisions. Dependency installation can contact the package registry. The default suite uses local execution without inference fees. Paid model trials can run locally and use separate ledgers.
 
 The runner ends with a [paired discovery comparison](../discovery/README.md#paired-results), recorded hook timings and the [cache comparison](#cache-effectiveness). Inspect the project rows together. A reduction in requests can hide larger inputs, slower responses or lost learning opportunities. The discovery comparison uses its own fixed reference, independent of the revision selected for the engine comparison.
 
@@ -49,6 +49,24 @@ A separate [Gemini Decision 2 journey](delivery-gemini.ts) captured cold answers
 Opening Diagnostics runs this last comparison automatically. Candidates change only the matching evidence of an instruction whose ancestors also use only prompts to `[prompt]`. The same version must be present throughout each retained conversation used, with contiguous revisions, no missing evidence, identical applicability, disclosures, verdicts, interventions and correction outcomes at every prefix, and fewer match checks. An observed agreement does not justify activation without independent authoring review.
 
 A separate private replay used 144 recorded hook events from one development turn. After a tool returned no success status, the installed baseline made 190 provider requests over 95 events. Replaying with localized invalidation needed zero new match checks over those events. All 144 reconstructed outcomes matched both cold replay and the recorded outcomes. The turn began with a retained prior prefix, so earlier disclosures were unavailable for independent verification. These are fixed-sequence replay results. No private trace contents are in the repository.
+
+## Prepublication follow-up
+
+December 20, 2026 · AC 4.2 · [Original findings and limitations](audit-2a62957/README.md)
+
+[Sixteen synthetic cases](scopes.ts) ran with fresh Gemini Decision 2 calls in both modes, alternating which mode went first. The eight original scenarios retain their labels. The Edit rule now explicitly limits its verdict to the host's `Edit` tool. The prior broad rule could only meet six of eight expectations. Four controls require an unknown Read to keep the broader verdicts inconclusive. Four more use the project's reporting rule with a simulated agent start or interaction. These are selected regression cases. They include no independent estimate of the frequency of these failures.
+
+| Mode | Expected final outcomes | Provider requests | Reported input tokens |
+| --- | ---: | ---: | ---: |
+| Reuse | 16/16 | 32 | 8,872 |
+| Reuse disabled | 16/16 | 68 | 18,196 |
+
+All intermediate decisions and hook responses agreed between the two modes. The [recorded scores](scopes.json) bind each batch to its input fingerprint. The comparison measures reuse within this implementation. Savings in ordinary desktop sessions remain unmeasured by this trial.
+
+- [Installed checks](delivery.ts) cover pending calls, unknown outcomes, a missing result, verified corrections and dispatch-only metadata. The packaged dashboard rejects a proposed scope when a held-out match or required verdict is unknown, including a follow-up after a conclusive verdict. A positive example, negative example, separate confirmation and subsequent reversal exercise proposal creation and withdrawal.
+- [Peer replay](scope-peers.ts) preserved applicability, verdicts, correction credit and disclosure timing on 168 development examples with 134 distinct prefixes across the 17-node graph. The only new declaration is `checkEvidence: [stop]` on [eval-claims](../../../.lint-anything/session/eval-claims.md). Historical comparisons use the [original file](../authoring-tree/evaluation/contrast/claims-original.md) to reproduce their exact inputs.
+- In [two paid trials](scope-installed.ts), the packaged Codex hooks used all 17 nodes and Gemini Decision 2. One synthetic reviewer start omitted the status and one supplied a generic success flag. Both kept the delegated outcome unknown, blocked an unsupported universal claim and credited the qualified correction. Run `bun evals/session/regression/scope-installed.ts live` after building and packing. This uses synthetic host payloads. The live desktop trace separately confirmed a start, a message and a follow-up interaction. No rule matched the live prompt. The block and correction were observed in the synthetic trials.
+- An independent reviewer reproduced the offline checks, found additional failures with pending calls, generic success flags and uncertain follow-ups, then rechecked the fixes against the package. Fourteen follow-up variants included malformed and conflicting records. Exact host names matter. An incorrectly narrowed scope can omit a real dependency. A dispatched agent may never finish.
 
 ## Check the live development session
 

@@ -3,8 +3,8 @@ import { evaluationGraph } from "./baseline.ts"
 // complete instructions and every intervention in the host response.
 // Verdict-only abstentions and correction credit are scored in run.ts.
 import { pkg } from "../../hosts-project.ts"
-import { parseRule } from "../../../../session/rules.ts"
-import { archived as archive, original as priorComparison } from "./contrast/graph.ts"
+import { parseRule, serialize } from "../../../../session/rules.ts"
+import { archived as archive } from "./contrast/graph.ts"
 import { checkout } from "./transport.ts"
 import { cases, withoutEnforcement } from "./cases.ts"
 import { journeys, enforcement } from "./journeys.ts"
@@ -22,8 +22,7 @@ for (const archived of [true, false]) {
     await p.setup()
     for (const rule of rules) {
       const path = ".lint-anything/session/" + rule.id + ".md"
-      await Bun.write(p.path(path), rule.id === enforcement ? original :
-        archived && rule.id === "eval-comparison" ? await priorComparison() : await Bun.file(path).text())
+      await Bun.write(p.path(path), serialize(rule))
     }
     const invoke = (name:string,data:object) => p.run([process.execPath, "--no-env-file",
       pkg + "/skills/lint-anything/scripts/" + name + ".js", "codex"], data)

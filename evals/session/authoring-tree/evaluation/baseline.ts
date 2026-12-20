@@ -1,6 +1,6 @@
 // Reproduce the exact eight-node graph evaluated before the new branches.
 // Keep fail-closed checks on missing IDs and changed decision inputs.
-import { loadRules } from "../../../../session/rules.ts"
+import { loadRules, parseRule, serialize } from "../../../../session/rules.ts"
 export async function baseline(){
   const names = new Set(["history-learning","history-evidence","history-order","history-scope",
     "rule-authoring","rule-false-positive","rule-maintenance","rule-optimization"])
@@ -12,8 +12,19 @@ export async function baseline(){
 // This historical study has frozen batches for the eleven nodes before
 // guide migration. The guides study replays the complete installed graph.
 const migrated = new Set(["bun-clients","bun-sqlite","bun-redis","bun-postgres","bun-socket"])
+// These studies predate verdict scopes. Reuse the exact archived rule and
+// reject any difference beyond the independently tested scope declaration.
+export const originalClaims = () => Bun.file(import.meta.dir+"/contrast/claims-original.md").text()
+export async function beforeVerdictScopes(){
+  const graph=await loadRules()
+  const archived=parseRule("eval-claims",await originalClaims())
+  const current=graph.find(r=>r.id===archived.id)
+  if(!current || serialize({...current,checkEvidence:undefined})!==serialize(archived))
+    throw Error("Reporting rule differs from archived evidence")
+  return graph.map(r=>r===current?archived:r)
+}
 export async function auditGraph() {
-  const rules=(await loadRules()).filter(r=>!migrated.has(r.id))
+  const rules=(await beforeVerdictScopes()).filter(r=>!migrated.has(r.id))
   if(rules.length!==12) throw Error("Expected the twelve-node development audit graph")
   return rules
 }

@@ -4,11 +4,15 @@ Run `bun --no-env-file evals/session/regression/work.ts` for the open list. Resu
 
 The [local suite](evals/session/regression/local.ts) prints this list and fails on unchecked tasks, missing records or missing verification. Run `bun --no-env-file evals/session/regression/local.ts` for the installed regressions and `bun --no-env-file evals/session/regression/dogfood.ts` for the live checkout audit.
 
-## Open findings from the [prepublication review](evals/session/regression/audit-2a62957/README.md)
+## Findings from the [prepublication review](evals/session/regression/audit-2a62957/README.md)
 
-- [ ] Isolate missing tool outcomes by operation when a rule's verified scope allows it. Require the correct pass and violation for confirmed edits after an unrelated unknown read, while keeping dependent claims inconclusive.
-- [ ] Reject refinement proposals whose held-out cases provide no conclusive decision about the target. Add the all-unknown counterexample to the installed regression alongside the positive and reversal cases.
-- [ ] Check how Codex reports collaboration tool results and verify live enforcement when the host supplies no status. Do not infer success from missing evidence.
+- [x] Tool verdicts — [Replay matched and unrelated operations](evals/session/regression/scopes.ts) and keep multi-tool claims inconclusive when evidence is missing.
+- [x] Holdout evidence — [Reject uncertain matches and verdicts](evals/session/regression/delivery.ts) alongside the positive and reversal cases.
+- [x] Reviewer outcomes — [Check collaboration signals and independent reply enforcement](evals/session/regression/delivery.ts) without crediting an unverified review.
+
+[Follow-up results and limits](evals/session/regression/README.md#prepublication-follow-up)
+
+**Desktop coverage limit.** Codex can report an operation long after its completion record falls outside the 128 KiB transcript window. One delayed shell result in this review arrived after roughly 2.5 MB of intervening records. The hook correctly withheld success. The [installed regression](evals/session/regression/delivery.ts) checks that this cannot earn a pass and that the independent reply rule stays active. Recovering the delayed command status itself remains a limit on desktop coverage.
 
 ## Incremental matching
 

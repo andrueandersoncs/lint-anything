@@ -97,7 +97,7 @@ function prepare(records: TraceEvent[], input: unknown) {
   const policies = new Map<string, PolicyEdit>()
   for (const rule of edits) {
     if (!rule || !ids.has(rule.id) || replacements.has(rule.id) || !Array.isArray(rule.parents ?? []) ||
-        Object.keys(rule).some(k => !["id","match","body","parents","conflicts","evidence","matchWindow","checkEvidence","criteria","enforce","when","project"].includes(k)))
+        Object.keys(rule).some(k => !["id","match","body","parents","conflicts","evidence","matchWindow","checkEvidence","checkTools","criteria","enforce","when","project"].includes(k)))
       throw new ReplayError("Edit each recorded rule at most once, keeping its original ID.")
     if (rule.enforce !== undefined && (rule.project || !rule.criteria || !isGuard(rule.enforce)))
       throw new ReplayError("Use a single condition per node in the enforcement guard of a session rule. Check its operators, values and nesting.")

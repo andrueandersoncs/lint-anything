@@ -103,6 +103,12 @@ else {
     const since=events.slice(events.indexOf(prompt))
     const pending=openRequests(last,hash(current))
     const errors=since.filter(e=>e.modelErrors?.length || e.skipped || e.incomplete)
+    const signals=since.filter(e=>e.kind==="result").flatMap(e=>e.event?.signals??[])
+    if(signals.some(s=>s==="agent-started" || s==="agent-interacted"))
+      console.log("Observed agent activity only", {
+        started:signals.filter(s=>s==="agent-started").length,
+        interacted:signals.filter(s=>s==="agent-interacted").length
+      })
     console.table([usage("latest prompt",[prompt]),usage("turn so far",since)])
     console.log({
       guidanceSent:since.some(e=>e.guidance>0),openBeforeAudit:pending.size,eventsToReview:errors.length})

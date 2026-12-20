@@ -1,8 +1,9 @@
-import { loadRules, serialize } from "../../../../session/rules.ts"
+import { beforeVerdictScopes } from "../../authoring-tree/evaluation/baseline.ts"
+import { serialize } from "../../../../session/rules.ts"
 import { checkout } from "../../authoring-tree/evaluation/transport.ts"
 import { development, fresh, clients, examples, task, type Client } from "./cases.ts"
 export const keys = Object.keys(clients) as Client[]
-export const rules = await loadRules()
+export const rules = await beforeVerdictScopes()
 const guide = (await Bun.file(import.meta.dir + "/original.md").text()).split("\n")
 for (const [i, key] of keys.entries()) {
   if (guide[42 + i] !== "- " + rules.find((r) => r.id === "bun-" + key)?.body)

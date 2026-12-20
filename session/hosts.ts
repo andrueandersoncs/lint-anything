@@ -6,6 +6,7 @@ import { isAbsolute, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { codexEnvelope, codexPrompt } from "./privacy.ts"
 import { hash } from "./rules.ts"
+import { dispatchSignal, toolName } from "./operations.ts"
 import { skill } from "../timeline/hook-settings.ts"
 import type { Hook, Host, Reply } from "./types.ts"
 
@@ -168,6 +169,9 @@ export function status(host: Host, raw: any, tool: string): boolean | undefined 
   if (response == null || response.backgroundTaskId || response.background_task_id) return
   if (response.interrupted || response.error || response.isError || response.success === false) return false
   const code = response.exit_code ?? response.exitCode
+  // A successful dispatch cannot certify the delegated task.
+  if (host === "codex" && dispatchSignal(tool))
+    return Number.isInteger(code) && code !== 0 ? false : undefined
   if (Number.isInteger(code)) return code === 0
   if (host === "codex" && tool === "apply_patch") {
     const code = string(response)?.match(/^Exit code: (\d+)\nWall time: [\d.]+ seconds\nOutput:\n/)?.[1]
@@ -231,7 +235,7 @@ export function normalize(raw: any, host: Host): Hook | undefined {
   const input = ag ? raw.toolCall?.args : raw.tool_input
   // A known session can have an unidentifiable edit. Dropping it entirely
   // would leave an earlier successful check looking current at Stop.
-  if (!tool || !/^[\w.-]{1,150}$/.test(tool) || !call ||
+  if (!toolName(tool) || !call ||
       !input || typeof input !== "object" || Array.isArray(input))
     return { ...hook, event: { kind, incomplete: true } }
   // Codex turns an apply_patch heredoc into a nested apply_patch invocation.
@@ -278,6 +282,8 @@ export async function complete({ host, session, turn, transcript, event, lastInp
     // The host reports its original ID, without the PR input fingerprint.
     const hostCall = id?.startsWith("result:") ? id.slice("result:".length) : event.call
     let found: boolean | undefined
+    let activity: string | undefined
+    let correlated = false
     for (const line of lines) {
       if (!line.includes("item_completed")) continue
       const { type, payload } = JSON.parse(line)
@@ -286,7 +292,15 @@ export async function complete({ host, session, turn, transcript, event, lastInp
       const item = payload.item
       if (item?.id !== hostCall) continue
       if (item.cwd && !insideCheckout(item.cwd.startsWith("file:") ? fileURLToPath(item.cwd) : item.cwd)) return
-      if (found !== undefined) return
+      if (correlated) return
+      correlated = true
+      // A correlated dispatch is observable. It says nothing about the
+      // delegate's eventual work, completion, or success.
+      if (item.type === "SubAgentActivity" && string(item.agent_thread_id)) {
+        const signal = dispatchSignal(event.tool)
+        if (signal && typeof item.kind === "string" && signal === "agent-" + item.kind) activity = signal
+        continue
+      }
       if (!["completed", "failed"].includes(item.status)) return
       if (event.tool === "Bash" && item.type === "CommandExecution" && Number.isInteger(item.exit_code)) {
         if ((item.exit_code === 0) !== (item.status === "completed")) return
@@ -295,6 +309,7 @@ export async function complete({ host, session, turn, transcript, event, lastInp
       if (event.tool === "apply_patch" && item.type === "FileChange")
         found = item.status === "completed"
     }
+    if (activity) event.signals = [activity]
     event.success = found
   } catch { /* missing, partial or unreadable transcript */ }
 }

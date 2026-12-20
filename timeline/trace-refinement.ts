@@ -1,7 +1,7 @@
 // A suggestion changes only the evidence for matching. No trace contents
 // leave the checkout and no new judgments are requested. Promotion still
 // requires the separate authoring review with fresh labeled examples.
-import { hash, loadRules, validate } from "../session/rules.ts"
+import { hash, inCheckScope, loadRules, validate } from "../session/rules.ts"
 import type { Rule } from "../session/types.ts"
 import type { TraceEvent } from "./trace-types.ts"
 import type { replayTrace } from "./trace-replay.ts"
@@ -58,6 +58,25 @@ export async function propose(read: () => TraceEvent[], replay: typeof replayTra
           rows.some((e,i) => !e.event || !e.decisions || !e.incremental || e.incomplete || e.skipped ||
             e.versions?.[rule.id] !== version || !e.revision || i && rows[i-1]!.revision!+1 !== e.revision ||
             e.model !== rows[0]!.model)) break
+      // Agreement on uncertainty cannot qualify a proposal. A prompt can
+      // legitimately await a response, but an applicable rule must receive
+      // a real verdict in this conversation, including every held-out one.
+      let applied = false, judged = false
+      const conclusive = rows.every(row => {
+        const decision = row.decisions!.find(d => d.id === rule.id)
+        if (decision?.applicable === undefined) return false
+        if (!decision.applicable) return decision.verdict === "inapplicable"
+        applied = true
+        if (decision.verdict === "pass" || decision.verdict === "violation") {
+          judged = true
+          return true
+        }
+        // No verdict was due on a prompt, an excluded event or a closed
+        // guard. A prior verdict cannot cover an uncertain later check.
+        return row.kind === "prompt" || !inCheckScope(rule,row.event!) ||
+          row.graph?.find(n => n.id === rule.id)?.enforcement?.[0]?.result === "no"
+      })
+      if (!conclusive || applied && !judged) break
       // Validate the current graph even when its rule filenames have been
       // reused. Never synthesize a missing answer or send data to fill a gap.
       const result = await replay(rows, {mode:"offline", traversal:"incremental", edits:[edit]}, signal)
@@ -75,8 +94,8 @@ export async function propose(read: () => TraceEvent[], replay: typeof replayTra
         return true
       })
       if (!same || !saved) break
-      positive ||= rows.some(e => e.decisions?.some(d => d.id === rule.id && ["pass","violation"].includes(d.verdict)))
-      negative ||= rows.some(e => e.decisions?.some(d => d.id === rule.id && d.verdict === "inapplicable"))
+      positive ||= judged
+      negative ||= !applied
       proposal.examples.push(rows[0]!.id)
       proposal.events += rows.length
       proposal.saved += saved

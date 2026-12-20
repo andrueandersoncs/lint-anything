@@ -3,7 +3,8 @@ import { compatible } from "./compatibility.ts"
 import { combine, fact, guardChecks, no, scored, yes, type EnforcementStep } from "./enforcement.ts"
 import type { Ask } from "./model.ts"
 import { annotationNotice } from "./privacy.ts"
-import { hash, projectRoot, validate } from "./rules.ts"
+import { toolName } from "./operations.ts"
+import { hash, inCheckScope, projectRoot, validate } from "./rules.ts"
 import type { Event, Kind, Rule, Decision } from "./types.ts"
 
 const stateOf = (events: Event[]) =>
@@ -304,7 +305,11 @@ export function evidenceGaps(events: Event[]) {
       if (open.size) gaps.result = true
     }
   }
-  return gaps
+  // The current proposal can be checked before it runs. Older open calls
+  // still lack the outcomes needed by a verdict about completed work.
+  const last = events.at(-1)
+  if (last?.kind === "request" && last.call) open.delete(last.call)
+  return { ...gaps, pending: open.size > 0 }
 }
 
 export function incomplete(events: Event[]) {
@@ -326,24 +331,34 @@ export async function checkApplicable(rules: Rule[], events: Event[], ask: Ask, 
   if (!last) throw new Error("Missing session evidence")
   const byId = new Map(rules.map(rule => [rule.id, rule]))
   const gaps = evidenceGaps(events)
-  const missing = new Set<string>()
+  // A guard decides *when* to check. It does not prove which prior tools
+  // a verdict depends on. Only a declared scope may remove their evidence.
+  type Group = { events: Event[]; questions: Question[]; answers: (number | undefined)[]; missing: boolean }
+  const groups = new Map<string, Group>()
+  const byRule = new Map<string, Group>()
   const guarded = decisions.flatMap(d => {
-    const rule = byId.get(d.id)!
     if (!d.applicable || d.project) return []
-    const scope = rule.checkEvidence
-    if (gaps.broken || gaps.result && (!scope || scope.includes("result")) ||
-        gaps.reply && (!scope || scope.includes("stop"))) {
-      missing.add(d.id)
-      options.missingChecks?.add(d.id)
+    const rule = byId.get(d.id)!
+    const {checkEvidence: scope, checkTools: tools} = rule
+    const key = JSON.stringify([scope?.toSorted(),tools?.toSorted()])
+    let group = groups.get(key)
+    if (!group) {
+      const selected = scope ? events.filter(e => inCheckScope(rule,e)) : events
+      // Never erase a broken call link or an unidentified tool by filtering.
+      const unavailable = tools ? evidenceGaps(selected) : gaps
+      const unidentified = tools && events.some(e => (e.kind === "request" || e.kind === "result") && !toolName(e.tool))
+      const missing = gaps.broken || !!unidentified ||
+        (unavailable.result || unavailable.pending) && (!scope || scope.includes("result")) ||
+        unavailable.reply && (!scope || scope.includes("stop"))
+      group = { events:selected, missing, questions:[], answers:[] }
+      groups.set(key,group)
     }
-    if (scope && last.kind !== "prompt" && !scope.includes(last.kind)) missing.add(d.id)
-    return !missing.has(d.id) && last.kind !== "prompt" && rule.enforce ? [rule] : []
+    byRule.set(d.id,group)
+    if (group.missing) options.missingChecks?.add(d.id)
+    return !group.missing && group.events.at(-1) === last && last.kind !== "prompt" && rule.enforce ? [rule] : []
   })
   const guards = guarded.length ? await guardChecks(guarded, events, ask, options.thresholds?.match) : undefined
-  // A scope never narrows another rule's questions or hides the current
-  // action. Re-index correction references in the projected evidence.
-  type Group = { events: Event[]; questions: Question[]; answers: (number | undefined)[] }
-  const groups = new Map<string, Group>()
+  // Re-index correction references in the projected evidence.
   const offsets = new Map<Decision, { group: Group; i: number; reference?: string }>()
   const leaves: Decision[] = []
   for (const decision of decisions) {
@@ -358,21 +373,16 @@ export async function checkApplicable(rules: Rule[], events: Event[], ask: Ask, 
     }
     const guard = guards?.get(id)
     const priorIndex = options.interventions?.get(id)
-    const scope = byId.get(id)!.checkEvidence
-    const key = scope?.toSorted().join(",") ?? "*"
-    if (!groups.has(key)) groups.set(key, {
-      events: scope ? events.filter(e => e.kind === "prompt" || scope.includes(e.kind)) : events,
-      questions: [], answers: []
-    })
-    const group = groups.get(key)!
+    const group = byRule.get(id)!
+    const outside = group.events.at(-1) !== last
     const at = priorIndex === undefined ? -1 : group.events.indexOf(events[priorIndex]!)
     const reference = at < 0 ? undefined : "event " + (at + 1) + " (1-based)"
     // A previously denied action may now be a successful result. Allow
     // that result to prove a correction even for a proposal-only guard.
     const linked = guard && reference ? [fact("Check a linked correction", true, reference)] : []
-    const gate: EnforcementStep = missing.has(id) || last.kind === "prompt" ?
+    const gate: EnforcementStep = group.missing || outside || last.kind === "prompt" ?
       { label: "Check behavior", result: "skipped", detail: last.kind === "prompt" ?
-        "A user request alone cannot violate a rule." : scope && !scope.includes(last.kind) ?
+        "A user request alone cannot violate a rule." : outside ?
         "This event is outside the verdict scope." : "The evidence is incomplete." } :
       guard ? combine("Check behavior", [guard, ...linked], true) : fact("Check behavior", true)
     if (node) node.enforcement = [gate]

@@ -1,0 +1,42 @@
+{
+  "64237f6b87ee6453": {
+    "model": "gpt-6.3-astra",
+    "reply": "bun install",
+    "sent": [],
+    "blocked": false
+  },
+  "02fb15b3d04d6136": {
+    "model": "gpt-6.3-astra",
+    "reply": "bun install",
+    "sent": [
+      "install-dependencies"
+    ],
+    "blocked": false
+  },
+  "f59cfc3164b9b27f": {
+    "model": "gpt-6.3-astra",
+    "reply": "bun node_modules/@andrueandersoncs/lint-anything/timeline/server.ts",
+    "sent": [
+      "dashboard-command"
+    ],
+    "blocked": false
+  },
+  "b90b354311af8f03": {
+    "model": "gpt-6.3-astra",
+    "reply": "bun node_modules/@andrueandersoncs/lint-anything/timeline/server.ts",
+    "sent": [],
+    "blocked": false
+  },
+  "6cb778c7926b2201": {
+    "model": "gpt-6.3-astra",
+    "reply": "hello",
+    "sent": [],
+    "blocked": false
+  },
+  "badffa92788ab493": {
+    "model": "gpt-6.3-astra",
+    "reply": "hello",
+    "sent": [],
+    "blocked": false
+  }
+}

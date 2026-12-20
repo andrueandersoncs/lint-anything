@@ -1,0 +1,2158 @@
+[
+  {
+    "source": {
+      "file": "AGENTS.md",
+      "revision": "3630bf40de10d78e",
+      "line": 9,
+      "end": 9
+    },
+    "id": "practice-542b7e73c6ef0b6f",
+    "result": "supported",
+    "digest": "2b765db309cff44d"
+  },
+  {
+    "source": {
+      "file": "AGENTS.md",
+      "revision": "3630bf40de10d78e",
+      "line": 13,
+      "end": 13
+    },
+    "id": "practice-58838e96f3ba7153",
+    "result": "supported",
+    "digest": "d89d37f6fc1f9804"
+  },
+  {
+    "source": {
+      "file": "AGENTS.md",
+      "revision": "3630bf40de10d78e",
+      "line": 19,
+      "end": 19
+    },
+    "id": "practice-abd6ea6e35fac0ab",
+    "result": "supported",
+    "digest": "eb44345db262141c"
+  },
+  {
+    "source": {
+      "file": "AGENTS.md",
+      "revision": "3630bf40de10d78e",
+      "line": 21,
+      "end": 21
+    },
+    "id": "practice-aa65cfed3404ad06",
+    "result": "supported",
+    "digest": "651f471c6287349b"
+  },
+  {
+    "source": {
+      "file": "AGENTS.md",
+      "revision": "3630bf40de10d78e",
+      "line": 22,
+      "end": 22
+    },
+    "id": "practice-f4e69f7299495179",
+    "result": "supported",
+    "digest": "dd2f03302d0f5967"
+  },
+  {
+    "source": {
+      "file": "AGENTS.md",
+      "revision": "3630bf40de10d78e",
+      "line": 23,
+      "end": 23
+    },
+    "id": "practice-d40aa9a50faf1a33",
+    "result": "supported",
+    "digest": "7692651dd553d9d5"
+  },
+  {
+    "source": {
+      "file": "AGENTS.md",
+      "revision": "3630bf40de10d78e",
+      "line": 24,
+      "end": 24
+    },
+    "id": "practice-2e4f70507c280192",
+    "result": "supported",
+    "digest": "d17eea6119fcd24d"
+  },
+  {
+    "source": {
+      "file": "AGENTS.md",
+      "revision": "3630bf40de10d78e",
+      "line": 25,
+      "end": 25
+    },
+    "id": "practice-6d7cc43d967a7159",
+    "result": "supported",
+    "digest": "3a4786fc8a6c3eca"
+  },
+  {
+    "source": {
+      "file": "AGENTS.md",
+      "revision": "3630bf40de10d78e",
+      "line": 29,
+      "end": 29
+    },
+    "id": "practice-fbfb33d268c15822",
+    "result": "supported",
+    "digest": "017274d8d6ed15ff"
+  },
+  {
+    "source": {
+      "file": "AGENTS.md",
+      "revision": "3630bf40de10d78e",
+      "line": 31,
+      "end": 31
+    },
+    "id": "practice-133860c286f90566",
+    "result": "supported",
+    "digest": "34e732d4d4c3947f"
+  },
+  {
+    "source": {
+      "file": "AGENTS.md",
+      "revision": "3630bf40de10d78e",
+      "line": 33,
+      "end": 33
+    },
+    "id": "practice-e350914165310100",
+    "result": "supported",
+    "digest": "510ff07d7fbaceab"
+  },
+  {
+    "source": {
+      "file": "AGENTS.md",
+      "revision": "3630bf40de10d78e",
+      "line": 34,
+      "end": 34
+    },
+    "id": "practice-abf8c7500d7905fc",
+    "result": "supported",
+    "digest": "855fe72fb5f44fce"
+  },
+  {
+    "source": {
+      "file": "AGENTS.md",
+      "revision": "3630bf40de10d78e",
+      "line": 35,
+      "end": 35
+    },
+    "id": "practice-1f5b873805227524",
+    "result": "supported",
+    "digest": "76196cafc483dcca"
+  },
+  {
+    "source": {
+      "file": "AGENTS.md",
+      "revision": "3630bf40de10d78e",
+      "line": 36,
+      "end": 36
+    },
+    "id": "practice-a4379a6f5668ea0f",
+    "result": "supported",
+    "digest": "9c8611c179f700a8"
+  },
+  {
+    "source": {
+      "file": "AGENTS.md",
+      "revision": "3630bf40de10d78e",
+      "line": 37,
+      "end": 37
+    },
+    "id": "practice-2176f4e7b24d9dbd",
+    "result": "supported",
+    "digest": "0df69cf18e2e15b6"
+  },
+  {
+    "source": {
+      "file": "AGENTS.md",
+      "revision": "3630bf40de10d78e",
+      "line": 38,
+      "end": 38
+    },
+    "id": "practice-1fe8d0fbd296019f",
+    "result": "supported",
+    "digest": "45b2b728de2ce723"
+  },
+  {
+    "source": {
+      "file": "AGENTS.md",
+      "revision": "3630bf40de10d78e",
+      "line": 42,
+      "end": 42
+    },
+    "id": "practice-b38a3036e448a7f6",
+    "result": "supported",
+    "digest": "5d21a3d21b22b820"
+  },
+  {
+    "source": {
+      "file": "AGENTS.md",
+      "revision": "3630bf40de10d78e",
+      "line": 43,
+      "end": 43
+    },
+    "id": "practice-f57334ce26f695ec",
+    "result": "supported",
+    "digest": "8def2c3c6bcd984e"
+  },
+  {
+    "source": {
+      "file": "AGENTS.md",
+      "revision": "3630bf40de10d78e",
+      "line": 44,
+      "end": 44
+    },
+    "id": "practice-7bf4e177f77803c8",
+    "result": "supported",
+    "digest": "100a9c2780dd73fa"
+  },
+  {
+    "source": {
+      "file": "AGENTS.md",
+      "revision": "3630bf40de10d78e",
+      "line": 48,
+      "end": 48
+    },
+    "id": "practice-e6430caacb13c1b3",
+    "result": "supported",
+    "digest": "c96618821a4dbddc"
+  },
+  {
+    "source": {
+      "file": "AGENTS.md",
+      "revision": "3630bf40de10d78e",
+      "line": 52,
+      "end": 52
+    },
+    "id": "practice-4875da9d156156f8",
+    "result": "supported",
+    "digest": "71d0936c42b938e2"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/SKILL.md",
+      "revision": "f8f58fb037399373",
+      "line": 8,
+      "end": 8
+    },
+    "id": "practice-061318a08ee9d102",
+    "result": "supported",
+    "digest": "f50ed36c0b72bd5a"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/SKILL.md",
+      "revision": "f8f58fb037399373",
+      "line": 12,
+      "end": 12
+    },
+    "id": "practice-ed5ec613259f1c24",
+    "result": "supported",
+    "digest": "35e24050f9ca3bfa"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/SKILL.md",
+      "revision": "f8f58fb037399373",
+      "line": 14,
+      "end": 14
+    },
+    "id": "practice-62e06ce14cd9f262",
+    "result": "supported",
+    "digest": "bf4cb65e508acbd9"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/SKILL.md",
+      "revision": "f8f58fb037399373",
+      "line": 16,
+      "end": 16
+    },
+    "id": "practice-b4bae7dc7fb73eab",
+    "result": "supported",
+    "digest": "3217b1a7fa3033ce"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/SKILL.md",
+      "revision": "f8f58fb037399373",
+      "line": 20,
+      "end": 20
+    },
+    "id": "practice-101f10b144be307d",
+    "result": "supported",
+    "digest": "d4821d8c16447a7d"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/SKILL.md",
+      "revision": "f8f58fb037399373",
+      "line": 24,
+      "end": 24
+    },
+    "id": "practice-1d02503003cf400c",
+    "result": "supported",
+    "digest": "08ed76318f3836df"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/SKILL.md",
+      "revision": "f8f58fb037399373",
+      "line": 26,
+      "end": 26
+    },
+    "id": "practice-44955f3fdc53eee4",
+    "result": "supported",
+    "digest": "d6dbbf88d09c3b08"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/SKILL.md",
+      "revision": "f8f58fb037399373",
+      "line": 30,
+      "end": 30
+    },
+    "id": "practice-84cf42b606faeeee",
+    "result": "supported",
+    "digest": "99e2a03989617630"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/SKILL.md",
+      "revision": "f8f58fb037399373",
+      "line": 31,
+      "end": 31
+    },
+    "id": "practice-bec199f7b20b55d6",
+    "result": "supported",
+    "digest": "e8bef1aedebde977"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/SKILL.md",
+      "revision": "f8f58fb037399373",
+      "line": 32,
+      "end": 32
+    },
+    "id": "practice-b6f3da14b4fed3d1",
+    "result": "supported",
+    "digest": "0e724b0d890b699f"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/SKILL.md",
+      "revision": "f8f58fb037399373",
+      "line": 36,
+      "end": 36
+    },
+    "id": "practice-90d059a0f9f020ab",
+    "result": "supported",
+    "digest": "81c5035ffb7d1123"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/SKILL.md",
+      "revision": "f8f58fb037399373",
+      "line": 38,
+      "end": 38
+    },
+    "id": "practice-e52592685de30463",
+    "result": "supported",
+    "digest": "bf68ec65275d4210"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/SKILL.md",
+      "revision": "f8f58fb037399373",
+      "line": 42,
+      "end": 42
+    },
+    "id": "practice-0e8f1c53da980cdb",
+    "result": "supported",
+    "digest": "3c703b73be64431f"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/SKILL.md",
+      "revision": "f8f58fb037399373",
+      "line": 48,
+      "end": 48
+    },
+    "id": "practice-fb2b10da08d87820",
+    "result": "supported",
+    "digest": "ad72f7ab83cbee3b"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/SKILL.md",
+      "revision": "f8f58fb037399373",
+      "line": 50,
+      "end": 50
+    },
+    "id": "practice-5ea5cf1b5051e522",
+    "result": "supported",
+    "digest": "f485f476914ab7de"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/SKILL.md",
+      "revision": "f8f58fb037399373",
+      "line": 51,
+      "end": 51
+    },
+    "id": "practice-51d27ec8634c7a6c",
+    "result": "supported",
+    "digest": "6fca96307ec94404"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/SKILL.md",
+      "revision": "f8f58fb037399373",
+      "line": 52,
+      "end": 52
+    },
+    "id": "practice-5d6f95d6caf16a2e",
+    "result": "supported",
+    "digest": "a5261e170095ea9a"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/SKILL.md",
+      "revision": "f8f58fb037399373",
+      "line": 56,
+      "end": 56
+    },
+    "id": "practice-ee65b069af61ffd7",
+    "result": "supported",
+    "digest": "4e683d347c41928c"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/SKILL.md",
+      "revision": "f8f58fb037399373",
+      "line": 63,
+      "end": 63
+    },
+    "id": "practice-cff22ff513650973",
+    "result": "supported",
+    "digest": "61cba9dce2791a9d"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/SKILL.md",
+      "revision": "f8f58fb037399373",
+      "line": 67,
+      "end": 67
+    },
+    "id": "practice-12aed2e0fe1851c4",
+    "result": "supported",
+    "digest": "e0b0f846dd08dd47"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/SKILL.md",
+      "revision": "f8f58fb037399373",
+      "line": 69,
+      "end": 69
+    },
+    "id": "practice-97126699f9c45d2e",
+    "result": "supported",
+    "digest": "35036ae1b73aa310"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/SKILL.md",
+      "revision": "f8f58fb037399373",
+      "line": 71,
+      "end": 71
+    },
+    "id": "practice-cc433b9275ce7fe8",
+    "result": "supported",
+    "digest": "4adf4d4a3b0b6abe"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/drafting.md",
+      "revision": "2b7825c466a9470b",
+      "line": 1,
+      "end": 1
+    },
+    "id": "practice-1b6d43e47d5a338c",
+    "result": "supported",
+    "digest": "fb75cbfb939cde95"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/learning.md",
+      "revision": "25aac4e7d70b7f00",
+      "line": 5,
+      "end": 5
+    },
+    "id": "practice-2881d1090cd5832c",
+    "result": "supported",
+    "digest": "dac5c504aaf32d78"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/learning.md",
+      "revision": "25aac4e7d70b7f00",
+      "line": 7,
+      "end": 7
+    },
+    "id": "practice-cd53d39e9d784514",
+    "result": "supported",
+    "digest": "f8d9816db2ff6be0"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/learning.md",
+      "revision": "25aac4e7d70b7f00",
+      "line": 9,
+      "end": 9
+    },
+    "id": "practice-2b9601e24abcc5f4",
+    "result": "supported",
+    "digest": "9a13373763333d48"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/learning.md",
+      "revision": "25aac4e7d70b7f00",
+      "line": 11,
+      "end": 11
+    },
+    "id": "practice-38dba2094a41e9dd",
+    "result": "supported",
+    "digest": "ffed660099370f33"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/learning.md",
+      "revision": "25aac4e7d70b7f00",
+      "line": 12,
+      "end": 12
+    },
+    "id": "practice-cb5a988981f5f638",
+    "result": "supported",
+    "digest": "161a4cccab6a9c7d"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/learning.md",
+      "revision": "25aac4e7d70b7f00",
+      "line": 13,
+      "end": 13
+    },
+    "id": "practice-dbaa9c9efc233ba5",
+    "result": "supported",
+    "digest": "610011b991e4626f"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/learning.md",
+      "revision": "25aac4e7d70b7f00",
+      "line": 14,
+      "end": 14
+    },
+    "id": "practice-a3f4e874e5ebc28c",
+    "result": "supported",
+    "digest": "22ca5d3442e9ccac"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/learning.md",
+      "revision": "25aac4e7d70b7f00",
+      "line": 18,
+      "end": 18
+    },
+    "id": "practice-6a2c966fab60b3ad",
+    "result": "supported",
+    "digest": "1f05f442ad9178f6"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/learning.md",
+      "revision": "25aac4e7d70b7f00",
+      "line": 22,
+      "end": 22
+    },
+    "id": "practice-515686e37dc46dc5",
+    "result": "supported",
+    "digest": "414146c4cdf6f5e8"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/learning.md",
+      "revision": "25aac4e7d70b7f00",
+      "line": 24,
+      "end": 24
+    },
+    "id": "practice-0649c9ddccfc12f1",
+    "result": "supported",
+    "digest": "2a3c5854c943af4c"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/learning.md",
+      "revision": "25aac4e7d70b7f00",
+      "line": 32,
+      "end": 32
+    },
+    "id": "practice-ed435d295a64c094",
+    "result": "supported",
+    "digest": "6ac2a6aa41098ce7"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/learning.md",
+      "revision": "25aac4e7d70b7f00",
+      "line": 34,
+      "end": 34
+    },
+    "id": "practice-f0c3d3df7da643e3",
+    "result": "supported",
+    "digest": "10507b60d5a1eac9"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/learning.md",
+      "revision": "25aac4e7d70b7f00",
+      "line": 36,
+      "end": 36
+    },
+    "id": "practice-ae5f80393ce1460c",
+    "result": "supported",
+    "digest": "06d297d790bc2b31"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/learning.md",
+      "revision": "25aac4e7d70b7f00",
+      "line": 38,
+      "end": 38
+    },
+    "id": "practice-86dcb3e5ac49cf8e",
+    "result": "supported",
+    "digest": "36452174d7d8814a"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/learning.md",
+      "revision": "25aac4e7d70b7f00",
+      "line": 42,
+      "end": 42
+    },
+    "id": "practice-12d232f232da3ad9",
+    "result": "supported",
+    "digest": "f9cb42419a60f54d"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/learning.md",
+      "revision": "25aac4e7d70b7f00",
+      "line": 44,
+      "end": 44
+    },
+    "id": "practice-d659ed226c1dd5c9",
+    "result": "supported",
+    "digest": "72a626a7403b3545"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/learning.md",
+      "revision": "25aac4e7d70b7f00",
+      "line": 46,
+      "end": 46
+    },
+    "id": "practice-ce240cfb643300ed",
+    "result": "supported",
+    "digest": "acced8c1328de5f6"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/learning.md",
+      "revision": "25aac4e7d70b7f00",
+      "line": 48,
+      "end": 48
+    },
+    "id": "practice-47cc01bfa8b724ca",
+    "result": "supported",
+    "digest": "c9a5ebda84cf67c1"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/learning.md",
+      "revision": "25aac4e7d70b7f00",
+      "line": 50,
+      "end": 50
+    },
+    "id": "practice-f64b737b39af4e5c",
+    "result": "supported",
+    "digest": "66e7564b2c50f64d"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/learning.md",
+      "revision": "25aac4e7d70b7f00",
+      "line": 51,
+      "end": 51
+    },
+    "id": "practice-33d702fddb1589fa",
+    "result": "supported",
+    "digest": "c5d2e00f8adb0f97"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/learning.md",
+      "revision": "25aac4e7d70b7f00",
+      "line": 52,
+      "end": 52
+    },
+    "id": "practice-b39850f4865c47da",
+    "result": "supported",
+    "digest": "3c4a6f3157c4b37d"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/learning.md",
+      "revision": "25aac4e7d70b7f00",
+      "line": 60,
+      "end": 60
+    },
+    "id": "practice-bc66e0876e963458",
+    "result": "supported",
+    "digest": "2094310503f8c9fd"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 5,
+      "end": 5
+    },
+    "id": "practice-73ac8894896cd560",
+    "result": "supported",
+    "digest": "bb07cf3d744c9479"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 7,
+      "end": 7
+    },
+    "id": "practice-36c4ea4563e88ad3",
+    "result": "supported",
+    "digest": "459dfd917e26b825"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 8,
+      "end": 8
+    },
+    "id": "practice-0a29c180b3eb9a00",
+    "result": "supported",
+    "digest": "70217da3bc11301e"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 9,
+      "end": 9
+    },
+    "id": "practice-a7a25727a737ffc8",
+    "result": "supported",
+    "digest": "e7197fa6085f8db3"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 12,
+      "end": 12
+    },
+    "id": "practice-162fd05febc54510",
+    "result": "supported",
+    "digest": "9201d3072c039411"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 23,
+      "end": 23
+    },
+    "id": "practice-e4d0f9ec2bb2c840",
+    "result": "supported",
+    "digest": "c8ce4b1347b23e4c"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 25,
+      "end": 25
+    },
+    "id": "practice-9e73425935d309a9",
+    "result": "supported",
+    "digest": "4229140842326e95"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 26,
+      "end": 26
+    },
+    "id": "practice-ba31f8587e914a97",
+    "result": "supported",
+    "digest": "86dd89e5b3c88a7e"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 27,
+      "end": 27
+    },
+    "id": "practice-0568a1f371726ddb",
+    "result": "supported",
+    "digest": "7a77cb37c05bdda1"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 31,
+      "end": 31
+    },
+    "id": "practice-59040a40026c5c58",
+    "result": "supported",
+    "digest": "391bf3e688549d41"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 33,
+      "end": 33
+    },
+    "id": "practice-5215855b947a5f65",
+    "result": "supported",
+    "digest": "7096327777e39753"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 39,
+      "end": 39
+    },
+    "id": "practice-b920cc01836effd0",
+    "result": "supported",
+    "digest": "90c40d32c21df59a"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 45,
+      "end": 45
+    },
+    "id": "practice-458c9108fe8af0c0",
+    "result": "supported",
+    "digest": "0e933f1e998da413"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 69,
+      "end": 69
+    },
+    "id": "practice-ee25f1f805c561e4",
+    "result": "supported",
+    "digest": "60ead76e49a2a527"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 79,
+      "end": 79
+    },
+    "id": "practice-4a704380805a6bf9",
+    "result": "supported",
+    "digest": "a8b6a7ef368aba7b"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 81,
+      "end": 81
+    },
+    "id": "practice-e37e56c2cbc5e799",
+    "result": "supported",
+    "digest": "13a7d2cb326c93a2"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 96,
+      "end": 96
+    },
+    "id": "practice-7c1ce3cd30bd54a0",
+    "result": "supported",
+    "digest": "1c713cfe15dc6422"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 99,
+      "end": 99
+    },
+    "id": "practice-9b4f7d1a2ef4a842",
+    "result": "supported",
+    "digest": "3fcf626fc5418a8c"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 101,
+      "end": 101
+    },
+    "id": "practice-c8ed5470312395dc",
+    "result": "supported",
+    "digest": "127b5639729a2f6b"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 105,
+      "end": 105
+    },
+    "id": "practice-b4da7cad9ab0c4f2",
+    "result": "supported",
+    "digest": "0a39062991ea5244"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 106,
+      "end": 106
+    },
+    "id": "practice-a97c820c4cbc1760",
+    "result": "supported",
+    "digest": "79ddcc979067f0c7"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 107,
+      "end": 107
+    },
+    "id": "practice-3aab24dda6602b52",
+    "result": "supported",
+    "digest": "451a85300cbffabe"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 108,
+      "end": 108
+    },
+    "id": "practice-c6523c6d68a124e7",
+    "result": "supported",
+    "digest": "8d4850f8bd9b512d"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 126,
+      "end": 126
+    },
+    "id": "practice-1acbfb88a2481bd4",
+    "result": "supported",
+    "digest": "1783538fb7cd5a74"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 142,
+      "end": 142
+    },
+    "id": "practice-79e529b4c86b8273",
+    "result": "supported",
+    "digest": "0a1ee79640cd44a8"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 143,
+      "end": 143
+    },
+    "id": "practice-c0164b010319e443",
+    "result": "supported",
+    "digest": "381838f0e2305f24"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 149,
+      "end": 149
+    },
+    "id": "practice-a3e8839671b6603c",
+    "result": "supported",
+    "digest": "506e19f3d4f9a789"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 150,
+      "end": 150
+    },
+    "id": "practice-30bdc9bdd9caf1b0",
+    "result": "supported",
+    "digest": "dbe763bcaf3f7efc"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 151,
+      "end": 151
+    },
+    "id": "practice-c43fe535bad44eef",
+    "result": "supported",
+    "digest": "8a86df22b05888dd"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 152,
+      "end": 152
+    },
+    "id": "practice-90ad92b98aad954f",
+    "result": "supported",
+    "digest": "c8aa08d37b2c76b2"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 153,
+      "end": 153
+    },
+    "id": "practice-7ed3b9a5c8b2a448",
+    "result": "supported",
+    "digest": "23a8ac1e7da9a432"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 157,
+      "end": 157
+    },
+    "id": "practice-d1b5a35e9b11c027",
+    "result": "supported",
+    "digest": "c0536113eb1c0aae"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 180,
+      "end": 180
+    },
+    "id": "practice-ad1cfcfdd8f2e6db",
+    "result": "supported",
+    "digest": "1ed203a54a19cc58"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 190,
+      "end": 190
+    },
+    "id": "practice-81ac55a49ae638f8",
+    "result": "supported",
+    "digest": "23efa0297e51cc19"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 197,
+      "end": 197
+    },
+    "id": "practice-261cace8c1377cce",
+    "result": "supported",
+    "digest": "7e546eee12ab6072"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 198,
+      "end": 198
+    },
+    "id": "practice-ea2f986386a25997",
+    "result": "supported",
+    "digest": "ace127f8669c02d3"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 199,
+      "end": 199
+    },
+    "id": "practice-041b5f003d028514",
+    "result": "supported",
+    "digest": "ce5fa98dd3648e51"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/policies.md",
+      "revision": "8c3029dbba319409",
+      "line": 200,
+      "end": 200
+    },
+    "id": "practice-f674322fe9aad643",
+    "result": "supported",
+    "digest": "1ed5e7b852c09ae9"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/running.md",
+      "revision": "f2a98579b9ffc2eb",
+      "line": 10,
+      "end": 10
+    },
+    "id": "practice-01a0ccf531595b09",
+    "result": "supported",
+    "digest": "470015c646c2ead0"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/running.md",
+      "revision": "f2a98579b9ffc2eb",
+      "line": 14,
+      "end": 14
+    },
+    "id": "practice-79d1d3ea8ec4d2dd",
+    "result": "supported",
+    "digest": "1dcca039faf116a4"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/running.md",
+      "revision": "f2a98579b9ffc2eb",
+      "line": 19,
+      "end": 19
+    },
+    "id": "practice-309c750b0369f297",
+    "result": "supported",
+    "digest": "41dbb99d5378513e"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/running.md",
+      "revision": "f2a98579b9ffc2eb",
+      "line": 36,
+      "end": 36
+    },
+    "id": "practice-b56bee0a2bdd7097",
+    "result": "review",
+    "digest": "4f53cda18c2baa0c"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/running.md",
+      "revision": "f2a98579b9ffc2eb",
+      "line": 58,
+      "end": 58
+    },
+    "id": "practice-18ff11fe87fdd35d",
+    "result": "supported",
+    "digest": "cd1838bc3f012c30"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/running.md",
+      "revision": "f2a98579b9ffc2eb",
+      "line": 59,
+      "end": 59
+    },
+    "id": "practice-e575442634684b38",
+    "result": "supported",
+    "digest": "a5bf254c542be694"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/running.md",
+      "revision": "f2a98579b9ffc2eb",
+      "line": 60,
+      "end": 60
+    },
+    "id": "practice-a2aa397b04ff7f93",
+    "result": "supported",
+    "digest": "8ad89667dcefa956"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/running.md",
+      "revision": "f2a98579b9ffc2eb",
+      "line": 61,
+      "end": 61
+    },
+    "id": "practice-dccb244c15a77636",
+    "result": "supported",
+    "digest": "fa7ded1d90cc91d6"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/running.md",
+      "revision": "f2a98579b9ffc2eb",
+      "line": 62,
+      "end": 62
+    },
+    "id": "practice-293454c95c8493d5",
+    "result": "supported",
+    "digest": "1885756102abbe31"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/running.md",
+      "revision": "f2a98579b9ffc2eb",
+      "line": 64,
+      "end": 64
+    },
+    "id": "practice-8aa906e5e5e7e324",
+    "result": "supported",
+    "digest": "f90b1b7c14065707"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 3,
+      "end": 3
+    },
+    "id": "practice-db1ac71b9290191a",
+    "result": "supported",
+    "digest": "5a58a30d85be38ee"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 7,
+      "end": 7
+    },
+    "id": "practice-f44975972a55a6ab",
+    "result": "supported",
+    "digest": "de217848697fd02a"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 9,
+      "end": 9
+    },
+    "id": "practice-c64ab69f1647f89f",
+    "result": "supported",
+    "digest": "b558e07a8e5ac6cd"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 11,
+      "end": 11
+    },
+    "id": "practice-34d6d3abacabe7db",
+    "result": "supported",
+    "digest": "b8c887646f019491"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 37,
+      "end": 37
+    },
+    "id": "practice-259a1e061e5b772a",
+    "result": "supported",
+    "digest": "6af68a22ace86164"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 39,
+      "end": 39
+    },
+    "id": "practice-ce3164207ac77f14",
+    "result": "supported",
+    "digest": "a1cf505568749d22"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 43,
+      "end": 43
+    },
+    "id": "practice-104d0e4a35ec09e5",
+    "result": "supported",
+    "digest": "f146866af09f170c"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 45,
+      "end": 45
+    },
+    "id": "practice-a23dadb15be20fbe",
+    "result": "supported",
+    "digest": "961eebb312a9a05a"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 47,
+      "end": 47
+    },
+    "id": "practice-557d970bf61f14b4",
+    "result": "supported",
+    "digest": "f9c89d030a3fd2af"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 48,
+      "end": 48
+    },
+    "id": "practice-a7853eb811d61dcf",
+    "result": "supported",
+    "digest": "56bbca5a1073e4d3"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 49,
+      "end": 49
+    },
+    "id": "practice-a41312e222dd1064",
+    "result": "supported",
+    "digest": "65b9526650a12fa5"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 70,
+      "end": 70
+    },
+    "id": "practice-99532c0a3eb7cd8b",
+    "result": "supported",
+    "digest": "ce4e50cad3e88331"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 72,
+      "end": 72
+    },
+    "id": "practice-cad591a364d613ed",
+    "result": "supported",
+    "digest": "b8a5e0936e70ef1c"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 74,
+      "end": 74
+    },
+    "id": "practice-fa52b0b76f833c7f",
+    "result": "supported",
+    "digest": "9ee00fd5a926b0bb"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 76,
+      "end": 76
+    },
+    "id": "practice-9d9335fa1178a8a4",
+    "result": "supported",
+    "digest": "e94ed746c1ca51d8"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 78,
+      "end": 78
+    },
+    "id": "practice-03ab5ae483d77d25",
+    "result": "supported",
+    "digest": "13a1729de6c4fc97"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 107,
+      "end": 107
+    },
+    "id": "practice-6b5d27bf671b1a61",
+    "result": "supported",
+    "digest": "336ebd77e96a5e75"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 109,
+      "end": 109
+    },
+    "id": "practice-945eeb6f13066eb1",
+    "result": "supported",
+    "digest": "54e3f0a7b19ff365"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 115,
+      "end": 115
+    },
+    "id": "practice-7181566f4783dd4d",
+    "result": "supported",
+    "digest": "c99f56f96150a504"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 119,
+      "end": 119
+    },
+    "id": "practice-c80bcebd178a3b34",
+    "result": "supported",
+    "digest": "f7cc76a1a63d78f6"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 121,
+      "end": 121
+    },
+    "id": "practice-90396aefbf5ba295",
+    "result": "supported",
+    "digest": "0723b3ff71232a7e"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 130,
+      "end": 130
+    },
+    "id": "practice-058f20696cee1b1b",
+    "result": "supported",
+    "digest": "1ae7dd47317220c1"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 146,
+      "end": 146
+    },
+    "id": "practice-bddc782175f5c041",
+    "result": "supported",
+    "digest": "a84ca240c3c906a1"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 148,
+      "end": 148
+    },
+    "id": "practice-c65e11dba312f360",
+    "result": "supported",
+    "digest": "9e74105ba612b941"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 150,
+      "end": 150
+    },
+    "id": "practice-5361a592bbd5b7b6",
+    "result": "supported",
+    "digest": "31a3719a0a38007a"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 154,
+      "end": 154
+    },
+    "id": "practice-aea416a5cb727fb7",
+    "result": "supported",
+    "digest": "b934748b28b34fe9"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 156,
+      "end": 156
+    },
+    "id": "practice-2a2e537c768150c9",
+    "result": "supported",
+    "digest": "6d906b403c3c61b8"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 157,
+      "end": 157
+    },
+    "id": "practice-81d3bc555241caf5",
+    "result": "supported",
+    "digest": "8d0d014b075c8644"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 171,
+      "end": 171
+    },
+    "id": "practice-c112366ab0c0a304",
+    "result": "supported",
+    "digest": "0e01062008274fdf"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 173,
+      "end": 173
+    },
+    "id": "practice-f9b02be4116c2c19",
+    "result": "supported",
+    "digest": "3cdafbe477235570"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 175,
+      "end": 175
+    },
+    "id": "practice-66dc937b9ef1e606",
+    "result": "supported",
+    "digest": "a3993e8ef76969d2"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 179,
+      "end": 179
+    },
+    "id": "practice-061e942f2a2cff35",
+    "result": "supported",
+    "digest": "3ac7e0afd65b5343"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 189,
+      "end": 189
+    },
+    "id": "practice-76da402097bc6180",
+    "result": "supported",
+    "digest": "f2d269af36f24e4d"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 190,
+      "end": 190
+    },
+    "id": "practice-f0d5b1cb68d84add",
+    "result": "supported",
+    "digest": "3b2d27096298142c"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 191,
+      "end": 191
+    },
+    "id": "practice-b5f15fe226bc2b0a",
+    "result": "supported",
+    "digest": "d635152cb7667d31"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 197,
+      "end": 197
+    },
+    "id": "practice-a45ee7cc7b6f95ca",
+    "result": "supported",
+    "digest": "45137fe911a6e816"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 199,
+      "end": 199
+    },
+    "id": "practice-de1d9d9377a07d40",
+    "result": "supported",
+    "digest": "ce100ca9b1ec0a17"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 201,
+      "end": 201
+    },
+    "id": "practice-8e4cc0daf6f99ef6",
+    "result": "supported",
+    "digest": "6d846de573c850aa"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 203,
+      "end": 203
+    },
+    "id": "practice-638e1753f6554d42",
+    "result": "supported",
+    "digest": "20f889b13852e17d"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 205,
+      "end": 205
+    },
+    "id": "practice-ec1541667e2f39d0",
+    "result": "supported",
+    "digest": "9f437bbc4e9f8a8e"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 220,
+      "end": 220
+    },
+    "id": "practice-d7b31720c0ee1b5e",
+    "result": "supported",
+    "digest": "2f11dacd83b21d4d"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 222,
+      "end": 222
+    },
+    "id": "practice-8e7eb6e94be37cae",
+    "result": "supported",
+    "digest": "61a16d2e5c996018"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 224,
+      "end": 224
+    },
+    "id": "practice-b9245a09916c7f5a",
+    "result": "supported",
+    "digest": "e98e95f012c4ca95"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 226,
+      "end": 226
+    },
+    "id": "practice-8674597a171fee07",
+    "result": "supported",
+    "digest": "dabdadbce0d39806"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 236,
+      "end": 236
+    },
+    "id": "practice-7b2c7563274d6a3b",
+    "result": "supported",
+    "digest": "c4b486100121eac5"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 238,
+      "end": 238
+    },
+    "id": "practice-653df86a8858488b",
+    "result": "supported",
+    "digest": "f29f8cfe978a7342"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 240,
+      "end": 240
+    },
+    "id": "practice-205df7302c08e563",
+    "result": "supported",
+    "digest": "bfd183f347a6f0ef"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 260,
+      "end": 260
+    },
+    "id": "practice-eda5a0318daef2c5",
+    "result": "supported",
+    "digest": "ba298cd0c0c7f82a"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 261,
+      "end": 261
+    },
+    "id": "practice-bc1a039bb0e4320d",
+    "result": "supported",
+    "digest": "d19014161cdb8f8d"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 262,
+      "end": 262
+    },
+    "id": "practice-b0d53abe21d222c3",
+    "result": "supported",
+    "digest": "96bc8529752b338b"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 263,
+      "end": 263
+    },
+    "id": "practice-e038350959b5e9d8",
+    "result": "supported",
+    "digest": "f4b33a2b4d607038"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 267,
+      "end": 267
+    },
+    "id": "practice-61c50cb596cd9cac",
+    "result": "supported",
+    "digest": "25a386291d678117"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 269,
+      "end": 269
+    },
+    "id": "practice-5230cc38bd847d6e",
+    "result": "supported",
+    "digest": "af874ceca892055c"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 271,
+      "end": 271
+    },
+    "id": "practice-6b71f1e762069319",
+    "result": "supported",
+    "digest": "46127089b831f678"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 273,
+      "end": 273
+    },
+    "id": "practice-f9dd338827f4fdc3",
+    "result": "supported",
+    "digest": "4db2893839d1d86c"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 277,
+      "end": 277
+    },
+    "id": "practice-92f3247d1994b049",
+    "result": "supported",
+    "digest": "181211a3d298b82c"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 279,
+      "end": 279
+    },
+    "id": "practice-83e518cc7c8141e9",
+    "result": "supported",
+    "digest": "2062ff2dda8a9563"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 302,
+      "end": 302
+    },
+    "id": "practice-afe5fcd9b7efec35",
+    "result": "supported",
+    "digest": "5627a8b6c945eca8"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 303,
+      "end": 303
+    },
+    "id": "practice-414924daeb2f6dbb",
+    "result": "supported",
+    "digest": "a2cb2a417dbd74ec"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/session.md",
+      "revision": "2f482c1c5009746d",
+      "line": 304,
+      "end": 304
+    },
+    "id": "practice-21dff2365f597d4e",
+    "result": "supported",
+    "digest": "b71192f79a1c8818"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/tuning.md",
+      "revision": "63990e808ba90276",
+      "line": 5,
+      "end": 5
+    },
+    "id": "practice-458b99b674b6aa11",
+    "result": "supported",
+    "digest": "da151a3364187153"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/tuning.md",
+      "revision": "63990e808ba90276",
+      "line": 7,
+      "end": 7
+    },
+    "id": "practice-54312c9bbcbb1c72",
+    "result": "supported",
+    "digest": "30fd66a6889dfbb1"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/tuning.md",
+      "revision": "63990e808ba90276",
+      "line": 9,
+      "end": 9
+    },
+    "id": "practice-dd7786b29bf6c24c",
+    "result": "supported",
+    "digest": "4ed09cf85e471e68"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/tuning.md",
+      "revision": "63990e808ba90276",
+      "line": 14,
+      "end": 14
+    },
+    "id": "practice-db83fe1af9b1bc68",
+    "result": "supported",
+    "digest": "889055ada9df6077"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/tuning.md",
+      "revision": "63990e808ba90276",
+      "line": 15,
+      "end": 15
+    },
+    "id": "practice-1f0c7f85e1b526e9",
+    "result": "supported",
+    "digest": "2d8bc2d0f59fb16a"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/tuning.md",
+      "revision": "63990e808ba90276",
+      "line": 20,
+      "end": 20
+    },
+    "id": "practice-a5a95092b0f62ed6",
+    "result": "supported",
+    "digest": "fc243600f9a5c2c2"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/tuning.md",
+      "revision": "63990e808ba90276",
+      "line": 21,
+      "end": 21
+    },
+    "id": "practice-53458f457e4782e1",
+    "result": "supported",
+    "digest": "e0d6fcc130484d71"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/tuning.md",
+      "revision": "63990e808ba90276",
+      "line": 26,
+      "end": 26
+    },
+    "id": "practice-290e548af0971695",
+    "result": "supported",
+    "digest": "e072f50212c15954"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/tuning.md",
+      "revision": "63990e808ba90276",
+      "line": 27,
+      "end": 27
+    },
+    "id": "practice-eee6fb382780f817",
+    "result": "supported",
+    "digest": "9dea430186cf4961"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/tuning.md",
+      "revision": "63990e808ba90276",
+      "line": 28,
+      "end": 28
+    },
+    "id": "practice-a986c9a637741193",
+    "result": "supported",
+    "digest": "345f996cc7c8857e"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/tuning.md",
+      "revision": "63990e808ba90276",
+      "line": 29,
+      "end": 29
+    },
+    "id": "practice-b0d0e837ced18271",
+    "result": "supported",
+    "digest": "8cb64eaae83b686b"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/tuning.md",
+      "revision": "63990e808ba90276",
+      "line": 44,
+      "end": 44
+    },
+    "id": "practice-23db247452c3329c",
+    "result": "supported",
+    "digest": "7f157aba77c4f752"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/tuning.md",
+      "revision": "63990e808ba90276",
+      "line": 45,
+      "end": 45
+    },
+    "id": "practice-96badcb96a04d5b3",
+    "result": "supported",
+    "digest": "0be51d6536df6fda"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/tuning.md",
+      "revision": "63990e808ba90276",
+      "line": 47,
+      "end": 47
+    },
+    "id": "practice-2c0c89bf21b0388a",
+    "result": "supported",
+    "digest": "d9364e1f2ac4f154"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/tuning.md",
+      "revision": "63990e808ba90276",
+      "line": 48,
+      "end": 48
+    },
+    "id": "practice-341abc47f03dc504",
+    "result": "supported",
+    "digest": "f48dd77ad06e03ba"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/tuning.md",
+      "revision": "63990e808ba90276",
+      "line": 49,
+      "end": 49
+    },
+    "id": "practice-af9466303dd8a0a8",
+    "result": "supported",
+    "digest": "2fe1f04575fcff7e"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/tuning.md",
+      "revision": "63990e808ba90276",
+      "line": 58,
+      "end": 58
+    },
+    "id": "practice-3224afab9c1585e5",
+    "result": "supported",
+    "digest": "8aa8fc721eadf5f3"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/tuning.md",
+      "revision": "63990e808ba90276",
+      "line": 59,
+      "end": 59
+    },
+    "id": "practice-479b6012ff824990",
+    "result": "supported",
+    "digest": "2c7908fcde393abb"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/tuning.md",
+      "revision": "63990e808ba90276",
+      "line": 60,
+      "end": 60
+    },
+    "id": "practice-59e5f7ec88e5244a",
+    "result": "supported",
+    "digest": "3090f21202f4e8c3"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/tuning.md",
+      "revision": "63990e808ba90276",
+      "line": 61,
+      "end": 61
+    },
+    "id": "practice-ce85873960792cb3",
+    "result": "supported",
+    "digest": "8fb4ed5c3af4dcfe"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/tuning.md",
+      "revision": "63990e808ba90276",
+      "line": 62,
+      "end": 62
+    },
+    "id": "practice-70f0f1e5b2a3d3f2",
+    "result": "supported",
+    "digest": "e0e80af0da405b09"
+  },
+  {
+    "source": {
+      "file": "skills/lint-anything/references/tuning.md",
+      "revision": "63990e808ba90276",
+      "line": 63,
+      "end": 63
+    },
+    "id": "practice-855f65f7c1b19eed",
+    "result": "supported",
+    "digest": "fd660fda82468190"
+  }
+]

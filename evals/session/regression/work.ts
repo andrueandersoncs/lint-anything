@@ -1,6 +1,10 @@
 // The suite checks the tracked work and runs the installed scenarios.
 // The live checkout audit checks the same work plus installation drift.
 const required = new Map([
+  ["Source coverage","evals/session/conversion/extract.ts"],
+  ["Independent prompts","evals/session/conversion/contrast.ts"],
+  ["Shared verification","evals/session/conversion/run.ts"],
+  ["Native comparison","evals/session/conversion/native.ts"],
   ["Localized invalidation","evals/session/trace-intents.ts"],
   ["Enforcement continuity","evals/session/regression/delivery-gemini.ts"],
   ["Cross-turn reuse","evals/session/regression/delivery.ts"],
@@ -21,6 +25,8 @@ export async function outstanding() {
     else if (!items[0]!.includes("]("+path+")") || !await Bun.file(root+path).exists())
       open.push("Missing verification for "+label)
   }
+  const migration=source.split("\n").find(line=>line.startsWith("**Open migration work.**"))
+  if (migration) console.log(migration)
   console.log("WORK.md ·",rows.length,"tracked items ·",open.length,"open")
   for (const line of open) console.error(line)
   return open

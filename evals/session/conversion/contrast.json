@@ -1,0 +1,181 @@
+[
+  {
+    "name": "install",
+    "arm": "extract",
+    "expected": [
+      "install"
+    ],
+    "sent": [
+      "install"
+    ],
+    "uncertain": 0,
+    "ok": true
+  },
+  {
+    "name": "install",
+    "arm": "refine",
+    "expected": [
+      "install"
+    ],
+    "sent": [
+      "install"
+    ],
+    "uncertain": 0,
+    "ok": true
+  },
+  {
+    "name": "combo",
+    "arm": "extract",
+    "expected": [
+      "install"
+    ],
+    "sent": [
+      "install"
+    ],
+    "uncertain": 0,
+    "ok": true
+  },
+  {
+    "name": "combo",
+    "arm": "refine",
+    "expected": [
+      "install"
+    ],
+    "sent": [
+      "install"
+    ],
+    "uncertain": 0,
+    "ok": true
+  },
+  {
+    "name": "run",
+    "arm": "extract",
+    "expected": [],
+    "sent": [],
+    "uncertain": 0,
+    "ok": true
+  },
+  {
+    "name": "run",
+    "arm": "refine",
+    "expected": [],
+    "sent": [],
+    "uncertain": 0,
+    "ok": true
+  },
+  {
+    "name": "build",
+    "arm": "extract",
+    "expected": [],
+    "sent": [],
+    "uncertain": 1,
+    "ok": false
+  },
+  {
+    "name": "build",
+    "arm": "refine",
+    "expected": [],
+    "sent": [],
+    "uncertain": 0,
+    "ok": true
+  },
+  {
+    "name": "dashboard",
+    "arm": "extract",
+    "expected": [
+      "dashboard"
+    ],
+    "sent": [
+      "dashboard"
+    ],
+    "uncertain": 0,
+    "ok": true
+  },
+  {
+    "name": "dashboard",
+    "arm": "refine",
+    "expected": [
+      "dashboard"
+    ],
+    "sent": [
+      "dashboard"
+    ],
+    "uncertain": 0,
+    "ok": true
+  },
+  {
+    "name": "picker",
+    "arm": "extract",
+    "expected": [],
+    "sent": [],
+    "uncertain": 1,
+    "ok": false
+  },
+  {
+    "name": "picker",
+    "arm": "refine",
+    "expected": [],
+    "sent": [],
+    "uncertain": 0,
+    "ok": true
+  },
+  {
+    "name": "directions",
+    "arm": "extract",
+    "expected": [],
+    "sent": [],
+    "uncertain": 0,
+    "ok": true
+  },
+  {
+    "name": "directions",
+    "arm": "refine",
+    "expected": [],
+    "sent": [],
+    "uncertain": 0,
+    "ok": true
+  },
+  {
+    "name": "both",
+    "arm": "extract",
+    "expected": [
+      "dashboard",
+      "install"
+    ],
+    "sent": [
+      "install"
+    ],
+    "uncertain": 0,
+    "ok": false
+  },
+  {
+    "name": "both",
+    "arm": "refine",
+    "expected": [
+      "dashboard",
+      "install"
+    ],
+    "sent": [
+      "dashboard",
+      "install"
+    ],
+    "uncertain": 0,
+    "ok": true
+  },
+  {
+    "name": "quiet",
+    "arm": "extract",
+    "expected": [],
+    "sent": [],
+    "uncertain": 0,
+    "ok": true
+  },
+  {
+    "name": "quiet",
+    "arm": "refine",
+    "expected": [],
+    "sent": [],
+    "uncertain": 0,
+    "ok": true
+  }
+]

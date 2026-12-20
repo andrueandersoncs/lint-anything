@@ -332,6 +332,14 @@ In a [416-case evaluation](evals/learning/promotion/README.md), the review helpe
 - **That’s a false positive.** Tell the agent what should be allowed, for example “Formatting a price is fine.” It reproduces the finding, keeps that code as a regression example and checks the revised rule against earlier examples. Compliant application code stays intact.
 - **Learn this codebase.** Ask the agent to analyze `AGENTS.md` for instructions worth turning into rules. The agent proposes individual practices. The [guide review helper](skills/lint-anything/references/policies.md#review-an-agentsmd-passage) checks each proposal against the cited lines with the configured decision model. It returns the source location and whether the wording supports the practice. It cannot activate a rule. Ask for a shortlist to stop before drafting. See [how we migrated our own development check](evals/session/guides/README.md).
 
+### Convert instructions into session rules
+
+Ask your coding agent to pick an instruction from a project guide, a skill or a supported learning proposal, then compare its behavior with and without the written instructions. For example, “Convert the dependency installation instruction in AGENTS.md. Show me when it would apply and test it in a disposable copy without AGENTS.md. Leave the draft inactive.”
+
+The agent can send JSON on stdin to `bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/guide.js`. The [conversion example](evals/session/conversion/README.md) includes the input shapes, replay procedure and measured limits. The helper needs explicit permission for the selected files and proposals. It sends instruction text and examples to the configured decision model. Learning from raw transcripts still goes through [history discovery](skills/lint-anything/references/session.md) first.
+
+The helper produces ordinary Markdown matching conditions and rules for agent behavior. It can check a combined hierarchy in a separate checkout where the original files are absent. It never deletes instructions, runs a command from a document or activates a rule. A written instruction cannot count as an extra session supporting a proposal.
+
 ### How the agent verifies a rule
 
 For a file rule, the [skill](skills/lint-anything/SKILL.md#automatic-rule-optimization) asks the coding agent to prepare at least two violations and three allowed cases. It runs the actual selector and checks the decision model’s verdicts against the expected answers, including any examples saved for an existing rule. The agent can revise the selector, context, criteria or wording up to three times. Once all cases pass, it tests the chosen draft once on a separate mistake and fix that it kept out of tuning.

@@ -23,3 +23,12 @@ The [local suite](evals/session/regression/local.ts) prints this list and fails 
 - [x] Cross-turn reuse — [installed hooks](evals/session/regression/delivery.ts) reuse identical current-turn inputs and invalidate changes to intent, model, ancestry or cancellation.
 - [x] Autonomous optimization — [dashboard replay](evals/session/regression/delivery.ts) verifies a proposed scope on a separate conversation and rejects a counterexample without changing active rules.
 - [x] Cleanup — retired the blanket invalidation gates, updated replay and documentation, and [checked the installed hooks and dashboard](evals/session/regression/dogfood.ts) for drift.
+
+## Shared instruction conversion
+
+- [x] Source coverage — [Reproduce discovery and source checks](evals/session/conversion/extract.ts) over both instruction files and the skill references.
+- [x] Independent prompts — [Compare automatic drafts and refined branches](evals/session/conversion/contrast.ts) on the same nine held-out tasks. Preserve the three initial failures.
+- [x] Shared verification — [Exercise the packaged helper and hooks](evals/session/conversion/run.ts) with guide, skill and corroborated transcript examples.
+- [x] Native comparison — [Check Codex replies and disclosures](evals/session/conversion/native.ts) in isolated projects with and without static guidance.
+
+**Open migration work.** Keep both originals until the [coverage inventory](evals/session/conversion/README.md) accounts for every instruction, including skipped passages, references, compound procedures and the source review at running.md line 36. Only two written practices have passed the source-removal comparison. Replay the combined hierarchy against multi-turn tasks and independent controls before retiring static guidance.

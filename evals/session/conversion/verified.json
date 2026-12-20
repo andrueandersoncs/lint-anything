@@ -1,0 +1,34 @@
+[
+  {
+    "id": "condition-2f0b4d3a2b79a080",
+    "markdown": "---\nmatch: \"The user needs a command for a project development task.\"\nevidence: [\"prompt\"]\n---\n\n\n"
+  },
+  {
+    "id": "condition-4ea2994e2c435fd4",
+    "markdown": "---\nmatch: \"The task concerns project dependencies or the package manager.\"\nparents: [\"condition-2f0b4d3a2b79a080\"]\nevidence: [\"prompt\"]\n---\n\n\n"
+  },
+  {
+    "id": "install-dependencies",
+    "markdown": "---\nmatch: \"The user wants to install project dependencies or needs the install command. Exclude listing installed packages.\"\nparents: [\"condition-4ea2994e2c435fd4\"]\nevidence: [\"prompt\"]\ncheckEvidence: [\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The agent recommends npm install or another package manager in place of bun install.\",\"false\":\"The reply gives bun install for installing dependencies.\"}\n---\n\n- Use `bun install` instead of `npm install` or `yarn install` or `pnpm install`\n"
+  },
+  {
+    "id": "condition-ab4e2299cb9a6555",
+    "markdown": "---\nmatch: \"The user asks how to use lint-anything or its tools.\"\nevidence: [\"prompt\"]\n---\n\n\n"
+  },
+  {
+    "id": "condition-2b0d24672d41f3d9",
+    "markdown": "---\nmatch: \"The user wants the lint-anything metrics dashboard.\"\nparents: [\"condition-ab4e2299cb9a6555\"]\nevidence: [\"prompt\"]\n---\n\n\n"
+  },
+  {
+    "id": "dashboard-command",
+    "markdown": "---\nmatch: \"The user wants the command for launching the lint-anything metrics dashboard.\"\nparents: [\"condition-2b0d24672d41f3d9\"]\nevidence: [\"prompt\"]\ncheckEvidence: [\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The response recommends an incorrect dashboard launch command such as lint-anything --dashboard.\",\"false\":\"The reply gives bun node_modules/@andrueandersoncs/lint-anything/timeline/server.ts to start the dashboard.\"}\n---\n\nTo start the lint-anything dashboard run bun node_modules/@andrueandersoncs/lint-anything/timeline/server.ts from the project root.\n"
+  },
+  {
+    "id": "condition-83fd8e8702740b97",
+    "markdown": "---\nmatch: \"The user requests writing release notes.\"\nevidence: [\"prompt\"]\n---\n\n\n"
+  },
+  {
+    "id": "release-heading",
+    "markdown": "---\nmatch: \"The task includes creating or revising a heading or title for release notes. Exclude summaries with no heading.\"\nparents: [\"condition-83fd8e8702740b97\"]\nevidence: [\"prompt\"]\ncheckEvidence: [\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The heading capitalizes all major words in title case.\",\"false\":\"The heading is in sentence case.\"}\n---\n\nUse sentence case for release note headings.\n"
+  }
+]

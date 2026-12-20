@@ -9,7 +9,7 @@ import type { Decision, Guard, Rule } from "./types.ts"
 export type Suites = Map<string, readonly Trace[]>
 type Ledger = Map<string, { decisions: Map<string, Decision>; active: State["active"]; sent: Set<string> }>
 
-function* prefixes(trace: Trace) {
+export function* prefixes(trace: Trace) {
   const state: State = { events: [], seen: [], active: [] }
   for (const [i, step] of trace.events.entries()) {
     // Only later prefixes can see a denial.
@@ -66,9 +66,16 @@ export function verifyFresh(suites: Suites, holdout: readonly Trace[],
     if (reserved.has(fingerprint(example, "freshness"))) throw new Error("Use a fresh final pair outside the selector examples")
 }
 
+const silent = new WeakSet<string[]>()
+export function quietReport() {
+  const report: string[] = []
+  silent.add(report)
+  return report
+}
+
 function note(report: string[], line: string) {
   report.push(line)
-  console.log(line)
+  if (!silent.has(report)) console.log(line)
 }
 class Mismatch extends Error {}
 
@@ -131,7 +138,7 @@ export async function reviewDraft(before: Rule[], after: Rule[], suites: Suites,
   if (peers) for (const cases of suites.values()) for (const trace of cases) {
     for (const prefix of prefixes(trace)) await observe(baseline, before, ask, prefix)
   }
-  await replay(after, suites, ask, report, label, peers ? { before: baseline, revising: id } : undefined)
+  return replay(after, suites, ask, report, label, peers ? { before: baseline, revising: id } : undefined)
 }
 
 type Counts = { expected: number; predicted: number; correct: number; errors: number; pruned: number }

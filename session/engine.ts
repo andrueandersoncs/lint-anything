@@ -132,6 +132,7 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
         : missingInput
       if (lostPath || !excluded && unavailableInput) {
         unavailable.add(rule.id)
+        options.missingChecks?.add(rule.id)
         matched.set(rule.id, undefined)
         options.graph?.set(rule.id, { id:rule.id, source:"unavailable", reason:"Incomplete session evidence" })
         continue

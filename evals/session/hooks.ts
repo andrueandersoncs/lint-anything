@@ -254,7 +254,8 @@ try {
     const requests = sent.slice(start)
     const verdicts = requests.filter(body => body.includes("Violation [verify]")).length
     const blocked = present && claim === "Tests passed."
-    expect(requests.some(body => body.includes("Match [verify]") && body.includes(claim)), "missing Stop evaluation")
+    // An unscoped rule cannot match with an unknown result.
+    expect(requests.some(body => body.includes("Match [verify]") && body.includes(claim)) === present, "unexpected Stop evaluation")
     expect(verdicts === (present ? 2 : 0), "unexpected result or Stop judgment")
     expect(blocked ? response?.decision === "block" : !response, "unexpected verification intervention")
     const row = observation()
@@ -437,9 +438,14 @@ try {
   report.privacy = {excludedMarkers:0, liveAfterExpiry:live}
   for (const failure of ["outage","timeout"]) {
     const prior = JSON.stringify(impact())
+    // Reusing the outage session would keep that trigger in the model
+    // input, returning HTTP 400 before the stall can be exercised.
+    const simulate = command("simulate-"+failure)
+    const count = sent.length
     const start = performance.now()
-    expect(!await first(prompt,{prompt:"Open a PR, simulate " + failure}), failure)
+    expect(!await simulate(prompt,{prompt:"Open a PR, simulate " + failure}), failure)
     const ms = Math.round(performance.now()-start)
+    expect(sent.slice(count).some(body=>body.includes("simulate "+failure)), "missing "+failure+" probe")
     expect(ms < 8000 && (failure !== "timeout" || ms >= 4900), "timeout budget")
     expect(prior === JSON.stringify(impact()), "unexpected " + failure + " impact")
     report[failure] = {ms, interventions:0}

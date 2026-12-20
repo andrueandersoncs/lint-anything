@@ -112,7 +112,8 @@ async function handle(hook: Hook, actions?: PromptActions, load?: ProjectLoader)
     rememberStart(hook, [...(refactor ? ["session-maintenance"] : []), ...(result?.guidance ? ["artifact-maintenance"] : [])])
     return { guidance: join(result?.guidance, refactor) }
   }
-  const delivery = hook.session ? receive(hook) : undefined
+  const proposalDeadline = hook.event?.kind === "request" ? Date.now()+5000 : undefined
+  const delivery = hook.session ? await receive(hook,proposalDeadline) : undefined
   if (hook.canceled) {
     discardPending(hook.session)
     return {}
@@ -156,7 +157,7 @@ async function handle(hook: Hook, actions?: PromptActions, load?: ProjectLoader)
   eventFields({ rules: graph })
   // A reached selector can use its existing 110s budget. All session
   // model calls, including routing, still share a five-second deadline.
-  const deadline = AbortSignal.timeout(5000)
+  const deadline = AbortSignal.timeout(proposalDeadline ? Math.max(0,proposalDeadline-Date.now()) : 5000)
   // Capture the previous decision before the new assessment can replace it.
   const priorBlocks = prompt && current.prior.length && !incomplete(current.state.events)
     ? current.state.active.filter(op => !op.settled && op.intervention &&

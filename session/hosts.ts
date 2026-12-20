@@ -8,6 +8,7 @@ import { codexEnvelope, codexPrompt } from "./privacy.ts"
 import { hash } from "./rules.ts"
 import { dispatchSignal, toolName } from "./operations.ts"
 import { skill } from "../timeline/hook-settings.ts"
+import { maxTraceBytes } from "../timeline/trace-size.ts"
 import type { Hook, Host, Reply } from "./types.ts"
 
 function string(value: unknown) {
@@ -251,8 +252,45 @@ export function normalize(raw: any, host: Host): Hook | undefined {
   return { ...hook, id: kind + ":" + call, event: { kind, tool, call: linked, text, success, incomplete: !text || undefined } }
 }
 
-// Use a bounded tail of the current conversation for fields omitted by the
-// host. Missing or unflushed records leave the outcome unknown.
+// A compaction record can separate a completed command from PostToolUse
+// by several megabytes. Walk this turn backwards, keeping JSONL records
+// intact across UTF-8 boundaries. Read through the turn start even after a
+// hit so a second completion cannot silently override the first.
+async function* codexCompletions(file: ReturnType<typeof Bun.file>, turn: string) {
+  const fragments: Buffer[] = []
+  let size = 0
+  for (let end = file.size; end > 0;) {
+    const start = Math.max(0, end - 128 * 1024)
+    const chunk = Buffer.from(await file.slice(start, end).arrayBuffer())
+    if (chunk.length !== end - start) throw Error("Transcript changed during lookup")
+    end = start
+    let right = chunk.length
+    while (right > 0) {
+      const left = chunk.lastIndexOf(10, right - 1)
+      const part = chunk.subarray(left + 1, right)
+      size += part.length
+      if (size > maxTraceBytes) throw Error("Incomplete transcript record")
+      if (left < 0 && start) {
+        fragments.push(part)
+        break
+      }
+      const line = fragments.length ? Buffer.concat([part, ...fragments.reverse()],size) : part
+      fragments.length = 0
+      size = 0
+      right = left
+      if (!line.includes("item_completed") && !line.includes("task_started")) continue
+      const { type, payload } = JSON.parse(line.toString())
+      if (type !== "event_msg") continue
+      if (payload?.type === "task_started") {
+        if (payload.turn_id !== turn) throw Error("Different transcript turn")
+        return
+      }
+      if (payload?.type === "item_completed") yield payload
+    }
+  }
+}
+
+// Missing or unflushed records leave the outcome unknown.
 export async function complete({ host, session, turn, transcript, event, lastInput, id }: Hook) {
   if (!transcript || !event) return
   const final = host === "antigravity" && event.kind === "stop" && lastInput && /^[\w-]+$/.test(session) &&
@@ -263,9 +301,9 @@ export async function complete({ host, session, turn, transcript, event, lastInp
   try {
     if (!(await lstat(transcript)).isFile()) return
     const file = Bun.file(transcript)
-    const tail = await file.slice(Math.max(0, file.size - 128 * 1024)).text()
-    const lines = tail.trimEnd().split("\n").slice(file.size > 128 * 1024 ? 1 : 0)
     if (final) {
+      const tail = await file.slice(Math.max(0, file.size - 128 * 1024)).text()
+      const lines = tail.trimEnd().split("\n").slice(file.size > 128 * 1024 ? 1 : 0)
       const records = lines.map(line => JSON.parse(line))
       const prompt = records.findLast(row => row.type === "USER_INPUT")
       const reply = records.at(-1)
@@ -284,11 +322,8 @@ export async function complete({ host, session, turn, transcript, event, lastInp
     let found: boolean | undefined
     let activity: string | undefined
     let correlated = false
-    for (const line of lines) {
-      if (!line.includes("item_completed")) continue
-      const { type, payload } = JSON.parse(line)
-      if (type !== "event_msg" || payload?.type !== "item_completed" ||
-          payload.thread_id !== session || payload.turn_id !== turn) continue
+    for await (const payload of codexCompletions(file, turn!)) {
+      if (payload.thread_id !== session || payload.turn_id !== turn) continue
       const item = payload.item
       if (item?.id !== hostCall) continue
       if (item.cwd && !insideCheckout(item.cwd.startsWith("file:") ? fileURLToPath(item.cwd) : item.cwd)) return

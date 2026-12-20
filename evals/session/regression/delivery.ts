@@ -250,11 +250,35 @@ try {
     (JSON.stringify({type:"event_msg",payload:{type:"other",text:"x".repeat(2450)}})+"\n").repeat(1024))
   await script("tool","PostToolUse",delayed,{...command,tool_response:{stdout:"success"}})
   const result = await last()
-  check(result.event?.kind==="result" && result.event.success!==true,"Credited a delayed failure")
+  check(result.event?.kind==="result" && result.event.success===false,"Lost the delayed failure")
   await stop(delayed,"fixed")
   const delayedReply = await last()
-  check(delayedReply.passes?.includes("ready") && (result.event.success===false ||
-    delayedReply.decisions?.find(d=>d.id==="full")?.verdict==="inconclusive"),"Delayed result escaped its scope")
+  check(delayedReply.passes?.includes("ready") && delayedReply.passes.includes("full"),"Lost complete evidence")
+  // A live SessionStart arrived between the request and result after
+  // compaction. Only a unique receipt from this turn can restore coverage.
+  for(const [name,expected] of [["compacted",true],["duplicate",undefined],
+    ["other-turn",undefined],["unrecorded",undefined],["conflict",undefined]] as const){
+    const data={...command,transcript_path:p.path("rollout-"+name+".jsonl")}
+    await prompt(name,"Use formatting.")
+    await script("tool","PreToolUse",name,data)
+    const receipt={...failed.payload,thread_id:name,item:{...failed.payload.item,status:"completed",exit_code:0}}
+    const entry=(payload:object)=>JSON.stringify({type:"event_msg",payload})+"\n"
+    const completion=entry({...receipt,turn_id:name==="other-turn"?"earlier":"turn",
+      item:{...receipt.item,exit_code:name==="conflict"?1:0}})
+    if(name!=="unrecorded") await Bun.write(data.transcript_path,
+      entry({type:"task_started",turn_id:"turn"})+completion+
+      JSON.stringify({type:"compacted",payload:{message:"文".repeat(850000)}})+"\n"+
+      (name==="duplicate"?entry(receipt):"")+entry({type:"item_completed",item:{type:"ContextCompaction"}}))
+    await script("prompt","SessionStart",name,{})
+    await script("tool","PostToolUse",name,{...data,tool_response:{stdout:"success"}})
+    const row=await last()
+    check(row.event?.kind==="result" && row.event.success===expected,"Incorrect command status "+name)
+    await stop(name,"fixed")
+    const reply=await last()
+    check(reply.passes?.includes("ready") && reply.decisions?.find(d=>d.id==="full")?.verdict===
+      (expected?"pass":"inconclusive"),"Incorrect coverage "+name)
+  }
+  console.log("Recovered compacted receipt and delayed failure, rejected ambiguous and unavailable evidence")
   // A background command may be collected in a later turn with no
   // matching request in retained evidence. Its stdout cannot prove success.
   await write({id:"needs-request",match:"Formatting requested.",evidence:["request"],body:""})

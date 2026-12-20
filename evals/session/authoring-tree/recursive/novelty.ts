@@ -18,7 +18,7 @@ import trials from "../full/signals.json"
 
 if (Bun.argv[2] === "prompt") {
   const hook = normalize(await Bun.stdin.json(), "codex")!
-  const delivery = receive(hook)
+  const delivery = await receive(hook)
   if (!delivery || delivery.skip) throw Error("Missing prompt")
   const rules = await loadRules()
   const lesson = await withModel(ask => learn(delivery.state.events, delivery.session, rules, ask, delivery.id))

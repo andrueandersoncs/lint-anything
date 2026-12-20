@@ -184,11 +184,11 @@
     "liveAfterExpiry": 0
   },
   "outage": {
-    "ms": 44,
+    "ms": 39,
     "interventions": 0
   },
   "timeout": {
-    "ms": 5042,
+    "ms": 5039,
     "interventions": 0
   },
   "other": {

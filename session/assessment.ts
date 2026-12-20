@@ -87,7 +87,17 @@ export async function assess(hook: Hook, delivery: Delivery, rules: Rule[], ask:
     const v = versions.get(rule.id)!
     const group = active.get(rule.id) ?? []
     if (!decision.applicable || decision.verdict === "inapplicable") {
-      if (decision.applicable === undefined) next.push(...group)
+      if (decision.applicable === undefined) {
+        next.push(...group)
+        // A prior disclosure can lose its entire route at Stop. Record the
+        // gap on existing obligations without inventing a new match.
+        if (stage === "stop" && missingChecks.has(rule.id)) {
+          for (const op of group) if (!op.settled) observations.push({
+            rule:rule.id,version:v,session,opportunity:op.key,event:id,stage,evidence:event,
+            verdict:"inconclusive",missing:true,disclosed:false,intervened:false,resolves:false
+          })
+        }
+      }
       continue
     }
     // A shared instruction is disclosed once, but each identifiable PR has

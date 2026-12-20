@@ -20,6 +20,7 @@ interface Opportunity {
 }
 
 export interface State {
+  checkingUntil?: number
   invitation?: import("./learning.ts").Lesson["invitation"]
   turn?: string
   prompt?: string
@@ -124,9 +125,23 @@ export function rememberStart(hook: Hook, signals: string[]) {
   })
 }
 
-// Reserve the delivery before asking a model. A concurrent prompt, cancellation
-// or later event invalidates any answer still in flight. No lock during I/O.
-export function receive(hook: Hook) {
+// If another pre-action check is still deciding whether a tool may run,
+// let it publish its denial before checking the next proposal. A permitted
+// tool still needs its own result. Never wait for execution or hold a
+// database lock during backoff. Prompts and cancellation can supersede us.
+export async function receive(hook: Hook, proposalDeadline?: number) {
+  let previous: {prompt?:string; turn?:string} | undefined
+  let delay = 8
+  for (;;) {
+    const result = reserve(hook, previous, proposalDeadline)
+    if (!result || !("wait" in result)) return result
+    previous = result.wait
+    await Bun.sleep(delay)
+    delay = Math.min(64,delay*2)
+  }
+}
+
+function reserve(hook: Hook, previousTurn?: Pick<State,"prompt"|"turn">, proposalDeadline?: number) {
   const session = hash(hook.host + ":" + hook.session)
   return withCache("create", db => {
     const row = db.query<Row, [string]>("SELECT revision,state FROM live WHERE id=?").get(session)
@@ -145,6 +160,10 @@ export function receive(hook: Hook) {
       return { skip: true } as const
     }
     const event = clean(hook.event!)
+    if (previousTurn && (state.canceled || state.stopped || previousTurn.prompt !== state.prompt || previousTurn.turn !== state.turn))
+      return {skip:true} as const
+    if (proposalDeadline && state.checkingUntil && Math.min(proposalDeadline,state.checkingUntil) > Date.now())
+      return {wait:{prompt:state.prompt,turn:state.turn}} as const
     const prompt = event.kind === "prompt"
     const stop = event.kind === "stop"
     // Stop can be installed alone. Never mistake a generated local ID for a
@@ -195,6 +214,7 @@ export function receive(hook: Hook) {
       state.continued = !!hook.followUp
     }
     state.seen = [...state.seen.slice(-127), id]
+    state.checkingUntil = proposalDeadline
     advance(state, event)
     save()
     return { skip: false, session, revision, id, state, prior, previous, previousInvitation } as const
@@ -304,6 +324,7 @@ export function commit({ session, revision, state }: Delivery, observations: Obs
       }
       update = current
     } else {
+      delete state.checkingUntil
       // Preserve denials merged by another process while we were asking.
       for (const [index, event] of current.events.entries()) {
         const request = state.events[index]

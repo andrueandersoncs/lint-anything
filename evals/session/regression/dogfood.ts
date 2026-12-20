@@ -112,6 +112,17 @@ else {
     console.table([usage("latest prompt",[prompt]),usage("turn so far",since)])
     console.log({
       guidanceSent:since.some(e=>e.guidance>0),openBeforeAudit:pending.size,eventsToReview:errors.length})
+    // Each trace includes the previous events. Count missing outcomes once
+    // in the current prefix, independently of the number of affected traces.
+    if (errors.length) {
+      const unknown=last.prefix?.filter(e=>e.kind==="result" && e.success===undefined)
+      console.log({
+        modelErrors:since.reduce((n,e)=>n+(e.modelErrors?.length??0),0),
+        skippedEvents:since.filter(e=>e.skipped).length,
+        unknownOutcomesInCurrentPrefix:unknown?.length??"unavailable",
+        shellOutcomesUnknown:unknown?.filter(e=>e.tool==="Bash").length??"unavailable"
+      })
+    }
     if(!prompt.requests || errors.length) issues.push("Inspect this turn's decisions and evidence")
     if(pending.size) {
       // The host can reject an invocation after PreToolUse without ever

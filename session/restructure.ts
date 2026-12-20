@@ -33,7 +33,7 @@ export function organize(before: Rule[], change: Change) {
     if (!first || !condition || old.has(id) || selected.length !== change.children.length || selected.length < 2 ||
         selected.some(r => rootCondition(r) !== condition))
       throw new Error("Choose two or more distinct leaves with the same root condition and evidence")
-    updates.push({ id, match: first.match, evidence: first.evidence, when: first.when, body: "" },
+    updates.push({ id, match: first.match, evidence: first.evidence, matchWindow: first.matchWindow, when: first.when, body: "" },
       ...selected.map(r => ({ ...r, parents: [id], when: undefined, match: "The parent condition applies." })))
   } else if (change.action === "restructure") {
     // Preserve every obligation. New nodes can only route. Never silently

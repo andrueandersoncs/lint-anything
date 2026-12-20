@@ -1,6 +1,6 @@
 import { withCache } from "../timeline/private-cache.ts"
 import type { Observation } from "../timeline/sessions.ts"
-import { incomplete } from "./engine.ts"
+import { evidenceGaps, incomplete } from "./engine.ts"
 import { selectGuidance } from "./guidance.ts"
 import { safeText, visibleText } from "./privacy.ts"
 import { maxTraceBytes } from "../timeline/trace-size.ts"
@@ -83,9 +83,8 @@ export function advance(state: State, event: Event) {
     }
   }
   if (event.kind === "request" && (!event.call || settled(event.call))) event.incomplete = true
-  if (event.kind === "stop" && events.some(e => e.kind === "request" && !e.denied && !settled(e.call))) {
-    event.incomplete = true
-  }
+  // At Stop, evidenceGaps treats outstanding operations as missing
+  // outcomes. The visible response itself can still be complete.
   events.push(event)
   // Retain the entire ordered prefix. The model adapter, after projecting
   // each rule's actual inputs, decides whether a question can be sent.
@@ -175,7 +174,8 @@ export function receive(hook: Hook) {
     let prior: Event[] = []
     // Take the scores out of the row on reservation. A timeout, crash or
     // overlapping delivery leaves a cold traversal, never a stale snapshot.
-    const previous = prompt ? undefined : state.matches
+    const previous = prompt && (state.canceled || state.restartOnPrompt || incomplete(state.events))
+      ? undefined : state.matches
     delete state.matches
     delete state.pendingGraph
     for (const op of state.active) delete op.pending
@@ -211,7 +211,7 @@ export function resume(hook: Hook, rules: Rule[], onChannel?: () => void) {
     const row = db.query<Row, [string]>("SELECT revision,state FROM live WHERE id=?").get(session)
     if (!row) return
     const state: State = JSON.parse(row.state)
-    if (!state.prompt || state.canceled || state.stopped || incomplete(state.events) ||
+    if (!state.prompt || state.canceled || state.stopped || evidenceGaps(state.events).broken ||
         (hook.turn && state.turn !== hash(hook.turn)) ||
         state.events.findLast(e => e.kind === "prompt")?.text !== hook.lastInput) return
     // Record that the host offered a valid delivery channel even when the

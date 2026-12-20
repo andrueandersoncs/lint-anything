@@ -1,6 +1,6 @@
 import { eventFields, trace, tracing } from "../timeline/trace.ts"
 import type { Observation } from "../timeline/sessions.ts"
-import { checkApplicable, evaluate, incomplete, type Options } from "./engine.ts"
+import { checkApplicable, evaluate, evidenceGaps, type Options } from "./engine.ts"
 import { combine, fact, type EnforcementStep } from "./enforcement.ts"
 import { selectGuidance, undisclosed } from "./guidance.ts"
 import { canGuide } from "./hosts.ts"
@@ -30,7 +30,7 @@ export async function assess(hook: Hook, delivery: Delivery, rules: Rule[], ask:
     if (!active.has(entry.id)) active.set(entry.id, [])
     active.get(entry.id)!.push(entry)
   }
-  const interventions = new Map<string, string>()
+  const interventions = new Map<string, number>()
   const recovery = new Map<string, EnforcementStep>()
   // The only response a Stop continuation can correct is the last Stop
   // of this turn, even if earlier interventions are still unresolved.
@@ -55,12 +55,13 @@ export async function assess(hook: Hook, delivery: Delivery, rules: Rule[], ask:
     ])
     prior.detail = "Event " + (earlier.index + 1)
     recovery.set(rule, prior)
-    if (prior.result === "yes") interventions.set(rule, "event " + (earlier.index + 1) + " (1-based)")
+    if (prior.result === "yes") interventions.set(rule, earlier.index)
   }
   const graph: Options["graph"] = !review && tracing() ? new Map() : undefined
   const priorities = new Map<string,number>()
   const blocked = new Set<string>()
-  const options = { interventions, recovery, followUp: hook.followUp, blocked, incremental, thresholds,
+  const missingChecks = new Set<string>()
+  const options = { missingChecks, interventions, recovery, followUp: hook.followUp, blocked, incremental, thresholds,
     graph, priorities, select: review ? undefined : select }
   // Isolate the verdict axis using the author's applicability labels.
   // The subsequent combined review must pass with actual matching enabled.
@@ -71,7 +72,7 @@ export async function assess(hook: Hook, delivery: Delivery, rules: Rule[], ask:
   // stable item identities and the project confirmation ledger instead.
   const instructions = decisions.filter(d => !d.project)
   const byId = new Map(rules.map(r => [r.id, r]))
-  const missing = incomplete(events)
+  const broken = evidenceGaps(events).broken
   const observations: Observation[] = []
   const next: State["active"] = []
   const guidance: string[] = []
@@ -79,7 +80,7 @@ export async function assess(hook: Hook, delivery: Delivery, rules: Rule[], ask:
   const block = blocked.size > 0
   if (block && stage === "request" && !review) event.denied = true
   const sentRules = new Set([...active].filter(([,group]) => group.some(op => op.disclosed)).map(([id]) => id))
-  const send = !missing && !block && canGuide(hook) ?
+  const send = !broken && !block && canGuide(hook) ?
     selectGuidance(rules, undisclosed(instructions, sentRules), id => priorities.get(id) ?? 0) : undefined
   for (const decision of instructions) {
     const rule = byId.get(decision.id)!
@@ -126,7 +127,7 @@ export async function assess(hook: Hook, delivery: Delivery, rules: Rule[], ask:
     const node = graph?.get(rule.id)
     if (node) {
       node.reason = disclosed ? "Guidance included" : sent ? "Already sent" :
-        missing ? "Incomplete evidence" : block ? "Intervention takes precedence" :
+        broken ? "Incomplete evidence" : block ? "Intervention takes precedence" :
         canGuide(hook) ? "Guidance budget" : hook.host === "antigravity" && stage !== "stop" ?
           "Awaiting a context channel" : "Host cannot deliver guidance here"
       trace("disclosure", { rule: rule.id, reason: node.reason })
@@ -134,7 +135,7 @@ export async function assess(hook: Hook, delivery: Delivery, rules: Rule[], ask:
     if (disclosed) {
       guidance.push(rule.body)
       opportunity.disclosed = true
-    } else if (hook.host === "antigravity" && !missing && !block && !sent && stage !== "stop") {
+    } else if (hook.host === "antigravity" && !broken && !block && !sent && stage !== "stop") {
       opportunity.pending = priorities.get(rule.id) ?? true
     }
     if (intervened && (stage === "stop" || stage === "request")) {
@@ -143,7 +144,7 @@ export async function assess(hook: Hook, delivery: Delivery, rules: Rule[], ask:
     }
     observations.push({
       rule: rule.id, version: v, session, opportunity: opportunity.key, event: id, stage,
-      evidence: event, verdict: decision.verdict, missing, disclosed, intervened, resolves: !!decision.resolves
+      evidence: event, verdict: decision.verdict, missing: missingChecks.has(rule.id), disclosed, intervened, resolves: !!decision.resolves
     })
   }
   state.active = next

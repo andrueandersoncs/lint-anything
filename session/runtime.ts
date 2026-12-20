@@ -4,7 +4,7 @@ import { beginTrace, discardTrace } from "../timeline/trace-store.ts"
 import { registrations } from "../timeline/hook-settings.ts"
 import { discardPending } from "../timeline/activity.ts"
 import { recordSessions } from "../timeline/sessions.ts"
-import { incomplete } from "./engine.ts"
+import { evidenceGaps, incomplete } from "./engine.ts"
 import { assess, header, repeated } from "./assessment.ts"
 import { withCompatibility } from "./compatibility.ts"
 import { complete, normalize, observeHelper, respond } from "./hosts.ts"
@@ -56,7 +56,7 @@ function snapshot(delivery: Delivery, key: string) {
   const { state, previous } = delivery
   // A cascade may have returned its first answer after an unanswered
   // escalation. It cannot attest to complete batches on both endpoints.
-  if (!state.prompt || key.includes("+") || incomplete(state.events)) return
+  if (!state.prompt || key.includes("+") || evidenceGaps(state.events).broken) return
   const entries = previous?.format === format && previous.scores && typeof previous.scores === "object"
     ? Object.entries(previous.scores) : []
   const valid = entries.length <= limit && entries.every(([id, score]) =>

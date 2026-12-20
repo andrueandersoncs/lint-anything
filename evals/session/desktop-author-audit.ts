@@ -90,7 +90,7 @@ async function proxyDecisions(rule: Rule, steps: Event[], batches: Batch[], prio
       continue
     }
     const interventions = priorViolation === undefined || steps[priorViolation]?.text === step.text ? undefined :
-      new Map([[rule.id, "event " + (prior.length + priorViolation + 1) + " (1-based)"]])
+      new Map([[rule.id, prior.length + priorViolation]])
     const [decision] = await checkApplicable([rule], events, ask,
       [{ id: rule.id, applicable: true, verdict: "inconclusive" }], { interventions })
     if (decision?.verdict === "violation") priorViolation = i

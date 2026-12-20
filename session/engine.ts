@@ -43,9 +43,10 @@ export interface Options {
   thresholds?: { match: number; verdict: number }
   // The same matcher can run with an empty snapshot or with reuse disabled.
   incremental?: { model: string; matches: Map<string, number> }
-  interventions?: Map<string, string>  // rule -> event identifier of the earlier breach
+  interventions?: Map<string, number>  // rule -> event index of the earlier breach
   recovery?: Map<string, EnforcementStep>
   followUp?: boolean
+  missingChecks?: Set<string>
   blocked?: Set<string>
 }
 
@@ -79,13 +80,11 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
   const byId = new Map(rules.map(rule => [rule.id, rule]))
   const matched = new Map<string, boolean | undefined>()
   const scopes = new Map<string, Set<Rule>>()
-  const missing = incomplete(events)
-  const incremental = missing ? undefined : options.incremental
+  const gaps = evidenceGaps(events)
+  const incremental = gaps.broken ? undefined : options.incremental
   // Some hosts omit the final reply. That alone need not invalidate a
   // confirmed prompt or edit. Lost events, including a truncated prompt,
   // must never start a command based on a possibly superseded request.
-  const gap = missing && incomplete(events, true)
-  // A host can omit reply text while still providing complete tool results.
   // Restrict both the inherited matches and the question's parent paths to
   // those with available evidence, including through shared routing nodes.
   const unavailable = new Set<string>()
@@ -119,8 +118,18 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
       }
       scopes.set(rule.id, ancestors)
       const excluded = !!original.parents?.length && !parents.length
-      const lostPath = excluded && original.parents?.some(p => unavailable.has(p)) || missing && !gap && rule.evidence?.includes("stop")
-      if (lostPath || gap && (rule.id === projectRoot || rule.project && (original.parents?.length || rule.match))) {
+      const evidence = projection(rule, ancestors)
+      const lostPath = excluded && original.parents?.some(p => unavailable.has(p))
+      const needsResult = evidence === "*" || evidence.includes("result")
+      const needsReply = rule.evidence?.includes("stop") || rule.criteria && evidence === "*"
+      // A selector inherits its parents' confirmed route. A missing reply
+      // alone does not suppress normal end-of-turn file checks.
+      const scopedSelector = rule.id === projectRoot || rule.project && (original.parents?.length || rule.match)
+      const missingInput = gaps.result && needsResult || gaps.reply && needsReply
+      const unavailableInput = rule.project || rule.id === projectRoot
+        ? (gaps.broken || gaps.result && needsResult) && scopedSelector || gaps.reply && rule.evidence?.includes("stop")
+        : missingInput
+      if (lostPath || !excluded && unavailableInput) {
         unavailable.add(rule.id)
         matched.set(rule.id, undefined)
         options.graph?.set(rule.id, { id:rule.id, source:"unavailable", reason:"Incomplete session evidence" })
@@ -154,10 +163,9 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
       // the provider peers of a prompt-only question.
       // Keep the project's current turn separate from cross-turn instructions.
       // A greeting must not inherit the last task's completed edit.
-      const currentTurn = rule.id === projectRoot || rule.project && !parents.length
-      const evidence = projection(rule, ancestors)
+      const currentTurn = rule.matchWindow === "turn" || rule.id === projectRoot || rule.project && !parents.length
       const key = routing ? routing.input(rule.id) : rule.id === projectRoot ? "project:" + evidence :
-        currentTurn ? "turn:" + evidence : rule.project ? "selector:" + evidence : evidence
+        rule.matchWindow ? "local:" + evidence : currentTurn ? "turn:" + evidence : rule.project ? "selector:" + evidence : evidence
       if (!states.has(key)) {
         const selected = new Set(evidence.split(","))
         const window = currentTurn ? events.slice(Math.max(0, events.findLastIndex(e => e.kind === "prompt"))) : events
@@ -172,7 +180,7 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
       // change. Reuse only a complete ordered batch, including uncertainty.
       // The version includes ordered transitive parent versions. Hits avoid
       // constructing even the provider questions for unaffected branches.
-      const group = incremental && !key.endsWith("*") ? hash(JSON.stringify([
+      const group = incremental && !key.endsWith("*") && !routing ? hash(JSON.stringify([
         incremental.model, state, batch.map(rule => trimmed.has(rule.id)
           ? [rule.id, versions.get(rule.id), rule.parents, [...scopes.get(rule.id)!].map(a => [a.id, a.parents])]
           : [rule.id, versions.get(rule.id)])
@@ -274,20 +282,34 @@ function checks(rule: Rule, last: Event, intervention?: string): Question[] {
 
 // Apply the same completeness check to replayed prefixes and live evidence.
 // Proposals may still be in flight. A final claim requires settled operations.
-export function incomplete(events: Event[], allowMissingReply = false) {
-  const open = new Set<string>()
+export function evidenceGaps(events: Event[]) {
+  const open = new Map<string, string | undefined>()
   const seen = new Set<string>()
+  const gaps = { broken:false, result:false, reply:false }
   for (const e of events) {
-    if (e.incomplete) return true
+    if (e.incomplete) gaps.broken = true
     if (e.kind === "request" && !e.denied) {
-      if (e.call && seen.has(e.call)) return true
-      if (e.call) seen.add(e.call)
-      open.add(e.call ?? "")
+      if (!e.call || seen.has(e.call)) gaps.broken = true
+      else {
+        seen.add(e.call)
+        open.set(e.call, e.tool)
+      }
     }
-    if (e.kind === "result" && (e.success === undefined || !e.call || !open.delete(e.call))) return true
-    if (e.kind === "stop" && ((!allowMissingReply && !e.text) || open.size)) return true
+    if (e.kind === "result") {
+      if (!e.call || open.get(e.call) !== e.tool || !open.delete(e.call)) gaps.broken = true
+      if (e.success === undefined) gaps.result = true
+    }
+    if (e.kind === "stop") {
+      if (!e.text) gaps.reply = true
+      if (open.size) gaps.result = true
+    }
   }
-  return false
+  return gaps
+}
+
+export function incomplete(events: Event[]) {
+  const gaps = evidenceGaps(events)
+  return gaps.broken || gaps.result || gaps.reply
 }
 
 export async function evaluate(rules: Rule[], events: Event[], ask: Ask, options: Options = {}): Promise<Decision[]> {
@@ -303,14 +325,26 @@ export async function checkApplicable(rules: Rule[], events: Event[], ask: Ask, 
   const last = events.at(-1)
   if (!last) throw new Error("Missing session evidence")
   const byId = new Map(rules.map(rule => [rule.id, rule]))
-  const missing = incomplete(events)
+  const gaps = evidenceGaps(events)
+  const missing = new Set<string>()
   const guarded = decisions.flatMap(d => {
     const rule = byId.get(d.id)!
-    return !missing && last.kind !== "prompt" && d.applicable && rule.enforce ? [rule] : []
+    if (!d.applicable || d.project) return []
+    const scope = rule.checkEvidence
+    if (gaps.broken || gaps.result && (!scope || scope.includes("result")) ||
+        gaps.reply && (!scope || scope.includes("stop"))) {
+      missing.add(d.id)
+      options.missingChecks?.add(d.id)
+    }
+    if (scope && last.kind !== "prompt" && !scope.includes(last.kind)) missing.add(d.id)
+    return !missing.has(d.id) && last.kind !== "prompt" && rule.enforce ? [rule] : []
   })
   const guards = guarded.length ? await guardChecks(guarded, events, ask, options.thresholds?.match) : undefined
-  const questions: Question[] = []
-  const offsets = new Map<Decision, number>()
+  // A scope never narrows another rule's questions or hides the current
+  // action. Re-index correction references in the projected evidence.
+  type Group = { events: Event[]; questions: Question[]; answers: (number | undefined)[] }
+  const groups = new Map<string, Group>()
+  const offsets = new Map<Decision, { group: Group; i: number; reference?: string }>()
   const leaves: Decision[] = []
   for (const decision of decisions) {
     const { id } = decision
@@ -323,13 +357,23 @@ export async function checkApplicable(rules: Rule[], events: Event[], ask: Ask, 
       continue
     }
     const guard = guards?.get(id)
-    const reference = options.interventions?.get(id)
+    const priorIndex = options.interventions?.get(id)
+    const scope = byId.get(id)!.checkEvidence
+    const key = scope?.toSorted().join(",") ?? "*"
+    if (!groups.has(key)) groups.set(key, {
+      events: scope ? events.filter(e => e.kind === "prompt" || scope.includes(e.kind)) : events,
+      questions: [], answers: []
+    })
+    const group = groups.get(key)!
+    const at = priorIndex === undefined ? -1 : group.events.indexOf(events[priorIndex]!)
+    const reference = at < 0 ? undefined : "event " + (at + 1) + " (1-based)"
     // A previously denied action may now be a successful result. Allow
     // that result to prove a correction even for a proposal-only guard.
     const linked = guard && reference ? [fact("Check a linked correction", true, reference)] : []
-    const gate: EnforcementStep = missing || last.kind === "prompt" ?
-      { label: "Check behavior", result: "skipped", detail: missing ?
-        "The evidence is incomplete." : "A user request alone cannot violate a rule." } :
+    const gate: EnforcementStep = missing.has(id) || last.kind === "prompt" ?
+      { label: "Check behavior", result: "skipped", detail: last.kind === "prompt" ?
+        "A user request alone cannot violate a rule." : scope && !scope.includes(last.kind) ?
+        "This event is outside the verdict scope." : "The evidence is incomplete." } :
       guard ? combine("Check behavior", [guard, ...linked], true) : fact("Check behavior", true)
     if (node) node.enforcement = [gate]
     if (gate.result !== "yes") {
@@ -337,17 +381,19 @@ export async function checkApplicable(rules: Rule[], events: Event[], ask: Ask, 
       if (prior) node?.enforcement?.push({ label: "Verify correction", result: "skipped", children: [prior] })
       continue
     }
-    offsets.set(decision, questions.length)
-    questions.push(...checks(byId.get(id)!, last, reference))
+    offsets.set(decision, {group, i:group.questions.length, reference})
+    group.questions.push(...checks(byId.get(id)!, last, reference))
   }
   // Both evidence sources are reached through the same decisions. Batch
   // sibling checks by evidence so repeated selectors execute only once.
-  const [answers] = await Promise.all([
-    questions.length ? ask(stateOf(events), questions) : [],
+  await Promise.all([
+    ...Array.from(groups.values(), async group => {
+      if (group.questions.length) group.answers = await ask(stateOf(group.events), group.questions)
+    }),
     leaves.length ? options.select?.(leaves) : undefined
   ])
   const threshold = options.thresholds?.verdict
-  for (const [decision, i] of offsets) {
+  for (const [decision, {group:{answers, questions}, i, reference}] of offsets) {
     const id = decision.id
     const path = options.graph?.get(id)?.enforcement
     const breach = scored("Violation", questions[i]!, answers[i], threshold)
@@ -371,7 +417,6 @@ export async function checkApplicable(rules: Rule[], events: Event[], ask: Ask, 
       path?.push(trigger)
     }
     const prior = options.recovery?.get(id)
-    const reference = options.interventions?.get(id)
     if (reference || prior) {
       const correction = combine("Verify correction", [
         prior ?? fact("Previous intervention", true, reference),

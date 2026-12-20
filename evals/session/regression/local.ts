@@ -1,11 +1,13 @@
 // Run from any checkout, including uncommitted edits. Build products, the
 // CLI comparison's generated ledger and installed hook fixtures stay isolated.
+import { outstanding } from "./work.ts"
 import { existsSync } from "node:fs"
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 
 process.chdir(resolve(import.meta.dir, "../../.."))
+await outstanding()
 const dirty = (await Bun.$`git status --porcelain`.quiet()).text().length > 0
 const ref = Bun.argv[2] ?? (dirty ? "HEAD" : "HEAD^")
 const base = (await Bun.$`git rev-parse --verify --end-of-options ${ref + "^{commit}"}`.quiet()).text().trim()
@@ -33,6 +35,8 @@ try {
   await run("pm", "pack", "--ignore-scripts", "--quiet")
 
   const checks = [
+    ["regression/delivery"],
+    ["regression/delivery-gemini"],
     ["regression/run"],
     ["regression/compare", base],
     ["regression/collection"],
@@ -131,6 +135,7 @@ try {
   // end of the log. These studies identify their own frozen references.
   const reports = ["discovery/regression","discovery/timing","regression/cache"]
   for (const file of reports) await run("evals/session/" + file + ".ts")
+  if ((await outstanding()).length) throw Error("Open delivery or cleanup items in WORK.md")
   console.log("Passed", checks.length+reports.length, "local checks. Engine comparison against", base)
 } finally {
   await rm(root, {recursive:true, force:true})

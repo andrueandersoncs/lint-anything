@@ -188,6 +188,34 @@ function modelUsage(events, open) {
   return result
 }
 
+// Candidate verification is offline and runs independently of the usage
+// scan. The inspector links lead to the original decisions for review.
+function refinements(events, jump, request) {
+  const status = muted("Checking recorded conversations…")
+  const body = stack()
+  const section = expand(pair(heading("Rule refinements"), status), () => body, "dg-section")
+  const byId = new Map(events.map(e => [e.id,e]))
+  request("/traces", {action:"refinements"}).then(({proposals}) => {
+    status.textContent = count(proposals.length,"proposal")
+    if (!proposals.length) body.append(muted("No prompt-only change preserved all recorded outcomes across enough complete conversations."))
+    for (const proposal of proposals) {
+      const {rule, saved, examples, events} = proposal
+      body.append(heading(rule + " · Match on the prompt alone"), code("evidence: [prompt]"),
+        muted(count(saved,"fewer match check") + " in offline replay. All " + count(events,"event") +
+          " agreed across " + count(examples.length,"conversation") + ". Review on fresh examples before activation."),
+        expand("Inspect supporting conversations", () => listBox(examples, (id,i) => {
+          const event = byId.get(id)
+          return event ? link(title(event), i < 2 ? "Discovery" : "Held out",
+            () => jump(id,rule,undefined,"session","graph")) : muted("Refresh to view the recording.")
+        })))
+    }
+  }).catch(() => {
+    status.textContent = "Unavailable"
+    body.replaceChildren(muted("Could not verify the current rules against the retained recordings."))
+  })
+  return section
+}
+
 // Helper runs can include long imports, so they never enter hook percentiles.
 function latency(hooks, helpers, open) {
   const result = stack()
@@ -279,6 +307,7 @@ export function diagnostics(index, jump, request) {
         muted("No retained events were marked skipped or incomplete.")),
     events.length ? section("Decision model usage", count(sum(events, "requests"), "request"), () => modelUsage(events, open)) : "",
     events.length ? cacheSection(events, jump, request) : "",
+    events.length ? refinements(events, jump, request) : "",
     events.length ? section("Slowest events", duration(Math.max(...events.map(e => e.ms))),
       () => latency(hooks, helpers, open)) : "")
 }

@@ -59,6 +59,14 @@ function check(rule: Rule) {
   const selector = rule.project !== undefined
   const validId = selector ? typeof rule.project === "string" && !!rule.project && id === selectorId(rule.project) :
     id === projectRoot ? !criteria && !parents?.length : typeof id === "string" && identifier.test(id)
+  if (rule.matchWindow !== undefined && (selector || id === projectRoot || rule.matchWindow !== "turn"))
+    throw Error("Invalid matching window")
+  const check = rule.checkEvidence
+  if (check !== undefined && (!criteria || !Array.isArray(check) || !check.length ||
+      new Set(check).size !== check.length || !check.some(k => k !== "prompt") ||
+      check.some(k => !["prompt","request","result","stop"].includes(k)) ||
+      check.includes("result") && !check.includes("request")))
+    throw Error("Invalid verdict evidence. Include requests when checking results.")
   if (rule.enforce !== undefined && (!criteria || !isGuard(rule.enforce)))
     throw new Error("Invalid enforcement guard on session rule")
   if (rule.when !== undefined && (selector || id === projectRoot || !isGuard(rule.when)))
@@ -81,7 +89,7 @@ export function parseRule(id: string, source: string): Rule {
   if (!header) throw new Error("Missing session rule frontmatter")
   const fields = Bun.YAML.parse(header[1]!) as Omit<Rule, "id" | "body">
   if (!fields || typeof fields !== "object" ||
-    Object.keys(fields).some(key => !["match", "parents", "conflicts", "evidence", "criteria", "enforce", "when"].includes(key))) {
+    Object.keys(fields).some(key => !["match", "parents", "conflicts", "evidence", "matchWindow", "checkEvidence", "criteria", "enforce", "when"].includes(key))) {
     throw new Error("Unknown session rule field")
   }
   const rule = { ...fields, match: fields.match === undefined ? "" : fields.match, id, body: source.slice(header[0].length).trim() }
@@ -91,8 +99,8 @@ export function parseRule(id: string, source: string): Rule {
 
 export function serialize(rule: Rule) {
   check(rule)
-  const { match, parents, conflicts, evidence, when, enforce, criteria, body } = rule
-  const fields = Object.entries({ match, parents, conflicts, evidence, when, enforce, criteria })
+  const { match, parents, conflicts, evidence, matchWindow, checkEvidence, when, enforce, criteria, body } = rule
+  const fields = Object.entries({ match, parents, conflicts, evidence, matchWindow, checkEvidence, when, enforce, criteria })
     .filter(([, value]) => value !== undefined)
     .map(([key, value]) => key + ": " + JSON.stringify(value))
   const source = ["---", ...fields, "---", "", body.trim(), ""].join("\n")
@@ -115,6 +123,8 @@ export function validate(rules: Rule[]) {
       const parent = byId.get(id)
       if (!parent) throw new Error("Unknown session parent")
       visit(parent)
+      if (rule.matchWindow && !parent.matchWindow)
+        throw Error("A turn-scoped match requires turn-scoped ancestors")
     }
     for (const id of rule.conflicts ?? []) {
       if (rule.id === id || !byId.get(id)?.criteria || !rule.criteria) throw new Error("Invalid session rule conflict")

@@ -12,7 +12,7 @@ import { proposedGraph, projectBatch, evaluateLabels } from "./trace-experiment.
 // Compare definitions independently of the field order in rule frontmatter.
 function definition(rule) {
   return JSON.stringify([rule.id, rule.project, rule.match, rule.body, rule.criteria?.true,
-    rule.criteria?.false, rule.parents, rule.conflicts, rule.evidence, rule.when, rule.enforce])
+    rule.criteria?.false, rule.parents, rule.conflicts, rule.evidence, rule.matchWindow, rule.checkEvidence, rule.when, rule.enforce])
 }
 
 function ruleEditor(records, selected) {
@@ -53,6 +53,8 @@ function ruleEditor(records, selected) {
     const scope = muted()
     const conflicts = text((rule.conflicts ?? []).join(", "), 1)
     const evidence = text((rule.evidence ?? []).join(", "), 1)
+    const checkEvidence = text((rule.checkEvidence ?? []).join(", "), 1)
+    const turn = Object.assign(el("input",""), {type:"checkbox", checked:rule.matchWindow === "turn"})
     const list = node => node.value.split(",").map(v => v.trim()).filter(Boolean)
     const reset = button("Reset this rule", () => {
       edits.delete(id)
@@ -78,7 +80,11 @@ function ruleEditor(records, selected) {
           node.setCustomValidity("Enter a JSON object for this condition or leave it blank.")
         }
       }
-      if (canGate) readCondition("when", entry)
+      if (canGate) {
+        readCondition("when", entry)
+        if (turn.checked) candidate.matchWindow = "turn"
+        else delete candidate.matchWindow
+      }
       if (rule.criteria) readCondition("enforce", guard)
       if (policy || rule.criteria) {
         const target = policy ? { project:rule.project } : candidate
@@ -89,7 +95,7 @@ function ruleEditor(records, selected) {
           else projects.set(rule.project, target)
         }
       }
-      for (const [key, node] of [["parents", parents], ["conflicts", conflicts], ["evidence", evidence]]) {
+      for (const [key, node] of [["parents", parents], ["conflicts", conflicts], ["evidence", evidence], ["checkEvidence",checkEvidence]]) {
         const values = list(node)
         if (values.length || original[key]?.length === 0) candidate[key] = values
         else delete candidate[key]
@@ -155,7 +161,9 @@ function ruleEditor(records, selected) {
       if (id !== "@project") fields.append(field("Parent IDs · comma separated", parents))
       if (rule.project) fields.append(muted("Use one or more rule IDs. Leave the condition blank to inherit any matching parent."))
       if (rule.criteria) fields.append(field("Conflicting IDs · comma separated", conflicts))
-      fields.append(field("Evidence · prompt, request, result, stop or leave blank for all", evidence))
+      fields.append(field("Matching evidence · prompt, request, result, stop or leave blank for all", evidence))
+      if (canGate) fields.append(field("Match only the current turn", turn))
+      if (rule.criteria) fields.append(field("Verdict evidence · request, result, stop or leave blank for all", checkEvidence))
       if (id !== "@project") fields.append(expand("Insert a parent condition", () => {
         const name = Object.assign(el("input", ""), { placeholder:"investigation", maxLength:80 })
         const condition = text("", 2)

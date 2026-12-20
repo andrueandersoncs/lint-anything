@@ -25,8 +25,8 @@ export function cacheReport(events: Iterable<CacheEvent>) {
     const origins: Origin[] = []
     const last = prior.get(e.session)
     // The engine replaces its snapshot every revision. Never bridge a
-    // retention gap, a new prompt or a missing part of an ordered group.
-    if (last && e.kind !== "prompt" && e.revision === last.revision + 1 && e.model === last.model) {
+    // retention gap or a missing part of an ordered group.
+    if (last && e.revision === last.revision + 1 && e.model === last.model) {
       for (const group of last.origins) {
         if (!group.ids.every((id,i) => nodes.get(id)?.source === "reused" && nodes.get(id)?.score === group.scores[i])) continue
         origins.push(group)

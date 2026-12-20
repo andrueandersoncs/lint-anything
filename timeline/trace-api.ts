@@ -36,6 +36,15 @@ export async function traces(req: Request) {
         const report = readTraceWindow(input.ids, cacheReport)
         return report ? json(report) : error("Recordings changed. Refresh the dashboard.",409)
       }
+      if (input.action === "refinements") {
+        const replay = await engine()
+        const read = () => {
+          const rows = readTraceWindow(traceIndex().events.map(e => e.id), events => Array.from(events))
+          if (!rows) throw new InvalidTraceAction("Recordings changed. Refresh the dashboard.")
+          return rows
+        }
+        return json({ proposals:await replay.propose(read,replay.replayTrace,req.signal) })
+      }
       if (input.action === "search") {
         if (typeof input.query !== "string" || !input.query.trim() || input.query.length > 2000)
           return error("Use 1 to 2,000 characters to search.")

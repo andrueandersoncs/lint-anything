@@ -76,6 +76,8 @@ function plan(rule: Rule, events: Event[], start: number,
       if (event.incomplete || !event.text) return { label, result:"unknown", detail:"Missing operation" }
       return fact(label, event.text === g.operation)
     }
+    if (event.kind === "result" && event.success === undefined && ("success" in g || "match" in g))
+      return { label:describeGuard(g), result:"unknown", detail:"Missing operation outcome" }
     if ("success" in g) return fact(describeGuard(g), event.kind === "result" && event.success === g.success)
     if ("match" in g) {
       const key = `Guard [${rule.id}] Does event ${i + 1} meet this condition? ${g.match}`

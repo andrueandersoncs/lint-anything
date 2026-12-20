@@ -110,14 +110,13 @@ try {
     split.reviews===2 && split.reviewHits===1, "Split requests or compatibility reuse lost "+JSON.stringify(split))
   const partial = await api<Cache>({action:"cache",ids:[events[1]!.id]})
   check(partial.reused===65 && !partial.linked && !partial.avoided, "Credited unobserved requests")
-  // Missing tool status disables reuse even when a rule observes only the
-  // prompt. Distinguish actual repeat traffic from estimated savings.
+  // An unknown outcome must leave all 65 prompt-only scores intact.
   await helper("tool",{session_id:"reuse",hook_event_name:"PostToolUse",tool_name:"Read",
     tool_input:{file_path:"examples.md"},tool_use_id:"read",tool_response:{}},"codex")
   const lost = (await api()).events.at(-1)!
   const failed = await api<Cache>({action:"cache",ids:[...events.map(e=>e.id),lost.id]})
-  check(failed.avoided===2 && failed.incompleteMatches.length===2 &&
-    failed.incompleteMatches.every(id=>id===lost.id), "Lost repeat requests after unconfirmed tool outcome")
+  check(lost.incomplete && lost.requests===0 && failed.reused===130 &&
+    failed.avoided===4 && !failed.incompleteMatches.length, "Unknown outcome invalidated prompt scores")
   for (const id of extra) await unlink(file("session/"+id+".md"))
   await api({action:"clear"})
   await prompt("correction","Verify changes.")
@@ -152,8 +151,8 @@ try {
   const report = await api<Cache>(
     {action:"cache",ids:summaries.map(e=>e.id)})
   check(report.requests === summaries.reduce((n,e) => n + e.requests,0) &&
-    report.reused === 4 && report.linked === 4 && report.avoided === 4 && report.cached === 4 &&
-    report.unknownTokens === 4 && report.unpriced === 4 && report.repeats.length > 0,
+    report.reused === 9 && report.linked === 9 && report.avoided === 9 && report.cached === 4 &&
+    report.unknownTokens === 9 && report.unpriced === 9 && report.repeats.length > 0,
     "Unexpected request savings or missing coverage in installed dashboard")
   await api({action:"cache",ids:["evicted"]},"/traces",409)
   const {ids} = await api<{ids:string[]}>({action:"search",query:"Keep UTC unchanged"})

@@ -3,7 +3,7 @@
 // answer cache, rule writer or impact counter runs during a replay.
 import { Effect, Option, Result } from "effect"
 import { withCompatibility } from "../session/compatibility.ts"
-import { incomplete, type Options } from "../session/engine.ts"
+import { evidenceGaps, incomplete, type Options } from "../session/engine.ts"
 import type { Ask } from "../session/model.ts"
 import { hash, isGuard, projectRoot, validate } from "../session/rules.ts"
 import { describeGuard } from "../session/enforcement.ts"
@@ -97,7 +97,7 @@ function prepare(records: TraceEvent[], input: unknown) {
   const policies = new Map<string, PolicyEdit>()
   for (const rule of edits) {
     if (!rule || !ids.has(rule.id) || replacements.has(rule.id) || !Array.isArray(rule.parents ?? []) ||
-        Object.keys(rule).some(k => !["id","match","body","parents","conflicts","evidence","criteria","enforce","when","project"].includes(k)))
+        Object.keys(rule).some(k => !["id","match","body","parents","conflicts","evidence","matchWindow","checkEvidence","criteria","enforce","when","project"].includes(k)))
       throw new ReplayError("Edit each recorded rule at most once, keeping its original ID.")
     if (rule.enforce !== undefined && (rule.project || !rule.criteria || !isGuard(rule.enforce)))
       throw new ReplayError("Use a single condition per node in the enforcement guard of a session rule. Check its operators, values and nesting.")
@@ -108,7 +108,7 @@ function prepare(records: TraceEvent[], input: unknown) {
   for (const route of routes) {
     if (!route || typeof route.id !== "string" || route.id.startsWith("@") || ids.has(route.id) ||
         additions.has(route.id) || !Array.isArray(route.parents ?? []) ||
-        Object.keys(route).some(k => !["id","match","parents","evidence","body","when"].includes(k)))
+        Object.keys(route).some(k => !["id","match","parents","evidence","matchWindow","body","when"].includes(k)))
       throw new ReplayError("Use a unique new ID for each routing condition.")
     additions.set(route.id, route)
   }
@@ -400,10 +400,10 @@ async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, 
     delete event.denied
     delete state.pendingGraph
     for (const op of state.active) delete op.pending
-    if (event.kind === "prompt") {
+    if (event.kind === "prompt" && incomplete(state.events)) {
       scores.clear()
       previous.clear()
-      if (incomplete(state.events)) gap = false
+      gap = false
     }
     advance(state, event)
     if (record.prefix?.length && !Bun.deepEquals(state.events, record.prefix)) {
@@ -484,7 +484,7 @@ async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, 
       record.steps.some(s => s.kind === "model" && s.source === "session" && s.cascade)
     if (plan.incremental) {
       row.fallback = cascade ? "The configured model pair prevents safe reuse." :
-        incomplete(state.events) ? "The evidence window is incomplete." :
+        evidenceGaps(state.events).broken ? "The evidence window is incomplete." :
         !state.events.some(e => e.kind === "prompt") ? "No prompt started this window." : undefined
       if (row.fallback) row.notes.push("Score reuse disabled. " + row.fallback)
     }
@@ -599,3 +599,5 @@ export async function replayTrace(records: TraceEvent[], input: unknown, signal?
     throw new ReplayError(cancel.aborted ? "Replay canceled or timed out." : "Could not complete the live comparison.")
   }
 }
+
+export { propose } from "./trace-refinement.ts"

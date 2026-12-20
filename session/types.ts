@@ -58,6 +58,11 @@ export interface Rule {
   conflicts?: string[]
   // Restrict the evidence used for matching, never for checking compliance.
   evidence?: Kind[]
+  // Narrow matching to the current human turn only when explicitly declared.
+  matchWindow?: "turn"
+  // Independent scope for a verdict. Always retain prompts and require the
+  // current event. Without this declaration every outcome is required.
+  checkEvidence?: Kind[]
   // An observable condition for entering this branch, including routers.
   when?: Guard
   enforce?: Guard

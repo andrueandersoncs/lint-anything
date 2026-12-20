@@ -11,7 +11,7 @@ import { readTraces, recording } from "../../../timeline/trace-store.ts"
 import type { TraceEvent } from "../../../timeline/trace-types.ts"
 
 const root = await mkdtemp(join(tmpdir(),"lint-dev-"))
-const issues:string[]=[]
+const issues:string[]=await (await import("./work.ts")).outstanding()
 try {
   const hooks = installedHooks().find(h=>h.host==="codex")!.hooks
   const available=hooks.filter(h=>h.available).length
@@ -25,8 +25,15 @@ try {
     const installed=Bun.file(skill+"/scripts/"+script+".js")
     if(!await installed.exists() || !Bun.deepEquals(await built.bytes(),await installed.bytes())) stale.push(script)
   }
+  await Bun.$`bun --no-env-file build timeline/trace-replay.ts --target=bun --minify --outfile ${root}/trace-replay.js`.quiet()
+  const viewer = join(skill,"../..")
+  for (const path of ["dist/trace-replay.js", ...new Bun.Glob("timeline/*.{ts,js,css,html}").scanSync(".")]) {
+    const built=Bun.file(path==="dist/trace-replay.js" ? join(root,"trace-replay.js") : path)
+    const installed=Bun.file(join(viewer,path))
+    if (!await installed.exists() || !Bun.deepEquals(await built.bytes(),await installed.bytes())) stale.push(path)
+  }
   console.log({available,stale,capturing:!!recording()})
-  if(stale.length) issues.push("Installed scripts differ from the working sources")
+  if(stale.length) issues.push("Installed hooks or dashboard differ from the working sources")
 } finally {await rm(root,{recursive:true,force:true})}
 
 function openRequests(e:TraceEvent, current?:string) {

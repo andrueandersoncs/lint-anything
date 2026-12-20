@@ -7,7 +7,7 @@ import type { Rule } from "./types.ts"
 // Identical wording is insufficient if it refers to different events.
 export function rootCondition(rule: Rule) {
   if (!rule.criteria || rule.parents?.length) return
-  return JSON.stringify([rule.match, rule.evidence?.toSorted(), rule.when])
+  return JSON.stringify([rule.match, rule.evidence?.toSorted(), rule.when, rule.matchWindow])
 }
 
 export async function suggest(rules: Rule[], session: string) {

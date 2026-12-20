@@ -1585,3 +1585,13 @@ Follow the [six phases proposed in the session](#original-implementation-sequenc
 - **AC 6.2 — Audit.** Add a distinct post-action correction and one repeated human correction in a later session. Verify exactly one of each in its own category. Reconcile dashboard totals with the fixture by rule and version. Inspect evidence for the earlier breach and later pass, verify unavailable samples are labeled and repeat with an empty denominator.
 - **AC 6.3 — Onboarding.** On each surface, complete a clean installation and an upgrade with unrelated hooks and skills already present. Rerun setup twice, resume after interruption and remove the integration. Require one registration per intended handler, preservation of unrelated files and successful first rule use in a new session before removal. No desktop run may require the user to open a terminal. Publish onboarding metrics and all failures by surface.
 - **AC 6.4 — Release evidence.** Run A–F across the task families and multiple coding models, including routine and unrelated work. Reproduce reported totals from saved observations without model calls. Link the public report, compatibility matrix, failure examples and outstanding limitations from the README. Mark unsupported paths explicitly. Require live evidence for each of the six targets before claiming full support.
+
+## Follow-up decision on incremental matching
+
+The development conversation endorsed localized invalidation, enforcement continuity, cross-turn reuse and automatic proposals from recorded traces. The user wrote
+
+> Oh I love all of this! Let’s do them. Be sure you’re actually tracking these and mechanically enforcing that they get done. I don’t want to drop the ball on any of it, and I want to be confident everything gets completed whether it’s in this turn (or session) or the next. Unfinished work should always be *eminently visible* (including cleanup tasks like for example if/when we need to delete old and legacy code)
+
+On implementing the first two together, the user wrote “Sounds good to me!” The proposed acceptance criterion was “maximum safe reuse, identical decisions, and zero stale passes.” The user replied “I agree”.
+
+See the [work tracker](../WORK.md) and [AC 4.2 measurements](../evals/session/regression/README.md#localized-invalidation-and-continuity).

@@ -1385,6 +1385,14 @@ The [paired guide experiment](../evals/session/guides/migration/README.md) tests
 
 See the [paired discovery evaluation](../evals/session/discovery/README.md) for the live prompt hook, including simultaneous branches, restrictions and independent checks on supporting evidence.
 
+### Decision model usage and learning outcomes
+
+**User · follow-up on unified discovery**
+
+> Perfect! Sounds great! Are we measuring / benchmarking how many decision model requests we’re using? We need to do what we can to minimize the cost while maximizing accuracy+learning+autonomy. I love what we have so far, I just want to make sure this is highly visible and top of mind
+
+The [paired discovery report](../evals/session/discovery/README.md#paired-results) compares input costs and requests with recognition outcomes. The [live audit](../evals/session/regression/README.md#check-the-live-development-session) measures usage in the current checkout. The [evaluation protocol](#evaluation-protocol) also covers downstream verification, interventions and latency.
+
 ## Original implementation sequence
 
 **[Message 8 Codex](design-session.md#message-8-codex)**

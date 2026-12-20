@@ -10,9 +10,13 @@ bun --no-env-file evals/session/regression/local.ts
 
 The [local runner](local.ts) builds a disposable copy of the working tree, checks TypeScript, packs the CLI, runs 68 checks including [paired discovery](../discovery/README.md) and reproduces twenty research studies. They cover session journeys, rule guidance, installed hooks, learning, the 21 CLI comparisons and dashboard replay. The runner stops on the first failing command. It leaves your installed hooks, dependency directory and tracked results alone. It uses local fixtures, loopback servers and recorded decisions. Dependency installation can contact the package registry. The default suite uses local execution without inference fees. Paid model trials can run locally and use separate ledgers.
 
+The runner ends with a [paired discovery comparison](../discovery/README.md#paired-results) and a separate table of recorded hook timings. Inspect the project rows together. A reduction in requests can hide larger inputs, slower responses or lost learning opportunities. The discovery comparison uses its own fixed reference, independent of the revision selected for the engine comparison.
+
 ## Check the live development session
 
 Use `bun --no-env-file evals/session/regression/dogfood.ts` directly in the working Codex thread. The [audit](dogfood.ts) compares the installed scripts against a clean build, checks the six registrations and examines the current thread's retained trace. It makes no inference requests. This step runs separately from the disposable suite, whose checkout cannot observe a live development thread.
+
+The usage tables separate prompts, tool events and final checks. The latest prompt is included in the current turn, which is included in the retained thread. A request can contain several yes/no checks. Reported tokens may be partial. Missing usage, an unknown rate or retries can make a complete input cost estimate unavailable. Use **Decision traces → Diagnostics → Decision model usage** to inspect expensive events and retries. Counts cover retained events only. Coding-agent charges and account billing are separate.
 
 1. Identify which rule or learning behavior you expect. Compare the current trace with the matching fixture. Check for a real prompt, guidance or a deliberate abstention. A configured hook alone does not establish delivery.
 2. Collect the final result of each background job you started for the work, including jobs whose exit was already announced. Use `write_stdin` with the returned session ID and empty input until the exit code arrives. Keep intentional services running. The audit excludes its own invocation and flags outstanding results. A missing observation is not proof of success or failure.

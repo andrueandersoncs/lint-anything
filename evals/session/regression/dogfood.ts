@@ -38,6 +38,20 @@ function openRequests(e:TraceEvent, current?:string) {
   return pending
 }
 
+// Reuse the trace meter, including model-specific prices and retry handling.
+// Show reported tokens even when a complete dollar estimate is unavailable.
+function usage(scope:string, events:TraceEvent[]) {
+  const measured=events.every(e=>!e.unmetered && e.cost!=null && Number.isFinite(e.cost))
+  return {
+    scope, events:events.length,
+    "model requests":events.reduce((n,e)=>n+e.requests,0),
+    checks:events.reduce((n,e)=>n+e.questions,0),
+    "reported tokens":events.reduce((n,e)=>n+e.tokens,0),
+    "est. input USD":measured ? events.reduce((n,e)=>n+e.cost!,0).toFixed(7) : "unavailable",
+    incomplete:events.filter(e=>e.incomplete).length
+  }
+}
+
 const thread=process.env.CODEX_THREAD_ID
 if (!thread || !recording()) issues.push("No live thread or trace capture")
 else {
@@ -47,6 +61,14 @@ else {
   const last=events.at(-1)
   const current=process.env.CODEX_TOOL_CALL_ID
   const prompt=prompts.at(-1)
+  if(events.length) {
+    const labels:Record<string,string>={request:"before tool",result:"after tool",stop:"final check",start:"session start"}
+    console.log("Decision model usage · retained thread events only")
+    console.table([
+      ...Array.from(new Set(events.map(e=>e.kind)),kind=>usage(labels[kind]??kind,events.filter(e=>e.kind===kind))),
+      usage("total",events)
+    ])
+  }
   console.log({events:events.length,prompts:prompts.length,
     disclosures:events.reduce((n,e)=>n+e.sent.length,0),
     invitations:prompts.reduce((n,e)=>n+(e.offers??0),0),
@@ -63,7 +85,8 @@ else {
     const since=events.slice(events.indexOf(prompt))
     const pending=openRequests(last,hash(current))
     const errors=since.filter(e=>e.modelErrors?.length || e.skipped || e.incomplete)
-    console.log({promptRequests:prompt.requests,promptQuestions:prompt.questions,
+    console.table([usage("latest prompt",[prompt]),usage("turn so far",since)])
+    console.log({
       guidanceSent:since.some(e=>e.guidance>0),openBeforeAudit:pending.size,eventsToReview:errors.length})
     if(!prompt.requests || errors.length) issues.push("Inspect this turn's decisions and evidence")
     if(pending.size) {

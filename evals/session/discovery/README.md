@@ -8,6 +8,10 @@ A turn-wide veto closes both branches before the hook reads project feedback for
 
 ## Paired results
 
+**Cost and recognition together.** With the project's refinements, the hook averaged 7.15 → 6.73 provider requests per prompt. Estimated input cost per 1,000 prompts fell from $0.3674 to $0.3327 at the study's assumed $0.10 per million input tokens. Both builds invited learning on 649 of 654 eligible prompts. The replay measures invitations. Establishing that an agent turned each invitation into a verified, useful rule requires a separate evaluation.
+
+The [local runner](../regression/local.ts) reports requests, yes/no checks, tokens, estimated input cost and learning outcomes side by side. The 95th percentile uses the nearest rank. The comparison checks every paired prompt for new or repeated model inputs, additional requests, checks or input tokens and changed outcomes. A cheaper aggregate cannot offset a regression on an individual prompt. These checks protect a fixed replay. A research experiment can separately test whether extra work improves outcomes enough to justify its cost.
+
 [Fourteen synthetic prompts](run.ts) exercised the packaged Codex hook and the archived hook at `ffff6b1` in disposable checkouts. Both produced the expected invitations on all 14. Four asked for both kinds of lesson, five for practices alone, one for a file convention alone and four for silence. The evaluation opens each private source in the disposable checkout, checks it against the recorded prompt and rejects missing or duplicated handles. We recorded [45 distinct Gemini Decision 2 requests](scores.json) with 32,285 input tokens. Identical inputs use the same answers across builds. This measures recognition and delivery. Rule authoring and activation happen later.
 
 Five additional controls per adapter exercised Codex, Claude Code and Antigravity hook payloads. Holding the rest of a positive pair fixed, we varied only the independent file evidence or removed an answer needed for permission. All 15 controls passed. These are controlled replays at the hook boundary. They do not measure desktop UI delivery or count as independent model trials.

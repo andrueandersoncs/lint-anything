@@ -53,8 +53,6 @@ try {
     ["history-context"],
     ["annotation-learning"],
     ["discovery/run"],
-    ["discovery/timing"],
-    ["discovery/regression"],
     ["authoring-tree/passages/run"],
     ["authoring-tree/passages/installed"],
     ["authoring-tree/passages/invitations"],
@@ -103,7 +101,6 @@ try {
     ["trace-replay"]
   ]
   for (const [file, ...args] of checks) await run("evals/session/" + file + ".ts", ...args)
-  console.log("Passed", checks.length, "local checks against", base)
   // Reproduce the full record of rejected proposals. Keep every mismatch
   // fatal. An unchanged failed experiment grants no release approval.
   const studies = [
@@ -130,6 +127,11 @@ try {
   await run("evals/session/authoring-tree/passages/mixed/latency.ts","reproduce","narrow")
   await run("evals/session/authoring-tree/passages/mixed/detector/recovery/precision/comparison.ts","reproduce","validation")
   console.log("Reproduced", studies.length+4, "experimental studies. Eligibility is reported separately.")
+  // Keep the paired learning, usage and latency results together at the
+  // end of the log. These studies identify their own frozen references.
+  const reports = ["discovery/regression","discovery/timing"]
+  for (const file of reports) await run("evals/session/" + file + ".ts")
+  console.log("Passed", checks.length+reports.length, "local checks. Engine comparison against", base)
 } finally {
   await rm(root, {recursive:true, force:true})
 }

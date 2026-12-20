@@ -43,8 +43,11 @@ if(live) {
     }
   } finally {await p.close()}
 }
-type Trial = (typeof plan)[number] & {arm:string; ms:number; observed:string; incomplete:boolean}
+type Trial = (typeof plan)[number] & {
+  arm:string; ms:number; observed:string; incomplete:boolean; requests?:number; tokens?:number
+}
 const rows:Trial[]=await Bun.file(target.name!).json()
+const summary=[]
 for(const arm of ["reference","prompt"]) {
   const trials=rows.filter(r=>r.arm===arm)
   if(!Bun.deepEquals(trials.map(({name,expected,digest,first})=>({name,expected,digest,first})),plan))
@@ -52,6 +55,17 @@ for(const arm of ["reference","prompt"]) {
   const times=trials.map(r=>r.ms).sort((a:number,b:number)=>a-b)
   const middle=times.length/2
   const errors=trials.filter(r=>r.incomplete || r.expected!==r.observed)
-  console.log(arm,{medianMs:(times[middle-1]!+times[middle]!)/2,maxMs:times.at(-1),errors})
+  if(errors.length) console.log(arm,"timing failures",errors)
+  summary.push({
+    build:arm==="reference" ? beforeDiscovery.slice(0,7) : "unified",
+    correct:(trials.length-errors.length)+"/"+trials.length,
+    incomplete:trials.filter(r=>r.incomplete).length,
+    "recorded requests":trials.every(r=>r.requests!=null) ? trials.reduce((n,r)=>n+r.requests!,0) : "unavailable",
+    "input tokens":trials.every(r=>!r.incomplete && r.tokens!=null) ? trials.reduce((n,r)=>n+r.tokens!,0) : "unavailable",
+    "median ms":(times[middle-1]!+times[middle]!)/2,
+    "p95 ms":times[Math.ceil(.95*times.length)-1]
+  })
   if(arm==="prompt" && errors.length) process.exitCode=1
 }
+console.log("Separate recorded hook timing trials · includes incomplete attempts")
+console.table(summary)

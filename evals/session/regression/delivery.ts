@@ -255,6 +255,22 @@ try {
   const delayedReply = await last()
   check(delayedReply.passes?.includes("ready") && (result.event.success===false ||
     delayedReply.decisions?.find(d=>d.id==="full")?.verdict==="inconclusive"),"Delayed result escaped its scope")
+  // A background command may be collected in a later turn with no
+  // matching request in retained evidence. Its stdout cannot prove success.
+  await write({id:"needs-request",match:"Formatting requested.",evidence:["request"],body:""})
+  await write({...rule,id:"nested",matchWindow:undefined,parents:["needs-request"],body:"Check the tool request."})
+  await prompt("orphan","Use formatting.")
+  await script("tool","PostToolUse","orphan",{...command,tool_response:{stdout:"success"}})
+  const orphan=await last()
+  check(orphan.event?.kind==="result" && orphan.event.success===undefined,"Credited unpaired output")
+  const blocked=await stop("orphan","BAD")
+  check(blocked.includes(rule.body) && !blocked.includes(ordinary.body),"Unpaired result suppressed an independent check")
+  const orphanVerdict=await last()
+  for (const id of ["nested","full"])
+    check(orphanVerdict.decisions?.find(d=>d.id===id)?.verdict==="inconclusive","Lost dependency "+id)
+  await stop("orphan","fixed",true)
+  check((await last()).corrections?.join()==="ready","Unexpected orphan correction")
+  console.log("Unpaired output isolated from independent reply and correction")
 } finally {
   server.kill()
   await server.exited

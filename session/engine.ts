@@ -331,6 +331,27 @@ export async function checkApplicable(rules: Rule[], events: Event[], ask: Ask, 
   if (!last) throw new Error("Missing session evidence")
   const byId = new Map(rules.map(rule => [rule.id, rule]))
   const gaps = evidenceGaps(events)
+  // Background results can arrive after their request has left the
+  // retained turn. Keep the sequence broken for reuse, selectors and all
+  // tool-dependent decisions. Only an independently matched reply can
+  // still be judged, and only if removing orphans repairs the sequence.
+  let onlyOrphans = false
+  if (gaps.broken && last.kind==="stop" && events[0]?.kind==="prompt" && events[0].text) {
+    const requested = new Set(events.filter(e=>e.kind==="request").map(e=>e.call))
+    const retained = events.filter(e=>!(e.kind==="result" && e.incomplete && e.call && toolName(e.tool) &&
+      e.success===undefined && !requested.has(e.call)))
+    onlyOrphans = retained.length<events.length && !evidenceGaps(retained).broken
+  }
+  const independent = new Map<string,boolean>()
+  function replyOnly(rule: Rule): boolean {
+    if (!independent.has(rule.id)) {
+      const ok = !rule.when && (!rule.enforce || "event" in rule.enforce && rule.enforce.event==="stop") &&
+        !!rule.evidence?.every(k=>k==="prompt" || k==="stop") &&
+        (rule.parents??[]).every(id=>replyOnly(byId.get(id)!))
+      independent.set(rule.id, ok)
+    }
+    return independent.get(rule.id)!
+  }
   // A guard decides *when* to check. It does not prove which prior tools
   // a verdict depends on. Only a declared scope may remove their evidence.
   type Group = { events: Event[]; questions: Question[]; answers: (number | undefined)[]; missing: boolean }
@@ -340,14 +361,15 @@ export async function checkApplicable(rules: Rule[], events: Event[], ask: Ask, 
     if (!d.applicable || d.project) return []
     const rule = byId.get(d.id)!
     const {checkEvidence: scope, checkTools: tools} = rule
-    const key = JSON.stringify([scope?.toSorted(),tools?.toSorted()])
+    const isolated = onlyOrphans && scope?.every(k=>k==="prompt" || k==="stop") && replyOnly(rule)
+    const key = JSON.stringify([scope?.toSorted(),tools?.toSorted(),isolated])
     let group = groups.get(key)
     if (!group) {
       const selected = scope ? events.filter(e => inCheckScope(rule,e)) : events
       // Never erase a broken call link or an unidentified tool by filtering.
       const unavailable = tools ? evidenceGaps(selected) : gaps
       const unidentified = tools && events.some(e => (e.kind === "request" || e.kind === "result") && !toolName(e.tool))
-      const missing = gaps.broken || !!unidentified ||
+      const missing = gaps.broken && !isolated || !!unidentified ||
         (unavailable.result || unavailable.pending) && (!scope || scope.includes("result")) ||
         unavailable.reply && (!scope || scope.includes("stop"))
       group = { events:selected, missing, questions:[], answers:[] }

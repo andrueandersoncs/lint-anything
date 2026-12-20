@@ -1,6 +1,6 @@
 import { Effect, Result } from "effect"
 import { DecisionModel, endpointTarget } from "../../../../src/decision-model.ts"
-import { classify, detect } from "../../../../learning/detect.ts"
+import { classify, detect } from "../../../learning/file-view.ts"
 import { model, url } from "../../incremental-plan.ts"
 import { recorded } from "../decision.ts"
 import prompts from "./local.json"

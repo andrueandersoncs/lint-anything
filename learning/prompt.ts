@@ -1,14 +1,12 @@
-import { Effect } from "effect"
-import { DecisionModel, planSessionRequests, requestPlanner } from "../src/decision-model.ts"
 import { recent } from "./transcript.ts"
-import { detect, needsFileEvidence, type Detection } from "./detect.ts"
+import { reviewFiles, fileView, verifyFile, type Detection } from "./detect.ts"
 import { candidateSummaries, expireCandidates } from "./catalog.ts"
 import { overlap, policySummaries } from "./maintenance.ts"
 import { expireFeedback, rememberPrompt } from "../timeline/feedback.ts"
-import { runHook } from "../session/runtime.ts"
+import { runHook, unavailable, type PromptActions } from "../session/runtime.ts"
 import { safeText } from "../session/privacy.ts"
 import { trace } from "../timeline/trace.ts"
-import type { Hook } from "../session/types.ts"
+import { discover } from "../session/learning.ts"
 
 const guidance = {
   "false-positive":
@@ -44,32 +42,45 @@ function instruction({ action, candidate }: Detection, session: string, prompt: 
 const screened = (summaries: Record<string, string>) =>
   Object.fromEntries(Object.entries(summaries).filter(([key, value]) => safeText(key) && safeText(value)))
 
-async function prompt({ event, session, transcript, start, passages }: Hook) {
-  if (event?.kind === "prompt" && event.text) {
-    const context = {
-      prompt: event.text,
-      annotations: event.annotations,
-      mixed: (passages?.length ?? 0) > 1,
-      recent: await recent(transcript, session).catch(() => ""),
-      candidates: screened(await candidateSummaries()),
-      policies: screened(await policySummaries())
+const prompt: PromptActions = {
+  async discover(hook, delivery, rules, ask, priorBlocks) {
+    const {session, transcript, passages} = hook
+    const event = delivery.state.events.at(-1)!
+    if (!event.text || event.incomplete) return {lesson:{restricted:true},withheld:"Learning restricted"}
+    const turn = await discover([...delivery.prior,event],ask,passages)
+    if (!turn) return {lesson:{restricted:true},withheld:"Learning restricted"}
+
+    // The common graph decides which evidence to collect. Only the file
+    // branch needs a transcript and examples of existing project policies.
+    async function files(prompt:string) {
+      const [conversation,candidates,policies] = await Promise.all([
+        recent(transcript,session).catch(()=>""), candidateSummaries(), policySummaries()
+      ])
+      const context = {
+        prompt, annotations:event.annotations, mixed:(passages?.length ?? 0)>1,
+        recent:conversation, candidates:screened(candidates), policies:screened(policies)
+      }
+      const view = fileView(context)
+      return {context,state:view.state,initial:await reviewFiles(view,ask)}
     }
-    const result = await Effect.runPromise(
-      detect(context).pipe(Effect.provideService(requestPlanner, planSessionRequests),
-        Effect.provide(DecisionModel.layer()), Effect.timeout("5 seconds"))
-    )
-    trace("learning", { family: "artifact", action: result?.action ?? "unavailable",
-      rule: result?.candidate, probabilities: result?.probabilities })
-    if (result) return {
-      signal: result.action === "skip" ? undefined : "artifact-" + result.action,
-      // Mint the private reference only if the combined hook uses it.
-      get guidance() { return instruction(result, session, context.prompt, transcript) },
-      // A work method can leave observable files. Sending a second learning
-      // request on a mixed turn needs evidence of a separate convention.
-      artifactEvidence: (result.probabilities.observable ?? 0) >= 0.6 &&
-        (!context.mixed || !needsFileEvidence(result) || (result.probabilities.fileConvention ?? 0) >= .8)
-    }
-  } else if (start) {
+    const [lesson, branch] = await Promise.all([
+      turn.practice(delivery.session,rules,delivery.id,priorBlocks,delivery.previousInvitation),
+      turn.files ? files(event.text).catch(()=>unavailable("artifact")) : undefined
+    ])
+    if (!turn.files || lesson?.restricted) return {lesson:{...lesson,restricted:true},withheld:"Learning restricted"}
+    if (!branch) return {lesson}
+    const {context,state,initial} = branch
+    const result = initial.action==="skip" ? initial :
+      await verifyFile(context,state,initial,turn.ask,!!lesson?.guidance).catch(()=>unavailable("artifact"))
+    if (!result) return {lesson}
+    trace("learning", {family:"artifact",action:result.action,rule:result.candidate,probabilities:result.probabilities})
+    if (result.action==="skip") return {lesson}
+    return {lesson,artifact:{
+      signal:"artifact-"+result.action,
+      instruction:()=>instruction(result,session,context.prompt,transcript)
+    }}
+  },
+  async start() {
     expireFeedback()
     await expireCandidates()
     const policies = screened(await policySummaries())

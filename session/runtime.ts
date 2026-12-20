@@ -8,7 +8,7 @@ import { incomplete } from "./engine.ts"
 import { assess, header, repeated } from "./assessment.ts"
 import { withCompatibility } from "./compatibility.ts"
 import { complete, normalize, observeHelper, respond } from "./hosts.ts"
-import { learn, type Lesson } from "./learning.ts"
+import type { Lesson } from "./learning.ts"
 import { suggest } from "./maintenance.ts"
 import { withModel, type Ask } from "./model.ts"
 import { hash, loadRules } from "./rules.ts"
@@ -17,7 +17,16 @@ import type { Decision, Guard, Hook, Host, Reply, Rule } from "./types.ts"
 
 export { assess, header }
 
-type Action = (hook: Hook) => Promise<(Reply & { artifactEvidence?: boolean; signal?: string }) | undefined>
+export type Discovery = {
+  lesson?: Lesson
+  artifact?: { signal:string; instruction:()=>string|undefined }
+  withheld?: string
+}
+export interface PromptActions {
+  start: () => Promise<Reply|undefined>
+  discover: (hook:Hook, delivery:Delivery, rules:Rule[], ask:Ask,
+    priorBlocks: readonly {id:string; version:string}[])=>Promise<Discovery>
+}
 type ItemReport = { token?: string; review: boolean }
 type RecordItems = () => ItemReport | undefined
 export type ProjectLoader = (hook: Hook, rules: Rule[], standalone: boolean) => Promise<{
@@ -72,7 +81,7 @@ async function pending(hook: Hook): Promise<Reply> {
 
 // Report the failing phase without copying provider errors or evaluating
 // any skipped instruction. Fail-open behavior remains local to that phase.
-function unavailable(phase: string) {
+export function unavailable(phase: string) {
   trace("unavailable", { phase })
   eventFields({ incomplete: true })
   return undefined
@@ -90,13 +99,13 @@ export function correction(names: string[], token?: string) {
     scope + " Fix only confirmed issues introduced by your work within the user's request, then re-run. Leave unrelated code and false positives alone. Respect read-only requests. Report unresolved issues without retrying." + report
 }
 
-async function handle(hook: Hook, artifact?: Action, load?: ProjectLoader): Promise<Reply> {
+async function handle(hook: Hook, actions?: PromptActions, load?: ProjectLoader): Promise<Reply> {
   if (hook.resume) return pending(hook)
   if (hook.start) {
     const rules = await loadRules().catch(() => [])
     const [refactor, result] = await Promise.all([
       suggest(rules, hook.session).catch(() => undefined),
-      artifact?.(hook).catch(() => undefined)
+      actions?.start().catch(() => undefined)
     ])
     eventFields({ rules, offers: Number(!!result?.guidance) + Number(!!refactor) })
     trace("maintenance", { session: !!refactor, artifact: !!result?.guidance })
@@ -124,14 +133,9 @@ async function handle(hook: Hook, artifact?: Action, load?: ProjectLoader): Prom
       return {}
     }
   }
-  // A missing decision can hide a turn-wide veto in another field. Don't
-  // let the parallel file detector publish a suggestion in that case.
-  const fallback: Lesson | undefined = (hook.passages?.length ?? 0) > 1 ? { restricted: true } : undefined
-  const result = artifact?.(hook).catch(() => unavailable("artifact"))
   if ((!delivery || !event) && !load) {
     eventFields({ skipped: "No session state" })
-    const other = await result
-    return fallback ? {} : other ?? {}
+    return {}
   }
   // Stop can be installed alone. Only unconditional project leaves are
   // available without a prompt. A screened-out prompt is never standalone.
@@ -159,17 +163,20 @@ async function handle(hook: Hook, artifact?: Action, load?: ProjectLoader): Prom
       op.intervention.index === current.state.events.length - 2 &&
       op.intervention.stage === current.prior.at(-1)?.kind)
     : []
-  const learning = prompt && rules ? withModel(ask =>
-    learn([...current.prior, event], current.session, rules, ask, current.id, priorBlocks, hook.passages, current.previousInvitation), 5000, deadline).catch(() => {
-    unavailable("learning")
-    return fallback
-  }) : fallback
-  const offers = Promise.all([learning, result]).then(([lesson, other]) => {
-    const suppress = lesson?.restricted || lesson?.guidance && !other?.artifactEvidence
+  // A partial traversal may be missing a permission decision. It cannot
+  // issue an evidence handle or a signal for either kind of lesson.
+  const unavailableTurn: Discovery = { lesson:{restricted:true}, withheld:"Learning restricted" }
+  const offers = (async () => {
+    const found: Discovery = !prompt ? {} : !rules || !actions ? unavailableTurn :
+      await withModel(ask => actions.discover(hook,current,rules,ask,priorBlocks),5000,undefined,deadline).catch(() => {
+        unavailable("learning")
+        return unavailableTurn
+      })
+    const { lesson, artifact } = found
     const signals = [...(lesson?.restricted ? [] : event?.signals ?? []),
-      ...(lesson?.signal ? [lesson.signal] : []), ...(!suppress && other?.signal ? [other.signal] : [])]
-    return { lesson, other, suppress, signals }
-  })
+      ...(lesson?.signal ? [lesson.signal] : []), ...(artifact ? [artifact.signal] : [])]
+    return { ...found, signals }
+  })()
   // Only branches that depend on hook observations must wait for detection.
   // No instructions, evidence handles or generated tokens go into matching.
   if (prompt && graph.some(usesSignals)) {
@@ -178,7 +185,7 @@ async function handle(hook: Hook, artifact?: Action, load?: ProjectLoader): Prom
     else delete event.signals
     if (tracing()) eventFields({ event: { ...event }, prefix: current.state.events.map(e => ({ ...e })) })
   }
-  const [session, {lesson, other, suppress, signals}] = await Promise.all([
+  const [session, {lesson, artifact, withheld, signals}] = await Promise.all([
     graph.length && (standalone || start?.text) ? withModel(async (ask, key) => {
       const cache = snapshot(current, key)
       const model = hash(key)
@@ -221,13 +228,12 @@ async function handle(hook: Hook, artifact?: Action, load?: ProjectLoader): Prom
   const items = session && recordItems?.()
   eventFields({ decisions: session?.decisions, sessionReply: session?.reply, observations: session?.observations })
   if (session) recordSessions(session.observations)
-  // Accessing the artifact getter can issue a private source. Only read it
-  // once and only when this delivery would actually include its output.
-  const artifactGuidance = suppress ? undefined : other?.guidance
+  // Only an accepted delivery can mint the file reference.
+  const artifactGuidance = artifact?.instruction()
   if (prompt) {
     eventFields({ offers: Number(!!lesson?.guidance) + Number(!!artifactGuidance) })
     trace("offers", { session: !!lesson?.guidance, artifact: !!artifactGuidance, signals,
-      withheld: suppress ? lesson?.restricted ? "Learning restricted" : "No separate artifact evidence" : undefined })
+      withheld })
   }
   // One continuation, even if several branches found breaches. Only the
   // live selector adapter can issue a confirmation token.
@@ -235,15 +241,14 @@ async function handle(hook: Hook, artifact?: Action, load?: ProjectLoader): Prom
     d.project && d.verdict === "violation" ? [d.project] : []) : []
   if (items?.review && !violations.length) warning = "lint-anything has findings for review. Run bunx lint-anything at the project root for details."
   return {
-    // A confident learning restriction applies across both detectors.
     guidance: join(session?.reply.guidance, lesson?.guidance, artifactGuidance),
     block: join(violations.length ? correction(violations, items?.token) : undefined, session?.reply.block),
-    warning: warning ?? other?.warning
+    warning
   }
 }
 
 // Keep handlers separate so disabling one registration also disables its work.
-export async function runHook(channel: "prompt" | "tool" | "stop", artifact?: Action, load?: ProjectLoader) {
+export async function runHook(channel: "prompt" | "tool" | "stop", actions?: PromptActions, load?: ProjectLoader) {
   const host = Bun.argv[2] ?? "codex"
   if (!["codex", "claude", "antigravity"].includes(host)) return
   // Account for input rejected before capture without retaining its contents.
@@ -265,7 +270,7 @@ export async function runHook(channel: "prompt" | "tool" | "stop", artifact?: Ac
   const kind = hook.canceled ? "cancel" : hook.start ? "start" : hook.resume ? "resume" : hook.event?.kind ?? channel
   await capture(kind, async () => {
     if (tracing() && hook.event) eventFields({ event: clean(hook.event) })
-    const reply = await handle(hook, artifact, load)
+    const reply = await handle(hook, actions, load)
     const output = respond(hook, reply)
     response(reply, output)
     if (output) console.log(JSON.stringify(output))

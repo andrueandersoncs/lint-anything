@@ -1,10 +1,11 @@
+import { beforeDiscovery } from "../../../reference.ts"
 // Also protect the unconfigured package. No project refinement in either arm.
 import { paired,file } from "../../paired.ts"
 import { cases } from "../cases.ts"
 import { metrics } from "../../metrics.ts"
 import { live, save } from "../../../../decision.ts"
 
-const {evaluate} = await paired("cbf628b")
+const {evaluate} = await paired("cbf628b",beforeDiscovery)
 const rows = await evaluate(cases)
 const report = {metrics:metrics(rows), changed:rows.filter(r=>!Bun.deepEquals(r.before,r.after))}
 const path = file("detector/recovery/defaults")

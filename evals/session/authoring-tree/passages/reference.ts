@@ -20,3 +20,7 @@ export async function reference(commit:string) {
 }
 export const beforeDirect = "889ce739afef18f23b7f735048473b75f4304060"
 export const firstDirect = "d70b0a0d0a4dacc4379a62adf9d665297fc77ed7"
+
+// Request ledgers from before the shared discovery graph include file
+// checks even on vetoed turns. discovery/regression.ts compares both builds.
+export const beforeDiscovery = "ffff6b1d93b7c28b31daaf6e5b4e52aea26ad300"

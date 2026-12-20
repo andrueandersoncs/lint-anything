@@ -1,11 +1,11 @@
-import { Effect, Result } from "effect"
-import { DecisionModel, type Question } from "../src/decision-model.ts"
+import type { Ask } from "../session/model.ts"
+import type { Question } from "../src/decision-model.ts"
 import { redactViewer } from "../timeline/privacy.ts"
 import { annotationNotice } from "../session/privacy.ts"
 import type { Event } from "../session/types.ts"
 import { checks, check, combineObservations, route } from "../session/detector.ts"
 
-const signals = checks("files")
+const signals = checks("file-review")
 
 export interface Context {
   prompt: string
@@ -18,13 +18,12 @@ export interface Context {
 
 // A second suggestion needs evidence of a distinct file convention.
 // A linked proposal or a disputed finding already identifies its subject.
-export function needsFileEvidence(result: Awaited<ReturnType<typeof classify>>) {
+function needsFileEvidence(result: Detection) {
   return !result.candidate && ["approval", "candidate", "draft"].includes(result.action)
 }
 
-export const detect = Effect.fn("detect")(function* (context: Context) {
-  const model = yield* DecisionModel
-  const questions: Question[] = [...signals.values()]
+export function fileView(context: Context) {
+  const questions: Question[] = []
   const ids = Object.keys(context.candidates)
   for (const id of ids.map(redactViewer)) {
     questions.push(check("file-evidence","pending",id),check("file-evidence","conflict",id))
@@ -39,66 +38,64 @@ export const detect = Effect.fn("detect")(function* (context: Context) {
   ].join("\n")
   // Only sanitize the model input. The quote cache separately rejects the
   // original message if it contains a viewer link.
-  const answers = yield* model.ask("feedback", redactViewer(state), questions)
-  if (!answers.every(Result.isSuccess)) return
-  const detection = yield* Effect.promise(() => classify(
-    answers.map((answer) => answer.success),
-    ids,
-    Object.keys(context.policies).length > 0
-  ))
+  return {state:redactViewer(state), questions, ids, active:Object.keys(context.policies).length>0}
+}
+
+// Pending subjects share the ordered evidence batch with the convention
+// checks. Only their relative scores select a proposal to review.
+export async function reviewFiles(view:ReturnType<typeof fileView>, ask:Ask) {
+  const {state,active,questions,ids} = view
+  const scores = await ask(state,[...signals.values(),...questions])
+  if (scores.length!==signals.size+questions.length || scores.some(p=>p===undefined || !(p>=0 && p<=1)))
+    throw Error("Incomplete file evidence")
+  return fileDecision(scores,ids,active)
+}
+
+export async function verifyFile(context:Context, state:string, detection:Detection, ask:Ask, practice:boolean) {
   // A possible correction alone cannot identify a file-based lesson
   // without preceding work, a known convention or an observable change.
-  // Keep implicit code objections and the separate session review path.
   const p = detection.probabilities
   const objection = p.implicit! >= .6 || p.behaviorSwitch! >= .6
   const local = detection.action === "candidate" && p.local! >= .6
-  const standalone = !context.recent.trim() && !Object.keys(context.policies).length && !ids.length
-  const decision = yield* Effect.promise(()=>combineObservations("file-scope", {
+  const standalone = !context.recent.trim() && !Object.keys(context.policies).length && !Object.keys(context.candidates).length
+  const decision = await combineObservations("file-scope", {
+    "practice-offered":practice,
     annotated:!!context.annotations?.length, unmatched:!detection.candidate, uncorrected:p.correction! < .6,
     mixed:!!context.mixed, objection, ordinary:!objection, initial:!context.recent.trim(),
     proposal:detection.action==="draft" || detection.action==="candidate", standalone, nonlocal:!local,
     distinct:needsFileEvidence(detection), observable:p.observable! >= .6, unobservable:p.observable! < .6,
     candidate:detection.action==="candidate", inactive:!Object.keys(context.policies).length
-  }))
+  })
   const requireConvention = decision.has("convention")
   const mixedFile = decision.has("separate")
+  const skip = {...detection, action:"skip" as const}
+  if (decision.has("skip")) return skip
+  async function score(id:string) {
+    const [value] = await ask(state,[check("file-evidence",id)])
+    if (value === undefined || !(value >= 0 && value <= 1)) throw Error("Missing file evidence")
+    return value
+  }
   if (requireConvention || mixedFile) {
-    const [file] = yield* model.ask("feedback", redactViewer(state), [check("file-evidence","convention")])
-    if (file && Result.isSuccess(file) && file.success >= 0 && file.success <= 1) p.fileConvention = file.success
-    // A log or report produced while following a procedure can look like
-    // a file convention. Require a distinct standard for the files.
-    if (p.fileConvention === undefined) return
-    if (p.fileConvention < .8) return { ...detection, action: "skip" as const }
-    if (mixedFile) {
-      const [independent] = yield* model.ask("feedback", redactViewer(state), [check("file-evidence","independent")])
-      if (!independent || !Result.isSuccess(independent) || !(independent.success >= .8 && independent.success <= 1))
-        return { ...detection, action: "skip" as const }
-    }
+    p.fileConvention = await score("convention")
+    if (p.fileConvention < .8 || mixedFile && await score("independent") < .8) return skip
   }
   if (!requireConvention && detection.action === "draft") {
-    const [scope] = yield* model.ask("feedback", redactViewer(state), [check("file-evidence","session-only")])
-    if (scope && Result.isSuccess(scope)) {
-      p.sessionOnly = scope.success
-      if (scope.success >= 0.8) return { ...detection, action: "skip" as const }
-    }
+    p.sessionOnly = await score("session-only")
+    if (p.sessionOnly >= .8) return skip
   }
-  if (decision.has("skip"))
-    return { ...detection, action: "skip" as const }
   return detection
-})
+}
 
-export async function classify(scores: number[], ids: string[], active: boolean) {
-  const probabilities = Object.fromEntries([...signals.keys()].map((name,i)=>
-    [name === "behavior-switch" ? "behaviorSwitch" : name,scores[i]!]))
-  const start = signals.size
-  // The file detector has a separately calibrated threshold. Consume the
-  // existing provider batch once, keeping proposal ranking outside the DAG.
-  const {has} = await route("files",async ()=>scores.slice(0,start),{turn:""},active ? ["active"] : [])
-  const matches = ids.map((_, i) => scores[start + 2 * i]!)
+export async function fileDecision(scores:readonly (number|undefined)[],ids:string[],active:boolean) {
+  const {has,score} = await route("file-review",async()=>scores.slice(0,signals.size),{turn:""},active ? ["active"] : [])
+  const subjects = scores.slice(signals.size)
+  const probabilities = Object.fromEntries([...signals.keys()].map(name=>
+    [name === "behavior-switch" ? "behaviorSwitch" : name,score(name)!]))
+  const matches = ids.map((_, i) => subjects[2*i]!)
   const best = Math.max(...matches)
   const index = best >= 0.6 ? matches.indexOf(best) : -1
   const candidate = ids[index]
-  const conflict = candidate && scores[start + 2 * index + 1]! >= 0.65
+  const conflict = candidate && subjects[2*index+1]! >= 0.65
   // A disputed finding already identifies an observable artifact even when
   // the latest message alone would look like a conversational objection.
   function choose() {
@@ -118,4 +115,4 @@ export async function classify(scores: number[], ids: string[], active: boolean)
   return { action: choose(), probabilities, candidate } as const
 }
 
-export type Detection = NonNullable<Effect.Success<ReturnType<typeof detect>>>
+export type Detection = Awaited<ReturnType<typeof fileDecision>>

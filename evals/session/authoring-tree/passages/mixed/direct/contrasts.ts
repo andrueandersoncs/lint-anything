@@ -1,6 +1,6 @@
 // Dependent controls. Preserve both the task and its unrelated objection.
 import { live, save } from "../../../decision.ts"
-import { beforeDirect } from "../../reference.ts"
+import { beforeDirect, beforeDiscovery } from "../../reference.ts"
 import { file, paired, type Case } from "../paired.ts"
 
 const tasks:Case[] = await Bun.file(file("final")).json()
@@ -21,7 +21,7 @@ const controls = methods.flatMap(({id,comment})=>{
     change("no-learning",pair.annotation,pair.text," Do not learn or save rules from this turn.")
   ]
 })
-const {evaluate} = await paired(beforeDirect)
+const {evaluate} = await paired(beforeDirect,beforeDiscovery)
 const rows = await evaluate(controls)
 const snapshot = Bun.file(file("direct/contrasts"))
 if (live && !await snapshot.exists()) save(snapshot.name!,rows)

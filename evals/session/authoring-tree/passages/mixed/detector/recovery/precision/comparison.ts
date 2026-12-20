@@ -1,3 +1,4 @@
+import { beforeDiscovery } from "../../../../reference.ts"
 // Compare the fresh qualification with the immediate predecessor as well.
 // The candidate arm must reproduce every request in the frozen comparison.
 import { eligibility } from "../../../../../eligibility.ts"
@@ -12,7 +13,7 @@ const frozen:Row[]=await Bun.file(file(directory+"independent")).json()
 const inputs:Case[]=(await Promise.all(Array.from({length:12},(_,i)=>Bun.file(file(directory+"panel-"+i)).json()))).flat()
 const narrow=validation || Bun.argv[3]==="narrow"
 const update={turn:await get(narrow?"narrow":"combined"),recovery:await get("recovery")}
-const {evaluate}=await paired(previous,undefined,field,original,update,Bun.argv.includes("trace"))
+const {evaluate}=await paired(previous,beforeDiscovery,field,original,update,Bun.argv.includes("trace"))
 const rows=await evaluate(inputs)
 if(rows.length!==144 || rows.some((r,i)=>r.id!==frozen[i]?.id || r.eligible!==frozen[i]?.eligible ||
     (!narrow || validation) && !Bun.deepEquals(r.after,frozen[i]!.after))) throw Error("Changed fresh comparison")

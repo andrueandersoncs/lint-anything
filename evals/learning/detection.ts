@@ -1,6 +1,6 @@
 import { Effect } from "effect"
 import { DecisionModel } from "../../src/decision-model.ts"
-import { detect } from "../../learning/detect.ts"
+import { detect } from "./file-view.ts"
 
 const checkout = "I changed src/routes/checkout.ts: const total = cart.vip ? cart.total * 0.9 : cart.total"
 const receipt = "I edited emails/receipt.ts: date.toLocaleDateString()"

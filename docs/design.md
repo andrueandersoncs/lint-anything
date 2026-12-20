@@ -1371,6 +1371,20 @@ The [first migration](../evals/session/guides/README.md) tests the earlier self-
 
 The [paired guide experiment](../evals/session/guides/migration/README.md) tests this migration. The open architectural question concerns how the system discovers lessons before rules enter the shared enforcement graph.
 
+**Codex · follow-up on discovery**
+
+> I’d unify discovery too. A single feedback message could produce multiple lessons, with each branch determining what evidence is needed to verify them.
+
+**User · annotation**
+
+> I agree. In the future you should do this without prompting since it is an obvious improvement
+
+**User**
+
+> Perfect. Proceed
+
+See the [paired discovery evaluation](../evals/session/discovery/README.md) for the live prompt hook, including simultaneous branches, restrictions and independent checks on supporting evidence.
+
 ## Original implementation sequence
 
 **[Message 8 Codex](design-session.md#message-8-codex)**

@@ -1,3 +1,4 @@
+import { beforeDiscovery } from "../../../../reference.ts"
 import {paired,file,type Case} from "../../../paired.ts"
 import {cases} from "../../cases.ts"
 import {metrics} from "../../../metrics.ts"
@@ -8,7 +9,7 @@ const all=[...cases,...first,...panel]
 if(all.length!==1124 || new Set(all.map(r=>r.id)).size!==1124) throw Error("Incomplete population")
 const narrow=Bun.argv[3]==="narrow"
 const update={turn:await get(narrow?"narrow":"combined"),recovery:await get("recovery")}
-const {evaluate}=await paired(previous,undefined,field,original,update)
+const {evaluate}=await paired(previous,beforeDiscovery,field,original,update)
 const rows=await evaluate(all)
 const result=metrics(rows)
 const changed=rows.filter(r=>r.before.invited!==r.after.invited)

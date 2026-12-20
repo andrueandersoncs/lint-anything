@@ -262,6 +262,8 @@ The private checkout journal under `~/.cache/lint-anything/traces/` retains up t
 
 With the [project hooks enabled](#install-the-agent-skill), Codex, Claude Code and Antigravity can turn ordinary feedback into checks. You can say “Pricing decisions belong in the pricing service” without saying “remember this.” The agent can take that explicit project rule straight to verification. “Use a flat fee for this demo only” applies to the task alone.
 
+One message can teach both kinds of lesson. For example, “Use the shared price formatter in checkout components. Whenever you change checkout, run its tests and report the exit code.” The hook can ask the agent to verify the formatter convention against code and the testing practice against the agent’s actions and reply. Writing test results to a file alone doesn’t establish a second coding convention. A request to skip learning for the whole turn applies to both.
+
 | When | Hook | What happens |
 | --- | --- | --- |
 | A session starts | `SessionStart` | Marks expired candidate rules and compares active rule summaries for overlap. If two rules look redundant, the agent reviews their scope. Combining them requires passing both sets of examples and a fresh mistake and fix. |

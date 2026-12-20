@@ -19,7 +19,7 @@ const inputs = new Set([
   "active","annotated","mixed","prior","product","ordinary","strong","weak","recognized","undecided",
   "several","method","pending","unlinked","confirmed","indirect","standing","proposed","undisputed",
   "independent","bound","uncontested","unchanged","unmatched","uncorrected","objection","initial",
-  "proposal","standalone","nonlocal","distinct","observable","candidate","inactive","unobservable"
+  "proposal","standalone","nonlocal","distinct","observable","candidate","inactive","unobservable","practice-offered","single"
 ])
 export function compile(definitions: Definition[], allowedInputs: ReadonlySet<string> = inputs) {
   const questions = new Map<string, Question>()
@@ -79,7 +79,7 @@ export async function route(name:string, ask:Ask, views:Record<string,string>, f
     if (scores.length!==items.length || scores.some(s=>s===undefined || !(s>=0 && s<=1)))
       throw Error("Incomplete learning decision")
     return scores
-  },{graph:nodes,thresholds:name==="files" ? {match:.6,verdict:.8} : undefined,routing:{
+  },{graph:nodes,thresholds:name==="file-review" ? {match:.6,verdict:.8} : undefined,routing:{
     dependencies,
     input(id) {
       const key = bindings.get(id)!

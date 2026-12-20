@@ -52,7 +52,7 @@ async function run(delay?:string) {
        !repeats.every((r:any)=>r.after.tokens===tokens && r.digest===original.digest)) throw Error("Changed comparison")
     if(delay) {
       if(!event.incomplete || interrupted.length!==1 || !event.steps.some(s=>s.kind==="unavailable" && s.phase==="artifact") ||
-        interrupted[0]?.source!=="feedback" || event.ms<4900 || event.ms>12000) throw Error("Incorrect deadline handling")
+        interrupted[0]?.source!=="session" || event.ms<4900 || event.ms>12000) throw Error("Incorrect deadline handling")
     } else if(event.incomplete || interrupted.length) throw Error("Control failed")
     return [...batches].filter(([,n])=>tokens-n===original.after.tokens)
   } finally {await p.close()}

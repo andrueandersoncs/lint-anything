@@ -11,7 +11,7 @@ import { hash } from "../../timeline/activity.ts"
 import { project, pkg } from "./hosts-project.ts"
 import { cases as independent } from "./desktop-author-cases.ts"
 import { families } from "./live-discovery-final.ts"
-import { classify } from "../../learning/detect.ts"
+import { classify } from "../learning/file-view.ts"
 
 const live = Bun.argv[2] === "live"
 const initial = Bun.argv[3] === "initial"

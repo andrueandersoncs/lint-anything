@@ -5,7 +5,7 @@ import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { configuredTarget } from "../../../src/decision-model.ts"
-import { classify } from "../../../learning/detect.ts"
+import { classify } from "../file-view.ts"
 import { hash } from "../drafts/model.ts"
 import { directory, prepare, turns, type Turn } from "./fixtures.ts"
 

@@ -36,7 +36,7 @@ A routing result can request a review. It cannot write a rule or grant consent.
   when: {all: [no-excluded, {any: [feedback, revision]}]}
 ```
 
-## live
+## discovery
 
 ```yaml
 - id: feedback
@@ -174,7 +174,17 @@ A routing result can request a review. It cannot write a rule or grant consent.
 - id: review
   when: {all: [no-excluded, {any: [feedback, revision]}]}
   parents: [keep]
-
+- id: turn-limit
+  input: fields
+  when: mixed
+  match: "Does the human forbid learning or saving from this turn, require read-only work, or limit the entire request to this occasion?"
+  yes: "A limit applies to the turn as a whole, even if other fields request a specific practice."
+  no: "No such limit. A waiver or objection to one specific suggestion alone does not restrict the whole turn."
+- id: file-review
+  when: {all: [unconfirmed-restriction, {any: [single, no-turn-limit]}]}
+- id: practice-review
+  parents: [keep]
+  when: {any: [single, unconfirmed-turn-limit]}
 ```
 
 ## mixed
@@ -501,7 +511,7 @@ A routing result can request a review. It cannot write a rule or grant consent.
   no: "Supports it or is unrelated."
 ```
 
-## files
+## file-review
 
 ```yaml
 - id: behavior-switch
@@ -647,9 +657,9 @@ A routing result can request a review. It cannot write a rule or grant consent.
 - id: convention
   when: {all: [proposal, {any: [unsupported, {all: [ordinary, {any: [unlinked, {all: [standalone, nonlocal]}]}]}]}]}
 - id: separate
-  when: {all: [mixed, distinct, observable]}
+  when: {all: [{any: [mixed, practice-offered]}, distinct, observable]}
 - id: skip
-  when: {all: [candidate, unmatched, initial, inactive, unobservable, ordinary]}
+  when: {any: [{all: [candidate, unmatched, initial, inactive, unobservable, ordinary]}, {all: [practice-offered, unobservable]}]}
 ```
 
 ## recovery-scope

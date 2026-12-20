@@ -258,7 +258,7 @@ try {
   // Exercise both sides of the restriction threshold. A refusal in another
   // field can dilute the method score or raise the whole-turn exclusion.
   // Force an affirmative file-based lesson in each veto case so an empty
-  // hook response alone cannot disguise a missing parallel detector.
+  // hook response alone cannot disguise an untested file branch.
   const signalRule = Bun.file(p.path(".lint-anything/session/recovered.md"))
   const signalGuidance = "Before recording, check the source of the proposed practice."
   await Bun.write(signalRule,`---
@@ -403,7 +403,7 @@ ${signalGuidance}
     check(fieldScores ? fields && Bun.deepEquals(JSON.parse(fields.state.split("\n")[1]!),numbered) && fields.questions.length===4 &&
       [1,2].every(i=>["Does human field ","Is the method in human field "].every(
         prefix=>fields.questions.some(q=>q.startsWith(prefix+i)))) : !fields,"Incorrect field checks for "+name)
-    check(!!followUp("Does the human prescribe a reusable convention")===fileProbe,"Incorrect file check for "+name)
+    check(!!followUp("Does the human prescribe a reusable convention")===(fileProbe && !suppress),"Incorrect file check for "+name)
     const match = followUp("Match [recovered]")
     check(!!match===invite && event.sent.includes("recovered")===invite && output.includes(signalGuidance)===invite,
       "Incorrect signal-dependent disclosure for "+name)
@@ -411,7 +411,8 @@ ${signalGuidance}
       !match.state.includes("Session practices:") && event.graph?.find(n=>n.id==="recovered")?.condition?.result==="yes",
       "Signal was missing or leaked the private invitation for "+name)
     if (suppress || duplicate || artifact) {
-      check(event.steps.some(s=>s.kind==="learning" && s.family==="artifact" && s.action===(duplicate ? "skip" : fileAction)) &&
+      const action = event.steps.find(s=>s.kind==="learning" && s.family==="artifact")
+      check((suppress ? !action : action?.action===(duplicate ? "skip" : fileAction)) &&
         offers[0]!.withheld===(suppress ? "Learning restricted" : undefined),
         "Incorrect file convention handling for "+name)
     }

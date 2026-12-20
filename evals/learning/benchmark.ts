@@ -3,7 +3,7 @@
 import { readTool } from "./read-tool.ts"
 import { drafting, frameRule } from "./drafting.ts"
 import { targets } from "../../learning/examples.ts"
-import { classify } from "../../learning/detect.ts"
+import { classify } from "./file-view.ts"
 import { mkdtemp, rm } from "node:fs/promises"
 import { join, resolve } from "node:path"
 import { tmpdir } from "node:os"

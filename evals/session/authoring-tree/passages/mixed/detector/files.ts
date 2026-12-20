@@ -3,7 +3,7 @@
 import { mkdtemp, rm, symlink } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join,resolve } from "node:path"
-import { classify } from "../../../../../../learning/detect.ts"
+import { classify } from "../../../../../learning/file-view.ts"
 
 const revision = "0c418f2a63da96c4cac6f0c3e2a5e953eb3d15d0"
 const root = await mkdtemp(join(tmpdir(),"file-decisions-"))

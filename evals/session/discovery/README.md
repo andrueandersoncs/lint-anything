@@ -1,0 +1,43 @@
+# One feedback message, multiple lessons
+
+AC 3.1 · December 19, 2026 · [Decision](../../../docs/design.md#learning-from-project-instructions) · [Learning conditions](../../../session/learning-rules.md#discovery)
+
+The live prompt hook evaluates the whole turn once for permission and possible lessons. Two branches can open. A work practice needs evidence about the agent's actions or reply. A project convention needs evidence from files. If the agent already received a practice invitation, a second proposal about a new convention requires evidence of a separate project standard, even in a plain message with no annotations. A file containing a record of work may just be the result of following the practice.
+
+A turn-wide veto closes both branches before the hook reads project feedback for file review. An uncertain limit on an annotated turn can still allow a separately verified practice outside the limit. Missing permission evidence stops both offers. A missing file-only decision leaves an independently completed practice available and marks the trace incomplete.
+
+## Paired results
+
+[Fourteen synthetic prompts](run.ts) exercised the packaged Codex hook and the archived hook at `ffff6b1` in disposable checkouts. Both produced the expected invitations on all 14. Four asked for both kinds of lesson, five for practices alone, one for a file convention alone and four for silence. The evaluation opens each private source in the disposable checkout, checks it against the recorded prompt and rejects missing or duplicated handles. We recorded [45 distinct Gemini Decision 2 requests](scores.json) with 32,285 input tokens. Identical inputs use the same answers across builds. This measures recognition and delivery. Rule authoring and activation happen later.
+
+Five additional controls per adapter exercised Codex, Claude Code and Antigravity hook payloads. Holding the rest of a positive pair fixed, we varied only the independent file evidence or removed an answer needed for permission. All 15 controls passed. These are controlled replays at the hook boundary. They do not measure desktop UI delivery or count as independent model trials.
+
+A [separate timing run](timing.json) alternated which hook went first, with fresh Gemini calls for every invocation. The updated hook completed 14/14 with the intended offers. The previous hook completed 13/14. On the remaining pair, it returned only the file suggestion and had an incomplete trace after 5,041 ms. Median wall time increased from 413 to 575 ms. The new hook waits for the common permission decision before requesting file evidence. Three ordinary mixed prompts also required an extra request to establish independence. These 14 pairs cannot establish a general latency or reliability improvement.
+
+The [larger comparison](regression.ts) uses recorded model answers on matched prompts with identical refinements on each side. Each row includes overlapping development cases. Read the rows separately.
+
+| Configuration | Prompts | Practice invitations on eligible prompts, both builds | Unwanted practice / file offers, both builds | Model requests before → after | Input tokens before → after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Package defaults | 836 | 364 / 366 | 1 / 0 | 5,354 → 4,995 | 2,902,055 → 2,600,326 |
+| Earlier combined refinement | 1,268 | 575 / 582 | 0 / 1 | 9,013 → 8,483 | 4,645,591 → 4,197,689 |
+| Project refinements | 1,412 | 649 / 654 | 1 / 1 | 10,090 → 9,509 | 5,187,039 → 4,697,478 |
+
+No prompt gained or lost an invitation, changed the character count of guidance, skipped the permission check or introduced a new model input on these panels. The reduced totals reflect pruned file work. Historical studies still reproduce the exact pre-change request ledgers. The new regression runs the current package against that revision and reports changed cases by ID.
+
+With the project refinements, five misses remain. Three stopped at novelty checks and two at endorsement checks. The model accepted a withdrawn reporting preference on `validation-0-8`. It offered both paths on `precision-5-3`, which asks for a conversion factor in a code comment. The original protocol counts the file offer as unwanted even though a file check is plausible. The new mixed-lesson cases explicitly test when both invitations are justified.
+
+## Reproduction
+
+From the repository root with dependencies installed, run these local checks.
+
+```sh
+bun --no-env-file run build
+bun --no-env-file pm pack --ignore-scripts --quiet
+bun --no-env-file evals/session/discovery/run.ts
+bun --no-env-file evals/session/discovery/timing.ts
+bun --no-env-file evals/session/discovery/regression.ts
+bun --no-env-file evals/session/annotation-learning.ts
+bun --no-env-file evals/session/authoring-tree/passages/mixed/deadline.ts
+```
+
+For new synthetic cases only, `bun evals/session/discovery/run.ts live` uses the configured key to fill missing answers. Existing entries stay fixed. The [deadline replay](../authoring-tree/passages/mixed/deadline.ts) delays the same 1,117-token file request that uniquely matched the missing usage in the prior investigation. The practice still reached the agent. The delay is injected and does not establish what caused the original provider latency.

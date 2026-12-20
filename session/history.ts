@@ -10,7 +10,8 @@ import { corroborate, discoveryPass, turnContexts } from "./corroborate.ts"
 import { exclusive, proposal, proposalFile, replace, serializeProposal, withObjections } from "./learning-store.ts"
 import { leadToken, recognize, subjects, type Lead } from "./learning.ts"
 import { fits, withModel, type Ask } from "./model.ts"
-import { codexAnnotations, codexEnvelope, codexFields, screened, turnLimitQuestions, turnLimitState } from "./privacy.ts"
+import { codexAnnotations, codexEnvelope, codexFields, screened, turnLimitState } from "./privacy.ts"
+import { check } from "./detector.ts"
 import { hash, loadRules } from "./rules.ts"
 import type { Event, Host, Passage } from "./types.ts"
 
@@ -353,7 +354,7 @@ export async function extract(path: string, repo: string, from: number, until: n
 // never supply support, and runs before either path creates a source.
 async function respectTurnLimits(turns: SplitTurn[], unique: Map<string, Prompt>, counts: Counts, signal: AbortSignal) {
   if (!turns.length) return
-  const questions = turnLimitQuestions
+  const questions = [check("discovery","turn-limit")]
   const allowed = new Map<string, boolean>()
   await withModel(async ask => {
     for (const {fields, context} of turns) {

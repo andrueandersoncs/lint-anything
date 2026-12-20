@@ -4,7 +4,7 @@ Three practices from [running.md](../../../../skills/lint-anything/references/ru
 
 The coding agent selected the passages and wrote [scoped practices and examples](practices.ts). This recovered two passages skipped by automatic discovery and a narrower reading of the previously unsupported draft for line 36. [Verification](verify.ts) checked the text against the source with Gemini Decision 2, removed the source and skill, then replayed the three practices together on 24 examples. No AGENTS.md was present. The final graph contains 24 enforceable rules and seven routing conditions.
 
-**Withheld** — Line 35 asks how to locate a rule file. For web/names, the model gave conflicting judgments on a path missing web/. None of the candidate criteria reliably rejected that path. The original failure remains in verification. Resolving this requires testing directory preservation on other names, including flat names.
+**Withheld** — Line 35 asks how to locate a rule file. For web/names, the model gave conflicting judgments on a path missing web/. None of the candidate criteria reliably rejected that path. The original failure remains in verification. The [subsequent lookup comparison](../lookup/README.md) resolved this on flat names and names with one or two directories.
 
 ## Regression checks
 

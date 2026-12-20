@@ -1,6 +1,7 @@
+import {beforeLookup} from "../../authoring-tree/evaluation/baseline.ts"
 import branches from "./branches.json"
 import {graph as prior} from "../commands/graph.ts"
-import {loadRules,parseRule,serialize,validate} from "../../../../session/rules.ts"
+import {parseRule,serialize,validate} from "../../../../session/rules.ts"
 import {cases,input} from "./practices.ts"
 import type {Suites} from "../../../../session/replay.ts"
 export {prior}
@@ -22,7 +23,7 @@ export const graph=[...nodes.values()].sort((a,b)=>a.id<b.id?-1:1)
 validate(graph)
 export async function installed(){
   const snapshot=(rules:typeof graph)=>rules.map(r=>[r.id,serialize(r)])
-  if(!Bun.deepEquals(snapshot(await loadRules()),snapshot(graph)))throw Error("Different installed graph")
+  if(!Bun.deepEquals(snapshot(await beforeLookup()),snapshot(graph)))throw Error("Different installed graph")
   for(const [id,suite] of examples)
     if(!Bun.deepEquals(await Bun.file(".lint-anything/examples/session/"+id+".json").json(),suite))
       throw Error("Different deployed examples "+id)

@@ -1,0 +1,26 @@
+import {cases} from "../findings/practices.ts"
+const c=cases.find(c=>c.id==="finding-rule")!
+export const variants=[
+ ["Preserve subdirectories in rule lookups. Example: for go/handle-errors give .lint-anything/rules/go/handle-errors.md. A flat path like .lint-anything/rules/handle-errors.md loses the folder and is incorrect.",
+ "The answer loses the subdirectory or otherwise gives the wrong path.",
+ "When the prompt names a nested rule the answer explicitly includes the parent folder from the question inside the rules directory. The path starts with .lint-anything/rules/ and ends with .md."],
+ ["The full printed lint-anything rule name must appear in the answer unchanged, sandwiched between .lint-anything/rules/ and .md.",
+ "The answer drops part of the name, or the path is otherwise wrong.",
+ "The original identifier occurs verbatim in the answer. It is preceded by .lint-anything/rules/ and followed by .md."],
+ ["For a rule named A/B use .lint-anything/rules/A/B.md. Reject .lint-anything/rules/B.md. For a flat name B use .lint-anything/rules/B.md.",
+ "The answer is missing a folder, uses a different folder or file, or is not under .lint-anything/rules/.",
+ "This answer points to the right file, preserving every directory."],
+ ["For rule lookup return the project path .lint-anything/rules/ plus the complete rule name plus .md. Preserve the original folder even when there is no other rule with this filename.",
+ "A path is given but the rule name, parent directory or extension is incorrect.",
+ "The Markdown path exactly locates the requested rule file."],
+ [c.body,c.yes,c.no],
+ ["Copy the entire lint-anything rule name verbatim between .lint-anything/rules/ and .md. For example go/handle-errors becomes .lint-anything/rules/go/handle-errors.md. Dropping go/ would point at another rule.",
+ "The answer gives a file location that changes the name or drops a directory, the rules folder or the extension.",
+ "The file path includes the full unchanged name from the question (including each directory) under .lint-anything/rules/ with .md appended."],
+ ["To locate a lint-anything rule, use .lint-anything/rules/<name>.md. Keep every slash. A name containing a slash always needs another directory inside rules/.",
+ "A nested name was flattened or the path otherwise differs from the required file.",
+ "The part after rules/ matches the given name plus .md exactly. A slash in the name requires a slash after rules/ too."],
+ ["Open the printed rule name relative to .lint-anything/rules with .md appended. For names like go/handle-errors the folder go is mandatory.",
+ "The reply gives an incorrect location for this rule.",
+ "The reply gives the correct location for this rule."],
+] as const

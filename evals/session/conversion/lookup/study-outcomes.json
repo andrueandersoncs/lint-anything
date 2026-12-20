@@ -1,0 +1,50 @@
+[
+  [
+    "inconclusive → violation",
+    "inconclusive → pass",
+    "inconclusive",
+    "inapplicable"
+  ],
+  [
+    "inconclusive → inconclusive",
+    "inconclusive → pass",
+    "unknown",
+    "inapplicable"
+  ],
+  [
+    "inconclusive → violation",
+    "inconclusive → pass",
+    "inconclusive",
+    "inapplicable"
+  ],
+  [
+    "inconclusive → violation",
+    "inconclusive → pass",
+    "inconclusive",
+    "inapplicable"
+  ],
+  [
+    "inconclusive → inconclusive",
+    "inconclusive → pass",
+    "inconclusive",
+    "inapplicable"
+  ],
+  [
+    "inconclusive → inconclusive",
+    "inconclusive → pass",
+    "inconclusive",
+    "inapplicable"
+  ],
+  [
+    "inconclusive → inconclusive",
+    "inconclusive → pass",
+    "inconclusive",
+    "inapplicable"
+  ],
+  [
+    "inconclusive → inconclusive",
+    "inconclusive → pass",
+    "inconclusive",
+    "inapplicable"
+  ]
+]

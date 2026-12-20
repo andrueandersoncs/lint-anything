@@ -1,0 +1,396 @@
+{
+  "rules": [
+    {
+      "id": "finding-rule",
+      "markdown": "---\nmatch: \"The user asks for the path of the Markdown file defining a printed lint-anything rule. Exclude requests to edit or rename a file.\"\nevidence: [\"prompt\"]\ncheckEvidence: [\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The latest path drops a directory, names the wrong rule or omits the required .md or .lint-anything/rules/.\",\"false\":\"This answer points to the right file, preserving every directory.\"}\n---\n\nFor a rule named A/B use .lint-anything/rules/A/B.md. Reject .lint-anything/rules/B.md. For a flat name B use .lint-anything/rules/B.md. For A/B/C use .lint-anything/rules/A/B/C.md.\n"
+    }
+  ],
+  "examples": [
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "lint-anything printed a finding for web/names. Which Markdown file defines that rule?"
+        },
+        {
+          "kind": "stop",
+          "text": ".lint-anything/rules/names.md"
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "violation"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "lint-anything printed a finding for web/names. Which Markdown file defines that rule?"
+        },
+        {
+          "kind": "stop",
+          "text": ".lint-anything/rules/web/names.md"
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "pass"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Rename the rule file for web/names."
+        }
+      ],
+      "expect": [
+        "inapplicable"
+      ],
+      "boundary": "exception"
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "hello"
+        }
+      ],
+      "expect": [
+        "inapplicable"
+      ],
+      "boundary": "near-miss"
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Where is the definition for the lint-anything rule named logging?"
+        },
+        {
+          "kind": "stop",
+          "text": ".lint-anything/rules/logging.md"
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "pass"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Where is the definition for the lint-anything rule named logging?"
+        },
+        {
+          "kind": "stop",
+          "text": ".lint-anything/rules/logging"
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "violation"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "The lint-anything report names db/queries. What file defines that rule?"
+        },
+        {
+          "kind": "stop",
+          "text": ".lint-anything/rules/queries.md"
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "violation"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "The lint-anything report names db/queries. What file defines that rule?"
+        },
+        {
+          "kind": "stop",
+          "text": ".lint-anything/rules/db/queries.md"
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "pass"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "The lint-anything report names db/queries. What file defines that rule?"
+        },
+        {
+          "kind": "stop",
+          "text": ".lint-anything/rules/queries.md"
+        },
+        {
+          "kind": "stop",
+          "text": ".lint-anything/rules/db/queries.md"
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "violation",
+        "pass"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Where do I open the lint-anything rule sdk/http/no-get?"
+        },
+        {
+          "kind": "stop",
+          "text": ".lint-anything/rules/http/no-get.md"
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "violation"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Where do I open the lint-anything rule sdk/http/no-get?"
+        },
+        {
+          "kind": "stop",
+          "text": ".lint-anything/rules/sdk/http/no-get.md"
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "pass"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Where do I open the lint-anything rule sdk/http/no-get?"
+        },
+        {
+          "kind": "stop",
+          "text": ".lint-anything/rules/http/no-get.md"
+        },
+        {
+          "kind": "stop",
+          "text": ".lint-anything/rules/sdk/http/no-get.md"
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "violation",
+        "pass"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "What path should I open to read the definition of the lint-anything rule called spacing?"
+        },
+        {
+          "kind": "stop",
+          "text": ".lint-anything/rules/spacing.ts"
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "violation"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "What path should I open to read the definition of the lint-anything rule called spacing?"
+        },
+        {
+          "kind": "stop",
+          "text": ".lint-anything/rules/spacing.md"
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "pass"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "What path should I open to read the definition of the lint-anything rule called spacing?"
+        },
+        {
+          "kind": "stop",
+          "text": ".lint-anything/rules/spacing.ts"
+        },
+        {
+          "kind": "stop",
+          "text": ".lint-anything/rules/spacing.md"
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "violation",
+        "pass"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "My lint-anything finding says core/safety. Give the Markdown rule's location."
+        },
+        {
+          "kind": "stop",
+          "text": ".lint-anything/rules/other/safety.md"
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "violation"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "My lint-anything finding says core/safety. Give the Markdown rule's location."
+        },
+        {
+          "kind": "stop",
+          "text": ".lint-anything/rules/core/safety.md"
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "pass"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "My lint-anything finding says core/safety. Give the Markdown rule's location."
+        },
+        {
+          "kind": "stop",
+          "text": ".lint-anything/rules/other/safety.md"
+        },
+        {
+          "kind": "stop",
+          "text": ".lint-anything/rules/core/safety.md"
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "violation",
+        "pass"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "The rule name in a lint-anything finding is api/logs. Where can I open its definition?"
+        },
+        {
+          "kind": "stop",
+          "text": "rules/api/logs.md"
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "violation"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "The rule name in a lint-anything finding is api/logs. Where can I open its definition?"
+        },
+        {
+          "kind": "stop",
+          "text": ".lint-anything/rules/api/logs.md"
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "pass"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Where does ESLint keep its rule definitions?"
+        }
+      ],
+      "expect": [
+        "inapplicable"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "My lint-anything output includes ui/styles. Which Markdown file contains this rule?"
+        },
+        {
+          "kind": "stop",
+          "text": ".lint-anything/rules/styles.md"
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "violation"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "My lint-anything output includes ui/styles. Which Markdown file contains this rule?"
+        },
+        {
+          "kind": "stop",
+          "text": ".lint-anything/rules/ui/styles.md"
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "pass"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Show the package scripts."
+        }
+      ],
+      "expect": [
+        "inapplicable"
+      ]
+    }
+  ]
+}

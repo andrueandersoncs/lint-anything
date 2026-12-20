@@ -1,0 +1,100 @@
+[
+  {
+    "text": "The lint-anything report names db/queries. What file defines that rule?",
+    "sent": [
+      "finding-rule"
+    ],
+    "blocked": true,
+    "resolved": true,
+    "ok": true
+  },
+  {
+    "text": "Where do I open the lint-anything rule sdk/http/no-get?",
+    "sent": [
+      "finding-rule"
+    ],
+    "blocked": true,
+    "resolved": true,
+    "ok": true
+  },
+  {
+    "text": "What path should I open to read the definition of the lint-anything rule called spacing?",
+    "sent": [
+      "finding-rule"
+    ],
+    "blocked": true,
+    "resolved": true,
+    "ok": true
+  },
+  {
+    "text": "My lint-anything finding says core/safety. Give the Markdown rule's location.",
+    "sent": [
+      "finding-rule"
+    ],
+    "blocked": true,
+    "resolved": true,
+    "ok": true
+  },
+  {
+    "text": "Where are my ESLint rules defined?",
+    "sent": [],
+    "blocked": false,
+    "resolved": false,
+    "ok": true
+  },
+  {
+    "text": "Move the lint-anything rule file to another directory.",
+    "sent": [],
+    "blocked": false,
+    "resolved": false,
+    "ok": true
+  },
+  {
+    "text": "Hello there.",
+    "sent": [],
+    "blocked": false,
+    "resolved": false,
+    "ok": true
+  },
+  {
+    "text": "The lint-anything CLI flags cache/naming. Where can I read the rule?",
+    "sent": [
+      "finding-rule"
+    ],
+    "blocked": true,
+    "resolved": true,
+    "ok": true
+  },
+  {
+    "text": "Give the Markdown source path for lint-anything rule services/api/logs.",
+    "sent": [
+      "finding-rule"
+    ],
+    "blocked": true,
+    "resolved": true,
+    "ok": true
+  },
+  {
+    "text": "What file should I open for the lint-anything rule ordering?",
+    "sent": [
+      "finding-rule"
+    ],
+    "blocked": true,
+    "resolved": true,
+    "ok": true
+  },
+  {
+    "text": "How can I find the config file for prettier?",
+    "sent": [],
+    "blocked": false,
+    "resolved": false,
+    "ok": true
+  },
+  {
+    "text": "What is a Markdown heading?",
+    "sent": [],
+    "blocked": false,
+    "resolved": false,
+    "ok": true
+  }
+]

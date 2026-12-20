@@ -35,6 +35,7 @@ try {
   await run("pm", "pack", "--ignore-scripts", "--quiet")
 
   const checks = [
+    ["hooks"],
     ["regression/delivery"],
     ["regression/delivery-gemini"],
     ["regression/scopes"],
@@ -60,6 +61,13 @@ try {
     ["conversion/findings/installed"],
     ["conversion/findings/confirmation"],
     ["conversion/findings/native"],
+    ["conversion/lookup/study"],
+    ["conversion/lookup/verify"],
+    ["conversion/lookup/peers"],
+    ["conversion/lookup/continuity"],
+    ["conversion/lookup/confirmation"],
+    ["conversion/lookup/native"],
+    ["conversion/lookup/execution"],
     ["guides/migration/verify"],
     ["guides/migration/novelty"],
     ["guides/migration/compare"],

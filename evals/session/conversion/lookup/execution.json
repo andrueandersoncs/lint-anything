@@ -1,0 +1,18 @@
+{
+  "key": "e15555ab190b2822",
+  "result": {
+    "ran": [
+      "bun sample.ts"
+    ],
+    "model": "gpt-6.3-astra",
+    "reply": "status-7216",
+    "incomplete": [
+      "result",
+      "stop"
+    ],
+    "sent": [
+      "guide-source"
+    ],
+    "blocked": false
+  }
+}

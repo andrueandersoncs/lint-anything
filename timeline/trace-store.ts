@@ -236,3 +236,18 @@ export function changeTrace(input: Record<string,unknown>) {
     return index(db)
   }) ?? (action === "clear" ? index() : undefined)
 }
+
+// Scan only the retained events visible when Diagnostics opened. Stream
+// bodies one at a time and return counts and inspector links, never payloads.
+export function readTraceWindow<T>(ids: string[], summarize: (events: Iterable<TraceEvent>) => T) {
+  const remaining = new Set(ids)
+  return access("read", db => {
+    const rows = db.query<{id:string; body:string},[number]>(
+      "SELECT id,body FROM events WHERE at>? ORDER BY at,rowid").iterate(cutoff(config(db).days))
+    function* events() {
+      for (const row of rows) if (remaining.delete(row.id)) yield JSON.parse(row.body) as TraceEvent
+    }
+    const report = summarize(events())
+    return remaining.size ? undefined : report
+  })
+}

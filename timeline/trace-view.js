@@ -280,7 +280,7 @@ export function traceExplorer(container, request) {
     container.replaceChildren(el("h1", "tr-accessible", "Decision traces"), bar, notice, page)
     if (route.page === "decision") page.append(decision())
     else if (route.tab === "rules") page.append(rulesView(index, route.target, jump, remove, download, target => change({target}), request))
-    else if (route.tab === "diagnostics") page.append(diagnostics(index, jump))
+    else if (route.tab === "diagnostics") page.append(diagnostics(index, jump, request))
     else if (route.tab === "experiments") {
       if (route.id) page.append(pair(button([icon("back"), "Choose another conversation"],
         () => go({tab:"experiments"}), "tr-link"),

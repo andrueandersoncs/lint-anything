@@ -1393,6 +1393,12 @@ See the [paired discovery evaluation](../evals/session/discovery/README.md) for 
 
 The [paired discovery report](../evals/session/discovery/README.md#paired-results) compares input costs and requests with recognition outcomes. The [live audit](../evals/session/regression/README.md#check-the-live-development-session) measures usage in the current checkout. The [evaluation protocol](#evaluation-protocol) also covers downstream verification, interventions and latency.
 
+**User annotation on making cache effectiveness a permanent benchmark alongside accuracy, learning quality, latency and cost**
+
+> Yes!! I agree. And we should show this in the metrics dashboard too
+
+The [local cache comparison](../evals/session/regression/README.md#cache-effectiveness) checks the dashboard estimates against paired observations. The dashboard keeps savings and repeated requests in Diagnostics.
+
 ## Original implementation sequence
 
 **[Message 8 Codex](design-session.md#message-8-codex)**

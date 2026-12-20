@@ -204,9 +204,66 @@ function latency(hooks, helpers, open) {
   return result
 }
 
-// The overview uses summaries only. Opening one event loads its recorded
-// evidence, model batches, failed attempts and matching decisions on demand.
-export function diagnostics(index, jump) {
+// Keep the journal scan off the conversation and project impact pages.
+function cacheSection(events, jump, request) {
+  const summary = muted("Calculating…")
+  const body = stack()
+  const section = expand(pair(heading("Cache effectiveness"), summary), () => body, "dg-section")
+  section.classList.add("dg-cache")
+  const byId = new Map(events.map(e => [e.id,e]))
+  request("/traces", {action:"cache", ids:[...byId.keys()]}).then(report => {
+    const {asked, reused, linked, avoided, tokens, cost, unpriced, unknownTokens, repeats} = report
+    const total = asked + reused
+    const rate = total ? (100 * reused / total).toFixed(2) + "%" : "Unavailable"
+    summary.textContent = total ? rate + " of match scores reused" : "No scored conditions"
+    const partial = linked < reused
+    const estimate = (value, known) => (reused && !linked) || (avoided && !known) ? "Unavailable" :
+      value + (partial || known < avoided ? " (partial)" : "")
+    if (total) {
+      body.append(values([
+        ["Match scores reused", format(reused) + " of " + format(total)],
+        ["Estimated requests avoided", estimate(format(avoided), avoided)],
+        ["Estimated input tokens saved", estimate(format(tokens), avoided - unknownTokens)],
+        ["Estimated input cost saved", estimate(price(cost), avoided - unpriced)]
+      ]))
+      if (partial) body.append(muted(count(reused - linked, "reused score") +
+        " could not be linked to a complete request in the retained history."))
+      body.append(expand("How savings are estimated", () => stack(
+        muted("Reuse covers conditions scored now or reused from the preceding event. Skipped branches are excluded."),
+        muted("One request can score many conditions. We count the original requests for each complete group reused, using their recorded input tokens and rates. Retries or missing usage can leave estimates incomplete."),
+        muted("Gemini Decision 2 defaults to $0.10 per million input tokens. Estimates exclude coding agents and account billing."))))
+    }
+    body.append(heading("Other reuse in recorded model checks"), values([
+      ["Compatibility reviews reused", report.reviews ? format(report.reviewHits) + " of " + format(report.reviews) : "No reviews"],
+      ["Answers from the project cache", format(report.cached)],
+      ["Duplicate checks combined", format(report.duplicates)]
+    ]))
+    body.append(heading("Repeated model requests"), muted(
+      "Identical requests sent again to the same model, excluding retries. Independent checks can be intentional."))
+    const misses = report.incompleteMatches
+    if (misses.length) body.append(link("Repeated match requests with incomplete evidence and reuse off",
+      format(misses.length), () => jump(misses[0], undefined, undefined, undefined, "evidence")))
+    const inspect = (label, loc) => link(title(byId.get(loc.event)), label,
+      () => jump(loc.event, undefined, loc.question, undefined, "requests"))
+    const names = {Match:"Rule matching", Compatible:"Instruction compatibility", Conflict:"Instruction conflicts",
+      Guard:"Conditions", Violation:"Violations", Compliance:"Compliance", Resolved:"Corrections"}
+    const groups = grouped(repeats, r => names[r.repeat.check] ?? eventName(byId.get(r.repeat.event)))
+    if (!groups.size) body.append(muted("No repeated requests found."))
+    for (const [name,rows] of [...groups].sort((a,b) => b[1].length - a[1].length)) {
+      const usage = rows.every(r => r.tokens != null) ? " · " + count(sum(rows,"tokens"),"input token") : ""
+      body.append(expand(pair(name, muted(count(rows.length,"repeat") + usage)), () =>
+        el("div","dg-list",listBox(rows.sort((a,b) => (b.tokens ?? -1) - (a.tokens ?? -1)), r =>
+          el("div","tr-record",inspect("First recorded", r.original),
+            inspect(r.tokens == null ? "Repeated" : "Repeated · " + count(r.tokens,"input token"), r.repeat)), "", 6))))
+    }
+  }).catch(() => {
+    summary.textContent = "Unavailable"
+    body.replaceChildren(muted("Could not analyze retained requests. Refresh the dashboard to try again."))
+  })
+  return section
+}
+
+export function diagnostics(index, jump, request) {
   const events = index.events
   const hooks = events.filter(e => e.host !== "helper")
   const helpers = events.filter(e => e.host === "helper")
@@ -221,6 +278,7 @@ export function diagnostics(index, jump) {
         link(title(e), e.modelErrors?.join(", ") || e.skipped || "Incomplete evidence", () => open(e)), "", 10)) :
         muted("No retained events were marked skipped or incomplete.")),
     events.length ? section("Decision model usage", count(sum(events, "requests"), "request"), () => modelUsage(events, open)) : "",
+    events.length ? cacheSection(events, jump, request) : "",
     events.length ? section("Slowest events", duration(Math.max(...events.map(e => e.ms))),
       () => latency(hooks, helpers, open)) : "")
 }

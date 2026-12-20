@@ -8,9 +8,31 @@ December 19, 2026 · Partial AC 2.1–2.4 and 4.1 · [Evaluation protocol](../..
 bun --no-env-file evals/session/regression/local.ts
 ```
 
-The [local runner](local.ts) builds a disposable copy of the working tree, checks TypeScript, packs the CLI, runs 68 checks including [paired discovery](../discovery/README.md) and reproduces twenty research studies. They cover session journeys, rule guidance, installed hooks, learning, the 21 CLI comparisons and dashboard replay. The runner stops on the first failing command. It leaves your installed hooks, dependency directory and tracked results alone. It uses local fixtures, loopback servers and recorded decisions. Dependency installation can contact the package registry. The default suite uses local execution without inference fees. Paid model trials can run locally and use separate ledgers.
+The [local runner](local.ts) builds a disposable copy of the working tree, checks TypeScript, packs the CLI, runs 69 checks including [paired discovery](../discovery/README.md) and reproduces twenty research studies. They cover session journeys, rule guidance, installed hooks, learning, the 21 CLI comparisons and dashboard replay. The runner stops on the first failing command. It leaves your installed hooks, dependency directory and tracked results alone. It uses local fixtures, loopback servers and recorded decisions. Dependency installation can contact the package registry. The default suite uses local execution without inference fees. Paid model trials can run locally and use separate ledgers.
 
-The runner ends with a [paired discovery comparison](../discovery/README.md#paired-results) and a separate table of recorded hook timings. Inspect the project rows together. A reduction in requests can hide larger inputs, slower responses or lost learning opportunities. The discovery comparison uses its own fixed reference, independent of the revision selected for the engine comparison.
+The runner ends with a [paired discovery comparison](../discovery/README.md#paired-results), recorded hook timings and the [cache comparison](#cache-effectiveness). Inspect the project rows together. A reduction in requests can hide larger inputs, slower responses or lost learning opportunities. The discovery comparison uses its own fixed reference, independent of the revision selected for the engine comparison.
+
+## Cache effectiveness
+
+Run `bun --no-env-file evals/session/regression/cache.ts` to replay the [overlapping branches study](../branch-report.md) for AC 4.2 and 4.4. The current matcher reconstructs both arms on 20 tasks, each with five events. The [comparison](cache.ts) checks every ordered request and result against the frozen Gemini Decision 2 records and compares guidance and decisions across arms. At every prefix the dashboard estimate must reconcile with the independent measurements. A different answer, lost disclosure or incorrect savings estimate fails the run.
+
+| Recorded measure | Without reuse | With reuse |
+| --- | ---: | ---: |
+| Exact assessments | 100/100 | 100/100 |
+| Instructions delivered | 60/60 | 60/60 |
+| Fresh match scores | 6,400 | 1,320 |
+| Provider requests | 480 | 280 |
+| Reported input tokens | 1,428,019 | 368,821 |
+| Estimated input USD | 0.1428019 | 0.0368821 |
+| Assessment time | 80.58 s | 41.39 s |
+
+The dashboard calculation recovered 5,080 reused scores, 200 avoided requests and 1,059,198 saved tokens ($0.1059198 at the study rate). The 60 repeated requests in the reuse arm were compatibility checks. This assessment study bypasses the hook's separate compatibility cache. Its timings come from the original live run. It measures matching and enforcement on this workload. The accompanying discovery study measures learning.
+
+The [installed dashboard check](../trace-intents.ts) sends a synthetic 65-condition group through two separate Codex hook processes. All 65 scores are reused, avoiding two provider requests, and the compatibility review is reused once. Omitting the source event preserves the reuse count and leaves savings unknown. A subsequent tool result without a success status disables matching reuse and triggers two repeated requests. The dashboard links these repeats to the incomplete evidence.
+
+**Decision traces → Diagnostics → Cache effectiveness** covers retained recordings in the current checkout. The live audit uses the same calculation for one thread. Each score counted in the denominator was freshly requested or reused. Pruned and inherited nodes are excluded. Reuse earns estimated savings only when every score in the original group can be traced across consecutive revisions of that session. Missing origins limit coverage. Missing token counts, retries or unknown rates limit the token or dollar estimate. A provider request can carry many checks, and a group can require multiple requests.
+
+Project answer hits, duplicate checks combined within a call and reused compatibility reviews are separate counts. The dashboard assigns no dollar savings to them. Repeated requests share a provider fingerprint and identical request bytes. Only successful calls with one attempt qualify. Inspect both records before proposing reuse, especially when independent judgments are intentional.
 
 ## Check the live development session
 

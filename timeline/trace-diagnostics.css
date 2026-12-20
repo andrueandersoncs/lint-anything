@@ -32,7 +32,9 @@
 }
 #traces .dg-values dt { color: var(--muted) }
 #traces .dg-values dd { text-align: right; margin: 0 }
+#traces .dg-cache .dg-values { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) }
 @media(max-width: 650px) {
+  #traces .dg-cache .dg-values { padding: 12px; font-size: 13px; gap: 9px }
   #traces .dg-section > :last-child:not(summary) { margin-left: 0 }
   #traces .dg-section > summary .tr-muted { font-size: 13px }
   #traces .dg-link { grid-template-columns: minmax(0, 1fr) 16px; gap: 3px 10px }

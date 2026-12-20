@@ -5,6 +5,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { hash } from "../../../session/rules.ts"
 import { skill } from "../../../timeline/hook-settings.ts"
+import { cacheReport } from "../../../timeline/trace-cache.ts"
 import { installedHooks } from "../../../timeline/trace-health.ts"
 import { readTraces, recording } from "../../../timeline/trace-store.ts"
 import type { TraceEvent } from "../../../timeline/trace-types.ts"
@@ -63,6 +64,16 @@ else {
   const prompt=prompts.at(-1)
   if(events.length) {
     const labels:Record<string,string>={request:"before tool",result:"after tool",stop:"final check",start:"session start"}
+    const c = cacheReport(events)
+    console.log("Cache effectiveness · retained thread events", {
+      scored:c.asked, reused:c.reused, linkedToOriginal:c.linked,
+      estimatedRequestsAvoided:c.avoided, estimatedTokensSaved:c.tokens,
+      estimatedInputUSDSaved:c.cost.toFixed(7), unpricedRequests:c.unpriced,
+      partial:c.reused!==c.linked || c.unpriced>0,
+      compatibilityReviews:c.reviews, reusedReviews:c.reviewHits,
+      repeatedMatchesWithIncompleteEvidence:c.incompleteMatches.length,
+      projectCacheHits:c.cached, duplicateChecksCombined:c.duplicates, repeatedRequests:c.repeats.length
+    })
     console.log("Decision model usage · retained thread events only")
     console.table([
       ...Array.from(new Set(events.map(e=>e.kind)),kind=>usage(labels[kind]??kind,events.filter(e=>e.kind===kind))),

@@ -129,7 +129,7 @@ try {
   console.log("Reproduced", studies.length+4, "experimental studies. Eligibility is reported separately.")
   // Keep the paired learning, usage and latency results together at the
   // end of the log. These studies identify their own frozen references.
-  const reports = ["discovery/regression","discovery/timing"]
+  const reports = ["discovery/regression","discovery/timing","regression/cache"]
   for (const file of reports) await run("evals/session/" + file + ".ts")
   console.log("Passed", checks.length+reports.length, "local checks. Engine comparison against", base)
 } finally {

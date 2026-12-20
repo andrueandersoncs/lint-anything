@@ -1,6 +1,8 @@
 // Only the explicit live mode issues paid calls. Every prompt and operation is synthetic.
 import { Config, Effect, Result } from "effect"
 import { DecisionModel, endpointTarget, planRequests } from "../../src/decision-model.ts"
+import { withTrace } from "../../src/trace-scope.ts"
+import type { CacheEvent } from "../../timeline/trace-cache.ts"
 import { assess } from "../../session/runtime.ts"
 import { advance, type State } from "../../session/state.ts"
 import type { Event, Rule } from "../../session/types.ts"
@@ -56,6 +58,7 @@ const data:{config:typeof config;started:string;rows:Row[];finished?:string;fail
 if(data.config.fixtures!==config.fixtures||data.config.model!==model||data.config.url!==url||!Bun.deepEquals(data.config.orders,orders))throw Error("Changed fixtures")
 const layer=live?DecisionModel.layerFor(endpointTarget({model,url,token:await Effect.runPromise(Config.Redacted("GEMINI_API_KEY"))})):undefined
 const save=async()=>{if(live)await Bun.write(file,JSON.stringify(data)+"\n")}
+export const recordedEvents: CacheEvent[] = []
 let tokens=0,index=0,reserved=0
 await save()
 async function run(i:number,arm:string) {
@@ -69,7 +72,8 @@ async function run(i:number,arm:string) {
     delete state.matches
     advance(state,event)
     const batches:Batch[]=[]
-    const work=assess({host:"codex",session,event},{session,state,id:hash(session+prefix),prior:[],revision:prefix+1},rules,
+    const record: CacheEvent = {session, id:hash(session+prefix), revision:prefix+1, model:key, kind:event.kind, steps:[]}
+    const work=()=>assess({host:"codex",session,event},{session,state,id:hash(session+prefix),prior:[],revision:prefix+1},rules,
       async (input,qs)=>{
         const plan=planRequests(input,qs,{model,format:"gemini"})
         const digest=hash(JSON.stringify(plan.requests.map(r=>r.body)))
@@ -86,12 +90,24 @@ async function run(i:number,arm:string) {
           return {digest,matches,scores:answers.map(a=>Result.isSuccess(a)?a.success:null),requests:usage.requests,tokens:usage.inputTokens}
         }).pipe(Effect.provide(layer),Effect.timeout(Math.max(1,5000-Math.ceil(performance.now()-start))))):saved?.batches[at]
         if(!b||b.digest!==digest||b.matches!==matches||b.scores.length!==qs.length||b.requests!==plan.requests.length||!b.tokens)throw Error("batch")
+        // The archived study contains one provider request per group. Feed
+        // its measured usage and replayed questions into dashboard accounting.
+        if (!live && cache) {
+          if (b.requests!==1) throw Error("Request breakdown unavailable")
+          record.steps.push({kind:"model",at,source:"session",status:"ok",questions:qs,scores:b.scores,
+            providers:[{key,model,format:"gemini",cached:[],duplicates:[],requests:[{
+              digest,tokens:b.tokens,indices:qs.map((_,i)=>i),scores:b.scores,attempts:[{}]
+            }]}]})
+        }
         batches[at]=b
         reserved-=bytes
         tokens+=b.tokens
         return b.scores.map(p=>p??undefined)
       },key,cache)
-    const got=await work
+    const got=await (!live && cache ? withTrace((kind, fields) => {
+      if (kind==="fields") Object.assign(record,fields)
+    },work) : work())
+    if (!live && cache) recordedEvents.push(record)
     if(cache)state.matches={format:"study",scores:Object.fromEntries(cache.matches)}
     state=JSON.parse(JSON.stringify(state))
     const ms=saved?.ms??Math.round((performance.now()-start)*100)/100

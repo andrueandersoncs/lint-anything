@@ -1,4 +1,5 @@
-import { changeTrace, InvalidTraceAction, readTraces, searchTraces, traceIndex } from "./trace-store.ts"
+import { cacheReport } from "./trace-cache.ts"
+import { changeTrace, InvalidTraceAction, readTraceWindow, readTraces, searchTraces, traceIndex } from "./trace-store.ts"
 import { lifecycle } from "./trace-lifecycle.ts"
 import type { Life } from "./trace-types.ts"
 
@@ -29,6 +30,12 @@ export async function traces(req: Request) {
         return error("Expected JSON.", 415)
       const input = await req.json().catch(() => null) as Record<string, unknown> | null
       if (!input || typeof input !== "object" || Array.isArray(input)) return error("Invalid request.")
+      if (input.action === "cache") {
+        if (!Array.isArray(input.ids) || !input.ids.every(id => typeof id === "string"))
+          return error("Expected recording IDs.")
+        const report = readTraceWindow(input.ids, cacheReport)
+        return report ? json(report) : error("Recordings changed. Refresh the dashboard.",409)
+      }
       if (input.action === "search") {
         if (typeof input.query !== "string" || !input.query.trim() || input.query.length > 2000)
           return error("Use 1 to 2,000 characters to search.")

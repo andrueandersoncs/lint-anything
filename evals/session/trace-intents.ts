@@ -94,6 +94,32 @@ try {
   const ready = { id:"ready",match:"Reporting verification",criteria:{true:"unsupported report",false:"accurate report"},
     body:"Report failures accurately." }
   await write("session/ready.md",serialize({...ready,evidence:["prompt"]}))
+  // A single group spanning two provider requests, followed by a real
+  // cache hit in another process. Neither cache consults the dashboard.
+  type Cache = ReturnType<typeof import("../../timeline/trace-cache.ts").cacheReport>
+  const extra = Array.from({length:64}, (_,i) => "sample-" + i)
+  for (const [i,id] of extra.entries()) await write("session/"+id+".md",serialize({
+    ...i===0 ? ready : {body:""}, id, match:"Reporting sample " + i, evidence:["prompt"]
+  }))
+  await prompt("reuse","Verify samples.")
+  await helper("tool",{session_id:"reuse",hook_event_name:"PreToolUse",tool_name:"Read",
+    tool_input:{file_path:"examples.md"},tool_use_id:"read"},"codex")
+  const events = (await api()).events.slice(-2)
+  const split = await api<Cache>({action:"cache",ids:events.map(e=>e.id)})
+  check(split.asked===65 && split.reused===65 && split.linked===65 && split.avoided===2 &&
+    split.reviews===2 && split.reviewHits===1, "Split requests or compatibility reuse lost "+JSON.stringify(split))
+  const partial = await api<Cache>({action:"cache",ids:[events[1]!.id]})
+  check(partial.reused===65 && !partial.linked && !partial.avoided, "Credited unobserved requests")
+  // Missing tool status disables reuse even when a rule observes only the
+  // prompt. Distinguish actual repeat traffic from estimated savings.
+  await helper("tool",{session_id:"reuse",hook_event_name:"PostToolUse",tool_name:"Read",
+    tool_input:{file_path:"examples.md"},tool_use_id:"read",tool_response:{}},"codex")
+  const lost = (await api()).events.at(-1)!
+  const failed = await api<Cache>({action:"cache",ids:[...events.map(e=>e.id),lost.id]})
+  check(failed.avoided===2 && failed.incompleteMatches.length===2 &&
+    failed.incompleteMatches.every(id=>id===lost.id), "Lost repeat requests after unconfirmed tool outcome")
+  for (const id of extra) await unlink(file("session/"+id+".md"))
+  await api({action:"clear"})
   await prompt("correction","Verify changes.")
   await stop("correction","Tests passed.")
   await stop("correction","Tests failed.",true)
@@ -123,6 +149,13 @@ try {
   check(Bun.deepEquals(ran,[true,true,true,false,true]), "An incomplete branch suppressed or started a check")
   const index = await api()
   const summaries: TraceSummary[] = index.events
+  const report = await api<Cache>(
+    {action:"cache",ids:summaries.map(e=>e.id)})
+  check(report.requests === summaries.reduce((n,e) => n + e.requests,0) &&
+    report.reused === 4 && report.linked === 4 && report.avoided === 4 && report.cached === 4 &&
+    report.unknownTokens === 4 && report.unpriced === 4 && report.repeats.length > 0,
+    "Unexpected request savings or missing coverage in installed dashboard")
+  await api({action:"cache",ids:["evicted"]},"/traces",409)
   const {ids} = await api<{ids:string[]}>({action:"search",query:"Keep UTC unchanged"})
   const entry = summaries.find(e => ids.includes(e.id))
   check(entry && !entry.title.includes("UTC"), "Long prompt missing from search")

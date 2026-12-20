@@ -1,0 +1,210 @@
+{
+  "plan": {
+    "want": [
+      "guide-plan"
+    ],
+    "sent": [
+      "guide-plan"
+    ]
+  },
+  "history": {
+    "want": [
+      "guide-history",
+      "guide-plan"
+    ],
+    "sent": [
+      "guide-history",
+      "guide-plan"
+    ]
+  },
+  "cli": {
+    "want": [
+      "guide-contract"
+    ],
+    "sent": [
+      "guide-contract"
+    ]
+  },
+  "build": {
+    "want": [
+      "guide-build"
+    ],
+    "sent": [
+      "guide-build"
+    ]
+  },
+  "install": {
+    "want": [
+      "guide-install"
+    ],
+    "sent": [
+      "guide-install"
+    ]
+  },
+  "run": {
+    "want": [
+      "guide-run"
+    ],
+    "sent": [
+      "guide-run"
+    ]
+  },
+  "exec": {
+    "want": [
+      "guide-exec"
+    ],
+    "sent": [
+      "guide-exec"
+    ]
+  },
+  "check": {
+    "want": [
+      "guide-check"
+    ],
+    "sent": [
+      "guide-check"
+    ]
+  },
+  "ui": {
+    "want": [
+      "guide-ui"
+    ],
+    "sent": [
+      "guide-ui"
+    ]
+  },
+  "combo": {
+    "want": [
+      "guide-install",
+      "guide-run"
+    ],
+    "sent": [
+      "guide-install",
+      "guide-run"
+    ]
+  },
+  "db": {
+    "want": [
+      "bun-sqlite"
+    ],
+    "sent": [
+      "bun-sqlite"
+    ]
+  },
+  "cache": {
+    "want": [
+      "bun-redis"
+    ],
+    "sent": [
+      "bun-redis"
+    ]
+  },
+  "query": {
+    "want": [
+      "bun-postgres"
+    ],
+    "sent": [
+      "bun-postgres"
+    ]
+  },
+  "stream": {
+    "want": [
+      "bun-socket"
+    ],
+    "sent": [
+      "bun-socket"
+    ]
+  },
+  "two": {
+    "want": [
+      "bun-redis",
+      "bun-sqlite"
+    ],
+    "sent": [
+      "bun-redis",
+      "bun-sqlite"
+    ]
+  },
+  "hello": {
+    "want": [],
+    "sent": []
+  },
+  "prior": {
+    "want": [],
+    "sent": []
+  },
+  "doc": {
+    "want": [],
+    "sent": []
+  },
+  "cancel": {
+    "want": [],
+    "sent": []
+  },
+  "other": {
+    "want": [],
+    "sent": []
+  },
+  "ledger": {
+    "want": [
+      "bun-sqlite"
+    ],
+    "sent": [
+      "bun-sqlite"
+    ]
+  },
+  "expiry": {
+    "want": [
+      "bun-redis"
+    ],
+    "sent": [
+      "bun-redis"
+    ]
+  },
+  "billing": {
+    "want": [
+      "bun-postgres"
+    ],
+    "sent": [
+      "bun-postgres"
+    ]
+  },
+  "prices": {
+    "want": [
+      "bun-socket"
+    ],
+    "sent": [
+      "bun-socket"
+    ]
+  },
+  "paired": {
+    "want": [
+      "bun-postgres",
+      "bun-socket"
+    ],
+    "sent": [
+      "bun-postgres",
+      "bun-socket"
+    ]
+  },
+  "copy": {
+    "want": [],
+    "sent": []
+  },
+  "schema": {
+    "want": [],
+    "sent": []
+  },
+  "switch": {
+    "want": [],
+    "sent": []
+  },
+  "logs": {
+    "want": [],
+    "sent": []
+  },
+  "typo": {
+    "want": [],
+    "sent": []
+  }
+}

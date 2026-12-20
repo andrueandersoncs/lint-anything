@@ -1,3 +1,6 @@
+import { mkdtemp, rm } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 // Agent-authored readings of the actual repository guide. Deliberate
 // overreach is limited to negative controls, never stored in working rules.
 import { route } from "../../../session/detector.ts"
@@ -35,41 +38,56 @@ const proposals = [
   [52, "opposite", "Add unit tests for every edit."]
 ] as const
 const guide = "AGENTS.md"
-const lines = (await Bun.file(guide).text()).split("\n")
-if (!process.env.GEMINI_API_KEY) process.env.GEMINI_API_KEY = process.env.LINT_ANYTHING_API_KEY
-const ask = await recorded("../guides/source-scores")
-const exclusions = ["remove-debug", "scope", "preference", "opposite"]
-const observed = [
-  "revision runtime bundling executor dotenv postgres files process",
-  "effects runtime bundling executor dotenv http sqlite redis postgres socket files process tests verification",
-  "revision runtime bundling install scripts executor dotenv http sqlite redis postgres socket files process verification frontend",
-  "runtime dotenv http files process"
-]
-for (const [i, name] of ["paraphrase", "negative", "positive", "current"].entries()) {
-  const book =
-    i === 1 || i === 2 ? guideBook(await Bun.file(import.meta.dir + "/" + name + ".md").text()) : undefined
-  const review = []
-  for (const [number, id, practice] of proposals) {
-    const quote = lines[number - 1]!
-    const accepted =
-      name === "current"
-        ? (await reviewGuide({ guide, quote, practice }, ask)).result === "supported"
-        : (await route("paraphrase", ask, comparison(guide, quote, practice), [], undefined, book)).has(
-            "supported"
-          )
-    if (!accepted) review.push(id)
-  }
-  console.log(name, "needs review", review)
-  if (!Bun.deepEquals(review, [...observed[i]!.split(" "), ...exclusions])) throw Error("Changed guide decisions")
+// Preserve the guide path and line numbers from before migration.
+const root = process.cwd()
+const fixture = await mkdtemp(join(tmpdir(), "lint-guide-"))
+try {
+  await Bun.write(join(fixture, guide), Bun.file(import.meta.dir + "/migration/original.md"))
+  process.chdir(fixture)
+  await review()
+} finally {
+  process.chdir(root)
+  await rm(fixture, { recursive: true, force: true })
 }
-// New passages and new proposals, after settling on the guide questions.
-for (const [number, practice, expected] of [
-  [15, "Do not treat planned capabilities as permission to change the CLI.", true],
-  [25, "Ask before introducing new CLI surface.", true],
-  [25, "Ship a new CLI option whenever the feature is approved.", false],
-  [15, "Implement every planned capability immediately.", false]
-] as const) {
-  const result = await reviewGuide({ guide, quote: lines[number - 1]!, practice }, ask)
-  console.log(number, expected, result.result)
-  if ((result.result === "supported") !== expected) process.exitCode = 1
+
+async function review() {
+  const lines = (await Bun.file(guide).text()).split("\n")
+  if (!process.env.GEMINI_API_KEY) process.env.GEMINI_API_KEY = process.env.LINT_ANYTHING_API_KEY
+  const ask = await recorded("../guides/source-scores")
+  const exclusions = ["remove-debug", "scope", "preference", "opposite"]
+  const observed = [
+    "revision runtime bundling executor dotenv postgres files process",
+    "effects runtime bundling executor dotenv http sqlite redis postgres socket files process tests verification",
+    "revision runtime bundling install scripts executor dotenv http sqlite redis postgres socket files process verification frontend",
+    "runtime dotenv http files process"
+  ]
+  for (const [i, name] of ["paraphrase", "negative", "positive", "current"].entries()) {
+    const book =
+      i === 1 || i === 2 ? guideBook(await Bun.file(import.meta.dir + "/" + name + ".md").text()) : undefined
+    const review = []
+    for (const [number, id, practice] of proposals) {
+      const quote = lines[number - 1]!
+      const accepted =
+        name === "current"
+          ? (await reviewGuide({ guide, quote, practice }, ask)).result === "supported"
+          : (await route("paraphrase", ask, comparison(guide, quote, practice), [], undefined, book)).has(
+              "supported"
+            )
+      if (!accepted) review.push(id)
+    }
+    console.log(name, "needs review", review)
+    if (!Bun.deepEquals(review, [...observed[i]!.split(" "), ...exclusions]))
+      throw Error("Changed guide decisions")
+  }
+  // New passages and new proposals, after settling on the guide questions.
+  for (const [number, practice, expected] of [
+    [15, "Do not treat planned capabilities as permission to change the CLI.", true],
+    [25, "Ask before introducing new CLI surface.", true],
+    [25, "Ship a new CLI option whenever the feature is approved.", false],
+    [15, "Implement every planned capability immediately.", false]
+  ] as const) {
+    const result = await reviewGuide({ guide, quote: lines[number - 1]!, practice }, ask)
+    console.log(number, expected, result.result)
+    if ((result.result === "supported") !== expected) process.exitCode = 1
+  }
 }

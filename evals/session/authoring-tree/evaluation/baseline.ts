@@ -11,6 +11,12 @@ export async function baseline(){
 
 // This historical study has frozen batches for the eleven nodes before
 // guide migration. The guides study replays the complete installed graph.
+const migrated = new Set(["bun-clients","bun-sqlite","bun-redis","bun-postgres","bun-socket"])
+export async function auditGraph() {
+  const rules=(await loadRules()).filter(r=>!migrated.has(r.id))
+  if(rules.length!==12) throw Error("Expected the twelve-node development audit graph")
+  return rules
+}
 export async function evaluationGraph() {
-  return (await loadRules()).filter(r=>r.id!=="development-audit")
+  return (await auditGraph()).filter(r=>r.id!=="development-audit")
 }

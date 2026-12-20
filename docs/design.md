@@ -1357,6 +1357,20 @@ The [local regression checks](../evals/session/regression/README.md#run-all-chec
 
 The [first migration](../evals/session/guides/README.md) tests the earlier self-reflection practice as situational guidance. The request to explore guide analysis leaves other project instructions in force.
 
+**User · follow-up on separate file and agent learning**
+
+> Why are these different/separate things? Why doesn’t a unified algorithm solve both? Doesn’t our design in design.md imply only one path and generalize to both cases?
+
+**Codex**
+
+> Next priority: progressively migrate the remaining supported instructions, measuring whether agents perform equally well with the original AGENTS.md removed.
+
+**User**
+
+> Agreed!!
+
+The [paired guide experiment](../evals/session/guides/migration/README.md) tests this migration. The open architectural question concerns how the system discovers lessons before rules enter the shared enforcement graph.
+
 ## Original implementation sequence
 
 **[Message 8 Codex](design-session.md#message-8-codex)**

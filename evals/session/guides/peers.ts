@@ -3,12 +3,13 @@
 import { Schema } from "effect"
 import { Suite, verifyTraces } from "../../../session/learning-store.ts"
 import { replay, type Suites } from "../../../session/replay.ts"
-import { hash, loadRules } from "../../../session/rules.ts"
+import { auditGraph } from "../authoring-tree/evaluation/baseline.ts"
+import { hash } from "../../../session/rules.ts"
 import { recorded, here } from "../authoring-tree/decision.ts"
 import { model, url } from "../incremental-plan.ts"
 
 const id = "development-audit"
-const candidate = await loadRules()
+const candidate = await auditGraph()
 const prior = candidate.filter((r) => r.id !== id)
 const suites: Suites = new Map()
 for (const rule of prior)

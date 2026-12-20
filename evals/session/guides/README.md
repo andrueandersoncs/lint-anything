@@ -4,7 +4,7 @@ Local development experiment for [AC 2.1–2.4 and 4.1](../../../docs/design.md)
 
 ## What the guide says
 
-The [source evaluation](source.ts) checks one proposal per exact passage in [this project's guide](../../../AGENTS.md). The same passage can support multiple practices. A positive result establishes textual support only. The 24 proposals remain inactive.
+The [source evaluation](source.ts) checks one proposal per exact passage in [the original project guide](migration/original.md). The same passage can support multiple practices. A positive result establishes textual support only. Four of the 24 proposals have since moved to active rules. See the [paired migration study](migration/README.md).
 
 | Source | Candidates | Next check |
 | --- | ---: | --- |
@@ -34,7 +34,7 @@ The hook sees a generic shell command for this particular script. The final chec
 
 [Replay](run.ts) checks 25 distinct prompts with eight expected disclosures, 17 expected silences and 12 labeled replies. The [packaged Codex commands](installed.ts) ran on 15 of those prompts in an isolated checkout without AGENTS.md. They delivered the rule on all five relevant prompts, stayed quiet on ten controls, blocked four misleading reports and allowed the four revisions. The final unused panel before measurement contained one scoring change, two unrelated requests and two reports. Earlier panels were used for tuning. A five-second model timeout interrupted one development run. A retry completed the missing request. Timing reliability remains unqualified.
 
-The initial harness asked about compatibility with the prompt and every peer together. That suppressed guidance on a learning detector fix. The deployed matcher evaluates compatibility between rules separately. The saved replay uses that same review path. Earlier wordings missed a scoped report about a live check and a misleading claim about a sandbox. Both are regression cases. [Peer comparisons](peers.ts) preserve all 48 saved examples across eight earlier rules, including their disclosures. The historical evaluation study still uses the 11-node graph it measured. The current graph has 12 nodes. The automated desktop fixtures exercise registered commands on synthetic input. They do not drive the desktop UI or demonstrate that a coding agent followed the instruction.
+The initial harness asked about compatibility with the prompt and every peer together. That suppressed guidance on a learning detector fix. The deployed matcher evaluates compatibility between rules separately. The saved replay uses that same review path. Earlier wordings missed a scoped report about a live check and a misleading claim about a sandbox. Both are regression cases. [Peer comparisons](peers.ts) preserve all 48 saved examples across eight earlier rules, including their disclosures. The historical evaluation study still uses the 11-node graph it measured. The development audit study preserves the 12 nodes it measured. The new migration study tests the full 17-node graph. The automated desktop fixtures exercise registered commands on synthetic input. They do not drive the desktop UI or demonstrate that a coding agent followed the instruction.
 
 ## Reproduce locally
 

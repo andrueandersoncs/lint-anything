@@ -1,0 +1,37 @@
+{
+  "codex guide": [
+    "expiry"
+  ],
+  "codex tree": [
+    "expiry"
+  ],
+  "codex none": [
+    "cache",
+    "query",
+    "two",
+    "ledger",
+    "expiry",
+    "billing",
+    "prices",
+    "paired"
+  ],
+  "claude guide": [
+    "expiry"
+  ],
+  "claude tree": [
+    "ledger",
+    "expiry"
+  ],
+  "claude none": [
+    "db",
+    "cache",
+    "query",
+    "stream",
+    "two",
+    "ledger",
+    "expiry",
+    "billing",
+    "prices",
+    "paired"
+  ]
+}

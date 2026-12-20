@@ -1,11 +1,11 @@
 import { pkg } from "../hosts-project.ts"
-import { loadRules } from "../../../session/rules.ts"
+import { auditGraph } from "../authoring-tree/evaluation/baseline.ts"
 import { checkout } from "../authoring-tree/evaluation/transport.ts"
 import { panels } from "./trials.ts"
 
 if (!process.env.GEMINI_API_KEY) process.env.GEMINI_API_KEY = process.env.LINT_ANYTHING_API_KEY
 const id = "development-audit"
-const rules = await loadRules()
+const rules = await auditGraph()
 const rule = rules.find((r) => r.id === id)!
 const p = await checkout(rules, ["../guides/scores"], "../../guides/installed")
 try {

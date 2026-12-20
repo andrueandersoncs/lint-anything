@@ -1,7 +1,8 @@
 // Keep every unsuccessful wording and the original evidence used to reject it.
 // The initial provider harness uses legacy prompt-dependent compatibility.
 // Check the deployed policy separately with the runtime's compatibility cache.
-import { loadRules, validate, hash } from "../../../session/rules.ts"
+import { auditGraph } from "../authoring-tree/evaluation/baseline.ts"
+import { validate, hash } from "../../../session/rules.ts"
 import { provider, recorded } from "../authoring-tree/decision.ts"
 import { panels } from "./trials.ts"
 import { replay, verifyFresh } from "../../../session/replay.ts"
@@ -11,7 +12,7 @@ import { model, url } from "../incremental-plan.ts"
 import type { Event, Rule } from "../../../session/types.ts"
 
 const id = "development-audit"
-const graph = await loadRules()
+const graph = await auditGraph()
 const peer = graph.filter((r) => r.id !== id)
 if (!process.env.GEMINI_API_KEY) process.env.GEMINI_API_KEY = process.env.LINT_ANYTHING_API_KEY
 const trial = await provider("../guides/scores")

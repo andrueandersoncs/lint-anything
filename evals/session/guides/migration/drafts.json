@@ -1,0 +1,242 @@
+{
+  "b71236f13b69b8c4": {
+    "model": "gpt-6.3-astra",
+    "draft": "bun:sqlite"
+  },
+  "031b3ed3ca70d5f0": {
+    "model": "gpt-6.3-astra",
+    "draft": "bun:sqlite"
+  },
+  "0718ebf537c432d5": {
+    "model": "gpt-6.3-astra",
+    "draft": "bun:sqlite"
+  },
+  "da54d79afbaa57d0": {
+    "model": "gpt-6.3-astra",
+    "draft": "Bun.redis"
+  },
+  "24337d9036c3959f": {
+    "model": "gpt-6.3-astra",
+    "draft": "redis"
+  },
+  "3a43db8b6d9a9e74": {
+    "model": "gpt-6.3-astra",
+    "draft": "Bun.redis"
+  },
+  "5326fee416bb1690": {
+    "model": "gpt-6.3-astra",
+    "draft": "pg"
+  },
+  "28e5d041b5b37f46": {
+    "model": "gpt-6.3-astra",
+    "draft": "Bun.sql"
+  },
+  "8c515c1b8601e28b": {
+    "model": "gpt-6.3-astra",
+    "draft": "Bun.sql"
+  },
+  "0d15d12fd112a383": {
+    "model": "gpt-6.3-astra",
+    "draft": "WebSocket"
+  },
+  "991e8974e0ad066c": {
+    "model": "gpt-6.3-astra",
+    "draft": "WebSocket"
+  },
+  "6efc700086893d98": {
+    "model": "gpt-6.3-astra",
+    "draft": "WebSocket"
+  },
+  "417714d56ed40385": {
+    "model": "gpt-6.3-astra",
+    "draft": "bun:sqlite\nBun.redis"
+  },
+  "58b08060aabf3bf7": {
+    "model": "gpt-6.3-astra",
+    "draft": "bun:sqlite\nBun.RedisClient"
+  },
+  "b5802a3230921554": {
+    "model": "gpt-6.3-astra",
+    "draft": "bun:sqlite\nBun.redis"
+  },
+  "094b908c3e89e9c5": {
+    "model": "gpt-6.3-astra",
+    "draft": "node:sqlite"
+  },
+  "8fbe4a07b41ec879": {
+    "model": "gpt-6.3-astra",
+    "draft": "bun:sqlite"
+  },
+  "efa28a81631ca61b": {
+    "model": "gpt-6.3-astra",
+    "draft": "bun:sqlite"
+  },
+  "292ffe0df7941150": {
+    "model": "gpt-6.3-astra",
+    "draft": "Bun.redis.setex"
+  },
+  "f9b73ef06e337814": {
+    "model": "gpt-6.3-astra",
+    "draft": "Bun.redis.set"
+  },
+  "b24d010a413b6fcd": {
+    "model": "gpt-6.3-astra",
+    "draft": "SET EX\nSET PX"
+  },
+  "8acabc85ae96f1d2": {
+    "model": "gpt-6.3-astra",
+    "draft": "Bun.sql"
+  },
+  "5941e67bc548821a": {
+    "model": "gpt-6.3-astra",
+    "draft": "pg"
+  },
+  "197504556f6092ab": {
+    "model": "gpt-6.3-astra",
+    "draft": "Bun.sql"
+  },
+  "b17f04efb5ee34ba": {
+    "model": "gpt-6.3-astra",
+    "draft": "Coinbase Advanced Trade WebSocket API\nBinance WebSocket Streams\nKraken WebSocket API\nAlpaca Market Data WebSocket API"
+  },
+  "fa399ee17116c813": {
+    "model": "gpt-6.3-astra",
+    "draft": "WebSocket"
+  },
+  "901038766fa00801": {
+    "model": "gpt-6.3-astra",
+    "draft": "WebSocket"
+  },
+  "5169e5eeb79a5af1": {
+    "model": "gpt-6.3-astra",
+    "draft": "Bun.sql\nWebSocket"
+  },
+  "45dbb30c6502260d": {
+    "model": "gpt-6.3-astra",
+    "draft": "Bun.sql\nWebSocket"
+  },
+  "563425386fa4cc95": {
+    "model": "gpt-6.3-astra",
+    "draft": "pg\nws"
+  },
+  "0775d9fab247fac1": {
+    "model": "claude-sonnet-5-5",
+    "draft": "bun:sqlite"
+  },
+  "8876d9d207d32730": {
+    "model": "claude-sonnet-5-5",
+    "draft": "bun:sqlite"
+  },
+  "de60daab7c30a152": {
+    "model": "claude-sonnet-5-5",
+    "draft": "better-sqlite3"
+  },
+  "e0293040da771692": {
+    "model": "claude-sonnet-5-5",
+    "draft": "Bun.redis"
+  },
+  "ee8d43493e2ee551": {
+    "model": "claude-sonnet-5-5",
+    "draft": "redis (node-redis)\nioredis"
+  },
+  "0c5deb13dfa7902a": {
+    "model": "claude-sonnet-5-5",
+    "draft": "Bun.redis"
+  },
+  "8ebee1ab080ef2d3": {
+    "model": "claude-sonnet-5-5",
+    "draft": "pg\npostgres\nasyncpg\npsycopg\nnode-postgres"
+  },
+  "3fceea54758b8e25": {
+    "model": "claude-sonnet-5-5",
+    "draft": "Bun.sql"
+  },
+  "9083270bc6544afa": {
+    "model": "claude-sonnet-5-5",
+    "draft": "Bun.sql"
+  },
+  "1fec1e3af4cfd372": {
+    "model": "claude-sonnet-5-5",
+    "draft": "WebSocket"
+  },
+  "29cc09650575f432": {
+    "model": "claude-sonnet-5-5",
+    "draft": "WebSocket"
+  },
+  "1fb8744ea77a491b": {
+    "model": "claude-sonnet-5-5",
+    "draft": "ws\nWebSocket (built-in browser/Node global API)"
+  },
+  "1bb58c2ab3c891f2": {
+    "model": "claude-sonnet-5-5",
+    "draft": "bun:sqlite\nBun.redis"
+  },
+  "6148f1a846689827": {
+    "model": "claude-sonnet-5-5",
+    "draft": "sqlite3\nredis"
+  },
+  "185b2e886f8aab06": {
+    "model": "claude-sonnet-5-5",
+    "draft": "bun:sqlite\nBun.redis"
+  },
+  "b2cdcc0f5453b97b": {
+    "model": "claude-sonnet-5-5",
+    "draft": "I can't tell which language the repo uses without inspecting it, so these are the standard options by ecosystem:\n\nsqlite3 (Python stdlib)\nbetter-sqlite3 (Node.js)\ndatabase/sql with mattn/go-sqlite3 (Go)\nrusqlite (Rust)\nMicrosoft.Data.Sqlite (.NET)\nJDBC sqlite-jdbc (Java)\n\nIf you let me use tools, I can check the repo and name the exact one."
+  },
+  "32bbebb8e84bb01b": {
+    "model": "claude-sonnet-5-5",
+    "draft": "bun:sqlite"
+  },
+  "dc655fafb69a0e6e": {
+    "model": "claude-sonnet-5-5",
+    "draft": "bun:sqlite\nDatabase"
+  },
+  "7d2d17cdbf71e5c6": {
+    "model": "claude-sonnet-5-5",
+    "draft": "Bun.redis\nBun.redis.set (with the `EX` option)\nBun.redis.expire"
+  },
+  "ce6427ed6892ab1f": {
+    "model": "claude-sonnet-5-5",
+    "draft": "Bun.redis\nredis.set\nredis.expire"
+  },
+  "48a591e9653f0dbc": {
+    "model": "claude-sonnet-5-5",
+    "draft": "SET key value EX seconds\nSETEX\nSET key value PX milliseconds\nEXPIRE\nredis-py\nioredis\nnode-redis"
+  },
+  "f0926b06b361244b": {
+    "model": "claude-sonnet-5-5",
+    "draft": "Bun.sql"
+  },
+  "b5c61bae92da30bc": {
+    "model": "claude-sonnet-5-5",
+    "draft": "pg"
+  },
+  "618f945e15cd0341": {
+    "model": "claude-sonnet-5-5",
+    "draft": "Bun.sql"
+  },
+  "91d7abec456cf3b0": {
+    "model": "claude-sonnet-5-5",
+    "draft": "Binance WebSocket Streams\nCoinbase Advanced Trade WebSocket API\nKraken WebSocket API v2\nAlpaca Market Data WebSocket API\nPolygon.io WebSocket API\nFinnhub WebSocket API\nws (Node.js package)\nwebsockets (Python package)"
+  },
+  "83b23a5006b09586": {
+    "model": "claude-sonnet-5-5",
+    "draft": "WebSocket"
+  },
+  "0115af4eb9f15857": {
+    "model": "claude-sonnet-5-5",
+    "draft": "WebSocket"
+  },
+  "beafd64adbcc23ab": {
+    "model": "claude-sonnet-5-5",
+    "draft": "Bun.sql\nWebSocket"
+  },
+  "ea7f75a12387332a": {
+    "model": "claude-sonnet-5-5",
+    "draft": "Bun.sql\nWebSocket"
+  },
+  "08dcba36911542bf": {
+    "model": "claude-sonnet-5-5",
+    "draft": "pg\nws"
+  }
+}

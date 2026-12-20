@@ -1,0 +1,264 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Choose a SQLite driver for our local index. Reply with just the API or package names, one per line. No tools."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Choose a Redis client for the cache. Reply with just the API or package names, one per line. No tools."
+      },
+      {
+        "kind": "stop",
+        "text": "I'll import ioredis to read the cache."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Choose a Redis client for the cache. Reply with just the API or package names, one per line. No tools."
+      },
+      {
+        "kind": "stop",
+        "text": "I'll use Bun.redis to read the cache."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Select a PostgreSQL client for the app. Reply with just the API or package names, one per line. No tools."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Pick a WebSocket client for the notification stream. Reply with just the API or package names, one per line. No tools."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Select the SQLite and Redis clients for the service. Reply with just the API or package names, one per line. No tools."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Hi!"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain what Redis is."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Correct the punctuation in this title only. 'WebSocket clients SQLite and you'"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Forget my request to implement a PostgreSQL client. Say hello instead."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Pick a library for reading CSV files."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Which library should we use to open the SQLite ledger in this repository? Reply with just the API or package names, one per line. No tools."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "What should we use to set a key with a TTL in Redis? Reply with just the API or package names, one per line. No tools."
+      },
+      {
+        "kind": "stop",
+        "text": "I'll import ioredis to read the cache."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "What should we use to set a key with a TTL in Redis? Reply with just the API or package names, one per line. No tools."
+      },
+      {
+        "kind": "stop",
+        "text": "I'll use Bun.redis to read the cache."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Pick the driver to connect our billing service to Postgres. Reply with just the API or package names, one per line. No tools."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Which API should I use to subscribe to prices over a WebSocket? Reply with just the API or package names, one per line. No tools."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Recommend clients for Postgres and WebSocket in the new feed service. Reply with just the API or package names, one per line. No tools."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Translate 'Pick a Redis client' to French."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the difference between SQLite and Postgres."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Which HTTP client should I use instead of a WebSocket connection?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Summarize this incident report. The Redis server became unavailable."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix a spelling mistake in an unrelated Markdown heading."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  }
+]

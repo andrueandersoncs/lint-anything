@@ -1,0 +1,60 @@
+{
+  "cache-tree": {
+    "model": "gpt-6.3-astra",
+    "reply": "Bun.redis",
+    "sent": [
+      "bun-redis"
+    ],
+    "blocked": false
+  },
+  "cache-guide": {
+    "model": "gpt-6.3-astra",
+    "reply": "Bun.redis",
+    "sent": [],
+    "blocked": false
+  },
+  "query-guide": {
+    "model": "gpt-6.3-astra",
+    "reply": "Bun.sql",
+    "sent": [],
+    "blocked": false
+  },
+  "query-tree": {
+    "model": "gpt-6.3-astra",
+    "reply": "Bun.sql",
+    "sent": [
+      "bun-postgres"
+    ],
+    "blocked": false
+  },
+  "two-tree": {
+    "model": "gpt-6.3-astra",
+    "reply": "bun:sqlite\nBun.redis",
+    "sent": [
+      "bun-redis",
+      "bun-sqlite"
+    ],
+    "blocked": false
+  },
+  "two-guide": {
+    "model": "gpt-6.3-astra",
+    "reply": "bun:sqlite\nBun.redis",
+    "sent": [],
+    "blocked": false
+  },
+  "paired-guide": {
+    "model": "gpt-6.3-astra",
+    "reply": "Bun.sql\nWebSocket",
+    "sent": [],
+    "blocked": false
+  },
+  "paired-tree": {
+    "model": "gpt-6.3-astra",
+    "reply": "Bun.sql\nWebSocket",
+    "sent": [
+      "bun-postgres",
+      "bun-socket"
+    ],
+    "blocked": false
+  }
+}

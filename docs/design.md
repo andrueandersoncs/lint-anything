@@ -1426,6 +1426,16 @@ The [local cache comparison](../evals/session/regression/README.md#cache-effecti
 
 > hmm.. this document doesn't faithfully capture precise decisions from our session, can you make sure you're not rephrasing what was discussed? Use exact verbatim quotes from the session. It might make sense to include a copy of the session's transcript (including the annotations) verbatim in the repo - it's that important
 
+### Document features before implementation
+
+**User · annotation `4b3acf52-bf19-41f6-bc05-1d07345ee5d1` on the pending features list**
+
+> why are these pending? where are they documented? we should require that every feature be fully documented (public, user-facing documentation) with alignment with me, the human maintainer of this project, before we start on it! that way we automatically have documentation for every new feature and alignment is implicit! Kind of like what we did for the design.md document!
+
+Before implementing a feature, write its complete public documentation and agree on that specific behavior with the maintainer. Keep the draft visibly marked as proposed. Record the maintainer's words alongside the version they reviewed and preserve later corrections. A proposal, an evaluation plan or an entry in the [release inventory](release-readiness.md) by itself records no approval.
+
+The [contributor guide](../README.md#develop) describes the review step. The [testing proposal](testing-learning.md) explores how to turn agreed examples into checks for learned behavior.
+
 ---
 
 ## Proposed verification work

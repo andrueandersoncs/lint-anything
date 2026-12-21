@@ -4,6 +4,8 @@
 
 ## Pending verification and implementation
 
+Read [what users can rely on today](feature-status.md) alongside this engineering checklist. The rows below track open questions about existing behavior, incomplete migrations and the evidence behind public claims. The three holds express the scope of this release assessment. They do not require every host to report every event. When the host exposes no outcome, verify that dependent decisions stay inconclusive and document the limitation.
+
 Each row gives the evidence needed to close it. **Hold** affects qualification of this package across all supported clients. **Open** limits the named claim. These are separate from publishing authorization. Run `bun --no-env-file evals/session/release/readiness.ts` locally for the open list and a nonzero status while holds remain.
 
 | Status | Work | What would close it |
@@ -20,6 +22,8 @@ Each row gives the evidence needed to close it. **Hold** affects qualification o
 | Open | General performance and impact | Replicate [cache savings](../evals/session/regression/README.md#cache-effectiveness) across projects, models, deadlines and graph shapes with paired quality labels, input usage and unavailable requests. Reconcile dashboard correction attribution with real linked outcomes. Provider billing, coding-agent spend and causal benefit remain separate measurements. |
 
 ## Legacy cleanup
+
+All six items still exist. The first two are candidates for migration. The next three serve compatibility, and the last preserves a public API. Each has a different retirement condition. This inventory does not authorize removal.
 
 | Status | Work | Retirement condition |
 | --- | --- | --- |

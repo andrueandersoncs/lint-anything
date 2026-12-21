@@ -206,6 +206,8 @@ Missing evidence can leave a decision inconclusive. Independent checks can still
 
 ### Evaluation results
 
+See [what you can rely on today](docs/feature-status.md) for the limits of each workflow. Some results below come from earlier builds. Running today's code on saved decisions can catch a regression. Only a new live trial can measure what today's coding agents would actually do.
+
 - **[Desktop trials](evals/session/desktop.md)** covered clean installation and upgrade. Claude Desktop and human-submitted Codex local project chats passed both. Antigravity delivered both instructions but missed one final response. Automated Codex prompts are unsupported. In [separate post-edit trials](evals/session/desktop-late.md), all three desktop agents used the new guidance in their visible replies and all three Stop hooks captured it. See the [compatibility matrix](evals/session/hosts.md).
 - **[Gemini Decision 2](evals/session/prefix-comparison.md)** matched 87 of 97 original event prefixes. [Earlier rules](evals/session/receipts.md) missed two prompts. A separately authored [flat set of rules](evals/session/receipt-flat.md) delivered the expected guidance on 99 of 99 first requests across three CLIs. Explicitly checking the final written claim gave the expected [verification verdicts](evals/session/verification.md) on all 64 prefixes.
 - **[First attempts](evals/session/coding-scoped.md)** were compliant in 14 of 16 trials with matched guidance and permission to block a violation. No block fired. Loading all six instructions on every request gave 15 of 16. In a [separate correction study](evals/session/correction.md), a coding model proposed a draft PR, received a denial and successfully retried as ready. Operations were simulated. Neither study establishes a comparative advantage.
@@ -641,6 +643,10 @@ total           1       3           379     $0.0001
 An error that stops the run (exit `2`) is printed to stderr as one line, `error: <message>`; stdout holds only findings.
 
 ## Develop
+
+**Before implementing a new feature**, write the public documentation a user would follow and mark it **Proposed**. Show the maintainer the exact draft and record their agreement in the [design record](docs/design.md#document-features-before-implementation). If the intended behavior changes, review that change with the maintainer before building it.
+
+Describe who needs it, what triggers it, how to use it, what the user sees, what the agent may change, what gets sent or stored, and how to recover or opt out where applicable. Include a worked example and a nearby case where the behavior should stay silent. Link the reviewed version and its acceptance examples from the work item. Once verified, update the same page with availability, limitations and evidence.
 
 Start with the [canonical design](docs/design.md). Find the [phase](docs/design.md#phased-implementation-plan) for your change and use its acceptance criteria to decide what evidence to collect. The [evaluation protocol](docs/design.md#evaluation-protocol) explains how to compare the alternatives.
 

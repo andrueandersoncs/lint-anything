@@ -1,5 +1,7 @@
 # Development work and cleanup
 
+**Before starting a feature**, link the [public draft and maintainer decision](docs/design.md#document-features-before-implementation) here. Keep unapproved proposals separate from implementation work. [Current behavior and limitations](docs/feature-status.md) cover the existing features under evaluation.
+
 **Open release work.** [Qualification, outstanding features and legacy cleanup](docs/release-readiness.md) are tracked separately from local regression results. Run `bun --no-env-file evals/session/release/readiness.ts` for the release holds. Start with the current six-client install and upgrade matrix, including human-submitted Codex prompts.
 
 - [x] Desktop refinement — [Verify receipts and CLI decisions](evals/session/release/verify.ts) for [three desktop apps](evals/session/release/README.md). Keep the earlier pilot and failed attempts separate.

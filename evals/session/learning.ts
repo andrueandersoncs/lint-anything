@@ -144,6 +144,13 @@ try {
   if (failScope || await retry.file(candidate).exists()) throw new Error("Unexpected partial record")
   await retry.review(original)
   const recorded = await retry.file(candidate).text()
+  // Reusing the same source under varying example names cannot turn
+  // one correction into multiple incidents.
+  for (let n=1;n<=8;n++) {
+    const duplicate=await retry.review({...original,examples:pair("copy-"+n)},true)
+    if (!duplicate.includes("Missing or unrelated feedback source") || await retry.file(candidate).text()!==recorded)
+      throw Error("Duplicated feedback changed support "+n)
+  }
   const consumed = await retry.review(original, true)
   if (!consumed.includes("Missing or unrelated feedback source") || await retry.file(candidate).text() !== recorded)
     throw new Error("Accepted consumed source")
@@ -265,6 +272,15 @@ try {
     const copies = response.split(instruction).length - 1
     if (copies !== 1) throw new Error("Missing or duplicated guidance after " + reason)
     rejectedGraphs.push({parent, reason, before:hash(priorFiles[0]!), after:hash(after[0]!), copies})
+  }
+  // Increase the depth of a cycle across previously valid routing nodes.
+  for (let depth=1;depth<=8;depth++) {
+    const parent = depth===1 ? "ready" : "branch"+(depth-1)
+    await p.write("session/branch"+depth+".md", "---\nmatch: Route "+depth+".\nparents: ["+parent+"]\n---\n")
+    await p.write("drafts/session/ready/rule.md", source.replace("match:", "parents: [branch"+depth+"]\nmatch:"))
+    const rejection = await p.review({action:"review"}, true)
+    if (!rejection.includes("Cyclic session rule") || !Bun.deepEquals(priorFiles,await installed()))
+      throw Error("Refinement changed active files at depth "+depth)
   }
   observations.rejectedGraphs = rejectedGraphs
 

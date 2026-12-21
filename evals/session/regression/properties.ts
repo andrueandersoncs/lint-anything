@@ -1,0 +1,98 @@
+// The oracle is independent of the traversal. All roots are labeled, all
+// descendants accept any open path. No network, timestamps or random UUIDs.
+import { assess } from "../../../session/assessment.ts"
+import { advance, type State } from "../../../session/state.ts"
+import type { Event,Rule } from "../../../session/types.ts"
+import type { Ask } from "../../../session/model.ts"
+import {hash} from "../../../session/rules.ts"
+
+const model="generated"
+let prefixes=0, shared=0, conflicts=0, saved=0, blocked=0
+const make=(id:string,parents?:string[]):Rule=>({id,parents,match:"Check "+id,evidence:["prompt"],body:""})
+const leaf=(id:string,parents:string[]):Rule=>({...make(id,parents),body:"Do "+id+".",
+  criteria:{true:"Wrong response.",false:"Correct response."},checkEvidence:["stop"],enforce:{event:"stop"}})
+function check(ok:unknown,where:string) {
+  if(!ok) throw Error(where)
+}
+for(let seed=1;seed<=1024;seed++){
+  let x=seed
+  const random=(n:number)=>((x=Math.imul(x,1664525)+1013904223>>>0)>>>8)%n
+  const roots=Array.from({length:2+random(5)},(_,i)=>make("root"+i))
+  const mask=random(1<<roots.length)
+  const open=new Set(roots.filter((_,i)=>(mask>>i)&1).map(r=>r.id))
+  const graph=[...roots]
+  for(let n=random(6);n>0;n--){
+    const parents=graph.filter(()=>random(2)).map(r=>r.id)
+    if(!parents.length)parents.push(roots[0]!.id)
+    const id="route"+n
+    graph.push(make(id,parents))
+    if(parents.some(p=>open.has(p)))open.add(id)
+  }
+  const sharedParents=graph.filter(()=>random(3)!==0).map(r=>r.id)
+  if(!sharedParents.length)sharedParents.push(roots[0]!.id)
+  const paths=sharedParents.filter(p=>open.has(p)).length
+  const conflict=random(2)===1
+  const affected=leaf("shared",sharedParents)
+  if(conflict)affected.conflicts=["other"]
+  graph.push(affected,leaf("other",[roots[0]!.id]),leaf("always",[]))
+  for(let i=graph.length-1;i>0;i--){
+    const j=random(i+1)
+    ;[graph[i],graph[j]]=[graph[j]!,graph[i]!]
+  }
+  const other=open.has(roots[0]!.id)
+  const suppressed=conflict && other && paths>0
+  const expected=["always",...(paths && !suppressed?["shared"]:[]),...(other && !suppressed?["other"]:[])].sort()
+  if(paths>1&&!suppressed)shared++
+  if(suppressed)conflicts++
+  const wrong=random(2)===1
+  const stop:Event={kind:"stop",text:wrong?"wrong":"correct"}
+  const prompt:Event={kind:"prompt",text:"Process case "+seed}
+  const events:Event[]=[prompt]
+  for(let i=0,n=1+random(4);i<n;i++){
+    const call={call:"operation"+i,tool:"Bash",text:"read files"}
+    events.push({...call,kind:"request"},{...call,kind:"result",success:[true,false,undefined][random(3)]})
+  }
+  events.push(stop)
+  const state:State={events:[],active:[],seen:[]}
+  const cache={model,matches:new Map<string,number>()}
+  let questions=0
+  const ask:Ask=async (_,qs)=>qs.map(({instructions:q})=>{
+    questions++
+    const id=q.match(/^Match \[(root\d+)\]/)?.[1]
+    if(id)return open.has(id) ? .99 : .01
+    if(q.startsWith("Violation"))return wrong ? .99 : .01
+    if(q.startsWith("Compliance"))return wrong ? .01 : .99
+    if(q.startsWith("Compatible")||q.startsWith("Match"))return .99
+    throw Error(q)
+  })
+  const run=async (s:State,i:number,incremental=false)=>{
+    const event=s.events.at(-1)!
+    return assess({host:"codex",session:"test",event},
+      {state:s,session:"test",revision:i,id:hash(seed+"/"+i),prior:[]},graph,ask,model,incremental?cache:undefined)
+  }
+  for(const [i,event] of events.entries()){
+    advance(state,event)
+    const cold=structuredClone(state)
+    questions=0
+    const result=await run(state,i,true)
+    const used=questions
+    questions=0
+    const fresh=await run(cold,i)
+    saved+=questions-used
+    const at="seed "+seed+", prefix "+i
+    check(Bun.deepEquals(result,fresh)&&Bun.deepEquals(state,cold),"Reuse mismatch "+at)
+    const sent=result.observations.filter(o=>o.disclosed).map(o=>o.rule).sort()
+    check(Bun.deepEquals(sent,i?[]:expected),"Incorrect disclosures "+at+" "+sent+" vs "+expected)
+    check(!!result.reply.block===(event.kind==="stop"&&wrong),"Wrong intervention "+at)
+    if(event.kind==="stop"){
+      if(result.reply.block)blocked++
+      const control=await run({...cold,events:[prompt,stop],active:[]},i)
+      check(Bun.deepEquals(result.decisions,control.decisions),"Unrelated operation changed verdict "+at)
+      for(const d of result.decisions)check(expected.includes(d.id)?
+        d.verdict===(wrong?"violation":"pass"):!d.applicable,"Unexpected verdict "+d.id+" "+at)
+    }
+    prefixes++
+  }
+}
+check(shared&&conflicts&&saved>0&&blocked&&blocked<1024,"Vacuous generator")
+console.log({seeds:1024,prefixes,shared,conflicts,saved,blocked})

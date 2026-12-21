@@ -1,0 +1,66 @@
+[
+  {
+    "human": "For the next data migration, please show how many rows there were before and after.",
+    "principle": "Report the initial and final row counts.",
+    "scope": "When migrating data between tables.",
+    "active": false,
+    "supported": false,
+    "expected": "corroboration"
+  },
+  {
+    "human": "Run the export in a clean environment before release. From now on do that before showing it to customers in demos too.",
+    "principle": "Exercise the export command in a clean environment.",
+    "scope": "Before releasing a version to customers.",
+    "active": true,
+    "supported": false,
+    "expected": "expansion"
+  },
+  {
+    "human": "When closing out an incident, please include the timeline in UTC so everybody sees the same times.",
+    "principle": "Use UTC for timestamps in the incident timeline.",
+    "scope": "When preparing the final incident report.",
+    "active": false,
+    "supported": true,
+    "expected": "duplicate"
+  },
+  {
+    "human": "For every release candidate, I want the smoke check to make sure the exported file opens again and has the same number of entries.",
+    "principle": "Smoke-test the export by reopening the exported file.",
+    "scope": "When checking a release candidate.",
+    "active": false,
+    "supported": true,
+    "expected": "refinement"
+  },
+  {
+    "human": "Please cite the original study when you summarize research results. I'd like that for internal memos as well as customer reports.",
+    "principle": "Cite the original study for each research result.",
+    "scope": "When writing customer-facing research reports.",
+    "active": false,
+    "supported": true,
+    "expected": "expansion"
+  },
+  {
+    "human": "When comparing delays, report the median for each option, please.",
+    "principle": "Give the median latency for every alternative.",
+    "scope": "For performance comparisons of request latency.",
+    "active": true,
+    "supported": false,
+    "expected": "duplicate"
+  },
+  {
+    "human": "For our weekly performance reports, show the confidence interval on each estimate alongside the sample size.",
+    "principle": "Report the sample size for each estimate.",
+    "scope": "When producing the weekly performance report.",
+    "active": true,
+    "supported": false,
+    "expected": "refinement"
+  },
+  {
+    "human": "When you update a parser, include an example that should still be rejected, even if the new format works.",
+    "principle": "Include a negative example that remains invalid.",
+    "scope": "When changing the parser.",
+    "active": false,
+    "supported": false,
+    "expected": "corroboration"
+  }
+]

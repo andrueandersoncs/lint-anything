@@ -160,6 +160,21 @@ When a request describes both a feature and a check, the detector asks who shoul
 
 At startup, the hook can suggest reviewing repeated conditions or equivalent instructions. For semantic comparisons it sends up to 32 screened rule summaries to the configured decision model. The agent proposes changes. The helper checks scope, replays earlier examples including disclosure timing, and rejects changes that harm another rule or reuse a final example.
 
+#### When feedback resembles an existing practice (Proposed)
+
+If you give the agent a reusable instruction during a session, lint-anything compares both **what to do** and **when to do it**. For example, suppose a pending proposal calls for independent review before publishing benchmark claims.
+
+| What you ask for | What happens |
+| --- | --- |
+| The same review again in that conversation | A duplicate adds no support. You get no repeat reminder. |
+| The same practice in another session | The agent can corroborate the existing proposal after checking the original passage and independent evidence. Recognized copies earn no extra vote. |
+| Independent review for high-stakes changes as well | The agent receives a request to review the broader scope separately. Publication examples cannot establish that broader requirement. |
+| A reviewer who also reproduces the measurements | The agent receives a request to review the changed method and preserve existing examples. |
+
+A confirmed change can merit review even within one conversation. A matching active rule needs no extra support. A request that introduces a separate practice can still go through ordinary extraction. Declining, withdrawing or limiting an instruction takes precedence. Ambiguous comparisons, missing decisions and provider failures grant no new authority. You can restate the method and its scope to try again.
+
+This uses the configured decision model and existing learning permissions. Comparisons can send your request, relevant annotations, existing instructions and their conditions or recorded scopes. No history import is needed. With capture on, the local trace includes these comparisons. A review request alone changes no files. The agent uses the existing [session review process](skills/lint-anything/references/session.md) to verify evidence and examples before changing an active rule. Proposals remain in `.lint-anything/candidates/session/`.
+
 ### How this project uses its own rules
 
 **Correcting an unwanted learning suggestion.** A short reply like “No emoji” can decline a single design choice. If lint-anything mistakes it for a reusable convention, you can correct that suggestion on the next turn. The agent can propose a narrower [learning condition](skills/lint-anything/references/session.md#detector-refinement) and test it against examples of both local edits and real practices. A draft takes effect only after separate verification.

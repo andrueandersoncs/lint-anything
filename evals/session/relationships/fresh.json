@@ -1,0 +1,66 @@
+[
+  {
+    "human": "For new API endpoints, check that guests are denied access. Do the same for existing endpoints when their permissions change.",
+    "principle": "Verify that unauthenticated callers are refused access.",
+    "scope": "When adding a new protected API endpoint.",
+    "active": false,
+    "supported": true,
+    "expected": "expansion"
+  },
+  {
+    "human": "Whenever you rewrite a translated page, please preserve the placeholders exactly as they were.",
+    "principle": "Leave the names and spelling of all substitution tokens unchanged.",
+    "scope": "When editing translated pages.",
+    "active": false,
+    "supported": false,
+    "expected": "corroboration"
+  },
+  {
+    "human": "For every dependency upgrade, check its release notes for breaking changes. Include a migration example for each breaking change you find.",
+    "principle": "Check the release notes for breaking changes.",
+    "scope": "When upgrading a dependency.",
+    "active": true,
+    "supported": false,
+    "expected": "refinement"
+  },
+  {
+    "human": "Please remember to state the units for both axes whenever you prepare a scatterplot.",
+    "principle": "Label each axis with the units of the quantity plotted.",
+    "scope": "When creating scatterplots.",
+    "active": true,
+    "supported": false,
+    "expected": "duplicate"
+  },
+  {
+    "human": "For every new icon, check the contrast against its background in both the light and dark themes instead of checking just the default theme.",
+    "principle": "Check the contrast between the icon and its background.",
+    "scope": "When adding a new icon.",
+    "active": false,
+    "supported": false,
+    "expected": "refinement"
+  },
+  {
+    "human": "Keep listing the authors in alphabetical order for conference papers, and use that ordering for technical notes too.",
+    "principle": "Sort the authors alphabetically.",
+    "scope": "When preparing a conference paper.",
+    "active": true,
+    "supported": false,
+    "expected": "expansion"
+  },
+  {
+    "human": "As I mentioned earlier, please give each recipe's yield in servings when you write it up.",
+    "principle": "State how many servings the recipe makes.",
+    "scope": "When writing a recipe.",
+    "active": false,
+    "supported": true,
+    "expected": "duplicate"
+  },
+  {
+    "human": "Please check all the links in the newsletter before sending it out.",
+    "principle": "Verify that every hyperlink works before distribution.",
+    "scope": "When preparing a newsletter for mailing.",
+    "active": false,
+    "supported": false,
+    "expected": "corroboration"
+  }
+]

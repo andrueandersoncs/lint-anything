@@ -12,7 +12,7 @@ export function matchedRules(event) {
 export function graphBranches(rules, graph, selected, all) {
   const visible = new Set()
   for (const [id, node] of graph) {
-    if (all || node.applicable === true || id === selected) visible.add(id)
+    if (all || node.applicable === true || node.retained || id === selected) visible.add(id)
   }
   const neighbors = new Map()
   const parents = new Map()

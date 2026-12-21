@@ -12,7 +12,7 @@ import { proposedGraph, projectBatch, evaluateLabels } from "./trace-experiment.
 // Compare definitions independently of the field order in rule frontmatter.
 function definition(rule) {
   return JSON.stringify([rule.id, rule.project, rule.match, rule.body, rule.criteria?.true,
-    rule.criteria?.false, rule.parents, rule.conflicts, rule.evidence, rule.matchWindow, rule.checkEvidence, rule.checkTools, rule.when, rule.enforce])
+    rule.criteria?.false, rule.parents, rule.conflicts, rule.evidence, rule.matchWindow, rule.context, rule.checkEvidence, rule.checkTools, rule.when, rule.enforce])
 }
 
 function ruleEditor(records, selected) {
@@ -47,6 +47,7 @@ function ruleEditor(records, selected) {
     const no = text(instruction.criteria?.false, 2)
     const guard = unfinished.get(id + ":enforce") ?? text(JSON.stringify(rule.enforce, null, 2), 5)
     const entry = unfinished.get(id + ":when") ?? text(JSON.stringify(rule.when, null, 2), 4)
+    const context = unfinished.get(id + ":context") ?? text(JSON.stringify(rule.context, null, 2), 4)
     const canGate = !rule.project && id !== "@project"
     const inheritsProject = original.project && original.parents?.includes("@project")
     const parents = text((rule.parents ?? []).filter(p => !inheritsProject || p !== "@project").join(", "), 1)
@@ -60,6 +61,7 @@ function ruleEditor(records, selected) {
     const reset = button("Reset this rule", () => {
       edits.delete(id)
       projects.delete(rule.project)
+      unfinished.delete(id + ":context")
       unfinished.delete(id + ":when")
       unfinished.delete(id + ":enforce")
       draw()
@@ -83,6 +85,7 @@ function ruleEditor(records, selected) {
       }
       if (canGate) {
         readCondition("when", entry)
+        readCondition("context", context)
         if (turn.checked) candidate.matchWindow = "turn"
         else delete candidate.matchWindow
       }
@@ -163,7 +166,8 @@ function ruleEditor(records, selected) {
       if (rule.project) fields.append(muted("Use one or more rule IDs. Leave the condition blank to inherit any matching parent."))
       if (rule.criteria) fields.append(field("Conflicting IDs · comma separated", conflicts))
       fields.append(field("Matching evidence · prompt, request, result, stop or leave blank for all", evidence))
-      if (canGate) fields.append(field("Match only the current turn", turn))
+      if (canGate) fields.append(field("Match only the current turn", turn),
+        field("Context across events · optional JSON", context))
       if (rule.criteria) fields.append(field("Verdict evidence · request, result, stop or leave blank for all", checkEvidence))
       if (rule.criteria) fields.append(field("Verdict tools · exact names, comma separated or blank for all", checkTools))
       if (id !== "@project") fields.append(expand("Insert a parent condition", () => {

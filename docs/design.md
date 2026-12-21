@@ -296,6 +296,8 @@ All 51 annotations appear with their selections or the corresponding passage fro
 
 ## Incremental matching
 
+See the [later clarification on context across turns](#context-across-turns) and the [guide to contextual pattern matching](contextual-matching.md).
+
 **[Codex](design-session.md#message-11-codex)**
 
 > Instructions can become relevant as the task progresses.
@@ -1613,3 +1615,9 @@ For release verification they wrote
 > Perfect! Let's go ahead and verify the whole loop across a diverse set of rules and all three desktop agents, then have an independent reviewer confirm the results. I want you to list all "pending" features that are "waiting for confirmation/verification" and all "legacy" features that need to be removed/cleaned up. We need to do a full production release pass and make sure the code ideologically aligns perfectly with the design.md document.
 
 See the [release review](release-readiness.md) and [desktop measurements](../evals/session/release/README.md).
+
+## Context across turns
+
+**Maintainer clarification.** The [functional pattern matching analogy](#semantic-pattern-matching) extends across turns. Each successful match establishes context for more specific cases. The maintainer endorsed the example in which “The user agrees” is meaningful because the path already establishes which proposal is awaiting an answer. The goal is to identify the smallest set of cases relevant now, including simultaneous matches, without resending the conversation to recover facts the path already establishes.
+
+The maintainer also suggested default cases and connections that can return to an earlier case as the session continues. The maintainer approved the [guide](contextual-matching.md) for implementation. Defaults are local to one parent and observation kind. Uncertainty cannot select a default. A return can revisit a case only on a later event. [AC 4.1](#phase-4) still rejects cycles in the parent hierarchy evaluated for one event.

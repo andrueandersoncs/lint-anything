@@ -1,0 +1,179 @@
+// bun --no-env-file evals/session/contextual.ts after building and packing.
+import assert from "node:assert/strict"
+import { unlink } from "node:fs/promises"
+import { assess } from "../../session/assessment.ts"
+import { matches, type Match } from "../../session/engine.ts"
+import { normalize } from "../../session/hosts.ts"
+import type { Ask } from "../../session/model.ts"
+import { parseRule, serialize, validate } from "../../session/rules.ts"
+import { advance, type State } from "../../session/state.ts"
+import type { Event, Rule } from "../../session/types.ts"
+import type { TraceEvent } from "../../timeline/trace-types.ts"
+import { readingView } from "../../timeline/trace-messages.ts"
+import { branches, outcome } from "../../timeline/trace-reader.js"
+import { node, prompt, review, stop } from "./contextual-fixture.ts"
+import { pkg, project } from "./hosts-project.ts"
+
+const start = prompt("viewer draft")
+const approval = stop("approve version one")
+const yes = prompt("Yes.")
+const open = [start,approval]
+const wrapper = (question:string, answer:string) => "<send_user_message_question_reply>" +
+  JSON.stringify([{questionItemId:"PRIVATE_MARKER", question, answer}]) + "</send_user_message_question_reply>"
+const linked = normalize({hook_event_name:"UserPromptSubmit",session_id:"test",prompt:wrapper("approve","Yes.")},"codex",true)!
+assert.deepEqual(linked.event,prompt("Yes.","approve"))
+assert.deepEqual(linked.passages,[])
+const linkedView = readingView([{id:"reply",kind:"prompt",event:linked.event} as TraceEvent])[0]!
+assert(linkedView.prompt?.question)
+assert(!JSON.stringify(linkedView.prompt.text).includes("approve"))
+const ask:Ask = async (state, questions) => questions.map(({instructions:q}) => {
+  if (!q.startsWith("Match [")) {
+    if (q.startsWith("Compatible")) return .99
+    const bad = state.endsWith('"bad"}]')
+    return (q.startsWith("Violation") ? bad : !bad) ? .99 : .01
+  }
+  const id = q.split("[")[1]!.split("]")[0]!
+  const evidence = JSON.parse(state.split("\n")[1]!)
+  assert.equal(evidence.length,1)
+  const text:string = evidence[0].text ?? ""
+  assert(!state.includes("PRIVATE_MARKER"))
+  assert(!q.includes("parent path") && !q.includes("Guidance under consideration"))
+  assert.notEqual(id,"pending")
+  if (["implement","edit"].includes(id)) {
+    assert(!state.includes("version one"))
+    if (text === "timeout") return undefined
+    if (text === "maybe") return .5
+    return text === "Yes." ? .99 : .01
+  }
+  return text.split(" ").includes(id) ? .99 : .01
+})
+const empty = ():State => ({events:[],active:[],seen:[]})
+const session = "fixture"
+const run = (state:State,rules:Rule[], event:Event, index:number, warm?:Map<string,number>) => {
+  advance(state,{...event})
+  return assess({host:"codex",session,event,followUp:event.text === "fixed"},
+    {state,session,revision:index,id:String(index),prior:[]},rules,ask,"fixture",
+    warm && {model:"fixture",matches:warm})
+}
+
+let prefixes=0
+async function pair(events:Event[], rules = review) {
+  const state = empty(), fresh = empty(), scores = new Map<string,number>()
+  const observations = []
+  for (const [i,event] of events.entries()) {
+    const result = await run(state,rules,event,i,scores)
+    delete fresh.context
+    assert.deepEqual(result,await run(fresh,rules,event,i))
+    assert.deepEqual(state,fresh)
+    observations.push(result)
+    prefixes++
+  }
+  return observations
+}
+const sent = (row:Awaited<ReturnType<typeof run>>) => row.observations.filter(o=>o.disclosed).map(o=>o.rule)
+const graph = async (events:Event[],rules=review) => {
+  const graph = new Map<string,Match>()
+  await matches(rules,events,ask,{graph})
+  return graph
+}
+const guide = await Bun.file(import.meta.dir+"/../../docs/contextual-matching.md").text()
+const examples = Array.from(guide.matchAll(/```markdown\n([\s\S]+?)\n```/g),m=>m[1]!)
+const documented = ["viewer","approve","implement","pending"].map((id,i)=>parseRule(id,examples[i]!))
+validate(documented)
+assert.deepEqual((await pair(open.concat(yes),documented)).map(sent),[[],[],["implement"]])
+for (const rule of review) assert.equal(serialize(parseRule(rule.id,serialize(rule))),serialize(rule))
+assert.throws(()=>validate([...review,{...review[8]!,id:"duplicate"}]))
+assert.throws(()=>validate([node("x","_", "prompt")]))
+assert.throws(()=>validate([node("x","x","prompt",["x"])]))
+assert.throws(()=>validate([...review,node("orphan","fail","prompt",["viewer"],"",false,"perf")]))
+const rows = await pair([...open,prompt("perf"),prompt("changes"),yes,stop("approve version two"),yes,
+  stop("bad"),stop("fixed"),prompt("hello"),stop("done verify update"),prompt("scope"),stop("done verify update")])
+assert.deepEqual(rows.map(sent),[["draft"],[],["perf"],["changes"],[],[],["implement"],[],[],[],[],["scope"],[]])
+assert(rows[7]!.reply.block && rows[8]!.observations.some(o=>o.rule==="implement" && o.resolves))
+assert.deepEqual(rows[10]!.decisions.filter(d=>d.applicable).map(d=>d.id),["verify","update"])
+assert(!rows[12]!.decisions.some(d=>d.applicable))
+assert.deepEqual((await pair([start,stop("revise"),yes])).map(sent),[["draft"],[],["edit"]])
+assert.deepEqual((await pair([start,linked.event!])).map(sent),[["draft"],["implement"]])
+assert.deepEqual((await pair([start,yes])).map(sent),[["draft"],[]])
+assert.deepEqual((await pair([...open,prompt("decline"),yes])).map(sent),[["draft"],[],["decline"],[]])
+assert.equal((await graph([...open,prompt("perf")])).get("pending")?.applicable,true)
+for (const text of ["maybe","timeout"]) {
+  const nodes = await graph([...open,prompt(text)])
+  assert.equal(nodes.get("pending")?.applicable,undefined)
+  assert.equal(nodes.get("implement")?.applicable,undefined)
+}
+const ambiguous = (await pair([...open,stop("revise"),yes])).at(-1)!
+assert.deepEqual(sent(ambiguous),[])
+assert(ambiguous.reply.guidance?.includes("which one"))
+const bundle = normalize({hook_event_name:"UserPromptSubmit",session_id:"test",
+  prompt:wrapper("approve","Yes.").replace("]</",',{"questionItemId":"two","question":"other","answer":"Yes please"}]</')},"codex",true)!
+assert.equal(bundle.event?.replyTo,null)
+assert.deepEqual(sent((await pair([...open,bundle.event!])).at(-1)!),[])
+const nested = [node("alpha","alpha","prompt",[],"",true),
+  node("approve","approve","question"),node("implement","apply","prompt",["approve"],"Implement.",true),
+  node("revise","revise","question",["alpha"]),node("edit","apply","prompt",["revise"],"Edit.")]
+const compound = await pair([prompt("alpha"),prompt("Yes.","approve revise")],nested)
+assert(!sent(compound[1]!).length && compound[1]!.reply.guidance?.includes("which one"))
+const repeated = await pair([start,prompt("Yes.","approve first"),prompt("Yes.","approve second")])
+assert.deepEqual(repeated.map(sent),[["draft"],["implement"],["implement"]])
+const retained = await graph([...open,yes,prompt("hello")])
+assert.equal(outcome(retained.get("implement")),"In context")
+assert.equal(retained.get("implement")?.applicable,false)
+assert.equal(retained.get("implement")?.retained,3)
+const view = readingView([{id:"four",kind:"prompt",event:prompt("hello"),sent:[],rules:review,
+  graph:[...retained.values()]} as unknown as TraceEvent])[0]!.tree!
+assert.equal(view.count,0)
+assert.equal(outcome(view.nodes.find(n=>n.id==="implement")),"In context")
+assert(branches(view.nodes).get("approve").find((row:any)=>row.node.id==="implement").expanded)
+assert.equal(view.nodes.find(n=>n.id==="pending")!.match,"Otherwise")
+
+// A repeated input can reuse a local score. Changing the model or condition
+// must reconstruct the open paths rather than borrow the previous answer.
+const cache = {model:"first",matches:new Map<string,number>()}
+const single = [node("viewer","viewer","prompt",[],"",true)]
+await matches(single,[start],ask,{incremental:cache})
+const reused = new Map<string,Match>()
+await matches(single,[start],async()=>assert.fail("Expected a hit"),{incremental:cache, graph:reused})
+assert.equal(reused.get("viewer")!.source,"reused")
+const changed = empty()
+for (const [i,e] of open.entries()) await run(changed,review,e,i)
+const without = review.map(r=>r.id==="approve" ? {...r,match:"Disabled"} : r)
+const disabled:Ask = async (input,qs)=>(await ask(input,qs)).map((score,i)=>
+  qs[i]!.instructions.includes("Disabled") ? .01 : score)
+const recheck = await matches(without,[...open,yes],disabled,{context:{model:"fixture",previous:changed.context}})
+assert.equal(recheck.get("implement"),false)
+changed.canceled = true
+assert.deepEqual(sent(await run(changed,review,yes,2)),[])
+const shared = [node("alpha","alpha","prompt",[],"",true),node("beta","beta","prompt",[],"",true),
+  node("both","both","prompt",["alpha","beta"],"Only once.",true),
+  node("cancel","cancel","prompt",["alpha"],"",false,"alpha"),node("child","child","prompt",["both"],"Still open.")]
+assert.deepEqual((await pair([prompt("alpha beta both"),prompt("cancel"),prompt("child")],shared)).map(sent),
+  [["both"],[],["child"]])
+const tools = [node("run","run","prompt",[],"",true),node("passed","passed","result",["run"],"",true),
+  node("otherwise","_","result",["run"]),node("report","report","stop",["passed"],"Report it.")]
+const delayed = empty()
+for (const [i,event] of [prompt("run"),{kind:"request" as const,tool:"Edit",call:"a"},
+  {kind:"result" as const,tool:"Edit",call:"a",text:"passed"}].entries()) await run(delayed,tools,event,i)
+assert.equal((await graph(delayed.events,tools)).get("otherwise")?.applicable,undefined)
+delayed.events[2]!.success=true
+const original = structuredClone(delayed)
+delete original.context
+const recovered = await run(delayed,tools,stop("report"),3)
+assert.equal(recovered.decisions[0]?.applicable,true)
+assert.deepEqual(await run(original,tools,stop("report"),3),recovered)
+assert.deepEqual(delayed,original)
+
+// The installed Codex command uses a separate process for each event.
+const p = await project("codex",undefined,ask)
+try {
+  await p.setup()
+  await unlink(p.path(".lint-anything/session/ready.md"))
+  for (const rule of review) await Bun.write(p.path(".lint-anything/session/"+rule.id+".md"),serialize(rule))
+  const send = (text:string,turn:string) => p.run([process.execPath,"--no-env-file",pkg+"/skills/lint-anything/scripts/prompt.js","codex"],
+    {session_id:"live",turn_id:turn,hook_event_name:"UserPromptSubmit",prompt:text})
+  assert((await send("viewer draft","1")).includes("Draft the guide."))
+  const output = await send(wrapper("approve version one","Yes."),"2")
+  assert(output.includes("Implement the agreed behavior.") && !output.includes("Draft the guide."),output)
+  assert(!(await send(wrapper("approve version one","Yes."),"2")).includes("Implement"))
+} finally { await p.close() }
+console.log("Contextual matching passed",prefixes,"fresh / incremental prefix pairs and installed Codex deliveries")

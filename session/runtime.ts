@@ -174,7 +174,7 @@ async function handle(hook: Hook, actions?: PromptActions, load?: ProjectLoader)
   // issue an evidence handle or a signal for either kind of lesson.
   const unavailableTurn: Discovery = { lesson:{restricted:true}, withheld:"Learning restricted" }
   const offers = (async () => {
-    const found: Discovery = !prompt ? {} : !rules || !actions ? unavailableTurn :
+    const found: Discovery = !prompt || event?.replyTo && !hook.passages?.length ? {} : !rules || !actions ? unavailableTurn :
       await withModel(ask => actions.discover(hook,current,rules,ask,priorBlocks),5000,undefined,deadline).catch(() => {
         unavailable("learning")
         return unavailableTurn
@@ -271,7 +271,10 @@ export async function runHook(channel: "prompt" | "tool" | "stop", actions?: Pro
   let raw: any
   try {
     raw = await Bun.stdin.json()
-    hook = normalize(raw, host as Host)
+    const contextual = host === "codex" && typeof raw?.prompt === "string" &&
+      raw.prompt.trimStart().startsWith("<send_user_message_question_reply>") &&
+      await loadRules().then(rules => rules.some(r => r.context?.on === "question"), () => false)
+    hook = normalize(raw, host as Host, contextual)
     if (receipt) registration = registrations(host).find(([name]) =>
       name === (host === "antigravity" ? raw?.hookEventName : raw?.hook_event_name))?.[0]
   } catch { return discardTrace(receipt, "Invalid input") }

@@ -8,7 +8,7 @@ import { advance, restoreIntervention, type State } from "./state.ts"
 import type { Decision, Guard, Rule } from "./types.ts"
 
 export type Suites = Map<string, readonly Trace[]>
-type Ledger = Map<string, { decisions: Map<string, Decision>; active: State["active"]; sent: Set<string> }>
+type Ledger = Map<string, { decisions: Map<string, Decision>; active: State["active"]; context?: State["context"]; sent: Set<string> }>
 
 export function* prefixes(trace: Trace) {
   const state: State = { events: [], seen: [], active: [] }
@@ -47,6 +47,7 @@ async function observe(ledger: Ledger, rules: Rule[], ask: Ask,
   const cached = ledger.get(key)
   if (cached) {
     state.active = structuredClone(cached.active)
+    if (cached.context) state.context = structuredClone(cached.context)
     return cached
   }
   const session = "replay"
@@ -90,6 +91,7 @@ async function observe(ledger: Ledger, rules: Rule[], ask: Ask,
     reuse.snapshots.set(key,matches)
   }
   const row = { decisions:new Map(decisions.map(d => [d.id, d])), active:structuredClone(state.active),
+    ...state.context && {context:structuredClone(state.context)},
     sent:new Set(observations.filter(o => o.disclosed).map(o => o.rule)) }
   ledger.set(key, row)
   return row

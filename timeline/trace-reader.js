@@ -26,6 +26,7 @@ function prose(text) {
 }
 
 export function outcome(node) {
+  if (node.retained) return "In context"
   if (node.applicable === true) return "Matched"
   if (node.source === "unavailable") return "Missing evidence"
   if (node.source === "pruned") return "Skipped"
@@ -41,7 +42,7 @@ export function branches(nodes) {
   const index = new Map(nodes.map(n => [n.id, n]))
   const children = new Map()
   const shared = new Map(nodes.map(n => [n, []]))
-  const priority = n => n.applicable === true ? 2 : n.applicable == null ? 1 : 0
+  const priority = n => n.applicable === true || n.retained ? 2 : n.applicable == null ? 1 : 0
   const parents = new Map()
   for (const n of nodes) {
     const links = (n.parents ?? []).map(id => index.get(id)).filter(Boolean)
@@ -49,7 +50,7 @@ export function branches(nodes) {
   }
   // An uncertain condition can still lead to a definitive child match.
   // Expand its path without turning the condition itself into a match.
-  const visible = new Set(nodes.filter(n => n.applicable === true))
+  const visible = new Set(nodes.filter(n => n.applicable === true || n.retained))
   for (const n of visible) {
     const parent = parents.get(n)[0]
     if (parent) visible.add(parent)
@@ -69,6 +70,7 @@ export function branches(nodes) {
 function consequences(n, others, shared) {
   const description = el("dl", "read-definition")
   const add = (label, text) => description.append(el("dt", "", label), el("dd", "", text))
+  if (n.retained) add("Established by", "Event " + n.retained)
   if (n.requires) add("Also requires", n.requires)
   if (n.instruction) add(n.sent ? "Guidance sent" : "Guidance", n.instruction)
   if (n.project) add("File check at turn end", n.project)
@@ -85,7 +87,7 @@ function ruleTree(tree) {
   function branch(parent) {
     const list = el("ul", "read-branches")
     for (const {node, others, shared, expanded} of groups.get(parent)) {
-      const matched = node.applicable === true
+      const matched = node.applicable === true && !node.retained
       const desc = consequences(node, others, shared)
       const kids = groups.has(node.id)
       const expandable = kids || desc.childElementCount > 0
@@ -149,6 +151,7 @@ export function reader(turns, focus, select) {
       const title = button(author, choose, "read-author")
       title.setAttribute("aria-label", author + " · " + label + " · Show matching rules")
       const block = el("div", "read-message", title)
+      if (message?.question) block.append(el("blockquote", "", el("strong", "", "Agent asked"), prose(message.question)))
       for (const selection of message?.selections ?? []) {
         if (selection) block.append(el("blockquote", "", prose(selection)))
       }

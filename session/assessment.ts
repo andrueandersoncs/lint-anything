@@ -58,8 +58,11 @@ async function evaluateDelivery(hook: Hook, delivery: Delivery, rules: Rule[], a
   const versions = validate(rules)
   const subject = stage === "request" || stage === "result" ? target(event.text) : undefined
   const active = new Map<string, State["active"]>()
+  // Each new human turn starts a distinct contextual obligation. Retaining
+  // a fact does not carry over the last disclosure or correction credit.
+  const local = new Set(stage === "prompt" ? rules.filter(r=>r.context).map(r=>r.id) : [])
   for (const entry of state.active) {
-    if (entry.version !== versions.get(entry.id)) continue
+    if (entry.version !== versions.get(entry.id) || local.has(entry.id)) continue
     if (!active.has(entry.id)) active.set(entry.id, [])
     active.get(entry.id)!.push(entry)
   }
@@ -94,7 +97,8 @@ async function evaluateDelivery(hook: Hook, delivery: Delivery, rules: Rule[], a
   const priorities = new Map<string,number>()
   const blocked = new Set<string>()
   const missingChecks = new Set<string>()
-  const options = { missingChecks, interventions, recovery, followUp: hook.followUp, blocked, incremental, thresholds,
+  const context: NonNullable<Options["context"]> = { model, previous:state.context }
+  const options = { context, missingChecks, interventions, recovery, followUp: hook.followUp, blocked, incremental, thresholds,
     graph, priorities, select: review ? undefined : select }
   // Isolate the verdict axis using the author's applicability labels.
   // The subsequent combined review must pass with actual matching enabled.
@@ -108,9 +112,13 @@ async function evaluateDelivery(hook: Hook, delivery: Delivery, rules: Rule[], a
   const broken = evidenceGaps(events).broken
   const observations: Observation[] = []
   const next: State["active"] = []
-  const guidance: string[] = []
-  const violations: string[] = []
   const block = blocked.size > 0
+  if (context.next) state.context = context.next
+  else delete state.context
+  const guidance: string[] = []
+  if (context.clarify && !broken && !block && canGuide(hook))
+    guidance.push("Several questions are open. Ask which one the user meant before acting on this reply.")
+  const violations: string[] = []
   if (block && stage === "request" && !review) event.denied = true
   const sentRules = new Set([...active].filter(([,group]) => group.some(op => op.disclosed)).map(([id]) => id))
   const send = !broken && !block && canGuide(hook) ?

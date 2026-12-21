@@ -36,6 +36,10 @@ try {
 
   const checks = [
     ["hooks"],
+    ["contextual"],
+    ["contextual-live","--initial"],
+    ["contextual-live","--revised"],
+    ["contextual-live"],
     ["disputes/run"],
     ["disputes/loop"],
     ["disputes/reminders"],

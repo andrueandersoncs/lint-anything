@@ -110,6 +110,15 @@ export function codexFields(value: string): string[] | undefined {
   return answers.map(answer => /^(?:y(?:es)?|no?|ok(?:ay)?|sure|approved?|go ahead|proceed|agreed?|do it)[.!\s]*$/i.test(answer) ? "" : answer)
 }
 
+// Only a single paired reply supplies an unambiguous link. Keep the
+// question out of human passages, ordinary match requests and imports.
+export function pairedReply(value: string) {
+  const body = value.trim()
+  if (!body.startsWith("<send_user_message_question_reply>") || codexFields(body)?.length !== 1) return
+  const [{question, answer}] = JSON.parse(body.slice(body.indexOf(">") + 1, body.lastIndexOf("<")))
+  if (screened(question) && screened(answer)) return { text:answer.trim(), replyTo:question.trim() }
+}
+
 // Read wrapped human fields once for both live hooks and transcript tails.
 // The selection is optional context. No source metadata leaves the decoder.
 export function codexPrompt(value: string) {

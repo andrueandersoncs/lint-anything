@@ -460,6 +460,7 @@ export async function learn(events: Event[], session: string, rules: Rule[], pro
 // One recognition pass for the whole human turn. Each branch consumes the
 // same immutable judgments and can ask for more specific evidence below it.
 export async function discover(events: Event[], provider: Ask, passages?: Passage[]) {
+  if (events.some(e => e.replyTo)) events = events.map(({replyTo, ...e}) => e)
   const mixed = passages && passages.length > 1 ? passages : undefined
   const ask = mixed ? completeDecisions(provider) : provider
   const result = await classify(events,ask,true,mixed)

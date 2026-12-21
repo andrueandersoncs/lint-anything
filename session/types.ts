@@ -12,6 +12,7 @@ export interface Event {
   signals?: readonly string[]
   text?: string  // user request, visible final response, or bounded operation description
   annotations?: readonly Annotation[]
+  replyTo?: string | null // agent question, null for an unpaired bundle. Never human text.
   tool?: string
   call?: string  // opaque correlation ID
   success?: boolean
@@ -61,6 +62,8 @@ export interface Rule {
   evidence?: Kind[]
   // Narrow matching to the current human turn only when explicitly declared.
   matchWindow?: "turn"
+  // A local case consumes one event on an established path.
+  context?: { on: Kind | "question"; keep?: boolean; later?: boolean; close?: string }
   // Independent scope for a verdict. Always retain prompts and require the
   // current event. Without this declaration every outcome is required.
   checkEvidence?: Kind[]

@@ -18,6 +18,7 @@ function content(text?: string) {
 function message(e: TraceEvent) {
   return {
     id:e.id, text:content(e.event?.text),
+    ...e.event?.replyTo && {question:content(e.event.replyTo)},
     selections:e.event?.annotations?.map(a => content(a.assistantSelection))
   }
 }
@@ -28,20 +29,21 @@ function tree(event: TraceEvent, preview?: Preview) {
   const definitions = new Map(event.rules?.map(r => [r.id,r]))
   const output = delivered(event)
   const guard = (value: unknown) => value ? preview?.(value) ?? "Details unavailable" : undefined
-  const nodes = event.graph!.map(({id, applicable, source, reason}) => {
+  const nodes = event.graph!.map(({id, applicable, source, reason, retained}) => {
     const rule = definitions.get(id)
     const when = guard(rule?.when)
     const match = rule?.match || when || (rule?.parents?.length ? "Any parent matches" :
       rule?.project ? "The turn ends" : "Condition unavailable")
     return {
-      id, applicable, source, reason, parents:rule?.parents, match,
+      id, applicable, source, reason, retained, parents:rule?.parents,
+      match:rule?.context && match === "_" ? "Otherwise" : match,
       requires:rule?.match ? when : undefined,
       project:rule?.project, instruction:rule?.body,
       sent:!!(rule?.body && event.sent.includes(id) && output?.includes(rule.body)),
       enforce:guard(rule?.enforce), violation:rule?.criteria?.true
     }
   })
-  return {count:new Set(nodes.filter(n => n.applicable === true).map(n => n.id)).size, nodes}
+  return {count:new Set(nodes.filter(n => n.applicable === true && !n.retained).map(n => n.id)).size, nodes}
 }
 
 export function readingView(events: TraceEvent[], preview?: Preview) {

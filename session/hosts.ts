@@ -4,7 +4,7 @@ import { realpathSync } from "node:fs"
 import { lstat } from "node:fs/promises"
 import { isAbsolute, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
-import { codexEnvelope, codexPrompt } from "./privacy.ts"
+import { codexEnvelope, codexPrompt, pairedReply } from "./privacy.ts"
 import { hash } from "./rules.ts"
 import { dispatchSignal, toolName } from "./operations.ts"
 import { skill } from "../timeline/hook-settings.ts"
@@ -187,7 +187,7 @@ export function status(host: Host, raw: any, tool: string): boolean | undefined 
   }
 }
 
-export function normalize(raw: any, host: Host): Hook | undefined {
+export function normalize(raw: any, host: Host, contextual = false): Hook | undefined {
   if (!raw || typeof raw !== "object" || raw.agent_id || raw.tool_target_is_remote) return
   if (raw.cwd !== undefined && !insideCheckout(raw.cwd)) return
   const ag = host === "antigravity"
@@ -210,10 +210,14 @@ export function normalize(raw: any, host: Host): Hook | undefined {
     if (host === "codex" && (codexEnvelope.test(text) || text.includes("<response-annotations>"))) {
       // Wrapped fields have no verified link to the preceding exchange.
       // Screen the entire human turn before deduplication or learning.
+      const paired = contextual && pairedReply(text)
       const prompt = codexPrompt(text)
+      if (paired) return { ...hook, annotated:true, transcript:undefined, passages:prompt?.passages ?? [],
+        event:{kind:"prompt", ...paired} }
       if (!prompt) return { ...hook, annotated: true, transcript: undefined, event: { kind: "prompt", incomplete: true } }
       const { passages, ...evidence } = prompt
-      return { ...hook, annotated: true, transcript: undefined, passages, event: { kind: "prompt", ...evidence } }
+      return { ...hook, annotated: true, transcript: undefined, passages, event: { kind: "prompt", ...evidence,
+        ...contextual && text.trimStart().startsWith("<send_user_message_question_reply>") && {replyTo:null} } }
     }
     if (ag && raw.invocationNum !== 0)
       return Number.isInteger(raw.invocationNum) && raw.invocationNum > 0

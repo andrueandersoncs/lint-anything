@@ -26,6 +26,7 @@ export interface State {
   invitation?: import("./learning.ts").Lesson["invitation"]
   turn?: string
   prompt?: string
+  context?: import("./context.ts").Checkpoint
   events: Event[]
   seen: string[]
   active: Opportunity[]
@@ -65,6 +66,7 @@ export function clean(event: Event): Event {
 export function advance(state: State, event: Event) {
   if (event.kind === "prompt") {
     if (!event.text || state.canceled || state.restartOnPrompt || incomplete(state.events)) {
+      delete state.context
       state.events = []
       state.active = []
     }
@@ -96,6 +98,7 @@ export function advance(state: State, event: Event) {
   // Bound local storage by the size of one replayable event. On overflow
   // preserve no partial history that could pass for a complete session.
   if (Buffer.byteLength(JSON.stringify(events)) > maxTraceBytes) {
+    delete state.context
     state.events = [{ kind: event.kind, incomplete: true }]
     state.active = []
   }
@@ -179,11 +182,11 @@ function reserve(hook: Hook, previousTurn?: Pick<State,"prompt"|"turn">, proposa
         (different || stop && !turn && !hook.id)) {
       state = { ...fresh(), seen: state.seen }
     }
-    const fallback = prompt ? [turn ? "" : revision, event.text, ...(event.annotations ? [event.annotations] : [])] :
+    const fallback = prompt ? [turn ? "" : revision, event.text, ...(event.replyTo !== undefined ? [event.replyTo] : []), ...(event.annotations ? [event.annotations] : [])] :
       stop ? [state.prompt ?? turn ?? revision, !!hook.followUp] : event.call ?? revision
     const id = hash(JSON.stringify([session, turn, event.kind, hook.id ?? fallback]))
     const duplicate = state.seen.includes(id) || (prompt && !hook.id && !turn &&
-      state.events.at(-1)?.kind === "prompt" && state.events.at(-1)?.text === event.text &&
+      state.events.at(-1)?.kind === "prompt" && state.events.at(-1)?.text === event.text && state.events.at(-1)?.replyTo === event.replyTo &&
       Bun.deepEquals(state.events.at(-1)?.annotations, event.annotations))
     if (duplicate || (!prompt && (state.canceled || (turn && state.turn && turn !== state.turn)))) {
       const denied = event.kind === "request" && state.events.some(e => e.call === event.call && e.denied)
@@ -205,7 +208,7 @@ function reserve(hook: Hook, previousTurn?: Pick<State,"prompt"|"turn">, proposa
     if (prompt) {
       if (state.startSignals?.length) event.signals = state.startSignals
       delete state.startSignals
-      if (!hook.annotated && !state.restartOnPrompt) prior = state.events.slice(-5)
+      if (!hook.annotated && !state.restartOnPrompt) prior = state.events.slice(-5).map(({replyTo, ...e}) => e)
       state.turn = turn
       state.prompt = id
     } else {

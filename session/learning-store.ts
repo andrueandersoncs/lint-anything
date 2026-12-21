@@ -16,6 +16,7 @@ const EventData = Schema.Struct({
   kind: Schema.Literals(["prompt", "request", "result", "stop"]),
   signals: Schema.optional(Schema.Array(Id).check(Schema.isMaxLength(4))),
   text: Schema.optional(Summary),
+  replyTo: Schema.optional(Schema.NullOr(Summary)),
   tool: Schema.optional(Summary),
   call: Schema.optional(Id),
   success: Schema.optional(Schema.Boolean),
@@ -170,10 +171,11 @@ export async function proposals() {
 // treats cosmetic edits as insufficient evidence of a fresh example.
 export function fingerprint(trace: { events: readonly Event[] }, purpose: "example" | "freshness" = "example") {
   const calls = new Map<string, number>()
-  return hash(JSON.stringify(trace.events.map(({kind, text, tool, call, success, incomplete, denied, signals}) => {
+  return hash(JSON.stringify(trace.events.map(({kind, text, tool, call, success, incomplete, denied, signals, replyTo}) => {
     if (call && !calls.has(call)) calls.set(call, calls.size)
     const content = purpose === "freshness" ? text?.toLowerCase().replace(/\s+/g, " ").trim() : text
     return [kind, content, tool, call && calls.get(call), success, !!incomplete, !!denied,
+      ...replyTo !== undefined ? [{replyTo:purpose==="freshness" ? replyTo?.toLowerCase().replace(/\s+/g," ").trim() ?? null : replyTo}] : [],
       ...purpose === "example" && signals?.length ? [signals.toSorted()] : []]
   })))
 }
@@ -196,6 +198,7 @@ export function verifyEvents(events: Trace["events"]) {
   const commands = new Map<string, string | undefined>()
   const seen = new Set<string>()
   for (const e of events) {
+    if (e.replyTo !== undefined && (e.kind !== "prompt" || !e.text)) throw Error("A linked answer requires a human prompt")
     if (e.tool !== undefined && !toolName(e.tool)) throw Error("Use the exact host tool name")
     const dispatch = e.kind === "result" && dispatchSignal(e.tool)
     if (dispatch && e.success === true) throw Error("Dispatch does not establish a successful review")

@@ -26,6 +26,8 @@ In the [design’s example](design.md#one-correction-across-two-sessions), an ag
 
 [Incremental matching](design.md#incremental-matching) preserves the PR creation match while the agent reads the diff. When the proposed action arrives, the system can evaluate the deeper question without repeating the instruction.
 
+**Context across turns.** Suppose the agent asks whether to open that PR. The next case can simply say “The user agrees.” The path supplies the subject of the agreement. [Contextual pattern matching](contextual-matching.md) explains how the same answer can mean something different on another path.
+
 ## One mechanism, two independent tests
 
 > 1. **Does this pattern match the current situation?**

@@ -69,6 +69,17 @@ function check(rule: Rule) {
     id === projectRoot ? !criteria && !parents?.length : typeof id === "string" && identifier.test(id)
   if (rule.matchWindow !== undefined && (selector || id === projectRoot || rule.matchWindow !== "turn"))
     throw Error("Invalid matching window")
+  const c = rule.context
+  if (c !== undefined && (!c || typeof c !== "object" || selector || id === projectRoot ||
+      Object.keys(c).some(k => !["on","keep","later","close"].includes(k)) ||
+      !["prompt","request","result","stop","question"].includes(c.on) ||
+      c.later !== undefined && (typeof c.later !== "boolean" || !parents?.length) ||
+      c.keep !== undefined && typeof c.keep !== "boolean" ||
+      c.close !== undefined && (typeof c.close !== "string" || !identifier.test(c.close) || c.keep) ||
+      rule.matchWindow || evidence || !match ||
+      c.on === "question" && (criteria || c.close || c.keep === false) ||
+      match === "_" && (parents?.length !== 1 || c.on === "question" || rule.when)))
+    throw Error("Invalid contextual case")
   const check = rule.checkEvidence
   if (check !== undefined && (!criteria || !Array.isArray(check) || !check.length ||
       new Set(check).size !== check.length || !check.some(k => k !== "prompt") ||
@@ -102,7 +113,7 @@ export function parseRule(id: string, source: string): Rule {
   if (!header) throw new Error("Missing session rule frontmatter")
   const fields = Bun.YAML.parse(header[1]!) as Omit<Rule, "id" | "body">
   if (!fields || typeof fields !== "object" ||
-    Object.keys(fields).some(key => !["match", "parents", "conflicts", "evidence", "matchWindow", "checkEvidence","checkTools", "criteria", "enforce", "when"].includes(key))) {
+    Object.keys(fields).some(key => !["match", "parents", "conflicts", "evidence", "matchWindow", "context", "checkEvidence","checkTools", "criteria", "enforce", "when"].includes(key))) {
     throw new Error("Unknown session rule field")
   }
   const rule = { ...fields, match: fields.match === undefined ? "" : fields.match, id, body: source.slice(header[0].length).trim() }
@@ -112,8 +123,8 @@ export function parseRule(id: string, source: string): Rule {
 
 export function serialize(rule: Rule) {
   check(rule)
-  const { match, parents, conflicts, evidence, matchWindow, checkEvidence, checkTools, when, enforce, criteria, body } = rule
-  const fields = Object.entries({ match, parents, conflicts, evidence, matchWindow, checkEvidence, checkTools, when, enforce, criteria })
+  const { match, parents, conflicts, evidence, matchWindow, context, checkEvidence, checkTools, when, enforce, criteria, body } = rule
+  const fields = Object.entries({ match, parents, conflicts, evidence, matchWindow, context, checkEvidence, checkTools, when, enforce, criteria })
     .filter(([, value]) => value !== undefined)
     .map(([key, value]) => key + ": " + JSON.stringify(value))
   const source = ["---", ...fields, "---", "", body.trim(), ""].join("\n")
@@ -136,6 +147,12 @@ export function validate(rules: Rule[]) {
       const parent = byId.get(id)
       if (!parent) throw new Error("Unknown session parent")
       visit(parent)
+      if (!rule.project && !!parent.context !== !!rule.context)
+        throw Error("Use contextual cases on the entire parent path")
+      if (rule.context?.later && !parent.context?.keep && parent.context?.on !== "question")
+        throw Error("A later case requires a retained parent")
+      if (parent.context?.on === "question" && rule.context?.on !== "prompt")
+        throw Error("A question requires a human reply")
       if (rule.matchWindow && !parent.matchWindow)
         throw Error("A turn-scoped match requires turn-scoped ancestors")
     }
@@ -144,10 +161,35 @@ export function validate(rules: Rule[]) {
     }
     visiting.delete(rule.id)
     const parents = rule.parents?.map(id => versions.get(id))
+    // A default also depends on all explicit alternatives, even when
+    // those alternatives have another path. Reject hidden back edges.
+    if (rule.context && rule.match === "_") {
+      for (const peer of rules) if (peer.context?.on === rule.context.on && peer.match !== "_" &&
+        peer.parents?.includes(rule.parents![0]!)) {
+        visit(peer)
+        parents!.push(peer.id,versions.get(peer.id))
+      }
+    }
     const own = rule.project ? hash(JSON.stringify([rule.project, version(rule)])) : version(rule)
     versions.set(rule.id, parents?.length ? hash(JSON.stringify([own, parents])) : own)
   }
   rules.forEach(visit)
+  const defaults = new Set<string>()
+  for (const rule of rules) {
+    const c = rule.context
+    if (!c) continue
+    if (rule.match === "_") {
+      const key = rule.parents![0] + ":" + c.on
+      if (defaults.has(key) || !rules.some(r => r.match !== "_" && r.context?.on === c.on &&
+          r.parents?.includes(rule.parents![0]!))) throw Error("A local default needs explicit alternatives and must be unique")
+      defaults.add(key)
+    }
+    if (c.close) {
+      const ancestors = new Set(rule.parents)
+      for (const id of ancestors) for (const p of byId.get(id)!.parents ?? []) ancestors.add(p)
+      if (!ancestors.has(c.close) || !(byId.get(c.close)?.context?.keep || byId.get(c.close)?.context?.on === "question")) throw Error("A return must close an ancestor")
+    }
+  }
   return versions
 }
 

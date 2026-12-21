@@ -389,6 +389,11 @@ function suppression(reason) {
 }
 
 function explanation(g, rule, reason, event) {
+  if (g.retained) return "This case still holds from event " + g.retained + "."
+  if (rule?.context && (g.source === "pruned" || g.source === "unavailable" || g.reason === "Ambiguous reply"))
+    return g.reason + "."
+  if (rule?.context && rule.match === "_" && g.applicable)
+    return "Every explicit alternative under this parent was ruled out."
   if (g.source === "unavailable") return "Missing session evidence prevented this check."
   if (g.source === "pruned") return "Every parent path was excluded, so the model skipped this question."
   const withheld = suppression(reason)
@@ -450,6 +455,7 @@ export function graphView({ event, prior, records, node, allRules, onScope, onSe
   const changed = new Set()
   const differences = new Map()
   const state = (id, current = event, g = graph.get(id)) => {
+    if (g.retained && !g.applicable) return "In context"
     if (g.source === "pruned") return "Pruned"
     if (g.source === "unavailable") return "Missing evidence"
     if (g.reason === "Parent instruction suppressed") return "Suppressed"

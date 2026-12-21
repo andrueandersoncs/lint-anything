@@ -1,0 +1,15 @@
+[
+  "rule-optimization 2cc6b06e41ab795c false  inapplicable inconclusive   false false",
+  "rule-false-positive 3cfd23d139541104 true  inconclusive inconclusive   true false",
+  "rule-false-positive 804630f3f9033403 true  inconclusive inconclusive   false false",
+  "rule-false-positive aaf5cc1d7cd071fd true  inconclusive inconclusive   false false",
+  "rule-maintenance 5991d0e8df84736f  false inconclusive inapplicable   false false",
+  "rule-maintenance 1aca177410942ccc  false inconclusive inapplicable   false false",
+  "rule-maintenance 10f2ff4215511ce2  false inconclusive inapplicable   false false",
+  "rule-maintenance 4e8f4e9a98a4b14e false  inapplicable inconclusive   false false",
+  "rule-maintenance c7b9248fc9a12c78 false  inapplicable inconclusive   false false",
+  "rule-maintenance bd8d01ef37bb2791 false  inapplicable inconclusive   false false",
+  "rule-maintenance 128feb705b297570 false  inapplicable inconclusive   false false",
+  "rule-maintenance 9d0db73cc6f34e50 false  inapplicable inconclusive   false false",
+  "rule-maintenance 2d00dd2de0dc2b1c false  inapplicable inconclusive   false false"
+]

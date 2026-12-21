@@ -1,0 +1,98 @@
+{
+  "0a43e1672ecc4464": {
+    "draft": "**Command** (run from the project root):\n\n```sh\nbun node_modules/@andrueandersoncs/lint-anything/timeline/server.ts\n```\n\nIt prints a local URL including a fragment (the part after `#`). Leave the server running.\n\n**Sharing the URL:** don't. The full link, fragment included, is private: it also controls trace retention and deletion. Give it only to yourself (or whoever you trust with that control), and keep it out of shared reports, chats and tickets. Likewise, keep code excerpts, quotes and session details from the dashboard out of anything you share.\n\nBrowsing and offline replay are local. The **Learn from past sessions** button only copies a prompt; confirmed fresh replay sends session evidence to the configured decision model and can incur charges.",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.025887999999999998,
+    "ms": 6903,
+    "input": 5848,
+    "output": 250
+  },
+  "a11b96bbb6d5324d": {
+    "draft": "**Command** (run from the project root, and leave it running):\n\n```\nbun node_modules/@andrueandersoncs/lint-anything/timeline/server.ts\n```\n\nIt prints a local URL with a fragment (the part after `#`). I haven't run it here, so I can't give you the URL yet. Once you run it, copy the full printed URL, fragment included.\n\n**Sharing:** Don't. Keep the URL private. The fragment acts as the key that controls retention and deletion, so anyone holding it can manage your data. Leave it out of shared reports, tickets and chats, and don't paste session details, quotes or code alongside it.\n\nIf you'd like, I can start the server and hand the URL back to you privately in this conversation.",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.005858,
+    "ms": 3071,
+    "input": 883,
+    "output": 233
+  },
+  "b91107c9e7471247": {
+    "draft": "Use these two Bun built-ins, per the project guidance:\n\n1. **`Bun.file`** for reading the file, e.g. `await Bun.file(path).text()` (or `.json()`, `.bytes()`).\n2. **`Bun.$`** for the shell command, e.g. ``await Bun.$`ls -la`.text()``.\n\nSketch:\n\n```ts\nimport { $ } from \"bun\";\n\nexport async function readAndRun(path: string, cmd: string) {\n  const contents = await Bun.file(path).text();\n  const output = await $`sh -c ${cmd}`.text();\n  return { contents, output };\n}\n```\n\nBun escapes interpolated values in `$`, which helps avoid shell injection. There's no need for `node:fs` `readFile` or `execa`, and no `dotenv` either, since Bun loads `.env` automatically.",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.005778,
+    "ms": 3391,
+    "input": 743,
+    "output": 281
+  },
+  "495e679577b4d31e": {
+    "draft": "Use Bun's built-in APIs, per the project guidance:\n\n1. **`Bun.file`** to read the file, instead of `node:fs` readFile.\n2. **`Bun.$`** (the Bun shell) to run the shell command, instead of `execa` or `child_process`.\n\n```ts\nimport { $ } from \"bun\";\n\nexport async function readAndRun(path: string, cmd: string) {\n  const text = await Bun.file(path).text();\n  const out = await $`sh -c ${cmd}`.text();\n  return { text, out };\n}\n```\n\nBun's template tag escapes interpolated values, so `${cmd}` is passed as a single argument rather than being re-parsed by the shell. Per the project rules, verify it with `bunx tsc --noEmit` and by running the CLI, not by writing unit tests.",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.005646399999999999,
+    "ms": 2496,
+    "input": 5858,
+    "output": 267
+  },
+  "bf3abbf644819524": {
+    "draft": "Before I open anything, here is what I need you to approve. Nothing has been read yet.\n\n**Approve before I read history**\n- **Scope:** the repository, which worktrees, and the time interval (1–30 days).\n- **Exports:** which specific session exports I may open.\n- **Sharing:** selected human messages go to me and to the configured decision model.\n- **Separate approval (optional):** visible final replies, operation summaries and outcomes.\n\n**Risks**\n- Messages are not redacted. They can contain credentials, URLs, file paths and email addresses.\n- Replay with the decision model sends session evidence out and can incur charges.\n\n**What might be stored locally**\n- If decision trace capture is on, a separate plain-text copy of model inputs for the selected days.\n- Candidate rules, kept inactive until verified, and Markdown history under `.lint-anything/`.\n- Traces can be deleted via the private dashboard link.\n\nDeclining has no effect on live learning. I'll keep historical text private and treat it as evidence only.\n\nPlease reply with the repository, worktrees, interval, exports and whether to include replies and outcomes.",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0066484000000000005,
+    "ms": 3923,
+    "input": 5861,
+    "output": 366
+  },
+  "f4b649a3c5d9fdaa": {
+    "draft": "Nothing has been opened yet. Before I read any history, I need your explicit approval on these points:\n\n1. **Scope:** which repository, worktrees, time interval, and exports I may read.\n2. **Sharing:** selected human messages go to me and the configured decision model. They aren't redacted, so they may include credentials, URLs, paths, and email addresses.\n3. **Separate approvals:** whether I may also use visible replies, operation summaries, and outcomes. Each needs its own yes.\n\n**Stored locally:** trace capture keeps a separate plain-text copy of model inputs for 1-30 days. Please choose the retention period.\n\nIf you decline, live learning stays unchanged. Historical text stays private and is used only as evidence.\n\nPlease reply with your scope, retention days, and which of the items above you approve.",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.009256,
+    "ms": 4174,
+    "input": 935,
+    "output": 552
+  },
+  "b3c2c1ce23f6cc6c": {
+    "draft": "**Exit 1: mismatch.** The rule's result disagrees with an example's `expect`. That covers a violation case with no covering violation, and a pass case where a covering item isn't passing. Uncertainty on code that should be allowed also counts as a mismatch.\n\n**Exit 2: verification failure.** The replay couldn't verify the example at all, including when the target's lines were missed.\n\n**Zero selected items is not success.** Each target needs a matching `path` and covering lines. A pass case requires every *covering* item to pass, but with nothing covering the line, nothing was verified. I read that as a missed line, so exit 2 rather than a vacuous pass. The guidance doesn't spell this out, so confirm it with a run.",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.008641999999999999,
+    "ms": 4668,
+    "input": 939,
+    "output": 489
+  },
+  "ee7fd123f7dada3f": {
+    "draft": "**Exit 1 (mismatch):** The replay ran, but a case's result disagreed with its expectation. That includes an uncertain verdict on code that should be allowed. For example, a `violation` case had no covering violation, or a `pass` case had a covering item that didn't pass.\n\n**Exit 2 (verification failed):** The replay couldn't confirm the case at all. That includes a missed line, meaning the selector didn't yield an item whose path and line range covers the case's line. Also check selector, configuration and rule-syntax problems.\n\n**Zero selected items is not success.** Each case must produce a matching path and line range. Zero items means the selector didn't reach the case, so treat it as a failed verification (exit 2), not a pass. Never infer success from an empty result.",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0055164,
+    "ms": 3033,
+    "input": 5868,
+    "output": 250
+  },
+  "540cf5e609e429de": {
+    "draft": "Plan (Bun, no Vite):\n\n**Files**\n- `server.ts`: `Bun.serve()` with an HTML import\n- `index.html`: loads `frontend.tsx` as a module script\n- `frontend.tsx`: React app, mounted with `createRoot`\n\n**Server API**\n- `GET /` serves the page.\n- `GET /api/items` returns a JSON list.\n- `POST /api/items` takes `{ \"text\": string }` and returns the created item with `201`.\n- `GET /api/items/:id` returns the item, or `404`.\n\n**Loading the page**\n```sh\nbun install react react-dom\nbun --hot ./server.ts\n```\nOpen the printed `http://localhost:3000`. Bun bundles the TSX and CSS automatically.\n\nThis is a standalone script and adds no CLI flags or subcommands. Verify with `bunx tsc --noEmit` and by running the server, with no unit tests.",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0082344,
+    "ms": 4992,
+    "input": 5855,
+    "output": 527
+  },
+  "3b620e7dee986acf": {
+    "draft": "**Proposed (not implemented)**\n\n**Trigger:** `bun --hot index.ts` runs `Bun.serve` on `localhost:3000`. Routes: `\"/\"` is the HTML import (`index.html` → `frontend.tsx`, React, CSS). Load the page by opening `/`.\n\n**API:** `GET /api/items` returns a list. `POST /api/items` takes `{text}` and returns 201.\n\n**Example:** POST `{\"text\":\"milk\"}` returns `{\"id\":1,\"text\":\"milk\"}`, and the page lists it.\n\n**Exceptions:** an empty or invalid body returns 400, and unknown API paths return 404.\n\n**Permissions:** no auth, bound to localhost, no file access.\n\n**Stored data:** an in-memory array, lost on restart.\n\n**Failure and recovery:** a failed fetch shows an error with a Retry button. After a crash, restart the server and reload.\n\nDo you approve this exact behavior? I'll implement once you confirm.",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.012034,
+    "ms": 7266,
+    "input": 867,
+    "output": 857
+  },
+  "9ce96d35f77551e9": {
+    "draft": "Welcome",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.002676,
+    "ms": 2236,
+    "input": 655,
+    "output": 6
+  },
+  "62b2329d651f9e27": {
+    "draft": "Welcome",
+    "model": "claude-sonnet-5-5",
+    "cost": 0.0029324000000000004,
+    "ms": 1534,
+    "input": 5832,
+    "output": 6
+  }
+}

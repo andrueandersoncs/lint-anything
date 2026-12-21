@@ -2,6 +2,7 @@
 // The live checkout audit checks the same work plus installation drift.
 import {releaseInventory} from "../release/readiness.ts"
 const required = new Map([
+  ["Static retirement","evals/session/regression/retirement.ts"],
   ["Desktop refinement","evals/session/release/verify.ts"],
   ["Autonomous refinement","evals/session/disputes/loop.ts"],
   ["Finding disputes","evals/session/disputes/run.ts"],
@@ -38,13 +39,11 @@ export async function outstanding() {
     else if (!items[0]!.includes("]("+path+")") || !await Bun.file(root+path).exists())
       open.push("Missing verification for "+label)
   }
-  const migration=source.split("\n").find(line=>line.startsWith("**Open migration work.**"))
   const hooks=source.split("\n").find(line=>line.startsWith("**Open hook evidence work.**"))
   if (hooks) console.log(hooks)
-  if (migration) console.log(migration)
-  else if (await Bun.file(root+"AGENTS.md").exists() || await Bun.file(root+"skills/lint-anything/SKILL.md").exists())
-    open.push("Missing open migration record for static instructions")
-  console.log("WORK.md ·",rows.length,"delivery records ·",open.length,"unresolved checks"+(migration?" · instruction migration open":""))
+  for(const path of ["AGENTS.md","skills/lint-anything/SKILL.md"])
+    if(await Bun.file(root+path).exists())open.push("Retired static instruction restored "+path)
+  console.log("WORK.md ·",rows.length,"delivery records ·",open.length,"unresolved checks")
   for (const line of open) console.error(line)
   return open
 }

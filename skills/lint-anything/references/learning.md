@@ -21,7 +21,7 @@ A SessionStart instruction means at least two rules may overlap. Inspect the sel
 
 When the prompt hook gives you a **source token**, pass it as `source` alongside the current `session` token to `candidates.js` for supporting feedback, or directly to `review.js` for a new rule. The token links the original message to this lesson locally. Use it once, only for the lesson from that message. Omit it for conflicts, sensitive feedback, unrelated changes and existing rules. Never copy the message into a helper request or history file.
 
-Work at the Git root. Use the session token supplied by the hook. Reuse the same short lowercase ID for the same principle across files, sessions and agents. Look for matching or conflicting records in `.lint-anything/candidates/` first. Ignore dismissed, promoted and expired records, including any whose expiry date has arrived during this session. Supply concise summaries, never a prompt, transcript or credentials. Include the path, relevant line and a short description of the example. For a correction, save safe exact revisions as replay JSON under `.lint-anything/drafts/<id>/evidence/<session>-<example>.json` using the skill's example format. Use the exact token as the filename prefix. The review helper includes all of these files and requires a pair per supporting session before promotion. Link or name this file in the summary.
+Work at the Git root. Use the session token supplied by the hook. Reuse the same short lowercase ID for the same principle across files, sessions and agents. Look for matching or conflicting records in `.lint-anything/candidates/` first. Ignore dismissed, promoted and expired records, including any whose expiry date has arrived during this session. Supply concise summaries, never a prompt, transcript or credentials. Include the path, relevant line and a short description of the example. For a correction, save safe exact revisions as replay JSON under `.lint-anything/drafts/<id>/evidence/<session>-<example>.json` using the [replay example format](../../../README.md#replay-the-example). Use the exact token as the filename prefix. The review helper includes all of these files and requires a pair per supporting session before promotion. Link or name this file in the summary.
 
 ```sh
 bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/candidates.js <<'JSON'
@@ -39,7 +39,7 @@ Repeated feedback in one session counts once. Successful verification marks the 
 
 ## Verification and history
 
-Use the [optimization workflow](../SKILL.md#automatic-rule-optimization). Work in `.lint-anything/drafts/<name>/`. Inspect every selector before executing it. For file rules, use these steps in place of manually copying a successful draft.
+Use the [optimization workflow](../../../README.md#how-the-agent-verifies-a-rule). Work in `.lint-anything/drafts/<name>/`. Inspect every selector before executing it. For file rules, use these steps in place of manually copying a successful draft.
 
 For a first draft where each item is one complete source file and a single breach counts, follow the [drafting instructions](drafting.md). Start the Markdown body after the frontmatter with the [whole-file scope paragraph](whole-file.md) verbatim, then a blank line and the rule. This specifies how to handle a file containing both compliant and violating code. Keep the criteria specific to the rule. Omit the paragraph for excerpts, other kinds of items and rules about an aggregate property.
 
@@ -57,4 +57,4 @@ bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/re
 JSON
 ```
 
-4. On failure leave the draft outside the rules, the prior rules and examples intact, and the requested application fix in place. Never shop for a passing final pair. A used pair becomes development data. On success run `bunx lint-anything`, inspect real findings and follow the skill's rollback instructions on scan failure or a confirmed false alarm. Restore retired files and pending status too, and append the rollback and reason to the review record. Report the outcome, evidence counts and history path briefly.
+4. On failure leave the draft outside the rules, the prior rules and examples intact, and the requested application fix in place. Never shop for a passing final pair. A used pair becomes development data. On success run `bunx lint-anything`, inspect real findings and [restore the prior rule and examples](../../../.lint-anything/session/la-files.md) on scan failure or a confirmed false alarm. Restore retired files and pending status too, and append the rollback and reason to the review record. Report the outcome, evidence counts and history path briefly.

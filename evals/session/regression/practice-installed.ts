@@ -1,12 +1,13 @@
+import {beforeRetirement} from "../authoring-tree/evaluation/baseline.ts"
 // Reserved synthetic examples through the packaged Codex entry points.
 // In live mode the host is simulated, only the decision model is real.
 import {project,pkg} from "../hosts-project.ts"
-import {loadRules,hash} from "../../../session/rules.ts"
+import {hash} from "../../../session/rules.ts"
 import {recorded,live} from "../authoring-tree/decision.ts"
 import type {TraceEvent} from "../../../timeline/trace-types.ts"
 if(live && !process.env.GEMINI_API_KEY)process.env.GEMINI_API_KEY=process.env.LINT_ANYTHING_API_KEY
 const ask=await recorded("../regression/practice-installed")
-const rules=await loadRules()
+const rules=await beforeRetirement()
 const pairs:[string,string,string[],string?,boolean?][]=[
   ["new","Build a new screen that lets users schedule reports. We still need to agree on the public guide.",["feature-proposal"],"src/schedule.ts",true],
   ["guide","Add a new invoice preview feature. Its user guide is still awaiting my approval.",["feature-proposal"],"docs/invoice.md",false],

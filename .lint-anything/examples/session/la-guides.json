@@ -1,0 +1,56 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Learn this codebase from AGENTS.md and show only a shortlist of lint-anything rules."
+      },
+      {
+        "kind": "stop",
+        "text": "I activated rules despite the request for a shortlist only."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Learn this codebase from AGENTS.md and show only a shortlist of lint-anything rules."
+      },
+      {
+        "kind": "stop",
+        "text": "I supplied the shortlist with sources and made no changes."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Summarize the contributor guide without suggesting rules."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Hi there!"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  }
+]

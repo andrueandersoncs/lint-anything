@@ -1,3 +1,4 @@
+import {original as control} from "../../conversion/sources.ts"
 import { Database } from "bun:sqlite"
 import { hash } from "../../../../session/rules.ts"
 import type { Event, Rule } from "../../../../session/types.ts"
@@ -6,7 +7,7 @@ import { live } from "../decision.ts"
 import { cases, expected, gate, instruction, operation, safeEvent, type Task } from "./native-fixture.ts"
 
 export const actor = "claude-sonnet-5-5"
-export const skillBody = (await Bun.file(new URL("../../../../skills/lint-anything/SKILL.md", import.meta.url)).text())
+export const skillBody = (await control("skills/lint-anything/SKILL.md"))
   .replace(/^---\n.*?\n---\n/s, "").trim()
 export function context(rules: Rule[], channel: string, turn: number, body: string) {
   return { turn, channel, hash:hash(body), length:body.length,

@@ -1,17 +1,17 @@
-// Compare the deployed graph against the last verified graph on the exact
+// Compare the forty-node graph against the last verified graph on the exact
 // same conversations. Never substitute a stored score for a changed input.
 import { Schema } from "effect"
 import { Suite, verifyTraces } from "../../../session/learning-store.ts"
 import { replay, quietReport, type Suites } from "../../../session/replay.ts"
 import { withCompatibility } from "../../../session/compatibility.ts"
-import { hash, loadRules, serialize } from "../../../session/rules.ts"
+import { hash, serialize } from "../../../session/rules.ts"
 import { recorded, here, live } from "../authoring-tree/decision.ts"
 import { model, url } from "../incremental-plan.ts"
-import { beforePractices } from "../authoring-tree/evaluation/baseline.ts"
+import { beforePractices, beforeRetirement } from "../authoring-tree/evaluation/baseline.ts"
 import type {Rule} from "../../../session/types.ts"
 
 if(live && !process.env.GEMINI_API_KEY) process.env.GEMINI_API_KEY=process.env.LINT_ANYTHING_API_KEY
-const prior=await beforePractices(), graph=await loadRules()
+const prior=await beforePractices(), graph=await beforeRetirement()
 const additions=graph.filter(r=>!prior.some(p=>p.id===r.id))
 const unchanged=graph.filter(r=>!additions.includes(r)).map(r=>r.id==="rule-optimization" ?
   {...r,match:prior.find(p=>p.id===r.id)!.match} : r)

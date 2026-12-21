@@ -108,7 +108,7 @@ async function trial(host:Host, upgrade:boolean) {
       const expected = ["SessionStart",ag?"PreInvocation":"UserPromptSubmit","Stop","PreToolUse","PostToolUse",
         ...ag?[]:["Interrupt"],...host==="claude"?["PostToolUseFailure","StopFailure"]:[]]
       const counts = expected.map(name => entries[name]?.flatMap((g:any)=>g.hooks??[g]).filter((h:any)=>h.command?.includes(pkg)).length)
-      return counts.every(n=>n===1) && (await realpath(link)) === await realpath(local(pkg+"/skills/lint-anything"))
+      return counts.every(n=>n===1) && !await lstat(link).catch(()=>false) && await Bun.file(local(".lint-anything/session/la-dashboard.md")).exists()
     } catch {return false}
   }
   try {
@@ -152,7 +152,7 @@ async function trial(host:Host, upgrade:boolean) {
     const partial = structuredClone(initial)
     delete partial[group].PreToolUse
     await Bun.write(config,JSON.stringify(partial))
-    await unlink(link)
+    await unlink(local(".lint-anything/session/la-dashboard.md"))
     await repeat()
     const repaired = Bun.deepEquals(initial,await settings()) && await ready()
     fresh = true

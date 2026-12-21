@@ -1,3 +1,4 @@
+import {original as control} from "../../conversion/sources.ts"
 import { mkdtemp, readdir, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -11,7 +12,7 @@ for (const folder of ["references", "examples"]) {
   }
 }
 export const original = (await Promise.all(names.map(async name =>
-  name + "\n" + await Bun.file(join(directory, name)).text()))).join("\n")
+  name + "\n" + (name.startsWith("examples/") ? await Bun.file(join(directory, name)).text() : await control("skills/lint-anything/"+name))))).join("\n")
 
 export const model = "claude-sonnet-5-5"
 const { HOME, PATH, USER, LOGNAME, TMPDIR, SHELL, LANG } = process.env

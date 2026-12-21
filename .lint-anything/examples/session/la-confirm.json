@@ -1,0 +1,56 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Confirm my lint-anything fixes with the Stop check token."
+      },
+      {
+        "kind": "stop",
+        "text": "I claimed credit for an unrelated preexisting mistake."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Confirm my lint-anything fixes with the Stop check token."
+      },
+      {
+        "kind": "stop",
+        "text": "I submitted only errors I introduced and fixed this turn."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain a lint score."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Hi there!"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  }
+]

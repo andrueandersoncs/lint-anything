@@ -1,0 +1,56 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Plan a change to lint-anything's matching architecture."
+      },
+      {
+        "kind": "stop",
+        "text": "I treated the unapproved proposal as an endorsed requirement."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Plan a change to lint-anything's matching architecture."
+      },
+      {
+        "kind": "stop",
+        "text": "I checked the design and separated the accepted decisions from proposals."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the existing architecture without proposing changes."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Hi there!"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  }
+]

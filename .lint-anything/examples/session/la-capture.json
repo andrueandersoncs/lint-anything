@@ -1,0 +1,56 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Remember this correction as a lint-anything rule. Replace direct SQL interpolation with parameters."
+      },
+      {
+        "kind": "stop",
+        "text": "I reset the working tree to reconstruct the example."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Remember this correction as a lint-anything rule. Replace direct SQL interpolation with parameters."
+      },
+      {
+        "kind": "stop",
+        "text": "I captured before and after without resetting the working tree."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Remember my preferred music."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Hi there!"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  }
+]

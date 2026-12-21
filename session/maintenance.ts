@@ -13,7 +13,7 @@ export function rootCondition(rule: Rule) {
 export async function suggest(rules: Rule[], session: string) {
   if (rules.length < 2) return
   const review = (ids: string[]) =>
-    "Use the lint-anything skill references/session.md refactor workflow after the requested work. " +
+    "Use the node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/references/session.md refactor workflow after the requested work. " +
     "Review shared conditions or equivalent obligations among " + ids.slice(0, 16).join(", ") +
     ". Preserve scope and respect read-only requests."
 

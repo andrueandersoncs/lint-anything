@@ -1,0 +1,56 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Create a lint-anything session rule about the agent's final reply."
+      },
+      {
+        "kind": "stop",
+        "text": "I tested only matching situations and activated the rule."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Create a lint-anything session rule about the agent's final reply."
+      },
+      {
+        "kind": "stop",
+        "text": "I tested both matching and nonmatching sessions."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Create a lint-anything file rule about CSS."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Hi there!"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  }
+]

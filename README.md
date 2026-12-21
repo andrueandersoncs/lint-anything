@@ -14,7 +14,7 @@ Open the [impact dashboard](#project-impact) to see how many rules your agents l
 >
 > **[Development work and cleanup](WORK.md)** tracks open items and links to local verification.
 
-## Install the agent skill
+## Install the agent hooks
 
 For automatic setup, [copy the setup prompt](https://lint-anything.dev/) and paste it into Codex, Claude Code or Antigravity in a trusted Git repository. For the CLI alone, skip to [Run](#run).
 
@@ -33,13 +33,13 @@ bun node_modules/@andrueandersoncs/lint-anything/setup.js claude
 bun node_modules/@andrueandersoncs/lint-anything/setup.js antigravity
 ```
 
-Setup links the [skill](skills/lint-anything/SKILL.md) to the installed package, registers project hooks for prompts, session start, tool proposals, results and turn completion and excludes `.lint-anything/cache/` from Git. It requires symlink support and a POSIX shell. It leaves existing skills in place and merges the hooks into existing JSON settings. Run it again to restore a missing link or hook.
+Setup installs editable Markdown rules under `.lint-anything/session/` and their examples under `.lint-anything/examples/session/`. It merges project hooks into existing JSON settings, removes the old package skill link and excludes `.lint-anything/cache/` from Git. It needs a POSIX shell. Running it again restores missing files and hooks while preserving local edits and unrelated skills. Review existing files with matching names before upgrading. Removing hooks leaves project rules and examples in place.
 
-| Agent | Project skill link | Project hook |
-| --- | --- | --- |
-| [Codex](https://developers.openai.com/codex/hooks/) | `.agents/skills/lint-anything` | `.codex/hooks.json` |
-| [Claude Code](https://code.claude.com/docs/en/hooks#stop) | `.claude/skills/lint-anything` | `.claude/settings.json` |
-| [Antigravity](https://antigravity.google/docs/hooks/) | `.agents/skills/lint-anything` | `.agents/hooks.json` |
+| Agent | Project hook |
+| --- | --- |
+| [Codex](https://developers.openai.com/codex/hooks/) | `.codex/hooks.json` |
+| [Claude Code](https://code.claude.com/docs/en/hooks#stop) | `.claude/settings.json` |
+| [Antigravity](https://antigravity.google/docs/hooks/) | `.agents/hooks.json` |
 
 [Connect a decision model](#choosing-a-decision-model) with the project's environment or an untracked `.env.local`. Review the hooks and rules before enabling them in a new session. **Selectors execute shell commands, and your model receives the selected content.** Review changes to selectors and their dependencies just as you would a build script.
 
@@ -178,9 +178,9 @@ A second [condition](.lint-anything/session/rule-authoring.md) routes work on th
 - [False positives](.lint-anything/session/rule-false-positive.md) protects allowed behavior and requires a nearby real violation to stay detectable.
 - [Maintenance](.lint-anything/session/rule-maintenance.md) distinguishes sharing a condition from retiring a duplicate obligation and covers rollback.
 
-The hooks can challenge a visible claim about a draft. To verify the draft itself, the agent must run it against labeled examples. A correction to any of these rules goes through the same review process as other project rules. The [pilot](evals/session/authoring-tree/comparison.md), [300-pair comparison](evals/session/authoring-tree/replication/README.md) and [two further comparisons](evals/session/authoring-tree/continuity/README.md) measured how the resulting drafts behaved. The follow-ups found more violations with targeted guidance. Timing and tool proposals still need work. The skill retains the history consent workflow and the commands and schemas agents need to use the helpers.
+The hooks can challenge a visible claim about a draft. To verify the draft itself, the agent must run it against labeled examples. A correction to any of these rules goes through the same review process as other project rules. The [pilot](evals/session/authoring-tree/comparison.md), [300-pair comparison](evals/session/authoring-tree/replication/README.md) and [two further comparisons](evals/session/authoring-tree/continuity/README.md) measured how the resulting drafts behaved. The follow-ups found more violations with targeted guidance. Timing and tool proposals still need work. [History consent](.lint-anything/session/la-consent.md) is also a rule. Packaged references provide the helper schemas.
 
-The package includes these eight Markdown files and [six example suites](.lint-anything/examples/session/). Setup leaves other projects' rules alone. To adopt either branch in a project with session hooks, review the matching `history-*` or `rule-*` files in those two directories under `node_modules/@andrueandersoncs/lint-anything/`. Copy the branch and its examples to the same relative locations in the project only if the conventions fit. Check for existing IDs first. Keep local revisions. The skill can consult the relevant instruction when the branch is absent.
+Setup includes these branches and [their example suites](.lint-anything/examples/session/). The agent receives matching instructions through hooks. Without working hooks there is no automatic guidance. You can still run the CLI and use the [helper reference](skills/lint-anything/references/session.md) directly.
 
 ### Learn from past sessions
 
@@ -272,7 +272,7 @@ The private checkout journal under `~/.cache/lint-anything/traces/` retains up t
 
 ## Automatic learning
 
-With the [project hooks enabled](#install-the-agent-skill), Codex, Claude Code and Antigravity can turn ordinary feedback into checks. You can say “Pricing decisions belong in the pricing service” without saying “remember this.” The agent can take that explicit project rule straight to verification. “Use a flat fee for this demo only” applies to the task alone.
+With the [project hooks enabled](#install-the-agent-hooks), Codex, Claude Code and Antigravity can turn ordinary feedback into checks. You can say “Pricing decisions belong in the pricing service” without saying “remember this.” The agent can take that explicit project rule straight to verification. “Use a flat fee for this demo only” applies to the task alone.
 
 One message can teach both kinds of lesson. For example, “Use the shared price formatter in checkout components. Whenever you change checkout, run its tests and report the exit code.” The hook can ask the agent to verify the formatter convention against code and the testing practice against the agent’s actions and reply. Writing test results to a file alone doesn’t establish a second coding convention. A request to skip learning for the whole turn applies to both.
 
@@ -350,11 +350,11 @@ The helper produces ordinary Markdown matching conditions and rules for agent be
 
 ### How the agent verifies a rule
 
-For a file rule, the [skill](skills/lint-anything/SKILL.md#automatic-rule-optimization) asks the coding agent to prepare at least two violations and three allowed cases. It runs the actual selector and checks the decision model’s verdicts against the expected answers, including any examples saved for an existing rule. The agent can revise the selector, context, criteria or wording up to three times. Once all cases pass, it tests the chosen draft once on a separate mistake and fix that it kept out of tuning.
+For a file rule, the [optimization rule](.lint-anything/session/rule-optimization.md) asks the coding agent to prepare at least two violations and three allowed cases. It runs the actual selector and checks the decision model’s verdicts against the expected answers, including any examples saved for an existing rule. The agent can revise the selector, context, criteria or wording up to three times. Once all cases pass, it tests the chosen draft once on a separate mistake and fix that it kept out of tuning.
 
 If the selector misses a required line or the model gets a final example wrong, the draft stays outside the active rules. Any previous rule and the requested application fix stay in place. After a successful review, the agent saves the rule, scans the project and reports the results. Ordinary lint runs and the Stop hook skip this tuning work.
 
-Commit the rule under `.lint-anything/rules/`, its safe examples in `.lint-anything/examples/`, the skill link and the hook configuration to share the check. Each checkout needs its own dependencies and model access.
+Commit the rule under `.lint-anything/rules/`, its safe examples in `.lint-anything/examples/`, the session rules, their examples and the hook configuration to share the check. Each checkout needs its own dependencies and model access.
 
 ### What automatic learning sends and saves
 
@@ -370,7 +370,7 @@ Drafts and captured code live in `.lint-anything/drafts/`, including evidence un
 
 ### How to turn off individual hooks
 
-Edit the [project configuration for your agent](#install-the-agent-skill). Remove only the lint-anything entries you want to disable.
+Edit the [project configuration for your agent](#install-the-agent-hooks). Remove only the lint-anything entries you want to disable.
 
 - Removing the `prompt.js` entries disables feedback detection, session-start review and prompt guidance. Session enforcement needs the prompt and tool hooks to establish context.
 - Remove the `stop.js` entry to skip turn-end checks. Manual runs still work.
@@ -543,18 +543,18 @@ A missing rules directory, one with no `.md` files, or an invalid rule stops the
 
 Tell your coding agent what to enforce. It can tune the selector, body and criteria together using [labeled examples](#tuning-against-labels). For example, the rules in `evals/corpus/selectors-excerpts/` reproduce the earlier CLI’s behavior by selecting 1,000-byte excerpts and using its original wording and criteria.
 
-The [agent skill](skills/lint-anything/SKILL.md) includes guides for [writing selectors and rules](skills/lint-anything/references/policies.md), [tuning](skills/lint-anything/references/tuning.md) and [interpreting findings](skills/lint-anything/references/running.md). It ships with `replay.js`, `score.js` and `select.js`. See [installation](#install-the-agent-skill) for project setup.
+The package includes guides for [writing selectors and rules](skills/lint-anything/references/policies.md), [tuning](skills/lint-anything/references/tuning.md) and [interpreting findings](skills/lint-anything/references/running.md). It ships with `replay.js`, `score.js` and `select.js`. See [installation](#install-the-agent-hooks) for project setup.
 
 ### Tuning against labels
 
-A rule's labels live in `.lint-anything/labels/<rule>.jsonl`, next to the rules and committed with them; the CLI never reads them. Each line labels one file (`path`, or `item` for items without a path) as `violates` (with the line ranges of its violations), `complies`, or `ambiguous`, and puts it in the `dev` or `test` split. The skill's script scores a rule against them from the project root, judging only items in labeled files:
+A rule's labels live in `.lint-anything/labels/<rule>.jsonl`, next to the rules and committed with them; the CLI never reads them. Each line labels one file (`path`, or `item` for items without a path) as `violates` (with the line ranges of its violations), `complies`, or `ambiguous`, and puts it in the `dev` or `test` split. The package's script scores a rule against them from the project root, judging only items in labeled files:
 
 ```sh
-bun <skill directory>/scripts/score.js <rule>                  # per split: reach, AUROC [95%], caught, surfaced, false alarms
-bun <skill directory>/scripts/score.js <rule> candidate.md     # compare with current, or score a new draft on its own
+bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/score.js <rule>                  # per split: reach, AUROC [95%], caught, surfaced, false alarms
+bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/score.js <rule> candidate.md     # compare with current, or score a new draft on its own
 ```
 
-An item counts as a violation when its lines overlap a labeled violation, and a file scores its highest item score, so labels stay valid when the selector changes. It lists dev mistakes and unreached violations; test is only summarized. A change is picked on dev and decided once, on freshly labeled test files, which then move to dev: in simulated tuning runs on the corpus, rechecking one test split candidate after candidate adopted a candidate no better than the current rule in 23–34% of runs within ten candidates (`evals/RESEARCH.md`, H25). The skill asks for labels from two or three different models, with the user settling their disagreements. The evals score the corpus with the same code (`src/score.ts`).
+An item counts as a violation when its lines overlap a labeled violation, and a file scores its highest item score, so labels stay valid when the selector changes. It lists dev mistakes and unreached violations; test is only summarized. A change is picked on dev and decided once, on freshly labeled test files, which then move to dev: in simulated tuning runs on the corpus, rechecking one test split candidate after candidate adopted a candidate no better than the current rule in 23–34% of runs within ten candidates (`evals/RESEARCH.md`, H25). The tuning guide asks for labels from two or three different models, with the user settling their disagreements. The evals score the corpus with the same code (`src/score.ts`).
 
 ### Selectors
 
@@ -585,7 +585,7 @@ An item counts as a violation when its lines overlap a labeled violation, and a 
   - Context belongs in each item's text, and computed facts beat raw data: a TODO's age in days lets the model judge "older than 90 days" at 99% accuracy; its commit date and today's date do not. Context costs input tokens.
   - Packing a rule's items as questions of one request matches one request per item and costs 2.4× less.
 - An item's answer is cached by its text and the contents of its media, so whatever they hold decides when it is asked again. Line numbers in the text (as in the example above) re-ask every item below an edit in that file; text without them stays cached until the item itself changes. `path` and `lines` set the finding's location either way.
-- Structural units (functions, classes, handlers, tests, comments, exports, mutable state, magic literals) are easiest to select with the skill's bundled `scripts/select.js` helper (built from `evals/steps/`, run as `bun <skill>/scripts/select.js --help`) or directly with [ast-grep](https://ast-grep.github.io/). A selector lists the files it judges (`rg --files -g '*.{ts,tsx,js,py,go}'`) and pipes their paths through a file-cutting step (`functions`, `comments`, `errors`, `errors-go`, `literals`, `module-exports`, `module-state`, `module-outline`, `tests`, `duplicates`, `excerpts`), optional context steps (`file-role`, `enclosing`, `blame`), and `present` (pass `--no-lines` to omit line numbers from `text` for cache hits). Steps that parse ASTs (`functions`, `errors`, `errors-go`, `literals`, `tests`) resolve `ast-grep` from `PATH` or `./node_modules/.bin/ast-grep`.
+- Structural units (functions, classes, handlers, tests, comments, exports, mutable state, magic literals) are easiest to select with the package's bundled `scripts/select.js` helper (built from `evals/steps/`, run as `bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/select.js --help`) or directly with [ast-grep](https://ast-grep.github.io/). A selector lists the files it judges (`rg --files -g '*.{ts,tsx,js,py,go}'`) and pipes their paths through a file-cutting step (`functions`, `comments`, `errors`, `errors-go`, `literals`, `module-exports`, `module-state`, `module-outline`, `tests`, `duplicates`, `excerpts`), optional context steps (`file-role`, `enclosing`, `blame`), and `present` (pass `--no-lines` to omit line numbers from `text` for cache hits). Steps that parse ASTs (`functions`, `errors`, `errors-go`, `literals`, `tests`) resolve `ast-grep` from `PATH` or `./node_modules/.bin/ast-grep`.
 - Rules with the same `select` command share one run of it per lint run, so a selector several rules use can live in a script (for example `.lint-anything/lib/functions.sh`) that each calls.
 
 ## How it works
@@ -651,8 +651,8 @@ bun install
 bunx tsc --noEmit
 bun index.ts              # run from source
 bun timeline/server.ts    # open the local viewer from source
-bun run build             # build the CLI, bundled skill helpers and library
-bun pm pack               # pack the CLI, library, setup, skill, dashboard and assets
+bun run build             # build the CLI, bundled helpers and library
+bun pm pack               # pack the CLI, library, setup, rules, dashboard and assets
 bun publish               # runs prepublishOnly (type check, build) first; the package is public
 ```
 
@@ -697,7 +697,7 @@ Selectors still run in their own process groups and are killed when the process 
 
 ## Evals
 
-`evals/` scores rules (body, selector, criteria) and request shapes against a hand-labeled corpus, so changes can be measured instead of guessed. Its item labeling, file scores, metrics, and intervals are `src/score.ts`, the same code the skill's score script reports with. The evals ask the decision model the CLI would, configured by the same environment variables: Clef by default, so `LINT_ANYTHING_ENDPOINT=… LINT_ANYTHING_MODEL=… bun evals/run.ts` scores another model on the same cases. Its per-case scores go to their own `….model-<name>` results directory.
+`evals/` scores rules (body, selector, criteria) and request shapes against a hand-labeled corpus, so changes can be measured instead of guessed. Its item labeling, file scores, metrics, and intervals are `src/score.ts`, the same code the package's score script reports with. The evals ask the decision model the CLI would, configured by the same environment variables: Clef by default, so `LINT_ANYTHING_ENDPOINT=… LINT_ANYTHING_MODEL=… bun evals/run.ts` scores another model on the same cases. Its per-case scores go to their own `….model-<name>` results directory.
 
 ```sh
 bun evals/validate.ts                      # check the corpus, print label counts per rule and origin

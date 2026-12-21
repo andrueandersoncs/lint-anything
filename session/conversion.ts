@@ -45,6 +45,7 @@ function hierarchy(source: Instruction, practice: Practice) {
   const id = practice.id ?? ("proposal" in source.source ? source.source.proposal : "practice-"+hash(JSON.stringify([source.source,body])))
   const path: Condition[] = practice.path ? [...practice.path] : [
     ...(source.domain.startsWith("Skill ") ? [{match:"The user is asking for help covered by this skill. "+source.domain}] : []),
+    ...(source.domain.startsWith("Reference ") ? [{match:"The task concerns the procedure described in "+source.domain+"."}] : []),
     ...source.sections.map(title=>({match:"The task concerns "+title+"."}))
   ]
   if (source.domain.startsWith("Project directory ") && source.domain !== "Project directory .")

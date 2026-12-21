@@ -1,9 +1,17 @@
 // Reproduce the exact eight-node graph evaluated before the new branches.
 // Keep fail-closed checks on missing IDs and changed decision inputs.
 import { loadRules, parseRule, serialize } from "../../../../session/rules.ts"
+// Preserve the forty-node peer panel measured before static retirement.
+export async function beforeRetirement() {
+  const graph=(await loadRules()).filter(r=>!r.id.startsWith("dev-") && !r.id.startsWith("la-"))
+  if(graph.length!==40) throw Error("Expected the practice panel")
+  const file=".lint-anything/session/rule-false-positive.md"
+  const original=(await Bun.$`git show ${"d3040d602756d08b9a067753de4f1f502427572e:"+file}`.quiet()).text()
+  return graph.map(r=>r.id==="rule-false-positive"?parseRule(r.id,original):r)
+}
 // Frozen matching question used by all studies through the diagnosis panel.
 async function beforeOptimizationEdit(){
-  return (await loadRules()).map(rule=>rule.id==="rule-optimization" ?
+  return (await beforeRetirement()).map(rule=>rule.id==="rule-optimization" ?
     {...rule,match:"The user wants a new or improved lint-anything check for project files or data. Exclude false alarm corrections, consolidation of existing rules and checks of agent behavior."} : rule)
 }
 export async function baseline(current=false){

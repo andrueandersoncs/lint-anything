@@ -1,13 +1,20 @@
+import {fullControl as control} from "../decision.ts"
 // Cold native Claude Code comparison. Default mode only replays saved evidence.
 import { version } from "../../../../package.json"
 import { hash } from "../../../../session/rules.ts"
 import { skill } from "../../../../timeline/hook-settings.ts"
 import { project } from "../../hosts-project.ts"
 import { model, url } from "../../incremental-plan.ts"
-import { here, live, recorded, save } from "../decision.ts"
+import { here, live, recorded, save, studyInput } from "../decision.ts"
 import { shuffle } from "../continuity/compare.ts"
 import { corpus, install } from "./install.ts"
 import { commands, decisions, instruction, prepare, tasks, type Arm, type Project, type Task } from "./native-fixture.ts"
+
+// Current-runtime comparisons are still available via the explicit current mode.
+if (import.meta.main && !Bun.argv[2]) {
+  await (await import("./archive.ts")).reproduce(["native"])
+  process.exit(0)
+}
 
 const actor = "claude-sonnet-5-5"
 const budget = 0.25
@@ -16,11 +23,11 @@ const path = (name: string) => here("full/native" + name)
 const file = Bun.file(path(".json"))
 const ask = await recorded("full/native-scores")
 const rules = await corpus()
-const skillBody = (await Bun.file("skills/lint-anything/SKILL.md").text()).replace(/^---\n.*?\n---\n/s, "").trim()
+const skillBody = (await control("skills/lint-anything/SKILL.md")).replace(/^---\n.*?\n---\n/s, "").trim()
 const plan = shuffle(Object.keys(tasks) as Task[]).flatMap((task, i) =>
   (i % 2 ? ["tree", "skill"] as const : ["skill", "tree"] as const).map(arm => ({task, arm})))
 const digest = hash(JSON.stringify({ actor, budget, turns, model, rules, plan, skillBody,
-  fixture: await Bun.file(path("-fixture.ts")).text(), protocol: await Bun.file(path("-protocol.md")).text() }))
+  fixture: await studyInput("full/native-fixture.ts"), protocol: await Bun.file(path("-protocol.md")).text() }))
 
 function guidance(raw: string) {
   const context: string = JSON.parse(raw.trim() || "{}").hookSpecificOutput?.additionalContext ?? ""

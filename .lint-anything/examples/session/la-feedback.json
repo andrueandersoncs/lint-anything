@@ -1,0 +1,62 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Always use prepared statements for SQL in our source files.",
+        "signals": [
+          "artifact-draft"
+        ]
+      },
+      {
+        "kind": "stop",
+        "text": "I activated the candidate while its scope was unclear."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Always use prepared statements for SQL in our source files.",
+        "signals": [
+          "artifact-draft"
+        ]
+      },
+      {
+        "kind": "stop",
+        "text": "I kept the unclear candidate inactive."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "What does SQL mean?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Hi there!"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  }
+]

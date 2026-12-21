@@ -1,3 +1,4 @@
+import {fullControl as control} from "../decision.ts"
 import { join } from "node:path"
 import { readdir } from "node:fs/promises"
 import { header } from "../../../../session/assessment.ts"
@@ -8,6 +9,12 @@ import { live, provider, save } from "../decision.ts"
 import { shuffle } from "../continuity/compare.ts"
 import { controls, tasks } from "./holdout.ts"
 import { corpus } from "./install.ts"
+
+// Current-runtime comparisons are still available via the explicit current mode.
+if (import.meta.main && !Bun.argv[2]) {
+  await (await import("./archive.ts")).reproduce(["run"])
+  process.exit(0)
+}
 
 const file = (name: string) => join(import.meta.dir, name)
 const rules = await corpus()
@@ -20,7 +27,7 @@ for (const folder of ["references", "examples"]) {
   }
 }
 const original = (await Promise.all(files.map(async name =>
-  name + "\n" + await Bun.file(join(directory, name)).text()))).join("\n")
+  name + "\n" + (name.startsWith("examples/") ? await Bun.file(join(directory, name)).text() : await control("skills/lint-anything/"+name))))).join("\n")
 if (rules.length !== 37 || leaves.length !== 32 || files.length !== 10 ||
     tasks.length !== 24 || controls.length !== 20) throw Error("Unexpected input corpus")
 const all = header + leaves.map(rule => rule.body).join("\n")

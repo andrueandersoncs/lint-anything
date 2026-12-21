@@ -8,7 +8,7 @@ const grades:{number:number,points:number[],reason:string}[]=await read("grades"
 const blind=await read("blind")
 const usage:{tokens:number,requests:number}[]=Object.values(await read("routing"))
 if (rows.length!==tasks.length*2 || rows.length!==grades.length || rows.length!==blind.length) throw Error("Size")
-const sections=(await Bun.file(import.meta.dir+"/static/SKILL.md").text()).split(/(?=^## )/m).slice(1).map(s=>s.trim())
+const sections=(await Bun.file(import.meta.dir+"/static/control.md").text()).split(/(?=^## )/m).slice(1).map(s=>s.trim())
 const common=rows.find(r=>r.arm==="skill")!.systemCharacters-header.length-sections.join("\n").length
 for(const arm of ["skill","tree"]){
   let points=0, complete=0, missing=0, extra=0, failures=0, chars=0, usd=0

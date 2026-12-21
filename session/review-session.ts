@@ -367,7 +367,7 @@ async function readRequest() {
   } catch {
     if (input?.action === "record")
       throw new Error("Invalid record. Check id, session, source, principle, scope and examples. Use prompt, request, result or stop (final reply) and one expect label per event. Retry with the same lead in this turn.")
-    throw new Error("Check the action and fields in references/session.md. This request consumed no source.")
+    throw new Error("Check the action and fields in node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/references/session.md. This request consumed no source.")
   }
 }
 

@@ -2,7 +2,7 @@
 
 ## Testing and tuning a rule
 
-For ordinary file corrections, start with [automatic rule optimization](../SKILL.md#automatic-rule-optimization). Use this guide for a rule with existing labels, a broader measurement, or a selector that needs real project context. Apply the same bounded revision loop. For a new rule, keep the Markdown outside the rules directory and pass its path as the second argument to `score.js` throughout. The helper scores the draft alone when no active rule exists.
+For ordinary file corrections, start with [automatic rule optimization](../../../README.md#how-the-agent-verifies-a-rule). Use this guide for a rule with existing labels, a broader measurement, or a selector that needs real project context. Apply the same bounded revision loop. For a new rule, keep the Markdown outside the rules directory and pass its path as the second argument to `score.js` throughout. The helper scores the draft alone when no active rule exists.
 
 Tune against labeled code, not against findings you happen to see. A rule tuned until it fits the cases you looked at gets worse on the ones you didn't: on the evals, one rule's selector improved on the tuning half and lost 0.06 AUROC on the held-out half.
 

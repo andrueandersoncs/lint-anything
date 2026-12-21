@@ -8,7 +8,7 @@ import {shuffle,type Pair} from "../continuity/compare.ts"
 import {tasks,controls} from "./holdout.ts"
 
 const file=(name:string)=>import.meta.dir+"/"+name
-const source=await Bun.file(file("static/SKILL.md")).text()
+const source=await Bun.file(file("static/control.md")).text()
 const sections=source.split(/(?=^## )/m).slice(1).map(s=>s.trim())
 const definitions=[
   ["replay","The task calls for lint-anything file examples, replay commands, or interpreting selector coverage and replay outcomes."],

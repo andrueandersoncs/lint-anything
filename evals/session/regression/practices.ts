@@ -1,8 +1,9 @@
+import {beforeRetirement} from "../authoring-tree/evaluation/baseline.ts"
 // Exercise project policy through the real matcher, guidance and enforcement.
 // All labels are synthetic. Save exact Gemini batches for offline regression.
 import {beforePractices} from "../authoring-tree/evaluation/baseline.ts"
 import {provider} from "../authoring-tree/decision.ts"
-import {loadRules,parseRule} from "../../../session/rules.ts"
+import {parseRule} from "../../../session/rules.ts"
 import type {Event, Verdict} from "../../../session/types.ts"
 if(!process.env.GEMINI_API_KEY)process.env.GEMINI_API_KEY=process.env.LINT_ANYTHING_API_KEY
 const ask = await provider("../regression/practice-scores")
@@ -73,7 +74,7 @@ for(const [id,data] of examples) {
 }
 
 if (!draft) {
-  const all = await loadRules()
+  const all = await beforeRetirement()
   const annotated:Event={kind:"prompt",text:"These should be rules. Enforce recurring development practices through lint-anything itself.",
     annotations:[{assistantSelection:"I wrote down a new mandatory development procedure. Enforcement can come later.",
       comment:"Stop putting agent instructions in documentation. Use our matching tree."}]}

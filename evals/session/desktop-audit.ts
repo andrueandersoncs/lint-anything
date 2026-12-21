@@ -42,6 +42,6 @@ if (await Bun.file(file).exists()) {
   }
   db.close()
 }
-console.log(JSON.stringify({host, handlers, linked:await lstat(join(cwd,skill)).then(s=>s.isSymbolicLink(),()=>false),
+console.log(JSON.stringify({host, handlers, rulesInstalled:await check(".lint-anything/session/la-dashboard.md").exists(), linked:await lstat(join(cwd,skill)).then(s=>s.isSymbolicLink(),()=>false),
   installed:config.lastModified, receiptMatches:await receipt.exists() && (await receipt.text()).trim()===wanted,
   receiptTime:receipt.lastModified,traces}))

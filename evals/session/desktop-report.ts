@@ -8,7 +8,8 @@ const hosts = new Map([
 for (const r of rows) {
   const host = hosts.get(r.host)
   if (!host) throw Error("Unknown desktop")
-  const installed = r.handlers === host.count && r.linked
+  // Old audits predate rule installation and recorded the package link.
+  const installed = r.handlers === host.count && ("rulesInstalled" in r ? r.rulesInstalled && !r.linked : r.linked)
   const steps = r.trace?.sequence ?? []
   const paired = steps.length===8 && steps[0]?.[0]==="prompt" &&
     [1,3,5].every(i=>steps[i]?.[0]==="request" && steps[i+1]?.[0]==="result" &&

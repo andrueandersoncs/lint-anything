@@ -69,3 +69,13 @@ export async function provider(name:string, host:import("../../../session/types.
     return rows
   }
 }
+
+// Bind historical input digests to the source used when the study ran.
+// Live comparisons always fingerprint the fixture code they execute.
+export async function studyInput(path:string, revision="d3040d602756d08b9a067753de4f1f502427572e") {
+  if (live) return Bun.file(here(path)).text()
+  return (await Bun.$`git -C ${import.meta.dir} show ${revision+":evals/session/authoring-tree/"+path}`.quiet()).text()
+}
+export async function fullControl(path:string) {
+  return (await Bun.$`git -C ${import.meta.dir} show ${"aa4e8dfc384b0692b343070996ce7265154689a9:"+path}`.quiet()).text()
+}

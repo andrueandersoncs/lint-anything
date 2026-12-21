@@ -1,6 +1,7 @@
+import {original as control} from "../../conversion/sources.ts"
 // One disposable project per turn. Both arms run the identical artifact
 // helpers against four deterministic judgments. Only routing uses Gemini.
-import { readdir, rm, symlink } from "node:fs/promises"
+import { mkdir, readdir, rm, symlink } from "node:fs/promises"
 import { join } from "node:path"
 import { configs, pkg, type project } from "../../hosts-project.ts"
 import { parseRule, validate } from "../../../../session/rules.ts"
@@ -121,8 +122,13 @@ export async function prepare(p: Project, arm: Arm, task: Task, install: (root: 
     const residual = [...new Bun.Glob("**/*").scanSync({ cwd: p.cwd, dot: true, followSymlinks: true })]
       .filter(name => /(^|\/)(SKILL\.md|references\/|\.agents\/|\.claude\/skills\/)/i.test(name))
     if (!rules.length || residual.length) throw Error("Unisolated fixture")
-  } else if (await Bun.file(path(linked + "/SKILL.md")).text() !== await Bun.file("skills/lint-anything/SKILL.md").text())
-    throw Error("Missing or stale packaged skill")
+  } else {
+    await Bun.write(path(skill+"/SKILL.md"),await control("skills/lint-anything/SKILL.md"))
+    for(const name of await readdir(path(skill+"/references")))
+      await Bun.write(path(skill+"/references/"+name),await control("skills/lint-anything/references/"+name))
+    await mkdir(path(".claude/skills"),{recursive:true})
+    await symlink("../../"+skill,path(linked))
+  }
   for (const [name, text] of Object.entries(fixtures)) await Bun.write(path(name), text)
   await symlink(process.execPath, join(p.env.BUN_INSTALL, "bin/bunx"))
 

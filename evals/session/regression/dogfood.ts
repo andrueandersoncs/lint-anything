@@ -28,6 +28,13 @@ try {
   }
   await Bun.$`bun --no-env-file build timeline/trace-replay.ts --target=bun --minify --outfile ${root}/trace-replay.js`.quiet()
   const viewer = join(skill,"../..")
+  for (const path of [join(skill,"SKILL.md"),".agents/skills/lint-anything/SKILL.md"])
+    if(await Bun.file(path).exists())issues.push("Retired skill installed "+path)
+  const {files}=await import("../../../package.json")
+  for (const path of files.filter(name=>name.startsWith(".lint-anything/")).concat("setup.js")) {
+    const installed=Bun.file(join(viewer,path))
+    if (!await installed.exists() || !Bun.deepEquals(await Bun.file(path).bytes(),await installed.bytes())) stale.push(path)
+  }
   for (const path of ["dist/trace-replay.js", ...new Bun.Glob("timeline/*.{ts,js,css,html}").scanSync(".")]) {
     const built=Bun.file(path==="dist/trace-replay.js" ? join(root,"trace-replay.js") : path)
     const installed=Bun.file(join(viewer,path))

@@ -1,3 +1,4 @@
+import {fullControl as control} from "../decision.ts"
 // Separate fresh protocol after the denials in native.json. Keep the first
 // runner and its measurements independently reproducible.
 import { version } from "../../../../package.json"
@@ -5,21 +6,27 @@ import { hash } from "../../../../session/rules.ts"
 import { skill } from "../../../../timeline/hook-settings.ts"
 import { project } from "../../hosts-project.ts"
 import { model, url } from "../../incremental-plan.ts"
-import { here, live, recorded, save } from "../decision.ts"
+import { here, live, recorded, save, studyInput } from "../decision.ts"
 import { shuffle } from "../continuity/compare.ts"
 import { corpus } from "./install.ts"
 import type { Arm } from "./native-fixture.ts"
 import { fixture, instruction, judge, variants, type Variant } from "./native-variants.ts"
 
+// Current-runtime comparisons are still available via the explicit current mode.
+if (import.meta.main && !Bun.argv[2]) {
+  await (await import("./archive.ts")).reproduce(["native-followup"])
+  process.exit(0)
+}
+
 const actor = "claude-sonnet-5-5", budget = .30
 const ask = await recorded("full/native-followup-scores")
 const rules = await corpus()
-const skillBody = (await Bun.file("skills/lint-anything/SKILL.md").text()).replace(/^---\n.*?\n---\n/s, "").trim()
+const skillBody = (await control("skills/lint-anything/SKILL.md")).replace(/^---\n.*?\n---\n/s, "").trim()
 const file = Bun.file(here("full/native-followup.json"))
 const plan = shuffle(Object.keys(variants) as Variant[]).flatMap((task,i) =>
   (i%2 ? ["skill","tree"] as const : ["tree","skill"] as const).map(arm => ({task,arm})))
 const digest = hash(JSON.stringify({ rules, skillBody, actor, model, plan, version, inputs: await Promise.all(
-  ["-fixture.ts", "-variants.ts", "-followup.ts", "-followup-protocol.md"].map(f => Bun.file(here("full/native"+f)).text())) }))
+  ["-fixture.ts", "-variants.ts", "-followup.ts", "-followup-protocol.md"].map(f => studyInput("full/native"+f,"7937b757d8db449c13d9ee7a648a4d44a2b7f912"))) }))
 
 function guidance(raw: string) {
   const context: string = JSON.parse(raw.trim() || "{}").hookSpecificOutput?.additionalContext ?? ""

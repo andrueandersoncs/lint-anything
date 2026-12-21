@@ -10,7 +10,7 @@ import { endpointTarget, planRequests } from "../../../../src/decision-model.ts"
 import { project } from "../../hosts-project.ts"
 import { model, url } from "../../incremental-plan.ts"
 import { shuffle } from "../continuity/compare.ts"
-import { here, live, recorded, save } from "../decision.ts"
+import { here, live, recorded, save, studyInput } from "../decision.ts"
 import type { Arm } from "../full/native-fixture.ts"
 import { corpus, install } from "./install.ts"
 import { cases, expected, fixture, judge, operation, safeEvent, type Task } from "./native-fixture.ts"
@@ -21,13 +21,13 @@ const ask = await recorded("recursive/native-scores")
 const rules = await corpus()
 const schedule = shuffle(Object.keys(cases) as Task[]).flatMap((task,i) =>
   (i%2 ? ["skill","tree"] as const : ["tree","skill"] as const).map(arm => ({task,arm})))
-const inputs = await Promise.all([".ts","-protocol.md","-fixture.ts","-observe.ts"].map(s => Bun.file(path(s)).text()))
+const inputs = await Promise.all([".ts","-protocol.md","-fixture.ts","-observe.ts"].map(s => studyInput("recursive/native"+s,"5c53bdb2c918a278ec0cd18aaaaeedd16baaa73b")))
 const file = Bun.file(path(".json"))
 type Row = Awaited<ReturnType<typeof launch>> & { items:number[], batches:string[], target:string }
 type Report = { digest:string, version:string, host:string, actor:string, model:string, bun:string, rows:Row[] }
 const saved:Report|undefined = await file.exists() ? await file.json() : undefined
 const digest = hash(JSON.stringify({ version, actor, model, rules, schedule,
-  skill:hash(skillBody), inputs, base:await Bun.file(here("full/native-fixture.ts")).text() }))
+  skill:hash(skillBody), inputs, base:await studyInput("full/native-fixture.ts") }))
 const report:Report = saved ?? {digest,version,host:"",actor,model,bun:Bun.version,rows:[]}
 if (report.digest !== digest || report.version !== version || report.actor !== actor || report.model !== model)
   throw Error("Different study inputs")

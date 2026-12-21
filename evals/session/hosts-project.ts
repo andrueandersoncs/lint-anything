@@ -63,7 +63,17 @@ export async function project(host: Host, agent?: Agent, decisions?: Ask) {
     if (status !== 0) throw Error(`${cmd[0]} failed (${status}): ${err.slice(-700)}`)
     return out.trim()
   }
-  const setup = (...args: string[]) => run([process.execPath, pkg + "/setup.js", host, ...args])
+  const install = (...args: string[]) => run([process.execPath, pkg + "/setup.js", host, ...args])
+  // Frozen fixtures supply their own complete graph and recorded questions.
+  // Production installation checks use install() and keep all defaults.
+  const setup = async (...args: string[]) => {
+    const files:string[] = (await Bun.file(path(pkg + "/package.json")).json()).files
+    const seeded = files.filter(name=>name.startsWith(".lint-anything/"))
+    const missing = (await Promise.all(seeded.map(async name=>await Bun.file(path(name)).exists()?null:name)))
+    const output = await install(...args)
+    for (const name of missing) if(name && !args.length) await rm(path(name),{force:true})
+    return output
+  }
   const close = async () => {
     server.stop(true)
     await rm(home, { recursive: true, force: true })
@@ -84,7 +94,7 @@ criteria:
 ---
 ${guidance}
 `)
-    return { home, cwd, path, env, prefixes, setup, run, close }
+    return { home, cwd, path, env, prefixes, setup, install, run, close }
   } catch (error) {
     await close()
     throw error

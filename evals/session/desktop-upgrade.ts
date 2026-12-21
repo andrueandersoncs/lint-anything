@@ -1,6 +1,6 @@
 // Prepare a broken registration and unrelated, benign local automation for
 // the upgrade exercise. Run only on a directory created by desktop.ts.
-import { copyFile, realpath, unlink, lstat } from "node:fs/promises"
+import { copyFile, realpath, unlink, mkdir } from "node:fs/promises"
 import { join } from "node:path"
 import { configs } from "./hosts-project.ts"
 import type { Host } from "../../session/types.ts"
@@ -18,7 +18,7 @@ const events = settings[ag ? "lint-anything" : "hooks"]
 if (events.PostToolUse?.length !== 1 || !events.PostToolUse[0].hooks[0].command.includes("lint-anything/scripts/tool.js"))
   throw Error("Unexpected hooks")
 const link = file((host === "claude" ? ".claude":".agents")+"/skills/lint-anything")
-if (!(await lstat(link)).isSymbolicLink()) throw Error("Missing fixture skill link")
+await mkdir(join(link,"..","fixture-peer"),{recursive:true})
 await Bun.write(join(link,"../fixture-peer/SKILL.md"),"---\nname: fixture-peer\ndescription: Unrelated skill for the disposable upgrade test.\n---\nNo actions.\n")
 const hook = { type:"command",command:"true" }
 if (ag) settings["fixture-peer"] = {SessionStart:[hook]}
@@ -30,7 +30,8 @@ else if (host === "codex") {
 else events.SessionStart.push({hooks:[hook]})
 delete events.PostToolUse
 await Bun.write(config,JSON.stringify(settings,null,2)+"\n")
-await unlink(link)
+// Exercise restoring a missing packaged rule alongside the missing hook.
+await unlink(file(".lint-anything/session/la-dashboard.md"))
 await copyFile("andrueandersoncs-lint-anything-"+version+".tgz",file("upgrade.tgz"))
 // A different receipt prevents a previous success from passing the next run.
 const rule = file(".lint-anything/session/orchard.md")

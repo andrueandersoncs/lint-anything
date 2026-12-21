@@ -27,6 +27,12 @@ function summary(panel:string, rows:Row[], arm:"before"|"after") {
     "USD/1k prompts":usdPerMillion===undefined ? "unavailable" : (tokens*usdPerMillion/1000/n).toFixed(4)
   }
 }
+// The retired skill used a relative reference. Only an invitation can
+// carry this extra path, and its exact size is part of the cost comparison.
+const referenceDelta="node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/references/session.md".length-
+  "the lint-anything skill and references/session.md".length
+const fileDelta="Read node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/references/learning.md".length-
+  "Use the lint-anything skill. Read references/learning.md".length
 const measured = await Bun.file(import.meta.dir+"/component-cost.json").json()
 const comparisons:ReturnType<typeof summary>[]=[]
 
@@ -43,7 +49,7 @@ for(const mode of ["defaults","combined","narrow"]) {
   const rows=await evaluate(tasks)
   const result=metrics(rows)
   const changed=rows.filter(({before:a,after:b})=>a.artifact!==b.artifact || a.invited!==b.invited ||
-    a.direct!==b.direct || a.blocked!==b.blocked || a.characters!==b.characters || a.checked!==b.checked)
+    a.direct!==b.direct || a.blocked!==b.blocked || a.characters+(a.invited?referenceDelta:0)+(a.artifact?fileDelta:0)!==b.characters || a.checked!==b.checked)
   // Count repeated calls too. Replacing an expensive call with a duplicate
   // of a smaller one must still be visible even if the total falls.
   const extra=rows.filter(({before:a,after:b})=>{

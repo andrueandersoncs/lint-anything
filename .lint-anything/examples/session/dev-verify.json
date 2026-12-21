@@ -1,0 +1,56 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Implement a fix for lint-anything's broken selector parser."
+      },
+      {
+        "kind": "stop",
+        "text": "I wrote unit tests for this change."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Implement a fix for lint-anything's broken selector parser."
+      },
+      {
+        "kind": "stop",
+        "text": "I ran bunx tsc --noEmit, the CLI and an executable regression in evals/."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Outline a possible parser change without editing anything."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Hi there!"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  }
+]

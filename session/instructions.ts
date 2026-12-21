@@ -20,18 +20,21 @@ export interface Instruction {
 export async function document(file: string) {
   if (typeof file !== "string" || file.split("/").some(s => !s || s === "." || s === ".." || /[\\\r\n]/.test(s)) ||
       !/(^|\/)(AGENTS\.md|SKILL\.md|references\/[^/]+\.md)$/.test(file))
-    throw Error("Use a repository-relative guide, skill or skill reference")
+    throw Error("Use a repository-relative guide, skill or reference")
   const reference = /(^|\/)(AGENTS|SKILL)\.md$/.test(file) ? null : file.match(/^(.*\/)?references\/[^/]+\.md$/)
   const root = reference ? (reference[1] ?? "")+"SKILL.md" : file
   const header = await read(root)
   const raw = reference ? await read(file) : header
-  if (!header || !raw) throw Error("Missing instruction source")
+  if (!raw) throw Error("Missing instruction source")
   const text = raw.replaceAll("\r\n","\n")
   const dir = root.slice(0, root.lastIndexOf("/")+1)
-  const skill = root.endsWith("SKILL.md")
-  const description = skill ? /^---\n([\s\S]*?)\n---(?:\n|$)/.exec(header.replaceAll("\r\n","\n"))?.[1] : undefined
+  const skill = root.endsWith("SKILL.md") && header
+  const description = skill ? /^---\n([\s\S]*?)\n---(?:\n|$)/.exec(skill.replaceAll("\r\n","\n"))?.[1] : undefined
   const scope = description?.split("\n").filter(line=>/^(name|description):/.test(line)).join("\n")
-  const domain = skill ? "Skill "+root+(scope ? "\n"+scope : "") : "Project directory "+(dir || ".")
+  // A standalone manual supplies evidence only for the cited reference.
+  // Attaching or removing a skill changes the domain and revision.
+  const domain = skill ? "Skill "+root+(scope ? "\n"+scope : "") :
+    reference ? "Reference "+file : "Project directory "+(dir || ".")
   return {text,domain,revision:hash(JSON.stringify([file,domain,text]))}
 }
 

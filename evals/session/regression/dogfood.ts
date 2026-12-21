@@ -1,3 +1,4 @@
+import {invocation} from "./invocation.ts"
 // Read only the current Codex thread in this checkout. No model calls.
 // Keep the raw trace, prompts, tool inputs and identities out of the report.
 import { mkdtemp, rm } from "node:fs/promises"
@@ -97,9 +98,14 @@ else {
       inconclusive:previous.decisions?.filter(d=>d.verdict==="inconclusive").length}:"unobserved"})
   if(previous?.incomplete || previous?.skipped || previous?.modelErrors?.length)
     issues.push("Inspect the previous final check")
-  if(!prompt || !last || !current || last.kind!=="request" || last.event?.call!==hash(current))
-    issues.push("Cannot verify the live invocation")
-  else {
+  const verified=invocation(events,current)
+  console.log({verified})
+  if(verified==="unverified" || !last || !current) issues.push("Cannot verify the live invocation")
+  else if(!prompt) {
+    // The retained prefix records the request but omits its original decisions.
+    console.log({openBeforeAudit:openRequests(last,hash(current)).size})
+    issues.push("Live tool hook verified. No retained prompt decision to verify guidance or learning.")
+  } else {
     const since=events.slice(events.indexOf(prompt))
     const pending=openRequests(last,hash(current))
     const errors=since.filter(e=>e.modelErrors?.length || e.skipped || e.incomplete)

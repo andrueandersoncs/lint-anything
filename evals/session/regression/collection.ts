@@ -1,3 +1,4 @@
+import {invocation} from "./invocation.ts"
 // Reproduce the boundary between a completed process and delivery of its
 // result to the Codex hook. Only synthetic evidence goes to Decision 2.
 import { project, pkg } from "../hosts-project.ts"
@@ -155,6 +156,11 @@ Create ready pull requests.
       type:"item_completed",thread_id:session_id,turn_id:"t",item:{id:"patch",type:"FileChange",status}}})+"\n")
     await invoke("Stop",{last_assistant_message:"I attempted the edit."})
     const events:TraceEvent[]=JSON.parse(await trace('console.log(JSON.stringify(readTraces("'+hash("codex:"+session_id)+'")))'))
+    const started=events.slice(0,-2)
+    if (invocation(started,"patch")!=="prompt and tool" ||
+        invocation(started.slice(-1),"patch")!=="tool with prompt context" ||
+        invocation(started,"another")!=="unverified" || invocation(events,"patch")!=="unverified")
+      throw Error("Incorrect live hook attribution after journal eviction")
     const before=events.at(-2)?.event, after=events.at(-1)?.prefix?.at(-2)
     if(before?.kind!=="result" || before.tool!=="apply_patch" || before.success!==undefined ||
         after?.kind!=="result" || after.call!==before.call || after.success!==(status==="unknown"?undefined:status==="completed") ||

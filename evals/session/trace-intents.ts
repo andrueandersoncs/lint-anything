@@ -301,16 +301,36 @@ try {
   const view = await api<{turns:ReturnType<typeof readingView>}>(undefined,"/traces?reader=1&session="+end.session)
   const [first, second] = view.turns
   check(view.turns.length===2 && first?.ids.length===4 && first.replies.length===1 && second?.replies.length===1 &&
-    first.tree?.count===0 && second.tree?.count===1 && second.tree.nodes.find(n=>n.id==="ready")?.applicable &&
+    first.tree?.count===2 && second.tree?.count===3 && second.tree.nodes.find(n=>n.id==="ready")?.applicable &&
     !JSON.stringify(view).includes('"steps":') && history[5]?.event?.text===reply,
-    "Reader lost a turn, counted routing conditions, or changed the original message")
+    "Reader lost a turn, miscounted matches, or changed the original message")
+  const reported = second.tree.nodes.find(n=>n.id==="ready")
+  check(reported?.match===ready.match && reported.instruction===ready.body && reported.violation===ready.criteria.true &&
+    second.tree.nodes.find(n=>n.id==="edit")?.match==="Editing a file" &&
+    second.tree.nodes.every(n=>!("isRule" in n)), "Reader split cases by type or omitted instructions")
+  const middle = {...ready,parents:["edit"],enforce:{event:"stop" as const}}
+  const combinedEvent:TraceEvent = {...history[0]!,rules:[
+    {id:"edit",match:"Editing a file",body:""},middle,
+    {id:"child",match:"",parents:["ready"],project:"items",body:""}
+  ], graph:[
+    {id:"edit",source:"asked",applicable:true},{id:"ready",source:"asked",applicable:true},
+    {id:"child",source:"inherited",applicable:true}
+  ],sent:["ready"],guidance:ready.body.length,reply:{guidance:ready.body},
+    steps:[{kind:"host",at:0,output:{guidance:ready.body}}]}
+  const combined = readingView([combinedEvent],()=>"Final response")[0]!.tree!
+  check(combined.count===3 && combined.nodes[1]?.sent && combined.nodes[1].enforce==="Final response" &&
+    combined.nodes[2]?.match==="Any parent matches" && combined.nodes[2].project==="items" &&
+    branches(combined.nodes).get("ready")[0].node.id==="child", "Guidance or child missing on an intermediate case")
+  check(!readingView([{...combinedEvent,steps:[]}])[0]!.tree!.nodes[1]?.sent,
+    "Prepared guidance was shown as sent without a host response")
   const prose = JSON.stringify(second.replies[0]?.text)
   if (typeof Bun.markdown?.react==="function") check(["h3","strong","em","li","pre","code","table","blockquote","a"].every(tag=>
     prose.includes('"type":"'+tag+'"')) && !prose.includes('"type":"script"'), "Reader lost Markdown or parsed embedded HTML")
   else check(second.replies[0]?.text===reply,"Lost plain text on older Bun")
   const tree = branches(second.tree.nodes)
   check(tree.get("edit")?.some(({node,others}:any)=>node.id==="route" && others[0]?.id==="answer") &&
-    !tree.has("answer") && outcome(second.tree.nodes.find(n=>n.id==="one"))==="Conflict",
+    !tree.has("answer") && tree.get(undefined).find((item:any)=>item.node.id==="answer").shared[0]?.id==="route" &&
+    outcome(second.tree.nodes.find(n=>n.id==="one"))==="Conflict",
     "Shared child duplicated, hidden behind an unmatched parent or conflict misreported")
   const paths = branches([
     {id:"quiet",applicable:false}, {id:"maybe"}, {id:"route",parents:["quiet","maybe"]},

@@ -1,5 +1,5 @@
 import { el, icon } from "./dom.js"
-import { button, count, muted } from "./trace-dom.js"
+import { button, muted } from "./trace-dom.js"
 
 // Only construct known elements. No HTML parsing, resource loading or
 // forwarding arbitrary attributes from conversation content.
@@ -40,6 +40,7 @@ export function outcome(node) {
 export function branches(nodes) {
   const index = new Map(nodes.map(n => [n.id, n]))
   const children = new Map()
+  const shared = new Map(nodes.map(n => [n, []]))
   const priority = n => n.applicable === true ? 2 : n.applicable == null ? 1 : 0
   const parents = new Map()
   for (const n of nodes) {
@@ -55,17 +56,27 @@ export function branches(nodes) {
   }
   for (const n of nodes.slice().sort((a,b) => Number(visible.has(b)) - Number(visible.has(a)))) {
     const [parent, ...others] = parents.get(n)
+    for (const other of others) shared.get(other).push(n)
     const id = parent?.id
     if (!children.has(id)) children.set(id, [])
-    children.get(id).push({node:n, others, expanded:visible.has(n)})
+    children.get(id).push({node:n, others, shared:shared.get(n), expanded:visible.has(n)})
   }
   return children
 }
 
-function name(n) {
-  if (n.id === "@project") return "Project work"
-  if (!n.isRule && n.match) return n.match
-  return n.project || n.id
+// All cases have the same presentation. A node can provide guidance and
+// lead to more checks, even when it sits in the middle of a path.
+function consequences(n, others, shared) {
+  const description = el("dl", "read-definition")
+  const add = (label, text) => description.append(el("dt", "", label), el("dd", "", text))
+  if (n.requires) add("Also requires", n.requires)
+  if (n.instruction) add(n.sent ? "Guidance sent" : "Guidance", n.instruction)
+  if (n.project) add("File check at turn end", n.project)
+  if (n.enforce) add("When to check", n.enforce)
+  if (n.violation) add("What counts as a violation", n.violation)
+  for (const other of others) add("Also under", other.match)
+  for (const child of shared) add("Shared child", child.match)
+  return description
 }
 
 function ruleTree(tree) {
@@ -73,31 +84,24 @@ function ruleTree(tree) {
   const groups = branches(tree.nodes)
   function branch(parent) {
     const list = el("ul", "read-branches")
-    for (const {node:n, others, expanded} of groups.get(parent)) {
-      const matched = n.applicable === true
-      const label = name(n)
-      const desc = el("div", "read-definition")
-      if (n.match && n.match !== label) desc.append(el("p", "", n.match))
-      if (n.instruction) desc.append(el("p", "", n.instruction))
-      if (others.length) desc.append(muted("Also under " + others.map(name).join(", ")))
-      const kids = groups.has(n.id)
-      const title = el("span", "read-name", label)
-      const state = matched ? n.isRule ? "✓ Matched" : "✓ Met" : outcome(n)
-      const expandable = kids || desc.childElementCount || label !== n.id
+    for (const {node, others, shared, expanded} of groups.get(parent)) {
+      const matched = node.applicable === true
+      const desc = consequences(node, others, shared)
+      const kids = groups.has(node.id)
+      const expandable = kids || desc.childElementCount > 0
       const line = el(expandable ? "summary" : "div", "read-node",
-        expandable ? icon("right") : "", title, el("span", "read-state", state))
+        expandable ? icon("right") : "", el("span", "read-name", node.match),
+        el("span", "read-state", matched ? "✓ Matched" : outcome(node)))
       if (matched) line.classList.add("read-match")
-      if (label !== n.id) title.title = n.id
-      if (n.isRule) title.classList.add("read-rule")
-      else title.prepend(el("small", "", "Condition"))
-      if (expandable) {
-        const detail = el("details", "", line)
-        if (label !== n.id && !kids && !n.isRule) desc.append(muted(n.id))
-        if (desc.childElementCount) detail.append(desc)
-        if (kids) detail.append(branch(n.id))
-        detail.open = expanded && kids
-        list.append(el("li", "", detail))
-      } else list.append(el("li", "", line))
+      if (!expandable) {
+        list.append(el("li", "", line))
+        continue
+      }
+      const detail = el("details", "", line)
+      if (desc.childElementCount) detail.append(desc)
+      if (kids) detail.append(branch(node.id))
+      detail.open = expanded
+      list.append(el("li", "", detail))
     }
     return list
   }
@@ -124,7 +128,7 @@ export function reader(turns, focus, select) {
     active?.removeAttribute("aria-current")
     active = article
     active.setAttribute("aria-current", "true")
-    heading.replaceChildren("Rules · " + label, turn.tree ? el("span", "", count(turn.tree.count, "rule") + " matched") : "")
+    heading.replaceChildren("Rules · " + label, turn.tree ? el("span", "", turn.tree.count + (turn.tree.count === 1 ? " match" : " matches")) : "")
     pane.replaceChildren(heading, ruleTree(turn.tree))
     pane.scrollTop = 0
     position()

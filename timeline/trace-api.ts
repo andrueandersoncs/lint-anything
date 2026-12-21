@@ -23,7 +23,10 @@ export async function traces(req: Request) {
       const session = params.get("session")
       if (session !== null) {
         const events = readTraces(session)
-        if (params.get("reader") === "1") return json({turns:readingView(events)})
+        if (params.get("reader") === "1") {
+          const replay = await engine().catch(() => undefined)
+          return json({turns:readingView(events, replay?.guardPreview)})
+        }
         for (const e of events) e.steps = e.steps.filter(s => s.kind !== "assessment")
         return json({events})
       }

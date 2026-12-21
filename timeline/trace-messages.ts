@@ -1,4 +1,5 @@
-import { conversationTurns, matchedRules } from "./trace-graph.js"
+import { delivered } from "./trace-conversations.js"
+import { conversationTurns } from "./trace-graph.js"
 import type { TraceEvent } from "./trace-types.ts"
 
 // Parse locally. Older Bun installations can still display the original text.
@@ -21,24 +22,33 @@ function message(e: TraceEvent) {
   }
 }
 
-function tree(event: TraceEvent) {
+type Preview = (guard: unknown) => string | undefined
+
+function tree(event: TraceEvent, preview?: Preview) {
   const definitions = new Map(event.rules?.map(r => [r.id,r]))
-  const matches = new Set(matchedRules(event).map(r => r.id))
-  return {
-    count:matches.size,
-    nodes:event.graph!.map(({id, applicable, source, reason}) => {
-      const rule = definitions.get(id)
-      return {id, applicable, source, reason, parents:rule?.parents, project:rule?.project,
-        instruction:rule?.body, match:rule?.match, isRule:!!(rule?.criteria || rule?.project)}
-    })
-  }
+  const output = delivered(event)
+  const guard = (value: unknown) => value ? preview?.(value) ?? "Details unavailable" : undefined
+  const nodes = event.graph!.map(({id, applicable, source, reason}) => {
+    const rule = definitions.get(id)
+    const when = guard(rule?.when)
+    const match = rule?.match || when || (rule?.parents?.length ? "Any parent matches" :
+      rule?.project ? "The turn ends" : "Condition unavailable")
+    return {
+      id, applicable, source, reason, parents:rule?.parents, match,
+      requires:rule?.match ? when : undefined,
+      project:rule?.project, instruction:rule?.body,
+      sent:!!(rule?.body && event.sent.includes(id) && output?.includes(rule.body)),
+      enforce:guard(rule?.enforce), violation:rule?.criteria?.true
+    }
+  })
+  return {count:new Set(nodes.filter(n => n.applicable === true).map(n => n.id)).size, nodes}
 }
 
-export function readingView(events: TraceEvent[]) {
+export function readingView(events: TraceEvent[], preview?: Preview) {
   return conversationTurns(events).map(({prompt,steps,assessment}) => ({
     ids:steps.map(e => e.id),
     prompt:prompt && message(prompt),
     replies:steps.filter(e => e.kind === "stop").map(message),
-    tree:assessment && tree(assessment)
+    tree:assessment && tree(assessment, preview)
   }))
 }

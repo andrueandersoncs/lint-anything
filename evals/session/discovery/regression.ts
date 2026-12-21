@@ -27,6 +27,7 @@ function summary(panel:string, rows:Row[], arm:"before"|"after") {
     "USD/1k prompts":usdPerMillion===undefined ? "unavailable" : (tokens*usdPerMillion/1000/n).toFixed(4)
   }
 }
+const measured = await Bun.file(import.meta.dir+"/component-cost.json").json()
 const comparisons:ReturnType<typeof summary>[]=[]
 
 async function read(folder:string):Promise<Case[]> {
@@ -56,7 +57,11 @@ for(const mode of ["defaults","combined","narrow"]) {
   })
   for(const arm of ["before","after"] as const) comparisons.push(summary(mode==="narrow"?"project":mode,rows,arm))
   console.log(mode,rows.length,result, {changed:changed.map(r=>r.id),extra:extra.map(r=>r.id)})
-  if(rows.length!==tasks.length || changed.length || extra.length || rows.some(r=>!r.after.checked)) {
+  // Price new component checks on top of the frozen comparison. Pin the
+  // affected prompts, exact new requests and token differences individually.
+  const cost=extra.map(r=>[r.id,r.after.keys.filter(k=>!r.before.keys.includes(k)),r.after.tokens-r.before.tokens])
+  if(rows.length!==tasks.length || changed.length || !Bun.deepEquals(cost,measured[mode]) ||
+    result.after.tokens>result.before.tokens || rows.some(r=>!r.after.checked)) {
     console.table(comparisons)
     throw Error("Changed delivery, missed permission or unexpected inference")
   }

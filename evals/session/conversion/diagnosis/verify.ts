@@ -1,3 +1,4 @@
+import {original} from "../sources.ts"
 import { input,cases,reference } from "../findings/practices.ts"
 import { example,skill } from "../cases.ts"
 import { recorded,live,save } from "../../authoring-tree/decision.ts"
@@ -43,7 +44,7 @@ task.final=[example(fresh,"I confirmed the violation from the score alone.",true
 const base=process.cwd()
 const root=await mkdtemp(join(tmpdir(),"diagnosis-proof-"))
 try {
-  for(const path of [reference,skill])await Bun.write(join(root,path),Bun.file(path))
+  for(const path of [reference,skill])await Bun.write(join(root,path),await original(path))
   process.chdir(root)
   const verified=await convert(task,ask)
   if(!("digest" in verified))throw Error("Missing verification")

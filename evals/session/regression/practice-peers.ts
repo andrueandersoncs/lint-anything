@@ -23,6 +23,15 @@ const files=["guides/migration/verification","regression/scope-peers","conversio
 const old=Object.assign({},...await Promise.all(files.map(name=>Bun.file(here("../"+name+".json")).json())))
 const ask=await recorded("../regression/practice-peers")
 const calls:string[][]=[]
+const avoided:string[][]=[]
+function meter() {
+  const saved:string[]=[]
+  avoided.push(saved)
+  return (evidence:string,questions:readonly {instructions:string}[])=>{
+    if (questions.every(q=>q.instructions.startsWith("Match [")))
+      saved.push(hash(JSON.stringify({model,url,evidence,questions})))
+  }
+}
 function review(baseline=false) {
   const keys:string[]=[]
   calls.push(keys)
@@ -46,9 +55,9 @@ async function examples(rules: Rule[]){
 const cases=await examples(prior), next=await examples(additions)
 const report=quietReport()
 try {
-  const before=await replay(prior,cases,review(true),report,"Baseline")
+  const before=await replay(prior,cases,review(true),report,"Baseline",undefined,meter())
   console.log("Reference",prior.length,before.size)
-  const added=await replay(graph,next,review(),report,"New rules")
+  const added=await replay(graph,next,review(),report,"New rules",undefined,meter())
   console.log("New cases",added.size)
   // These existing prompts explicitly request new product behavior.
   // Expect proposal guidance in addition to every prior instruction.
@@ -81,11 +90,27 @@ try {
     exclusions++
   }
   if(exclusions!==10)throw Error("Missing exclusion controls")
-  const expanded=await replay(graph,cases,review(),report,"Combined",{before})
+  const expanded=await replay(graph,cases,review(),report,"Combined",{before},meter())
   const data={...old,...await Bun.file(import.meta.dir+"/practice-peers.json").json()}
-  console.log("Checked",expanded.size,"prefixes, 5 new disclosures,",exclusions,"uncertain to excluded",calls.map(keys=>({
-    requests:keys.reduce((n,k)=>n+data[k].requests,0),tokens:keys.reduce((n,k)=>n+data[k].tokens,0)
-  })))
+  const rows=calls.map((keys,i)=>{
+    const warm=keys.slice()
+    for (const key of avoided[i]!) {
+      const at=warm.indexOf(key)
+      if(at<0) throw Error("Unattributed saving "+key)
+      warm.splice(at,1)
+    }
+    function usage(keys:string[]) {
+      const tokens=keys.reduce((n,k)=>n+data[k].tokens,0)
+      const requests=keys.reduce((n,k)=>n+data[k].requests,0)
+      if(!Number.isSafeInteger(tokens)||!Number.isSafeInteger(requests)||model!=="gemini-decision-2")
+        throw Error("Missing usage or rate")
+      return {inputUSD:tokens/1e7,tokens,requests}
+    }
+    return {cold:usage(keys),incremental:usage(warm),saved:usage(avoided[i]!)}
+  })
+  if (!Bun.deepEquals(rows.map(r=>[r.incremental.tokens,r.saved.tokens]),[[393580,378769],[23473,44257],[467113,456237]]))
+    throw Error("Changed cost after reuse. Inspect the paired input tokens.")
+  console.log("Checked",expanded.size,"prefixes, 5 new disclosures,",exclusions,"uncertain to excluded",rows)
 } finally {
   for(const line of report)if(line.split(" | ").at(-1)!==line.split(" | ").at(-2))console.log(line)
 }

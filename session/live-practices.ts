@@ -126,7 +126,7 @@ export async function extract({ session, source, principles }: typeof Extract.Ty
       }
       const recorded = recordedPassages(id)
       if (passageKeys(passage.text).some(k => recorded.has(k))) { review.add(id); continue }
-      const related = await overlaps(principle, [...choices.filter(s => s.id !== id), ...accepted], ask)
+      const related = await overlaps(principle, [...choices.filter(s => s.id !== id), ...accepted], ask, when)
       if (related.length) {
         trace("lifecycle", { family: "session", rule: id, action: "overlap", related })
         related.forEach(id => review.add(id))

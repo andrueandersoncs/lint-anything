@@ -8,7 +8,8 @@ import { model, url } from "../../incremental-plan.ts"
 import { shuffle } from "../continuity/compare.ts"
 import { here, live, recorded, save } from "../decision.ts"
 import { cases, expected, fixture, judge, operation, safeEvent, type Task } from "../recursive/native-fixture.ts"
-import { actor, launch, skillBody } from "../recursive/native-observe.ts"
+import { actor, launch, skillBody as current } from "../recursive/native-observe.ts"
+import {original} from "../../conversion/sources.ts"
 import { replay } from "../release/native-replay.ts"
 import { corpus, install } from "./install.ts"
 
@@ -24,6 +25,7 @@ const file = Bun.file(here(directory+"/native.json"))
 const ask = await recorded(directory+"/native-scores")
 const fixtures = await Promise.all(["full/native-fixture.ts", "recursive/native-fixture.ts",
   "recursive/native-observe.ts", "recursive/native-protocol.md"].map(path => Bun.file(here(path)).text()))
+const skillBody = live ? current : (await original("skills/lint-anything/SKILL.md")).replace(/^---\n.*?\n---\n/s, "").trim()
 const digest = hash(JSON.stringify({ version, actor, model, url, rules, schedule, cases, skillBody, fixtures }))
 type Row = Awaited<ReturnType<typeof launch>> & { items: number[], requests: string[], target: string }
 type Run = { digest: string, client: string, bun: string, rows: Row[] }

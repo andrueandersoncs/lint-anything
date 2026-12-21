@@ -1,5 +1,6 @@
 // The oracle is independent of the traversal. All roots are labeled, all
 // descendants accept any open path. No network, timestamps or random UUIDs.
+import {replay,quietReport} from "../../../session/replay.ts"
 import { assess } from "../../../session/assessment.ts"
 import { advance, type State } from "../../../session/state.ts"
 import type { Event,Rule } from "../../../session/types.ts"
@@ -96,3 +97,17 @@ for(let seed=1;seed<=1024;seed++){
 }
 check(shared&&conflicts&&saved>0&&blocked&&blocked<1024,"Vacuous generator")
 console.log({seeds:1024,prefixes,shared,conflicts,saved,blocked})
+
+// An actual denial is restored after the request was assessed. Unchanged
+// prompt-only decisions must still be reusable on the following reply.
+const rule=leaf("unchanged",[])
+const report=quietReport()
+let reused=0
+await replay([rule],new Map([[rule.id,[{
+  events:[{kind:"prompt",text:"Check this change."},
+    {kind:"request",tool:"Bash",call:"check",text:"run check",denied:true},
+    {kind:"stop",text:"The operation was denied."}],
+  expect:["inconclusive","inconclusive","pass"]
+}]]]),async(_,qs)=>qs.map(q=>q.instructions.startsWith("Violation") ? .01 : .99),
+  report,"Recorded denial",undefined,(_,qs)=>{reused+=qs.filter(q=>q.instructions.startsWith("Match [")).length})
+check(reused===2,"Lost a reusable match after a recorded denial")

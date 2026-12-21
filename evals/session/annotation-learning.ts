@@ -161,9 +161,9 @@ try {
   check(competing.seeds.length===2 && !disputed.leads.length && disputed.review.includes("competing"),
     "History selected an arbitrary comment from two supporting sources")
   await archive(annotated(request, approvedPair, annotation("Another topic.", veto + " ".repeat(2) + "x".repeat(1000))))
-  for (const discovery of [true,false]) {
-    const partial = JSON.parse(await helper("history",{...consent,discovery,selectionConsent:true}))
-    check(partial.counts.excluded===1 && partial.counts.assessed===2 && !(partial.seeds ?? partial.leads).length,
+  {
+    const partial = JSON.parse(await helper("history",{...consent,selectionConsent:true}))
+    check(partial.counts.excluded===1 && partial.counts.assessed===2 && !partial.seeds.length,
       "An excluded sibling allowed learning from a partial turn")
   }
   // People often leave the same short comment on two distinct selections.
@@ -224,22 +224,20 @@ try {
       {type:"event_msg",payload:{type:"agent_message",phase:"final_answer",message:"PRIVATE_MARKER"}},
       {type:"event_msg",payload:{type:"user_message",message:next}}
     ].map((row,i)=>JSON.stringify({timestamp:"2026-01-01T00:0"+i+":00Z",...row})).join("\n"))
-    for (const selectionConsent of [false,true]) for (const discovery of [false,true]) {
+    for (const selectionConsent of [false,true]) {
       const start = calls.length
-      const report = JSON.parse(await helper("history",{...consent,contextConsent:true,selectionConsent,discovery}))
-      const accepted = discovery ? report.seeds : report.leads
+      const report = JSON.parse(await helper("history",{...consent,contextConsent:true,selectionConsent}))
+      const accepted = report.seeds
       const [limit,...rest] = calls.slice(start)
       check(limit && limit.state.includes(veto) && limit.state.includes(positive) && !quoted(limit.state) &&
         !limit.state.includes(rejected) && rest.every(c=>!c.state.includes(veto) && !quoted(c.state)),
         "Restriction check missing or mixed with quoted context")
       check(report.counts.assessed===1 && report.counts.withPrior===0 && report.counts.excluded===3 &&
         accepted.length===1 && accepted[0].untrustedExcerpt===next, "Turn-wide limit lost or applied to another turn")
-      if (discovery) {
-        const result = JSON.parse(await helper("history",{consent:true,repository:p.cwd,collection:report.collection,
-          principles:[{...rule,seed:accepted[0].incident}]}))
-        check(result.assessed===1 && result.leads.length===1 && result.leads[0].untrustedExcerpt===next,
-          "Excluded evidence reached corroboration")
-      }
+      const result = JSON.parse(await helper("history",{consent:true,repository:p.cwd,collection:report.collection,
+        principles:[{...rule,seed:accepted[0].incident}]}))
+      check(result.assessed===1 && result.leads.length===1 && result.leads[0].untrustedExcerpt===next,
+        "Excluded evidence reached corroboration")
       restricted++
     }
   }

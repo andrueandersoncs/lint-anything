@@ -1,3 +1,4 @@
+import {original} from "./sources.ts"
 // Opt-in paid replication with the native Codex CLI. Never change the
 // user's trust settings. Confirm delivery from the disposable trace store.
 import { codexTrust } from "../codex-fixture.ts"
@@ -33,8 +34,8 @@ export async function run(tree: boolean, prompt: string, rules:Rule[], folder=""
       trust = await codexTrust(binary, p.cwd, p.home + "/inspect")
       await trace('changeTrace({action:"capture",enabled:true,days:1})')
     } else {
-      await Bun.write(p.path("AGENTS.md"), Bun.file("AGENTS.md"))
-      await Bun.write(p.path(".agents/skills/lint-anything/SKILL.md"),Bun.file("skills/lint-anything/SKILL.md"))
+      await Bun.write(p.path("AGENTS.md"), await original("AGENTS.md"))
+      await Bun.write(p.path(".agents/skills/lint-anything/SKILL.md"),await original("skills/lint-anything/SKILL.md"))
     }
     for(const [path,text] of Object.entries(fixtures)) await Bun.write(p.path(path),text)
     const structured = Object.keys(fixtures).length>0

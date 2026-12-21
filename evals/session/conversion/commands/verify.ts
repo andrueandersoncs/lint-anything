@@ -1,3 +1,4 @@
+import {original} from "../sources.ts"
 import { items } from "../inventory.ts"
 import { cases,fileFor,input } from "./practices.ts"
 import { challenges } from "./final.ts"
@@ -13,7 +14,7 @@ const base=process.cwd()
 const root=await mkdtemp(join(tmpdir(),"conversion-proof-"))
 const ask=await recorded("../conversion/commands/verification")
 try {
-  for(const path of [guide,skill]) await Bun.write(join(root,path),Bun.file(join(base,path)))
+  for(const path of [guide,skill]) await Bun.write(join(root,path),await original(path))
   process.chdir(root)
   const verified=[]
   for(const row of cases) {

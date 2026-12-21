@@ -73,7 +73,7 @@ async function run(label: string, expected: Expect, cwd: string, rows: object[],
                    contextConsent = true) {
   await Bun.write(input, rows.map(r=>JSON.stringify(r)).join("\n"))
   const start = sent.length
-  const scope = { consent:true, contextConsent, repository:cwd, commandWorktrees, files:[input], from:stamp(0), until:stamp(7) }
+  const scope = { consent:true, discovery:true, contextConsent, repository:cwd, commandWorktrees, files:[input], from:stamp(0), until:stamp(7) }
   const child = Bun.spawn([process.execPath, "--no-env-file", join(packed,"skills/lint-anything/scripts/history.js")], {
     cwd, stdin:new Blob([JSON.stringify(scope)]), stdout:"pipe", stderr:"pipe", timeout:8000,
     env:{ HOME:root, PATH:root, LINT_ANYTHING_MODEL:"fixture", LINT_ANYTHING_ENDPOINT:model.url.href }
@@ -86,10 +86,10 @@ async function run(label: string, expected: Expect, cwd: string, rows: object[],
   counts[expected]++
   if (expected==="invalid") return check(!requests.length && !out,"invalid consent reached provider")
   const report = JSON.parse(out)
-  check(!report.leads.length && !report.conflicts?.length && !report.review?.length, "unexpected records")
+  check(!report.seeds.length && !report.conflicts?.length && !report.review?.length, "unexpected records")
   if (expected==="unavailable")
     return check(report.counts.unavailable===1 && !report.counts.assessed && !requests.length,"accepted foreign evidence")
-  const evidence = requests.map(body=>JSON.parse(JSON.parse(body).state.split("\n")[1]))
+  const evidence = requests.map(body=>JSON.parse(JSON.parse(body).state.split("\n")[1])).filter(e=>"latest" in e)
   check(report.counts.assessed===2 && report.counts.excluded===1 && !report.counts.unavailable &&
     Bun.deepEquals(evidence.map(e=>e.latest),[prompt,feedback]) && !evidence[0].prior.length, "lost prompt")
   const prior: Event[] = evidence[1].prior

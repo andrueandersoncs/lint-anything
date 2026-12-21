@@ -47,12 +47,6 @@ export {
   workersAiTarget
 } from "./decision-model.ts"
 
-export {
-  /** @deprecated Use DecisionModel. */
-  DecisionModel as Clef,
-  /** @deprecated Use DecisionModelError. */
-  DecisionModelError as ClefError
-} from "./decision-model.ts"
 export { type Item, parseItem } from "./item.ts"
 export {
   decide,

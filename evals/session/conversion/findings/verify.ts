@@ -1,3 +1,4 @@
+import {original} from "../sources.ts"
 import turn from "./turn.json"
 import { parseRule } from "../../../../session/rules.ts"
 import { cases,reference,input } from "./practices.ts"
@@ -13,7 +14,7 @@ const base=process.cwd()
 const root=await mkdtemp(join(tmpdir(),"conversion-proof-"))
 const ask=await recorded("../conversion/findings/verification")
 try {
-  for(const path of [reference,skill]) await Bun.write(join(root,path),Bun.file(join(base,path)))
+  for(const path of [reference,skill]) await Bun.write(join(root,path),await original(path))
   process.chdir(root)
   // A local window is part of the branch identity and of the evidence
   // reviewed during conversion. An opt-in must survive serialization.

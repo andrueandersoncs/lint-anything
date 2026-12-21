@@ -125,7 +125,7 @@ export async function corroborate(input: unknown, signal: AbortSignal) {
     }
     const other = [...choices.filter(s => s.id !== id), ...accepted]
     signal.throwIfAborted()
-    const related = other.length ? await withModel(ask => overlaps(principle, other, ask), undefined, signal) : []
+    const related = other.length ? await withModel(ask => overlaps(principle, other, ask, when), undefined, signal) : []
     if (related.length) { related.forEach(revisit); continue }
     accepted.push(item)
   }

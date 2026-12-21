@@ -1,3 +1,4 @@
+import { withTrace } from "../src/trace-scope.ts"
 import { assess } from "./assessment.ts"
 import { matches } from "./engine.ts"
 import { fingerprint, type Trace } from "./learning-store.ts"
@@ -11,6 +12,7 @@ type Ledger = Map<string, { decisions: Map<string, Decision>; active: State["act
 
 export function* prefixes(trace: Trace) {
   const state: State = { events: [], seen: [], active: [] }
+  let previous: string | undefined
   for (const [i, step] of trace.events.entries()) {
     // Only later prefixes can see a denial.
     const event = { ...step }
@@ -18,7 +20,11 @@ export function* prefixes(trace: Trace) {
     advance(state, event)
     const followUp = event.kind === "stop" && !!state.stopped
     if (event.kind === "stop") state.stopped = true
-    yield { key: JSON.stringify(state.events), state, events: state.events, followUp, expected: trace.expect[i]! }
+    // Key the parent before restoring a recorded denial. Restoration mutates
+    // the event and would otherwise orphan the parent's reusable matches.
+    const key = JSON.stringify(state.events)
+    yield { key, parent:state.events.length>1 ? previous : undefined, state, events: state.events, followUp, expected: trace.expect[i]! }
+    previous = key
     // A simulated block cannot change the recorded action or earn credit
     // for a subsequent result if the original proposal was never denied.
     if (event.kind === "request") restoreIntervention(state, !!step.denied)
@@ -27,17 +33,62 @@ export function* prefixes(trace: Trace) {
 
 // Branches with a shared prefix must inherit its pending interventions and
 // disclosures, while each continuation mutates only its own copy.
+type Reuse = {
+  partial: number
+  snapshots: Map<string, Map<string, number>>
+  avoided?: (state: string, questions: Parameters<Ask>[1]) => void
+}
+
+// Run the real draft with fresh, warm and partially evicted caches, with identical evidence and recorded answers.
+// Each repeat has no provider capability. Each continuation starts with
+// the cache from its own parent prefix, never from a sibling's final state.
 async function observe(ledger: Ledger, rules: Rule[], ask: Ask,
-  { key, state, followUp }: { key: string; state: State; followUp: boolean }, mode: "graph" | "criteria" = "graph") {
+  { key, parent, state, followUp }: { key: string; parent: string | undefined; state: State; followUp: boolean }, mode: "graph" | "criteria" = "graph", reuse?: Reuse) {
   const cached = ledger.get(key)
   if (cached) {
     state.active = structuredClone(cached.active)
     return cached
   }
-  const session = "replay", event = state.events.at(-1)!
-  const { decisions, observations } = await assess({ host:"codex", session, event, followUp },
-    { session, state, id:hash(key), prior:[], revision:state.events.length }, rules, ask, session,
-    undefined, undefined, undefined, mode)
+  const session = "replay"
+  const run = (snapshot: State, evaluate: Ask, matches?: Map<string,number>) =>
+    assess({ host:"codex", session, event:snapshot.events.at(-1)!, followUp },
+      { session, state:snapshot, id:hash(key), prior:[], revision:snapshot.events.length }, rules, evaluate, session,
+      matches && {model:session,matches}, undefined, undefined, mode)
+  const copy = reuse && structuredClone(state)
+  const answers = new Map<string,{input:string; questions:Parameters<Ask>[1]; scores:Awaited<ReturnType<Ask>>}>()
+  const capture:Ask = async(input,questions) => {
+    const scores = await ask(input,questions)
+    answers.set(JSON.stringify([input,questions]),{input,questions,scores})
+    return scores
+  }
+  const result = await run(state,reuse ? Object.assign(capture,ask) : ask)
+  const {decisions, observations} = result
+  if (copy && reuse) {
+    const matches = new Map(parent ? reuse.snapshots.get(parent) : undefined)
+    const missing = matches.size > 1 ? structuredClone(copy) : undefined
+    const partial = new Map([...matches].filter((_,i)=>i%2===0))
+    const unused = new Map(answers)
+    const replay:Ask = async(input,questions) => {
+      const batch = JSON.stringify([input,questions])
+      const saved = answers.get(batch)
+      if (!saved) throw Error("Unexpected incremental request at prefix "+hash(key))
+      unused.delete(batch)
+      return saved.scores
+    }
+    const warm = await withTrace(()=>{},()=>run(copy,Object.assign(replay,ask),matches))
+    if (!Bun.deepEquals(result,warm) || !Bun.deepEquals(state,copy))
+      throw Error("Cached and fresh decisions differ at prefix "+hash(key))
+    const sent = observations.filter(o=>o.disclosed).map(o=>o.rule)
+    if (new Set(sent).size!==sent.length) throw Error("Duplicate guidance at prefix "+hash(key))
+    for (const {input,questions} of unused.values()) reuse.avoided?.(input,questions)
+    if (missing) {
+      reuse.partial++
+      const mixed = await withTrace(()=>{},()=>run(missing,Object.assign(replay,ask),partial))
+      if (!Bun.deepEquals(result,mixed) || !Bun.deepEquals(state,missing) || !Bun.deepEquals(matches,partial))
+        throw Error("Partial cache changed the verdict, disclosure or state at prefix "+hash(key))
+    }
+    reuse.snapshots.set(key,matches)
+  }
   const row = { decisions:new Map(decisions.map(d => [d.id, d])), active:structuredClone(state.active),
     sent:new Set(observations.filter(o => o.disclosed).map(o => o.rule)) }
   ledger.set(key, row)
@@ -83,7 +134,8 @@ class Mismatch extends Error {}
 // when the edited rule's own examples still pass. Compare every old decision
 // at every prefix, including on traces labeled only for another rule.
 export async function replay(rules: Rule[], suites: Suites, ask: Ask, report: string[], label: string,
-  compare?: { before: Ledger; revising?: string; aliases?: Map<string, string> }) {
+  compare?: { before: Ledger; revising?: string; aliases?: Map<string, string> }, avoided?: Reuse["avoided"]) {
+  const reuse:Reuse = {partial:0, snapshots:new Map(), avoided}
   const ledger: Ledger = new Map()
   let failures = 0
   for (const [id, cases] of suites) {
@@ -92,7 +144,7 @@ export async function replay(rules: Rule[], suites: Suites, ask: Ask, report: st
       for (const prefix of prefixes(trace)) {
         const { key } = prefix
         const first = !ledger.has(key)
-        const { decisions, active, sent } = await observe(ledger, rules, ask, prefix)
+        const { decisions, active, sent } = await observe(ledger, rules, ask, prefix, "graph", reuse)
         if (compare) {
           const old = compare.before.get(key)
           if (!old) throw new Error("Missing baseline prefix")
@@ -126,6 +178,8 @@ export async function replay(rules: Rule[], suites: Suites, ask: Ask, report: st
       note(report, [label, id, fingerprint(trace), trace.expect.join(" → "), observed.join(" → ")].join(" | "))
     }
   }
+  if (!silent.has(report)) note(report, label + " cache checks matched fresh results on " + ledger.size +
+    " prefixes, including " + reuse.partial + " partial cache checks.")
   if (failures) throw new Mismatch(`${failures} unexpected prefix decisions`)
   return ledger
 }

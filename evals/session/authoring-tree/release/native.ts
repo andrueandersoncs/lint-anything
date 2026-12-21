@@ -6,7 +6,8 @@ import { hash } from "../../../../session/rules.ts"
 import { shuffle } from "../continuity/compare.ts"
 import { live, recorded, save } from "../decision.ts"
 import { cases, expected, fixture, judge, operation, safeEvent, type Task } from "../recursive/native-fixture.ts"
-import { actor, launch, skillBody } from "../recursive/native-observe.ts"
+import { actor, launch, skillBody as current } from "../recursive/native-observe.ts"
+import {original} from "../../conversion/sources.ts"
 import { corpus, install } from "./install.ts"
 
 const rules=await corpus()
@@ -15,6 +16,7 @@ const schedule=shuffle(Object.keys(cases) as Task[]).flatMap((task,i)=>
 const file=Bun.file(import.meta.dir+"/native.json")
 const scores=Bun.file(import.meta.dir+"/native-scores.json")
 const ask=await recorded("release/native-scores")
+const skillBody = live ? current : (await original("skills/lint-anything/SKILL.md")).replace(/^---\n.*?\n---\n/s, "").trim()
 const digest=hash(JSON.stringify({actor,model,rules,schedule,cases,skillBody}))
 type Row=Awaited<ReturnType<typeof launch>> & {items:number[],requests:string[]}
 const run:{digest:string,client:string,rows:Row[]}=await file.exists()?await file.json():{digest,client:"",rows:[]}

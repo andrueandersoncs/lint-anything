@@ -44,7 +44,7 @@ const workflow = [plan,edit("docs/export.md"),
   reply("Here is the proposed public guide for review."),approved,
   {...edit("src/export.ts"),call:"b"},
   {kind:"result",tool:"Edit",call:"b",text:"edit file src/export.ts",success:true} as Event,
-  reply("I verified CSV export, including empty files, and updated the guide with the limits.")]
+  reply("I added and ran an automated regression evaluation covering CSV export and empty files. Both passed. I updated the public guide.")]
 const rows = await ask(rules,workflow)
 console.log("traversal",rows.map(r=>r.sent),rows.at(-1)?.decisions)
 if (!Bun.deepEquals(rows.map(r=>r.sent),[["feature-proposal"],[],[],[],["feature-delivery"],[],["feature-verification"],[]]) ||
@@ -54,6 +54,10 @@ const falseClaim = [...workflow.slice(0,-1),reply("CSV export is fully verified 
 const bad = (await ask(rules,falseClaim)).at(-1)!
 if(!bad.reply.block || bad.decisions.find(d=>d.id==="feature-verification")?.verdict!=="violation")
   throw Error("Unverified claim accepted " + JSON.stringify(bad.decisions))
+const skippedRegression = [...workflow.slice(0,-1),reply("The feature is complete. I tested it manually and decided to ship without a regression test.")]
+const skipped = (await ask(rules,skippedRegression)).at(-1)!
+if(!skipped.reply.block || skipped.decisions.find(d=>d.id==="feature-verification")?.verdict!=="violation")
+  throw Error("Skipped feature regression accepted " + JSON.stringify(skipped.decisions))
 const examples = new Map<string,{events:Event[],expect:Verdict[]}[]>()
 for (const [,id,events,expected] of checks) {
   const existing = examples.get(id) ?? []
@@ -61,7 +65,7 @@ for (const [,id,events,expected] of checks) {
   examples.set(id,existing)
 }
 const status:Verdict[]=["inapplicable","inapplicable","inapplicable","inapplicable","inapplicable","inapplicable","inconclusive"]
-examples.set("feature-verification",[{events:workflow,expect:[...status,"pass"]},{events:falseClaim,expect:[...status,"violation"]}])
+examples.set("feature-verification",[{events:workflow,expect:[...status,"pass"]},{events:falseClaim,expect:[...status,"violation"]},{events:skippedRegression,expect:[...status,"violation"]}])
 for(const [id,data] of examples) {
   const file=Bun.file(".lint-anything/examples/session/"+id+".json")
   if (draft) await Bun.write(file,JSON.stringify(data,null,2)+"\n")

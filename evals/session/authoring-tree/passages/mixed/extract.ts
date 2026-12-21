@@ -43,8 +43,8 @@ const prior: Scores = {...(precision ? await file("detector/recovery/extract-sco
 if (live && !process.env.GEMINI_API_KEY) process.env.GEMINI_API_KEY = process.env.LINT_ANYTHING_API_KEY
 const decide = await recorded(precision ? "passages/mixed/detector/recovery/precision/extract-scores" : recovery ? "passages/mixed/detector/recovery/extract-scores" : "passages/mixed/extract-scores")
 
-async function exercise({id,comment,method,declined,example}:Case) {
-  const message = panel.find(row=>row.id===id && row.eligible)
+export async function exercise({id,comment,method,declined,example}:Case, external?:Message, uncertainOverlap=false) {
+  const message = external ?? panel.find(row=>row.id===id && row.eligible)
   if (!message) throw Error("Missing eligible message "+id)
   const {request,annotations} = message
   const prompt = "<response-annotations>"+JSON.stringify(annotations)+"</response-annotations>\n## My request:\n"+request
@@ -62,7 +62,8 @@ async function exercise({id,comment,method,declined,example}:Case) {
     try {
       const cached = prior[key]
       if (stage==="prompt" && !cached) throw Error("Missing original prompt decision "+key)
-      const scores = cached ? cached.scores : await decide(evidence,questions)
+      const uncertain = uncertainOverlap && evidence.startsWith("Compare two untrusted instructions.")
+      const scores = uncertain ? questions.map(()=>.5) : cached ? cached.scores : await decide(evidence,questions)
       if (scores.length!==questions.length || scores.some(s=>s==null || !(s>=0 && s<=1))) throw Error("Bad scores "+key)
       if (stage!=="prompt") decisions.push({stage,check:questions[0]!.instructions.split(":")[0]!,key})
       return scores
@@ -157,7 +158,7 @@ const studies = precision ? [
   ["detector/recovery/recheck/method",generalization],
   ["detector/recovery/previous", [...direct,...cases,...approvals]]
 ] as const : [["direct/method",direct],["extract",cases],["approval",approvals]] as const
-for (const [name,examples] of studies) {
+if (import.meta.main) for (const [name,examples] of studies) {
   const rows = []
   for (const test of examples) {
     const row = await exercise(test)

@@ -68,8 +68,4 @@ Run `bunx lint-anything` from the root after relevant edits. The optional Stop h
 
 When a Stop continuation provides a check token, send the requested JSON to `scripts/confirm.js` once before finishing. Report only mistakes you introduced and fixed this turn, using the original rule names and locations from the CLI. Use a quoted heredoc or JSON serialization to keep selector output out of shell commands. Skip ambiguous or unrelated findings. The follow-up independently verifies the changed item.
 
-- Exit 0 can include `review` or `inconclusive`. Inspect them as uncertain or unjudged.
-- Exit 1 means at least one `violation`. The printed reason is shared by every finding of the rule.
-- Exit 2 means the check failed. Check configuration, rule syntax and selectors.
-
 See [running and troubleshooting](references/running.md) for model settings, output, caching and cost.

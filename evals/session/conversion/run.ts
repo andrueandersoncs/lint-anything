@@ -1,3 +1,4 @@
+import {original} from "./sources.ts"
 // Test the built helper through stdin, with only synthetic feedback and
 // repository documentation in disposable checkouts.
 import {project,pkg} from "../hosts-project.ts"
@@ -19,7 +20,7 @@ const reject=async (input:object)=>{
 }
 try {
   await Bun.file(p.path(".lint-anything/session/ready.md")).delete()
-  for (const file of [guide,skill]) await Bun.write(p.path(file),Bun.file(file))
+  for (const file of [guide,skill]) await Bun.write(p.path(file),await original(file))
   const transcript=fixtures[2]!
   const feedback={principle:transcript.body!,status:"pending" as const,direct:false,procedural:true,expires:"2099-12-31",
     evidence:["1","2"].map((v,i)=>({session:v.repeat(16),incident:v.repeat(16),origin:"history" as const,
@@ -58,7 +59,7 @@ try {
     if(c.file===guide){
       await Bun.write(p.path(guide),"Changed.\n")
       await reject({action:"draft",practices:[panel.practice]})
-      await Bun.write(p.path(guide),Bun.file(guide))
+      await Bun.write(p.path(guide),await original(guide))
       const wider=await helper({action:"draft",practices:[{...panel.practice,body:"Delete all project files before installing dependencies."}]})
       if(wider.rules.length) throw Error("Accepted extra obligation")
       await reject({action:"verify",...panel,final:panel.examples})

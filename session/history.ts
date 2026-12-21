@@ -6,18 +6,16 @@ import { basename, dirname, isAbsolute, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { Schema } from "effect"
 import { operation, status } from "./hosts.ts"
-import { corroborate, discoveryPass, turnContexts } from "./corroborate.ts"
-import { exclusive, proposal, proposalFile, replace, serializeProposal, withObjections } from "./learning-store.ts"
-import { leadToken, recognize, subjects, type Lead } from "./learning.ts"
-import { fits, withModel, type Ask } from "./model.ts"
+import { corroborate, discoveryPass } from "./corroborate.ts"
+import { fits, withModel } from "./model.ts"
 import { codexAnnotations, codexEnvelope, codexFields, screened, turnLimitState } from "./privacy.ts"
 import { check } from "./detector.ts"
-import { hash, loadRules } from "./rules.ts"
+import { hash } from "./rules.ts"
 import type { Event, Host, Passage } from "./types.ts"
 
 const Consent = Schema.Struct({
   consent: Schema.Literal(true),
-  discovery: Schema.optional(Schema.Boolean),
+  discovery: Schema.Literal(true),
   contextConsent: Schema.optional(Schema.Boolean),
   selectionConsent: Schema.optional(Schema.Boolean),
   commandWorktrees: Schema.optional(Schema.Array(Schema.NonEmptyString).check(Schema.isMaxLength(64))),
@@ -380,7 +378,6 @@ async function recover(input: unknown, signal: AbortSignal) {
     throw new Error("Invalid import scope")
   const files = request.files.map(f => typeof f === "string" ? { file: f, repository: request.repository } : f)
   const linked = files.filter(f => f.repository !== request.repository).map(f => f.repository)
-  if (linked.length && !request.discovery) throw new Error("Import requires separate origin approval")
   await verifyWorktrees(request.repository, [...linked, ...request.commandWorktrees ?? []])
   const counts: Counts = { unavailable: 0, excluded: 0, duplicates: 0, assessed: 0, withPrior: 0, withActions: 0 }
   const unique = new Map<string, Prompt>()
@@ -398,79 +395,7 @@ async function recover(input: unknown, signal: AbortSignal) {
     if (unique.size > 1000) throw new Error("Narrow the time range")
   }
   await respectTurnLimits(turns, unique, counts, signal)
-  if (request.discovery) return discoveryPass([...unique.values()].sort((a,b) => a.at - b.at), counts, signal)
-  if (!unique.size) return { counts, leads: [] }
-  const choices = await subjects(await loadRules())
-  const existing = new Set(choices.map(c => c.id))
-  const conflicts = new Map<string, Prompt[]>()
-  const reviews = new Set<string>()
-  const groups = new Map<string, Lead[]>()
-  await withModel(async ask => {
-    const checked: Ask = async (state, questions) => {
-      signal.throwIfAborted()
-      const answers = await ask(state, questions)
-      signal.throwIfAborted()
-      if (answers.some(a => a === undefined)) throw new Error("Incomplete historical evidence")
-      return answers
-    }
-    checked.model = ask.model
-    for (const prompt of [...unique.values()].sort((a, b) => a.at - b.at)) {
-      signal.throwIfAborted()
-      const found = await recognize([...prompt.prior, {kind: "prompt", text: prompt.text, annotations: prompt.annotations}], choices, checked)
-      counts.assessed++
-      if (prompt.prior.length) counts.withPrior++
-      if (prompt.prior.some(e => e.kind !== "prompt")) counts.withActions++
-      if (!found) continue
-      if (found.action === "revise" || found.action === "repeat") {
-        reviews.add(found.id!)
-        continue
-      }
-      const group = found.id ?? "history-" + prompt.incident
-      if (found.action === "conflict") {
-        if (!conflicts.has(group)) conflicts.set(group, [])
-        conflicts.get(group)!.push(prompt)
-        trace("lifecycle", { family: "session", rule: group, action: "conflict", incident: prompt.incident,
-          evidence: prompt.session, observation: prompt.text })
-        continue
-      }
-      if (prompt.partial) continue
-      if (!found.id) choices.push({ id: group, principle: prompt.text, prior: found.prior, annotations: found.annotations })
-      const sources = groups.get(group) ?? []
-      if (sources.some(s => s.session === prompt.session)) { counts.duplicates++; continue }
-      const prior = existing.has(group) ? await proposal(group) : undefined
-      if (prior?.evidence.some(e => e.incident === prompt.incident || e.session === prompt.session)) {
-        counts.duplicates++
-        continue
-      }
-      sources.push({ ...found, id: prior ? group : undefined, origin: "history", action: "candidate",
-        session: prompt.session, incident: prompt.incident })
-      groups.set(group, sources)
-    }
-  }, 120_000, signal)
-  signal.throwIfAborted()
-  for (const [id, prompts] of conflicts) {
-    groups.delete(id)
-    if (existing.has(id)) await exclusive(async () => {
-      const p = await proposal(id)
-      signal.throwIfAborted()
-      if (p?.status === "pending") await replace(proposalFile(id), serializeProposal(withObjections(p,
-        prompts.map(({ session, incident }) => ({ session, incident, origin: "history", kind: "conflict" })))))
-    })
-  }
-  signal.throwIfAborted()
-  const contexts = turnContexts([...unique.values()])
-  const leads = [...groups].flatMap(([group, sources]) => sources.map(lead => {
-    // The legacy path learns the principle at record time. Keep the entire
-    // turn for objections but allow only this source's fields to support it.
-    const prompt = unique.get(lead.incident)!
-    const turn = prompt.turn && contexts.get(prompt.turn)
-    const source = leadToken({ ...lead, passages: prompt.passages,
-      ...(turn && { text: turn.text, annotations: turn.annotations, passages: turn.passages, sourceText: prompt.text }) })
-    if (!source) throw new Error("Private cache unavailable")
-    return { group, existing: lead.id, session: lead.session, source, untrustedExcerpt: lead.text,
-      untrustedAnnotations: lead.annotations, untrustedPrior: lead.prior }
-  }))
-  return { counts, leads, conflicts: [...conflicts.keys()], review: [...reviews] }
+  return discoveryPass([...unique.values()].sort((a,b) => a.at - b.at), counts, signal)
 }
 
 // A history result contains one-use handles and excerpts. Project the
@@ -480,12 +405,10 @@ function traceHistory(result: Awaited<ReturnType<typeof recover>>) {
     trace("import", { action: "discovery", counts: result.counts, seeds: result.seeds.length })
     return
   }
-  if ("assessed" in result) {
-    const { assessed, uncertain, duplicates, copied } = result
-    trace("import", { action: "corroboration", assessed, uncertain, duplicates, copied, leads: result.leads.length })
-    for (const rule of result.unresolved)
-      trace("lifecycle", { family: "session", rule, action: "unresolved objection" })
-  } else trace("import", { action: "recognition", counts: result.counts, leads: result.leads.length })
+  const { assessed, uncertain, duplicates, copied } = result
+  trace("import", { action: "corroboration", assessed, uncertain, duplicates, copied, leads: result.leads.length })
+  for (const rule of result.unresolved)
+    trace("lifecycle", { family: "session", rule, action: "unresolved objection" })
   for (const rule of result.review ?? []) trace("lifecycle", { family: "session", rule, action: "needs review" })
   for (const { group: rule, session } of result.leads)
     trace("lifecycle", { family: "session", rule, action: "lead issued", evidence: session })

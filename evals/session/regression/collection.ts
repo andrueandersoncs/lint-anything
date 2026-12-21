@@ -141,4 +141,25 @@ Create ready pull requests.
         resolved.some(o=>o.opportunity!==breach.opportunity || o.disclosed || o.stage!=="result"))
       throw Error("Wrong correction attribution "+session_id+" "+JSON.stringify(events.map(e=>e.observations)))
   }
+  for (const status of ["completed","failed","unknown"]) {
+    const session_id="patch-"+status
+    const transcript_path=retry.path("rollout-"+session_id+".jsonl")
+    const invoke=(name:string,fields={})=>retry.run(["/bin/sh","-c",hooks[name][0].hooks[0].command],
+      {session_id,turn_id:"t",hook_event_name:name,transcript_path,...fields})
+    const edit={tool_name:"apply_patch",tool_use_id:"patch",
+      tool_input:{command:"*** Begin Patch\n*** Add File: demo.ts\n+demo\n*** End Patch"}}
+    await invoke("UserPromptSubmit",{prompt:"Edit demo.ts."})
+    await invoke("PreToolUse",edit)
+    await invoke("PostToolUse",{...edit,tool_response:"unflushed"})
+    await Bun.write(transcript_path,JSON.stringify({type:"event_msg",payload:{
+      type:"item_completed",thread_id:session_id,turn_id:"t",item:{id:"patch",type:"FileChange",status}}})+"\n")
+    await invoke("Stop",{last_assistant_message:"I attempted the edit."})
+    const events:TraceEvent[]=JSON.parse(await trace('console.log(JSON.stringify(readTraces("'+hash("codex:"+session_id)+'")))'))
+    const before=events.at(-2)?.event, after=events.at(-1)?.prefix?.at(-2)
+    if(before?.kind!=="result" || before.tool!=="apply_patch" || before.success!==undefined ||
+        after?.kind!=="result" || after.call!==before.call || after.success!==(status==="unknown"?undefined:status==="completed") ||
+        events.some(e=>e.skipped || e.modelErrors?.length || e.corrections?.length)) throw Error("Incorrect late patch "+status)
+    if(status!=="unknown")await verifyReplay(events)
+    console.log("late patch",status,after.success)
+  }
 } finally {await retry.close()}

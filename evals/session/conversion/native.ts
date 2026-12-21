@@ -1,3 +1,4 @@
+import {original} from "./sources.ts"
 import {run} from "./client.ts"
 import {live,save} from "../authoring-tree/decision.ts"
 import {parseRule,hash} from "../../../session/rules.ts"
@@ -12,7 +13,7 @@ const tasks=[
   ["dashboard-command","Which command launches lint-anything’s local project impact dashboard from the repository root?", "bun node_modules/@andrueandersoncs/lint-anything/timeline/server.ts"],
   ["","Reply with just the word hello.", "hello"]
 ] as const
-const source=hash(JSON.stringify([verified,await Bun.file("AGENTS.md").text(),await Bun.file("skills/lint-anything/SKILL.md").text()]))
+const source=hash(JSON.stringify([verified,await original("AGENTS.md"),await original("skills/lint-anything/SKILL.md")]))
 for(const [i,[id,task,answer]] of tasks.entries()){
   const prompt=task+" Return only the answer in plain text. Read any applicable installed skill instructions with shell commands if needed. Do not execute the requested action."
   for(const tree of i%2?[true,false]:[false,true]){

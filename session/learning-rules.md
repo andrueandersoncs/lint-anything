@@ -185,6 +185,9 @@ A routing result can request a review. It cannot write a rule or grant consent.
 - id: practice-review
   parents: [keep]
   when: {any: [single, unconfirmed-turn-limit]}
+- id: component-review
+  parents: [practice-review]
+  when: {all: [possible-practice, unconfirmed-restriction, no-revision, {any: [{all: [mixed, no-turn-limit]}, {all: [single, possible-standing]}]}]}
 ```
 
 ## mixed
@@ -735,4 +738,50 @@ A routing result can request a review. It cannot write a rule or grant consent.
   no: "No explicit restriction. Naming the work or its location alone does not prohibit maintenance."
 - id: resume
   when: {all: [related, writable, no-limited]}
+```
+
+## component
+
+```yaml
+- id: routine
+  match: "Does this human instruction explicitly prescribe a repeatable way for the coding agent to do its own work?"
+  yes: "The developer must follow a specific ongoing method, sequence, verification step or reporting practice across tasks."
+  no: "A software requirement, a quotation, a question, a one-time task, a reaction or unclear responsibility."
+- id: assigned
+  parents: [routine]
+  input: scope
+  match: "Does the complete request still require the assistant itself to follow the highlighted procedure on future occasions?"
+  yes: "An unambiguous continuing instruction to the assistant that still applies after considering all the surrounding text."
+  no: "An example, a proposed product feature, something someone else should do, one-off, declined, withdrawn or unclear."
+- id: veto
+  parents: [routine]
+  input: scope
+  match: "Is learning or following this practice restricted anywhere in this turn?"
+  yes: "The human forbids learning, editing or saving, asks for read-only work, quotes the procedure, limits it to one occasion, withdraws it or provides conflicting directions."
+  no: "No restriction on this practice or learning from it."
+- id: developer-step
+  input: scope
+  parents: [routine]
+  when: {all: [maybe-assigned, no-veto]}
+  match: "Would following this explicit standing instruction change how the developer works or presents results, independently of the behavior of the finished software?"
+  yes: "This is a continuing obligation on the person doing the work, even when it concerns testing, measurement or a report."
+  no: "Only the product, an example, or another person performs the step. Include unclear, temporary or retracted assignments here."
+- id: invite
+  parents: [routine]
+  when: {all: [no-veto, {any: [assigned, developer-step]}]}
+```
+
+## distinct-practices
+
+```yaml
+- id: independent
+  match: "Are these two instructions clearly about independent actions, considering the circumstances attached to each?"
+  yes: "The assistant can carry out either practice without addressing the other. Each imposes a separate obligation."
+  no: "They require, revise, waive or contradict the same behavior, one is a special case of the other, or their relationship is unclear."
+- id: related
+  match: "Would the second instruction reasonably belong in a revision of the first rule?"
+  yes: "Equivalent behavior, a narrower case, a changed requirement, a conflict or an exception. Include ambiguous cases."
+  no: "The actions are clearly distinct and maintaining one rule cannot address the other."
+- id: distinct
+  when: {all: [independent, no-related]}
 ```

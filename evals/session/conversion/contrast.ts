@@ -1,3 +1,4 @@
+import {inOriginal} from "./sources.ts"
 // Frozen prompts from guides/migration/remaining and the progressive
 // disclosure studies, plus new combinations. Never fed to the optimizer.
 import { items } from "./inventory.ts"
@@ -21,7 +22,7 @@ const cases:[string,string,string[]][]=[
 const practices = [[guide,35],[skill,20]].map(([file,line])=>({
   source:items.find(i=>"file" in i.source && i.source.file===file && i.source.line===line)!.source
 }))
-const initial=await convert({action:"draft",practices,consent:true},await recorded("../conversion/extraction"))
+const initial=await inOriginal(async()=>convert({action:"draft",practices,consent:true},await recorded("../conversion/extraction")))
 if (!("candidates" in initial) || !initial.candidates || !initial.rules.length) throw Error("Missing drafts")
 const [install,dashboard]=initial.candidates.map(c=>c.id!)
 const run = await provider("../conversion/contrast-scores")

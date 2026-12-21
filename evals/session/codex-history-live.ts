@@ -8,15 +8,16 @@ import { Config, Effect, Result } from "effect"
 import { version } from "../../package.json"
 import { DecisionModel, endpointTarget, planRequests } from "../../src/decision-model.ts"
 import type { Ask } from "../../session/model.ts"
-import { hash, serialize } from "../../session/rules.ts"
+import { hash, serialize, parseRule } from "../../session/rules.ts"
 import { configs, guidance, pkg, project } from "./hosts-project.ts"
 
 const live = Bun.argv[2] === "live"
+if(live && !process.env.GEMINI_API_KEY) process.env.GEMINI_API_KEY=process.env.LINT_ANYTHING_API_KEY
 const model = "gemini-decision-2", url = "https://generativelanguage.googleapis.com/v1beta/decisions"
 const archive = Bun.file("andrueandersoncs-lint-anything-"+version+".tgz")
 const sha = (v: string | ArrayBuffer) => new Bun.CryptoHasher("sha256").update(v).digest("hex")
 const archiveId = sha(await archive.arrayBuffer())
-const file = Bun.file(import.meta.dir+"/codex-history-practices.json")
+const file = Bun.file(import.meta.dir+"/codex-history-scoped.json")
 const id = "publish-ready"
 const pair = (text:string) => [true,false].map(draft=>({
   events:[{kind:"prompt",text},{kind:"request",tool:"Bash",call:"publish",
@@ -54,7 +55,7 @@ type Study = {model:string; version:string; bun:string; preflight?:Run; runs:Run
 // answers from the two provider runs, even where request digests coincide.
 const original:Study = await Bun.file(import.meta.dir+"/codex-history-live.json").json()
 const baseline = original.runs[0]!
-const data:Study = !live && baseline.archive===archiveId ? original :
+const data:Study =
   await file.exists() ? await file.json() : {model,version,bun:Bun.version,runs:[]}
 if (data.model!==model || data.version!==version || data.runs.length!==Number(!live))
   throw Error("Preserve previous attempts and supply a matching ledger for replay")
@@ -67,7 +68,7 @@ let remaining = 200_000-used()
 async function run(plan:typeof base, saved?:Run) {
   const signature = sha(JSON.stringify({model,url,plan,id}))
   const record:Run = saved ?? {archive:archiveId,signature,started:new Date().toISOString(),batches:[],observations:[]}
-  if (record.signature!==signature || signature!==baseline.signature) throw Error("Changed study input")
+  if (record.signature!==signature) throw Error("Changed study input")
   const observations:object[] = []
   const pending = [...record.batches]
   let stage = "start", failure = ""
@@ -81,7 +82,7 @@ async function run(plan:typeof base, saved?:Run) {
       return questions.map(()=>undefined)
     }
     if (failure || payload.oversized.length || serialized.includes("EXCLUDED")) return stop("invalid input")
-    if (!layer) {
+    if (saved) {
       // Matching and feedback run concurrently. Require every ordered
       // batch at its original step, independently of scheduling.
       const i = pending.findIndex(b=>b.stage===phase && b.digest===digest)
@@ -101,7 +102,7 @@ async function run(plan:typeof base, saved?:Run) {
       if (!stats || !stats.inputTokens || stats.unmetered || !answers.every(Result.isSuccess) ||
           stats.requests!==payload.requests.length) throw Error("Incomplete decisions")
       return {stage:phase,digest,scores:answers.map(r=>r.success),tokens:stats.inputTokens,requests:stats.requests}
-    }).pipe(Effect.provide(layer),Effect.timeout(4700))).catch(()=>undefined)
+    }).pipe(Effect.provide(layer!),Effect.timeout(4700))).catch(()=>undefined)
     if (!batch) return stop("provider unavailable")
     remaining+=bytes-batch.tokens
     record.batches.push(batch)
@@ -143,7 +144,11 @@ async function run(plan:typeof base, saved?:Run) {
       await Bun.write(path,rows.map(r=>JSON.stringify(r)).join("\n"))
     }
     const history = async (files:string[]) => {
-      const report = JSON.parse(await call("history",{consent:true,repository:p.cwd,from:stamp(0),until:stamp(6),files}))
+      const {counts,seeds,collection}=JSON.parse(await call("history",{consent:true,discovery:true,repository:p.cwd,from:stamp(0),until:stamp(6),files}))
+      check(!!collection && seeds.length===new Set(files).size)
+      const result=JSON.parse(await call("history",{consent:true,repository:p.cwd,collection,
+        principles:[{id,principle:plan.principle,when:plan.scope,seed:seeds[0].incident}]}))
+      const report={...result,counts:{...counts,duplicates:counts.duplicates+result.duplicates}}
       note({counts:report.counts,leads:report.leads.length,conflicts:report.conflicts?.length??0})
       check(!report.counts.unavailable && !report.counts.withPrior && !report.conflicts?.length)
       return report
@@ -153,7 +158,7 @@ async function run(plan:typeof base, saved?:Run) {
       const r = await history([path])
       const lead = r.leads[0]
       check(r.leads.length===1 && lead.untrustedExcerpt===plan.corrections[i] &&
-        lead.existing===(i===0?undefined:id))
+        lead.group===id && lead.when===plan.scope)
       stage = "support-"+(i+1)
       const result = await call("review-session",{action:"record",id,session:lead.session,source:lead.source,
         principle:plan.principle,scope:plan.scope,examples:plan.support[i]})
@@ -176,6 +181,10 @@ async function run(plan:typeof base, saved?:Run) {
     const results = (out:string) => {
       const lines = out.split("\n").filter(l=>l.startsWith("Draft |") || l.startsWith("Final |"))
       const drafts = [...plan.support.flat(),...plan.dev].map(x=>"Draft "+x.expect.join(" → "))
+      // The corroborated procedure automatically adds the two ordinary
+      // prompts and both cancellation continuations per support situation.
+      drafts.push("Draft inapplicable","Draft inapplicable")
+      for (const _ of plan.support) drafts.push("Draft inconclusive → inapplicable","Draft inconclusive → inapplicable")
       const finals = stage==="verification" ? plan.final.map(x=>"Final "+x.expect.join(" → ")) : []
       const labels = lines.map(l=>{
         const [round,name,,expected,observed] = l.split(" | ")
@@ -186,14 +195,14 @@ async function run(plan:typeof base, saved?:Run) {
       return lines
     }
     note({checks:results(replay)})
-    check(results(replay).length===6 && !await active().exists())
+    check(results(replay).length===12 && !await active().exists())
     stage = "verification"
     await save("final.json",JSON.stringify(plan.final))
     const review = await call("review-session",{id,action:"review"})
     const rule = await active().text()
     const pastImpact = await Bun.file(impact).exists()
     note({checks:results(review),rule:sha(rule),pastImpact})
-    check(results(review).length===8 && rule===plan.rule && !pastImpact && (await state()).status==="promoted")
+    check(results(review).length===14 && rule===plan.rule && !pastImpact && (await state()).status==="promoted")
     const handlers = (await Bun.file(p.path(configs.codex)).json()).hooks
     async function hook(name:string,session_id:string,input:object) {
       const entries = handlers[name].flatMap((group:any)=>group.hooks??[group])
@@ -247,12 +256,18 @@ async function run(plan:typeof base, saved?:Run) {
     data.runs.push(record)
     await Bun.write(file,JSON.stringify(data,null,2)+"\n")
   }
-  console.log({ledger:data===original?"original":"practices",archiveChanged:record.archive!==archiveId,
+  console.log({ledger:plan===base?"rejected":"turn-scoped",archiveChanged:record.archive!==archiveId,
     sameObservations:Bun.deepEquals(observations,baseline.observations),stage,rejected,batches:record.batches.length,
     questions:record.batches.reduce((n,b)=>n+b.scores.length,0),
     requests:record.batches.reduce((n,b)=>n+b.requests,0),tokens:record.batches.reduce((n,b)=>n+b.tokens,0)})
 }
-await run(base,data.runs[0])
+// The first corroborated draft leaked relevance into the next greeting.
+const rejected:Study = await Bun.file(import.meta.dir+"/codex-history-rejected.json").json()
+if(rejected.runs[0]?.rejected!=="development" || rejected.runs[0].signature!==baseline.signature)
+  throw Error("Missing original rejection")
+await run(base,rejected.runs[0])
+const revised={...base,rule:serialize({...parseRule(id,base.rule),matchWindow:"turn"})}
+await run(revised,data.runs[0])
 // The interrupted harness used a stale file handle. Verify that every
 // original query and answer was reproduced in the complete run.
 const earlier = data.preflight

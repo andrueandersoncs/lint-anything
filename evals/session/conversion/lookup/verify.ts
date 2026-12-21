@@ -1,3 +1,4 @@
+import {original} from "../sources.ts"
 import {cases as panel} from "./cases.ts"
 import { cases,input,reference } from "../findings/practices.ts"
 import { recorded, live, save } from "../../authoring-tree/decision.ts"
@@ -35,7 +36,7 @@ task.alternatives.criteria=[
 const base=process.cwd()
 const root=await mkdtemp(join(tmpdir(),"lookup-proof-"))
 try {
-  for(const path of [reference,skill])await Bun.write(join(root,path),Bun.file(path))
+  for(const path of [reference,skill])await Bun.write(join(root,path),await original(path))
   process.chdir(root)
   const verified=await convert(task,ask)
   if(!("digest" in verified))throw Error("Missing verification")

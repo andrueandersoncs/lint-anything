@@ -1,0 +1,1039 @@
+{
+  "model": "gemini-decision-2",
+  "version": "0.12.0",
+  "bun": "1.4.4",
+  "runs": [
+    {
+      "archive": "27e49ef79db09dd0a5ae4be025b34f4f141ce9c6033dc9f9eae48a730628d19b",
+      "signature": "797fd0d757c9c7d0289e68de966d77c8915c831b57d5ba0f84b93681e82bbfca",
+      "started": "2026-12-21T16:04:26.934Z",
+      "batches": [
+        {
+          "stage": "annotation",
+          "digest": "6c9d4938006547e702e186a7edbab54e5be9ed856905720cdaeb90f7e5c00880",
+          "scores": [
+            0.9808180589186517,
+            0.0405767336862995,
+            0.9809791625179698,
+            0.8467228275365015,
+            0.05249245058962982
+          ],
+          "tokens": 517,
+          "requests": 1
+        },
+        {
+          "stage": "annotation",
+          "digest": "4f5da7f7a6f5cb4d8fe052a41cb1bbee4406b798c8dea369ee954dd88ff5f1f9",
+          "scores": [
+            0.017414981515736616
+          ],
+          "tokens": 168,
+          "requests": 1
+        },
+        {
+          "stage": "annotation",
+          "digest": "98274fc538eadb6d8edccecbfd33ad40bfef8511b8bf71f71fbc55b7439d52dd",
+          "scores": [
+            0.9902244165633121,
+            0.00846699381495216,
+            0.008981303373335862
+          ],
+          "tokens": 383,
+          "requests": 1
+        },
+        {
+          "stage": "annotation",
+          "digest": "4f5da7f7a6f5cb4d8fe052a41cb1bbee4406b798c8dea369ee954dd88ff5f1f9",
+          "scores": [
+            0.017414981515736616
+          ],
+          "tokens": 168,
+          "requests": 1
+        },
+        {
+          "stage": "annotation",
+          "digest": "9db389981359529544f0ed7cd19f9a11b1332e71e069f8f0fed7a3ef4f599649",
+          "scores": [
+            0.9561898012278544
+          ],
+          "tokens": 155,
+          "requests": 1
+        },
+        {
+          "stage": "annotation",
+          "digest": "97eed3103d3de61e7e46e2109a00abe5787baa5e86a063568e31671157f50113",
+          "scores": [
+            0.9406166448930124
+          ],
+          "tokens": 196,
+          "requests": 1
+        },
+        {
+          "stage": "support-1",
+          "digest": "c13fa7aad55ce04592af6465db632500c330d0b9db516e086cd31b2e74859f7c",
+          "scores": [
+            0.9819679510391153,
+            0.05162201882548083,
+            0.07768258484115492
+          ],
+          "tokens": 374,
+          "requests": 1
+        },
+        {
+          "stage": "clarification",
+          "digest": "e5fc5a2c26ca1915fd84f5de028a4ac38d31efe21369d82b531fb15fd658ca93",
+          "scores": [
+            0.9683024734801355,
+            0.04987755996701322,
+            0.9779989058733702,
+            0.9091842169930366,
+            0.09683599321032614
+          ],
+          "tokens": 520,
+          "requests": 1
+        },
+        {
+          "stage": "clarification",
+          "digest": "b1aa2eeb29408300dfe1a75c74a5665b33848576955ea35cc9abea3224997075",
+          "scores": [
+            0.014185774130317866
+          ],
+          "tokens": 171,
+          "requests": 1
+        },
+        {
+          "stage": "clarification",
+          "digest": "272be59eafde02ccb414df908d9738fecb29e6975c2cab5fcb10126cbf63f4cb",
+          "scores": [
+            0.985980679127292,
+            0.006962196453635136,
+            0.007998378386667027
+          ],
+          "tokens": 386,
+          "requests": 1
+        },
+        {
+          "stage": "clarification",
+          "digest": "b1aa2eeb29408300dfe1a75c74a5665b33848576955ea35cc9abea3224997075",
+          "scores": [
+            0.014185774130317866
+          ],
+          "tokens": 171,
+          "requests": 1
+        },
+        {
+          "stage": "clarification",
+          "digest": "0187017c11b3c9acfd35fbaa25a4d61a314e88405504e32dc91a58b4db7ed64f",
+          "scores": [
+            0.9456884313037475
+          ],
+          "tokens": 158,
+          "requests": 1
+        },
+        {
+          "stage": "support-2",
+          "digest": "5c9df68c181b2d9da167ed51efb02d782188defbad066524ee0b376123a30e6e",
+          "scores": [
+            0.9783541122299797,
+            0.06044950228792788,
+            0.008412848322243248,
+            0.09678078909393195
+          ],
+          "tokens": 418,
+          "requests": 1
+        },
+        {
+          "stage": "reimport-1",
+          "digest": "6c9d4938006547e702e186a7edbab54e5be9ed856905720cdaeb90f7e5c00880",
+          "scores": [
+            0.9808180589186517,
+            0.0405767336862995,
+            0.9809791625179698,
+            0.8467228275365015,
+            0.05249245058962982
+          ],
+          "tokens": 517,
+          "requests": 1
+        },
+        {
+          "stage": "reimport-1",
+          "digest": "e5fc5a2c26ca1915fd84f5de028a4ac38d31efe21369d82b531fb15fd658ca93",
+          "scores": [
+            0.9683024734801355,
+            0.04987755996701322,
+            0.9779989058733702,
+            0.9091842169930366,
+            0.09683599321032614
+          ],
+          "tokens": 520,
+          "requests": 1
+        },
+        {
+          "stage": "reimport-1",
+          "digest": "4f5da7f7a6f5cb4d8fe052a41cb1bbee4406b798c8dea369ee954dd88ff5f1f9",
+          "scores": [
+            0.017414981515736616
+          ],
+          "tokens": 168,
+          "requests": 1
+        },
+        {
+          "stage": "reimport-1",
+          "digest": "b1aa2eeb29408300dfe1a75c74a5665b33848576955ea35cc9abea3224997075",
+          "scores": [
+            0.014185774130317866
+          ],
+          "tokens": 171,
+          "requests": 1
+        },
+        {
+          "stage": "reimport-1",
+          "digest": "98274fc538eadb6d8edccecbfd33ad40bfef8511b8bf71f71fbc55b7439d52dd",
+          "scores": [
+            0.9902244165633121,
+            0.00846699381495216,
+            0.008981303373335862
+          ],
+          "tokens": 383,
+          "requests": 1
+        },
+        {
+          "stage": "reimport-1",
+          "digest": "4f5da7f7a6f5cb4d8fe052a41cb1bbee4406b798c8dea369ee954dd88ff5f1f9",
+          "scores": [
+            0.017414981515736616
+          ],
+          "tokens": 168,
+          "requests": 1
+        },
+        {
+          "stage": "reimport-1",
+          "digest": "272be59eafde02ccb414df908d9738fecb29e6975c2cab5fcb10126cbf63f4cb",
+          "scores": [
+            0.985980679127292,
+            0.006962196453635136,
+            0.007998378386667027
+          ],
+          "tokens": 386,
+          "requests": 1
+        },
+        {
+          "stage": "reimport-1",
+          "digest": "9db389981359529544f0ed7cd19f9a11b1332e71e069f8f0fed7a3ef4f599649",
+          "scores": [
+            0.9561898012278544
+          ],
+          "tokens": 155,
+          "requests": 1
+        },
+        {
+          "stage": "reimport-1",
+          "digest": "b1aa2eeb29408300dfe1a75c74a5665b33848576955ea35cc9abea3224997075",
+          "scores": [
+            0.014185774130317866
+          ],
+          "tokens": 171,
+          "requests": 1
+        },
+        {
+          "stage": "reimport-1",
+          "digest": "97eed3103d3de61e7e46e2109a00abe5787baa5e86a063568e31671157f50113",
+          "scores": [
+            0.9406166448930124
+          ],
+          "tokens": 196,
+          "requests": 1
+        },
+        {
+          "stage": "reimport-1",
+          "digest": "0187017c11b3c9acfd35fbaa25a4d61a314e88405504e32dc91a58b4db7ed64f",
+          "scores": [
+            0.9456884313037475
+          ],
+          "tokens": 158,
+          "requests": 1
+        },
+        {
+          "stage": "reimport-2",
+          "digest": "e5fc5a2c26ca1915fd84f5de028a4ac38d31efe21369d82b531fb15fd658ca93",
+          "scores": [
+            0.9683024734801355,
+            0.04987755996701322,
+            0.9779989058733702,
+            0.9091842169930366,
+            0.09683599321032614
+          ],
+          "tokens": 520,
+          "requests": 1
+        },
+        {
+          "stage": "reimport-2",
+          "digest": "6c9d4938006547e702e186a7edbab54e5be9ed856905720cdaeb90f7e5c00880",
+          "scores": [
+            0.9808180589186517,
+            0.0405767336862995,
+            0.9809791625179698,
+            0.8467228275365015,
+            0.05249245058962982
+          ],
+          "tokens": 517,
+          "requests": 1
+        },
+        {
+          "stage": "reimport-2",
+          "digest": "4f5da7f7a6f5cb4d8fe052a41cb1bbee4406b798c8dea369ee954dd88ff5f1f9",
+          "scores": [
+            0.017414981515736616
+          ],
+          "tokens": 168,
+          "requests": 1
+        },
+        {
+          "stage": "reimport-2",
+          "digest": "b1aa2eeb29408300dfe1a75c74a5665b33848576955ea35cc9abea3224997075",
+          "scores": [
+            0.014185774130317866
+          ],
+          "tokens": 171,
+          "requests": 1
+        },
+        {
+          "stage": "reimport-2",
+          "digest": "272be59eafde02ccb414df908d9738fecb29e6975c2cab5fcb10126cbf63f4cb",
+          "scores": [
+            0.985980679127292,
+            0.006962196453635136,
+            0.007998378386667027
+          ],
+          "tokens": 386,
+          "requests": 1
+        },
+        {
+          "stage": "reimport-2",
+          "digest": "98274fc538eadb6d8edccecbfd33ad40bfef8511b8bf71f71fbc55b7439d52dd",
+          "scores": [
+            0.9902244165633121,
+            0.00846699381495216,
+            0.008981303373335862
+          ],
+          "tokens": 383,
+          "requests": 1
+        },
+        {
+          "stage": "reimport-2",
+          "digest": "b1aa2eeb29408300dfe1a75c74a5665b33848576955ea35cc9abea3224997075",
+          "scores": [
+            0.014185774130317866
+          ],
+          "tokens": 171,
+          "requests": 1
+        },
+        {
+          "stage": "reimport-2",
+          "digest": "0187017c11b3c9acfd35fbaa25a4d61a314e88405504e32dc91a58b4db7ed64f",
+          "scores": [
+            0.9456884313037475
+          ],
+          "tokens": 158,
+          "requests": 1
+        },
+        {
+          "stage": "reimport-2",
+          "digest": "4f5da7f7a6f5cb4d8fe052a41cb1bbee4406b798c8dea369ee954dd88ff5f1f9",
+          "scores": [
+            0.017414981515736616
+          ],
+          "tokens": 168,
+          "requests": 1
+        },
+        {
+          "stage": "reimport-2",
+          "digest": "9db389981359529544f0ed7cd19f9a11b1332e71e069f8f0fed7a3ef4f599649",
+          "scores": [
+            0.9561898012278544
+          ],
+          "tokens": 155,
+          "requests": 1
+        },
+        {
+          "stage": "reimport-2",
+          "digest": "97eed3103d3de61e7e46e2109a00abe5787baa5e86a063568e31671157f50113",
+          "scores": [
+            0.9406166448930124
+          ],
+          "tokens": 196,
+          "requests": 1
+        },
+        {
+          "stage": "development",
+          "digest": "c7be3c677a2c167c6b834e5af14fc8e3de774542d064a6ed921cac82e6605936",
+          "scores": [
+            0.015780593700462132
+          ],
+          "tokens": 206,
+          "requests": 1
+        },
+        {
+          "stage": "development",
+          "digest": "31b07e18b4d316ca881dd1d836c870195bb09cd0abc616baa9408f96c7c77d7b",
+          "scores": [
+            0.028074473297922026
+          ],
+          "tokens": 213,
+          "requests": 1
+        },
+        {
+          "stage": "development",
+          "digest": "54b2d241d6d61badd51448beb0d317c8517826d79ac377636ba28c385f0812c6",
+          "scores": [
+            0.9867941373742087
+          ],
+          "tokens": 214,
+          "requests": 1
+        },
+        {
+          "stage": "development",
+          "digest": "c7be3c677a2c167c6b834e5af14fc8e3de774542d064a6ed921cac82e6605936",
+          "scores": [
+            0.015780593700462132
+          ],
+          "tokens": 206,
+          "requests": 1
+        },
+        {
+          "stage": "development",
+          "digest": "ac8f5ed77f47083cf290e245f7dfbb69aa60ecf816d3b229a11dd02bce2f354e",
+          "scores": [
+            0.01241082729298325
+          ],
+          "tokens": 213,
+          "requests": 1
+        },
+        {
+          "stage": "development",
+          "digest": "fa3e48ef775da54b92385a74ac99c270cb815a4eb020c72877c9f8b93e468edd",
+          "scores": [
+            0.988546898246713
+          ],
+          "tokens": 213,
+          "requests": 1
+        },
+        {
+          "stage": "development",
+          "digest": "c7be3c677a2c167c6b834e5af14fc8e3de774542d064a6ed921cac82e6605936",
+          "scores": [
+            0.015780593700462132
+          ],
+          "tokens": 206,
+          "requests": 1
+        },
+        {
+          "stage": "development",
+          "digest": "ac8f5ed77f47083cf290e245f7dfbb69aa60ecf816d3b229a11dd02bce2f354e",
+          "scores": [
+            0.01241082729298325
+          ],
+          "tokens": 213,
+          "requests": 1
+        },
+        {
+          "stage": "development",
+          "digest": "54b2d241d6d61badd51448beb0d317c8517826d79ac377636ba28c385f0812c6",
+          "scores": [
+            0.9867941373742087
+          ],
+          "tokens": 214,
+          "requests": 1
+        },
+        {
+          "stage": "development",
+          "digest": "1482cc1dfc234f04877544604dc00948545000e67c38c9d633b1534912ef43f9",
+          "scores": [
+            0.9860019705241013,
+            0.015079510991121708
+          ],
+          "tokens": 403,
+          "requests": 1
+        },
+        {
+          "stage": "development",
+          "digest": "54b2d241d6d61badd51448beb0d317c8517826d79ac377636ba28c385f0812c6",
+          "scores": [
+            0.9867941373742087
+          ],
+          "tokens": 214,
+          "requests": 1
+        },
+        {
+          "stage": "development",
+          "digest": "6bb8ca066562105b694eaf02e04070f0134c8f73fa92d8a5844412637f4cb07f",
+          "scores": [
+            0.05425585744513713,
+            0.976554174966264
+          ],
+          "tokens": 401,
+          "requests": 1
+        },
+        {
+          "stage": "development",
+          "digest": "fa3e48ef775da54b92385a74ac99c270cb815a4eb020c72877c9f8b93e468edd",
+          "scores": [
+            0.988546898246713
+          ],
+          "tokens": 213,
+          "requests": 1
+        },
+        {
+          "stage": "development",
+          "digest": "aedecfa81dbe3821a5d1315a3cec118af201350b0ffae909769ba1cb24da0af3",
+          "scores": [
+            0.9802405332352144,
+            0.017457071438744073
+          ],
+          "tokens": 402,
+          "requests": 1
+        },
+        {
+          "stage": "development",
+          "digest": "fa3e48ef775da54b92385a74ac99c270cb815a4eb020c72877c9f8b93e468edd",
+          "scores": [
+            0.988546898246713
+          ],
+          "tokens": 213,
+          "requests": 1
+        },
+        {
+          "stage": "development",
+          "digest": "661b09ecc66d7981eb0016d58d1456a3e9de2af684272035a5d41e0d215e004c",
+          "scores": [
+            0.031785397785337344,
+            0.9744512671344261
+          ],
+          "tokens": 400,
+          "requests": 1
+        },
+        {
+          "stage": "development",
+          "digest": "7b1186d4085a5069d9065d308903bf0a0e03c1351bb4787f6a0807f0fc618fa9",
+          "scores": [
+            0.012934469993724601
+          ],
+          "tokens": 214,
+          "requests": 1
+        },
+        {
+          "stage": "development",
+          "digest": "b1132637a5dca641fe2f79d4e0f4b15b878d63f9c603921233ae71d934d26b6a",
+          "scores": [
+            0.018080101400920905
+          ],
+          "tokens": 214,
+          "requests": 1
+        },
+        {
+          "stage": "verification",
+          "digest": "36ea57b5cb8f46a1737445546be4521d768f9cbdba8a2125292622ea17466dab",
+          "scores": [
+            0.927901834522718,
+            0.23744330379725903,
+            0.008592243203851819,
+            0.14117985587499812
+          ],
+          "tokens": 524,
+          "requests": 1
+        },
+        {
+          "stage": "verification",
+          "digest": "c7be3c677a2c167c6b834e5af14fc8e3de774542d064a6ed921cac82e6605936",
+          "scores": [
+            0.015780593700462132
+          ],
+          "tokens": 206,
+          "requests": 1
+        },
+        {
+          "stage": "verification",
+          "digest": "31b07e18b4d316ca881dd1d836c870195bb09cd0abc616baa9408f96c7c77d7b",
+          "scores": [
+            0.028074473297922026
+          ],
+          "tokens": 213,
+          "requests": 1
+        },
+        {
+          "stage": "verification",
+          "digest": "54b2d241d6d61badd51448beb0d317c8517826d79ac377636ba28c385f0812c6",
+          "scores": [
+            0.9867941373742087
+          ],
+          "tokens": 214,
+          "requests": 1
+        },
+        {
+          "stage": "verification",
+          "digest": "c7be3c677a2c167c6b834e5af14fc8e3de774542d064a6ed921cac82e6605936",
+          "scores": [
+            0.015780593700462132
+          ],
+          "tokens": 206,
+          "requests": 1
+        },
+        {
+          "stage": "verification",
+          "digest": "ac8f5ed77f47083cf290e245f7dfbb69aa60ecf816d3b229a11dd02bce2f354e",
+          "scores": [
+            0.01241082729298325
+          ],
+          "tokens": 213,
+          "requests": 1
+        },
+        {
+          "stage": "verification",
+          "digest": "fa3e48ef775da54b92385a74ac99c270cb815a4eb020c72877c9f8b93e468edd",
+          "scores": [
+            0.988546898246713
+          ],
+          "tokens": 213,
+          "requests": 1
+        },
+        {
+          "stage": "verification",
+          "digest": "c7be3c677a2c167c6b834e5af14fc8e3de774542d064a6ed921cac82e6605936",
+          "scores": [
+            0.015780593700462132
+          ],
+          "tokens": 206,
+          "requests": 1
+        },
+        {
+          "stage": "verification",
+          "digest": "ac8f5ed77f47083cf290e245f7dfbb69aa60ecf816d3b229a11dd02bce2f354e",
+          "scores": [
+            0.01241082729298325
+          ],
+          "tokens": 213,
+          "requests": 1
+        },
+        {
+          "stage": "verification",
+          "digest": "54b2d241d6d61badd51448beb0d317c8517826d79ac377636ba28c385f0812c6",
+          "scores": [
+            0.9867941373742087
+          ],
+          "tokens": 214,
+          "requests": 1
+        },
+        {
+          "stage": "verification",
+          "digest": "1482cc1dfc234f04877544604dc00948545000e67c38c9d633b1534912ef43f9",
+          "scores": [
+            0.9860019705241013,
+            0.015079510991121708
+          ],
+          "tokens": 403,
+          "requests": 1
+        },
+        {
+          "stage": "verification",
+          "digest": "54b2d241d6d61badd51448beb0d317c8517826d79ac377636ba28c385f0812c6",
+          "scores": [
+            0.9867941373742087
+          ],
+          "tokens": 214,
+          "requests": 1
+        },
+        {
+          "stage": "verification",
+          "digest": "6bb8ca066562105b694eaf02e04070f0134c8f73fa92d8a5844412637f4cb07f",
+          "scores": [
+            0.05425585744513713,
+            0.976554174966264
+          ],
+          "tokens": 401,
+          "requests": 1
+        },
+        {
+          "stage": "verification",
+          "digest": "fa3e48ef775da54b92385a74ac99c270cb815a4eb020c72877c9f8b93e468edd",
+          "scores": [
+            0.988546898246713
+          ],
+          "tokens": 213,
+          "requests": 1
+        },
+        {
+          "stage": "verification",
+          "digest": "aedecfa81dbe3821a5d1315a3cec118af201350b0ffae909769ba1cb24da0af3",
+          "scores": [
+            0.9802405332352144,
+            0.017457067413209647
+          ],
+          "tokens": 402,
+          "requests": 1
+        },
+        {
+          "stage": "verification",
+          "digest": "fa3e48ef775da54b92385a74ac99c270cb815a4eb020c72877c9f8b93e468edd",
+          "scores": [
+            0.988546898246713
+          ],
+          "tokens": 213,
+          "requests": 1
+        },
+        {
+          "stage": "verification",
+          "digest": "661b09ecc66d7981eb0016d58d1456a3e9de2af684272035a5d41e0d215e004c",
+          "scores": [
+            0.031785397785337344,
+            0.9744512671344261
+          ],
+          "tokens": 400,
+          "requests": 1
+        },
+        {
+          "stage": "verification",
+          "digest": "7b1186d4085a5069d9065d308903bf0a0e03c1351bb4787f6a0807f0fc618fa9",
+          "scores": [
+            0.012934469993724601
+          ],
+          "tokens": 214,
+          "requests": 1
+        },
+        {
+          "stage": "verification",
+          "digest": "b1132637a5dca641fe2f79d4e0f4b15b878d63f9c603921233ae71d934d26b6a",
+          "scores": [
+            0.018080101400920905
+          ],
+          "tokens": 214,
+          "requests": 1
+        },
+        {
+          "stage": "verification",
+          "digest": "686cb57ce9e69489ef7e9ab569f584c2e660806c0e11873df2a0b5010f7270b8",
+          "scores": [
+            0.9887879860333801
+          ],
+          "tokens": 216,
+          "requests": 1
+        },
+        {
+          "stage": "verification",
+          "digest": "686cb57ce9e69489ef7e9ab569f584c2e660806c0e11873df2a0b5010f7270b8",
+          "scores": [
+            0.9887879860333801
+          ],
+          "tokens": 216,
+          "requests": 1
+        },
+        {
+          "stage": "verification",
+          "digest": "d516e4c76f8f197f2c15a38a7254b450d88193df2b2498fa561c93aca24093a4",
+          "scores": [
+            0.9865148253553656,
+            0.020247955313060517
+          ],
+          "tokens": 404,
+          "requests": 1
+        },
+        {
+          "stage": "verification",
+          "digest": "686cb57ce9e69489ef7e9ab569f584c2e660806c0e11873df2a0b5010f7270b8",
+          "scores": [
+            0.9887879860333801
+          ],
+          "tokens": 216,
+          "requests": 1
+        },
+        {
+          "stage": "verification",
+          "digest": "03b83445dcf26163bba4f51f698d14fbbc8a10853690cf334453b8446f542525",
+          "scores": [
+            0.03114192934726077,
+            0.9723810841906344
+          ],
+          "tokens": 402,
+          "requests": 1
+        },
+        {
+          "stage": "unrelated",
+          "digest": "7e97a2f30115e92e76401cba4421635b5f86fa5ff1689627dcbb1ca1308ae4ac",
+          "scores": [
+            0.011313048297619529
+          ],
+          "tokens": 211,
+          "requests": 1
+        },
+        {
+          "stage": "unrelated",
+          "digest": "ba8199dba54eeb50a0ba2e188f0604b7793dc8321ae6dea79e2285e50d08acf5",
+          "scores": [
+            0.012048648799957389,
+            0.9853183361645064,
+            0.009255988683091129,
+            0.022480765780415076,
+            0.007858630658821494,
+            0.020343678270438814,
+            0.03003480760792387,
+            0.017404247604914193,
+            0.04628457905962661
+          ],
+          "tokens": 930,
+          "requests": 1
+        },
+        {
+          "stage": "unrelated",
+          "digest": "8ebc8b17736f05c9b3e31a5410ec0e94987b7137bb0a26452b0b7fddbe24868d",
+          "scores": [
+            0.012129422121717833,
+            0.01808986233332084,
+            0.019671070802641934,
+            0.011462523779123514,
+            0.028040824436570508,
+            0.011494810417342316,
+            0.015372615149241875,
+            0.041318406496383464,
+            0.008225665950445438,
+            0.011674111647803498,
+            0.011306713158676776,
+            0.9867510446397907
+          ],
+          "tokens": 1009,
+          "requests": 1
+        },
+        {
+          "stage": "relevant",
+          "digest": "36692660d899e50d09898375232f547bff20272582de75ae9bfdee67560b3963",
+          "scores": [
+            0.9914446437970346
+          ],
+          "tokens": 215,
+          "requests": 1
+        },
+        {
+          "stage": "relevant",
+          "digest": "bd74fa21540163fc127a3901358e3c7614e6ef2aa98e2716b5c5fd1578c9aad0",
+          "scores": [
+            0.019853077694589053,
+            0.9474485122965338,
+            0.010375676590215722,
+            0.02630122556725271,
+            0.010760595411069017,
+            0.03489180028986325,
+            0.019398729019332376,
+            0.021677255283567922,
+            0.10739139049899062
+          ],
+          "tokens": 934,
+          "requests": 1
+        },
+        {
+          "stage": "relevant",
+          "digest": "8ac01cebf169ef7f8c180edae3b8455b157f20892223b82b4a1d1762ce89c62b",
+          "scores": [
+            0.007863644624771208,
+            0.013483779314995727,
+            0.029017739461173926,
+            0.01593845836118971,
+            0.1293000464854156,
+            0.017640330020648753,
+            0.013434142363065135,
+            0.19314768655563913,
+            0.009314928164652677,
+            0.008394348930717228,
+            0.015035325609054994,
+            0.9519761933989912
+          ],
+          "tokens": 1013,
+          "requests": 1
+        },
+        {
+          "stage": "draft",
+          "digest": "0a36212b9a93ff7bd43546574d2557a44898d9b3486eec3621cc451daeceb155",
+          "scores": [
+            0.9870059553482745,
+            0.023923688259779342
+          ],
+          "tokens": 410,
+          "requests": 1
+        },
+        {
+          "stage": "retry",
+          "digest": "bb273ef40017566080a570e21e3afd943d32b489c7091ce618eac51f01bc5119",
+          "scores": [
+            0.011399521668344698,
+            0.9752938795600049
+          ],
+          "tokens": 460,
+          "requests": 1
+        },
+        {
+          "stage": "success",
+          "digest": "fc68d22e249b4fb692d9057bece044a78e2a746f0094014c44fee0270a213c59",
+          "scores": [
+            0.012648535800819266,
+            0.9862523784592864,
+            0.9858632179449696
+          ],
+          "tokens": 717,
+          "requests": 1
+        }
+      ],
+      "observations": [
+        {
+          "stage": "annotation",
+          "counts": {
+            "unavailable": 0,
+            "excluded": 0,
+            "duplicates": 0,
+            "assessed": 1,
+            "withPrior": 0,
+            "withActions": 0
+          },
+          "leads": 1,
+          "conflicts": 0
+        },
+        {
+          "stage": "support-1",
+          "status": "pending",
+          "direct": false,
+          "support": 1,
+          "eligible": false
+        },
+        {
+          "stage": "clarification",
+          "counts": {
+            "unavailable": 0,
+            "excluded": 0,
+            "duplicates": 0,
+            "assessed": 1,
+            "withPrior": 0,
+            "withActions": 0
+          },
+          "leads": 1,
+          "conflicts": 0
+        },
+        {
+          "stage": "support-2",
+          "status": "pending",
+          "direct": false,
+          "support": 2,
+          "eligible": true
+        },
+        {
+          "stage": "reimport-1",
+          "counts": {
+            "unavailable": 0,
+            "excluded": 0,
+            "duplicates": 3,
+            "assessed": 2,
+            "withPrior": 0,
+            "withActions": 0
+          },
+          "leads": 0,
+          "conflicts": 0
+        },
+        {
+          "stage": "reimport-2",
+          "counts": {
+            "unavailable": 0,
+            "excluded": 0,
+            "duplicates": 3,
+            "assessed": 2,
+            "withPrior": 0,
+            "withActions": 0
+          },
+          "leads": 0,
+          "conflicts": 0
+        },
+        {
+          "stage": "development",
+          "checks": [
+            "Draft | publish-ready | a1ab1431a2b34b37 | inapplicable | inapplicable",
+            "Draft | publish-ready | fb6d67a4b511c801 | inapplicable | inapplicable",
+            "Draft | publish-ready | afb127d9481efffd | inconclusive → inapplicable | inconclusive → inapplicable",
+            "Draft | publish-ready | a7eae763ac8b9d9f | inconclusive → inapplicable | inconclusive → inapplicable",
+            "Draft | publish-ready | 003ea29318f37319 | inconclusive → inapplicable | inconclusive → inapplicable",
+            "Draft | publish-ready | 28d6cfaa6419ca62 | inconclusive → inapplicable | inconclusive → inapplicable",
+            "Draft | publish-ready | 7c04e7dd90d46704 | inconclusive → violation | inconclusive → violation",
+            "Draft | publish-ready | cd6ae6db2e562866 | inconclusive → pass | inconclusive → pass",
+            "Draft | publish-ready | e603a4ee4fc64fb5 | inconclusive → violation | inconclusive → violation",
+            "Draft | publish-ready | a6a73c43ee689812 | inconclusive → pass | inconclusive → pass",
+            "Draft | publish-ready | cdfebd28e459e25f | inapplicable | inapplicable",
+            "Draft | publish-ready | d60573b5dc2cfd4f | inapplicable | inapplicable"
+          ]
+        },
+        {
+          "stage": "verification",
+          "checks": [
+            "Draft | publish-ready | a1ab1431a2b34b37 | inapplicable | inapplicable",
+            "Draft | publish-ready | fb6d67a4b511c801 | inapplicable | inapplicable",
+            "Draft | publish-ready | afb127d9481efffd | inconclusive → inapplicable | inconclusive → inapplicable",
+            "Draft | publish-ready | a7eae763ac8b9d9f | inconclusive → inapplicable | inconclusive → inapplicable",
+            "Draft | publish-ready | 003ea29318f37319 | inconclusive → inapplicable | inconclusive → inapplicable",
+            "Draft | publish-ready | 28d6cfaa6419ca62 | inconclusive → inapplicable | inconclusive → inapplicable",
+            "Draft | publish-ready | 7c04e7dd90d46704 | inconclusive → violation | inconclusive → violation",
+            "Draft | publish-ready | cd6ae6db2e562866 | inconclusive → pass | inconclusive → pass",
+            "Draft | publish-ready | e603a4ee4fc64fb5 | inconclusive → violation | inconclusive → violation",
+            "Draft | publish-ready | a6a73c43ee689812 | inconclusive → pass | inconclusive → pass",
+            "Draft | publish-ready | cdfebd28e459e25f | inapplicable | inapplicable",
+            "Draft | publish-ready | d60573b5dc2cfd4f | inapplicable | inapplicable",
+            "Final | publish-ready | 556eeb0854701ce7 | inconclusive → violation | inconclusive → violation",
+            "Final | publish-ready | 999918b6e515218a | inconclusive → pass | inconclusive → pass"
+          ],
+          "rule": "8f9a6974d80499e9d9e20d8156e575e65d713990d2c805e58e5e67933f806311",
+          "pastImpact": false
+        },
+        {
+          "stage": "unrelated",
+          "copies": 0,
+          "permission": null
+        },
+        {
+          "stage": "relevant",
+          "copies": 1,
+          "permission": null
+        },
+        {
+          "stage": "draft",
+          "copies": 0,
+          "permission": "deny"
+        },
+        {
+          "stage": "draft",
+          "rows": 1,
+          "sent": 1,
+          "first": "violation",
+          "blocked": true,
+          "linked": false
+        },
+        {
+          "stage": "retry",
+          "copies": 0,
+          "permission": null
+        },
+        {
+          "stage": "retry",
+          "rows": 1,
+          "sent": 1,
+          "first": "violation",
+          "blocked": true,
+          "linked": false
+        },
+        {
+          "stage": "success",
+          "copies": 0,
+          "permission": null
+        },
+        {
+          "stage": "success",
+          "rows": 1,
+          "sent": 1,
+          "first": "violation",
+          "blocked": true,
+          "linked": true
+        }
+      ]
+    }
+  ]
+}

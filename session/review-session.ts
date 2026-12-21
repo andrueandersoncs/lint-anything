@@ -50,7 +50,7 @@ async function record(input: typeof Record.Type) {
     if (held) checkCurrent(db, held)
     return held
   })
-  if (!lead || lead.session !== session || (lead.id && lead.id !== id))
+  if (!lead || (lead.origin==="history" && (!lead.principle || !lead.passage)) || lead.session !== session || (lead.id && lead.id !== id))
     throw new Error("Missing or unrelated feedback source")
   if (lead.principle && (lead.principle !== principle || old && old.principle !== principle))
     throw new Error("Use the verified principle for this source")
@@ -76,7 +76,7 @@ async function record(input: typeof Record.Type) {
     return console.log("Conflicted. Do not promote.")
   }
   if (lead.action !== "candidate" && lead.action !== "direct") throw new Error("Not supporting feedback")
-  // Direct feedback and older history searches may only specify the method
+  // Direct feedback and unscoped hypotheses may only specify the method
   // or its situation at record time. Bind both before counting this vote.
   if ((lead.passages || lead.annotations?.length) && (!lead.passage || !lead.when)) {
     const item = { id, principle: old?.principle ?? principle, when: scope }
@@ -86,7 +86,7 @@ async function record(input: typeof Record.Type) {
       if (relations.get(id) !== "support") return
       return supportingPassage(lead, item, ask)
     }, 120_000)
-    if (!passage || lead.sourceText && lead.sourceText !== passage.text ||
+    if (!passage ||
         lead.passage && (lead.passage.number !== passage.number || lead.passage.text !== passage.text))
       throw new Error("No single human passage supports this practice and scope")
     lead.passage = passage

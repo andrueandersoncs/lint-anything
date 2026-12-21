@@ -1,3 +1,4 @@
+import {original} from "./sources.ts"
 // Compare identical reader tasks in disposable static and hook-only projects.
 // Both arms may consult installed instructions. Only the static arm gets
 // AGENTS.md, the skill and its running reference.
@@ -11,7 +12,7 @@ if(live && !process.env.GEMINI_API_KEY) process.env.GEMINI_API_KEY=process.env.L
 
 type Task=readonly [id:string,prompt:string,expected:string]
 export async function compareAnswers(folder:string,graph:Rule[],tasks:readonly Task[],format:string,exact=false){
-  const staticText=await Promise.all([guide,skill,reference].map(f=>Bun.file(f).text()))
+  const staticText=await Promise.all([guide,skill,reference].map(f=>original(f)))
   const file=Bun.file(import.meta.dir+"/"+folder+"/native.json")
   const data:Record<string,Awaited<ReturnType<typeof run>>>=await file.exists()?await file.json():{}
   const scores={static:0,rules:0}

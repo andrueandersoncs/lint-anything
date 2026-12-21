@@ -43,6 +43,10 @@ const server = Bun.serve({
       await Bun.sleep(50)
     }
     function response(q: string, yes: string) {
+      if (q.startsWith("Support:")) return /"human":"(?:Always|No,|Again)/.test(state)
+      if (q.startsWith("Conflict:")) return state.includes('"human":"Allow drafts')
+      if (q.startsWith("Task scope:")) return true
+      if (q.startsWith("Match [") && (state.includes("Cancel that task.") || state.includes('"text":"hi"'))) return false
       if (q.startsWith("Session feedback:")) return /"latest":"(?:Always|Again|No,|False alarm|Allow)/.test(state)
       if (q.startsWith("Session exclusion:")) return /only this time|read.only/.test(state)
       if (q.startsWith("Standing instruction:")) return /"latest":"Always/.test(state)
@@ -348,15 +352,19 @@ try {
   ]
   const archived = "No, use ready mode for the ARCHIVE_CONTROL patch."
   const files = await Promise.all([
-    exportFile("first",1,archived),exportFile("duplicate",1,archived),exportFile("first",2),exportFile("second",3),
+    exportFile("first",1,archived),exportFile("duplicate",1,archived),exportFile("first",2,"No, publish it for review."),exportFile("second",3),
     exportFile("foreign",4,"Always EXCLUDED","/elsewhere"),exportFile("quoted",5,"> Always password=EXCLUDED"),
     exportFile("unknown",7,local,""),
     ...heldOut.flatMap(t => [exportFile(t.id,t.minute,t.prompt), ...(t.correction ? [exportFile(t.id,t.minute+1,t.correction)] : [])])
   ])
-  const scope = {repository:h.cwd, files, consent:true, from:"2025-01-01T00:00:00Z", until:"2025-01-01T01:00:00Z"}
+  const scope = {repository:h.cwd, files, consent:true, discovery:true, from:"2025-01-01T00:00:00Z", until:"2025-01-01T01:00:00Z"}
   const noImport = await project("declined")
   const selection = [await exportFile("declined",1,archived,noImport.cwd)]
   const start = requests.length
+  const {discovery: _, ...legacy} = scope
+  const obsolete = await noImport.run("history",{...legacy,repository:noImport.cwd,files:selection})
+  if (obsolete.status !== 1 || obsolete.out || obsolete.exportOpens || requests.length !== start)
+    throw Error("Obsolete single-pass import accepted")
   const declined = await noImport.run("history",{...scope,repository:noImport.cwd,files:selection,consent:false})
   const declinedCalls = requests.length - start
   const writtenOnDecline = [...new Bun.Glob("**/*").scanSync({cwd:noImport.cwd,dot:true,onlyFiles:false})]
@@ -370,13 +378,22 @@ try {
   if (!guided || !await noImport.file(active).exists()) throw new Error("Decline disabled live learning")
 
   const before = requests.length
-  const interrupted = await h.run("history",scope,undefined,true)
+  const interrupted = await h.run("history",{...scope,files:files.slice(0,1)},undefined,true)
   if (!interrupted.status || !interrupted.err.includes("canceled") || interrupted.out || requests.length !== before+1)
     throw new Error("Cancellation")
-  const load = async () => JSON.parse((await h.run("history", scope)).out)
+  async function bind(project:typeof h, raw:string) {
+    const {counts,seeds,collection}=JSON.parse(raw)
+    if(!seeds.length) throw Error("Missing discovery seed")
+    const response=await project.run("history",{repository:project.cwd,consent:true,collection,
+      principles:[{id:"ready",seed:seeds[0].incident,principle:instruction,when:"Create PRs ready for review"}]})
+    const search=JSON.parse(response.out)
+    counts.duplicates+=search.duplicates
+    return {...search,counts}
+  }
+  const load = async () => bind(h,(await h.run("history", scope)).out)
   const approved = await h.run("history", scope)
   if (approved.exportOpens !== files.length) throw new Error("Export probe missed selected files")
-  const initial = JSON.parse(approved.out)
+  const initial = await bind(h,approved.out)
   const expectedSources = ["first","second"].map(s => hash("codex:" + s))
   if (!Bun.deepEquals(initial.leads.map((l:{session:string}) => l.session), expectedSources) ||
       initial.counts.duplicates !== 2 || initial.counts.assessed !== 3)
@@ -392,7 +409,7 @@ try {
   const snapshot = await h.file(active).text()
   const written = [support,snapshot,await h.file(examples).text()]
   if (![...requests, ...questionsSeen, ...written].every(t => !/EXCLUDED|FUTURE/.test(t)) ||
-      !requests.some(t => /"subjects":.*ARCHIVE_CONTROL/.test(t)) ||
+      !requests.some(t => t.includes("proposedPractice") && t.includes("ARCHIVE_CONTROL")) ||
       [...questionsSeen, ...written].some(t => t.includes("ARCHIVE_CONTROL")))
     throw new Error("Future data, quoted material or untrusted instructions entered learning")
   observations.history = {declinedCalls, declinedOpens:declined.exportOpens, writtenOnDecline, guidedAfterLiveLearning:guided,
@@ -444,7 +461,7 @@ try {
   const conflict = await project("contradiction")
   await conflict.support(local,"live")
   const contradiction = await exportFile("later",6,"Allow drafts instead.",conflict.cwd)
-  const issues = JSON.parse((await conflict.run("history",{...scope, repository:conflict.cwd,files:[contradiction]})).out)
+  const issues = await bind(conflict,(await conflict.run("history",{...scope, repository:conflict.cwd,files:[contradiction]})).out)
   if (issues.conflicts[0] !== "ready" || !(await conflict.file(candidate).text()).includes("conflicted")) throw new Error("Contradiction")
   observations.conflictSuspended = true
   console.log(JSON.stringify(observations,null,2))

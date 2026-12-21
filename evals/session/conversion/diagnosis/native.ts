@@ -1,3 +1,4 @@
+import {original} from "../sources.ts"
 // Exercise both sources independently. No answer is present in the prompt.
 import { run } from "../client.ts"
 import { live,save } from "../../authoring-tree/decision.ts"
@@ -7,7 +8,7 @@ import { reference } from "../findings/practices.ts"
 import { files,channels,finding,rule,item } from "./fixture.ts"
 import { graph,prior } from "./graph.ts"
 if(live && !process.env.GEMINI_API_KEY) process.env.GEMINI_API_KEY=process.env.LINT_ANYTHING_API_KEY
-const staticText=await Promise.all([guide,skill,reference].map(f=>Bun.file(f).text()))
+const staticText=await Promise.all([guide,skill,reference].map(f=>original(f)))
 const file=Bun.file(import.meta.dir+"/native.json")
 const data:Record<string,Awaited<ReturnType<typeof run>>>=await file.exists()?await file.json():{}
 const scores={static:0,rules:0,prior:0}

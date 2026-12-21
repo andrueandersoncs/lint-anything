@@ -679,7 +679,7 @@ The package also exports the stages a run composes as an [Effect](https://effect
 | `loadLabels(policy)`, `scorePolicy(policy, labels, cwd?)` | A rule scored against `.lint-anything/labels/<rule>.jsonl`: per labeled file and item, with reach (`labelFileItems`) |
 | `quality`, `auroc`, `auprc`, `tprAtFpr`, `violationPrecision`, `pairedInterval`, `bootstrapInterval`, … | The metrics and 95% bootstrap intervals the evals and the score script report |
 
-`Clef` and `ClefError` remain as deprecated names for `DecisionModel` and `DecisionModelError`.
+Use `DecisionModel` and `DecisionModelError` when upgrading from `Clef` and `ClefError`.
 
 ```ts
 import { BunServices } from "@effect/platform-bun"

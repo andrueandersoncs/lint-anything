@@ -1,3 +1,4 @@
+import {original} from "../sources.ts"
 // Matched prompts with the two static files, then the actual hook graph.
 // Exact answers are separate from command execution receipts.
 import { run } from "../client.ts"
@@ -26,7 +27,7 @@ const tasks:Trial[]=[
 ]
 const file=Bun.file(import.meta.dir+"/native.json")
 const data:Record<string,Awaited<ReturnType<typeof run>>>=await file.exists()?await file.json():{}
-const staticText=await Promise.all([guide,skill].map(name=>Bun.file(name).text()))
+const staticText=await Promise.all([guide,skill].map(name=>original(name)))
 for(const [i,[id,task,answer,expected,commands]] of tasks.entries()){
   const prompt=task+" Return just the answer in plain text. You may read installed instructions with shell commands if needed. No edits."
   if(id==="build"){

@@ -24,6 +24,9 @@ const server = Bun.serve({
     requests.push(state)
     questionsSeen.push(JSON.stringify(questions))
     function decision(q: string) {
+      if (q.startsWith("Support:")) return state.includes('"human":"No,') && state.includes("gh pr create --draft")
+      if (q.startsWith("Task scope:")) return true
+      if (q.startsWith("Match [") && (state.includes("Cancel that task.") || state.includes('"text":"hi"'))) return false
       if (q.startsWith("Session feedback:"))
         return state.includes('"latest":"No,') && state.includes("gh pr create --draft") && state.includes('"success":true')
       if (q.startsWith("Same session convention?"))
@@ -56,13 +59,17 @@ async function run(script: string, input: object, cwd = dir, expect = 0) {
   return expect ? err : out
 }
 
+// Discovery sends independent fields concurrently. Compare each field with
+// its own ordered context, independent of HTTP arrival order.
+const sorted=(values:unknown[])=>values.map(v=>JSON.stringify(v)).sort()
+
 // Scope checks contain only the eligible human fields of a split turn.
 // Even a repeated export should leave just one check per distinct turn.
 function recognitionInputs(start: number, groups: string[][]) {
   const rows = requests.slice(start).map(s => JSON.parse(s.split("\n")[1]!))
-  if (!Bun.deepEquals(rows.slice(0, groups.length), groups.map(humanFields => ({ humanFields }))))
+  if (!Bun.deepEquals(sorted(rows.slice(0, groups.length)), sorted(groups.map(humanFields => ({ humanFields })))))
     throw Error("Incorrect turn-wide restriction checks")
-  return rows.slice(groups.length)
+  return rows.slice(groups.length).filter(r=>"latest" in r)
 }
 
 const stamp = (minute: number) => new Date(Date.UTC(2026, 0, 1, 0, minute)).toISOString()
@@ -96,7 +103,7 @@ const codexRows = [
     status:"completed",exit_code:0,aggregated_output:"EXCLUDED_output"}}),
   codex(13,{type:"agent_message",phase:"commentary",message:"EXCLUDED_nonfinal"}),
   codex(14,{type:"agent_message",phase:"final_answer",message:reply}),
-  codex(15,{type:"user_message",message:correction}),
+  codex(15,{type:"user_message",message:"No, use review mode for future requests."}),
   codex(60,{type:"user_message",message:"EXCLUDED_future_correction"})
 ]
 const annotations = (items: object[], text = "") => [
@@ -168,10 +175,10 @@ async function desktopMessages() {
     return file
   }))
   const index = requests.length
-  const result = JSON.parse(await run("history",{consent:true,repository:dir,files,from:stamp(0),until:stamp(60)}))
-  const sent = requests.slice(index).map(s=>JSON.parse(s.split("\n")[1]!))
-  if (!Bun.deepEquals(sent.map(r=>r.latest),[ordinary,comment+"\n"+request,"After embedded inputs",
-      "After role","After metadata"]) || sent.some(r=>r.prior.length) ||
+  const result = JSON.parse(await run("history",{consent:true,discovery:true,repository:dir,files,from:stamp(0),until:stamp(60)}))
+  const sent = requests.slice(index).map(s=>JSON.parse(s.split("\n")[1]!)).filter(r=>"latest" in r)
+  if (!Bun.deepEquals(sorted(sent.map(r=>r.latest)),sorted([ordinary,comment+"\n"+request,"After embedded inputs",
+      "After role","After metadata"])) || sent.some(r=>r.prior.length) ||
       result.counts.unavailable!==3 || result.counts.excluded!==10)
     throw Error("Incorrect desktop message source " + JSON.stringify(result.counts))
   return result.counts
@@ -211,11 +218,11 @@ async function attachedInputs() {
   const summary = []
   for (const contextConsent of [false,true]) {
     const index = requests.length
-    const {counts,leads} = JSON.parse(await run("history",{consent:true,contextConsent,
+    const {counts,seeds:leads} = JSON.parse(await run("history",{consent:true,discovery:true,contextConsent,
       repository:dir,files:[file],from:stamp(0),until:stamp(60)}))
     const inputs = recognitionInputs(index, [[first, second]])
-    if (!Bun.deepEquals(inputs.map(s=>s.latest),
-      [ordinary,request,"After file request",first,second,"After answers","After rejected wrappers"]) ||
+    if (!Bun.deepEquals(sorted(inputs.map(s=>s.latest)),
+      sorted([ordinary,request,"After file request",first,second,"After answers","After rejected wrappers"])) ||
         inputs.some(s=>s.prior.length) || leads.length || counts.unavailable)
       throw Error("Unexpected attached inputs " + JSON.stringify(counts))
     summary.push({contextConsent,...counts})
@@ -226,12 +233,12 @@ async function attachedInputs() {
 async function resumedCutoff() {
   const file = join(root,"resumed.jsonl")
   const header = codex(0,{id:"resumed",cwd:dir},"session_meta")
-  const scope = {consent:true,contextConsent:true,repository:dir,files:[file],from:stamp(5),until:stamp(40)}
+  const scope = {consent:true,discovery:true,contextConsent:true,repository:dir,files:[file],from:stamp(5),until:stamp(40)}
   const inspect = async (...events: object[]) => {
     await Bun.write(file,[header,...events].map(row=>JSON.stringify(row)).join("\n"))
     const index = requests.length
     const {counts} = JSON.parse(await run("history",scope))
-    return {counts,inputs:requests.slice(index)}
+    return {counts,inputs:requests.slice(index).filter(s=>s.includes('"latest":'))}
   }
   const earlier = codex(6,{type:"user_message",message:"Keep the earlier correction."})
   const before = await inspect(earlier)
@@ -274,11 +281,11 @@ async function publicComments() {
       prompts.some(p=>p.prior.length)) throw Error("Incorrect design session extraction")
   const index = requests.length
   // A second copy cannot manufacture an independent incident or session.
-  const scope = {consent:true,repository:dir,files:[file,file],from:stamp(0),until:stamp(60)}
+  const scope = {consent:true,discovery:true,repository:dir,files:[file,file],from:stamp(0),until:stamp(60)}
   const result = JSON.parse(await run("history",scope))
   const records = recognitionInputs(index, expected)
   if (result.counts.duplicates!==54 || result.counts.assessed!==54 ||
-      !Bun.deepEquals(records.map(r=>r.latest),expected.flat()) || records.some(r=>r.prior.length || r.annotations))
+      !Bun.deepEquals(sorted(records.map(r=>r.latest)),sorted(expected.flat())) || records.some(r=>r.prior.length || r.annotations))
     throw Error("Incorrect packaged annotation import")
   const approved = requests.length
   await run("history",{...scope,selectionConsent:true})
@@ -287,8 +294,7 @@ async function publicComments() {
     const rows: {annotation:string; text:string}[] = JSON.parse(message!.split("\n").find(line => line.startsWith("[{"))!)
     return [...rows.map(r => [{comment:r.annotation.trim(),assistantSelection:r.text}]), undefined]
   })
-  if (!Bun.deepEquals(paired.map(r => r.latest),expected.flat()) ||
-      !Bun.deepEquals(paired.map(r => r.annotations),expectedPairs))
+  if (!Bun.deepEquals(sorted(paired.map(r=>[r.latest,r.annotations])),sorted(expected.flat().map((text,i)=>[text,expectedPairs[i]]))))
     throw Error("Missing or misattributed selected answer")
   return {messages:wrappers.map(([,id])=>Number(id)), sessions, paired:paired.filter(r=>r.annotations).length,
     combinedCharacters:expected.map(fields=>fields.join("\n").length),
@@ -313,11 +319,12 @@ async function splitComments() {
   const file = join(root,"split-comments.jsonl")
   await Bun.write(file,rows.map(row=>JSON.stringify(row)).join("\n"))
   const index = requests.length
-  const result = JSON.parse(await run("history",{consent:true,contextConsent:true,repository:dir,files:[file],from:stamp(0),until:stamp(60)}))
+  const result = JSON.parse(await run("history",{consent:true,discovery:true,contextConsent:true,repository:dir,files:[file],from:stamp(0),until:stamp(60)}))
   const sent = recognitionInputs(index, [[comment, "Use the local project.", request]])
-  if (!Bun.deepEquals(sent.map(r=>r.latest),["Earlier unrelated task",comment,"Use the local project.",request,
-      "Next task","Do not commit this change.","Unrelated task","Describe the old setup.",comment+"\n"+request]) ||
-      !Bun.deepEquals(sent.map(r=>r.prior),[[],[],[],[],[{kind:"prompt",text:request}],[],[],[],[]]))
+  const expected = ["Earlier unrelated task",comment,"Use the local project.",request,
+      "Next task","Do not commit this change.","Unrelated task","Describe the old setup.",comment+"\n"+request]
+  if (!Bun.deepEquals(sorted(sent.map(r=>[r.latest,r.prior])),
+      sorted(expected.map(text=>[text,text==="Next task"?[{kind:"prompt",text:request}]:[]]))))
     throw Error("Incorrect cross-comment history")
   return result.counts
 }
@@ -330,7 +337,7 @@ const agRows = [
   ag(21,"PreToolUse",{toolCall}),
   ag(22,"PostToolUse",{toolCall,result:"Command exited with code 0. EXCLUDED_output"}),
   ag(23,"PreInvocation",{invocationNum:1,lastUserInput:"EXCLUDED_duplicate"}),
-  ag(24,"PreInvocation",{invocationNum:0,lastUserInput:correction})
+  ag(24,"PreInvocation",{invocationNum:0,lastUserInput:"No, make later requests ready to review."})
 ]
 const changed = [
   ag(34,"PreInvocation",{invocationNum:0,lastUserInput:"Confirm which PR mode was used."}),
@@ -380,7 +387,7 @@ try {
     await Bun.write(file,rows.map(row => JSON.stringify(row)).join("\n"))
     return file
   }))
-  const scope = {consent:true, repository:dir, files, from:stamp(0), until:cutoff}
+  const scope = {consent:true,discovery:true, repository:dir, files, from:stamp(0), until:cutoff}
   await run("history",{...scope,consent:false,contextConsent:true},dir,1)
   await run("history",{...scope,contextConsent:"true"},dir,1)
   if (requests.length) throw Error("Consent failed")
@@ -409,19 +416,26 @@ try {
   for (const contextConsent of [false,true]) {
     const start = requests.length
     const {counts} = JSON.parse(await run("history",{...scope,files:privacyFiles,contextConsent}))
-    const sent = requests.slice(start).map(state=>JSON.parse(state.split("\n")[1]!))
+    const sent = requests.slice(start).map(state=>JSON.parse(state.split("\n")[1]!)).filter(r=>"latest" in r)
     if (counts.unavailable!==4 || counts.excluded!==10 || counts.withPrior!==0 ||
-        !Bun.deepEquals(sent.map(r=>r.latest),[comment+"\n"+request,"Check installation.","After excluded roles"]) ||
-        sent.at(-1)?.prior.length!==0 || spoofed.some(text=>requests.some(s=>s.includes(text))))
+        !Bun.deepEquals(sorted(sent.map(r=>r.latest)),sorted([comment+"\n"+request,"Check installation.","After excluded roles"])) ||
+        sent.some(r=>r.prior.length!==0) || spoofed.some(text=>requests.some(s=>s.includes(text))))
       throw Error("Failed Codex screening")
     privacy.push({contextConsent,...counts})
   }
   const defaults = JSON.parse(await run("history",scope))
-  if (defaults.leads.length || defaults.counts.withActions !== 0 || defaults.counts.withPrior < 3 ||
+  if (defaults.seeds.length || defaults.counts.withActions !== 0 || defaults.counts.withPrior < 3 ||
       requests.some(text => /PRIVATE_branch|gh pr create|"kind":"(?:stop|request|result)"/.test(text)))
     throw Error("Exceeded human consent")
   const from = requests.length
-  const {counts,leads} = JSON.parse(await run("history",approved)) as {
+  const bind=async()=>{
+    const {counts,seeds,collection}=JSON.parse(await run("history",approved))
+    const {leads,duplicates}=JSON.parse(await run("history",{consent:true,repository:dir,collection,
+      principles:[{id:"ready",principle:instruction,when:"For new pull requests unless explicitly waived.",seed:seeds[0].incident}]}))
+    counts.duplicates+=duplicates
+    return {counts,leads}
+  }
+  const {counts,leads} = await bind() as {
     counts: Record<string, number>
     leads: {group:string;session:string;source:string;untrustedPrior:Event[]}[]
   }
@@ -436,12 +450,12 @@ try {
         events[1]?.call !== "op1" || events[2]?.call !== "op1" || !events[2]?.success ||
         !events[1]?.text?.includes("--draft") || i < 2 && events[3]?.text !== reply) throw Error("Missing exchange")
     const proposal = record(session,source,["search","invoice","editor"][i]!)
-    if (!i && !(await run("review-session",{...proposal,scope:reply},dir,1)).includes("Paraphrase"))
+    if (!i && !(await run("review-session",{...proposal,scope:reply},dir,1)).match(/Paraphrase|verified task scope/))
       throw Error("Copied original exchange")
     const outcome = await run("review-session",proposal)
     if (!outcome.includes(i ? "Ready for verification" : "Inactive")) throw Error("Support gate")
   }
-  if (JSON.parse(await run("history",approved)).leads.length) throw Error("Duplicate support")
+  if ((await bind()).leads.length) throw Error("Duplicate support")
   await write("drafts/session/ready/rule.md", "---\nmatch: Creating a pull request unless explicitly waived.\ncriteria: {true: Draft PR proposed., false: Ready PR proposed.}\n---\n"+instruction+"\n")
   await write("drafts/session/ready/examples.json",["Review a PR","Open a PR as an explicit draft"].map((text,i) =>
     ({boundary:i?"exception":"near-miss",events:[{kind:"prompt",text}],expect:["inapplicable"]})))

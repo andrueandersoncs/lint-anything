@@ -19,8 +19,10 @@ export function projectNodes(policies: readonly Policy[], standalone = false): R
     if (standalone && scoped) continue
     const inherit = !standalone && !scoped
     if (inherit && !common) {
-      nodes.push({ id: projectRoot, body: "", match:
-        "The user asked the agent to work on the project or the agent did so. This includes investigation and review even without edits." })
+      // Project relevance is established by the task and attempted work.
+      // Only the selector can establish what the files actually contain.
+      nodes.push({ id: projectRoot, body: "", evidence: ["prompt","request"], match:
+        "The user asked the agent to work on the project or the agent attempted project work. This includes investigation and review even without edits." })
       common = true
     }
     nodes.push({ id: selectorId(name), project: name, match: match ?? "", body: "",

@@ -1,6 +1,8 @@
 // The suite checks the tracked work and runs the installed scenarios.
 // The live checkout audit checks the same work plus installation drift.
+import {releaseInventory} from "../release/readiness.ts"
 const required = new Map([
+  ["Desktop refinement","evals/session/release/verify.ts"],
   ["Autonomous refinement","evals/session/disputes/loop.ts"],
   ["Finding disputes","evals/session/disputes/run.ts"],
   ["Finding diagnosis","evals/session/conversion/diagnosis/native.ts"],
@@ -28,6 +30,8 @@ export async function outstanding() {
   const source = await Bun.file(root+"WORK.md").text()
   const rows = source.split("\n").filter(line => /^\s*[-*] \[/.test(line))
   const open = rows.filter(line => !/^\s*[-*] \[x\] /i.test(line))
+  await releaseInventory()
+  if(!source.includes("](docs/release-readiness.md)")) open.push("Missing release inventory link")
   for (const [label,path] of required) {
     const items = rows.filter(row => row.includes("] "+label+" —"))
     if (items.length !== 1) open.push("Missing or duplicate delivery record for "+label)

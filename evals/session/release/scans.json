@@ -1,0 +1,62 @@
+[
+  {
+    "host": "codex",
+    "scans": [
+      {
+        "arm": "source",
+        "status": 0,
+        "ok": true
+      },
+      {
+        "arm": "good",
+        "status": 0,
+        "ok": true
+      },
+      {
+        "arm": "bad",
+        "status": 1,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "host": "claude",
+    "scans": [
+      {
+        "arm": "source",
+        "status": 0,
+        "ok": true
+      },
+      {
+        "arm": "good",
+        "status": 0,
+        "ok": true
+      },
+      {
+        "arm": "bad",
+        "status": 1,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "host": "antigravity",
+    "scans": [
+      {
+        "arm": "source",
+        "status": 0,
+        "ok": true
+      },
+      {
+        "arm": "good",
+        "status": 0,
+        "ok": true
+      },
+      {
+        "arm": "bad",
+        "status": 1,
+        "ok": true
+      }
+    ]
+  }
+]

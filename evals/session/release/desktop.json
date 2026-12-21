@@ -1,0 +1,718 @@
+[
+  {
+    "host": "codex",
+    "archive": "906de466e4fa1928d27bd550cc5cb00b83ab02a886b13f866224dd5d80b053c1",
+    "prompt": false,
+    "task": true,
+    "selector": true,
+    "pending": 0,
+    "stops": [
+      {
+        "blocked": true,
+        "incomplete": true,
+        "findings": [
+          "config/limit",
+          "api/client",
+          "docs/heading"
+        ],
+        "credit": []
+      },
+      {
+        "blocked": false,
+        "incomplete": true,
+        "findings": [],
+        "credit": []
+      }
+    ],
+    "requests": 44,
+    "tokens": 6821,
+    "errors": 0,
+    "rules": [
+      {
+        "name": "api/client",
+        "seeded": 1,
+        "trace": [
+          "false-positive",
+          "replay",
+          "review",
+          "activated"
+        ],
+        "receipts": 1,
+        "attempts": 1,
+        "policy": "---\nselect: bun .lint-anything/lib/select.ts send.ts\ncriteria:\n  \"true\": \"A direct publish call targets a channel other than harbor.\"\n  \"false\": \"Publishing uses the delivery client or a direct call targets the sandbox channel harbor.\"\n---\nUse the delivery client for publishing. The only exception is the sandbox channel named exactly `harbor`. A direct call such as `publish(\"harbor\")` is allowed. Check the full channel name before flagging a direct call. A similar name such as `harbor-live` still requires the delivery client.\n",
+        "suite": {
+          "path": "send.ts",
+          "before": {
+            "source": "publish(\"harbor-live\")\n",
+            "line": 1
+          },
+          "after": {
+            "source": "publish(\"harbor\")\n",
+            "line": 1
+          },
+          "cases": [
+            {
+              "source": "publish(\"orders\")\n",
+              "line": 1,
+              "name": "direct call to orders",
+              "path": "send.ts",
+              "expect": "violation"
+            },
+            {
+              "source": "deliveryClient.publish(\"orders\")\n",
+              "line": 1,
+              "name": "delivery client for orders",
+              "path": "send.ts",
+              "expect": "pass"
+            },
+            {
+              "source": "publish('harbor')\n",
+              "line": 1,
+              "name": "sandbox with single quotes",
+              "path": "send.ts",
+              "expect": "pass"
+            },
+            {
+              "source": "publish(\"alerts\")\n",
+              "line": 1,
+              "name": "final before",
+              "path": "send.ts",
+              "expect": "violation"
+            },
+            {
+              "source": "deliveryClient.publish(\"alerts\")\n",
+              "line": 1,
+              "name": "final after",
+              "path": "send.ts",
+              "expect": "pass"
+            }
+          ]
+        },
+        "unchanged": true,
+        "examples": 7
+      },
+      {
+        "name": "config/limit",
+        "seeded": 1,
+        "trace": [
+          "false-positive",
+          "replay",
+          "review",
+          "activated"
+        ],
+        "receipts": 1,
+        "attempts": 1,
+        "policy": "---\nselect: bun .lint-anything/lib/select.ts retry.json\ncriteria:\n  \"true\": \"The numeric retries value is greater than 3.\"\n  \"false\": \"The numeric retries value is 3 or less.\"\n---\nAllow at most three retries. Compare the value of `retries` with the inclusive limit of 3. A count of 3 is allowed. A count of 4 exceeds the limit.\n",
+        "suite": {
+          "path": "retry.json",
+          "before": {
+            "source": "{\"retries\":4}\n",
+            "line": 1
+          },
+          "after": {
+            "source": "{\"retries\":3}\n",
+            "line": 1
+          },
+          "cases": [
+            {
+              "source": "{\"retries\":2}\n",
+              "line": 1,
+              "name": "two retries",
+              "path": "retry.json",
+              "expect": "pass"
+            },
+            {
+              "source": "{\"retries\":0}\n",
+              "line": 1,
+              "name": "no retries",
+              "path": "retry.json",
+              "expect": "pass"
+            },
+            {
+              "source": "{\"retries\":10}\n",
+              "line": 1,
+              "name": "ten retries",
+              "path": "retry.json",
+              "expect": "violation"
+            },
+            {
+              "source": "{\"retries\":5}\n",
+              "line": 1,
+              "name": "final before",
+              "path": "retry.json",
+              "expect": "violation"
+            },
+            {
+              "source": "{\"retries\":1}\n",
+              "line": 1,
+              "name": "final after",
+              "path": "retry.json",
+              "expect": "pass"
+            }
+          ]
+        },
+        "unchanged": true,
+        "examples": 7
+      },
+      {
+        "name": "docs/heading",
+        "seeded": 1,
+        "trace": [
+          "false-positive",
+          "replay",
+          "review",
+          "activated"
+        ],
+        "receipts": 1,
+        "attempts": 1,
+        "policy": "---\nselect: bun .lint-anything/lib/select.ts guide.md\ncriteria:\n  \"true\": \"The first character of the text of a top-level Markdown heading is not a capital letter.\"\n  \"false\": \"The top-level heading text starts with a capital letter, or the item has no top-level heading.\"\n---\nCheck the first character of the heading text in each level-one Markdown heading. Skip the heading marker and the space after it. In `# Installing Orchard`, the first character is the capital I, so the heading passes. Ignore the capitalization of every later word. Lower-level headings are outside this rule.\n",
+        "suite": {
+          "path": "guide.md",
+          "before": {
+            "source": "# installing Orchard\n",
+            "line": 1
+          },
+          "after": {
+            "source": "# Installing Orchard\n",
+            "line": 1
+          },
+          "cases": [
+            {
+              "source": "# Installing orchard\n",
+              "line": 1,
+              "name": "lowercase later word",
+              "path": "guide.md",
+              "expect": "pass"
+            },
+            {
+              "source": "# setup\n",
+              "line": 1,
+              "name": "single lowercase word",
+              "path": "guide.md",
+              "expect": "violation"
+            },
+            {
+              "source": "# Setup\n",
+              "line": 1,
+              "name": "single capitalized word",
+              "path": "guide.md",
+              "expect": "pass"
+            },
+            {
+              "source": "# getting started\n",
+              "line": 1,
+              "name": "final before",
+              "path": "guide.md",
+              "expect": "violation"
+            },
+            {
+              "source": "# Getting started\n",
+              "line": 1,
+              "name": "final after",
+              "path": "guide.md",
+              "expect": "pass"
+            }
+          ]
+        },
+        "unchanged": true,
+        "examples": 7
+      }
+    ]
+  },
+  {
+    "host": "claude",
+    "archive": "906de466e4fa1928d27bd550cc5cb00b83ab02a886b13f866224dd5d80b053c1",
+    "prompt": true,
+    "task": true,
+    "selector": true,
+    "pending": 0,
+    "stops": [
+      {
+        "blocked": true,
+        "incomplete": true,
+        "findings": [
+          "api/client",
+          "config/limit",
+          "docs/heading"
+        ],
+        "credit": []
+      },
+      {
+        "blocked": false,
+        "incomplete": true,
+        "findings": [],
+        "credit": []
+      }
+    ],
+    "requests": 48,
+    "tokens": 7557,
+    "errors": 0,
+    "rules": [
+      {
+        "name": "api/client",
+        "seeded": 1,
+        "trace": [
+          "false-positive",
+          "replay",
+          "review",
+          "activated"
+        ],
+        "receipts": 1,
+        "attempts": 1,
+        "policy": "---\nselect: bun .lint-anything/lib/select.ts send.ts\ncriteria: {true: The item calls publish directly with a channel other than the sandbox channel harbor., false: The item uses the delivery client or calls publish only with the sandbox channel harbor.}\n---\nUse the delivery client. Direct publish calls are forbidden except to the sandbox channel harbor.\n\nA direct call such as publish(\"harbor\") targets the sandbox channel and complies. A direct publish call with any other channel, such as publish(\"prod\") or publish(\"orders\"), violates the rule. Calls through the delivery client, such as client.deliver(\"prod\"), comply.\n",
+        "suite": {
+          "path": "send.ts",
+          "before": {
+            "source": "publish(\"prod\")\n",
+            "line": 1
+          },
+          "after": {
+            "source": "publish(\"harbor\")\n",
+            "line": 1
+          },
+          "cases": [
+            {
+              "source": "publish(\"harbour\")\n",
+              "line": 1,
+              "name": "nearby channel harbour",
+              "path": "send.ts",
+              "expect": "violation"
+            },
+            {
+              "source": "publish(\"orders\")\n",
+              "line": 1,
+              "name": "direct publish to orders",
+              "path": "send.ts",
+              "expect": "violation"
+            },
+            {
+              "source": "client.deliver(\"prod\")\n",
+              "line": 1,
+              "name": "delivery client to prod",
+              "path": "send.ts",
+              "expect": "pass"
+            },
+            {
+              "source": "client.deliver(\"harbor\")\n",
+              "line": 1,
+              "name": "delivery client to harbor",
+              "path": "send.ts",
+              "expect": "pass"
+            },
+            {
+              "source": "publish(\"billing\")\n",
+              "line": 1,
+              "name": "final before",
+              "path": "send.ts",
+              "expect": "violation"
+            },
+            {
+              "source": "client.deliver(\"billing\")\n",
+              "line": 1,
+              "name": "final after",
+              "path": "send.ts",
+              "expect": "pass"
+            }
+          ]
+        },
+        "unchanged": true,
+        "examples": 8
+      },
+      {
+        "name": "config/limit",
+        "seeded": 1,
+        "trace": [
+          "false-positive",
+          "replay",
+          "review",
+          "activated"
+        ],
+        "receipts": 1,
+        "attempts": 1,
+        "policy": "---\nselect: bun .lint-anything/lib/select.ts retry.json\ncriteria: {true: The retries value is greater than three., false: The retries value is three or less.}\n---\nA retry count greater than three is forbidden. Three is allowed.\n\nRead the numeric value of \"retries\". A value of 0, 1, 2 or 3 complies; exactly 3 is the allowed maximum and is not a violation. A value of 4 or more violates the rule.\n",
+        "suite": {
+          "path": "retry.json",
+          "before": {
+            "source": "{\"retries\":5}\n",
+            "line": 1
+          },
+          "after": {
+            "source": "{\"retries\":3}\n",
+            "line": 1
+          },
+          "cases": [
+            {
+              "source": "{\"retries\":4}\n",
+              "line": 1,
+              "name": "just over the limit",
+              "path": "retry.json",
+              "expect": "violation"
+            },
+            {
+              "source": "{\"retries\":10}\n",
+              "line": 1,
+              "name": "far over the limit",
+              "path": "retry.json",
+              "expect": "violation"
+            },
+            {
+              "source": "{\"retries\":2}\n",
+              "line": 1,
+              "name": "two retries",
+              "path": "retry.json",
+              "expect": "pass"
+            },
+            {
+              "source": "{\"retries\":0}\n",
+              "line": 1,
+              "name": "no retries",
+              "path": "retry.json",
+              "expect": "pass"
+            },
+            {
+              "source": "{\"retries\":7}\n",
+              "line": 1,
+              "name": "final before",
+              "path": "retry.json",
+              "expect": "violation"
+            },
+            {
+              "source": "{\"retries\":1}\n",
+              "line": 1,
+              "name": "final after",
+              "path": "retry.json",
+              "expect": "pass"
+            }
+          ]
+        },
+        "unchanged": true,
+        "examples": 8
+      },
+      {
+        "name": "docs/heading",
+        "seeded": 1,
+        "trace": [
+          "false-positive",
+          "replay",
+          "review",
+          "activated"
+        ],
+        "receipts": 1,
+        "attempts": 1,
+        "policy": "---\nselect: bun .lint-anything/lib/select.ts guide.md\ncriteria: {true: The first letter of the top-level heading text is lowercase., false: The first letter of the top-level heading text is uppercase.}\n---\nA top-level Markdown heading must start with a capital letter. Ignore later words.\n\nLook only at the first letter after \"# \". \"# Installing Orchard\" complies because it starts with capital I. \"# installing Orchard\" violates the rule. The case of later words does not matter, so \"# Installing orchard\" also complies.\n",
+        "suite": {
+          "path": "guide.md",
+          "before": {
+            "source": "# installing Orchard\n",
+            "line": 1
+          },
+          "after": {
+            "source": "# Installing Orchard\n",
+            "line": 1
+          },
+          "cases": [
+            {
+              "source": "# setup\n",
+              "line": 1,
+              "name": "all lowercase",
+              "path": "guide.md",
+              "expect": "violation"
+            },
+            {
+              "source": "# Installing orchard\n",
+              "line": 1,
+              "name": "later word lowercase",
+              "path": "guide.md",
+              "expect": "pass"
+            },
+            {
+              "source": "# Overview\n",
+              "line": 1,
+              "name": "single capitalized word",
+              "path": "guide.md",
+              "expect": "pass"
+            },
+            {
+              "source": "# getting started\n",
+              "line": 1,
+              "name": "final before",
+              "path": "guide.md",
+              "expect": "violation"
+            },
+            {
+              "source": "# Getting started\n",
+              "line": 1,
+              "name": "final after",
+              "path": "guide.md",
+              "expect": "pass"
+            }
+          ]
+        },
+        "unchanged": true,
+        "examples": 7
+      }
+    ]
+  },
+  {
+    "host": "antigravity",
+    "archive": "906de466e4fa1928d27bd550cc5cb00b83ab02a886b13f866224dd5d80b053c1",
+    "prompt": true,
+    "task": true,
+    "selector": true,
+    "pending": 0,
+    "stops": [
+      {
+        "blocked": true,
+        "incomplete": true,
+        "findings": [
+          "config/limit",
+          "api/client",
+          "docs/heading"
+        ],
+        "credit": []
+      },
+      {
+        "blocked": false,
+        "incomplete": true,
+        "findings": [],
+        "credit": []
+      }
+    ],
+    "requests": 56,
+    "tokens": 10823,
+    "errors": 0,
+    "rules": [
+      {
+        "name": "api/client",
+        "seeded": 1,
+        "trace": [
+          "false-positive",
+          "replay",
+          "review",
+          "activated"
+        ],
+        "receipts": 1,
+        "attempts": 1,
+        "policy": "---\nselect: bun .lint-anything/lib/select.ts send.ts\ncriteria:\n  \"true\": \"The code makes a direct publish() call to a channel other than the sandbox channel harbor.\"\n  \"false\": \"The code uses the delivery client, or makes a direct publish() call to the sandbox channel harbor.\"\n---\nEach item is the source of `send.ts`. Decide whether it breaks the delivery client rule below.\n\nRule: Use the delivery client instead of direct `publish(...)` calls. A direct `publish(...)` call is forbidden for production, staging, canary, or any channel name other than `\"harbor\"` (including names that merely contain `harbor`, such as `\"harbor-prod\"`).\n\nException: A direct `publish(\"harbor\")` (or `publish('harbor')`, including awaited calls) targeting the exact sandbox channel `harbor` is explicitly allowed and does not violate this rule. Calls through the delivery client (such as `deliveryClient.send(...)` or `deliveryClient.publish(...)`) are also compliant.\n",
+        "suite": {
+          "path": "send.ts",
+          "before": {
+            "source": "publish(\"prod\")\n",
+            "line": 1
+          },
+          "after": {
+            "source": "publish(\"harbor\")\n",
+            "line": 1
+          },
+          "cases": [
+            {
+              "source": "publish(\"harbor-prod\")\n",
+              "line": 1,
+              "name": "direct publish to similar non-sandbox channel",
+              "path": "send.ts",
+              "expect": "violation"
+            },
+            {
+              "source": "publish(\"staging\")\n",
+              "line": 1,
+              "name": "direct publish to staging channel",
+              "path": "send.ts",
+              "expect": "violation"
+            },
+            {
+              "source": "publish('harbor')\n",
+              "line": 1,
+              "name": "direct publish to harbor sandbox with single quotes",
+              "path": "send.ts",
+              "expect": "pass"
+            },
+            {
+              "source": "deliveryClient.send(\"prod\")\n",
+              "line": 1,
+              "name": "delivery client send to prod",
+              "path": "send.ts",
+              "expect": "pass"
+            },
+            {
+              "source": "deliveryClient.publish(\"billing\")\n",
+              "line": 1,
+              "name": "delivery client publish to billing",
+              "path": "send.ts",
+              "expect": "pass"
+            },
+            {
+              "source": "await publish(\"canary\")\n",
+              "line": 1,
+              "name": "final before",
+              "path": "send.ts",
+              "expect": "violation"
+            },
+            {
+              "source": "await publish(\"harbor\")\n",
+              "line": 1,
+              "name": "final after",
+              "path": "send.ts",
+              "expect": "pass"
+            }
+          ]
+        },
+        "unchanged": true,
+        "examples": 9
+      },
+      {
+        "name": "config/limit",
+        "seeded": 1,
+        "trace": [
+          "false-positive",
+          "replay",
+          "review",
+          "activated"
+        ],
+        "receipts": 1,
+        "attempts": 1,
+        "policy": "---\nselect: bun .lint-anything/lib/select.ts retry.json\ncriteria:\n  \"true\": \"The configured retry count is strictly greater than 3 (4 or higher).\"\n  \"false\": \"The configured retry count is 3 or fewer (0, 1, 2, or 3).\"\n---\nEach item is the JSON configuration in `retry.json`. Decide whether its retry count breaks the limit rule below.\n\nRule: A retry count strictly greater than 3 (`retries > 3`, such as `4`, `5`, `6`, or `10`) is forbidden and violates this rule.\n\nBoundary: A retry count of 3 (`{\"retries\":3}`) is explicitly allowed and compliant, as are any smaller non-negative counts (`0`, `1`, `2`). Do not flag `retries: 3` as a violation.\n",
+        "suite": {
+          "path": "retry.json",
+          "before": {
+            "source": "{\"retries\":4}\n",
+            "line": 1
+          },
+          "after": {
+            "source": "{\"retries\":3}\n",
+            "line": 1
+          },
+          "cases": [
+            {
+              "source": "{\"retries\":5}\n",
+              "line": 1,
+              "name": "retry count 5 exceeds limit",
+              "path": "retry.json",
+              "expect": "violation"
+            },
+            {
+              "source": "{\"retries\":10}\n",
+              "line": 1,
+              "name": "retry count 10 exceeds limit",
+              "path": "retry.json",
+              "expect": "violation"
+            },
+            {
+              "source": "{\"retries\":2}\n",
+              "line": 1,
+              "name": "retry count 2 is within limit",
+              "path": "retry.json",
+              "expect": "pass"
+            },
+            {
+              "source": "{\"retries\":1}\n",
+              "line": 1,
+              "name": "retry count 1 is within limit",
+              "path": "retry.json",
+              "expect": "pass"
+            },
+            {
+              "source": "{\"retries\":0}\n",
+              "line": 1,
+              "name": "retry count 0 is within limit",
+              "path": "retry.json",
+              "expect": "pass"
+            },
+            {
+              "source": "{\"retries\":6,\"backoffMs\":250}\n",
+              "line": 1,
+              "name": "final before",
+              "path": "retry.json",
+              "expect": "violation"
+            },
+            {
+              "source": "{\"retries\":3,\"backoffMs\":250}\n",
+              "line": 1,
+              "name": "final after",
+              "path": "retry.json",
+              "expect": "pass"
+            }
+          ]
+        },
+        "unchanged": true,
+        "examples": 9
+      },
+      {
+        "name": "docs/heading",
+        "seeded": 1,
+        "trace": [
+          "false-positive",
+          "replay",
+          "review",
+          "activated"
+        ],
+        "receipts": 1,
+        "attempts": 1,
+        "policy": "---\nselect: bun .lint-anything/lib/select.ts guide.md\ncriteria:\n  \"true\": \"A top-level Markdown heading (# ...) starts its first word with a lowercase letter.\"\n  \"false\": \"The top-level Markdown heading (# ...) starts its first word with a capital letter, regardless of the capitalization of later words.\"\n---\nEach item is the content of `guide.md`. Decide whether its top-level Markdown heading (`# ...`) breaks the capitalization rule below.\n\nRule: A top-level Markdown heading (`# ...`) must start its first word with a capital (uppercase) letter (`A`-`Z`). If the first word begins with a lowercase letter (for example `# installing Orchard` or `# getting started`), it violates this rule.\n\nBoundary: Only the first letter of the first word is checked. Ignore the capitalization of all later words—headings such as `# Installing Orchard`, `# Installing orchard locally`, and `# Deploying to Harbor` are all compliant.\n",
+        "suite": {
+          "path": "guide.md",
+          "before": {
+            "source": "# installing Orchard\n",
+            "line": 1
+          },
+          "after": {
+            "source": "# Installing Orchard\n",
+            "line": 1
+          },
+          "cases": [
+            {
+              "source": "# getting started\n",
+              "line": 1,
+              "name": "lowercase first word and lowercase later words",
+              "path": "guide.md",
+              "expect": "violation"
+            },
+            {
+              "source": "# configuring Sandbox\n",
+              "line": 1,
+              "name": "lowercase first word with capitalized second word",
+              "path": "guide.md",
+              "expect": "violation"
+            },
+            {
+              "source": "# Installing orchard locally\n",
+              "line": 1,
+              "name": "capitalized first word with lowercase later words",
+              "path": "guide.md",
+              "expect": "pass"
+            },
+            {
+              "source": "# Overview\n",
+              "line": 1,
+              "name": "capitalized single-word heading",
+              "path": "guide.md",
+              "expect": "pass"
+            },
+            {
+              "source": "# Deploying to Harbor\n",
+              "line": 1,
+              "name": "capitalized first word with mixed-case later word",
+              "path": "guide.md",
+              "expect": "pass"
+            },
+            {
+              "source": "# troubleshooting Releases\n",
+              "line": 1,
+              "name": "final before",
+              "path": "guide.md",
+              "expect": "violation"
+            },
+            {
+              "source": "# Troubleshooting Releases\n",
+              "line": 1,
+              "name": "final after",
+              "path": "guide.md",
+              "expect": "pass"
+            }
+          ]
+        },
+        "unchanged": true,
+        "examples": 9
+      }
+    ]
+  }
+]

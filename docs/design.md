@@ -1595,3 +1595,15 @@ The development conversation endorsed localized invalidation, enforcement contin
 On implementing the first two together, the user wrote “Sounds good to me!” The proposed acceptance criterion was “maximum safe reuse, identical decisions, and zero stale passes.” The user replied “I agree”.
 
 See the [work tracker](../WORK.md) and [AC 4.2 measurements](../evals/session/regression/README.md#localized-invalidation-and-continuity).
+
+## Follow-up decision on disputed findings
+
+The user endorsed re-evaluating contradictory evidence before reopening a finding. They then requested
+
+> Okay, let's close that gap! Confirmed false positives should autonomously trigger rule refinement and verification. Let's implement it and verify the whole loop end to end with a real coding agent.
+
+For release verification they wrote
+
+> Perfect! Let's go ahead and verify the whole loop across a diverse set of rules and all three desktop agents, then have an independent reviewer confirm the results. I want you to list all "pending" features that are "waiting for confirmation/verification" and all "legacy" features that need to be removed/cleaned up. We need to do a full production release pass and make sure the code ideologically aligns perfectly with the design.md document.
+
+See the [release review](release-readiness.md) and [desktop measurements](../evals/session/release/README.md).

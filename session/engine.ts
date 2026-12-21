@@ -123,12 +123,15 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
       const lostPath = excluded && original.parents?.some(p => unavailable.has(p))
       const needsResult = evidence === "*" || evidence.includes("result")
       const needsReply = rule.evidence?.includes("stop") || rule.criteria && evidence === "*"
-      // A selector inherits its parents' confirmed route. A missing reply
-      // alone does not suppress normal end-of-turn file checks.
+      // A linked completion without a status says nothing about success,
+      // but a selector can inspect the files once work has settled. A leaf
+      // without its own question inherits the checked parent inputs.
       const scopedSelector = rule.id === projectRoot || rule.project && (original.parents?.length || rule.match)
+      const unsettled = gaps.broken || gaps.pending && events.at(-1)?.kind === "stop"
+      const needsOutcome = needsResult && (rule.match || rule.evidence)
       const missingInput = gaps.result && needsResult || gaps.reply && needsReply
       const unavailableInput = rule.project || rule.id === projectRoot
-        ? (gaps.broken || gaps.result && needsResult) && scopedSelector || gaps.reply && rule.evidence?.includes("stop")
+        ? scopedSelector && (unsettled || gaps.result && needsOutcome) || gaps.reply && rule.evidence?.includes("stop")
         : missingInput
       if (lostPath || !excluded && unavailableInput) {
         unavailable.add(rule.id)

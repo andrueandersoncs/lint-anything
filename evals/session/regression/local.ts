@@ -40,6 +40,8 @@ try {
     ["disputes/loop"],
     ["disputes/reminders"],
     ["disputes/explore"],
+    ["graph-leaves"],
+    ["release/verify"],
     ["regression/delivery"],
     ["regression/delivery-gemini"],
     ["regression/scopes"],

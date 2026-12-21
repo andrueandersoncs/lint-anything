@@ -194,6 +194,41 @@ Use uppercase names for constants.
       await p.run([process.execPath, "node_modules/.bin/lint-anything"])
       const cli = (await invocations()).slice(saved.length).sort()
       requireThat(Bun.deepEquals(cli, ["banner","common","publish","shared"]), "CLI did not run all distinct selectors")
+      if (!live && !preview) {
+        // Desktop planning tools can have a linked result with no status.
+        // The project files still exist. A result-dependent route must
+        // remain unknown even if its selector is shared with another rule.
+        for (const [i, text] of [fix, greeting].entries()) {
+          const before = await invocations()
+          const id = "plan-" + i
+          await hook("prompt", ag ? "PreInvocation" : "UserPromptSubmit", ag ? {lastUserInput:text,invocationNum:0} : {prompt:text})
+          for (const event of ["PreToolUse","PostToolUse"]) {
+            await hook("tool",event,ag ?
+              {toolCall:{name:"call_mcp_tool",id,args:{}},result:"unknown"} :
+              {tool_name:"mcp__ccd_turn__update_plan",tool_input:{},tool_use_id:id,tool_response:{}})
+          }
+          await hook("stop","Stop",ag ? {terminationReason:"NO_TOOL_CALL",fullyIdle:true} : {last_assistant_message:"Done."})
+          const last:TraceEvent = (await api(undefined, "?session="+captured[0]!.session)).events.at(-1)
+          const passed = [...last.artifactPasses ?? []].sort()
+          const ran = (await invocations()).slice(before.length).sort()
+          requireThat(last.incomplete && last.prefix?.some(e=>e.kind==="result"&&e.success===undefined) &&
+            Bun.deepEquals(passed,i ? [] : ["general","legacy","verify"]) &&
+            Bun.deepEquals(ran,i ? [] : ["common","shared"]),host+" unknown outcome "+JSON.stringify({passed,ran}))
+        }
+        // In our own release review two desktop-control calls received no
+        // completion at all. A selector must not race unfinished work.
+        const before = await invocations()
+        await hook("prompt", ag ? "PreInvocation" : "UserPromptSubmit", ag ? {lastUserInput:fix,invocationNum:0} : {prompt:fix})
+        for (const id of ["desktop-1","desktop-2"]) {
+          await hook("tool","PreToolUse",ag ?
+            {toolCall:{name:"call_mcp_tool",id,args:{}}} :
+            {tool_name:"mcp__cua_repl__js",tool_input:{},tool_use_id:id})
+        }
+        await hook("stop","Stop",ag ? {terminationReason:"NO_TOOL_CALL",fullyIdle:true} : {last_assistant_message:"Done."})
+        const pending:TraceEvent = (await api(undefined, "?session="+captured[0]!.session)).events.at(-1)
+        requireThat(pending.incomplete && pending.prefix?.filter(e=>e.kind==="request").length===2 &&
+          Bun.deepEquals(before,await invocations()),host+" pending calls opened a selector")
+      }
       if (preview) {
         console.log(address)
         await new Promise<void>(resolve => { process.once("SIGINT", resolve); process.once("SIGTERM", resolve) })

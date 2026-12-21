@@ -9,6 +9,7 @@ import { assess } from "../../session/runtime.ts"
 import { advance, type State } from "../../session/state.ts"
 import type { Event, Rule } from "../../session/types.ts"
 import { recordSessions, sessionLearned, sessionRecurrence, type Observation, type readSessions } from "../../timeline/sessions.ts"
+import { byRule, outcomes } from "../../timeline/session-view.js"
 
 const cwd = process.cwd()
 const scratch = await mkdtemp(join(tmpdir(), "lint-impact-"))
@@ -51,6 +52,11 @@ async function operation(n: number) {
         if (q.instructions.startsWith("Violation")) return Number(event.text === draft)
         return Number(event.text === ready)
       }), "recorded")
+    if (n === 4 && name === "created") {
+      compare(observations, [], "An unknown result cannot resolve the intercepted request")
+      return
+    }
+    compare(observations.length, 1, name + " observation")
     const row = observations[0]!
     if (name === "prompt") {
       compare(reply.guidance?.includes(policy.body), true, "received guidance")
@@ -236,6 +242,15 @@ try {
       moment(8, "gap", "result", "inconclusive", { rule: "empty", missing: true })
     ])
     const audit = await read()
+    const grouped = byRule(audit.versions.total)
+    const pr = grouped.find(r => r.rule === rule)!
+    compare([grouped.length, pr.versions.length, pr.applicable, pr.passed, pr.conclusive,
+      pr.interventions, pr.intercepted, pr.corrected, pr.repeats],
+      [2, 2, 5, 1, 5, 4, 1, 1, 1], "AC 6.2 aggregate raw counts across versions")
+    compare(outcomes(pr), [["passed","passed",1],["failed","failed",4]], "AC 6.1 first checks")
+    compare(outcomes(grouped.find(r => r.rule === "empty")), [
+      ["pending","pending",1],["uncertain","uncertain",1],["missing","missing evidence",1]
+    ], "AC 6.2 distinct gaps")
     const revised = audit.versions.total.find(r => r.version === v2)
     compare(revised, {
       ...expected, version: v2, learned: 0, repeats: 1, applicable: 1, disclosed: 1, receipts: 0, delivered: 0,
@@ -260,6 +275,8 @@ try {
     db.run("UPDATE impact SET day=date('now','-90 days') WHERE version=?", [v2])
     db.close()
     const aged = await read()
+    compare(byRule(aged.versions.quarter).find(r => r.rule === rule)?.versions.length, 1,
+      "AC 6.2 only include versions active in the period")
     compare(aged.versions.total, audit.versions.total, "AC 6.2 all time")
     compare(aged.versions.quarter.some(r => r.version === v2), false, "90-day range")
     compare(aged.samples.length, 3, "AC 6.2 unavailable detail")

@@ -1,12 +1,13 @@
 import { exportDialog } from "./trace-export.js"
 import { el, icon } from "./dom.js"
 import {
-  button, empty, expand, field, heading, hint, hosts, muted,
+  button, choice, empty, expand, field, heading, hint, hosts, labels, muted,
   pair, panel, pre, row, tabs
 } from "./trace-dom.js"
 import { conversations, delivered, eventTitle, gap, message, task, transcript } from "./trace-conversations.js"
 import { diagnostics, eventDiagnostics } from "./trace-diagnostics.js"
 import { evidence, graphView, inspector } from "./trace-inspector.js"
+import { conversationTurns } from "./trace-graph.js"
 import { rulesView, noteForm, noteList } from "./trace-insights.js"
 import { replay } from "./trace-compare.js"
 
@@ -174,14 +175,54 @@ export function traceExplorer(container, request) {
     const retained = new Set(records.map(e => e.id))
     const search = queries.conversations
     const filtered = filter || search.query || search.host || search.mode && search.mode !== "all"
+    const turns = conversationTurns(records)
+    const start = (route.focus && turns.find(t => t.steps.some(e => e.id === route.id))) ||
+      turns.find(t => t.prompt) || turns[0]
     return el("div", "tr-stack", pair(
       button([icon("back"), filtered ? "Back to results" : "All conversations"], () => go({ tab:"conversations" }), "tr-link"),
-      canReplay() ? experiment() : ""),
+      row(button([icon("tree"), "Rule graph"], () => jump((start.assessment ?? start.steps[0]).id,
+        undefined, undefined, undefined, "graph")), canReplay() ? experiment() : "")),
       transcript(records, index.annotations, (e, rule, family, view) => jump(e.id, rule, undefined, family, view),
         route.focus && route.id, route.matches?.filter(id => retained.has(id)), id => {
           change({id})
           render()
         }))
+  }
+
+  function graphNavigation(event) {
+    const turns = conversationTurns(records)
+    const turn = turns.find(t => t.steps.includes(event))
+    const index = turn.steps.indexOf(event)
+    const excerpt = text => text.replace(/\s+/g, " ").trim().slice(0, 110)
+    function move(id, focus) {
+      change({ id, view:"graph", node:undefined, question:undefined, family:undefined })
+      render()
+      const target = container.querySelector(".tr-turns [aria-label='" + focus + "']")
+      const control = target?.disabled ? container.querySelector(".tr-turns [aria-label='Step']") : target
+      control?.focus({ preventScroll:true })
+    }
+    const offset = turns[0].prompt ? 1 : 0
+    const turnPicker = choice("Turn", turns.map((t, i) => [t.steps[0].id, t.prompt ?
+      "Turn " + (i + offset) + " · " + (excerpt(message(t.prompt)) || "Prompt unavailable") :
+      "Partial history · Prompt unavailable"]), turn.steps[0].id, id => {
+      const target = turns.find(t => t.steps[0].id === id)
+      move(target.assessment?.id ?? id, "Turn")
+    })
+    const stepPicker = choice("Step", turn.steps.map((e, i) => {
+      const title = e.host === "helper" || e.followUp ? eventTitle(e) : labels[e.kind] || eventTitle(e)
+      return [e.id, (i + 1) + " of " + turn.steps.length + " · " + title +
+        (e.event?.tool ? " · " + e.event.tool : "")]
+    }), event.id, id => move(id, "Step"))
+    function step(direction, label, arrow) {
+      const target = turn.steps[index + direction]
+      const control = button(icon(arrow), () => move(target.id, label))
+      control.disabled = !target
+      control.title = label
+      control.setAttribute("aria-label", label)
+      return control
+    }
+    return el("div", "tr-turns", field("Turn", turnPicker), field("Step", stepPicker),
+      row(step(-1,"Previous step","back"), step(1,"Next step","right")))
   }
 
   function canReplay() {
@@ -199,7 +240,7 @@ export function traceExplorer(container, request) {
     const editor = el("div", "")
     const body = el("div", "")
     const bar = el("div", "")
-    const helper = event.host === "helper"
+    const helper = event.host === "helper" && !(route.tab === "conversations" && route.view === "graph")
     const [label, destination] = !helper
       ? ["Conversation", {tab:"conversations", page:"thread", id:event.id, focus:true}]
       : route.tab === "diagnostics" ? ["Diagnostics", {tab:"diagnostics"}]
@@ -222,7 +263,7 @@ export function traceExplorer(container, request) {
     }
 
     const views = [
-      event.graph?.length && ["graph", "Matching graph"],
+      (event.graph?.length || !helper) && ["graph", "Matching graph"],
       asks.length && ["requests", "Model requests"],
       ["evidence", "Evidence"],
       !helper && ["response", "Hook response"],
@@ -240,8 +281,9 @@ export function traceExplorer(container, request) {
         change({view:key, question:undefined})
         select(key)
       }, "Inspect decision"))
+      navigation.replaceChildren(...(view === "graph" && !helper ? [graphNavigation(event)] : []))
       body.replaceChildren(view === "graph" ? graphView({ event, prior:records.slice(0, selected), records, node:inspected,
-        annotate, openQuestions, openRule, jump,
+        annotate, openQuestions, openRule, jump, allRules:route.allRules, onScope:allRules => change({allRules}),
         onSelect(key, initial) {
           inspected = key
           if (!initial) change({ node:key, family:undefined })
@@ -264,8 +306,10 @@ export function traceExplorer(container, request) {
       el("div", "tr-text", text))
     if (gap(event)) header.append(hint(gap(event)))
     if (output) header.append(expand(event.blocked ? "Intervention" : "Message sent to the agent", () => pre(output)))
-    select(views.some(([key]) => key === initial) ? initial : views[0][0], question)
-    return el("div", "tr-stack", pair(back, canReplay() ? experiment(() => inspected) : ""), header, editor, bar, body)
+    const navigation = el("div", "tr-navigation")
+    const fallback = views.find(([key]) => key !== "graph" || event.graph?.length)
+    select(views.some(([key]) => key === initial) ? initial : fallback[0], question)
+    return el("div", "tr-stack", pair(back, canReplay() ? experiment(() => inspected) : ""), navigation, header, editor, bar, body)
   }
 
   function render() {
@@ -301,15 +345,13 @@ export function traceExplorer(container, request) {
       const fresh = index ?? await request("/traces")
       if (token !== generation) return
       index = fresh
-      if (next.id) {
+      if (next.id && !records?.some(e => e.id === next.id)) {
         const entry = index.events.find(e => e.id === next.id)
         if (!entry) throw Error("This event has expired or was removed.")
-        if (!records?.some(e => e.id === next.id)) {
-          notice.replaceChildren(muted("Reading conversation…"))
-          const result = await request("/traces?session=" + encodeURIComponent(entry.session))
-          if (token !== generation) return
-          records = result.events
-        }
+        notice.replaceChildren(muted("Reading conversation…"))
+        const result = await request("/traces?session=" + encodeURIComponent(entry.session))
+        if (token !== generation) return
+        records = result.events
         if (!records.some(e => e.id === next.id)) throw Error("This event is no longer available.")
       }
       route = next

@@ -1,7 +1,7 @@
 /* Keep the matching paths together. The selected rule explains the outcome. */
-#traces .tr-rule-graph .tr-graph { gap: 44px }
+#traces .tr-rule-graph .tr-graph { padding-block: 10px }
 #traces .tr-rule-graph .tr-level { gap: 12px }
-#traces .tr-rule-graph .tr-node { flex-basis: 110px; gap: 4px; padding: 12px 6px }
+#traces .tr-rule-graph .tr-node { gap: 4px; padding: 12px 6px }
 #traces .tr-rule-graph .tr-node code { font-family: inherit; font-size: 14px }
 #traces .tr-rule-graph .tr-node[data-state=Passed] span,
 #traces .tr-rule-graph .tr-node[data-state=Corrected] span { color: var(--green) }

@@ -266,40 +266,71 @@ blockquote::after { content: "”" }
 #artifacts { margin: 0 0 16px }
 #sessions { margin-bottom: 32px; border: 1px solid var(--border); background: var(--surface); border-radius: 12px }
 #sessions > .unavailable { padding: 20px }
-.observed, .session-version summary, .observation li { display: grid; gap: 12px; align-items: center }
-.observed { grid-template-columns: .7fr .8fr 1fr 1.2fr 1.25fr 1fr; padding: 0 24px 22px }
-.observed span, .session-version summary span, .observation { font-size: 13px; color: var(--muted) }
-.observed strong, .session-version strong { display: block; font-weight: 560; font-variant-numeric: tabular-nums }
-.observed strong { font-size: 28px; letter-spacing: -.8px }
+.observed, .impact-grid, .observation li { display: grid; gap: 12px; align-items: center }
+.observed { grid-template-columns: .7fr .8fr 1fr 1.2fr 1.25fr 1fr; padding: 0 24px 18px }
+.observed span, .impact-head, .observation, .check-breakdown, .cell-label { font-size: 13px; color: var(--muted) }
+.observed strong { display: block; font-weight: 560; font-variant-numeric: tabular-nums; font-size: 28px; letter-spacing: -.8px }
 .observed div:first-child strong, .live-lesson { color: var(--accent) }
 .observed div:nth-child(5) strong, .observation li.resolved span:last-child { color: var(--green) }
 .observation li:not(.resolved) span:last-child { color: var(--accent) }
-.session-list { max-height: 620px; overflow: auto }
-.session-version { border-top: 1px solid var(--border) }
-.session-version summary { cursor: pointer; grid-template-columns: auto minmax(0, 1.6fr) repeat(4, 1fr); padding: 16px 24px }
-.session-version summary::-webkit-details-marker { display: none }
-.session-version summary svg { width: 16px; color: var(--muted) }
-.session-version[open] summary svg { transform: rotate(90deg) }
-.session-version[open], .session-version summary:hover { background: #ffffff05 }
-.rule-version code { display: block; font-size: 12px }
-.rule-version code:first-child { font-weight: 600; color: var(--ink); font-size: 14px }
-.observation { padding: 0 24px 16px 52px; font-variant-numeric: tabular-nums }
+.check-breakdown { padding: 0 24px 21px }
+.check-options, .check-key, .check-track, .rule-title, .check-results { display: flex; align-items: center }
+.check-options { gap: 6px 12px; flex-wrap: wrap; margin-bottom: 9px }
+.check-options strong { font-weight: 550; color: var(--ink) }
+.check-key { gap: 7px; font-size: 13px }
+.check-options button { padding: 3px 7px; border-radius: 5px }
+.check-options button:is(:hover,[aria-pressed=true]) { color: var(--ink); background: #303537 }
+.check-options button[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--key) }
+#sessions .passed { --key: var(--green) }
+#sessions .failed { --key: #ff8585 }
+#sessions .pending { --key: #8fbcfa }
+#sessions .uncertain { --key: #b4b9c0 }
+#sessions .missing { --key: var(--accent) }
+.check-key::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--key) }
+.check-track { height: 6px; gap: 3px; overflow: hidden; border-radius: 3px }
+.check-track span { min-width: 2px; height: 100%; background: var(--key) }
+.session-list { max-height: max(620px, 60vh); overflow: auto; font-variant-numeric: tabular-nums }
+.impact-grid { padding: 13px 24px; border-top: 1px solid var(--border); grid-template-columns: minmax(0, 1.6fr) 1fr 1.55fr 1.13fr 1fr }
+.impact-head { position: sticky; top: 0; background: #181b1c; padding-block: 10px; z-index: 1 }
+.impact-head span:first-child { padding-left: 24px }
+summary.impact-grid { cursor: pointer; font-size: 14px; scroll-margin-top: 50px }
+.impact-grid::-webkit-details-marker { display: none }
+details[open] > .impact-grid, summary.impact-grid:hover { background: #ffffff06 }
+.rule-title { gap: 8px; min-width: 0 }
+.rule-title code { font-size: 14px; font-weight: 560 }
+.rule-title svg { width: 16px; flex: none; color: var(--muted) }
+details[open] > .impact-grid .rule-title svg { transform: rotate(90deg); color: var(--accent) }
+.check-results { gap: 3px 12px; flex-wrap: wrap }
+.revision-count, .version-id { display: block; font-size: 12px; font-weight: 400; color: var(--muted) }
+.version-id code { font-size: 12px; font-weight: 400 }
+.session-version { background: #16191a }
+.session-version .rule-title { padding-left: 16px; border-left: 2px solid var(--border) }
+.session-version summary { padding-block: 10px }
+.observation { padding: 14px 24px 18px 48px; font-variant-numeric: tabular-nums }
+.session-version .observation { padding-left: 66px }
+.observation > .version-id { margin-bottom: 8px }
 .observation p { margin-bottom: 4px }
 .observation h3 { margin: 14px 0 6px; font-size: 14px; font-weight: 500; color: var(--ink) }
 .observation ul { list-style: none; margin: 0; padding: 0 }
 .observation li { grid-template-columns: 1fr 1.5fr 2fr 1.5fr; padding-block: 8px; border-top: 1px solid var(--border) }
-.observation code { display: block; font-size: 12px }
+.observation li code { display: block; font-size: 12px }
+@media(min-width: 751px) {
+  .cell-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+}
 @media(max-width: 960px) {
-  .observed { grid-template-columns: repeat(3, 1fr); padding-inline: 16px }
-  .session-version summary { padding-inline: 16px }
+  .observed { grid-template-columns: repeat(3, 1fr) }
+  .observed, .impact-grid, .check-breakdown { padding-inline: 16px }
 }
 @media(max-width: 750px) {
   .observed { grid-template-columns: 1fr 1fr; padding-bottom: 14px }
   .observed strong { font-size: 22px }
-  .session-version summary { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 8px }
-  .session-version summary > div:nth-child(odd) { grid-column: 2 }
-  .session-version summary .rule-version { grid-column: 2 / -1 }
-  .observation { padding: 0 16px 16px }
+  .impact-head { display: none }
+  .impact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+  .check-options { gap: 5px }
+  .check-options strong, .rule-title { width: 100%; grid-column: 1 / -1 }
+  .cell-label { display: block; margin-bottom: 2px }
+  .version-id { overflow-wrap: anywhere }
+  .observation, .session-version .observation { padding: 12px 16px 16px }
   .observation li { grid-template-columns: 1fr; gap: 4px }
-  .observation code { display: inline; margin-left: 8px }
+  .observation li code { display: inline; margin-left: 8px }
 }

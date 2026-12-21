@@ -28,6 +28,12 @@ const modes = {
   missing: ["Missing evidence", e => e.incomplete || e.skipped]
 }
 
+// Retention removes the oldest events first, sometimes while the list is
+// open. Only an explicit search or impact link targets a particular event.
+export function conversationEntry(events, selected, requested) {
+  return requested ? selected[0] : events.at(-1)
+}
+
 export function conversations(index, state, open, { experiments, narrow, includes, clear, findText }) {
   const page = el("div", "tr-stack tr-browser")
   const all = grouped(index.events.filter(e => narrow || e.host !== "helper"), e => e.session)
@@ -99,7 +105,7 @@ export function conversations(index, state, open, { experiments, narrow, include
       const at = events.at(-1).at
       const group = day(at)
       const key = JSON.stringify([group, title])
-      const entry = requested ? selected[0] : events[0]
+      const entry = conversationEntry(events, selected, requested)
       titles.set(key, (titles.get(key) ?? 0) + 1)
       matches.push({ title, key, at, group, entry, selected, hit:hits?.[0] })
     }
@@ -252,9 +258,13 @@ export function transcript(records, notes, inspect, focus, matches = [], locate)
     const text = message(e)
     const title = eventTitle(e)
     const label = "Inspect " + (labels[e.kind] || title).toLowerCase()
-    const link = button(icon("tree"), () => inspect(e), "tr-inspect icon-button")
-    link.title = "Inspect decision"
-    link.setAttribute("aria-label", label)
+    const graph = e.graph?.length > 0
+    const showLabel = graph && e.kind === "prompt"
+    const link = button(showLabel ? [icon("tree"), "Rule graph"] : icon("tree"),
+      () => inspect(e, undefined, undefined, graph ? "graph" : undefined),
+      showLabel ? "tr-inspect tr-graph-link" : "tr-inspect icon-button")
+    link.title = graph ? "Show matching rules at this step" : "Inspect decision"
+    link.setAttribute("aria-label", graph ? "Rule graph · " + label : label)
     const content = el("div", "tr-utterance", el("div", "tr-person", title, link))
     if (text) content.append(el("div", "tr-text", text))
     else if (e.kind === "prompt" || e.kind === "stop") content.append(muted("Message unavailable"))

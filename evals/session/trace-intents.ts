@@ -4,6 +4,8 @@ import { unlink } from "node:fs/promises"
 import { pkg, project } from "./hosts-project.ts"
 import { serialize, validate } from "../../session/rules.ts"
 import { decisionEvidence } from "../../timeline/trace-export.js"
+import { conversationEntry } from "../../timeline/trace-conversations.js"
+import { conversationTurns, graphBranches, matchedRules } from "../../timeline/trace-graph.js"
 import type { TraceEvent, TraceSummary } from "../../timeline/trace-types.ts"
 
 function check(ok: unknown, issue: string): asserts ok {
@@ -81,6 +83,8 @@ try {
   const url = new TextDecoder().decode(line.value).match(/http:\/\/127\.0\.0\.1:\d+\/#view=[\w-]+/)?.[0]
   check(url, "Dashboard failed to start")
   const launch = new URL(url)
+  const page = await fetch(launch.origin)
+  check(page.ok && (await page.text()).includes('id="traces"'), "Installed dashboard did not bundle")
   const headers = { "x-lint-anything":"timeline", "x-lint-anything-view":launch.hash.slice(6), "content-type":"application/json" }
   async function api<T = {events: TraceEvent[]}>(body?: object, path="/traces", status=200) {
     const response = await fetch(launch.origin+path,{headers,...body ? {method:"POST",body:JSON.stringify(body)} : {}})
@@ -160,6 +164,27 @@ try {
   check(entry && !entry.title.includes("UTC"), "Long prompt missing from search")
   const records: TraceEvent[] = (await api(undefined,"/traces?session="+entry.session)).events
   const last = records.at(-1)!
+  check(matchedRules(last).some(r=>r.project==="items"), "Matched selector absent from graph")
+  const unchanged = { ...last, sent:[], matched:[], graph:last.graph!.map(n =>
+    ({ ...n, reason:"Already sent", source:"reused" as const })) }
+  check(Bun.deepEquals(matchedRules(unchanged),matchedRules(last)) &&
+    !matchedRules(last).some(r=>["edit","answer","route"].includes(r.id)),
+    "Match counts depend on delivery or include routing conditions")
+  const rules = new Map(last.rules!.map(r=>[r.id,r]))
+  const matches = new Map(last.graph!.map(n=>[n.id,n]))
+  const selected = last.rules!.find(r=>r.project==="items")!.id
+  const shownIDs = graphBranches(rules,matches,selected,false).flatMap(b=>b.rows.flat())
+  check(new Set(shownIDs).size===shownIDs.length && shownIDs.includes(selected) &&
+    rules.get(selected)!.parents!.every(p=>shownIDs.includes(p)), "Missing or duplicated parent path")
+  const shared = graphBranches(rules,matches,"route",false).flatMap(b=>b.rows.flat())
+  check(["answer","edit","route"].every(id=>shared.filter(node=>node===id).length===1),
+    "A shared condition lost a parent or appeared twice")
+  for (const record of records) {
+    const recorded = new Set(record.graph?.map(node=>node.id))
+    const nodes = graphBranches(new Map(record.rules?.map(r=>[r.id,r])),new Map(record.graph?.map(n=>[n.id,n])),
+      undefined,true).flatMap(b=>b.rows.flat())
+    check(nodes.length===recorded.size && nodes.every(id=>recorded.delete(id)), "All rules must render once")
+  }
   check(last.blocked && last.reply?.block && last.artifactInterventions?.includes("items"), "Missing actual intervention")
   const before = await count()
   type Outcome = {block:string,decisions:NonNullable<TraceEvent["decisions"]>}
@@ -219,6 +244,7 @@ try {
   const evidence = decisionEvidence(blocked,{rule:"one",family:"session"})
   validate(evidence.event.rules)
   check(evidence.event.graph.filter((g:any)=>g.reason==="Explicit rule conflict").length===2, "Missing conflict peers")
+  check(blocked && !matchedRules(blocked).some(r=>["one","two"].includes(r.id)), "Suppressed siblings shown as matches")
   // A missing operation result is a genuine gap, even with a matched prompt
   // and visible reply. It must keep the scoped selector from executing.
   await policy("edit, answer")
@@ -242,6 +268,26 @@ try {
     "Selected passage unavailable or merged with human feedback")
   const repeated = await api<Replay>({action:"replay",session:ref.session,eventIds:[ref.id],mode:"offline",traversal:"both"})
   check(repeated.pairs[0]==="same" && repeated.events[0]?.changed===false, "Annotation changed in replay")
+  await prompt("turns","Edit the source file.")
+  await helper("tool",{session_id:"turns",hook_event_name:"PreToolUse",tool_name:"Read",
+    tool_input:{file_path:"examples.md"},tool_use_id:"read"},"codex")
+  await helper("tool",{session_id:"turns",hook_event_name:"PostToolUse",tool_name:"Read",
+    tool_input:{file_path:"examples.md"},tool_use_id:"read",tool_response:{output:"example",exit_code:0}},"codex")
+  await stop("turns","I edited the file.")
+  await prompt("turns","Verify the updated file.")
+  await stop("turns","I checked the file.")
+  const end = (await api()).events.at(-1)!
+  const history = (await api(undefined,"/traces?session="+end.session)).events
+  check(conversationEntry(history,history,false)===history.at(-1) &&
+    conversationEntry(history,history.slice(1),true)===history[1], "Expired prefix or lost search target")
+  const turns = conversationTurns(history)
+  check(turns.length===2 && turns[0]?.assessment===history[0] && turns[1]?.assessment===history[4] &&
+    turns[0]?.steps.map(e=>e.kind).join(",")==="prompt,request,result,stop",
+    "Turn boundaries or initial assessments are incorrect")
+  const missing = {...history[4]!,graph:undefined}
+  const truncated = conversationTurns([...history.slice(2,4),missing,history[5]!,missing])
+  check(truncated.length===3 && !truncated[0]?.prompt && truncated[1]?.assessment===history[5] &&
+    !truncated[2]?.assessment && !matchedRules(missing).length, "Gap borrowed a match or a prompt")
   console.log({selectorCases, reusedPairRejected:true, freshPairActivated:true, routes, ran, replay:replay.pairs,
     intervention:row.original.decisions.at(-1)!.verdict, exampleFormats:3, conflicts:2, recheckThresholds:2,
     changedItems:pair.itemChanges.length, unresolvedOperationSkipped:true})

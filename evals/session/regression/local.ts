@@ -41,6 +41,7 @@ try {
     ["disputes/reminders"],
     ["disputes/explore"],
     ["graph-leaves"],
+    ["impact"],
     ["regression/practices"],
     ["regression/practice-peers"],
     ["regression/practice-installed"],

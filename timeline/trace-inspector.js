@@ -1,3 +1,4 @@
+import { graphBranches, matchedRules } from "./trace-graph.js"
 import { el, format, icon } from "./dom.js"
 import { attachmentEvidence, requestPayload } from "./trace-diagnostics.js"
 import { deferredSource, delivered } from "./trace-conversations.js"
@@ -228,46 +229,33 @@ export function inspector(asks, annotate, start = [0, 0], definitions, { onQuest
 
 // Keep only ancestors of the selected node and applicable or changed paths
 // expanded initially. Every recorded node is directly addressable by ID.
-function diagram(rules, graph, selected, changed, choose, labels, all, match) {
+function diagram(rules, graph, selected, choose, labels, all) {
   const container = el("div", "tr-graph")
-  const subset = new Set([selected])
-  for (const [id, node] of graph) {
-    if (all || graph.size <= 12 || !rules.get(id)?.parents?.length || changed.has(id) || node.applicable ||
-        (node.score != null && !rejected(node.score, match))) subset.add(id)
-  }
-  for (const id of subset) for (const parent of rules.get(id)?.parents ?? []) subset.add(parent)
-  const levels = new Map()
-  function level(id) {
-    if (!levels.has(id)) {
-      levels.set(id, 0)
-      levels.set(id, Math.max(0, ...(rules.get(id)?.parents ?? []).map(p => level(p) + 1)))
-    }
-    return levels.get(id)
-  }
-  const rows = []
-  for (const id of subset) {
-    if (!graph.has(id)) continue
-    const n = level(id)
-    ;(rows[n] ??= []).push(id)
-  }
   const nodes = new Map()
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg")
   svg.setAttribute("aria-hidden", "true")
   container.append(svg)
-  for (const ids of rows) {
-    if (!ids) continue
-    ids.sort((a, b) => nodeName(rules, a).localeCompare(nodeName(rules, b), "en", { numeric: true }))
-    const strip = el("div", "tr-level")
-    for (const id of ids) {
-      const g = graph.get(id)
-      const state = labels(id)
-      const node = button([code(nodeLabel(rules, id)), el("span", "", state)],
-        () => choose(id), "tr-node", selected === id)
-      node.dataset.state = state
-      nodes.set(id, node)
-      strip.append(node)
+  for (const { rows } of graphBranches(rules, graph, selected, all)) {
+    const branch = el("div", "tr-branch")
+    for (const ids of rows) {
+      if (!ids) continue
+      const strip = el("div", "tr-level")
+      for (const id of ids) {
+        const rule = rules.get(id)
+        const state = labels(id)
+        const matched = graph.get(id).applicable === true
+        const kind = rule?.project ? "File check" : rule?.criteria ? "Rule" : "Condition"
+        const outcome = matched && state !== "Matched" ? "Matched · " + state : state
+        const node = button([el("small", "", kind), code(nodeName(rules, id)), el("span", "", outcome)],
+          () => choose(id), "tr-node", selected === id)
+        node.dataset.state = state
+        if (matched) node.classList.add("tr-matched")
+        nodes.set(id, node)
+        strip.append(node)
+      }
+      branch.append(strip)
     }
-    container.append(strip)
+    container.append(branch)
   }
   function draw() {
     if (!container.isConnected) return
@@ -287,7 +275,8 @@ function diagram(rules, graph, selected, changed, choose, labels, all, match) {
         const midpoint = (start.bottom + end.top) / 2
         path.setAttribute("d", "M" + start.x + " " + start.bottom + " C" + start.x + " " + midpoint +
           " " + end.x + " " + midpoint + " " + end.x + " " + end.top)
-        if (id === selected || parent === selected) path.classList.add("tr-path")
+        if (graph.get(id).applicable && graph.get(parent).applicable) path.classList.add("tr-matched-path")
+        else if (id === selected || parent === selected) path.classList.add("tr-path")
         svg.append(path)
       }
     }
@@ -441,12 +430,12 @@ function evidenceChange(older, event) {
     shared < after.length ? el("div", "", heading("New evidence"), orderedEvents(after.slice(shared))) : "")
 }
 
-export function graphView({ event, prior, records, node, onSelect, annotate, openQuestions, openRule, jump }) {
+export function graphView({ event, prior, records, node, allRules, onScope, onSelect, annotate, openQuestions, openRule, jump }) {
   const match = event.thresholds?.match ?? .8
   const graph = keyed(event.graph)
   const rules = keyed(event.rules)
   const decisions = keyed(event.decisions)
-  if (!graph.size) return empty(event.skipped ?? "No matching graph captured for this event.")
+  if (!graph.size) return empty("No assessment recorded for this step.")
   // Only the end of a turn includes selector checks. Tools and prompts in
   // between do not imply that those rules were removed and added again.
   const last = prior.findLast(e => e.graph?.length)
@@ -475,12 +464,14 @@ export function graphView({ event, prior, records, node, onSelect, annotate, ope
       return current.kind === "stop" ? "Inconclusive" : "Eligible"
     }
     if (id === "@project") return g.applicable == null ? "Uncertain" : g.applicable ? "Matched" : "No match"
+    if (g.reason === "Explicit rule conflict" || g.reason === "Compatibility unconfirmed") return "Suppressed"
+    if (g.applicable === false) return "No match"
+    if (g.applicable !== true) return "Uncertain"
     if (current.sent.includes(id)) return current.replay ? "Would send" :
       delivered(current)?.includes((current === event ? rules : oldRules).get(id)?.body) ? "Sent" : "Unconfirmed"
     if (current.skipped && g.reason === "Guidance included") return "Withheld"
     if (current.matched.includes(id)) return g.reason === "Already sent" ? "Already sent" : "Withheld"
-    if (g.reason === "Explicit rule conflict" || g.reason === "Compatibility unconfirmed") return "Suppressed"
-    return ruleScore(g.score, current.thresholds?.match ?? .8)
+    return "Matched"
   }
   if (last) {
     for (const [id, g] of graph) {
@@ -516,8 +507,10 @@ export function graphView({ event, prior, records, node, onSelect, annotate, ope
   const removed = Array.from(previous.keys()).filter(id => !graph.has(id))
   const left = el("section", "tr-stack")
   const right = panel()
-  let showAll = graph.size <= 12
-  const ids = Array.from(graph.keys())
+  const matches = matchedRules(event)
+  let showAll = !matches.length || !!allRules
+  const ids = Array.from(graph.keys()).sort((a,b) =>
+    Number(graph.get(b).applicable === true) - Number(graph.get(a).applicable === true))
   const picker = choice("Select a condition or rule", ids.map(id => [id, checkSubject(rules, id) + " · " + state(id)]), node, choose)
   function choose(id, initial = false) {
     const within = left.contains(document.activeElement)
@@ -531,16 +524,17 @@ export function graphView({ event, prior, records, node, onSelect, annotate, ope
     const policy = project && event.artifactVersions?.[project]
     const disclosure = reasons.get(id)
     picker.value = id
-    left.replaceChildren(pair(heading("Matching paths"), picker))
-    const tree = diagram(rules, graph, id, changed, choose, key => state(key), showAll, match)
-    left.append(tree)
-    if (ids.length > 12) {
-      const hidden = ids.length - tree.querySelectorAll("button").length
-      if (showAll || hidden) left.append(button(showAll ? "Show relevant paths" : "Show " + hidden + " more nodes", () => {
+    const title = heading(matches.length === 1 ? "1 rule matched" : format(matches.length) + " rules matched")
+    const tree = diagram(rules, graph, id, choose, state, showAll)
+    const controls = row(title)
+    if (matches.length && (showAll || tree.querySelectorAll("button").length < ids.length)) {
+      controls.append(button(showAll ? "Matching paths" : "All rules", () => {
         showAll = !showAll
-        choose(id)
-      }))
+        onScope?.(showAll)
+        choose(!showAll && !g.applicable ? matches[0].id : id)
+      }, "tr-link"))
     }
+    left.replaceChildren(pair(controls, picker), tree)
     const outcome = state(id)
     const summary = el("div", "tr-stack")
     const answers = el("div", "tr-stack")
@@ -600,7 +594,7 @@ export function graphView({ event, prior, records, node, onSelect, annotate, ope
     checks.find(d => d.project && d.applicable && rules.get(d.id)?.parents?.length > 1) ??
     checks.find(d => d.applicable)
   choose([node, ...event.sent, preferred?.id, ...event.matched].find(id => graph.has(id)) ??
-    ids.find(id => changed.has(id)) ?? ids[0], true)
+    matches[0]?.id ?? ids.find(id => changed.has(id)) ?? ids[0], true)
   const content = el("div", "tr-stack tr-rule-graph", left, right)
   if (changed.size || removed.length) content.append(expand("What changed since the previous decision?", () => {
     const groups = el("div", "tr-stack")

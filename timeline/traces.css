@@ -128,12 +128,16 @@
 #traces .tr-card:hover, #traces .tr-node:hover { background: var(--raised); border-color: var(--edge) }
 #traces :is(.tr-card,.tr-node)[aria-pressed=true] { background: var(--warm); border-color: var(--accent); box-shadow: inset 0 -2px var(--accent) }
 
-#traces .tr-graph { display: grid; gap: 34px; position: relative; padding: 4px 3px; width: 100%; overflow: auto; max-height: 540px }
-#traces .tr-level { display: flex; justify-content: center; gap: 7px }
-#traces .tr-node { position: relative; width: auto; flex: 1 0 100px; max-width: 180px; gap: 2px; text-align: center; align-content: center; padding: 9px 5px; font-size: 12px }
+#traces .tr-graph { display: flex; align-items: flex-start; flex-wrap: wrap; justify-content: safe center; gap: 16px; position: relative; padding: 4px 3px; width: 100%; overflow: auto; max-height: 540px }
+#traces .tr-branch { display: grid; gap: 44px; width: max-content }
+#traces .tr-level { display: flex; justify-content: center; gap: 10px }
+#traces .tr-node { position: relative; width: 156px; flex: none; gap: 2px; text-align: center; align-content: center; padding: 9px 5px; font-size: 12px }
 #traces .tr-node code { font-size: 13px; font-weight: 590 }
 #traces .tr-node .tr-muted { font-size: 11.5px }
-#traces .tr-node small { color: var(--accent); font-size: 11px }
+#traces .tr-node small { color: var(--muted); font-size: 11px }
+#traces .tr-node.tr-matched { border-color: #478264; background: #1a2a24 }
+#traces .tr-matched span { color: var(--green) }
+#traces .tr-matched-path { stroke: var(--green); stroke-width: 2 }
 #traces .tr-node[data-state=Sent] span, #traces .tr-node[data-state=Matched] span { color: var(--green) }
 #traces .tr-node[data-state=Suppressed] span, #traces .tr-node[data-state=Uncertain] span, #traces .tr-node[data-state=Withheld] span { color: var(--accent) }
 #traces .tr-node[data-state=Pruned] { border-style: dashed }
@@ -211,6 +215,7 @@
 #traces .tr-utterance .tr-text { font-size: 16px }
 #traces .tr-person .tr-inspect { color: var(--muted); height: 30px; width: 30px }
 #traces .tr-inspect svg { width: 16px; height: 16px }
+#traces .tr-person .tr-graph-link { width: auto; margin-left: auto; gap: 6px; font-size: 13px; color: var(--muted); padding: 4px 0 }
 #traces .tr-person .tr-inspect:hover { color: var(--accent) }
 #traces .tr-involvement:empty { display: none }
 #traces .tr-involvement { display: grid; gap: 6px; justify-items: start; margin-top: 12px }
@@ -254,3 +259,17 @@
 #traces .tr-export .tr-tabs { margin-top: 12px }
 #traces .tr-export .tr-record h3 { margin: 0; flex-basis: auto }
 #traces .tr-export textarea { font-family: var(--mono); font-size: 13px }
+
+#traces .tr-navigation:empty { display: none }
+#traces .tr-turns {
+  display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto;
+  align-items: end; gap: 12px;
+}
+#traces .tr-turns select { width: 100%; min-width: 0; height: 38px }
+#traces .tr-turns .tr-row { gap: 6px }
+#traces .tr-turns .tr-btn { width: 38px; height: 38px; padding: 0; justify-content: center }
+#traces .tr-turns .tr-btn:disabled { opacity: .35; cursor: default }
+@media (max-width: 700px) {
+  #traces .tr-turns { grid-template-columns: minmax(0, 1fr) auto }
+  #traces .tr-turns .tr-field:first-child { grid-column: 1 / -1 }
+}

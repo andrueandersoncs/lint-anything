@@ -35,3 +35,7 @@ For the visual check, run `bun timeline/server.ts` and open **View example**. In
 For the authenticated view, load the twelve-case coverage fixture in a disposable checkout and add a copy under a second rule dated 90 days earlier. Open the printed local link and expand both rules. At both widths, **All time** showed nine current examples and one unavailable detail per outcome for the current rule. For the older rule, four per outcome were unavailable. **7 days** excluded the older rule and retained all nine current examples.
 
 The date range uses the day each obligation first applied. Timing a retry across midnight cannot move the later pass outside its denominator. Each version shows up to three samples per outcome within 90 UTC days, using a small vocabulary of event categories and short fingerprints. The local counter database keeps opaque obligation keys and verdicts until deleted. Its audit references cannot reconstruct raw prompts, tool arguments or responses. This replay measures accounting under supplied decisions. It provides no estimate of real agent behavior or causal improvement.
+
+### Dashboard grouping
+
+The grouped replay combined two versions of one rule into five applicable opportunities, one initial pass and four initial violations. The other rule had one pending outcome, one uncertain outcome and one missing observation. Moving a version outside the reporting period left one version in the quarter and both in the all-time totals. The saved impact report reproduced byte for byte.

@@ -57,7 +57,9 @@ const original:Study = await Bun.file(import.meta.dir+"/codex-history-live.json"
 const baseline = original.runs[0]!
 const data:Study =
   await file.exists() ? await file.json() : {model,version,bun:Bun.version,runs:[]}
-if (data.model!==model || data.version!==version || data.runs.length!==Number(!live))
+// Compare the frozen study ledgers to each other. The current package must
+// still reproduce every recorded request digest and observation below.
+if (data.model!==model || data.version!==(live ? version : original.version) || data.runs.length!==Number(!live))
   throw Error("Preserve previous attempts and supply a matching ledger for replay")
 const layer = live ? DecisionModel.layerFor(endpointTarget({model,url,
   token:await Effect.runPromise(Config.Redacted("GEMINI_API_KEY"))

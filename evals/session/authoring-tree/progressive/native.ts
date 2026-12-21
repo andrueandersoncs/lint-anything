@@ -26,7 +26,8 @@ const ask = await recorded(directory+"/native-scores")
 const fixtures = await Promise.all(["full/native-fixture.ts", "recursive/native-fixture.ts",
   "recursive/native-observe.ts", "recursive/native-protocol.md"].map(path => studyInput(path)))
 const skillBody = live ? current : (await original("skills/lint-anything/SKILL.md")).replace(/^---\n.*?\n---\n/s, "").trim()
-const digest = hash(JSON.stringify({ version, actor, model, url, rules, schedule, cases, skillBody, fixtures }))
+// The offline signature binds the original package and static skill.
+const digest = hash(JSON.stringify({ version:live ? version : "0.12.0", actor, model, url, rules, schedule, cases, skillBody, fixtures }))
 type Row = Awaited<ReturnType<typeof launch>> & { items: number[], requests: string[], target: string }
 type Run = { digest: string, client: string, bun: string, rows: Row[] }
 const run: Run = await file.exists() ? await file.json() : { digest, client: "", bun: Bun.version, rows: [] }

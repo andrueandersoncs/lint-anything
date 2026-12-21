@@ -59,7 +59,8 @@ const run: Run = live ? {
   version, bun: Bun.version, model, inputs, archive: archiveId, script: sha(await Bun.file(import.meta.path).text()),
   started: new Date().toISOString(), batches: [], observations: [], misses: []
 } : await file.json()
-if (run.model !== model || run.version !== version || run.inputs !== inputs ||
+// The frozen answers are from 0.12.0. Replay them through the current archive.
+if (run.model !== model || run.version !== (live ? version : "0.12.0") || run.inputs !== inputs ||
     !live && (!run.finished || run.stopped)) throw Error("Changed fixtures or incomplete ledger")
 const layer = live ? DecisionModel.layerFor(endpointTarget({model, url,
   token: await Effect.runPromise(Config.Redacted("GEMINI_API_KEY"))})) : undefined

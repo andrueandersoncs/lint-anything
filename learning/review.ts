@@ -15,13 +15,16 @@ import { loadProjectRules } from "./project-rules.ts"
 import { hasSavedMatches, matchesFile, matchExamples, replayMatches, reviewEvidence, savedMatches } from "./project-review.ts"
 import { checkFeedbackScope, corroborate } from "./maintenance.ts"
 import { candidateFile, inactive, readCandidate, saveCandidate, supportingFeedback } from "./catalog.ts"
-import { readCases, targets, type ReplayCase } from "./examples.ts"
+import { readCases, validateCases, targets, type ReplayCase } from "./examples.ts"
+import { reviewInputs } from "./dispute.ts"
+import { closeDisputes } from "../timeline/activity.ts"
 import { rememberReview } from "../timeline/feedback.ts"
 import { capture, eventFields, trace } from "../timeline/trace.ts"
 
 const Name = Schema.String.check(Schema.isPattern(/^[\w-]+(?:\/[\w-]+)*$/))
 const Review = Schema.Struct({
   name: Name,
+  refinement: Schema.optional(Schema.NonEmptyString),
   correction: Schema.NonEmptyString.check(Schema.isMaxLength(500)),
   origin: Schema.optional(Schema.Literal("automatic")),
   session: Schema.optional(Schema.String),
@@ -79,6 +82,7 @@ async function verdict(policy: Policy, example: ReplayCase, directory: string) {
 async function review() {
   const {
     name,
+    refinement,
     correction,
     origin,
     session,
@@ -117,10 +121,28 @@ async function review() {
       if (saved !== undefined) suites.push(await readCases(examples(id)))
       else if (merge.length && source !== undefined) throw new Error("Cannot consolidate without examples for " + id)
     }
-    suites.push(await readCases(draft + "/examples.json"))
-    const source = await Bun.file(draft + "/policy.md").text()
+    async function draftText(file:string) {
+      const path = draft + "/" + file
+      const text = await Bun.file(path).text()
+      if (refinement) originals.set(path,text)
+      return text
+    }
+    suites.push(validateCases(JSON.parse(await draftText("examples.json")),draft+"/examples.json"))
+    const source = await draftText("policy.md")
     report.push("## Proposed policy", "", "~~~~", source, "~~~~", "")
     const policy = await Effect.runPromise(parsePolicy(name, source))
+    const prior = previous.find(p=>p.name===name)
+    if (refinement && (!prior || merge.length || candidate || guide || origin))
+      throw Error("Only refine the original active rule")
+    const disputed = refinement && prior ? await reviewInputs(prior) : undefined
+    if (refinement && disputed?.id !== refinement)
+      throw Error("Missing or stale disputed finding")
+    if (disputed && prior) {
+      const routing = ({select,match,parents,evidence}:Policy)=>({select,match,parents,evidence})
+      if (!Bun.deepEquals(routing(prior),routing(policy))) throw Error("Preserve the reviewed selector and scope")
+      if (Bun.deepEquals(prior,policy)) throw Error("Unchanged rule")
+      report.push("Confirmed false positives under review · "+disputed.rows.length, "")
+    }
     const writes = new Map<string, string | undefined>()
     const labels = [...new Set([name, ...merge])].map(matchesFile)
     const saved = await Promise.all(labels.map(async file => await Bun.file(file).exists() ? readEvidence(file) : undefined))
@@ -155,6 +177,16 @@ async function review() {
     const dev = combine(suites)
     if (dev.filter((c) => c.expect === "violation").length < 2 || dev.filter((c) => c.expect === "pass").length < 3) {
       throw new Error("Include another violation and two allowed boundary cases before final review")
+    }
+    if (disputed) {
+      for (const item of disputed.examples) {
+        const {path,lines} = item
+        const passes = dev.filter(c=>c.expect==="pass" && path===c.path && lines && c.line>=lines[0] && c.line<=lines[1])
+        if (!path || !passes.length) throw Error("Include each disputed location as a passing development example")
+        const source = await Bun.file(path).text()
+        if (!passes.some(c=>c.source===source)) throw Error("Use the exact unchanged file as the disputed pass")
+        originals.set(path,source)
+      }
     }
     if (graph) {
       const checks = await savedMatches(graph, async file => {
@@ -199,13 +231,23 @@ async function review() {
       if (failed) throw new Error("Missing selector coverage or incorrect verdict")
     }
     await check(dev)
-    const fresh = await readCases(draft + "/final.json")
+    const fresh = validateCases(JSON.parse(await draftText("final.json")),draft+"/final.json")
     if (fresh.length !== 2 || fresh.some((c) => dev.some((d) => d.source === c.source))) {
       throw new Error("Reserve a distinct final violation and pass")
     }
     const final = fresh.map((c) => ({ ...c, name: "final " + c.name }))
     await check(final)
-    if (!(await Effect.runPromise(select(policy))).length) throw new Error("Draft selects no real items")
+    const actual = await Effect.runPromise(select(policy))
+    if (!actual.length) throw new Error("Draft selects no real items")
+    if (disputed && prior) {
+      const selected = actual.filter(item=>disputed.examples.some(example=>Bun.deepEquals(example,item)))
+      if (disputed.examples.some(item=>!selected.some(actual=>Bun.deepEquals(item,actual))))
+        throw Error("The draft lost a disputed item")
+      const answers = await Effect.runPromise(judge(policy,selected).pipe(Effect.provide(DecisionModel.layer(".lint-anything/cache"))))
+      if (!decide(policy,selected,answers,defaultThreshold).every(f=>f.verdict==="pass"))
+        throw Error("The original selected input still fails")
+      report.push("", "Rechecked the unchanged disputed input · pass")
+    }
     writes.set(examples(name), suite(combine([dev, final])))
     writes.set(rule(name), source)
     for (const id of merge) {
@@ -218,6 +260,11 @@ async function review() {
         throw new Error("Matching graph changed during review")
       for (const [path, snapshot] of originals) {
         if ((await read(path)) !== snapshot) throw new Error("File changed during review: " + path)
+      }
+      if (disputed && prior) {
+        const current = await reviewInputs(prior)
+        if (current?.id !== disputed.id)
+          throw Error("Review changed during verification")
       }
       for (const [path, content] of writes) {
         await replace(path, content)
@@ -240,6 +287,7 @@ async function review() {
       }
       report.push("", "Verified and activated " + name)
       await Bun.write(history, report.join("\n") + "\n")
+      if (disputed) closeDisputes(disputed.rows)
       trace("lifecycle", { family:"artifact", action:"activated", rule:name, history })
       if (!previous.length && (origin === "automatic" || candidate)) eventFields({ learned:[name] })
       if (!previous.length && !merge.length) {
@@ -255,7 +303,7 @@ async function review() {
         throw error
       }
     }
-    if (graph || previous.some(p => p.parents?.length)) await exclusive(commit)
+    if (disputed || graph || previous.some(p => p.parents?.length)) await exclusive(commit)
     else await commit()
   } catch (error) {
     trace("lifecycle", { family:"artifact", action:"rejected", rule:name, history })

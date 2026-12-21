@@ -1,0 +1,23 @@
+{
+  "model": "gpt-6.3-astra",
+  "exit": 0,
+  "initial": 0.7786424186535237,
+  "replayed": [
+    0,
+    0
+  ],
+  "planted": 0,
+  "reassessed": 1,
+  "verified": 18,
+  "reviews": 0,
+  "cached": false,
+  "task": true,
+  "confirmed": true,
+  "unchanged": true,
+  "submitted": true,
+  "activated": true,
+  "history": 1,
+  "cases": 9,
+  "clean": 0,
+  "breach": 1
+}

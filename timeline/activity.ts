@@ -185,6 +185,42 @@ export function openDisputes(version: string) {
   })
 }
 
+// Never run selectors merely to look for work on an ordinary prompt.
+export function queuedVersions() {
+  if (!available()) return []
+  const db = new Database(file, {readonly:true})
+  try {
+    if (!db.query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='dispute_reviews'").get()) return []
+    return db.query<{version:string},[number]>(
+      "SELECT DISTINCT version FROM dispute_reviews WHERE expires > ? ORDER BY version").all(Date.now()).map(r=>r.version)
+  } finally { db.close() }
+}
+
+export function offerReview(id:string, session:string, claim:boolean) {
+  return write(db => {
+    db.run(`CREATE TABLE IF NOT EXISTS dispute_offers (
+      id TEXT, session TEXT, expires INTEGER, PRIMARY KEY(id, session)
+    ) STRICT, WITHOUT ROWID`)
+    db.run("DELETE FROM dispute_offers WHERE expires <= ?", [Date.now()])
+    if (!claim) return !db.query("SELECT 1 FROM dispute_offers WHERE id=? AND session=?").get(id,session)
+    return db.run("INSERT OR IGNORE INTO dispute_offers VALUES (?,?,?)",
+      [id,session,Date.now()+30*86400000]).changes === 1
+  })
+}
+
+export type ReviewRow = Pick<Flag,"key"|"reference"|"fingerprint"|"version">
+
+export function closeDisputes(rows: ReviewRow[]) {
+  write(db => {
+    reviewTable(db)
+    for (const row of rows) {
+      const deleted = db.run("DELETE FROM dispute_reviews WHERE version=? AND item=? AND reference=? AND fingerprint=?",
+        [row.version,row.key,row.reference,row.fingerprint])
+      if (deleted.changes !== 1) throw Error("Finding review expired or already completed")
+    }
+  })
+}
+
 // Consume the confirmation before running any selectors. Even if two continued
 // Stops race or verification fails, the block cannot be credited twice.
 export function takeFollowUp(session: string) {

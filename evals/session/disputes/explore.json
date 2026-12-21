@@ -1,0 +1,321 @@
+{
+  "11922954e57d440a": {
+    "scores": [
+      0.002988559239943971
+    ],
+    "requests": 1,
+    "tokens": 111
+  },
+  "a4d42d3c1a379193": {
+    "scores": [
+      0.02840222353193926
+    ],
+    "requests": 1,
+    "tokens": 118
+  },
+  "668e7673bf7d8d6f": {
+    "scores": [
+      0.025422202112478736
+    ],
+    "requests": 1,
+    "tokens": 119
+  },
+  "e4988d6f616a78ca": {
+    "scores": [
+      0.06268053864227723
+    ],
+    "requests": 1,
+    "tokens": 118
+  },
+  "02b5ead2de304385": {
+    "scores": [
+      0.1387918044095941
+    ],
+    "requests": 1,
+    "tokens": 123
+  },
+  "244d6e6ba0ae3c8a": {
+    "scores": [
+      0.018125838828355674
+    ],
+    "requests": 1,
+    "tokens": 121
+  },
+  "7639145d0cf710f3": {
+    "scores": [
+      0.10237988898707494
+    ],
+    "requests": 1,
+    "tokens": 120
+  },
+  "dcd36cb8edba9fb8": {
+    "scores": [
+      0.004624895209822526
+    ],
+    "requests": 1,
+    "tokens": 121
+  },
+  "eaaea3ecd57737a1": {
+    "scores": [
+      0.13919376761453597
+    ],
+    "requests": 1,
+    "tokens": 121
+  },
+  "244d0b8889e69277": {
+    "scores": [
+      0.10201849742213599
+    ],
+    "requests": 1,
+    "tokens": 128
+  },
+  "139e5f6189336d7f": {
+    "scores": [
+      0.12957515429476757
+    ],
+    "requests": 1,
+    "tokens": 129
+  },
+  "2b1ade26a5be0cc3": {
+    "scores": [
+      0.15116186440303744
+    ],
+    "requests": 1,
+    "tokens": 128
+  },
+  "a37a5d3beabeda77": {
+    "scores": [
+      0.097245799927481
+    ],
+    "requests": 1,
+    "tokens": 133
+  },
+  "1e68978b3928fb35": {
+    "scores": [
+      0.05984934566759007
+    ],
+    "requests": 1,
+    "tokens": 131
+  },
+  "29d458c374fcd4d0": {
+    "scores": [
+      0.13431907158756076
+    ],
+    "requests": 1,
+    "tokens": 130
+  },
+  "b64895a6dd22df3f": {
+    "scores": [
+      0.10040867922446223
+    ],
+    "requests": 1,
+    "tokens": 131
+  },
+  "b3bdeb0eab2d839c": {
+    "scores": [
+      0.09136293593666453
+    ],
+    "requests": 1,
+    "tokens": 106
+  },
+  "0b61ccb3b6ceefa7": {
+    "scores": [
+      0.05723615159189994
+    ],
+    "requests": 1,
+    "tokens": 113
+  },
+  "8b0eff25336785cc": {
+    "scores": [
+      0.22170954640909252
+    ],
+    "requests": 1,
+    "tokens": 114
+  },
+  "02c7c3bc2cf75b0e": {
+    "scores": [
+      0.05494602790192541
+    ],
+    "requests": 1,
+    "tokens": 113
+  },
+  "fd32e3c00ee45b05": {
+    "scores": [
+      0.0855539612285234
+    ],
+    "requests": 1,
+    "tokens": 118
+  },
+  "0eb6b118f5190f6f": {
+    "scores": [
+      0.10709100629470436
+    ],
+    "requests": 1,
+    "tokens": 116
+  },
+  "8889d3f5e0b0fcd7": {
+    "scores": [
+      0.0781365369643305
+    ],
+    "requests": 1,
+    "tokens": 115
+  },
+  "370fb79c7473c6f8": {
+    "scores": [
+      0.09929097198168998
+    ],
+    "requests": 1,
+    "tokens": 116
+  },
+  "eea2d3a10eef0918": {
+    "scores": [
+      0.02567143623036266
+    ],
+    "requests": 1,
+    "tokens": 114
+  },
+  "b60cc134e67f14e9": {
+    "scores": [
+      0.003392696451685229
+    ],
+    "requests": 1,
+    "tokens": 114
+  },
+  "121c920e999d9afc": {
+    "scores": [
+      0.010527306686833363
+    ],
+    "requests": 1,
+    "tokens": 117
+  },
+  "d4a24a00644eeab5": {
+    "scores": [
+      0.03409099976909708
+    ],
+    "requests": 1,
+    "tokens": 113
+  },
+  "c33a80a04abb576c": {
+    "scores": [
+      0.007573054938325703
+    ],
+    "requests": 1,
+    "tokens": 119
+  },
+  "089dc38ce90a4f39": {
+    "scores": [
+      0.3401327937711492
+    ],
+    "requests": 1,
+    "tokens": 116
+  },
+  "fb53917469a50144": {
+    "scores": [
+      0.007948275997915226
+    ],
+    "requests": 1,
+    "tokens": 115
+  },
+  "c4d659ae39f055e7": {
+    "scores": [
+      0.12742575140480908
+    ],
+    "requests": 1,
+    "tokens": 120
+  },
+  "51f47b4781b69f5b": {
+    "scores": [
+      0.37692140265214097
+    ],
+    "requests": 1,
+    "tokens": 124
+  },
+  "d9fb587b75a39de7": {
+    "scores": [
+      0.1419006248410581
+    ],
+    "requests": 1,
+    "tokens": 124
+  },
+  "e1c07faf7a298c81": {
+    "scores": [
+      0.3057151352400293
+    ],
+    "requests": 1,
+    "tokens": 127
+  },
+  "17d645ef3dbe906e": {
+    "scores": [
+      0.11677267121091879
+    ],
+    "requests": 1,
+    "tokens": 123
+  },
+  "2cf972b183b7e57c": {
+    "scores": [
+      0.1946170133550827
+    ],
+    "requests": 1,
+    "tokens": 129
+  },
+  "d21e9b92348c5b49": {
+    "scores": [
+      0.8432278393904163
+    ],
+    "requests": 1,
+    "tokens": 126
+  },
+  "afad95ddf9344043": {
+    "scores": [
+      0.8897677859445415,
+      0.0875700859415596,
+      0.09574686132664292
+    ],
+    "requests": 1,
+    "tokens": 380
+  },
+  "390cf302d865aafb": {
+    "scores": [
+      0.29289502785915233
+    ],
+    "requests": 1,
+    "tokens": 125
+  },
+  "9bfcedafd285ec71": {
+    "scores": [
+      0.110125455743127
+    ],
+    "requests": 1,
+    "tokens": 130
+  },
+  "661a570e3da36e68": {
+    "scores": [
+      0.4822795730006019
+    ],
+    "requests": 1,
+    "tokens": 109
+  },
+  "527af92d967eb6cc": {
+    "scores": [
+      0.041348263242384026
+    ],
+    "requests": 1,
+    "tokens": 109
+  },
+  "80a95c00bc030ab5": {
+    "scores": [
+      0.7786424186535237
+    ],
+    "requests": 1,
+    "tokens": 112
+  },
+  "10cb590d2aaa6137": {
+    "scores": [
+      0.04036239428231479,
+      0.9002716777436214,
+      0.9001753917856384
+    ],
+    "requests": 1,
+    "tokens": 368
+  }
+}

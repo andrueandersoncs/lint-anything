@@ -1,0 +1,109 @@
+// Full packaged loop with a deterministic model. No user settings or accounts.
+import {Database} from "bun:sqlite"
+import {project,pkg} from "../hosts-project.ts"
+let resumed=0, scores=0
+const p=await project("codex",undefined,async(state,qs)=>{
+  if (state.startsWith("Reassess")) return [.01,.99,.99]
+  if (qs[0]?.instructions.startsWith("Does the current user request involve")) {
+    resumed++
+    const request=JSON.parse(state).request
+    return [request.includes("publish") ? .99 : .01,request.includes("Update") ? .99 : .01,request.includes("only") ? .99 : .01]
+  }
+  if(state.startsWith("Original")||state.startsWith("Revised")) {
+    scores++
+    return qs.map(q=>state.startsWith("Original")||q.instructions.includes("forbidden")||
+      (state.includes("including aliases")&&q.instructions.includes("blocked alias")) ? .99 : .01)
+  }
+  return qs.map(()=>.01)
+})
+const script=(name:string,...args:string[])=>[process.execPath,"--no-env-file",pkg+"/skills/lint-anything/scripts/"+name+".js",...args]
+const name="audit/channel",path="write.ts",source='publish("harbor")\n'
+const write=(target:string,text:string)=>Bun.write(p.path(target),text)
+const active=".lint-anything/rules/"+name+".md", examples=".lint-anything/examples/"+name+".json"
+const draft=".lint-anything/drafts/"+name+"/"
+const policy=`---
+select: bun .lint-anything/lib/items.ts
+criteria: {true: Unapproved destination, false: Approved destination}
+---
+Original. Only harbor is approved.
+`
+const revised=policy.replace("Original.","Revised.")
+const pair=(bad:string,good:string)=>({path,before:{line:1,source:bad},after:{line:1,source:good}})
+const history=JSON.stringify(pair("forbidden previous","previous approved"))
+const dev={...pair("forbidden new",source),cases:[{name:"allowed",path,line:1,source:"also approved",expect:"pass"}]}
+const final=pair("forbidden fresh","fresh approved")
+function expect(ok:unknown,label:string){if(!ok)throw Error(label)}
+const stop=(session_id:string,again=false)=>p.run(script("stop","codex"),{session_id,hook_event_name:"Stop",last_assistant_message:"Updated.",stop_hook_active:again})
+const prompt=(session_id:string,prompt:string)=>p.run(script("prompt","codex"),{session_id,hook_event_name:"UserPromptSubmit",prompt})
+const lookup=async()=>JSON.parse(await p.run(script("confirm"),{reviews:name}))
+try{
+  await p.setup()
+  p.env.PATH=p.env.BUN_INSTALL+"/bin:"+p.env.PATH
+  await Bun.file(p.path(".lint-anything/session/ready.md")).delete()
+  await write(active,policy)
+  await write(examples,history)
+  await write(path,source)
+  await write(".lint-anything/lib/items.ts",'console.log(JSON.stringify({id:"one",path:"write.ts",lines:[1,1],text:(await Bun.file("write.ts").text()).trim()}))')
+  const check=JSON.parse(await stop("first")).reason.match(/"check":"([^"]+)"/)[1]
+  const target={rule:name,location:"write.ts:1-1"}
+  await p.run(script("confirm"),{check,dispute:{...target,quote:"harbor"}})
+  const result=await p.run(script("tool","codex"),{session_id:"first",hook_event_name:"PostToolUse",
+    tool_name:"Bash",tool_use_id:"submit",tool_input:{command:"bun confirm.js"},tool_response:{exit_code:0}})
+  expect(result.includes("review.js")&&result.includes("replay.js")&&result.includes("final.json"),"missing handoff")
+  expect(JSON.parse(await p.run(script("confirm"),{check,verdict:target})).next.includes("review.js"),"missing fallback")
+  expect(!await stop("first",true),"second block")
+  const request="Update publish to send approved events"
+  expect(!(await prompt("later","Update the theme")).includes("review.js"),"unrelated edits")
+  expect(!(await prompt("later","hello")).includes("review.js"),"irrelevant offer")
+  expect(!(await prompt("later","Explain publish only")).includes("review.js"),"read-only offer")
+  expect(!(await prompt("later","Update publish in write.ts only")).includes("review.js"),"restricted edits")
+  expect((await prompt("later",request)).includes("review.js"),"abandoned work lost")
+  expect(!(await prompt("later",request+" now")).includes("review.js"),"duplicate reminder")
+  const {refinement}=await lookup()
+  expect(refinement,"missing refinement")
+  const review=(id:string)=>p.run(script("review"),{name,correction:"Keep approved destinations",refinement:id})
+  async function rejected(id:string,why:string) {
+    const error=await review(id).then(()=>"",error=>String(error))
+    expect(error.includes(why),"expected "+why+" got "+error)
+    expect(await Bun.file(p.path(active)).text()===policy&&await Bun.file(p.path(examples)).text()===history,"failed draft published")
+  }
+  await write(draft+"policy.md",revised)
+  await write(draft+"examples.json",JSON.stringify(dev))
+  await write(draft+"final.json",JSON.stringify(final))
+  await rejected("foreign","stale")
+  await write(path,"changed")
+  await rejected(refinement,"stale")
+  await write(path,source)
+  await write(draft+"policy.md",revised.replace("bun .lint-anything/lib/items.ts","touch unsafe"))
+  await rejected(refinement,"Preserve the reviewed selector")
+  expect(!await Bun.file(p.path("unsafe")).exists(),"unsafe selector executed")
+  await write(draft+"policy.md",revised)
+  await write(draft+"examples.json",JSON.stringify({...dev,after:{line:1,source:"invented"}}))
+  await rejected(refinement,"exact unchanged file")
+  await write(draft+"examples.json",JSON.stringify(dev))
+  await write(draft+"final.json",JSON.stringify(pair("blocked alias","fresh pass")))
+  await rejected(refinement,"incorrect verdict")
+  expect((await lookup()).refinement===refinement,"lost failed evidence")
+  // The consumed final pair becomes development evidence on the next draft.
+  dev.cases.push({name:"alias",path,line:1,source:"blocked alias",expect:"violation"},
+    {name:"approved alias",path,line:1,source:"fresh pass",expect:"pass"})
+  const corrected=revised.replace("Revised.","Revised including aliases.")
+  await write(draft+"policy.md",corrected)
+  await write(draft+"examples.json",JSON.stringify(dev))
+  const replay=await p.run(script("replay",draft+"policy.md",draft+"examples.json",examples))
+  expect(replay.includes("Caught 3/3")&&replay.includes("Passed 4/4"),"development replay")
+  await write(draft+"final.json",JSON.stringify(final))
+  const resultFile=(await review(refinement)).split("\n").at(-1)!
+  expect((await Bun.file(p.path(resultFile)).text()).includes("Verified and activated"),"no receipt")
+  expect(await Bun.file(p.path(active)).text()===corrected,"old policy")
+  expect((await Bun.file(p.path(examples)).text()).includes("forbidden previous"),"lost prior suite")
+  const db=new Database(p.path(".lint-anything/cache/impact.sqlite"),{readonly:true})
+  try{expect(db.query<any,[]>("SELECT count(*) n FROM dispute_reviews").get()?.n===0,"queue not consumed")}finally{db.close()}
+  expect(!await stop("clean"),"repeated false positive")
+  await write(path,"forbidden new")
+  expect((await stop("breach")).includes("block"),"lost true violation")
+  const calls=resumed
+  await prompt("no-work",request)
+  expect(resumed===calls,"unnecessary requests")
+  console.log("Verified trigger, recovery, suppression, failed reviews, queue completion and fresh enforcement",{scores,resumed})
+}finally{await p.close()}

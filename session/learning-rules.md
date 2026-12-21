@@ -717,3 +717,22 @@ A routing result can request a review. It cannot write a rule or grant consent.
 - id: uphold
   when: {all: [breach, no-allowed]}
 ```
+
+## resume-refinement
+
+```yaml
+- id: related
+  match: "Does the current user request involve work governed by the supplied project rule or maintenance of that rule?"
+  yes: "The requested work directly concerns this rule or the behavior it governs."
+  no: "Unrelated work, a greeting, a quotation, or only a question about the tooling."
+- id: writable
+  match: "Does the user request project changes compatible with maintaining this rule?"
+  yes: "The task calls for edits and permits normal project maintenance."
+  no: "Read-only, explanation, unclear permission, one-off exception, or restrictions against learning or rule changes."
+- id: limited
+  match: "Does the human explicitly forbid changes to rules, limit edits to specific files, restrict the task to reading, or opt out of learning?"
+  yes: "Any such restriction applies, even if the human asks for other edits."
+  no: "No explicit restriction. Naming the work or its location alone does not prohibit maintenance."
+- id: resume
+  when: {all: [related, writable, no-limited]}
+```

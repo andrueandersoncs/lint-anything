@@ -20,6 +20,8 @@ interface Opportunity {
 }
 
 export interface State {
+  lastCommand?: string
+  unconfirmed?: Record<string,string> // fingerprinted call -> hashed host receipt ID
   checkingUntil?: number
   invitation?: import("./learning.ts").Lesson["invitation"]
   turn?: string
@@ -39,6 +41,7 @@ export interface State {
 export interface Delivery {
   session: string
   revision: number
+  recovered?: number[]
   id: string
   state: State
   previousInvitation?: State["invitation"]
@@ -65,6 +68,7 @@ export function advance(state: State, event: Event) {
       state.events = []
       state.active = []
     }
+    delete state.unconfirmed
     delete state.restartOnPrompt
     state.canceled = state.stopped = state.continued = false
   }
@@ -216,6 +220,13 @@ function reserve(hook: Hook, previousTurn?: Pick<State,"prompt"|"turn">, proposa
     state.seen = [...state.seen.slice(-127), id]
     state.checkingUntil = proposalDeadline
     advance(state, event)
+    if (!stop) state.lastCommand = hook.commandHash
+    if (hook.host === "codex" && turn && hook.id?.startsWith("result:") &&
+        event.kind === "result" && !event.incomplete && event.call && event.success === undefined &&
+        (event.tool === "Bash" || event.tool === "apply_patch")) {
+      state.unconfirmed ??= {}
+      state.unconfirmed[event.call] = hash(hook.id.slice("result:".length))
+    }
     save()
     return { skip: false, session, revision, id, state, prior, previous, previousInvitation } as const
   })

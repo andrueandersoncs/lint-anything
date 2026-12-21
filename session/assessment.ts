@@ -18,6 +18,39 @@ export const header = "Repository guidance within the user's instructions and ex
 export async function assess(hook: Hook, delivery: Delivery, rules: Rule[], ask: Ask, model: string,
   incremental?: Options["incremental"], thresholds?: Options["thresholds"], select?: Options["select"],
   review?: "graph" | "criteria") {
+  const { state } = delivery
+  const credits: Observation[] = []
+  // Revisit a confirmed retry at its original position. Never replay host
+  // actions, selectors, disclosures or interventions. No subsequent evidence
+  // can establish compliance at this point.
+  if (!review) for (const index of delivery.recovered ?? []) {
+    const event = state.events[index]
+    if (event?.kind !== "result" || !event.success || !event.call) continue
+    const subject = target(event.text)
+    if (!subject) continue
+    const pending = state.active.filter(o => !o.settled && o.target === subject &&
+      o.intervention?.stage === "request" && o.intervention.index < index && o.intervention.model === model)
+    if (!pending.length) continue
+    const prefix = { ...state, events:state.events.slice(0,index+1), active:structuredClone(pending) }
+    const retry = await evaluateDelivery({host:hook.host, session:hook.session, event},
+      {...delivery, id:hash(delivery.session + ":receipt:" + event.call), state:prefix},
+      rules, ask, model, undefined, thresholds, undefined, "graph")
+    for (const observation of retry.observations) {
+      if (!observation.resolves) continue
+      const original = pending.find(o => o.key === observation.opportunity && o.version === observation.version)
+      if (!original) continue
+      original.settled = true
+      credits.push({...observation,disclosed:false})
+    }
+  }
+  const current = await evaluateDelivery(hook,delivery,rules,ask,model,incremental,thresholds,select,review)
+  current.observations.unshift(...credits)
+  return current
+}
+
+async function evaluateDelivery(hook: Hook, delivery: Delivery, rules: Rule[], ask: Ask, model: string,
+  incremental?: Options["incremental"], thresholds?: Options["thresholds"], select?: Options["select"],
+  review?: "graph" | "criteria") {
   const { state, session, id } = delivery
   const { events } = state
   const event = events.at(-1)!

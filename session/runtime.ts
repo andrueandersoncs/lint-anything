@@ -8,7 +8,7 @@ import { recordSessions } from "../timeline/sessions.ts"
 import { evidenceGaps, incomplete } from "./engine.ts"
 import { assess, header, repeated } from "./assessment.ts"
 import { withCompatibility } from "./compatibility.ts"
-import { canGuide, complete, normalize, observeHelper, respond } from "./hosts.ts"
+import { canGuide, complete, recoverOutcomes, normalize, observeHelper, respond } from "./hosts.ts"
 import type { Lesson } from "./learning.ts"
 import { suggest } from "./maintenance.ts"
 import { withModel, type Ask } from "./model.ts"
@@ -126,6 +126,8 @@ async function handle(hook: Hook, actions?: PromptActions, load?: ProjectLoader)
     eventFields({ skipped: "Duplicate or stale delivery" })
     return delivery.denied ? { block: repeated } : {}
   }
+  const recovered = delivery ? await recoverOutcomes(hook,delivery.state) : []
+  if (recovered.length) trace("recovery", {indices: recovered})
   const event = delivery?.state.events.at(-1)
   if (tracing() && delivery && event) eventFields({
     delivery: delivery.id, revision: delivery.revision, event: { ...event },
@@ -218,7 +220,7 @@ async function handle(hook: Hook, actions?: PromptActions, load?: ProjectLoader)
       }
       observed.model = ask.model
       const compatible = key.includes("+") ? observed : withCompatibility(observed, model)
-      const result = await assess(hook, current, graph, compatible, model, cache, undefined,
+      const result = await assess(hook, { ...current, recovered }, graph, compatible, model, cache, undefined,
         project && (async leaves => { recordItems = await project.select(leaves).catch(failed) }))
       if (cache && cache.matches.size && cache.matches.size <= limit)
         current.state.matches = { format, scores: Object.fromEntries(cache.matches) }

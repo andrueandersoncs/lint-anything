@@ -31,6 +31,7 @@ export interface Hook {
   resume?: boolean  // next context channel within the same Antigravity turn
   canceled?: boolean
   followUp?: boolean
+  commandHash?: string  // identify a missing result without retaining raw command text
   transcript?: string
   lastInput?: string  // validate the current turn in Antigravity's live transcript
 }

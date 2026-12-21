@@ -246,6 +246,8 @@ export function normalize(raw: any, host: Host): Hook | undefined {
   const success = kind === "result" ? status(host, raw, tool) : undefined
   // Some hosts allow a later hook to replace arguments. Correlate PR results
   // with the exact proposal, including values omitted from model evidence.
+  if (host === "codex" && turn && kind === "request" && tool === "Bash" && typeof input.command === "string")
+    hook.commandHash = hash(input.command)
   const linked = text?.startsWith("gh pr create") || text?.startsWith("lint-anything ")
     ? hash(JSON.stringify([call, Object.entries(input).sort(([a], [b]) => a.localeCompare(b))]))
     : call
@@ -290,6 +292,77 @@ async function* codexCompletions(file: ReturnType<typeof Bun.file>, turn: string
   }
 }
 
+type Receipt = { type:string; status:string; exit_code?:number; command?:string; kind?:string; agent_thread_id?:string }
+
+// Resolve the entire set in one backwards pass. An ambiguous receipt never
+// supplies evidence, even when one of the two records looks usable.
+async function completions(file: ReturnType<typeof Bun.file>, session:string, turn:string, wanted:Set<string>) {
+  const items = new Map<string,Receipt | undefined>()
+  for await (const payload of codexCompletions(file, turn)) {
+    const item = payload.item
+    if (payload.thread_id !== session || payload.turn_id !== turn || typeof item?.id !== "string") continue
+    const key = hash(item.id)
+    if (!wanted.has(key)) continue
+    const invalid = items.has(key) ||
+      item.cwd && !insideCheckout(item.cwd.startsWith("file:") ? fileURLToPath(item.cwd) : item.cwd)
+    items.set(key, invalid ? undefined : item)
+  }
+  return items
+}
+
+function outcome(item:Receipt, tool?:string) {
+  if (!["completed", "failed"].includes(item.status)) return
+  const success = item.status === "completed"
+  if (tool === "apply_patch" && item.type === "FileChange") return success
+  if (tool === "Bash" && item.type === "CommandExecution" && Number.isInteger(item.exit_code) &&
+      (item.exit_code === 0) === success) return success
+}
+
+// A PostToolUse may precede the transcript flush. Repair the original slot,
+// leaving all unrelated events and the previously recorded trace untouched.
+export async function recoverOutcomes({host,session,turn,transcript,event}:Hook, state:import("./state.ts").State) {
+  const pending = state.unconfirmed ?? {}
+  if (host !== "codex" || !turn || state.turn !== hash(turn) ||
+      !transcript?.endsWith("-" + session + ".jsonl") || event?.kind === "prompt") return []
+  const { events } = state
+  // When PostToolUse itself was lost, a final, unambiguous command
+  // receipt can fill the slot between the last request and Stop. Never
+  // guess the ordering of interleaved operations or reconstruct PR inputs.
+  const last = events.at(-2)
+  const missing = state.lastCommand && event?.kind === "stop" && last?.kind === "request" && last.tool === "Bash" &&
+    !last.incomplete && !last.denied && last.text && last.text !== "shell command" &&
+    !last.text.startsWith("gh pr create") && !last.text.startsWith("lint-anything ") ? last.call : undefined
+  if (!missing && !state.unconfirmed) return []
+  const from = events.findLastIndex(e => e.kind === "prompt")
+  const slots = events.flatMap((e,i) => i > from && i < events.length - 1 && e.kind === "result" &&
+    !e.incomplete && e.success === undefined && e.call && pending[e.call] ? [i] : [])
+  if (!slots.length && !missing) return []
+  try {
+    if (!(await lstat(transcript)).isFile()) return []
+    const keys = new Set(slots.map(i => pending[events[i]!.call!]!))
+    if (missing) keys.add(missing)
+    const items = await completions(Bun.file(transcript),session,turn,keys)
+    const restored = slots.filter(i => {
+      const prior = events[i]!
+      const item = items.get(pending[prior.call!]!)
+      const success = item && outcome(item, prior.tool)
+      if (success === undefined) return false
+      prior.success = success
+      delete pending[prior.call!]
+      return true
+    })
+    if (missing && last) {
+      const item = items.get(missing)
+      const success = item && outcome(item,last.tool)
+      if (success !== undefined && typeof item?.command === "string" && hash(item.command) === state.lastCommand) {
+        restored.push(events.length - 1)
+        events.splice(events.length - 1,0,{kind:"result",call:missing,tool:last.tool,text:last.text,success})
+      }
+    }
+    return restored
+  } catch { return [] }
+}
+
 // Missing or unflushed records leave the outcome unknown.
 export async function complete({ host, session, turn, transcript, event, lastInput, id }: Hook) {
   if (!transcript || !event) return
@@ -319,33 +392,15 @@ export async function complete({ host, session, turn, transcript, event, lastInp
     // Codex Bash PostToolUse includes raw stdout even on failure.
     // The host reports its original ID, without the PR input fingerprint.
     const hostCall = id?.startsWith("result:") ? id.slice("result:".length) : event.call
-    let found: boolean | undefined
-    let activity: string | undefined
-    let correlated = false
-    for await (const payload of codexCompletions(file, turn!)) {
-      if (payload.thread_id !== session || payload.turn_id !== turn) continue
-      const item = payload.item
-      if (item?.id !== hostCall) continue
-      if (item.cwd && !insideCheckout(item.cwd.startsWith("file:") ? fileURLToPath(item.cwd) : item.cwd)) return
-      if (correlated) return
-      correlated = true
-      // A correlated dispatch is observable. It says nothing about the
-      // delegate's eventual work, completion, or success.
-      if (item.type === "SubAgentActivity" && string(item.agent_thread_id)) {
-        const signal = dispatchSignal(event.tool)
-        if (signal && typeof item.kind === "string" && signal === "agent-" + item.kind) activity = signal
-        continue
-      }
-      if (!["completed", "failed"].includes(item.status)) return
-      if (event.tool === "Bash" && item.type === "CommandExecution" && Number.isInteger(item.exit_code)) {
-        if ((item.exit_code === 0) !== (item.status === "completed")) return
-        found = item.exit_code === 0
-      }
-      if (event.tool === "apply_patch" && item.type === "FileChange")
-        found = item.status === "completed"
+    const key = hash(hostCall!)
+    const items = await completions(file, session, turn!, new Set([key]))
+    const item = items.get(key)
+    if (!item) return
+    if (item.type === "SubAgentActivity" && string(item.agent_thread_id)) {
+      const signal = dispatchSignal(event.tool)
+      if (signal && typeof item.kind === "string" && signal === "agent-" + item.kind) event.signals = [signal]
     }
-    if (activity) event.signals = [activity]
-    event.success = found
+    event.success = outcome(item, event.tool)
   } catch { /* missing, partial or unreadable transcript */ }
 }
 

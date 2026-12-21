@@ -154,6 +154,7 @@ function prepare(records: TraceEvent[], input: unknown) {
 }
 
 interface Outcome {
+  recoveredCorrections?: string[]
   matched: string[]
   sent: string[]
   guidance: string
@@ -162,8 +163,8 @@ interface Outcome {
   decisions: Decision[]
 }
 
-function outcome(decisions: Decision[], sent: string[], reply?: Reply): Outcome {
-  return { decisions,
+function outcome(decisions: Decision[], sent: string[], reply?: Reply, recoveredCorrections?: string[]): Outcome {
+  return { decisions, ...(recoveredCorrections?.length ? {recoveredCorrections} : {}),
     matched: decisions.filter(d => d.applicable && !d.project).map(d => d.id),
     sent, guidance: reply?.guidance ?? "", block: reply?.block ?? "" }
 }
@@ -174,7 +175,7 @@ function recorded(record: TraceEvent) {
   return outcome(record.decisions ?? [], record.sent, {
     guidance: record.sessionReply?.guidance,
     block: record.reply?.block ?? record.sessionReply?.block
-  })
+  }, record.delivery ? record.observations?.filter(o => o.resolves && o.event !== record.delivery).map(o => o.rule) : undefined)
 }
 
 const projectViolations = (decisions: Decision[]) =>
@@ -406,7 +407,32 @@ async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, 
       gap = false
     }
     advance(state, event)
+    // The original trace is immutable. Only import verified transitions
+    // from unknown to known status on otherwise identical result events.
+    const recovered:number[] = []
+    const indices = record.steps.find(s => s.kind === "recovery")?.indices
+    if (record.prefix?.length === state.events.length+1 && Array.isArray(indices) && event.kind==="stop") {
+      const i = state.events.length-1
+      const request = state.events[i-1], receipt = record.prefix[i]
+      if (indices.includes(i) && request?.kind==="request" && !request.denied && request.call &&
+          receipt?.kind==="result" && receipt.call===request.call && receipt.tool===request.tool &&
+          receipt.text===request.text && typeof receipt.success==="boolean") {
+        state.events.splice(i,0,{...receipt})
+        recovered.push(i)
+      }
+    }
+    if (record.prefix?.length === state.events.length && Array.isArray(indices)) {
+      for (const i of indices) {
+        const before = state.events[i], after = record.prefix[i]
+        if (Number.isInteger(i) && before?.kind === "result" && before.success === undefined &&
+            typeof after?.success === "boolean" && Bun.deepEquals({...before,success:after.success},after)) {
+          before.success = after.success
+          recovered.push(i)
+        }
+      }
+    }
     if (record.prefix?.length && !Bun.deepEquals(state.events, record.prefix)) {
+      recovered.length = 0
       state = { ...blank(), events: structuredClone(record.prefix) }
       delete state.events.at(-1)!.denied
       scores.clear()
@@ -515,10 +541,11 @@ async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, 
         })
       }
       const result = await assess({ host, session, event, followUp: record.followUp },
-        { session, revision: record.revision ?? 0, id: record.delivery ?? id, state, prior: [] },
+        { session, revision: record.revision ?? 0, id: record.delivery ?? id, state, prior: [], recovered },
         rules, reviewer ? withCompatibility(ask, model, reviews) : ask, model, cache, plan.thresholds)
       state.events = prefix
-      const candidate = outcome(result.decisions, result.observations.filter(o => o.disclosed).map(o => o.rule), result.reply)
+      const candidate = outcome(result.decisions, result.observations.filter(o => o.disclosed).map(o => o.rule), result.reply,
+        result.observations.filter(o => o.resolves && o.event !== (record.delivery ?? id)).map(o => o.rule))
       await projectOutcome(record, original, candidate, row, plan, ask)
       return candidate
     })

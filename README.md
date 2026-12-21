@@ -249,9 +249,19 @@ Fix counts start with the updated Stop hook in this checkout. The Git-ignored `.
 
 **Local code samples.** For before-and-after fix previews, the Stop hook can temporarily cache up to 12 encrypted selector inputs per run in `~/.cache/lint-anything/feedback/`. It samples text with file locations up to 32,768 characters and skips media, common sensitive paths and likely credentials. Filtering is best effort. After a confirmed, passing recheck it keeps up to three recent examples per rule for 90 UTC days in this private cache. Each contains the location, date, rule criterion and up to 12 lines of plain text per side. Large edits and earlier fixes may have counts only. Session start or the next private cache write removes expired data. Remove this directory to clear both samples and cached feedback for all checkouts.
 
+### Reading conversations
+
+Open **Decision traces**, choose a conversation and select a message. The conversation stays on the left and the rule tree on the right follows the selected turn. On a narrow screen the tree sits below the selected turn. The newest turn opens first unless you followed a search result or a link to an earlier turn.
+
+Each human prompt starts a turn. Select the prompt or its reply to see what matched at the first recorded assessment of that turn. The tree shows conditions and rules, with matching branches first. A check marks a match. Conditions say **Met** and rules say **Matched**. Only rules count toward the total. Branches without matches start folded. A match under an uncertain parent stays visible. Expand it to distinguish a negative decision from a skipped or uncertain one. A rule reachable through multiple paths counts once. For example, a request to open the dashboard can match the inspection condition and the dashboard rule. That counts as one rule. A match alone does not establish that the agent received guidance.
+
+The reader shows captured prompts and visible replies with Markdown headings, lists, emphasis, quotes, links, tables and code. It does not run embedded HTML or load remote images. Only HTTP and HTTPS links open. If your Bun version lacks a Markdown parser, messages appear as plain text. Tool events and later decisions are available through **Advanced** on the conversation list, along with replay and diagnostics. Replay tests how different rules would have judged the same recorded actions. It does not rerun the coding agent.
+
+Reading is local. It requires no new permissions, stores no new conversation content and makes no model requests. Missing replies and missing assessments are labeled. Partial history never borrows matches from another turn. Refresh to see new events. If nothing was captured, enable capture under **Advanced** and run a new task. Expired messages cannot be recovered.
+
 ### Conversation rule graph
 
-Open **Project impact → Decision traces → Conversations**, choose a conversation and select **Rule graph**. Pick a turn by its opening message. Each recorded human prompt starts a turn. The graph initially shows the matching paths at the first recorded assessment in that turn. Step through tool requests, results and replies to see how the matches changed. Select **All rules** to see the rest of the recorded hierarchy. Select a node to inspect the decision and its evidence. Return to the transcript at the selected step.
+Open **Project impact → Decision traces → Advanced → Conversations**, choose a conversation and select **Rule graph**. Pick a turn by its opening message. Each recorded human prompt starts a turn. The graph initially shows the matching paths at the first recorded assessment in that turn. Step through tool requests, results and replies to see how the matches changed. Select **All rules** to see the rest of the recorded hierarchy. Select a node to inspect the decision and its evidence. Return to the transcript at the selected step.
 
 For example, asking for a pull request can match a review rule and a testing rule. A later attempt to create a draft can match another branch. Both original matches remain highlighted only if the recorded assessment still finds them applicable. Shared descendants appear once with links to each parent. A matched rule may have already supplied guidance or had it withheld. The graph distinguishes these outcomes.
 
@@ -259,7 +269,9 @@ The graph uses only this checkout’s retained traces. It stores no additional e
 
 ### Decision traces
 
-Open **Project impact → Decision traces** and select the **Capture settings** gear. Turn on **Capture future events** in the checkout where the hooks run. Run a task, then refresh the dashboard. Capture starts off. Existing impact totals cannot reconstruct past decisions. For development, launch the viewer with `bun timeline/server.ts` from the checkout root.
+Open **Project impact → Decision traces → Advanced** and select the **Capture settings** gear. Turn on **Capture future events** in the checkout where the hooks run. Run a task, then refresh the dashboard. Capture starts off. Existing impact totals cannot reconstruct past decisions. For development, launch the viewer with `bun timeline/server.ts` from the checkout root.
+
+The following tools are available under **Advanced**.
 
 - **Conversations** groups tasks by day. Search retained messages, operations, responses and rule names. Combine search with **Interventions** to find a conversation by the original request and jump to a later block. Open an inline decision or the graph beside a message to see which branches matched and why. The comparison with the previous decision includes changes in evidence, verdicts and verified corrections. **Hook response** shows what the hook returned. It cannot establish whether the agent read it.
 - **Rules** connects the current definition to proposals, support, objections, reviews, examples and subsequent uses. Unused final examples stay sealed. Compare the original scope with later applications, inspect repeated guidance, or examine quality by date and rule version. Rate an intervention or label the verdict you expected on the rule. A rating on a model question alone cannot establish that an intervention was wrong.

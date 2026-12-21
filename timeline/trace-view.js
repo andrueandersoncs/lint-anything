@@ -7,6 +7,7 @@ import {
 import { conversations, delivered, eventTitle, gap, message, task, transcript } from "./trace-conversations.js"
 import { diagnostics, eventDiagnostics } from "./trace-diagnostics.js"
 import { evidence, graphView, inspector } from "./trace-inspector.js"
+import { reader } from "./trace-reader.js"
 import { conversationTurns } from "./trace-graph.js"
 import { rulesView, noteForm, noteList } from "./trace-insights.js"
 import { replay } from "./trace-compare.js"
@@ -77,7 +78,7 @@ const sections = [["conversations", "Conversations"], ["rules", "Rules"],
   ["experiments", "Experiments"], ["diagnostics", "Diagnostics"]]
 
 export function traceExplorer(container, request) {
-  let index, generation = 0, filter, records, route, queries
+  let index, generation = 0, filter, records, route, queries, turns
   const notice = el("div", "")
   notice.setAttribute("role", "alert")
   function fail(e) {
@@ -92,6 +93,7 @@ export function traceExplorer(container, request) {
   // Browser history carries only navigation state. Neither conversation text
   // nor draft experiments belong in shareable addresses.
   function go(next) {
+    next = {advanced:route?.advanced, ...next}
     const state = history.state ?? {}
     history.replaceState({ ...state, trace:route, y:scrollY }, "")
     history.pushState({ ...state, trace:next, y:0, depth:(state.depth ?? 0) + 1 }, "")
@@ -100,7 +102,7 @@ export function traceExplorer(container, request) {
   function jump(id, rule, question, family, view) {
     const helper = index.events.find(e => e.id === id)?.host === "helper"
     const tab = helper ? route.tab === "diagnostics" ? "diagnostics" : "rules" : "conversations"
-    return go({ tab, page:"decision", id, node:rule, question, family, view })
+    return go({ advanced:true, tab, page:"decision", id, node:rule, question, family, view })
   }
   const openRule = (id, family = "session") => go({ tab:"rules", target:{ id, family } })
   const settingsButton = button(icon("gear"), configure, "icon-button")
@@ -125,7 +127,7 @@ export function traceExplorer(container, request) {
       const dialog = container.querySelector("dialog")
       dialog?.close()
       if (dialog || records && records.some(e => !index.events.some(entry => entry.id === e.id))) {
-        records = null
+        turns = records = null
         if (route.id && !index.events.some(e => e.id === route.id)) change({ id:undefined, page:undefined })
         await show(route, scrollY)
         settingsButton.focus({preventScroll:true})
@@ -153,14 +155,15 @@ export function traceExplorer(container, request) {
     const narrow = !experiments && filter
     const label = narrow && [metrics[narrow.metric], narrow.rule, narrow.since && "Since " + narrow.since]
       .filter(Boolean).join(" · ")
-    return conversations(index, queries[route.tab], (entry, focus, selected) => {
+    const simple = !route.advanced && !experiments
+    return conversations(index, simple ? queries.reader : queries[route.tab], (entry, focus, selected) => {
       if (experiments) return go({ tab:"experiments", id:entry.id })
       if (entry.host === "helper") return jump(entry.id, narrow?.rule, undefined, narrow?.scope)
       if (narrow && selected.length === 1) return jump(entry.id, narrow.rule, undefined, narrow.scope)
       go({ tab:"conversations", page:"thread", id:entry.id, focus,
         matches:focus && selected.length > 1 ? selected.map(e => e.id) : undefined })
     }, {
-      experiments, narrow: narrow && (label || "Selected impact metric"),
+      simple, experiments, narrow: narrow && (label || "Selected impact metric"),
       findText: async query => (await request("/traces", { action:"search", query })).ids,
       includes: e => include(e, narrow),
       clear() {
@@ -317,9 +320,22 @@ export function traceExplorer(container, request) {
     settingsButton.classList.toggle("tr-recording", index.enabled)
     settingsButton.title = "Capture settings · " + (index.enabled ? "Recording" : "Off")
     settingsButton.setAttribute("aria-label", settingsButton.title)
+    if (!route.advanced && route.tab === "conversations" && route.page !== "decision") {
+      const back = () => go({tab:"conversations"})
+      if (route.page === "thread") {
+        const content = reader(turns, route.focus && route.id, id => change({id, focus:true}))
+        container.replaceChildren(button([icon("back"), "Conversations"], back, "tr-link"), notice, content)
+      } else {
+        const advanced = button("Advanced", () => go({tab:"conversations", advanced:true}))
+        container.replaceChildren(pair(el("h1", "read-title", "Conversations"), advanced), notice,
+          index.events.length || filter ? list(false) : empty(index.enabled ?
+            "No conversations captured yet. Run a task and refresh." : "Capture is off. Enable it in Advanced to record future conversations."))
+      }
+      return
+    }
     const bar = tabs(sections, route.tab, tab => go({ tab }), "Decision traces")
     bar.classList.add("tr-main-nav")
-    bar.append(settingsButton)
+    bar.append(button("Back to reader", () => go({tab:"conversations", advanced:false}), "tr-link"), settingsButton)
     const page = el("div", "tr-detail")
     container.replaceChildren(el("h1", "tr-accessible", "Decision traces"), bar, notice, page)
     if (route.page === "decision") page.append(decision())
@@ -345,14 +361,18 @@ export function traceExplorer(container, request) {
       const fresh = index ?? await request("/traces")
       if (token !== generation) return
       index = fresh
-      if (next.id && !records?.some(e => e.id === next.id)) {
+      const reading = !next.advanced && next.page === "thread"
+      const loaded = () => reading ? turns?.some(t => t.ids.includes(next.id)) : records?.some(e => e.id === next.id)
+      if (next.id && !loaded()) {
         const entry = index.events.find(e => e.id === next.id)
         if (!entry) throw Error("This event has expired or was removed.")
         notice.replaceChildren(muted("Reading conversation…"))
-        const result = await request("/traces?session=" + encodeURIComponent(entry.session))
+        const result = await request("/traces?session=" + encodeURIComponent(entry.session) + (reading ? "&reader=1" : ""))
         if (token !== generation) return
+        turns = result.turns
         records = result.events
-        if (!records.some(e => e.id === next.id)) throw Error("This event is no longer available.")
+        if (!loaded())
+          throw Error("This event is no longer available.")
       }
       route = next
       render()
@@ -361,7 +381,7 @@ export function traceExplorer(container, request) {
       if (token !== generation) return
       if (index && next.id) {
         change({tab:"conversations", id:undefined, page:undefined})
-        records = null
+        turns = records = null
         render()
       }
       fail(e)
@@ -370,13 +390,13 @@ export function traceExplorer(container, request) {
   function close() {
     generation++
     container.replaceChildren()
-    records = index = route = null
-    queries = { conversations:{}, experiments:{} }
+    turns = records = index = route = null
+    queries = { reader:{}, conversations:{}, experiments:{} }
   }
   return {
     close,
     refresh() {
-      index = records = null
+      turns = index = records = null
       return show(route ?? { tab:"conversations" }, scrollY)
     },
     open(narrow) {

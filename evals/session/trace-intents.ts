@@ -3,6 +3,8 @@
 import { unlink } from "node:fs/promises"
 import { pkg, project } from "./hosts-project.ts"
 import { serialize, validate } from "../../session/rules.ts"
+import { readingView } from "../../timeline/trace-messages.ts"
+import { branches, outcome } from "../../timeline/trace-reader.js"
 import { decisionEvidence } from "../../timeline/trace-export.js"
 import { conversationEntry } from "../../timeline/trace-conversations.js"
 import { conversationTurns, graphBranches, matchedRules } from "../../timeline/trace-graph.js"
@@ -268,6 +270,7 @@ try {
     "Selected passage unavailable or merged with human feedback")
   const repeated = await api<Replay>({action:"replay",session:ref.session,eventIds:[ref.id],mode:"offline",traversal:"both"})
   check(repeated.pairs[0]==="same" && repeated.events[0]?.changed===false, "Annotation changed in replay")
+  await write("session/ready.md",serialize({...ready,parents:["route"],evidence:["prompt"]}))
   await prompt("turns","Edit the source file.")
   await helper("tool",{session_id:"turns",hook_event_name:"PreToolUse",tool_name:"Read",
     tool_input:{file_path:"examples.md"},tool_use_id:"read"},"codex")
@@ -275,7 +278,14 @@ try {
     tool_input:{file_path:"examples.md"},tool_use_id:"read",tool_response:{output:"example",exit_code:0}},"codex")
   await stop("turns","I edited the file.")
   await prompt("turns","Verify the updated file.")
-  await stop("turns","I checked the file.")
+  const reply = [
+    "### Verification", "", "I checked **both** files with `bun test`.", "",
+    "- First check passed", "- Second check passed", "", "> *No changes needed.*", "",
+    "| File | Status |", "| --- | --- |", "| src/main.ts | Passed |", "",
+    "```sh", "bun test", "```", "", "[Reference](https://example.org) [unsafe](javascript:alert)",
+    "![alt](https://example.org/image) <script>alert(1)</script>"
+  ].join("\n")
+  await stop("turns",reply)
   const end = (await api()).events.at(-1)!
   const history = (await api(undefined,"/traces?session="+end.session)).events
   check(conversationEntry(history,history,false)===history.at(-1) &&
@@ -288,6 +298,32 @@ try {
   const truncated = conversationTurns([...history.slice(2,4),missing,history[5]!,missing])
   check(truncated.length===3 && !truncated[0]?.prompt && truncated[1]?.assessment===history[5] &&
     !truncated[2]?.assessment && !matchedRules(missing).length, "Gap borrowed a match or a prompt")
+  const view = await api<{turns:ReturnType<typeof readingView>}>(undefined,"/traces?reader=1&session="+end.session)
+  const [first, second] = view.turns
+  check(view.turns.length===2 && first?.ids.length===4 && first.replies.length===1 && second?.replies.length===1 &&
+    first.tree?.count===0 && second.tree?.count===1 && second.tree.nodes.find(n=>n.id==="ready")?.applicable &&
+    !JSON.stringify(view).includes('"steps":') && history[5]?.event?.text===reply,
+    "Reader lost a turn, counted routing conditions, or changed the original message")
+  const prose = JSON.stringify(second.replies[0]?.text)
+  if (typeof Bun.markdown?.react==="function") check(["h3","strong","em","li","pre","code","table","blockquote","a"].every(tag=>
+    prose.includes('"type":"'+tag+'"')) && !prose.includes('"type":"script"'), "Reader lost Markdown or parsed embedded HTML")
+  else check(second.replies[0]?.text===reply,"Lost plain text on older Bun")
+  const tree = branches(second.tree.nodes)
+  check(tree.get("edit")?.some(({node,others}:any)=>node.id==="route" && others[0]?.id==="answer") &&
+    !tree.has("answer") && outcome(second.tree.nodes.find(n=>n.id==="one"))==="Conflict",
+    "Shared child duplicated, hidden behind an unmatched parent or conflict misreported")
+  const paths = branches([
+    {id:"quiet",applicable:false}, {id:"maybe"}, {id:"route",parents:["quiet","maybe"]},
+    {id:"confirmed",parents:["route"],applicable:true}
+  ])
+  const top = paths.get(undefined)[0]
+  check(top.node.id==="maybe" && outcome(top.node)==="Uncertain" && top.expanded &&
+    paths.get("maybe")[0].expanded && paths.get("route")[0].node.id==="confirmed" &&
+    !paths.get(undefined)[1].expanded, "A matched descendant disappeared under an uncertain ancestor")
+  const fragment = readingView([...history.slice(2,4),missing,history[5]!,missing])
+  check(!fragment[0]?.prompt && fragment[1]?.tree && !fragment[2]?.tree && !fragment[2]?.replies.length &&
+    outcome({source:"pruned"})==="Skipped" && outcome({source:"asked"})==="Uncertain" &&
+    outcome({source:"asked",applicable:false})==="No match", "Reader invented evidence for a missing turn")
   console.log({selectorCases, reusedPairRejected:true, freshPairActivated:true, routes, ran, replay:replay.pairs,
     intervention:row.original.decisions.at(-1)!.verdict, exampleFormats:3, conflicts:2, recheckThresholds:2,
     changedItems:pair.itemChanges.length, unresolvedOperationSkipped:true})

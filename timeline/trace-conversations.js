@@ -34,7 +34,7 @@ export function conversationEntry(events, selected, requested) {
   return requested ? selected[0] : events.at(-1)
 }
 
-export function conversations(index, state, open, { experiments, narrow, includes, clear, findText }) {
+export function conversations(index, state, open, { experiments, narrow, includes, clear, findText, simple }) {
   const page = el("div", "tr-stack tr-browser")
   const all = grouped(index.events.filter(e => narrow || e.host !== "helper"), e => e.session)
   const available = [...all.values()].filter(events => !experiments ||
@@ -71,13 +71,13 @@ export function conversations(index, state, open, { experiments, narrow, include
   const filters = el("div", "tr-filters", find)
   const hostNames = [...new Set(available.map(events => events[0].host))]
   if (!hostNames.includes(state.host)) state.host = ""
-  if (hostNames.length > 1) filters.append(choice("Filter by agent", [["", "All agents"],
+  if (!simple && hostNames.length > 1) filters.append(choice("Filter by agent", [["", "All agents"],
     ...hostNames.map(key => [key, hosts[key]])], state.host, value => {
       state.host = value
       state.limit = 40
       render()
     }))
-  filters.append(choice("Filter by activity", Object.entries(modes).map(([key, [label]]) => [key, label]),
+  if (!simple) filters.append(choice("Filter by activity", Object.entries(modes).map(([key, [label]]) => [key, label]),
     state.mode ?? "all", value => {
       state.mode = value
       state.limit = 40

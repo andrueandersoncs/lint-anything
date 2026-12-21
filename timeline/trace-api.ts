@@ -1,3 +1,4 @@
+import { readingView } from "./trace-messages.ts"
 import { cacheReport } from "./trace-cache.ts"
 import { changeTrace, InvalidTraceAction, readTraceWindow, readTraces, searchTraces, traceIndex } from "./trace-store.ts"
 import { lifecycle } from "./trace-lifecycle.ts"
@@ -18,9 +19,11 @@ export async function traces(req: Request) {
   try {
     let index
     if (req.method === "GET") {
-      const session = new URL(req.url).searchParams.get("session")
+      const params = new URL(req.url).searchParams
+      const session = params.get("session")
       if (session !== null) {
         const events = readTraces(session)
+        if (params.get("reader") === "1") return json({turns:readingView(events)})
         for (const e of events) e.steps = e.steps.filter(s => s.kind !== "assessment")
         return json({events})
       }

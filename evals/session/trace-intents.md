@@ -17,6 +17,14 @@ December 18, 2026 · [Design decisions](../../docs/design.md#designing-traces-ar
 | [7. Manage trace collection](#7-manage-trace-collection) | 1 | 4/4 |
 | **Total** | **28** | **51/51** |
 
+## Conversation reader
+
+The [reader](../../README.md#reading-conversations) is the default. The detailed inspection and replay paths below start in **Advanced**.
+
+The installed [regression](trace-intents.ts) checked a two-turn conversation with an intervening tool request and result. Its first assessments showed zero and one matched rules. It also checked shared descendants, conflicts, missing replies, partial history, missing assessments and a match below an uncertain parent. The last case reproduces a live trace where the count was correct but the only matched rule was initially hidden.
+
+With Bun 1.4.4 and the locally packed dashboard, Chrome at 1174 × 790 and 390 × 730 showed the tree beside the transcript and below the selected turn respectively. Selecting a reply, selecting a prompt and opening a search result switched to the expected turn. Headings, lists, emphasis, quotes, code, links and a table rendered. Embedded HTML stayed inert and the test recorded no external requests. The desktop check also opened Experiments through Advanced and returned to the reader. These browser checks used synthetic messages. A separate check in the in-app browser confirmed that the live turn with an uncertain parent displayed its matched rule.
+
 ## Three correctness defects
 
 The [installed regression exercise](trace-intents.ts) uses a packaged checkout and synthetic hook deliveries. The scorer runs on loopback.

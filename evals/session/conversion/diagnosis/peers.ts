@@ -1,13 +1,14 @@
 import {comparePeers} from "../peers.ts"
 import {graph,prior} from "./graph.ts"
 import verified from "./verified.json"
-import {loadRules,parseRule} from "../../../../session/rules.ts"
+import {beforePractices} from "../../authoring-tree/evaluation/baseline.ts"
+import {parseRule} from "../../../../session/rules.ts"
 import {quietReport,replay} from "../../../../session/replay.ts"
 import broad from "./broad.json"
 import narrow from "./narrow.json"
 
 const formatter="Why did lint-anything flag the price formatter?"
-await comparePeers(import.meta.dir,prior,graph,verified,"finding-diagnosis",loadRules,
+await comparePeers(import.meta.dir,prior,graph,verified,"finding-diagnosis",beforePractices,
   ["lookup/peers","diagnosis/verify"],{
     newDisclosures:[formatter],
     // Ten prompts about report fields, code or rule maintenance. None

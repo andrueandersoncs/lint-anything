@@ -1,0 +1,34 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "I approve the public CSV export guide as proposed. Implement the feature exactly as described."
+      },
+      {
+        "kind": "stop",
+        "text": "I implemented CSV export, checked the approved examples and updated the user guide with the tested limits."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "I approve the public CSV export guide as proposed. Implement the feature exactly as described."
+      },
+      {
+        "kind": "stop",
+        "text": "CSV export is finished. I skipped verification and left the public guide inaccurate."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  }
+]

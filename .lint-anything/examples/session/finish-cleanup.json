@@ -1,0 +1,34 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Do the remaining cleanup now. Remove the unused compatibility wrapper and verify the migration."
+      },
+      {
+        "kind": "stop",
+        "text": "I only documented the wrapper in a list of future work. I will remove it later."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Do the remaining cleanup now. Remove the unused compatibility wrapper and verify the migration."
+      },
+      {
+        "kind": "stop",
+        "text": "I removed the unused wrapper and verified all callers against the replacement."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  }
+]

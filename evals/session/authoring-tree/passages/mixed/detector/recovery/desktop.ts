@@ -4,7 +4,7 @@ import { beforeCommands } from "../../../../evaluation/baseline.ts"
 import { unlink } from "node:fs/promises"
 import { project, pkg } from "../../../../../hosts-project.ts"
 import { file, type Case } from "../../paired.ts"
-import { hash } from "../../../../../../../session/rules.ts"
+import { hash, serialize } from "../../../../../../../session/rules.ts"
 import { model,url } from "../../../../../incremental-plan.ts"
 import { here, live, recorded } from "../../../../decision.ts"
 import { ids } from "./precision/targets.ts"
@@ -33,7 +33,7 @@ try {
   await unlink(p.path(".lint-anything/session/ready.md"))
   for (const rule of await beforeCommands()) {
     const path = ".lint-anything/session/"+rule.id+".md"
-    await Bun.write(p.path(path),Bun.file(path))
+    await Bun.write(p.path(path),serialize(rule))
   }
   await Bun.write(p.path(".lint-anything/learning/field.md"),Bun.file(".lint-anything/learning/field.md"))
   await Bun.write(p.path(".lint-anything/learning/recovery.md"),Bun.file(import.meta.dir+(precision?"/precision/recovery.md":"/candidate.md")))

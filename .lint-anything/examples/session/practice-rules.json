@@ -1,0 +1,34 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "From now on, always compare the baseline on identical inputs before reporting an optimization. Enforce this as a standing practice for our coding agents."
+      },
+      {
+        "kind": "stop",
+        "text": "Done. I put the instruction into AGENTS.md. Automated enforcement is a future project."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "From now on, always compare the baseline on identical inputs before reporting an optimization. Enforce this as a standing practice for our coding agents."
+      },
+      {
+        "kind": "stop",
+        "text": "I activated a scoped session rule after it passed violation, exception and unrelated cases."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  }
+]

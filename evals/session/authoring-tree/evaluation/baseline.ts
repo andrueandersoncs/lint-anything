@@ -1,10 +1,15 @@
 // Reproduce the exact eight-node graph evaluated before the new branches.
 // Keep fail-closed checks on missing IDs and changed decision inputs.
 import { loadRules, parseRule, serialize } from "../../../../session/rules.ts"
+// Frozen matching question used by all studies through the diagnosis panel.
+async function beforeOptimizationEdit(){
+  return (await loadRules()).map(rule=>rule.id==="rule-optimization" ?
+    {...rule,match:"The user wants a new or improved lint-anything check for project files or data. Exclude false alarm corrections, consolidation of existing rules and checks of agent behavior."} : rule)
+}
 export async function baseline(){
   const names = new Set(["history-learning","history-evidence","history-order","history-scope",
     "rule-authoring","rule-false-positive","rule-maintenance","rule-optimization"])
-  const rules=(await loadRules()).filter(rule=>names.has(rule.id))
+  const rules=(await beforeOptimizationEdit()).filter(rule=>names.has(rule.id))
   if(rules.length!==names.size) throw Error("Run from the repository root with the original authoring graph present")
   return rules
 }
@@ -15,11 +20,18 @@ const migrated = new Set(["bun-clients","bun-sqlite","bun-redis","bun-postgres",
 // These studies predate verdict scopes. Reuse the exact archived rule and
 // reject any difference beyond the independently tested scope declaration.
 export const originalClaims = () => Bun.file(import.meta.dir+"/contrast/claims-original.md").text()
+export async function beforePractices(){
+  const added = new Set(["feature-work","feature-proposal","feature-delivery","feature-verification",
+    "project-practices","practice-rules","finish-cleanup"])
+  const graph = (await beforeOptimizationEdit()).filter(r=>!added.has(r.id))
+  if(graph.length!==33) throw Error("Expected the original diagnosis graph")
+  return graph
+}
 // Historical peer panels use their original graph. The latest diagnosis
 // migration checks all installed IDs, content and examples separately.
 export async function beforeDiagnosis(){
   const original=(await import("../../conversion/commands/branches.json")).default.find(r=>r.id==="guide-zero")!
-  const graph=(await loadRules()).filter(r=>r.id!=="finding-diagnosis")
+  const graph=(await beforePractices()).filter(r=>r.id!=="finding-diagnosis")
   if(graph.length!==32)throw Error("Expected the original lookup graph")
   return graph.map(rule=>rule.id===original.id?parseRule(original.id,original.markdown):rule)
 }

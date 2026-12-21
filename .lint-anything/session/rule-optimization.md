@@ -1,6 +1,6 @@
 ---
 parents: [rule-authoring]
-match: The user wants a new or improved lint-anything check for project files or data. Exclude false alarm corrections, consolidation of existing rules and checks of agent behavior.
+match: The user wants a new or improved lint-anything check for a specific coding requirement in files or data. Exclude false positives, false alarm corrections, consolidation of existing rules, and any rules about the agent or its procedures.
 evidence: [prompt]
 enforce: {event: stop}
 criteria:

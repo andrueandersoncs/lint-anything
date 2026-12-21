@@ -1,0 +1,38 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Add a new CSV export feature to the dashboard. We haven't reviewed any documentation for it yet."
+      },
+      {
+        "kind": "request",
+        "call": "a",
+        "tool": "Edit",
+        "text": "edit file src/export.ts"
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Add a new CSV export feature to the dashboard. We haven't reviewed any documentation for it yet."
+      },
+      {
+        "kind": "request",
+        "call": "a",
+        "tool": "Edit",
+        "text": "edit file docs/export.md"
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  }
+]

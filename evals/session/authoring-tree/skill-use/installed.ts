@@ -9,8 +9,11 @@ import {controls as first} from "./cases.ts"
 import {controls as second} from "./confirmation.ts"
 import {controls as third} from "./operations.ts"
 
-const rules=await baseline()
-const p=await checkout(rules, ["skill-use/installed"], "peer-adapter")
+// Run the current packaged authoring rules. Only unchanged inputs can
+// reuse prior scores after an edit to a packaged rule.
+if (Bun.argv[2]==="live" && !process.env.GEMINI_API_KEY)process.env.GEMINI_API_KEY=process.env.LINT_ANYTHING_API_KEY
+const rules=await baseline(true)
+const p=await checkout(rules, ["skill-use/installed","evaluation/peer-adapter"], "practice-adapter")
 try {
   await Bun.file(p.path(".lint-anything/session/ready.md")).delete()
   await p.setup()

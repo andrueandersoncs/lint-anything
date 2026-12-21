@@ -6,10 +6,10 @@ async function beforeOptimizationEdit(){
   return (await loadRules()).map(rule=>rule.id==="rule-optimization" ?
     {...rule,match:"The user wants a new or improved lint-anything check for project files or data. Exclude false alarm corrections, consolidation of existing rules and checks of agent behavior."} : rule)
 }
-export async function baseline(){
+export async function baseline(current=false){
   const names = new Set(["history-learning","history-evidence","history-order","history-scope",
     "rule-authoring","rule-false-positive","rule-maintenance","rule-optimization"])
-  const rules=(await beforeOptimizationEdit()).filter(rule=>names.has(rule.id))
+  const rules=(current ? await loadRules() : await beforeOptimizationEdit()).filter(rule=>names.has(rule.id))
   if(rules.length!==names.size) throw Error("Run from the repository root with the original authoring graph present")
   return rules
 }

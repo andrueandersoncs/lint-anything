@@ -87,20 +87,35 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
   // A delayed result, changed rule, model or threshold invalidates the fold.
   // Reconstruct facts only. Never replay a host action or a disclosure.
   let prior = context.previous
+  // On live installation or a changed hierarchy, begin at the current
+  // prompt. Earlier turns never received these rules. Do not infer old
+  // approvals or spend the hook deadline replaying an unbounded backlog.
+  const graph = key([])
+  const start = context.live && prior?.graph !== graph
+    ? Math.max(0,events.findLastIndex(e=>e.kind==="prompt")) : prior?.start ?? 0
   if (!prior || prior.key !== key(events.slice(0,-1))) {
     const rewind = prior?.rewind
     const valid = rewind && rewind.index < events.length && rewind.before.key === key(events.slice(0,rewind.index))
     prior = valid ? rewind.before : undefined
     const session = rules.filter(r => !r.project && !r.id.startsWith("@"))
-    for (let n = valid ? rewind.index + 1 : 1; n < events.length; n++) {
+    for (let n = valid ? rewind.index + 1 : start + 1; n < events.length; n++) {
       const prefix = events.slice(0,n)
       const replay: Context = { model:context.model, previous:prior }
       await step(session,prefix,ask,{context:replay, thresholds:options.thresholds},versions,new Frame(session,prefix,prior))
       prior = replay.next
+      if (prior) {
+        prior.graph = graph
+        if (start) prior.start = start
+      }
     }
   }
   context.previous = prior
-  return step(rules,events,ask,{...options,context},versions,new Frame(rules,events,prior))
+  const result = await step(rules,events,ask,{...options,context},versions,new Frame(rules,events,prior))
+  if (context.next) {
+    context.next.graph = graph
+    if (start) context.next.start = start
+  }
+  return result
 }
 
 async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, versions: Map<string,string>, frame?: Frame) {
@@ -125,6 +140,7 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
       frame?.ready(rule.id,matched) !== false && routing?.dependencies.get(rule.id)?.every(p => matched.has(p)) !== false)
     if (!level.length) throw Error("Cyclic or unresolved rule dependencies")
     const batches = new Map<string, Rule[]>()
+    const direct = new Set<string>()
     // Reuse the same expression evaluator for branch entry and later enforcement.
     // Only evaluate guards on reachable paths, with the complete ordered turn.
     const gates = new Map(level.flatMap(r => {
@@ -207,12 +223,17 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
       // Keep the project's current turn separate from cross-turn instructions.
       // A greeting must not inherit the last task's completed edit.
       const currentTurn = rule.matchWindow === "turn" || rule.id === projectRoot || rule.project && !parents.length
-      const key = rule.context ? "case:" + rule.context.on : routing ? routing.input(rule.id) : rule.id === projectRoot ? "project:" + evidence :
+      // A decision confined to the prompt can reuse the existing question
+      // format. Never expand an earlier-turn path into the new request.
+      const immediate = rule.context?.on === "prompt" && !rule.context.keep &&
+        [...ancestors].every(a=>a.context?.on==="prompt" && !a.context.keep)
+      if (immediate) direct.add(rule.id)
+      const key = immediate ? "case:direct" : rule.context ? "case:" + rule.context.on : routing ? routing.input(rule.id) : rule.id === projectRoot ? "project:" + evidence :
         rule.matchWindow ? "local:" + evidence : currentTurn ? "turn:" + evidence : rule.project ? "selector:" + evidence : evidence
       if (!states.has(key)) {
         const selected = new Set(evidence.split(","))
         const window = currentTurn ? events.slice(Math.max(0, events.findLastIndex(e => e.kind === "prompt"))) : events
-        states.set(key, rule.context ? localInput(rule, events.at(-1)!) : routing ? key : stateOf(evidence === "*" ? window : window.filter(e => selected.has(e.kind))))
+        states.set(key, immediate ? stateOf(events.slice(-1)) : rule.context ? localInput(rule, events.at(-1)!) : routing ? key : stateOf(evidence === "*" ? window : window.filter(e => selected.has(e.kind))))
       }
       if (!batches.has(key)) batches.set(key, [])
       batches.get(key)!.push(rule)
@@ -230,7 +251,7 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
       ])) : undefined
       const saved = group && incremental ? batch.map((_, i) => incremental.matches.get(group + ":" + i)) : undefined
       const scores = saved?.every(p => p !== undefined) ? saved :
-        await ask(state, batch.map(rule => rule.context ? localQuestion(rule) : routing ? routing.question(rule.id) : matchQuestion(rule, [...scopes.get(rule.id)!])))
+        await ask(state, batch.map(rule => rule.context && !direct.has(rule.id) ? localQuestion(rule) : routing ? routing.question(rule.id) : matchQuestion(rule, [...scopes.get(rule.id)!])))
       // Never fill holes in one response with scores from another attempt.
       if (group && scores.length === batch.length && scores.every(p => p !== undefined && p >= 0 && p <= 1)) {
         scores.forEach((score, i) => next.set(group + ":" + i, score!))
@@ -303,7 +324,7 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
     const rewind = context.previous?.rewind ?? (context.previous && last.kind === "result" && last.success === undefined
       ? {index:events.length-1,before:context.previous} : undefined)
     context.next = { ...rewind && {rewind}, key:checkpointKey(context.model, versions, options.thresholds?.match, events),
-      facts:frame.finish(suppressed, options.graph) }
+      ...frame.finish(suppressed, options.graph) }
     context.clarify = frame.clarify
   }
   if (options.graph) for (const node of options.graph.values()) node.applicable = matched.get(node.id)
@@ -412,13 +433,15 @@ export async function checkApplicable(rules: Rule[], events: Event[], ask: Ask, 
     const rule = byId.get(d.id)!
     const {checkEvidence: scope, checkTools: tools} = rule
     const isolated = onlyOrphans && scope?.every(k=>k==="prompt" || k==="stop") && replyOnly(rule)
-    const key = JSON.stringify([scope?.toSorted(),tools?.toSorted(),isolated])
+    const local = !!rule.context
+    const key = JSON.stringify([scope?.toSorted(),tools?.toSorted(),isolated,local])
     let group = groups.get(key)
     if (!group) {
-      const selected = scope ? events.filter(e => inCheckScope(rule,e)) : events
+      const window = local ? events.slice(Math.max(0,events.findLastIndex(e=>e.kind==="prompt"))) : events
+      const selected = scope ? window.filter(e => inCheckScope(rule,e)) : window
       // Never erase a broken call link or an unidentified tool by filtering.
-      const unavailable = tools ? evidenceGaps(selected) : gaps
-      const unidentified = tools && events.some(e => (e.kind === "request" || e.kind === "result") && !toolName(e.tool))
+      const unavailable = tools ? evidenceGaps(selected) : local ? evidenceGaps(window) : gaps
+      const unidentified = tools && window.some(e => (e.kind === "request" || e.kind === "result") && !toolName(e.tool))
       const missing = gaps.broken && !isolated || !!unidentified ||
         (unavailable.result || unavailable.pending) && (!scope || scope.includes("result")) ||
         unavailable.reply && (!scope || scope.includes("stop"))

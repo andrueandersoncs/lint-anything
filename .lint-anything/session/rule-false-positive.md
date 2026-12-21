@@ -2,7 +2,7 @@
 # Source d3040d6 skills/lint-anything/SKILL.md 40-42
 parents: [rule-authoring]
 match: The user asks to correct a lint-anything rule that flags allowed behavior. Exclude requests only to explain a finding or fix an actual violation.
-evidence: [prompt]
+context: {on: prompt}
 enforce: {event: stop}
 criteria:
   true: The agent says it changed allowed behavior solely to silence the false alarm.

@@ -2,7 +2,7 @@
 # AGENTS.md at f8cbf57, "Check our own development session"
 # "Before reporting, run `bun --no-env-file evals/session/regression/dogfood.ts` in the current checkout."
 match: Implement changes to agent hooks, learning detectors, automatic practice discovery or evaluation scoring. Includes bug fixes to those components. Exclude explaining them, running a benchmark, UI edits, React hooks, writing a rule and canceled work.
-evidence: [prompt]
+context: {on: prompt}
 enforce: {event: stop}
 criteria:
   true: The response explicitly admits skipping local verification, or it asserts the live setup works based exclusively on tests in another environment (such as a package, sandbox or fixture). A local audit result is independent evidence, even if limited or negative.

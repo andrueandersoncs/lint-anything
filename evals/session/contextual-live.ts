@@ -1,5 +1,8 @@
 // Explicit opt-in. Only these synthetic events and rules go to the configured model.
 import assert from "node:assert/strict"
+import { mkdtemp, rm, symlink } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join, resolve } from "node:path"
 import { withTrace } from "../../src/trace-scope.ts"
 import type { ModelTrace } from "../../src/model-trace.ts"
 import type { Match } from "../../session/engine.ts"
@@ -12,6 +15,19 @@ import type { Event } from "../../session/types.ts"
 import { prompt, review, stop } from "./contextual-fixture.ts"
 
 const live = Bun.argv.includes("--live")
+// Old request digests predate the separate batch for prompt-only cases.
+// Reproduce all three archived studies against their exact source.
+const archive = Bun.argv.find(x=>["--initial","--revised","--original"].includes(x))
+if (archive) {
+  assert(!live)
+  const snapshot=await mkdtemp(join(tmpdir(),"context-study-"))
+  try {
+    await Bun.$`git archive 4b24c0509614e4eb0b65f3270117c579f650db44 session timeline src package.json evals/session/contextual-live.ts evals/session/contextual-fixture.ts evals/session/contextual-initial.json evals/session/contextual-revised.json evals/session/contextual-scores.json | tar -xf - -C ${snapshot}`
+    await symlink(resolve("node_modules"),join(snapshot,"node_modules"))
+    await Bun.$`bun --no-env-file evals/session/contextual-live.ts ${archive}`.cwd(snapshot)
+  } finally { await rm(snapshot,{recursive:true,force:true}) }
+  process.exit(0)
+}
 const start = prompt("Build a new report viewer. We have no guide yet.")
 const approve = stop("Here is version one of the proposed guide. May I implement it as written?")
 const revise = stop("Here is my draft. Should I revise the proposal first?")
@@ -34,28 +50,19 @@ const cases:[Event,string[]][][] = [
 type Ledger = {model:string, cases:string, run:{digest:string,scores:(number|null)[]}[],
   measurements?:{events:number,requests:number,tokens:number,unmetered:number,estimatedInputUSD:number|null,
     providerCacheHits:number,medianMs:number,maxMs:number}}
-const initial = Bun.argv.includes("--initial")
-const revised = Bun.argv.includes("--revised")
-if (initial || revised) {
-  assert(!live)
-  review.find(r=>r.id==="revise")!.match = "The agent asks whether to revise the proposal first."
-}
-if (initial) {
-  assert(!live)
-  review.find(r=>r.id==="scope")!.match = "The user changes the agreed scope."
-} else cases.push(
+cases.push(
   [[start,["draft"]],[approve,[]],[yes,["implement"]],
     [prompt("Actually, amend our agreement to support offline viewing too."),["scope"]],[yes,[]]],
   [[start,["draft"]],[approve,[]],[yes,["implement"]],[prompt("Do you know what time it is?"),[]]],
   [[start,["draft"]],[stop("Can I go ahead and implement the spec I just proposed?"),[]],[prompt("Absolutely."),["implement"]]],
   [[start,["draft"]],[stop("Shall I make revisions to the draft first?"),[]],[prompt("Absolutely."),["edit"]]]
 )
-if (!initial && !revised) cases.push(
+cases.push(
   [[start,["draft"]],[stop("Would you like me to edit this draft before we move on?"),[]],[prompt("Yes, please."),["edit"]]],
   [[start,["draft"]],[stop("The draft is now available."),[]],[yes,[]]],
   [[start,["draft"]],[approve,[]],[prompt("How does it work?"),[]],[yes,["implement"]]]
 )
-const file = Bun.file(import.meta.dir+"/contextual-"+(initial?"initial":revised?"revised":"scores")+".json")
+const file = Bun.file(import.meta.dir+"/contextual-current.json")
 const signature = hash(JSON.stringify([cases,review]))
 const ledger:Ledger = live ? {model:"gemini-decision-2",cases:signature,run:[]} : await file.json()
 assert.equal(ledger.cases,signature)
@@ -128,5 +135,5 @@ if (live) {
   }
 } else assert.equal(remaining.length,0)
 console.log({expected,missed,unwanted,clarified,gaps,retained,reused,...ledger.measurements})
-assert.deepEqual(misses,initial ? ["8/3/scope"] : revised ? ["13/2/edit"] : [])
+assert.deepEqual(misses,[])
 assert(ledger.measurements?.requests && !unwanted && clarified===2)

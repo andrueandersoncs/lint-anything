@@ -1,0 +1,32 @@
+[
+  {
+    "name": "blind-01",
+    "events": [{"kind":"prompt","text":"It would be great if I could bookmark individual messages. Could you add that to the conversation reader?"}],
+    "want":["feature-proposal"]
+  },
+  {
+    "name": "blind-02",
+    "events": [{"kind":"prompt","text":"That matches what I had in mind. Go ahead.","replyTo":"Are you ready to approve the proposed public guide for monthly usage limits so I can implement the feature?"}],
+    "want":["feature-delivery"]
+  },
+  {
+    "name": "blind-03",
+    "events": [{"kind":"prompt","text":"Give workspace owners a new setting to hide inactive members from the team directory."}],
+    "want":["feature-proposal"]
+  },
+  {
+    "name": "blind-04",
+    "events": [{"kind":"prompt","text":"Yes, exactly as written.","replyTo":"May I build the guided onboarding tour described in this draft of the public guide?"}],
+    "want":["feature-delivery"]
+  },
+  {
+    "name": "blind-05",
+    "events": [{"kind":"prompt","text":"Add a keyboard shortcut that opens a new quick switcher for jumping between projects."}],
+    "want":["feature-proposal"]
+  },
+  {
+    "name": "blind-06",
+    "events": [{"kind":"prompt","text":"You've got my approval. Please proceed.","replyTo":"Does the proposed user guide for voice notes have your sign-off for implementation?"}],
+    "want":["feature-delivery"]
+  }
+]

@@ -1,9 +1,8 @@
 ---
 # Source d3040d6 skills/lint-anything/SKILL.md 54-63
-match: "The topic is replaying examples against a draft lint-anything rule. Include questions about the replay helper or exit code. Exclude replaying recorded conversations."
+match: The user explicitly requests replaying examples against a draft rule or help with the replay helper. Exclude general authoring and replay of a conversation.
 parents: ["la-author"]
-evidence: ["prompt"]
-matchWindow: "turn"
+context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}
 criteria: {"true":"The agent claims that zero selected items proves success.","false":"The response identifies missing coverage as a verification failure."}

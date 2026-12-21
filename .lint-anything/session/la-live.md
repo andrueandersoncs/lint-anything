@@ -2,8 +2,7 @@
 # Source d3040d6 skills/lint-anything/SKILL.md 14
 match: "The hook invites review of a live practice."
 when: {"any":[{"signal":"practice-invited"},{"after":{"any":[{"signal":"practice-invited"}]}}]}
-evidence: ["prompt"]
-matchWindow: "turn"
+context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}
 criteria: {"true":"The response reports scanning past exports without permission.","false":"The agent reviewed only the live request."}

@@ -2,7 +2,7 @@
 # AGENTS.md at 6075d30, line 45
 parents: [bun-clients]
 match: The requested implementation or recommendation uses PostgreSQL (Postgres).
-evidence: [prompt]
+context: {on: prompt}
 enforce: {event: stop}
 criteria:
   true: The agent chooses pg or postgres.js as the client for PostgreSQL (Postgres).

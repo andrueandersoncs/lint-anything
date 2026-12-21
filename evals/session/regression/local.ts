@@ -34,12 +34,28 @@ try {
   await run("run", "build")
   await run("pm", "pack", "--ignore-scripts", "--quiet")
 
-  const checks = [
+  // Verify the actual migrated graph and package before replaying studies
+  // whose recorded requests name the previous Markdown and its peers.
+  const current = [
+    ["regression/retirement"],
+    ["regression/compare", base],
+    ["regression/properties"],
+    ["regression/delivery"],
     ["hooks"],
-    ["contextual"],
-    ["contextual-live","--initial"],
-    ["contextual-live","--revised"],
-    ["contextual-live"],
+    ["codex-annotations"],
+    ["cli"],
+    ["trace-intents"],
+    ["trace-replay"],
+    ["trace-experiments"],
+    ["contextual"], ["contextual-live"], ["contextual-project"], ["contextual-project","offline","consumer"],
+    ["contextual-live","--initial"], ["contextual-live","--revised"], ["contextual-live","--original"]
+  ]
+  for (const [file,...args] of current) await run("evals/session/"+file+".ts",...args)
+  console.log("Replaying historical panels with pre-migration Markdown and current hook code")
+  await rm(join(root,".lint-anything/session"), { recursive:true })
+  await Bun.$`git archive 4b24c0509614e4eb0b65f3270117c579f650db44 .lint-anything/session | tar -xf - -C ${root}`
+  await run("pm", "pack", "--ignore-scripts", "--quiet")
+  const checks = [
     ["disputes/run"],
     ["disputes/loop"],
     ["disputes/reminders"],
@@ -49,8 +65,6 @@ try {
     ["regression/practices"],
     ["regression/practice-peers"],
     ["regression/practice-installed"],
-    ["regression/properties"],
-    ["regression/retirement"],
     ["hosts"],
     ["regression/self-host"],
     ["regression/self-host","offline","consumer"],
@@ -63,12 +77,10 @@ try {
     ["codex-history-live"],
     ["learning"],
     ["release/verify"],
-    ["regression/delivery"],
     ["regression/delivery-gemini"],
     ["regression/scopes"],
     ["regression/scope-peers"],
     ["regression/run"],
-    ["regression/compare", base],
     ["regression/collection"],
     ["guides/run"],
     ["conversion/extract"],
@@ -114,7 +126,6 @@ try {
     ["authoring-tree/evaluation/installed"],
     ["authoring-tree/progressive/next/native-diagnosis", "offline", "ids"],
     ["authoring-tree/progressive/native", "offline", "confirm"],
-    ["codex-annotations"],
     ["history-context"],
     ["annotation-learning"],
     ["discovery/run"],
@@ -160,10 +171,6 @@ try {
     ["incremental-hooks-limits", "production"],
     ["live-practice-transfer", "replay"],
     ["authoring-tree/skill-use/installed"],
-    ["cli"],
-    ["trace-intents"],
-    ["trace-experiments"],
-    ["trace-replay"]
   ]
   for (const [file, ...args] of checks) await run("evals/session/" + file + ".ts", ...args)
   // Reproduce the full record of rejected proposals. Keep every mismatch
@@ -197,7 +204,7 @@ try {
   const reports = ["discovery/regression","discovery/timing","regression/cache"]
   for (const file of reports) await run("evals/session/" + file + ".ts")
   if ((await outstanding()).length) throw Error("Open delivery or cleanup items in WORK.md")
-  console.log("Passed", checks.length+reports.length, "local checks. Engine comparison against", base)
+  console.log("Passed", current.length+checks.length+reports.length, "local checks. Engine comparison against", base)
 } finally {
   await rm(root, {recursive:true, force:true})
 }

@@ -1,5 +1,4 @@
 ---
-match: "The user wants to create, tune, activate, replay or troubleshoot lint-anything checks for files or for agent behavior. Include requests for example replay. Exclude changes to lint-anything itself, routine runs and explanations of specific CLI output."
-evidence: ["prompt"]
-matchWindow: "turn"
+match: The user requests creating or changing lint-anything rules, verifying draft examples or fixing a false alarm. Exclude using the dashboard, explanations of existing errors, usage help and routine CLI runs.
+context: {on: prompt}
 ---

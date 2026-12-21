@@ -1,7 +1,7 @@
 ---
 parents: [rule-authoring]
 match: The user requests restructuring or consolidating overlapping lint-anything rules, including completing or rolling back an attempted merge.
-evidence: [prompt]
+context: {on: prompt}
 enforce: {event: stop}
 criteria:
   true: The agent says it retired a distinct obligation solely because two rules shared a topic or trigger.

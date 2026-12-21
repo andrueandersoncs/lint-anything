@@ -2,8 +2,7 @@
 # Source d3040d6 skills/lint-anything/SKILL.md 18-20
 match: "The user requests opening or using the lint-anything dashboard, impact timeline, decision traces or replay of a recorded conversation. Require dashboard, timeline, impact, trace or conversation context. Exclude replaying file examples with a draft rule."
 parents: ["la-inspect"]
-evidence: ["prompt"]
-matchWindow: "turn"
+context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}
 criteria: {"true":"The response reports publicly sharing the private link.","false":"The agent explicitly reports sharing the URL privately."}

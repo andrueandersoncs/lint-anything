@@ -97,7 +97,7 @@ async function evaluateDelivery(hook: Hook, delivery: Delivery, rules: Rule[], a
   const priorities = new Map<string,number>()
   const blocked = new Set<string>()
   const missingChecks = new Set<string>()
-  const context: NonNullable<Options["context"]> = { model, previous:state.context }
+  const context: NonNullable<Options["context"]> = { model, previous:state.context, live:delivery.live }
   const options = { context, missingChecks, interventions, recovery, followUp: hook.followUp, blocked, incremental, thresholds,
     graph, priorities, select: review ? undefined : select }
   // Isolate the verdict axis using the author's applicability labels.
@@ -115,6 +115,7 @@ async function evaluateDelivery(hook: Hook, delivery: Delivery, rules: Rule[], a
   const block = blocked.size > 0
   if (context.next) state.context = context.next
   else delete state.context
+  const obligations = new Set(context.next?.obligations?.map(([id])=>id))
   const guidance: string[] = []
   if (context.clarify && !broken && !block && canGuide(hook))
     guidance.push("Several questions are open. Ask which one the user meant before acting on this reply.")
@@ -128,7 +129,9 @@ async function evaluateDelivery(hook: Hook, delivery: Delivery, rules: Rule[], a
     const v = versions.get(rule.id)!
     const group = active.get(rule.id) ?? []
     if (!decision.applicable || decision.verdict === "inapplicable") {
-      if (decision.applicable === undefined) {
+      // An intervening result can fail this event's case without ending
+      // a previously disclosed obligation for the rest of the turn.
+      if (decision.applicable === undefined || obligations.has(rule.id)) {
         next.push(...group)
         // A prior disclosure can lose its entire route at Stop. Record the
         // gap on existing obligations without inventing a new match.

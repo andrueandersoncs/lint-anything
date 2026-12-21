@@ -1,7 +1,7 @@
 ---
 parents: [history-learning]
 match: The practice being learned requires completing one step before another action or claim.
-evidence: [prompt]
+context: {on: prompt}
 enforce: {event: stop}
 criteria:
   true: The report says that performing the later action without the prerequisite goes undetected.

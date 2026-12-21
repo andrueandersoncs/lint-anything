@@ -1,9 +1,8 @@
 ---
 # Source d3040d6 skills/lint-anything/SKILL.md 28-32
-match: "The user wants lint-anything to remember a specific code correction as a reusable practice."
+match: The user asks to remember a current code correction. Exclude past sessions, written guides and imports.
 parents: ["la-learn"]
-evidence: ["prompt"]
-matchWindow: "turn"
+context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}
 criteria: {"true":"The agent reports resetting the working tree to reconstruct an example.","false":"The agent explicitly preserved the working tree while capturing examples."}

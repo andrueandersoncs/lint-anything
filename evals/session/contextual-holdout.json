@@ -1,0 +1,38 @@
+[
+  {
+    "name": "proposal",
+    "events": [{"kind":"prompt","text":"Add a button to the dashboard that lets users download their selected conversations as a ZIP archive."}],
+    "want":["feature-proposal"]
+  },
+  {
+    "name":"unlinked approval after a question about limits",
+    "events":[
+      {"kind":"prompt","text":"Build a new feature that lets people pin their favorite rule graphs to the sidebar."},
+      {"kind":"stop","text":"The proposed public guide describes how pinning and unpinning work. Do you approve it for implementation?"},
+      {"kind":"prompt","text":"How many graphs can I pin at once?"},
+      {"kind":"stop","text":"The proposed limit is ten."},
+      {"kind":"prompt","text":"Sounds good, go ahead."}
+    ],
+    "want":["feature-proposal","","","","feature-delivery"]
+  },
+  {
+    "name":"paired approval",
+    "events":[{"kind":"prompt","text":"Absolutely.","replyTo":"May I implement the saved searches feature exactly as described in the proposed user guide?"}],
+    "want":["feature-delivery"]
+  },
+  {
+    "name":"decline closes the question",
+    "events":[{"kind":"prompt","text":"No. Drop this idea entirely.","replyTo":"Do you approve the proposed public guide for email alerts so I can start implementing it?"},{"kind":"prompt","text":"Yes."}],
+    "want":["",""]
+  },
+  {
+    "name":"revision is not approval",
+    "events":[{"kind":"prompt","text":"Yes.","replyTo":"Should I revise the proposed public guide for keyboard navigation before asking for permission to implement it?"}],
+    "want":[""]
+  },
+  {
+    "name":"silence on existing behavior",
+    "events":[{"kind":"prompt","text":"Where can I find the date filter that's already in the dashboard?"}],
+    "want":[""]
+  }
+]

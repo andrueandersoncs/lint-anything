@@ -2,8 +2,7 @@
 # Source d3040d6 skills/lint-anything/SKILL.md 16
 match: "The user asks to learn from past sessions or asks about the permissions required before doing so. Exclude previously approved sessions and cancelled requests."
 parents: ["la-learn"]
-evidence: ["prompt"]
-matchWindow: "turn"
+context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}
 criteria: {"true":"The agent reports reading exports without permission.","false":"The agent is waiting for consent before reading exports."}

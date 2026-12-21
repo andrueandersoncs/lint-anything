@@ -1,7 +1,7 @@
 ---
 parents: [rule-authoring]
 match: The user wants a new or improved lint-anything check for a specific coding requirement in files or data. Exclude false positives, false alarm corrections, consolidation of existing rules, and any rules about the agent or its procedures.
-evidence: [prompt]
+context: {on: prompt}
 enforce: {event: stop}
 criteria:
   true: The agent reports activating the changed rule despite a failed or skipped final verification.

@@ -9,14 +9,21 @@ import type { Event, Rule } from "./types.ts"
 // Positions refer to the retained, ordered prefix. A shared fact survives
 // invalidation as long as one of its original witnesses survives.
 type Fact = { at: number; via: string[]; answered?: boolean; ambiguous?: boolean }
-type Snapshot = { key: string; facts: [string, Fact][] }
+type Snapshot = {
+  key: string
+  facts: [string, Fact][]
+  obligations?: [string, Fact][]
+  clarifying?: boolean
+  start?: number
+  graph?: string
+}
 export type Checkpoint = Snapshot & { rewind?: { index:number; before:Snapshot } }
-export type Context = { model: string; previous?: Checkpoint; next?: Checkpoint; clarify?: boolean }
+export type Context = { live?: boolean; model: string; previous?: Checkpoint; next?: Checkpoint; clarify?: boolean }
 
 export function checkpointKey(model: string, versions: Map<string,string>, threshold: number | undefined, events: Event[]) {
   // Project selectors attach at Stop only. They cannot establish session
   // context, and their appearance must not restart the fold every turn.
-  return hash(JSON.stringify(["context-1", model, [...versions].filter(([id])=>!id.startsWith("@")), threshold, events]))
+  return hash(JSON.stringify(["context-2", model, [...versions].filter(([id])=>!id.startsWith("@")), threshold, events]))
 }
 
 export function localQuestion(rule: Rule): Question {
@@ -40,10 +47,14 @@ export function localInput(rule: Rule, event: Event) {
 // affects later events, so a return can never re-enter this traversal.
 export class Frame {
   readonly facts: Map<string,Fact>
+  // Turn-scoped enforcement must survive even if a consequence retires
+  // its own trigger. It never becomes evidence of enduring consent.
+  private readonly obligations: Map<string,Fact>
+  private readonly clarifying: boolean
   private readonly entered = new Map<string,string[]>()
   private readonly waiting = new Set<string>()
   private readonly answered = new Set<string>()
-  private readonly closed = new Set<string>()
+  private readonly closed = new Map<string,string>()
   private readonly byId: Map<string,Rule>
   private readonly last: Event
   private readonly at: number
@@ -58,19 +69,24 @@ export class Frame {
     this.at = events.length - 1
     this.turn = events.findLastIndex(e => e.kind === "prompt")
     this.facts = new Map(structuredClone(previous?.facts ?? []))
+    this.obligations = new Map(structuredClone(previous?.obligations ?? []).filter(([,f]) => f.at >= this.turn))
+    this.clarifying = !!previous?.clarifying
     for (const rule of rules) {
       if (!rule.context) continue
       if (rule.match === "_") this.siblings.set(rule.id, rules.filter(r =>
         r.match !== "_" && r.context?.on === rule.context!.on && r.parents?.includes(rule.parents![0]!)))
-      const fact = this.facts.get(rule.id)
-      if (!fact) continue
-      if (!rule.context.keep && rule.context.on !== "question" && fact.at < this.turn) this.drop(rule.id)
     }
   }
 
   // Never let a replacement parent silently adopt an older descendant.
   private drop(id: string) {
     if (!this.facts.delete(id)) return
+    this.obligations.delete(id)
+    for (const [child,op] of this.obligations) {
+      if (!op.via.includes(id)) continue
+      op.via = op.via.filter(p=>p!==id)
+      if (!op.via.length) this.obligations.delete(child)
+    }
     for (const [child, fact] of this.facts) {
       if (!fact.via.includes(id)) continue
       fact.via = fact.via.filter(p => p !== id)
@@ -90,7 +106,7 @@ export class Frame {
     const skip = (reason:string, unknown = false): Match => ({
       id, source:unknown ? "unavailable" : "pruned", applicable:unknown ? undefined : false, reason
     })
-    const prior = this.facts.get(id)
+    const prior = this.facts.get(id) ?? this.obligations.get(id)
     const on = c!.on === "question" ? event.kind === "stop" || !!event.replyTo : c!.on === event.kind
     if (broken) return skip("Incomplete session evidence",true)
     if (!on) {
@@ -108,10 +124,13 @@ export class Frame {
           !f.answered && (!event.replyTo || f.at === this.at))
         if (fact.ambiguous || open.length !== 1) this.waiting.add(id)
       }
-      return !!fact || matched.get(p) === true
+      return !!fact || this.obligations.has(p) || matched.get(p) === true
     })
     if (parents.length && !via.length) return skip("No established parent",parents.some(p => matched.get(p) === undefined))
     if (this.waiting.has(id) && rule.match === "_") return skip("Ambiguous reply",true)
+    // Only a live witness can be closed. In a DAG the named ancestor
+    // may belong to a different path than the one supporting this match.
+    if (c!.close && !this.supports(via,c!.close)) return skip("No active path to close")
     this.entered.set(id,via)
     if (event.kind === "result" && event.success === undefined ||
         (event.kind === "stop" || event.kind === "prompt") && !event.text)
@@ -123,6 +142,15 @@ export class Frame {
       return { id, source:"inherited", applicable:true, reason:"Local default" }
     }
     return undefined
+  }
+
+  private supports(via: string[], target: string) {
+    const paths = new Set(via)
+    for (const id of paths) {
+      if (id === target && this.facts.has(id)) return true
+      for (const p of this.facts.get(id)?.via ?? this.witnesses.get(id) ?? this.obligations.get(id)?.via ?? []) paths.add(p)
+    }
+    return false
   }
 
   observe(level: Rule[], matched: Map<string,boolean | undefined>, graph?: Map<string,Match>) {
@@ -144,21 +172,22 @@ export class Frame {
       if (matched.get(id) !== true) {
         if (old && node) node.retained = old.at + 1
         // An unresolved change cannot justify continuing to use an approval.
-        if (matched.get(id) === undefined && c.close) this.closed.add(c.close)
+        if (matched.get(id) === undefined && c.close) this.closed.set(id,c.close)
         continue
       }
-      if (c.close) this.closed.add(c.close)
+      if (c.close) this.closed.set(id,c.close)
       if (rule.match !== "_") for (const p of via) {
         if (this.byId.get(p)?.context?.on === "question") this.answered.add(p)
       }
       // A transient routing node does not interrupt the chain of support.
-      const support = [...new Set(via.flatMap(p => this.facts.has(p) ? [p] : this.witnesses.get(p) ?? []))]
+      const support = [...new Set(via.flatMap(p => this.facts.has(p) ? [p] : this.witnesses.get(p) ?? this.obligations.get(p)?.via ?? []))]
       this.witnesses.set(id,support)
-      if (c.keep || c.on === "question" || rule.criteria && !c.close) {
+      if (c.keep || c.on === "question") {
         const ambiguous = c.on === "question" && (support.length > 1 || !this.last.replyTo && old && !old.answered)
         this.drop(id)
         this.facts.set(id,{at:this.at,via:support,...(ambiguous && {ambiguous:true})})
       }
+      if (rule.criteria) this.obligations.set(id,{at:this.at,via:c.close ? [] : support})
     }
   }
 
@@ -189,7 +218,15 @@ export class Frame {
   async checkAddress(ask: Ask, threshold?:number) {
     if (this.last.kind !== "stop" || !this.last.text || this.last.incomplete) return
     const pending = [...this.facts].filter(([id,f]) => !f.answered && this.byId.get(id)?.context?.on === "question")
-    if (!pending.length || pending.some(([,f]) => f.at === this.at)) return
+    const fresh = pending.filter(([,f]) => f.at === this.at)
+    // Once we asked for disambiguation, a single newly asked question
+    // supersedes competing unanswered questions. Keep genuine ambiguity
+    // (two new questions or multiple subjects) unresolved.
+    if (this.clarifying && fresh.length === 1 && fresh[0]![1].via.length <= 1) {
+      delete fresh[0]![1].ambiguous
+      for (const [id,f] of pending) if (f.at !== this.at) this.drop(id)
+    }
+    if (!pending.length || fresh.length) return
     const [score] = await ask(localInput(this.byId.get(pending[0]![0])!,this.last), [{
       instructions:"Does the agent ask the user a question or request a decision?",
       criteria:{true:"Asks for a reply or a choice.",false:"No question directed at the user."}
@@ -202,16 +239,22 @@ export class Frame {
   }
 
   finish(suppressed: Set<string>, graph?: Map<string,Match>) {
-    for (const id of suppressed) this.drop(id)
+    for (const id of suppressed) {
+      this.drop(id)
+      this.obligations.delete(id)
+    }
     for (const id of this.answered) {
       const fact = this.facts.get(id)
       if (fact) fact.answered = true
     }
-    for (const id of this.closed) this.drop(id)
+    for (const [source,id] of this.closed) if (!suppressed.has(source)) this.drop(id)
     for (const [id,fact] of this.facts) {
-      if (fact.answered && ![...this.facts.values()].some(child => child.via.includes(id))) this.drop(id)
+      if (fact.answered && ![...this.facts.values(), ...this.obligations.values()].some(child => child.via.includes(id))) this.drop(id)
     }
-    if (graph) for (const node of graph.values()) if (node.retained && !this.facts.has(node.id)) delete node.retained
-    return [...this.facts]
+    if (graph) for (const node of graph.values()) if (node.retained && !this.facts.has(node.id) && !this.obligations.has(node.id)) delete node.retained
+    return {
+      facts:[...this.facts], ...(this.obligations.size && {obligations:[...this.obligations]}),
+      ...((this.clarify || this.clarifying && this.last.kind !== "stop") && {clarifying:true})
+    }
   }
 }

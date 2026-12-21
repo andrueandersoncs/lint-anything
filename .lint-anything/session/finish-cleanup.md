@@ -1,8 +1,7 @@
 ---
 parents: [project-practices]
 match: At least one human instruction or annotation comment explicitly demands action on outstanding development work or the removal of obsolete code, including objections to listing legacy tasks instead of doing them. Exclude ordinary lint fixes, requests solely for an inventory, investigation, advice, or a change to development practices.
-evidence: [prompt]
-matchWindow: turn
+context: {on: prompt}
 checkEvidence: [stop]
 enforce: {event: stop}
 criteria:

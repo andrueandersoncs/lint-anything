@@ -1,9 +1,8 @@
 ---
 parents: [feature-delivery]
-when: {any: [{success: true}, {after: {success: true}}]}
-match: The approved feature implementation has just been edited successfully and needs verification. Reading files, planning, and editing the guide alone do not count.
-matchWindow: turn
-evidence: [prompt, request, result]
+when: {success: true}
+match: A product source file was edited successfully. Exclude reading, tests, documents and rule files.
+context: {on: result}
 checkEvidence: [stop]
 enforce: {event: stop}
 criteria:

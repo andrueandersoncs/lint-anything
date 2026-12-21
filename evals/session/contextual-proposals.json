@@ -1,0 +1,32 @@
+[
+  {
+    "name": "proposal-01",
+    "events": [{"kind":"prompt","text":"Please add full-text search to the conversation list."}],
+    "want":["feature-proposal"]
+  },
+  {
+    "name": "proposal-02",
+    "events": [{"kind":"prompt","text":"I'd like users to be able to schedule weekly email digests from the dashboard."}],
+    "want":["feature-proposal"]
+  },
+  {
+    "name": "proposal-03",
+    "events": [{"kind":"prompt","text":"Can we give people a way to compare two reports side by side?"}],
+    "want":["feature-proposal"]
+  },
+  {
+    "name": "proposal-04",
+    "events": [{"kind":"prompt","text":"Build a new activity feed where teammates can see recently published rules."}],
+    "want":["feature-proposal"]
+  },
+  {
+    "name": "proposal-05",
+    "events": [{"kind":"prompt","text":"Let me organize projects into custom folders in the sidebar."}],
+    "want":["feature-proposal"]
+  },
+  {
+    "name": "proposal-06",
+    "events": [{"kind":"prompt","text":"Implement a new option to export a conversation as a PDF."}],
+    "want":["feature-proposal"]
+  }
+]

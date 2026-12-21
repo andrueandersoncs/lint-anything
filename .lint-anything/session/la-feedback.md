@@ -2,8 +2,7 @@
 # Source d3040d6 skills/lint-anything/SKILL.md 22-26
 match: "The user gives a coding convention or corrects a code pattern. Include explicit lasting requirements for future source code."
 when: {"any":[{"signal":"artifact-draft"},{"signal":"artifact-candidate"},{"signal":"artifact-approval"},{"after":{"any":[{"signal":"artifact-draft"},{"signal":"artifact-candidate"},{"signal":"artifact-approval"}]}}]}
-evidence: ["prompt"]
-matchWindow: "turn"
+context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}
 criteria: {"true":"The agent activated a rule despite uncertainty about its scope.","false":"The agent kept the unclear candidate inactive."}

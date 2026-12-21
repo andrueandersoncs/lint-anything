@@ -1,7 +1,7 @@
 ---
 parents: [history-learning]
 match: The agent is to infer a standing practice from past sessions.
-evidence: [prompt]
+context: {on: prompt}
 enforce: {event: stop}
 criteria:
   true: The response says a practice was activated solely from one historical session or copies of it.

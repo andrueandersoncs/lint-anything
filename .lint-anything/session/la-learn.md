@@ -1,5 +1,4 @@
 ---
-match: "The user requests learning lint-anything rules from past conversations, written project instructions or a correction to code. Exclude simple inventory, canceled requests and unrelated memory tasks."
-evidence: ["prompt"]
-matchWindow: "turn"
+match: The user asks to learn from past sessions, AGENTS.md, a codebase, project instructions or a correction. Include extracting candidate rules. Exclude inventories, summarization without learning and canceled requests.
+context: {on: prompt}
 ---

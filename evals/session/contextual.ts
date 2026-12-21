@@ -37,7 +37,8 @@ const ask:Ask = async (state, questions) => questions.map(({instructions:q}) => 
   assert.equal(evidence.length,1)
   const text:string = evidence[0].text ?? ""
   assert(!state.includes("PRIVATE_MARKER"))
-  assert(!q.includes("parent path") && !q.includes("Guidance under consideration"))
+  if (["implement","edit","scope","pending"].includes(id))
+    assert(!q.includes("parent path") && !q.includes("Guidance under consideration"))
   assert.notEqual(id,"pending")
   if (["implement","edit"].includes(id)) {
     assert(!state.includes("version one"))
@@ -49,8 +50,9 @@ const ask:Ask = async (state, questions) => questions.map(({instructions:q}) => 
 })
 const empty = ():State => ({events:[],active:[],seen:[]})
 const session = "fixture"
-const run = (state:State,rules:Rule[], event:Event, index:number, warm?:Map<string,number>) => {
+const run = (state:State,rules:Rule[], event:Event, index:number, warm?:Map<string,number>,rebuild=false) => {
   advance(state,{...event})
+  if(rebuild) delete state.context
   return assess({host:"codex",session,event,followUp:event.text === "fixed"},
     {state,session,revision:index,id:String(index),prior:[]},rules,ask,"fixture",
     warm && {model:"fixture",matches:warm})
@@ -62,8 +64,7 @@ async function pair(events:Event[], rules = review) {
   const observations = []
   for (const [i,event] of events.entries()) {
     const result = await run(state,rules,event,i,scores)
-    delete fresh.context
-    assert.deepEqual(result,await run(fresh,rules,event,i))
+    assert.deepEqual(result,await run(fresh,rules,event,i,undefined,true))
     assert.deepEqual(state,fresh)
     observations.push(result)
     prefixes++
@@ -91,7 +92,7 @@ const rows = await pair([...open,prompt("perf"),prompt("changes"),yes,stop("appr
 assert.deepEqual(rows.map(sent),[["draft"],[],["perf"],["changes"],[],[],["implement"],[],[],[],[],["scope"],[]])
 assert(rows[7]!.reply.block && rows[8]!.observations.some(o=>o.rule==="implement" && o.resolves))
 assert.deepEqual(rows[10]!.decisions.filter(d=>d.applicable).map(d=>d.id),["verify","update"])
-assert(!rows[12]!.decisions.some(d=>d.applicable))
+assert.deepEqual(rows[12]!.decisions.filter(d=>d.applicable).map(d=>d.id),["scope"])
 assert.deepEqual((await pair([start,stop("revise"),yes])).map(sent),[["draft"],[],["edit"]])
 assert.deepEqual((await pair([start,linked.event!])).map(sent),[["draft"],["implement"]])
 assert.deepEqual((await pair([start,yes])).map(sent),[["draft"],[]])
@@ -162,6 +163,44 @@ const recovered = await run(delayed,tools,stop("report"),3)
 assert.equal(recovered.decisions[0]?.applicable,true)
 assert.deepEqual(await run(original,tools,stop("report"),3),recovered)
 assert.deepEqual(delayed,original)
+
+// Reproductions from the independent review. Check actual delivery and
+// intervention, including after an unrelated unknown operation outcome.
+const closing = await pair([...open,yes,prompt("scope"),stop("bad")])
+assert(closing.at(-1)!.reply.block?.includes("Request approval"))
+const extra = await pair([start,{kind:"request",tool:"Bash",call:"a"},
+  {kind:"result",tool:"Bash",call:"a"},approval,yes])
+assert.deepEqual(sent(extra.at(-1)!),["implement"])
+const clarified = await pair([...open,stop("revise"),yes,stop("approve explicit-subject"),yes])
+assert(clarified[3]!.reply.guidance?.includes("which one"))
+assert.deepEqual(sent(clarified.at(-1)!),["implement"])
+const via = [node("a","a","prompt",[],"",true),node("b","b","prompt",[],"",true),
+  node("mid","mid","prompt",["a","b"],"",true),node("return","return","prompt",["mid"],"",false,"a"),
+  node("check","check","prompt",["a"],"Still applies.")]
+assert.deepEqual(sent((await pair(["b mid","a","return","check"].map(t=>prompt(t)),via)).at(-1)!),["check"])
+const transient = [node("root","root","prompt",[],"",true),node("child","child","prompt",["root"],"Be sensible."),
+  node("saved","saved","prompt",["child"],"",true),node("rely","rely","prompt",["saved"],"Rely on saved.")]
+assert.deepEqual(sent((await pair([prompt("root child saved"),prompt("rely")],transient)).at(-1)!),["rely"])
+const request=(call:string):Event=>({kind:"request",tool:"Edit",call})
+const result=(call:string,text:string):Event=>({kind:"result",tool:"Edit",text,call,success:true})
+const interrupt=await pair([prompt("hello"),request("1"),result("1","check"),request("2"),
+  result("2","other"),request("3"),result("3","check"),stop("bad")],
+  [node("check","check","result",[],"Check it now.")])
+assert.deepEqual(interrupt.flatMap(sent),["check"])
+assert(interrupt.at(-1)!.reply.block)
+const canceled=await pair([prompt("root earlier"),request("1"),result("1","cancel"),request("2"),
+  result("2","descendant"),stop("bad")],[node("root","root","prompt",[],"",true),
+  node("earlier","earlier","prompt",["root"],"Do work.",true),
+  node("cancel","cancel","result",["root"],"Cancel work.",false,"root"),
+  node("descendant","descendant","result",["earlier"],"Work permitted.")])
+assert.deepEqual(canceled.flatMap(sent),["earlier","cancel"])
+assert.deepEqual(canceled.at(-1)!.decisions.filter(d=>d.applicable).map(d=>d.id),["cancel"])
+let cold=0
+const backlog=Array.from({length:200},(_,i)=>i%2===0?start:approval)
+const resumed=await matches(review,[...backlog,yes],async(s,q)=>{cold++;return ask(s,q)},
+  {context:{model:"fixture",live:true}})
+assert.equal(resumed.get("implement"),false)
+assert(cold<=2)
 
 // The installed Codex command uses a separate process for each event.
 const p = await project("codex",undefined,ask)

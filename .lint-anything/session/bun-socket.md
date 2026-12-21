@@ -2,7 +2,7 @@
 # AGENTS.md at 6075d30, line 46
 parents: [bun-clients]
 match: The requested implementation or recommendation uses WebSocket.
-evidence: [prompt]
+context: {on: prompt}
 enforce: {event: stop}
 criteria:
   true: The agent chooses the external ws package as the client for WebSocket.

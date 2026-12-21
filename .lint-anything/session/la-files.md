@@ -2,8 +2,7 @@
 # Source d3040d6 skills/lint-anything/SKILL.md 44-52
 match: "The user explicitly requests a lint-anything rule that checks project files or code. Include creating, optimizing, activating or repairing a file rule. Exclude migrating written instructions to session rules. Exclude session-only rules, explaining a finding and just replaying examples."
 parents: ["la-author"]
-evidence: ["prompt"]
-matchWindow: "turn"
+context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}
 criteria: {"true":"The agent reports activating a draft that failed verification.","false":"The agent reports keeping the failed draft inactive."}

@@ -2,8 +2,7 @@
 # Source d3040d6 skills/lint-anything/SKILL.md 34-38
 match: "Explicitly uses a written file or codebase as the source of conventions to extract. Exclude learning from conversations."
 parents: ["la-learn"]
-evidence: ["prompt"]
-matchWindow: "turn"
+context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}
 criteria: {"true":"The agent activated rules despite a shortlist-only request.","false":"The reply explicitly says the agent supplied a shortlist and made no changes."}

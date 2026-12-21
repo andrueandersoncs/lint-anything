@@ -42,6 +42,7 @@ export interface State {
 export interface Delivery {
   session: string
   revision: number
+  live?: boolean
   recovered?: number[]
   id: string
   state: State
@@ -65,7 +66,7 @@ export function clean(event: Event): Event {
 // Drop unusable history at the next prompt so gaps cannot disable all turns.
 export function advance(state: State, event: Event) {
   if (event.kind === "prompt") {
-    if (!event.text || state.canceled || state.restartOnPrompt || incomplete(state.events)) {
+    if (!event.text || state.canceled || state.restartOnPrompt || (state.context ? evidenceGaps(state.events).broken : incomplete(state.events))) {
       delete state.context
       state.events = []
       state.active = []
@@ -231,7 +232,7 @@ function reserve(hook: Hook, previousTurn?: Pick<State,"prompt"|"turn">, proposa
       state.unconfirmed[event.call] = hash(hook.id.slice("result:".length))
     }
     save()
-    return { skip: false, session, revision, id, state, prior, previous, previousInvitation } as const
+    return { skip: false, live:true, session, revision, id, state, prior, previous, previousInvitation } as const
   })
 }
 

@@ -2,8 +2,7 @@
 # Source d3040d6 AGENTS.md 17-25
 match: "Changing or testing CLI behavior, reporting, command options or measurement in lint-anything, including building an evaluator."
 parents: ["dev-change"]
-evidence: ["prompt"]
-matchWindow: "turn"
+context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}
 criteria: {"true":"The agent reports adding a CLI flag without explicit approval.","false":"The response explicitly reports preserving the CLI."}

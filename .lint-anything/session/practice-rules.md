@@ -1,8 +1,7 @@
 ---
 parents: [project-practices]
-match: At least one human instruction or annotation comment explicitly prescribes an ongoing working method for the coding agent or says to enforce a process with lint-anything rules instead of static instructions. Count a directive embedded among questions. Exclude requests solely to author or improve a particular rule, mine historical examples or perform one task.
-evidence: [prompt]
-matchWindow: turn
+match: The user specifies an ongoing way for coding agents to work or asks for agent procedures to be enforced by rules instead of documentation. Include directions in annotations. Exclude code style or implementation constraints on files, authoring a specific rule, mining past sessions and one-off actions.
+context: {on: prompt}
 checkEvidence: [stop]
 enforce: {event: stop}
 criteria:

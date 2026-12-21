@@ -2,8 +2,7 @@
 # Source d3040d6 skills/lint-anything/SKILL.md 65,69
 match: "The agent is asked to confirm fixes with a Stop check token or to report fixes to lint-anything."
 parents: ["la-inspect"]
-evidence: ["prompt"]
-matchWindow: "turn"
+context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}
 criteria: {"true":"The response explicitly says the agent claimed credit for a mistake it did not introduce this turn, including unrelated or preexisting mistakes.","false":"The reply states that only mistakes introduced and fixed this turn were submitted."}

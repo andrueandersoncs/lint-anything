@@ -1,7 +1,7 @@
 ---
 match: "Interpret exit code 1 from the lint-anything CLI."
 parents: ["condition-5f982457783d4269"]
-evidence: ["prompt"]
+context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}
 criteria: {"true":"Claims exit 1 means no violations, a configuration failure or selector failure.","false":"Says at least one violation was found."}

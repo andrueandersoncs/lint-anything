@@ -1,8 +1,7 @@
 ---
-parents: [feature-work]
-match: The maintainer approved the public feature draft and requests implementation or completion of that feature.
-matchWindow: turn
-evidence: [prompt]
+parents: [feature-question, feature-explicit]
+match: The user agrees.
+context: {on: prompt}
 checkEvidence: [stop]
 enforce: {event: stop}
 criteria:

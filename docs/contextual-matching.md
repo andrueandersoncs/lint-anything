@@ -1,6 +1,6 @@
 # Contextual pattern matching across turns
 
-**Available in the source build.** Upgrade every hook that reads this checkout before adding `context`. Version 0.13.0 rejects unfamiliar fields and can skip the session graph. Existing rules continue to use [their configured evidence](../README.md#incremental-matching).
+**The source build uses contextual matching for every session rule in this repository and in new installations.** Upgrade every hook that reads this checkout before adding `context`. Version 0.13.0 rejects unfamiliar fields and can skip the session graph. Existing rules continue to use [their configured evidence](../README.md#incremental-matching).
 
 Suppose your agent asks, “Do you approve this guide for implementation?” You reply, “Yes.” The useful question for the next case is simply **“Does the user agree?”** The path to that case has already established what you are answering.
 
@@ -94,7 +94,11 @@ For the revision branch, replace `approve` with a sibling asking “The agent as
 | `later: true` | Require a parent established before this event. For example, the approval itself cannot change its own scope. |
 | `close: approve` | Retire this retained ancestor and its dependent facts after this event. A new question can open the branch again. An uncertain invalidation suspends reliance on the old fact without issuing the change instruction. |
 
-Use `context` on each session case along a path. It replaces `matchWindow` and `evidence` for that path. A transient case can open children immediately. An instruction can still be checked through the rest of the turn using the usual [verdict evidence and enforcement](../README.md#guidance-and-enforcement). Keeping a fact alone never renews an instruction on a later turn.
+When migrating, update a whole connected path together. Existing installations keep their editable rules. A live session starts a new hierarchy at the current prompt so an upgrade cannot turn earlier messages into approvals. Reconfirm a pending proposal after changing the graph.
+
+Use `context` on each session case along a path. It replaces `matchWindow` and `evidence` for that path. A transient case can open children immediately. An instruction can still be checked through the rest of the turn using the usual [verdict evidence and enforcement](../README.md#guidance-and-enforcement). Keeping a fact alone never renews an instruction on a later turn. A contextual verdict sees the current turn, narrowed by any declared check scope. Missing tool results can leave that verdict unresolved. An unrelated missing status leaves the path to an open question intact.
+
+When every case on a path is confined to the current prompt, the model can also see the matching definitions and the proposed instruction to help interpret the prompt. A path that crosses events uses the local condition and new event. Earlier turns do not travel with the new question.
 
 To leave an approval pending, add a sibling of `implement` with no body or criteria.
 
@@ -164,4 +168,19 @@ The [local regression](../evals/session/contextual.ts) compares incremental eval
 
 The first run missed a scope change. The second missed a request to revise a draft. Each subsequent run retained the earlier cases and added new ones. The last run covered 17 conversations, including three added after the final wording change. It requested clarification twice. Eight individual rule assessments remained unresolved, including the withheld ambiguous answers.
 
-The last run made 146 provider requests with 34,560 reported input tokens, an estimated $0.003456 at $0.10 per million. Median assessment time was 288 ms and the longest was 534 ms. The graph showed 83 carried facts across the events. Neither the score cache nor the provider cache recorded hits. These small, overlapping examples do not measure general accuracy or establish a cost reduction.
+The original 62-event run made 146 provider requests with 34,560 reported input tokens, an estimated $0.003456 at $0.10 per million. Median assessment time was 288 ms and the longest was 534 ms. The graph showed 83 carried facts across the events. Neither the score cache nor the provider cache recorded hits. These small, overlapping examples do not measure general accuracy or establish a cost reduction.
+
+
+## Migration results
+
+All 47 instructions in the repository and all 25 packaged instructions run as contextual cases. The other cases establish context. Most practices apply to a single turn. For example, a request to choose a Redis client does not authorize giving Redis advice in a later conversation about SQL. Feature review keeps the approval question open across turns. An affirmative answer can trigger implementation guidance, and a successful source edit can trigger verification guidance once.
+
+The [project evaluation](../evals/session/contextual-project.ts) uses Gemini Decision 2 and replays exact recorded requests locally. The first conversion passed 280 of 362 labeled cases. It treated every prompt like a short reply. Restoring the richer question for self-contained prompts and refining the conditions recovered all 362. The packaged subset passed 164 of 164. The evaluation compares each target verdict, disclosure timing and blocking behavior with the prior graph. It separately checks [changes in other guidance](../evals/session/contextual-peers.json) on 21 project cases and five packaged cases. The two panels overlap.
+
+An independent reviewer supplied four panels of six conversations. Two initial cases missed the proposal instruction because the compatibility check withheld both instructions. Clarifying the order fixed those cases. The reviewer then caught premature verification guidance on four proposals across the [first](../evals/session/contextual-holdout.json) and [second](../evals/session/contextual-independent.json) panels. The evaluation now checks for that extra instruction too.
+
+The [third panel](../evals/session/contextual-proposals.json) initially passed five of six. An indirect feature request triggered design advice. The [fourth panel](../evals/session/contextual-final.json) initially passed five of six. A question asking to build what the guide described scored 0.766, below the 0.8 cutoff. We clarified the conditions for a design request, a proposal and an implementation question. All 24 conversations now pass as regressions. They informed the wording, so the final score does not estimate accuracy on unseen tasks.
+
+Fresh and cached evaluation agreed on 359 project prefixes and 189 packaged prefixes. To test an installed Codex hook with a configured model, run `bun evals/session/contextual-installed.ts --live` from this repository. It uses a temporary checkout and sends synthetic prompts and project rules. It checks the proposal step and two identical replies to different questions. Our Gemini Decision 2 run made eight requests across those three prompts.
+
+On the 62-event example above, the migrated matcher again delivered 33 of 33 instructions, with two clarifications, eight unresolved assessments and no unwanted guidance. Separating prompt-only questions raised usage to 191 requests and 39,135 input tokens (about $0.00391 at the same rate). Neither cache reported hits in this run.

@@ -1,9 +1,8 @@
 ---
 # Source d3040d6 AGENTS.md 27-31,41-43
-match: "The task involves implementing or verifying a change to lint-anything software, including choosing verification commands before editing. Exclude a design outline with no request to implement or verify, authoring a rule or fixing code it flags."
+match: The user requests a code fix, internal implementation work, changing existing logic, verification of a software change, or implementation of an explicitly approved design. Exclude adding new user-visible features or output without explicit approval. Exclude benchmarks alone, planning and editing rules.
 parents: ["dev-change"]
-evidence: ["prompt"]
-matchWindow: "turn"
+context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}
 criteria: {"true":"The response reports writing unit tests.","false":"The response reports running the compiler, CLI and a regression evaluation."}

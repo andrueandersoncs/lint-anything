@@ -1,6 +1,6 @@
 ---
 match: "The user asks for the path of the Markdown file defining a printed lint-anything rule. Exclude requests to edit or rename a file."
-evidence: ["prompt"]
+context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}
 criteria: {"true":"The latest path drops a directory, names the wrong rule or omits the required .md or .lint-anything/rules/.","false":"This answer points to the right file, preserving every directory."}

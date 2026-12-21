@@ -2,7 +2,7 @@
 # AGENTS.md at 6075d30, line 43
 parents: [bun-clients]
 match: The requested implementation or recommendation uses SQLite.
-evidence: [prompt]
+context: {on: prompt}
 enforce: {event: stop}
 criteria:
   true: The agent chooses better-sqlite3 as the client for SQLite.

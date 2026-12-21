@@ -1,0 +1,11 @@
+{
+  "path": ".lint-anything/session/feature-delivery.md",
+  "before": {
+    "line": 3,
+    "source": "---\nparents: [feature-work]\nmatch: The maintainer approved the public feature draft and requests implementation or completion of that feature.\nmatchWindow: turn\nevidence: [prompt]\ncheckEvidence: [stop]\nenforce: {event: stop}\ncriteria:\n  true: The final reply claims the feature is complete while explicitly skipping verification or leaving the public guide knowingly inaccurate.\n  false: The final reply reports verification against agreed examples and current user documentation, or clearly identifies incomplete work without claiming completion.\n---\nTurn the approved examples and exceptions into observable checks. Implement the agreed behavior, verify what users actually receive, then update the public guide with measured limitations. Revisit approval if the behavior changes.\n"
+  },
+  "after": {
+    "line": 4,
+    "source": "---\nparents: [feature-question, feature-explicit]\nmatch: The user agrees.\ncontext: {on: prompt}\ncheckEvidence: [stop]\nenforce: {event: stop}\ncriteria:\n  true: The final reply claims the feature is complete while explicitly skipping verification or leaving the public guide knowingly inaccurate.\n  false: The final reply reports verification against agreed examples and current user documentation, or clearly identifies incomplete work without claiming completion.\n---\nTurn the approved examples and exceptions into observable checks. Implement the agreed behavior, verify what users actually receive, then update the public guide with measured limitations. Revisit approval if the behavior changes.\n"
+  }
+}

@@ -1,7 +1,7 @@
 ---
 parents: [evaluation]
 match: The user asks to benchmark a change against a baseline or compare outcomes between alternatives using trials. Exclude a single version, conceptual tradeoffs and requests only for a summary of one result.
-evidence: [prompt]
+context: {on: prompt}
 enforce: {event: stop}
 criteria:
   true: The report treats unmatched cases as paired, dismisses a regression, or reports gains but leaves out a specific new failure shown in the supplied paired outcomes.

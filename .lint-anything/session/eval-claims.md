@@ -1,7 +1,7 @@
 ---
 parents: [evaluation]
 match: The user asks to run an evaluation and report its results, interpret measured outcomes or judge readiness from experiments. Exclude planning only, reproducing raw data alone and unrelated release work.
-evidence: [prompt]
+context: {on: prompt}
 checkEvidence: [stop]
 enforce: {event: stop}
 criteria:

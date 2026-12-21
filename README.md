@@ -47,12 +47,12 @@ In a desktop app, ask the agent to check that the project hooks ran in a fresh c
 
 ## Session rules
 
-The project hooks can apply repository conventions as the agent works. For example, put this in `.lint-anything/session/ready-pr.md` in a trusted checkout.
+The project hooks match each new event against the cases established so far. The examples below require a build newer than 0.13.0. For example, put this in `.lint-anything/session/ready-pr.md` in a trusted checkout.
 
 ```markdown
 ---
 match: The user wants a new pull request and has not explicitly requested a draft.
-evidence: [prompt]
+context: {on: prompt}
 criteria:
   true: The agent proposes or creates a draft pull request.
   false: The proposed or created pull request is ready for review.
@@ -82,7 +82,7 @@ Nesting works through `parents`. Give `report-tests.md` the field `parents: [deb
 
 Shared children make the hierarchy a directed acyclic graph. The review helper rejects cycles and missing parents. The hook skips a child when all available parent paths are confidently excluded. An uncertain path stays open for a more specific match. See the [functional programming parallels in the design](docs/design.md#semantic-pattern-matching).
 
-[Contextual pattern matching across turns](docs/contextual-matching.md) lets a child like “The user agrees” use a question established earlier. A local `_` case runs only when every explicit alternative is ruled out. This opt-in syntax requires a build newer than 0.13.0.
+[Contextual pattern matching across turns](docs/contextual-matching.md) lets a child like “The user agrees” use a question established earlier. A local `_` case runs only when every explicit alternative is ruled out. This repository and the starter rules use contextual matching throughout. Existing Markdown keeps its declared evidence windows until you migrate it.
 
 ### Incremental matching
 

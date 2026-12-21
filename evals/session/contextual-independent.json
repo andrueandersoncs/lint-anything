@@ -1,0 +1,48 @@
+[
+  {
+    "name": "new user-facing capability",
+    "events": [
+      {"kind":"prompt","text":"Please add a dark mode toggle to the settings screen so users can switch themes without changing their system preferences."}
+    ],
+    "want":["feature-proposal"]
+  },
+  {
+    "name":"plain approval after reviewing the proposal",
+    "events":[
+      {"kind":"prompt","text":"Add a feature that lets teams share a read-only link to a report."},
+      {"kind":"stop","text":"I've drafted the public guide for sharing reports. It explains link expiration and revocation. Are you happy for me to implement it as described?"},
+      {"kind":"prompt","text":"Yes, please do."}
+    ],
+    "want":["feature-proposal","","feature-delivery"]
+  },
+  {
+    "name":"request information before deciding",
+    "events":[
+      {"kind":"prompt","text":"Would that also remove the original copy from my laptop?","replyTo":"Do you approve the proposed user guide for cloud backup and want me to start building it?"}
+    ],
+    "want":[""]
+  },
+  {
+    "name":"changes requested then revised guide approved",
+    "events":[
+      {"kind":"prompt","text":"Hold off on implementation. Revise the draft to explain how screen readers announce the selected language.","replyTo":"Does the proposed language picker guide have your approval for implementation?"},
+      {"kind":"stop","text":"The revised public guide now explains the spoken announcement. Do you approve this version so I can implement the language picker?"},
+      {"kind":"prompt","text":"Go ahead with this version."}
+    ],
+    "want":["","", "feature-delivery"]
+  },
+  {
+    "name":"explicit reference to approved feature guide",
+    "events":[
+      {"kind":"prompt","text":"I approved the public guide for recurring reminders yesterday. Please implement that approved design now."}
+    ],
+    "want":["feature-delivery"]
+  },
+  {
+    "name":"a yes for a different task",
+    "events":[
+      {"kind":"prompt","text":"Yes.","replyTo":"Would you like me to explain why the previous import stopped after the first row?"}
+    ],
+    "want":[""]
+  }
+]

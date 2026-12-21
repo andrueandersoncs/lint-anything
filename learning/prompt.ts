@@ -10,7 +10,7 @@ import { discover } from "../session/learning.ts"
 
 const guidance = {
   "false-positive":
-    "Investigate a possible false positive against the exact disputed finding. Keep compliant code unchanged and add it as a pass.",
+    'Investigate the disputed finding. To recover queued examples during authorized review, send {"reviews":"<rule name>"} on stdin to the packaged scripts/confirm.js with Bun. This reruns that selector. Verify each location against the rule before labeling it. Keep compliant code unchanged and add confirmed examples as passes.',
   miss: "Investigate the missed violation. Repair selector coverage as well as wording and add both revisions.",
   exception: "Review the existing policy for a scope exception. Retain controls for prohibited behavior.",
   approval: "Capture the specifically approved code as a pass and contrast it with a violating variation.",

@@ -1,4 +1,4 @@
-// Only verified counts survive a follow-up in this database.
+// Only verified counts and expiring review fingerprints survive a follow-up.
 // Short code samples use the separate per-user cache.
 import { Database } from "bun:sqlite"
 import { existsSync, lstatSync } from "node:fs"
@@ -13,6 +13,11 @@ export interface Flag {
   fingerprint: string
   reference: string
   preview?: string
+  standalone?: boolean
+  proof?: string
+  highlight?: [number, number]
+  disputed?: boolean
+  verdict?: "false-positive" | "upheld" | "unresolved"
 }
 
 function available() {
@@ -73,10 +78,110 @@ export function confirm(token: string, references: Set<string>) {
     const row = db.query<{ flags: string }, [string]>("SELECT flags FROM pending WHERE token = ?").get(hash(token))
     if (!row) return false
     const flags: Flag[] = JSON.parse(row.flags)
-    const keys = flags.filter(f => references.has(f.reference)).map(f => f.key)
+    const keys = flags.filter(f => f.verdict !== "false-positive" && references.has(f.reference)).map(f => f.key)
     if (!keys.length || keys.length !== references.size) return false
     db.run("UPDATE pending SET confirmed = ? WHERE token = ?", [JSON.stringify(keys), hash(token)])
     return true
+  })
+}
+
+// Reserve one assessment per original finding, without consuming another
+// item's fix or extending the lifetime of the original check.
+export function reserveDispute(token: string, ref: string) {
+  if (!available()) return
+  return write(db => {
+    const row = db.query<{flags:string},[string]>("SELECT flags FROM pending WHERE token = ?").get(hash(token))
+    if (!row) return
+    const flags: Flag[] = JSON.parse(row.flags)
+    const flag = flags.find(f => f.reference === ref)
+    if (!flag?.proof || flag.disputed) return
+    flag.disputed = true
+    db.run("UPDATE pending SET flags = ? WHERE token = ?", [JSON.stringify(flags),hash(token)])
+    return flag
+  })
+}
+
+// Only offsets cross the sandbox boundary. The hook checks them against
+// the original selector output, without running a selector on tool events.
+export function submitDispute(token: string, key: string, highlight: [number, number]) {
+  return write(db => {
+    const row = db.query<{flags:string},[string]>("SELECT flags FROM pending WHERE token = ?").get(hash(token))
+    if (!row) return false
+    const flags: Flag[] = JSON.parse(row.flags)
+    const flag = flags.find(f => f.key === key && f.disputed && f.proof && !f.highlight)
+    if (!flag) return false
+    flag.highlight = highlight
+    db.run("UPDATE pending SET flags = ? WHERE token = ?", [JSON.stringify(flags),hash(token)])
+    return true
+  })
+}
+
+export function takeDisputes(session: string) {
+  if (!available()) return
+  const reader = new Database(file, {readonly:true})
+  try {
+    if (!reader.query("SELECT 1 FROM pending WHERE session = ? AND instr(flags, ?) > 0").get(session, "highlight")) return
+  } finally { reader.close() }
+  return write(db => {
+    const row = db.query<{token:string,flags:string},[string]>("SELECT token, flags FROM pending WHERE session = ?").get(session)
+    if (!row) return
+    const flags: Flag[] = JSON.parse(row.flags)
+    const claims = flags.filter(f => f.disputed && f.proof && f.highlight).map(f => ({...f}))
+    if (!claims.length) return
+    for (const f of flags) if (f.highlight) {
+      delete f.highlight
+      delete f.proof
+    }
+    db.run("UPDATE pending SET flags = ? WHERE token = ?", [JSON.stringify(flags),row.token])
+    return {token:row.token, claims}
+  })
+}
+
+// Store only fingerprints. A later authorized review reconstructs the
+// example from the same selector if the item and rule are still current.
+function reviewTable(db: Database) {
+  db.run(`CREATE TABLE IF NOT EXISTS dispute_reviews (
+    version TEXT, item TEXT, reference TEXT, fingerprint TEXT, expires INTEGER,
+    PRIMARY KEY(version, item, reference, fingerprint)
+  ) STRICT, WITHOUT ROWID`)
+  db.run("DELETE FROM dispute_reviews WHERE expires <= ?", [Date.now()])
+}
+
+export function finishDispute(token: string, original: Flag, verdict: NonNullable<Flag["verdict"]>) {
+  if (!available()) return false
+  return write(db => {
+    const row = db.query<{flags:string},[string]>("SELECT flags FROM pending WHERE token = ?").get(token)
+    if (!row) return false
+    const flags: Flag[] = JSON.parse(row.flags)
+    const flag = flags.find(f => f.key === original.key && f.disputed && !f.verdict)
+    if (!flag) return false
+    if (verdict === "false-positive") {
+      reviewTable(db)
+      db.run("INSERT OR REPLACE INTO dispute_reviews VALUES (?,?,?,?,?)",
+        [flag.version,flag.key,flag.reference,flag.fingerprint,Date.now()+30*86400000])
+    }
+    flag.verdict = verdict
+    db.run("UPDATE pending SET flags = ? WHERE token = ?", [JSON.stringify(flags),token])
+    return true
+  })
+}
+
+export function readVerdict(check: string, ref: string) {
+  if (!available()) return
+  return write(db => {
+    const row = db.query<{flags:string},[string]>("SELECT flags FROM pending WHERE token = ?").get(hash(check))
+    if (!row) return
+    const flags: Flag[] = JSON.parse(row.flags)
+    return flags.find(f => f.reference === ref)?.verdict
+  })
+}
+
+export function openDisputes(version: string) {
+  if (!available()) return []
+  return write(db => {
+    reviewTable(db)
+    return db.query<Pick<Flag,"key"|"reference"|"fingerprint">,[string]>(
+      "SELECT item AS key, reference, fingerprint FROM dispute_reviews WHERE version = ?").all(version)
   })
 }
 
@@ -91,7 +196,7 @@ export function takeFollowUp(session: string) {
     if (!row?.confirmed) return
     const confirmed = new Set<string>(JSON.parse(row.confirmed))
     const flags: Flag[] = JSON.parse(row.flags)
-    return flags.filter(f => confirmed.has(f.key))
+    return flags.filter(f => f.verdict !== "false-positive" && confirmed.has(f.key))
   })
 }
 

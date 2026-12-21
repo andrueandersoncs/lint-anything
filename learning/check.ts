@@ -5,13 +5,14 @@ import { defaultThreshold, lintWith } from "../src/lint.ts"
 import type { Policy } from "../src/policy.ts"
 import { killRunningSelectors } from "../src/select.ts"
 import { begin, credit, discardPending, hash, reference, takeFollowUp, type Flag } from "../timeline/activity.ts"
+import { withCache, hold } from "../timeline/private-cache.ts"
 import { keepFixes, stage, type Candidate } from "../timeline/samples.ts"
 import { trace, tracing, eventFields } from "../timeline/trace.ts"
 import { runHook, type ProjectLoader } from "../session/runtime.ts"
-import { projectNodes, selectorId, validate } from "../session/rules.ts"
+import { projectNodes, validate } from "../session/rules.ts"
 import type { Decision } from "../session/types.ts"
 import { withModel } from "../session/model.ts"
-import { loadProjectRules } from "./project-rules.ts"
+import { loadProjectRules, policyVersion } from "./project-rules.ts"
 
 export const runStop = () => runHook("stop", undefined, bind)
 
@@ -23,12 +24,11 @@ const bind: ProjectLoader = async (hook, rules, standalone) => {
   if (!followUp) discardPending(hook.session)
   const pending = followUp && session ? takeFollowUp(session) : undefined
   if (followUp && !pending?.length) return
-  const policies = await loadProjectRules()
+  const policies = (await loadProjectRules()).filter(p => !standalone || !(p.match || p.parents?.length))
   const nodes = projectNodes(policies, standalone)
   if (!nodes.length) return
   const versions = validate([...rules, ...nodes])
-  const versionOf = (policy: Policy, model: string) =>
-    hash(JSON.stringify([policy, model, versions.get(selectorId(policy.name))]))
+  const versionOf = (policy: Policy, model: string) => policyVersion(policy, model, versions)
   // A continuation may only reach previously reported, unchanged leaves.
   // Filter before asking any match questions, including the shared parent.
   const allowed = new Set(pending?.map(f => f.version))
@@ -41,17 +41,18 @@ const bind: ProjectLoader = async (hook, rules, standalone) => {
     versions: model => Object.fromEntries(eligible.map(p => [p.name, versionOf(p, model)])),
     select: async leaves => {
       const bindings = leaves.map(d => byName.get(d.project!)!)
-      return check(bindings, leaves, versionOf, session, pending)
+      return check(bindings, leaves, versionOf, standalone, session, pending)
     }
   }
 }
 
 async function check(policies: Policy[], leaves: Decision[], version: (policy: Policy, model: string) => string,
-  session?: string, pending?: Flag[]) {
+  standalone: boolean, session?: string, pending?: Flag[]) {
   const followUp = !!pending
   const versions = new Set(pending?.map(f => f.version))
   const decisions = new Map(leaves.map(d => [d.project, d]))
   const originals = new Map(pending?.map(f => [f.key, f]))
+  const proofs = new Map<Flag, {rule:string, text:string}>()
   const candidates: Candidate[] = []
   const passed: (Candidate & { rule: string })[] = []
 
@@ -88,7 +89,8 @@ async function check(policies: Policy[], leaves: Decision[], version: (policy: P
           const ref = reference(policy.name, location)
           locations.set(ref, (locations.get(ref) ?? 0) + 1)
           if (counts.get(key) === 1) {
-            const flag = { version, key, fingerprint: hash(items[i]!.text), reference: ref }
+            const flag: Flag = { version, key, fingerprint: hash(items[i]!.text), reference: ref, standalone }
+            if (!items[i]!.media?.length) proofs.set(flag, {rule:policy.name, text:items[i]!.text})
             flags.push(flag)
             if (candidates.length < 12 && f.path && f.lines) {
               candidates.push({ flag, item: items[i]!, reason: policy.criteria.true })
@@ -123,6 +125,12 @@ async function check(policies: Policy[], leaves: Decision[], version: (policy: P
       } else if (session) {
         const flags = results.flatMap(r => r.flags)
         stage(candidates.filter(c => flags.includes(c.flag)))
+        if (flags.length) withCache("create", db => {
+          for (const flag of flags) {
+            const proof = proofs.get(flag)
+            if (proof) flag.proof = hold(db, session + flag.key, proof, 30 * 60_000)
+          }
+        })
         token = begin(session, flags)
       }
     } catch {

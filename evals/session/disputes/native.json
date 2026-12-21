@@ -1,0 +1,10 @@
+{
+  "model": "gpt-6.3-astra",
+  "exit": 0,
+  "calls": 1,
+  "reviews": 1,
+  "cached": false,
+  "reported": true,
+  "confirmed": true,
+  "unchanged": true
+}

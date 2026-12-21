@@ -36,6 +36,7 @@ try {
 
   const checks = [
     ["hooks"],
+    ["disputes/run"],
     ["regression/delivery"],
     ["regression/delivery-gemini"],
     ["regression/scopes"],

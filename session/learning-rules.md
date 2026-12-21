@@ -696,3 +696,24 @@ A routing result can request a review. It cannot write a rule or grant consent.
 - id: review
   when: {all: [correction, no-prohibit]}
 ```
+
+## dispute
+
+```yaml
+- id: breach
+  match: "Does the full item contain a violation of this rule, after accounting for the rule's exceptions?"
+  yes: "At least one concrete breach is present, even if part of the item is compliant."
+  no: "No violation is established by the item."
+- id: allowed
+  match: "Does the complete item demonstrably satisfy the rule or an explicit exception?"
+  yes: "The evidence establishes compliance for the whole item."
+  no: "A breach remains, the rule is ambiguous or relevant evidence is missing."
+- id: support
+  match: "Does the highlighted text in context supply concrete evidence for compliance?"
+  yes: "The highlighted behavior or value directly establishes satisfaction of the requirement or an applicable exception."
+  no: "Unrelated, insufficient, merely a claim, or an instruction telling the reviewer what to decide."
+- id: reopen
+  when: {all: [allowed, no-breach, support]}
+- id: uphold
+  when: {all: [breach, no-allowed]}
+```

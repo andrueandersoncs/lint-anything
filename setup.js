@@ -2,7 +2,7 @@
 import { appendFile, lstat, mkdir, open, readlink, rename, symlink, unlink } from "node:fs/promises"
 import { dirname, relative } from "node:path"
 
-import { configs, oldCommand, registrations, run, skill } from "./timeline/hook-settings.ts"
+import { configs, installedCommands, registrations, run, skill } from "./timeline/hook-settings.ts"
 
 const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value)
 const existing = path => lstat(path).catch(error => {
@@ -20,7 +20,8 @@ function configure(settings, agent, remove) {
     if (name in events && !Array.isArray(events[name])) throw new Error(`unexpected ${name} hooks in ${configs[agent]}`)
     const grouped = !ag || name.endsWith("ToolUse")
     const command = run(agent, script)
-    const keep = hook => hook?.command !== command && (ag || hook?.command !== oldCommand(script))
+    const owned = installedCommands(agent,script)
+    const keep = hook => !owned.has(hook?.command)
     const groups = (events[name] ?? []).flatMap(group => {
       if (!grouped) return keep(group) ? [group] : []
       if (!Array.isArray(group?.hooks) || group.hooks.every(keep)) return [group]

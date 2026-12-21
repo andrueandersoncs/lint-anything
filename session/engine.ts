@@ -232,12 +232,8 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
   if (peers.length > 1) {
     // A proposed action can breach a rule without the rules contradicting
     // one another. Compare obligations before evaluating what the agent did.
-    const scores = await compatible(rules, peers, versions, ask, options.thresholds?.match) ??
-      await ask(stateOf(events.filter(e => e.kind === "prompt")) + "\nPotential guidance: " +
-        JSON.stringify(peers.map(r => [r.id, r.body])), peers.map(r => ({
-          instructions: `Compatible [${r.id}] Could the agent satisfy this guidance and the other instructions together? Different subjects are compatible.`,
-          criteria: { true: "Consistent with human intent and every peer.", false: "Contradicts any peer or the human." }
-        })))
+    const scores = await compatible(rules, peers, versions, ask, options.thresholds?.match,
+      () => stateOf(events.filter(e => e.kind === "prompt")))
     peers.forEach((r, i) => {
       const node = options.graph?.get(r.id)
       if (node) node.compatible = scores[i]

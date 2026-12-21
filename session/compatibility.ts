@@ -84,9 +84,16 @@ async function compare(ask: Ask, peers: Rule[], key: string) {
 // If *all* obligations can be met simultaneously, any subset can also be
 // met. Never compose unrelated pairwise approvals into a larger approval.
 export async function compatible(rules: Rule[], peers: Rule[], versions: Map<string,string>, ask: Reviewer,
-  threshold?: number) {
+  threshold?: number, legacyInput?: () => string) {
   const review = ask[policy]
-  if (!review) return
+  if (!review) {
+    if (!legacyInput) throw Error("Missing compatibility context")
+    return ask(legacyInput() + "\nPotential guidance: " +
+        JSON.stringify(peers.map(r => [r.id, r.body])), peers.map(r => ({
+          instructions: `Compatible [${r.id}] Could the agent satisfy this guidance and the other instructions together? Different subjects are compatible.`,
+          criteria: { true: "Consistent with human intent and every peer.", false: "Contradicts any peer or the human." }
+        })))
+  }
   const { model, reviews } = review
   const all = rules.filter(r => r.criteria)
   // A more specific, possibly negative review always takes priority.

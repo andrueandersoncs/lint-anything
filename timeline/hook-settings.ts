@@ -2,11 +2,19 @@
 
 export const skill = "node_modules/@andrueandersoncs/lint-anything/skills/lint-anything"
 export const configs = { codex: ".codex/hooks.json", claude: ".claude/settings.json", antigravity: ".agents/hooks.json" }
-export const oldCommand = (script: string) => `root=$(git rev-parse --show-toplevel) && cd "$root" && bun ${skill}/scripts/${script}.js`
+const scriptCommand = (script: string) => `root=$(git rev-parse --show-toplevel) && cd "$root" && bun ${skill}/scripts/${script}.js`
 // GUI processes may not inherit an interactive shell's PATH. Keep tracked
 // commands portable across checkouts, without recording anyone's home path.
 const paths = 'export PATH="${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims"'
-export const run = (agent: string, script: string) => `${paths}; ${oldCommand(script)} ${agent}`
+export const run = (agent: string, script: string) => `${paths}; ${scriptCommand(script)} ${agent}`
+
+// Only setup needs the pre-agent form, for upgrading or removing a
+// registration. Other handlers can invoke the same file with custom options.
+export function installedCommands(agent: string, script: string) {
+  const commands = new Set([run(agent,script)])
+  if (agent !== "antigravity") commands.add(scriptCommand(script))
+  return commands
+}
 
 export function registrations(agent: string) {
   const ag = agent === "antigravity"

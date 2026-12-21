@@ -17,7 +17,6 @@
  * `scorePolicy` measures a rule against labeled code (`loadLabels`: `.lint-anything/labels/<rule>.jsonl`),
  * with the metrics and bootstrap intervals the evals use; the skill's score script is built on it.
  */
-import { DecisionModel, DecisionModelError } from "./decision-model.ts"
 
 export {
   cacheMaxAgeMs,
@@ -48,14 +47,12 @@ export {
   workersAiTarget
 } from "./decision-model.ts"
 
-/** @deprecated Renamed `DecisionModel`: it asks whichever decision model is configured, Clef by default. */
-export const Clef = DecisionModel
-/** @deprecated Renamed `DecisionModel`. */
-export type Clef = DecisionModel
-/** @deprecated Renamed `DecisionModelError`. */
-export const ClefError = DecisionModelError
-/** @deprecated Renamed `DecisionModelError`. */
-export type ClefError = DecisionModelError
+export {
+  /** @deprecated Use DecisionModel. */
+  DecisionModel as Clef,
+  /** @deprecated Use DecisionModelError. */
+  DecisionModelError as ClefError
+} from "./decision-model.ts"
 export { type Item, parseItem } from "./item.ts"
 export {
   decide,

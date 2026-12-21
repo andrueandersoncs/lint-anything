@@ -15,11 +15,17 @@ const migrated = new Set(["bun-clients","bun-sqlite","bun-redis","bun-postgres",
 // These studies predate verdict scopes. Reuse the exact archived rule and
 // reject any difference beyond the independently tested scope declaration.
 export const originalClaims = () => Bun.file(import.meta.dir+"/contrast/claims-original.md").text()
-// Historical peer panels use their original graph. The latest lookup
+// Historical peer panels use their original graph. The latest diagnosis
 // migration checks all installed IDs, content and examples separately.
+export async function beforeDiagnosis(){
+  const original=(await import("../../conversion/commands/branches.json")).default.find(r=>r.id==="guide-zero")!
+  const graph=(await loadRules()).filter(r=>r.id!=="finding-diagnosis")
+  if(graph.length!==32)throw Error("Expected the original lookup graph")
+  return graph.map(rule=>rule.id===original.id?parseRule(original.id,original.markdown):rule)
+}
 export async function beforeLookup(){
   const added = new Set((await import("../../conversion/lookup/verified.json")).default.rules.map(r=>r.id))
-  const graph=(await loadRules()).filter(r=>!added.has(r.id))
+  const graph=(await beforeDiagnosis()).filter(r=>!added.has(r.id))
   if(graph.length!==31) throw Error("Expected the original report graph")
   return graph
 }

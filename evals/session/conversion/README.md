@@ -44,7 +44,7 @@ That pass checks the remaining 116 passages for interpretations of tool outcomes
 
 [Eight command and status practices](commands/README.md) now run in the project graph. The comparison includes native execution, multiple simultaneous rules, task changes and checks for learning regressions. The install command overlaps the earlier comparison.
 
-[Three report interpretation practices](findings/README.md) cover the meaning of the printed reason, the check count and the presentation of passing items. The narrower interpretation of line 36 passed verification. A [separate lookup practice](lookup/README.md) now maps the printed rule name to its Markdown file, preserving subdirectories.
+[Three report interpretation practices](findings/README.md) cover the meaning of the printed reason, the check count and the presentation of passing items. The narrower interpretation of line 36 passed verification. A [separate lookup practice](lookup/README.md) now maps the printed rule name to its Markdown file, preserving subdirectories. [Finding diagnosis](diagnosis/README.md) covers the second part of line 36. It asks for a comparison between the flagged item and the requirement in the rule file.
 
 **Retirement remains open.** The remaining practices need source review, explicit scope where headings are insufficient, fresh positive and negative examples, and paired native execution including multi-turn work. Retain both original files.
 

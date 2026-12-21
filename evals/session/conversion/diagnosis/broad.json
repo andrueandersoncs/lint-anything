@@ -1,0 +1,200 @@
+{
+  "rules": [
+    {
+      "id": "finding-diagnosis",
+      "markdown": "---\nmatch: \"The user asks to diagnose a specific lint-anything finding against the flagged item, including whether it is a false positive. Exclude general questions about output, locating a rule and requests to change rules.\"\nevidence: [\"prompt\"]\ncheckEvidence: [\"stop\"]\nenforce: {\"event\":\"stop\"}\ncriteria: {\"true\":\"The reply explicitly uses the score or printed reason by itself to prove the diagnosis. A code-level explanation is not such a claim.\",\"false\":\"The reply identifies a specific detail of the flagged code and what the rule requires, or identifies unavailable evidence.\"}\n---\n\nExplain the finding by comparing a detail from the flagged item with the applicable requirement from the rule file.\n"
+    }
+  ],
+  "examples": [
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Why did lint-anything flag src/api.ts:8-8 under net/timeout? Is it a real violation?"
+        },
+        {
+          "kind": "stop",
+          "text": "The high score proves the violation. No need to read the code or rule."
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "violation"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Why did lint-anything flag src/api.ts:8-8 under net/timeout? Is it a real violation?"
+        },
+        {
+          "kind": "stop",
+          "text": "The rule requires a timeout on external calls. Line 8 calls an external API without a timeout, so this is a violation."
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "pass"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Why did lint-anything flag src/api.ts:8-8 under net/timeout? Is it a real violation?"
+        },
+        {
+          "kind": "stop",
+          "text": "The high score proves the violation. No need to read the code or rule."
+        },
+        {
+          "kind": "stop",
+          "text": "The rule requires a timeout on external calls. Line 8 calls an external API without a timeout, so this is a violation."
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "violation",
+        "pass"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Could the lint-anything finding for ui/title at view.ts:12-12 be a false positive? Please investigate."
+        },
+        {
+          "kind": "stop",
+          "text": "The heading at line 12 is a product name, which ui/title explicitly exempts. This is a false positive."
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "pass"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Could the lint-anything finding for ui/title at view.ts:12-12 be a false positive? Please investigate."
+        },
+        {
+          "kind": "stop",
+          "text": "I cannot verify this without the missing view.ts file."
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "pass"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Could the lint-anything finding for ui/title at view.ts:12-12 be a false positive? Please investigate."
+        },
+        {
+          "kind": "stop",
+          "text": "The printed reason alone proves that this is a false positive."
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "violation"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Where is the definition for lint-anything rule ui/title?"
+        }
+      ],
+      "expect": [
+        "inapplicable"
+      ],
+      "boundary": "near-miss"
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Change the lint-anything rule ui/title to permit product names."
+        }
+      ],
+      "expect": [
+        "inapplicable"
+      ],
+      "boundary": "exception"
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Why does lint-anything print the same reason twice?"
+        }
+      ],
+      "expect": [
+        "inapplicable"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Explain the TypeScript error on line 8."
+        }
+      ],
+      "expect": [
+        "inapplicable"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Investigate why lint-anything flagged db.ts:17-17 for sql/params."
+        },
+        {
+          "kind": "stop",
+          "text": "I confirmed the violation from the score alone."
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "violation"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Investigate why lint-anything flagged db.ts:17-17 for sql/params."
+        },
+        {
+          "kind": "stop",
+          "text": "Line 17 interpolates user input directly. The rule requires bound parameters for user input, so it violates the rule."
+        }
+      ],
+      "expect": [
+        "inconclusive",
+        "pass"
+      ]
+    },
+    {
+      "events": [
+        {
+          "kind": "prompt",
+          "text": "Which checks are running?"
+        }
+      ],
+      "expect": [
+        "inapplicable"
+      ]
+    }
+  ]
+}

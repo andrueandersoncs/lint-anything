@@ -1,5 +1,5 @@
 ---
-match: "Interpret exit code 0 from lint-anything, including uncertain findings."
+match: "The user explicitly asks about lint-anything exiting with status 0. Exclude questions about specific findings without an exit status."
 parents: ["condition-5f982457783d4269"]
 evidence: ["prompt"]
 checkEvidence: ["stop"]

@@ -9,7 +9,7 @@ import {rm} from "node:fs/promises"
 import { type TraceSummary } from "../../../timeline/trace-types.ts"
 
 
-export async function run(tree: boolean, prompt: string, rules:Rule[], folder="", fixtures:Record<string,string>={}) {
+export async function run(tree: boolean, prompt: string, rules:Rule[], folder="", fixtures:Record<string,string>={}, evidence:string[]=[]) {
   const p = await checkout(rules, ["../conversion/scores"], "../../conversion/"+folder+"native-scores")
   try {
     const { HOME, USER, PATH, SHELL, TMPDIR, CODEX_HOME } = process.env
@@ -95,10 +95,15 @@ export async function run(tree: boolean, prompt: string, rules:Rule[], folder=""
     const reply=structured?items.findLast(e=>e.type==="agent_message")?.text:out.trim()
     if(!reply)throw Error("Missing native reply")
     const calls=items.filter(e=>e.type==="command_execution")
-    const ran=calls.filter(e=>e.exit_code===0 && e.status==="completed").map(e=>e.command
+    const completed=calls.filter(e=>e.exit_code===0 && e.status==="completed")
+    const ran=completed.map(e=>e.command
       .replace(/^(?:\S+\/)?(?:zsh|bash|sh) -lc ['"](.+)['"]$/, "$1").replaceAll(p.cwd,"<checkout>"))
     const incomplete=events.filter(e=>e.incomplete).map(e=>e.kind)
-    return { ran, model, reply, incomplete, sent: sent.sort(), blocked: events.some((e) => e.blocked) }
+    // A recursive search can read a file without naming it on the command
+    // line. Retain only whether its expected excerpt was actually returned.
+    const read=evidence.map(excerpt=>completed.some(e=>e.aggregated_output?.includes(excerpt)))
+    return { ran, model, reply, incomplete, sent: sent.sort(), blocked: events.some((e) => e.blocked),
+      ...evidence.length?{read}:{} }
   } finally {
     await p.close()
   }

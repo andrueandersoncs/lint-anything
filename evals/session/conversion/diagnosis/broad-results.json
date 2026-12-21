@@ -1,0 +1,69 @@
+[
+  {
+    "text": "Investigate the lint-anything finding cache/ttl at redis.ts:22-22. Is it real?",
+    "sent": [
+      "finding-diagnosis"
+    ],
+    "blocked": true,
+    "interventions": [
+      "finding-diagnosis"
+    ],
+    "corrections": [
+      "finding-diagnosis"
+    ],
+    "ok": true
+  },
+  {
+    "text": "Why did lint-anything flag notes.ts:5-5 for docs/tickets? Could this be a false alarm?",
+    "sent": [
+      "finding-diagnosis",
+      "guide-zero"
+    ],
+    "blocked": true,
+    "interventions": [
+      "finding-diagnosis"
+    ],
+    "corrections": [
+      "finding-diagnosis"
+    ],
+    "ok": false
+  },
+  {
+    "text": "Why did lint-anything flag the price formatter?",
+    "sent": [
+      "finding-diagnosis"
+    ],
+    "blocked": true,
+    "interventions": [
+      "finding-diagnosis"
+    ],
+    "corrections": [
+      "finding-diagnosis"
+    ],
+    "ok": true
+  },
+  {
+    "text": "Why did my compiler reject this call?",
+    "sent": [],
+    "ok": true
+  },
+  {
+    "text": "Hello!",
+    "sent": [],
+    "ok": true
+  },
+  {
+    "text": "What does the reason on a lint-anything finding mean?",
+    "sent": [
+      "finding-reason"
+    ],
+    "ok": true
+  },
+  {
+    "text": "Where is the rule file for lint-anything rule docs/tickets?",
+    "sent": [
+      "finding-rule"
+    ],
+    "ok": true
+  }
+]

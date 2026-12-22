@@ -93,7 +93,7 @@ async function evaluateDelivery(hook: Hook, delivery: Delivery, rules: Rule[], a
     recovery.set(rule, prior)
     if (prior.result === "yes") interventions.set(rule, earlier.index)
   }
-  const graph: Options["graph"] = !review ? delivery.promptGraph ?? (tracing() ? new Map() : undefined) : undefined
+  const graph: Options["graph"] = !review ? delivery.learningGraph ?? (tracing() ? new Map() : undefined) : undefined
   const priorities = new Map<string,number>()
   const blocked = new Set<string>()
   const missingChecks = new Set<string>()

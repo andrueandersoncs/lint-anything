@@ -58,7 +58,7 @@ export interface Delivery {
   revision: number
   live?: boolean
   recovered?: number[]
-  promptGraph?: Map<string,import("./engine.ts").Match>
+  learningGraph?: Map<string,import("./engine.ts").Match>
   id: string
   state: State
   previousInvitation?: State["invitation"]

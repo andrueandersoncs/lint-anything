@@ -4,6 +4,7 @@ import assert from "node:assert/strict"
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { pathToFileURL } from "node:url"
 import { operationSlice, projectEvents } from "../../../session/evidence.ts"
 import { inspectOperations } from "../../../session/recovery.ts"
 import { complete, normalize, observeHelper } from "../../../session/hosts.ts"
@@ -90,13 +91,32 @@ async function exchange(host: Host) {
   assert.equal(slice.at(-1)?.tool, ag ? "edit_file" : host === "codex" ? "apply_patch" : "Edit")
   assert(!JSON.stringify(slice).includes(privateValue))
   assert.equal(JSON.stringify(slice), JSON.stringify(projectEvents(state.events.slice(1))))
-  return slice
+  // A launch confirms neither success nor failure of the child's task.
+  // Exercise actual launch receipts, including Codex's transcript join.
+  const tool = ag ? "invoke_subagent" : host === "claude" ? "Agent" : "collaborationspawn_agent"
+  const id = crypto.randomUUID()
+  const child = crypto.randomUUID()
+  const launch = ag ? {toolCall:{name:tool,id,args:{}}} : {tool_name:tool,tool_use_id:id,tool_input:{}}
+  await deliver("PreToolUse", launch)
+  if (host === "codex") {
+    records.push({type:"item_completed",turn_id:"t",thread_id:session,
+      item:{type:"SubAgentActivity",id,agent_thread_id:child,kind:"started"}})
+    await Bun.write(transcript, records.map(payload=>JSON.stringify({type:"event_msg", payload})).join("\n"))
+  }
+  await deliver("PostToolUse", {...launch, ...ag ? {rootConversationId:session,stepIdx:1,
+    result:"Created the following subagent:\n" + JSON.stringify({conversationId:child,
+      workspaceUris:[pathToFileURL(process.cwd()).href]},null,2) + "\n"} :
+    {tool_response:host === "codex" ? privateValue : {status:"async_launched",agentId:child}}})
+  const dispatch = state.events.slice(-2)
+  assert.deepEqual(dispatch[1]!.signals,["agent-started"])
+  assert.equal(dispatch[1]!.success,undefined)
+  return {slice, dispatch}
 }
 
 try {
   for (const host of ["codex","claude","antigravity"] as const) {
-    const slice = await exchange(host)
-    assert.equal(JSON.stringify(slice), JSON.stringify(await exchange(host)))
+    const {slice, dispatch} = await exchange(host)
+    assert.equal(JSON.stringify(slice), JSON.stringify((await exchange(host)).slice))
     const request = slice[4]!, result = slice[5]!
     const other: Event[] = [
       {...request,call:"pending"},
@@ -140,7 +160,28 @@ try {
     assert.deepEqual(operationSlice([...agent,...recent],true), recent)
     agent[1]!.signals = ["agent-started"]
     assert(!operationSlice([...agent,...recent],true))
-    console.log(host, "linked failures, parallel results, successful helper, stable labels and privacy verified")
+    const failure = [slice[0]!,slice[3]!]
+    const success = [request,result]
+    async function observe(events:Event[], expected?:Event[]) {
+      const sample:State = {events:[{kind:"prompt",text:"Build this project."},...structuredClone(events)],
+        seen:[], active:[], learningPath:[]}
+      await inspectOperations(sample, async (input,questions) => {
+        assert(expected, "No model call with insufficient evidence")
+        assert.equal(input.slice(input.indexOf("\n")+1), JSON.stringify(projectEvents(expected)))
+        return questions.map(()=>1)
+      })
+      assert.equal(!!sample.events.at(-1)?.signals?.includes("practice-recovery"), !!expected)
+    }
+    const retry = [...failure,...success]
+    await observe([...slice.slice(6,8),...dispatch,...retry],retry)
+    await observe([...failure,...dispatch,...success])
+    await observe([...dispatch,...success])
+    await observe([dispatch[0]!,{...dispatch[1]!,signals:undefined},...retry])
+    await observe([...other.slice(1,3),...dispatch,...retry])
+    await observe([...dispatch,...other.slice(1,3),...retry])
+    await observe([other[0]!,...dispatch,...retry])
+    await observe([failure[0]!,...dispatch,failure[1]!,...success])
+    console.log(host, "linked failures, parallel results, delegation boundaries, successful helper, stable labels and privacy verified")
   }
 } finally {
   await rm(directory,{recursive:true,force:true})

@@ -21,6 +21,7 @@ const rule = node("ready","Report requested.","prompt",["report"],"Report the re
 const graph = [node("report","Prepare a report.","prompt",[],"",true),rule]
 const inputs: Event[][] = []
 const judge: Ask = async (state,qs) => qs.map(({instructions:q})=>{
+  if (q.startsWith("Do the completed operations")) return 1
   if (q.startsWith("Match ")) return Number(state.includes(q.startsWith("Match [close]") ? "cancel" : start.text!))
   if (/^(Violation|Compliance) /.test(q)) {
     const items: Event[] = JSON.parse(state.split("\n")[1]!)
@@ -173,5 +174,20 @@ try {
   await invoke("next","2","UserPromptSubmit",{prompt:add.text})
   await invoke("next","2","Stop",{last_assistant_message:done.text})
   assert.deepEqual(states(),["pass","unevaluated","unevaluated"])
+  // An earlier tool-only router can be the natural parent for a new
+  // practice even if it had no instruction or verdict of its own.
+  const routes: Rule[] = [
+    {...node("attempt","","request"),when:{tool:"Read"}},
+    {...node("failed","","result"),when:{success:false}},
+    {...node("unreached","","request"),when:{tool:"Write"}},
+    rules.find(r=>r.id==="la-recovery")!
+  ]
+  for (const r of routes) await Bun.write(p.path(".lint-anything/session/"+r.id+".md"),serialize(r))
+  await begin("recover")
+  let output = ""
+  for (const id of ["one","two"]) for (const stage of ["PreToolUse","PostToolUse"])
+    output = await invoke("recover","1",stage,{tool_name:"Read",tool_use_id:id,tool_input:{file_path:id},
+      tool_response:{success:id==="two"}})
+  assert(output.includes("Earlier matching nodes: ready, report, attempt, failed."))
 } finally { await p.close() }
 console.log({rules:rules.length, reached:reached.size, checks, sequences:cases.length*4, installed:true})

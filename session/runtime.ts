@@ -224,25 +224,26 @@ async function handle(hook: Hook, actions?: PromptActions, load?: ProjectLoader)
         await inspectOperations(current.state, ask, cache).catch(() => unavailable("recovery"))
         if (tracing()) eventFields({ event: { ...event }, prefix: current.state.events.map(e => ({ ...e })) })
       }
-      const promptGraph = prompt ? new Map<string,import("./engine.ts").Match>() : undefined
-      const result = await assess(hook, { ...current, recovered, promptGraph }, graph, compatible, model, cache, undefined,
+      const learningGraph = prompt || current.state.learningPath && event?.kind !== "stop" && !event?.signals?.length
+        ? new Map<string,import("./engine.ts").Match>() : undefined
+      const result = await assess(hook, { ...current, recovered, learningGraph }, graph, compatible, model, cache, undefined,
         project && (async leaves => { recordItems = await project.select(leaves).catch(failed) }))
       if (cache && cache.matches.size && cache.matches.size <= limit)
         current.state.matches = { format, model, scores: Object.fromEntries(cache.matches) }
-      return { ...result, model, graph:promptGraph }
+      return { ...result, model, graph:learningGraph }
     }, project ? 116_000 : 5000, undefined, deadline).catch(() => project ? failed() : unavailable("assessment")) : undefined,
     offers, resumeTask
   ])
   if (prompt && lesson?.invitation) current.state.invitation = lesson.invitation
   if (prompt && observe && rules && session?.graph && !lesson?.restricted && !resumeTaskOffer &&
       process.env.LINT_ANYTHING_EXPERIENCE !== "off" && rules.some(r=>listens(r.when))) {
-    current.state.learningPath = rules.filter(r=>session.graph?.get(r.id)?.applicable).map(r=>r.id)
+    current.state.learningPath = []
   }
-  // Retain only the established case IDs before the invitation. Later
-  // authoring must not compare the practice with its own invitation.
-  if (!prompt && current.state.learningPath && session && !event?.signals?.length) {
+  // Capture routers and instructions from the same traversal. Neither the
+  // later invitation nor the agent's report can establish the earlier path.
+  if (current.state.learningPath && session?.graph && rules) {
     const path = new Set(current.state.learningPath)
-    for (const decision of session.decisions) if (decision.applicable && !decision.project) path.add(decision.id)
+    for (const rule of rules) if (session.graph.get(rule.id)?.applicable) path.add(rule.id)
     current.state.learningPath = [...path]
   }
   const saved = delivery && commit(delivery, session?.observations)

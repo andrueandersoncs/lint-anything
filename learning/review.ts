@@ -5,6 +5,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { Effect, Schema } from "effect"
 import { DecisionModel } from "../src/decision-model.ts"
+import type { Item } from "../src/item.ts"
 import { decide, defaultThreshold, judge, select } from "../src/lint.ts"
 import { parsePolicy, type Policy } from "../src/policy.ts"
 import { PendingReviews, withCompatibility } from "../session/compatibility.ts"
@@ -15,7 +16,7 @@ import { loadProjectRules } from "./project-rules.ts"
 import { hasSavedMatches, matchesFile, matchExamples, replayMatches, reviewEvidence, savedMatches } from "./project-review.ts"
 import { checkFeedbackScope, corroborate } from "./maintenance.ts"
 import { candidateFile, inactive, readCandidate, saveCandidate, supportingFeedback } from "./catalog.ts"
-import { readCases, validateCases, targets, type ReplayCase } from "./examples.ts"
+import { readCases, validateCases, targetLabel, targets, type ReplayCase } from "./examples.ts"
 import { reviewInputs } from "./dispute.ts"
 import { closeDisputes } from "../timeline/activity.ts"
 import { rememberReview } from "../timeline/feedback.ts"
@@ -53,7 +54,8 @@ async function proposedGraph(policy: Policy, merge: readonly string[], scoped: b
 function combine(suites: ReplayCase[][]) {
   const all: ReplayCase[] = []
   for (const example of suites.flat()) {
-    const existing = all.find((c) => c.path === example.path && c.line === example.line && c.source === example.source)
+    const existing = all.find((c) => c.path === example.path && c.line === example.line &&
+      c.item === example.item && c.source === example.source)
     if (existing) {
       if (existing.expect !== example.expect) throw new Error("Conflicting labels for " + example.path)
       continue
@@ -66,17 +68,34 @@ function combine(suites: ReplayCase[][]) {
 }
 
 function suite([before, after, ...cases]: ReplayCase[]) {
-  const revision = (c: ReplayCase) => ({ source: c.source, line: c.line })
+  const revision = (c: ReplayCase) => ({ source: c.source, line: c.line, item: c.item })
   return JSON.stringify({ path: before!.path, before: revision(before!), after: revision(after!), cases }, null, 2) + "\n"
 }
 
-async function verdict(policy: Policy, example: ReplayCase, directory: string) {
-  const items = await targets(policy, join(directory, crypto.randomUUID()), example)
+async function verdict(policy: Policy, items: readonly Item[]) {
   if (!items.length) return ["missed"]
   const answers = await Effect.runPromise(
     judge(policy, items).pipe(Effect.provide(DecisionModel.layer(".lint-anything/cache")))
   )
   return decide(policy, items, answers, defaultThreshold).map((f) => f.verdict)
+}
+
+// A repaired rule applies to the entire selection. Keep other text
+// verdicts stable, including breaches beside a confirmed false alarm.
+async function verifyRefinement(prior: Policy, policy: Policy, items: readonly Item[], examples: readonly Item[]) {
+  const text = items.filter(item => !item.media?.length)
+  const disputed = new Set(examples)
+  const preserved = text.length - disputed.size
+  const original = preserved ? await verdict(prior, text) : []
+  const proposed = await verdict(policy, text)
+  for (const [i, item] of text.entries()) {
+    if (disputed.has(item)) {
+      if (proposed[i] !== "pass") throw Error("The original selected input still fails")
+    } else if (proposed[i] !== original[i]) {
+      throw Error("Changed the verdict of an undisputed text item")
+    }
+  }
+  return preserved
 }
 
 async function review() {
@@ -178,11 +197,15 @@ async function review() {
     if (dev.filter((c) => c.expect === "violation").length < 2 || dev.filter((c) => c.expect === "pass").length < 3) {
       throw new Error("Include another violation and two allowed boundary cases before final review")
     }
+    const unreproduced = new Set<Item>()
     if (disputed) {
       for (const item of disputed.examples) {
         const {path,lines} = item
-        const passes = dev.filter(c=>c.expect==="pass" && path===c.path && lines && c.line>=lines[0] && c.line<=lines[1])
-        if (!path || !passes.length) throw Error("Include each disputed location as a passing development example")
+        const passes = dev.filter(c=>c.expect==="pass" && (!path || path===c.path) &&
+          (path && lines ? c.line !== undefined && c.line>=lines[0] && c.line<=lines[1] : c.item===item.id))
+        if (!passes.length) throw Error("Include each disputed location as a passing development example")
+        if (!path || !lines) unreproduced.add(item)
+        if (!path) continue
         const source = await Bun.file(path).text()
         if (!passes.some(c=>c.source===source)) throw Error("Use the exact unchanged file as the disputed pass")
         originals.set(path,source)
@@ -219,9 +242,14 @@ async function review() {
     async function check(cases: ReplayCase[]) {
       let failed = false
       for (const c of cases) {
-        const row = [c.name, c.path + ":" + c.line, c.expect]
-        for (const original of previous) row.push((await verdict(original, c, directory)).join(", "))
-        const results = await verdict(policy, c, directory)
+        const row = [c.name, targetLabel(c), c.expect]
+        const replay = (rule: Policy) => targets(rule, join(directory, crypto.randomUUID()), c)
+        for (const original of previous) row.push((await verdict(original, await replay(original))).join(", "))
+        const items = await replay(policy)
+        if (c.item && c.expect === "pass") {
+          for (const item of unreproduced) if (Bun.deepEquals(items[0], item)) unreproduced.delete(item)
+        }
+        const results = await verdict(policy, items)
         const ok = c.expect === "violation" ? results.includes("violation") : results.every((v) => v === "pass")
         if (!ok) failed = true
         row.push(results.join(", ") + (ok ? "" : " (failed)"))
@@ -231,23 +259,21 @@ async function review() {
       if (failed) throw new Error("Missing selector coverage or incorrect verdict")
     }
     await check(dev)
+    if (unreproduced.size) throw Error("Reproduce the exact disputed text item in development replay")
+    // A regression on current inputs rejects the draft before spending
+    // the fresh pair. Recheck the snapshot under the publish lock below.
+    if (disputed && prior) {
+      const preserved = await verifyRefinement(prior, policy, disputed.items, disputed.examples)
+      report.push("", "Rechecked the unchanged disputed input · pass")
+      if (preserved) report.push("Unchanged verdicts on other text items · " + preserved)
+    }
     const fresh = validateCases(JSON.parse(await draftText("final.json")),draft+"/final.json")
     if (fresh.length !== 2 || fresh.some((c) => dev.some((d) => d.source === c.source))) {
       throw new Error("Reserve a distinct final violation and pass")
     }
     const final = fresh.map((c) => ({ ...c, name: "final " + c.name }))
     await check(final)
-    const actual = await Effect.runPromise(select(policy))
-    if (!actual.length) throw new Error("Draft selects no real items")
-    if (disputed && prior) {
-      const selected = actual.filter(item=>disputed.examples.some(example=>Bun.deepEquals(example,item)))
-      if (disputed.examples.some(item=>!selected.some(actual=>Bun.deepEquals(item,actual))))
-        throw Error("The draft lost a disputed item")
-      const answers = await Effect.runPromise(judge(policy,selected).pipe(Effect.provide(DecisionModel.layer(".lint-anything/cache"))))
-      if (!decide(policy,selected,answers,defaultThreshold).every(f=>f.verdict==="pass"))
-        throw Error("The original selected input still fails")
-      report.push("", "Rechecked the unchanged disputed input · pass")
-    }
+    if (!disputed && !(await Effect.runPromise(select(policy))).length) throw new Error("Draft selects no real items")
     writes.set(examples(name), suite(combine([dev, final])))
     writes.set(rule(name), source)
     for (const id of merge) {
@@ -263,7 +289,7 @@ async function review() {
       }
       if (disputed && prior) {
         const current = await reviewInputs(prior)
-        if (current?.id !== disputed.id)
+        if (current?.id !== disputed.id || !Bun.deepEquals(current.items,disputed.items))
           throw Error("Review changed during verification")
       }
       for (const [path, content] of writes) {

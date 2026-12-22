@@ -11,8 +11,12 @@ const p=await project("codex",undefined,async(state,qs)=>{
   }
   if(state.startsWith("Original")||state.startsWith("Revised")) {
     scores++
-    return qs.map(q=>state.startsWith("Original")||q.instructions.includes("forbidden")||
-      (state.includes("including aliases")&&q.instructions.includes("blocked alias")) ? .99 : .01)
+    return qs.map(q=>{
+      if(q.instructions==="preserved pass")return state.includes("add alarm") ? .99 : .01
+      if(q.instructions==="preserved breach")return state.includes("drop breach") ? .01 : .99
+      return state.startsWith("Original")||q.instructions.includes("forbidden")||
+        (state.includes("including aliases")&&q.instructions.includes("blocked alias")) ? .99 : .01
+    })
   }
   return qs.map(()=>.01)
 })
@@ -106,4 +110,63 @@ try{
   await prompt("no-work",request)
   expect(resumed===calls,"unnecessary requests")
   console.log("Verified trigger, recovery, suppression, failed reviews, queue completion and fresh enforcement",{scores,resumed})
+
+  // Two disputed IDs in the same file, with and without a selector path.
+  // The live selection also contains both an unrelated pass and a real breach.
+  const data=(...rows:object[])=>JSON.stringify(rows)+"\n"
+  const allowed={id:"whole",path,text:"permitted destination"}
+  const summary={id:"summary",text:"computed destination"}
+  const mixed=data(allowed,summary,{id:"other",text:"preserved pass"},{id:"violation",text:"preserved breach"})
+  await write(path,mixed)
+  await write(active,policy+"Check item IDs.\n")
+  await Bun.file(p.path(examples)).delete()
+  await write(".lint-anything/lib/items.ts",'for (const row of await Bun.file("write.ts").json()) console.log(JSON.stringify(row))')
+  const receipt=JSON.parse(await stop("items")).reason.match(/"check":"([^"]+)"/)[1]
+  for(const {id:location,text:quote} of [allowed,summary])
+    await p.run(script("confirm"),{check:receipt,dispute:{rule:name,location,quote}})
+  const message=await p.run(script("tool","codex"),{session_id:"items",hook_event_name:"PostToolUse",
+    tool_name:"Bash",tool_use_id:"submit",tool_input:{command:"bun confirm.js"},tool_response:{exit_code:0}})
+  expect(message.includes("exact ID"),"missing item guidance")
+  const batch=await lookup()
+  expect(batch.refinement && batch.locations.length===2,"missing current item disputes")
+  const fixture=(text:string)=>({item:allowed.id,source:data({...allowed,text})})
+  const suite={
+    path,before:fixture("forbidden item"),after:{item:allowed.id,source:mixed},
+    cases:[
+      {path,name:"computed",item:summary.id,source:mixed,expect:"pass"},
+      {path,name:"bad",...fixture("forbidden other"),expect:"violation"},
+      {path,name:"ok",...fixture("approved other"),expect:"pass"}
+    ]
+  }
+  await write(draft+"final.json",JSON.stringify({path,before:fixture("forbidden final"),after:fixture("approved final")}))
+  const updated=revised+"Check item IDs.\n"
+  async function refuse(change:object,why:string,variant=updated){
+    await write(draft+"policy.md",variant)
+    await write(draft+"examples.json",JSON.stringify({...suite,...change}))
+    const error=await review(batch.refinement).then(()=>"",error=>String(error))
+    expect(error.includes(why),"expected "+why+" got "+error)
+    expect((await lookup()).refinement===batch.refinement,"lost item reviews")
+    expect(await Bun.file(p.path(active)).text()===policy+"Check item IDs.\n","unsound draft published")
+  }
+  await refuse({after:{...suite.after,line:1}},"exactly one target")
+  await refuse({after:{...suite.after,source:data(allowed)}},"exact unchanged file")
+  const fake=(source:string)=>({cases:[{...suite.cases[0],source},...suite.cases.slice(1)]})
+  await refuse(fake(data(summary,summary)),"Missing selector coverage")
+  await refuse(fake(data({...summary,text:"fabricated"})),"exact disputed text")
+  await refuse({},"undisputed text item",updated+"drop breach")
+  await refuse({},"undisputed text item",updated+"add alarm")
+  await write(draft+"policy.md",updated)
+  const itemReport=(await review(batch.refinement)).split("\n").at(-1)!
+  expect((await Bun.file(p.path(itemReport)).text()).includes("Unchanged verdicts on other text items · 2"),"missing mixed verification")
+  expect(!(await lookup()).refinement,"item reviews still open")
+  const retained=await p.run(script("replay",active,examples))
+  expect(retained.includes("Caught 3/3")&&retained.includes("Passed 4/4"),"saved item replay")
+  expect((await stop("unresolved")).includes("block"),"unrelated breach cleared")
+  const scan=Bun.spawn([process.execPath,"node_modules/.bin/lint-anything"],{
+    cwd:p.cwd,env:p.env,stdout:"pipe",stderr:"pipe",timeout:30000})
+  const [status,out,err]=await Promise.all([scan.exited,scan.stdout.text(),scan.stderr.text()])
+  expect(status===1&&(out+err).includes("4 checks: 1 violation, 0 review, 0 inconclusive, 3 pass"),"wrong real scan "+out+err)
+  await write(path,data(allowed,summary,{id:"other",text:"preserved pass"}))
+  expect(!await stop("repaired"),"item false alarm remains")
+  console.log("Verified item IDs, pathless and whole-file disputes, ambiguity, mixed verdicts and saved replay")
 }finally{await p.close()}

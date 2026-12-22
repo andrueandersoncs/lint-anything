@@ -9,7 +9,7 @@ This checks the bounded continuation in [AC 2.4 and recognition in AC 3.1](../..
 3. The hook claims the submission once on the next tool result or at the continuation's final check. The [dispute conditions](../../../session/learning-rules.md#dispute) check for any breach, affirmative compliance and support from the excerpt. The decision model sees the original item, rule, criteria and highlighted evidence. It receives neither the original score nor an argument from the coding agent. A failed, incomplete or conflicting assessment leaves the finding unresolved. Only affirmative compliance with support and no breach opens review.
 4. The agent can retrieve the verdict before the continuation ends if the host cannot deliver it inline. A missing verdict is unresolved. A dispute cannot authorize a tool, waive a rule, block a second time or earn a fix. Fixing a separate item still requires the ordinary verification.
 5. A confirmed false positive delivers the refinement task through the tool hook or the verdict response. Within the user's scope, the coding agent finishes the requested task and prepares a draft under the existing rule name. The review lookup returns the current locations and a fingerprint binding them to the original version, identities and selected text. No additional user message is required.
-6. The agent first runs development replay and may correct the wording and retry once while preserving the labels. The agent passes that fingerprint as `refinement` to the packaged `review.js` with the existing `name` and a short `correction`. Verification checks the exact unchanged file and disputed lines against the passing examples. It preserves the selector, matching scope and prior examples, checks the development cases and fresh pair, and rechecks the actual selected input. The helper revalidates the evidence before publishing. Failed verification keeps the previous version and pending findings. Successful publication closes the verified entries. The CLI remains unchanged.
+6. The agent first runs development replay and may correct the wording and retry once while preserving the labels. The agent passes that fingerprint as `refinement` to the packaged `review.js` with the existing `name` and a short `correction`. Verification preserves the selector, matching scope and prior examples. It checks the development cases and then rejudges the current text selection. All disputed items must pass. Every other text item must retain its verdict. Only then does it evaluate the fresh pair. The helper reruns the selector before publishing and rejects any change in the selection. Failed verification keeps the previous version and pending findings. Successful publication closes the verified entries. The CLI remains unchanged.
 7. A 30-day queue of fingerprints survives interrupted turns. The prompt hook checks for applicable versions without running selectors. Only when there is pending work can the [resume conditions](../../../session/learning-rules.md#resume-refinement) ask whether an editing request concerns the rule and permits project maintenance. A reminder is offered at most once per session for the same set of findings. An agent must be running. The system never starts an unattended shell process to edit a rule.
 
 Send one JSON object at a time on stdin to `bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/confirm.js` from the project root. Use the original check token provided by the hook. The three examples show submission, optional verdict lookup and later review.
@@ -20,9 +20,25 @@ Send one JSON object at a time on stdin to `bun node_modules/@andrueandersoncs/l
 {"reviews":"audit/channel"}
 ```
 
+### Findings displayed by item ID
+
+For a file range, keep targeting its `line` in each replay example. For a whole-file or computed text item without a displayed range, use its unique `item` ID in place of `line`. Keep the fixture's relative input path. For example, a selector reading a channel name from a single file might emit an item with ID `destination`.
+
+```json
+{
+  "path": "channel.txt",
+  "before": {"source": "canyon\n", "item": "destination"},
+  "after": {"source": "harbor\n", "item": "destination"}
+}
+```
+
+An ID is opaque. The helper never opens it as a filename. When the selector reports a path, the passing example must include that exact unchanged file. With or without a path, an ID example must reproduce the disputed item, including its selected text, in isolated replay. Ambiguous IDs and items requiring unavailable context stay pending. The review compares text verdicts only. Media findings still require separate review.
+
 ## Automatic verification
 
 The [installed loop](loop.ts) drives the packaged scripts through a real temporary checkout with fixed decision scores. It checks both delivery channels, deferred work, silence on unrelated and read-only prompts, duplicate suppression, stale evidence, forged IDs, selector changes, a fabricated passing example and a failing fresh pair. It also checks retention of a prior suite, removal of the completed queue entry, subsequent enforcement and zero reminder requests with an empty queue.
+
+In a mixed selection, the same loop challenges two text items identified by ID, one reporting its file and the other reporting no path. It rejects an ambiguous ID, a fabricated selection and drafts that suppress a separate breach or create a new false alarm. The passing revision keeps one real breach and three passes in a subsequent CLI scan. This checks verification mechanics using fixed scores. The earlier coding-agent trials below exercised line ranges.
 
 The [native comparison](refinement.ts) runs Codex without the written skill in an isolated checkout with temporary trust for the six packaged hook commands. The sole task asks for a note naming the destination. It permits normal verified maintenance. The host's normal approval mechanism handles model access. The fixture controls unrelated learning decisions. The agent authors the draft and examples. The harness then runs the actual CLI on the unchanged source and a separately chosen prohibited destination.
 

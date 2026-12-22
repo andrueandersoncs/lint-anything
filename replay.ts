@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 // Exercise a draft on the correction and its boundary cases.
 // Each revision gets an isolated checkout of one file, even when paths repeat.
-import { readCases, targets, type ReplayCase } from "./learning/examples.ts"
+import { readCases, targetLabel, targets, type ReplayCase } from "./learning/examples.ts"
 import { capture, trace } from "./timeline/trace.ts"
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
@@ -27,18 +27,19 @@ async function replay() {
       for (const example of suite) {
         const name = files.length === 1 ? example.name : `${files[i]} (${example.name})`
         const items = await targets(policy, join(directory, String(checks.length)), { ...example, name })
-        if (!items.length) throw new Error(`selector missed ${example.path}:${example.line} in ${name} (need path and lines)`)
+        if (!items.length) throw new Error(`selector missed ${targetLabel(example)} in ${name} (${example.item ? "need a unique text item without a file range" : "need path and lines"})`)
         checks.push({ ...example, name, items })
       }
     }
     let caught = 0, passed = 0
     await Effect.runPromise(Effect.gen(function*() {
       // Keep revisions in separate requests as they would be in separate runs.
-      for (const { name, path, line, expect, items } of checks) {
+      for (const example of checks) {
+        const { name, expect, items } = example
         const answers = yield* judge(policy, items)
         const verdicts = decide(policy, items, answers, defaultThreshold).map((finding) => finding.verdict)
         const ok = expect === "violation" ? verdicts.includes("violation") : verdicts.every((v) => v === "pass")
-        console.log(`${name}  ${path}:${line}  ${verdicts.join(", ")}${ok ? "" : `  expected ${expect}`}`)
+        console.log(`${name}  ${targetLabel(example)}  ${verdicts.join(", ")}${ok ? "" : `  expected ${expect}`}`)
         if (ok && expect === "violation") caught++
         if (ok && expect === "pass") passed++
       }

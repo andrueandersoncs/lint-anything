@@ -7,7 +7,11 @@ import type { Policy } from "../src/policy.ts"
 
 export type ReplayCase = typeof Case.Type
 
-const Revision = Schema.Struct({ source: Schema.NonEmptyString, line: Schema.Int })
+const Revision = Schema.Struct({
+  source: Schema.NonEmptyString,
+  line: Schema.optional(Schema.Int),
+  item: Schema.optional(Schema.NonEmptyString)
+})
 const Case = Schema.Struct({
   ...Revision.fields,
   name: Schema.NonEmptyString,
@@ -39,7 +43,7 @@ export function validateCases(value: unknown, file: string): Array<typeof Case.T
     ...cases
   ]
   const names = new Set<string>()
-  for (const { name, path, line, source } of all) {
+  for (const { name, path, line, item, source } of all) {
     if (names.has(name)) throw new Error(`${file}: duplicate case name ${name}`)
     names.add(name)
     if (
@@ -53,11 +57,17 @@ export function validateCases(value: unknown, file: string): Array<typeof Case.T
     ) {
       throw new Error(`${file} (${name}): use a project-relative source file path`)
     }
-    if (line < 1 || line > source.trimEnd().split("\n").length) {
+    if ((line === undefined) === (item === undefined))
+      throw new Error(`${file} (${name}): provide exactly one target line or item ID`)
+    if (line !== undefined && (line < 1 || line > source.trimEnd().split("\n").length)) {
       throw new Error(`${file} (${name}): line ${line} is outside ${path}`)
     }
   }
   return all
+}
+
+export function targetLabel({ path, line, item }: ReplayCase) {
+  return item === undefined ? path + ":" + line : path + " item " + JSON.stringify(item)
 }
 
 export const targets = async (policy: Policy, cwd: string, example: typeof Case.Type) => {
@@ -71,8 +81,18 @@ export const targets = async (policy: Policy, cwd: string, example: typeof Case.
     await symlink(resolve(".lint-anything/lib"), join(cwd, ".lint-anything/lib"), "dir")
   }
   const items = await Effect.runPromise(select(policy, cwd))
+  // An item ID can locate a whole-file or pathless text selection. It is
+  // opaque data, never a filename. Preserve line coverage for ranged items.
+  if (example.item !== undefined) {
+    const same = items.filter(item => item.id === example.item)
+    const only = same[0]
+    if (same.length !== 1 || !only || only.media?.length ||
+        (only.path && (only.lines || resolve(cwd,only.path) !== location))) return []
+    return same
+  }
   return items.filter(
     ({ path, lines }) =>
-      path !== undefined && resolve(cwd, path) === location && lines !== undefined && lines[0] <= line && line <= lines[1]
+      path !== undefined && resolve(cwd, path) === location && lines !== undefined &&
+      line !== undefined && lines[0] <= line && line <= lines[1]
   )
 }

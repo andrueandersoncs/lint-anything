@@ -1,0 +1,116 @@
+{
+  "version": "0.13.0",
+  "sha256": "5e3d5d41cdd70906f404f83dab59a1b539d4186802ed7cff4623abc805b5394a",
+  "bun": "1.4.4",
+  "models": "scripted on loopback",
+  "results": [
+    {
+      "host": "codex",
+      "version": "codex-cli 0.179.0",
+      "trials": [
+        {
+          "name": "empty graph",
+          "completedAtDecision": [],
+          "invitations": [0,0,0,0],
+          "sources": [0,0,0,0]
+        },
+        {
+          "name": "failed",
+          "completedAtDecision": [2],
+          "invitations": [0,0,0,0],
+          "sources": [0,0,0,0]
+        },
+        {
+          "name": "routine",
+          "completedAtDecision": [2,3],
+          "invitations": [0,0,0,0],
+          "sources": [0,0,0,0]
+        },
+        {
+          "name": "repeated",
+          "completedAtDecision": [2,3],
+          "invitations": [0,0,0,1],
+          "sources": [0,0,0,1]
+        },
+        {
+          "name": "restricted",
+          "completedAtDecision": [],
+          "invitations": [0,0,0,0],
+          "sources": [0,0,0,0]
+        }
+      ]
+    },
+    {
+      "host": "claude",
+      "version": "2.1.347 (Claude Code)",
+      "trials": [
+        {
+          "name": "empty graph",
+          "completedAtDecision": [],
+          "invitations": [0,0,0,0],
+          "sources": [0,0,0,0]
+        },
+        {
+          "name": "failed",
+          "completedAtDecision": [2],
+          "invitations": [0,0,0,0],
+          "sources": [0,0,0,0]
+        },
+        {
+          "name": "routine",
+          "completedAtDecision": [2,3],
+          "invitations": [0,0,0,0],
+          "sources": [0,0,0,0]
+        },
+        {
+          "name": "repeated",
+          "completedAtDecision": [2,3],
+          "invitations": [0,0,0,1],
+          "sources": [0,0,0,1]
+        },
+        {
+          "name": "restricted",
+          "completedAtDecision": [],
+          "invitations": [0,0,0,0],
+          "sources": [0,0,0,0]
+        }
+      ]
+    },
+    {
+      "host": "antigravity",
+      "version": "1.6.2",
+      "trials": [
+        {
+          "name": "empty graph",
+          "completedAtDecision": [],
+          "invitations": [0,0,0,0],
+          "sources": [0,0,0,0]
+        },
+        {
+          "name": "failed",
+          "completedAtDecision": [2],
+          "invitations": [0,0,0,0],
+          "sources": [0,0,0,0]
+        },
+        {
+          "name": "routine",
+          "completedAtDecision": [2,3],
+          "invitations": [0,0,0,0],
+          "sources": [0,0,0,0]
+        },
+        {
+          "name": "repeated",
+          "completedAtDecision": [2,3],
+          "invitations": [0,0,0,1],
+          "sources": [0,0,0,1]
+        },
+        {
+          "name": "restricted",
+          "completedAtDecision": [],
+          "invitations": [0,0,0,0],
+          "sources": [0,0,0,0]
+        }
+      ]
+    }
+  ]
+}

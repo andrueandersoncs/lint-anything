@@ -1,5 +1,6 @@
 import { withTrace } from "../src/trace-scope.ts"
-import { assess } from "./assessment.ts"
+import { assess, type Review } from "./assessment.ts"
+import type { Context } from "./context.ts"
 import { matches } from "./engine.ts"
 import { fingerprint, type Trace } from "./learning-store.ts"
 import type { Ask } from "./model.ts"
@@ -43,7 +44,7 @@ type Reuse = {
 // Each repeat has no provider capability. Each continuation starts with
 // the cache from its own parent prefix, never from a sibling's final state.
 async function observe(ledger: Ledger, rules: Rule[], ask: Ask,
-  { key, parent, state, followUp }: { key: string; parent: string | undefined; state: State; followUp: boolean }, mode: "graph" | "criteria" = "graph", reuse?: Reuse) {
+  { key, parent, state, followUp }: { key: string; parent: string | undefined; state: State; followUp: boolean }, mode: Review = "graph", reuse?: Reuse) {
   const cached = ledger.get(key)
   if (cached) {
     state.active = structuredClone(cached.active)
@@ -252,17 +253,19 @@ export async function reviewDraft(before: Rule[], after: Rule[], suites: Suites,
 }
 
 // A correct verdict alone can reward a rule that first speaks after the
-// mistake. Require a prior disclosure in each uninterrupted applicable run.
+// mistake. A nonmatching continuation can retain the same opportunity,
+// while a new turn can match the same rule without inheriting its advice.
 export function timely(ledger: Ledger, id: string, traces: readonly Trace[]) {
   for (const trace of traces) {
-    let delivered = false
+    let delivered = new Set<string>()
     for (const prefix of prefixes(trace)) {
       const row = ledger.get(prefix.key)!
-      if (prefix.expected === "inapplicable") delivered = false
-      if ((prefix.expected === "pass" || prefix.expected === "violation") && !delivered)
+      const active = row.active.filter(op => op.id === id)
+      if ((prefix.expected === "pass" || prefix.expected === "violation") &&
+          !active.some(op => delivered.has(op.key)))
         throw new Mismatch("No guidance before the required verdict",
           { ...failures(), timing: 1 })
-      if (row.sent.has(id)) delivered = true
+      delivered = new Set(active.filter(op => op.disclosed).map(op => op.key))
     }
   }
 }
@@ -299,6 +302,10 @@ export async function optimize(before: Rule[], graph: Rule[], draft: Rule, suite
     guards?: readonly (Guard | null)[]
   }, options: { timely?: boolean; separateMatch?: boolean } = {}) {
   const cases = suites.get(draft.id)!
+  // A relational criterion needs the binding established by the match
+  // axis. Keep the first exact candidate's positions, never infer the
+  // subject from the last prompt or an intervening unrelated result.
+  const bindings = new Map<string, number | undefined>()
   const choose = async (axis: "match" | "criteria", candidates: Rule[], suffix = "") => {
     const exact: { candidate: Rule; index: string }[] = []
     for (const [i, candidate] of candidates.entries()) {
@@ -307,7 +314,6 @@ export async function optimize(before: Rule[], graph: Rule[], draft: Rule, suite
       validate(rules)
       const seen = new Map<string, string>()
       const ledger: Ledger = new Map()
-      const isolated = [{ ...candidate, parents: undefined, conflicts: undefined }]
       const score: Counts = { expected: 0, predicted: 0, correct: 0, errors: 0, pruned: 0 }
       for (const trace of cases) for (const prefix of prefixes(trace)) {
         const { key, events, expected, state } = prefix
@@ -318,7 +324,9 @@ export async function optimize(before: Rule[], graph: Rule[], draft: Rule, suite
         let truth: boolean, predicted: boolean
         if (axis === "match") {
           if (repeated) continue
-          const matched = await matches(rules, events, ask)
+          const context: Context = {model:"replay"}
+          const matched = await matches(rules, events, ask, {context})
+          if (candidate.context?.compare && !exact.length) bindings.set(key,context.bindings?.get(draft.id))
           const decision = matched.get(draft.id)
           const pruned = decision !== true && candidate.parents?.length && candidate.parents.every(id => matched.get(id) === false)
           if (applicable && pruned) score.pruned++
@@ -334,7 +342,7 @@ export async function optimize(before: Rule[], graph: Rule[], draft: Rule, suite
             state.active = []
             continue
           }
-          const row = await observe(ledger, isolated, ask, prefix, "criteria")
+          const row = await observe(ledger, rules, ask, prefix, {criteria:draft.id, binding:bindings.get(key)})
           if (repeated || events.at(-1)?.kind === "prompt") continue
           const decision = row.decisions.get(draft.id)
           if (decision?.verdict !== expected) {

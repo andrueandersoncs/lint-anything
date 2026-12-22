@@ -78,7 +78,7 @@ const prompt: PromptActions = {
       await verifyFile(context,state,initial,turn.ask,!!lesson?.guidance).catch(()=>unavailable("artifact"))
     if (!result) return {lesson}
     trace("learning", {family:"artifact",action:result.action,rule:result.candidate,probabilities:result.probabilities})
-    if (result.action==="skip") return {lesson,observe:turn.observe && !lesson?.guidance}
+    if (result.action==="skip") return {lesson,observe:turn.observe && (!lesson?.guidance || lesson.observe === true)}
     return {lesson,artifact:{
       signal:"artifact-"+result.action,
       instruction:()=>instruction(result,session,context.prompt,transcript)

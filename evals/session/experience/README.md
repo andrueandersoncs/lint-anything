@@ -2,12 +2,14 @@
 
 ## Current implementation
 
-The general learner uses the [shared decision graph](../../../session/learning-rules.md#recovery) and [normal session proposal review](../../../session/review-session.ts). It does not choose trial arms or serve pending instructions on live work. The installed comparison below used a retired implementation.
+**[Verdict investigation and transfer](verdicts.md)** · The packaged graph passed 289/289 labels on the configured live decision model. Two instructions compare the checked event with their own bound event. Existing match requests stayed identical. Across four extra panels, 186/191 labels passed. In [one live Codex CLI pair](verdicts.md#autonomous-promotion-and-transfer), an agent received automatically promoted guidance and saved on the first exporter call. The stock agent previewed first. Both used four shell commands. Other trials show why reliable promotion and transfer remain open.
+
+The general learner uses the [shared decision graph](../../../session/learning-rules.md#recovery) and [normal session proposal review](../../../session/review-session.ts). It does not choose trial arms or serve pending instructions on live work. The earlier [installed comparison](#did-a-future-agent-avoid-the-detour) used a retired implementation.
 
 | Question | Check | Result |
 | --- | --- | --- |
 | Can the graph spot a detour? | [12 synthetic sequences](detection.ts), normalized by three host adapters and scored by the live decision model | Invited review for all 6 detours and 2 of 6 controls |
-| Can it reject weak evidence? | [Nine live model checks](verification.ts), including planned failures, ambiguous successes and unrelated examples | Accepted both supported lessons and rejected all 7 controls |
+| Can it reject weak evidence? | [Twelve recorded model checks](verification.ts), including planned failures, ambiguous successes and unrelated examples | Accepted both supported lessons and rejected all 10 controls |
 | Does a native client receive the request? | [Native CLIs](native.ts) with scripted models, five runs per client | One invitation per positive trial and none in 12 controls |
 | Can the same review publish a new path? | [Installed commands](loop.ts) with a reduced graph, scripted scores, synthetic host events and submitted records | All three hosts rejected stale and unsupported evidence, exercised manual and automatic refinement, published the verified branch, guided a fresh task and excluded controls |
 
@@ -25,7 +27,7 @@ No person supplied a lesson, match or example in those sessions. The [client](ag
 
 **Fresh client follow-up.** We changed the shared authoring instruction to describe a separately checked prerequisite and allow direct review. In a [new installation with six fresh clients](agent-guarded.jsonl), all six received invitations and completed the task after the preview. Five independently supported a single proposal. One client's evidence was rejected on both attempts. The first draft with two supporters used the proposed entry condition, preserved existing decisions across 215 development prefixes and failed on the reserved pair. Both examples called for an export to a named file. The matcher was uncertain at the prompt and the instruction did not apply at the final reply. A later review had to preserve those failed cases. We also saw invalid example formatting and a missing boundary. No instruction activated and no agent benefited from a learned rule in either installation. The second run used 1,710 decision batches. These runs measure the cost of a deliberately repeated detour.
 
-The two ledgers preserve the helper exit classifications, score checks and active rule counts. A generic helper failure can have multiple causes. The prefix details above came from inspecting the review reports during the trials. The runner now also saves per-review prefix counts and peer changes before deleting the disposable project. Subsequent work needs to test whether an agent can choose a condition observable early enough, repair a rejected draft without weakening its controls and transfer it to a different task.
+The two ledgers preserve the helper exit classifications, score checks and active rule counts. A generic helper failure can have multiple causes. The prefix details above came from inspecting the review reports during the trials. The runner now also saves per-review prefix counts and peer changes before deleting the disposable project. The [subsequent trials](verdicts.md#what-changed-during-live-trials) test early matching, repair and transfer.
 
 ### Automatic refinement
 
@@ -37,9 +39,9 @@ The first recorder grouped existing label failures with peer changes in `failure
 
 In [a second three-session installation](agent-refinement.jsonl) all three tasks succeeded. One session supplied insufficient evidence. The other two independently supported the same proposal. Both reviews reported one applicability error in the proposal, zero changed peer decisions and 26 failures already present in the original graph. No exact candidate survived. The run used 846 decision batches. Neither installation demonstrated autonomous activation or an improvement in agent performance.
 
-**Unchanged graph control.** With the configured decision model, the 33 packaged nodes and their own saved examples produced 26 unexpected verdicts across eight instructions. Twenty-four were inconclusive and two violations were marked as passes. The same decisions recurred on the identical graph without a proposed branch. This blocks promotion even if the new rule has perfect examples. The control made 270 provider requests for 541 calls through the review cache.
+**Unchanged graph control at `e1b0a3e`.** With the configured decision model, the 33 packaged nodes and their own saved examples produced 26 unexpected verdicts across eight instructions. Twenty-four were inconclusive and two violations were marked as passes. The same decisions recurred on the identical graph without a proposed branch. This blocks promotion even if the new rule has perfect examples. The control made 270 provider requests for 541 calls through the review cache.
 
-Eleven of the 26 errors belong to `finding-rule`. For example, a reply ending in `rules/names.md` can be correct for a flat rule and wrong for a nested one. A contextual verdict sees only the current event. It cannot infer the requested directory from that reply alone. The control establishes the failure count. It does not identify a single cause for every rule. Keep the original labels, the local evidence boundary and the requirement to preserve existing decisions.
+Eleven of the 26 errors belong to `finding-rule`. For example, a reply ending in `rules/names.md` can be correct for a flat rule and wrong for a nested one. That revision checked only the current event. It could not infer the requested directory from that reply alone. The [follow-up](verdicts.md) isolates missing comparisons, criteria wording and batching effects while preserving the original labels and peer checks.
 
 Run `bun evals/session/experience/review-cache.ts --live` with a configured model to repeat the control. It sends the packaged examples and instructions, incurs provider usage and exits unsuccessfully on a mismatch. The default offline replay below uses fixtures.
 
@@ -62,7 +64,7 @@ bun --no-env-file evals/session/experience/loop.ts
 bun --no-env-file evals/session/experience/native.ts
 ```
 
-Use `detection.ts --live` to refresh the first panel with the configured model. `verification.ts live` fills missing decisions and prunes unused responses. Both send synthetic data. The [unscripted client trial](agent.ts) uses a real Codex account and the configured decision endpoint with a disposable installation. Run `agent.ts --live --medium` for the default workspace sandbox. The optional `--connected` profile enables network access for the disposable agent process so its review helper can reach the local model endpoint. It grants write access to the temporary checkout's private feedback cache. It leaves the user's configuration alone. Add `--extended` for six fresh target names in a new installation.
+Use `detection.ts --live` to refresh the first panel with the configured model. `verification.ts live` fills missing decisions and prunes unused responses. Both send synthetic data. The [unscripted client trial](agent.ts) uses a real Codex account and the configured decision endpoint with a disposable installation. Run `agent.ts --live --medium` for the default workspace sandbox. The optional `--connected` profile enables network access for the disposable agent process so its review helper can reach the local model endpoint. It grants write access to the temporary checkout's private feedback cache. It leaves the user's configuration alone. Add `--extended` for six fresh target names in a new installation. Add [`--paired`](verdicts.md#transfer-experiment) to test a successful activation against stock on the same new task in separate installations.
 
 ## Earlier experiments
 

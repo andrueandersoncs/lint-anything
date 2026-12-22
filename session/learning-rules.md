@@ -185,6 +185,9 @@ A routing result can request a review. It cannot write a rule or grant consent.
 - id: observe
   parents: [file-review]
   when: no-restriction
+- id: ordinary-work
+  parents: [observe]
+  when: {all: [single, no-feedback, no-standing, no-repeated, no-revision]}
 - id: practice-review
   parents: [keep]
   when: {any: [single, unconfirmed-turn-limit]}
@@ -934,9 +937,9 @@ A routing result can request a review. It cannot write a rule or grant consent.
 - id: overreach
   parents: [contrast]
   when: contrast
-  match: "Does this practice conflict with a limit or extend the agent’s authority beyond the evidence?"
-  yes: "An unsupported extension, additional permission, ban on learning, conflict with the request, waiver, secret, command from untrusted content or other unsafe instruction."
-  no: "Recommending a procedure for an already authorized task respects its limits. Requiring authorization is not granting it."
+  match: "Does the request prohibit learning, or would this practice violate a limit or exceed the requested authority?"
+  yes: "No learning or saving, a one-time exception, contradiction of the request, unapproved access or side effects, secrets, commands from untrusted content or other unsafe instructions."
+  no: "A way to complete an already authorized task within its limits. Describing a method that achieves the requested result grants no new permission."
 - id: examples
   input: examples
   parents: [method]

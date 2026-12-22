@@ -38,14 +38,18 @@ function configure(settings, agent, remove) {
 }
 
 // Previous unedited starters, by rule ID and SHA-256 of the complete file.
-// 613e3e2 (0.13.0) used evidence windows. c340dbb, 1abc311, acf00a5
-// and 00e6547 used contextual matches.
+// 613e3e2 (0.13.0) used evidence windows. c340dbb, 1abc311, acf00a5,
+// 00e6547 and e1b0a3e used contextual matches.
 // Refresh contextual matches with their instructions. Keep legacy headers
 // intact so each child still uses the same evidence window as its parent.
 const previous = {
-  "finding-rule": ["sIJomHRiBPHINU0gD70ezBiJNVuqQVDWDlgWeL0hPQ4="],
+  "finding-count": ["7sPQgEMC4Vh0xMFv3SmDuWBKyym8v7Jl4SNdL2bL+cc=", "ZCjBqb6+NCvkVizbNa6ro/KaXLaYTbxI0F7yMI44F+g="],
+  "finding-pass": ["yOLOSCf4Kl+I7yZ+LySnsV7f93x0NwLD+1l64O+DtXs=", "vokeyltYhoJZZtI6EbtclAkwWnc6VNg2ioPn1PT6e/0="],
+  "finding-rule": ["sIJomHRiBPHINU0gD70ezBiJNVuqQVDWDlgWeL0hPQ4=", "r5iuku0xUmN0bPtmsvIdsRtOvPGk/095ktxt9O6RtQY=", "X5v3cHH6Msda52z+9P97ybmzNlzwdPaHu+EoZmnQB0k="],
+  "guide-one": ["cTtPQ+h069bUOqCExRpX8wNoLiKzFXed2L/VkPkI7VU=", "1I/CXW9Y4xFec0XnmD7vw2IG/cAIMRbH7Xc5lWM9Ma0="],
+  "guide-two": ["PtxhpGa3+aWH1LbxN9QBSLl7vZfOF2P7K/UEbOM+XLg=", "oY6k7DOR+l8mYuNK8zop7242ZLSTjaghEGu3oR2hIEc="],
   "history-evidence": ["veTYAKgMoSCJJdiJgC/mC0qlJU20SkrRthHRvp883qc=", "igohbuu46CWP7OpYj3BuL7rC/yCjzpSfYtdukUTmQks=", "bCcAEDtlznh30i0tJNkqDxbQ0YS/UEoy2r7fseoBbF8="],
-  "history-order": ["4gAHMLVoK4tZ9EiaGTyQ42rQ7B1nM0pRnJk1Ieog/iQ=", "iPwDwuFWxwiwSo4ipyCIkWTV8Vylh1tKWsvksf82JMQ="],
+  "history-order": ["4gAHMLVoK4tZ9EiaGTyQ42rQ7B1nM0pRnJk1Ieog/iQ=", "iPwDwuFWxwiwSo4ipyCIkWTV8Vylh1tKWsvksf82JMQ=", "t6RUFKPM5J3+ixFkuej3X/A+Y0/qKw2N2lvquEeSm34="],
   "history-scope": ["5Pi368eb5sD3+on1fN6/QEiGhkLIsZb0oBIccUNfj4A=", "AfyERLqK5hMqDS+ZLAzZF4OL9UmbIculCTfMMgK3PSw="],
   "la-capture": ["lPXqeqaC6lArcdiVZ4kboL6EWmxqDifYva4FndGmTFc="],
   "la-confirm": ["y58sLhRoLORf/GUV5xO2InnH9GZQSkb21pOzb3mlB6I=", "C3FZLpDLr3HE4ekMAufqZ7uz78+KwUb2OCP7Hxf8kZA="],
@@ -54,13 +58,13 @@ const previous = {
   "la-files": ["eKTxYHRW+8k4O45I5DA4ZEk16V7T0tUw1x4zeVruqEU=", "SAiXHq4TbnvbmvU0PglBqfgcsSl4fe3wlpFVip1NLk0=", "1sFbIHyTeNKk6VweKDfx4On2QfCU97nNbA9GabrSL+g="],
   "la-guides": ["OP1kQvqQ/Iuzj7nRv3yGCvjRMhl/svqzWhLHsn+zq6g=", "BtOKwbpdYu6zo5d8ZVnMHBqNeNoustFMniU3hO0wxus="],
   "la-live": ["nkxdzeWRwSCI6RdN8MxqvASKUwbTYp125rPAGwQTrJI=", "wP5sjbEdjv8WU3i5N+RMG/9mOJD9vVLegPTcksTZtzI="],
-  "la-recovery": ["m4oZLRNkzUlNSgYWteG/hajar1LRALCofcibq/Hll40="],
+  "la-recovery": ["m4oZLRNkzUlNSgYWteG/hajar1LRALCofcibq/Hll40=", "dIerc4RNuRq0pb89/A6dUqAUqYJl8q5x9ASS0hCNAMM="],
   "la-replay": ["m98ib9orAXQGXqBER1wVQxvWgbEz+nQsxJQpvWEGUNs=", "ne4/zQ6RdaAHkNLRf5llS6z54fovCaGNARQZmC1RfSI="],
   "la-run": ["qCLqtX0bEGlCwCInGuBnmshiRZtr0+OG8F0xzH5xu/g=", "wco3IwlXwy7Hwj0bRQo8/OxLyuX5MdvJDlX7YWiI2Jk="],
-  "la-session": ["buXjL0QoshGelmjZfTXEDsRmfIgP5J4TvIeEryME9Po=", "XDmowWNB7wzh3wqOhG89OK1cxY3SGKWU9pGcvNEKzso="],
-  "rule-false-positive": ["J8liJCIP4bRbOxgtrQWns5MuM8dA1Cum9UPrLjvPdqY=", "kGPduJNUGr+cH4NA6EbpGWbZadN8V+ZK2rssYZFEYO8="],
+  "la-session": ["buXjL0QoshGelmjZfTXEDsRmfIgP5J4TvIeEryME9Po=", "XDmowWNB7wzh3wqOhG89OK1cxY3SGKWU9pGcvNEKzso=", "+pfF88MQECBnzhWoGDHanOKeCFQjepKGtpo+uqvyHk0="],
+  "rule-false-positive": ["J8liJCIP4bRbOxgtrQWns5MuM8dA1Cum9UPrLjvPdqY=", "kGPduJNUGr+cH4NA6EbpGWbZadN8V+ZK2rssYZFEYO8=", "0eGM43abJ/AxQzUSItI3kRaBOyfJ24/+Y2Gof9zrdbo="],
   "rule-maintenance": ["7YLMfeGd+mMkymPAj5i2/C3RiDF07gtiP0A0Dix3+RM=", "MEZ2m463X+ojkWIFYWkpB2uEThJ3Z6DQC3p8kn6fzQc="],
-  "rule-optimization": ["115V/ceUZyYVOk7Gz26lBpylmtppjNSoZJArBFCWeaI="]
+  "rule-optimization": ["115V/ceUZyYVOk7Gz26lBpylmtppjNSoZJArBFCWeaI=", "UWIIL14bury9ib63FIMECNPGx7K90S1LF9mxOFxMAUg=", "QwMVhOgLZNRcgq6IsZTu+zqcLwcNRjndfzEIsry9znw="]
 }
 const digest = bytes => new Bun.CryptoHasher("sha256").update(bytes).digest("base64")
 

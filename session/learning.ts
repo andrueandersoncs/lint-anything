@@ -85,7 +85,7 @@ async function separatePractice(passages: Passage[], ask: Ask, product: boolean,
   return "none"
 }
 
-export type Subject = { id: string; principle: string; match?: string; prior?: Event[]; annotations?: Event["annotations"]; active?: boolean; closed?: boolean; supported?: boolean }
+export type Subject = { id: string; principle: string; match?: string; prior?: Event[]; annotations?: Event["annotations"]; active?: boolean; closed?: boolean; supported?: boolean; recovery?: boolean }
 
 export async function subjects(rules: Rule[], session?: string): Promise<Subject[]> {
   const drafts = await proposals()
@@ -93,7 +93,8 @@ export async function subjects(rules: Rule[], session?: string): Promise<Subject
   return [
     ...Array.from(drafts, ([id, p]) => ({
       id, principle: p.principle, match:session ? proposalScope(p) : undefined, closed: p.status !== "pending" || p.expires <= today(),
-      supported: p.evidence.some(e => e.session === session)
+      supported: p.evidence.some(e => e.session === session),
+      recovery: !p.direct && !!p.evidence.length && p.evidence.every(e => e.recovery)
     })),
     ...rules.filter(r => r.criteria).map(r => ({ id: r.id, principle: r.body, active: true, match: session ? practiceScopeOf(r,graph) : r.match }))
   ]
@@ -369,7 +370,13 @@ async function offer(result: Classification, session: string, choices: Subject[]
   })
   if (!receipt) return
   const review = reviews.join(" ")
-  if (!receipt.source) return {signal:"practice-revise" as const,guidance:review}
+  if (!receipt.source) {
+    // A source-free review of a pending recovery does not supply another
+    // observation. The work itself can still produce independent evidence.
+    const observe = result.has("ordinary-work") && !clarifyActor && !disputed.length &&
+      related.every(({subject,result}) => result === "refinement" && subject.recovery && !subject.supported)
+    return {signal:"practice-revise" as const,guidance:review,...observe && {observe:true}}
+  }
   const hint = corroboration.length ? " Check for independent support using the existing ID and exact principle of " + corroboration.join(", ") + "." : ""
   return {signal:"practice-invited" as const,guidance:"Session practices: After the work, use bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/review-session.js with JSON on stdin " +
     `to extract and record distinct methods with session ${session} and source ${receipt.source}. ` +
@@ -396,6 +403,7 @@ async function disputedFinding(result: Classification, rules: Rule[], ask: Ask,
 }
 
 export type Lesson = {
+  observe?: boolean
   invitation?: Slot | "miss"
   guidance?: string
   restricted?: boolean

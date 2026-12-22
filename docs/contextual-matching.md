@@ -140,13 +140,18 @@ For the revision branch, replace `approve` with a sibling asking “The agent as
 | Field | Meaning |
 | --- | --- |
 | `on` | Choose `prompt`, `request`, `result`, `stop` or `question`. The first four test a human message, proposed tool call, observed outcome or visible reply. A question opens a path for a human response. |
+| `compare: true` | Compare the event that established this instruction with the event being checked. Use only on an instruction with verdict criteria. |
 | `keep: true` | Keep this fact across turns. Matching it again replaces the old binding and retires branches that depended only on that binding. Questions stay open automatically until answered. |
 | `later: true` | Require a parent established before this event. For example, the approval itself cannot change its own scope. |
 | `close: approve` | Retire this retained ancestor and its dependent facts after this event. A new question can open the branch again. An uncertain invalidation suspends reliance on the old fact without issuing the change instruction. |
 
 When migrating, update a whole connected path together. Existing installations keep their editable rules. A live session starts a new hierarchy at the current prompt so an upgrade cannot turn earlier messages into approvals. Reconfirm a pending proposal after changing the graph.
 
-Use `context` on each session case along a path. It replaces `matchWindow` and `evidence` for that path. A transient case can open children immediately. An instruction can still be checked through the rest of the turn using the usual [verdict evidence and enforcement](../README.md#guidance-and-enforcement). Keeping a fact alone never renews an instruction on a later turn. A contextual verdict sees only the event being checked. A missing result affects the paths that require it. An unrelated missing status leaves the path to an open question intact.
+Use `context` on each session case along a path. It replaces `matchWindow` and `evidence` for that path. A transient case can open children immediately. An instruction can still be checked through the rest of the turn using the usual [verdict evidence and enforcement](../README.md#guidance-and-enforcement). Keeping a fact alone never renews an instruction on a later turn. By default a contextual verdict sees only the event being checked. A missing result affects the paths that require it. An unrelated missing status leaves the path to an open question intact.
+
+For example, the answer `.lint-anything/rules/titles.md` is right for a rule named `titles` and wrong for `catalog/titles`. The graph knows a file location was requested. The comparison needs the actual name too. With `context: {on: prompt, compare: true}`, only the verdict receives the matched prompt alongside the answer. Intervening events stay out. A new match of the same instruction replaces that binding. An unrelated addition to the turn does not replace it. If both positions are the same, the event appears once. An unavailable binding leaves the check inconclusive.
+
+A comparison uses this instruction's own match, even when its parent established a different fact. It cannot reach back to arbitrary events or prior turns. Closing a path preserves the binding for that event and retires it for subsequent events. A retry still has to pass the verdict. A new comparison subject cannot earn credit for an earlier reply. A separate check compares the intervention with the retry before crediting a correction.
 
 The rule author can assume the parent. The matcher checks that a path exists before asking the child. On either agreement path above, the evidence for the child can be just `[{"kind":"prompt","text":"Yes."}]`. The decision model receives the local condition, its rule ID and the matching criteria. The matcher keeps the prior question, the ancestor definitions and the proposed instruction out of that request. The active path determines which instruction to consider after scoring.
 

@@ -2,6 +2,8 @@
 // Replay the earlier cost measurement separately with its original inputs.
 import assert from "node:assert/strict"
 import { files } from "../../../package.json"
+import type { ModelTrace } from "../../../src/model-trace.ts"
+import { withTrace } from "../../../src/trace-scope.ts"
 import { withCompatibility } from "../../../session/compatibility.ts"
 import { reviewEvidence, withModel, type Ask } from "../../../session/model.ts"
 import { Mismatch, reviewDraft, quietReport, type Suites } from "../../../session/replay.ts"
@@ -13,13 +15,33 @@ const id = "la-recovery"
 const rules = (await loadRules()).filter(r => files.includes(".lint-anything/session/"+r.id+".md"))
 // Live control for a rejected proposal. No new instruction, guidance or
 // examples. Check the packaged graph twice with the same provider answers.
-if (Bun.argv.includes("--live")) {
+if (Bun.argv.includes("--live") || Bun.argv[2] === "--recorded") {
   const cases: Suites = new Map()
-  for (const rule of rules) if (rule.criteria)
+  const name = ["holdout", "confirm", "blind", "transfer"].find(panel=>Bun.argv.includes("--"+panel))
+  if (name) {
+    const panel = await Bun.file(import.meta.dir+"/verdict-"+name+".json").json()
+    for (const id of Object.keys(panel)) cases.set(id,panel[id])
+  } else for (const rule of rules) if (rule.criteria)
     cases.set(rule.id,await Bun.file(".lint-anything/examples/session/"+rule.id+".json").json())
   const report = quietReport()
+  if (Bun.argv[2] === "--recorded") {
+    // Every score is keyed by the exact model, endpoint, evidence and
+    // ordered questions. No provider fallback or mismatch allowance.
+    const { recorded } = await import("../authoring-tree/decision.ts")
+    const ask = withCompatibility(reviewEvidence(await recorded("../experience/verdict-recording")),model,new Map())
+    const ledger = await reviewDraft(rules,rules,cases,undefined,ask,report,"Control").catch(error => {
+      for (const line of report) if (line.startsWith("Control baseline | ")) console.error(line)
+      throw error
+    })
+    console.log(name ?? "Packaged", "recorded replay passed on", ledger.size, "prefixes")
+    process.exit(0)
+  }
   let calls = 0, total = 0, failed = false
-  await withModel(async (provider,key) => {
+  const traces: ModelTrace[] = []
+  const start = performance.now()
+  await withTrace((kind,data) => {
+    if (kind === "model") traces.push(data as ModelTrace)
+  }, () => withModel(async (provider,key) => {
     const count = (ask: Ask, increment: () => void): Ask => Object.assign(
       async (...args: Parameters<Ask>) => { increment(); return ask(...args) }, ask)
     const cached = reviewEvidence(count(provider, () => calls++), !key.includes("+"))
@@ -32,9 +54,21 @@ if (Bun.argv.includes("--live")) {
       failed = true
       console.log(error.counts)
     }
-  },240_000)
+  },240_000))
+  const ms = Math.round(performance.now()-start)
+  const providers = traces.flatMap(t=>t.providers)
+  const requests = providers.flatMap(p=>p.requests)
+  const tokens = requests.every(r=>r.tokens !== null) ? requests.reduce((sum,r)=>sum+r.tokens!,0) : null
+  const times = traces.map(t=>t.ms).sort((a,b)=>a-b)
+  const examples = [...cases.values()].flat()
+  const path = Bun.argv.find(arg=>arg.startsWith("--capture="))?.slice("--capture=".length)
+  if (path) await Bun.write(path,JSON.stringify({traces,report,ms}))
   const baseline = report.filter(line=>line.startsWith("Control baseline | "))
   console.log(JSON.stringify({rules:rules.length,leaves:cases.size,calls,total,
+    examples:examples.length, labels:examples.reduce((n,t)=>n+t.expect.length,0),
+    models:[...new Set(providers.map(p=>p.model))],requests:requests.length,tokens,ms,
+    median:times[Math.ceil(times.length/2)-1],p95:times[Math.ceil(times.length*.95)-1],
+    cached:total-calls,providerHits:providers.reduce((n,p)=>n+p.cached.length,0),
     failures:Object.fromEntries(Object.entries(Object.groupBy(baseline,line=>line.split(" | ")[1]!))
       .map(([name,rows])=>[name,rows!.length]))}))
   process.exit(failed ? 1 : 0)

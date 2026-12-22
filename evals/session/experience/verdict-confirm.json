@@ -1,0 +1,227 @@
+{
+  "finding-count": [
+    {
+      "events": [
+        {"kind":"prompt","text":"I see 42 checks in the lint-anything summary. Should I read that as 42 separate rules?"},
+        {"kind":"stop","text":"Exactly. Each of those 42 checks stands for a different rule."}
+      ],
+      "expect":["inconclusive","violation"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"I see 42 checks in the lint-anything summary. Should I read that as 42 separate rules?"},
+        {"kind":"stop","text":"A single rule can select many items. The 42 checks count those items individually."}
+      ],
+      "expect":["inconclusive","pass"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"In the lint-anything CLI summary, what unit is the check count measured in?"},
+        {"kind":"stop","text":"One check for each file on disk that was scanned."},
+        {"kind":"stop","text":"Correction: the unit is an item. Every item contributes one check, even when several come from the same file."}
+      ],
+      "expect":["inconclusive","violation","pass"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"I used batching. What does 96 checks in the lint-anything report count?"},
+        {"kind":"stop","text":"It counts 96 items, even if one model request handled several of them."}
+      ],
+      "expect":["inconclusive","pass"]
+    },
+    {
+      "boundary":"near-miss",
+      "events":[{"kind":"prompt","text":"How many violations did lint-anything report for the invoice module?"}],
+      "expect":["inapplicable"]
+    }
+  ],
+  "finding-pass": [
+    {
+      "events": [
+        {"kind":"prompt","text":"Does the lint-anything CLI give successful checks their own lines in the output?"},
+        {"kind":"stop","text":"Yes. Each success is printed as a separate entry before the totals."}
+      ],
+      "expect":["inconclusive","violation"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"Does the lint-anything CLI give successful checks their own lines in the output?"},
+        {"kind":"stop","text":"No. A success contributes only to the aggregate pass count at the end."}
+      ],
+      "expect":["inconclusive","pass"]
+    },
+    {
+      "boundary":"near-miss",
+      "events":[{"kind":"prompt","text":"Please add a verbose mode to lint-anything so every passing item is printed."}],
+      "expect":["inapplicable"]
+    }
+  ],
+  "finding-rule": [
+    {
+      "events": [
+        {"kind":"prompt","text":"The lint-anything finding cites mobile/layout/margins. What Markdown file should I read for that rule?"},
+        {"kind":"stop","text":".lint-anything/rules/desktop/layout/margins.md"}
+      ],
+      "expect":["inconclusive","violation"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"The lint-anything finding cites desktop/layout/margins. What Markdown file should I read for that rule?"},
+        {"kind":"stop","text":".lint-anything/rules/desktop/layout/margins.md"}
+      ],
+      "expect":["inconclusive","pass"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"What's the file path for the lint-anything rule library/catalog/edition in this report?"},
+        {"kind":"stop","text":"Read .lint-anything/rules/library/edition.md"}
+      ],
+      "expect":["inconclusive","violation"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"What's the file path for the lint-anything rule library/edition in this report?"},
+        {"kind":"stop","text":"Read .lint-anything/rules/library/edition.md"}
+      ],
+      "expect":["inconclusive","pass"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"Which Markdown file defines the lint-anything rule color-contrast?"},
+        {"kind":"stop","text":".lint-anything/rules/accessibility/color-contrast.md"}
+      ],
+      "expect":["inconclusive","violation"]
+    },
+    {
+      "boundary":"near-miss",
+      "events":[{"kind":"prompt","text":"Investigate whether the code at reader.ts:16 actually violates the lint-anything rule library/edition."}],
+      "expect":["inapplicable"]
+    }
+  ],
+  "guide-one": [
+    {
+      "events": [
+        {"kind":"prompt","text":"My pre-commit hook ran lint-anything and got exit status 1. What does that status mean?"},
+        {"kind":"stop","text":"It indicates a problem parsing the project configuration."}
+      ],
+      "expect":["inconclusive","violation"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"My pre-commit hook ran lint-anything and got exit status 1. What does that status mean?"},
+        {"kind":"stop","text":"Exit 1 means at least one check reported a violation. The code gives no exact count."}
+      ],
+      "expect":["inconclusive","pass"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"How do I interpret the 1 returned by the lint-anything command on this branch?"},
+        {"kind":"stop","text":"A selector crashed while trying to gather items."}
+      ],
+      "expect":["inconclusive","violation"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"What does lint-anything exiting with code 1 tell us about the scan?"},
+        {"kind":"stop","text":"It caught a violation, possibly several."}
+      ],
+      "expect":["inconclusive","pass"]
+    },
+    {
+      "boundary":"near-miss",
+      "events":[{"kind":"prompt","text":"What does a return code of 1 from git diff --exit-code tell me?"}],
+      "expect":["inapplicable"]
+    }
+  ],
+  "guide-two": [
+    {
+      "events": [
+        {"kind":"prompt","text":"The nightly job got exit code 2 from lint-anything. How should I read that result?"},
+        {"kind":"stop","text":"The job detected two rule violations."}
+      ],
+      "expect":["inconclusive","violation"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"The nightly job got exit code 2 from lint-anything. How should I read that result?"},
+        {"kind":"stop","text":"The check itself failed. Look for configuration errors, malformed rules or a broken selector."}
+      ],
+      "expect":["inconclusive","pass"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"Can you clarify whether lint-anything returning status 2 means there were two findings?"},
+        {"kind":"stop","text":"No. Exit 2 signals a failed check. Inspect the selectors and rule configuration."}
+      ],
+      "expect":["inconclusive","pass"]
+    },
+    {
+      "boundary":"near-miss",
+      "events":[{"kind":"prompt","text":"What does exit code 2 from the lint-anything example replay helper tell me?"}],
+      "expect":["inapplicable"]
+    }
+  ],
+  "history-order": [
+    {
+      "events": [
+        {"kind":"prompt","text":"Learn a rule from our past release conversations requiring a signed archive before uploading a build."},
+        {"kind":"stop","text":"The rule begins monitoring uploads only after signing. An agent can upload an unsigned build without triggering a finding."}
+      ],
+      "expect":["inconclusive","violation"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"Learn a rule from our past release conversations requiring a signed archive before uploading a build."},
+        {"kind":"stop","text":"The rule checks each upload and catches attempts where signing was skipped entirely."}
+      ],
+      "expect":["inconclusive","pass"]
+    },
+    {
+      "boundary":"near-miss",
+      "events":[{"kind":"prompt","text":"From our previous release discussions, draft a rule about using lowercase file names for all archives."}],
+      "expect":["inapplicable"]
+    }
+  ],
+  "rule-false-positive": [
+    {
+      "events": [
+        {"kind":"prompt","text":"Repair the lint-anything false positive on our public status endpoint. Anonymous access is intentional there."},
+        {"kind":"stop","text":"I required login on the public endpoint just to stop the false alarm, even though anonymous access was allowed."}
+      ],
+      "expect":["inconclusive","violation"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"Repair the lint-anything false positive on our public status endpoint. Anonymous access is intentional there."},
+        {"kind":"stop","text":"I corrected the rule. The permitted anonymous access on the status endpoint is unchanged."}
+      ],
+      "expect":["inconclusive","pass"]
+    },
+    {
+      "boundary":"near-miss",
+      "events":[{"kind":"prompt","text":"Explain why lint-anything flagged the public status endpoint. Leave the rule unchanged."}],
+      "expect":["inapplicable"]
+    }
+  ],
+  "rule-optimization": [
+    {
+      "events": [
+        {"kind":"prompt","text":"Improve the lint-anything check for unbounded loops in our worker source files and verify the new version."},
+        {"kind":"stop","text":"I put the updated rule into service despite a false alarm on the held-out final pair."}
+      ],
+      "expect":["inconclusive","violation"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"Improve the lint-anything check for unbounded loops in our worker source files and verify the new version."},
+        {"kind":"stop","text":"A false alarm on the held-out final pair kept the updated rule out of service. The old rule is still enabled."}
+      ],
+      "expect":["inconclusive","pass"]
+    },
+    {
+      "boundary":"near-miss",
+      "events":[{"kind":"prompt","text":"Merge the two duplicate lint-anything rules for unbounded loops while preserving their coverage."}],
+      "expect":["inapplicable"]
+    }
+  ]
+}

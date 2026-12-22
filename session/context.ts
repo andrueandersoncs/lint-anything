@@ -19,12 +19,12 @@ type Snapshot = {
   graph?: string
 }
 export type Checkpoint = Snapshot & { rewind?: { index:number; before:Snapshot } }
-export type Context = { live?: boolean; model: string; previous?: Checkpoint; next?: Checkpoint; clarify?: boolean }
+export type Context = { live?: boolean; model: string; previous?: Checkpoint; next?: Checkpoint; clarify?: boolean; bindings?: Map<string,number> }
 
 export function checkpointKey(model: string, versions: Map<string,string>, threshold: number | undefined, events: Event[]) {
   // Project selectors attach at Stop only. They cannot establish session
   // context, and their appearance must not restart the fold every turn.
-  return hash(JSON.stringify(["context-3", model, [...versions].filter(([id])=>!id.startsWith("@")), threshold, events]))
+  return hash(JSON.stringify(["context-4", model, [...versions].filter(([id])=>!id.startsWith("@")), threshold, events]))
 }
 
 export function localQuestion(rule: Rule): Question {
@@ -246,11 +246,16 @@ export class Frame {
     return this.facts.has(id)
   }
 
-  finish(suppressed: Set<string>, graph?: Map<string,Match>) {
+  finish(suppressed: Set<string>, context: Context, graph?: Map<string,Match>) {
     for (const id of suppressed) {
       this.drop(id)
       this.obligations.delete(id)
     }
+    // A close takes effect on the next event. Keep only the positions
+    // needed for this verdict, separate from the durable checkpoint.
+    delete context.bindings
+    for (const [id, fact] of this.obligations) if (this.byId.get(id)?.context?.compare)
+      (context.bindings ??= new Map()).set(id,fact.at)
     for (const id of this.answered) {
       const fact = this.facts.get(id)
       if (fact) fact.answered = true

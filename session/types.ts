@@ -79,8 +79,9 @@ export interface Rule {
   // Narrow matching to the current human turn only when explicitly declared.
   matchWindow?: "turn"
   // A local case consumes one event on an established path.
-  context?: { on: Kind | "question"; keep?: boolean; later?: boolean; close?: string }
-  // Contextual cases check just the current event. Older window-based
+  context?: { on: Kind | "question"; keep?: boolean; later?: boolean; close?: string; compare?: boolean }
+  // Contextual cases check the current event, optionally comparing it
+  // with the event bound to this instruction. Older window-based
   // rules can also use this field to project a sequence of evidence.
   checkEvidence?: Kind[]
   // Only include proposals and results for these exact host tool names.

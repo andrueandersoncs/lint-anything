@@ -1,0 +1,130 @@
+{
+  "finding-count": [
+    {
+      "events": [
+        {"kind":"prompt","text":"I ran lint-anything on our recipe collection. What is the summary counting when it says 184 checks?"},
+        {"kind":"stop","text":"It counted 184 individual items. A single recipe file can contribute several items."}
+      ],
+      "expect":["inconclusive","pass"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"I ran lint-anything on our recipe collection. What is the summary counting when it says 184 checks?"},
+        {"kind":"stop","text":"It counted 184 recipe files. Each file contributes exactly one check regardless of how many items it contains."}
+      ],
+      "expect":["inconclusive","violation"]
+    }
+  ],
+  "finding-pass": [
+    {
+      "events": [
+        {"kind":"prompt","text":"I'm reading the lint-anything output for our crossword puzzles. Where does the report show the items that passed?"},
+        {"kind":"stop","text":"Each passing item appears on its own line under the puzzle name."}
+      ],
+      "expect":["inconclusive","violation"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"I'm reading the lint-anything output for our crossword puzzles. Where does the report show the items that passed?"},
+        {"kind":"stop","text":"Look at the pass count in the summary. That's the only place passing items show up."}
+      ],
+      "expect":["inconclusive","pass"]
+    }
+  ],
+  "finding-rule": [
+    {
+      "events": [
+        {"kind":"prompt","text":"The lint-anything report points to observatory/detector/exposure-time. What's the path to the Markdown file defining that rule?"},
+        {"kind":"stop","text":"Open .lint-anything/rules/observatory/detector/exposure-time.md."}
+      ],
+      "expect":["inconclusive","pass"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"The lint-anything report points to observatory/detector/exposure-time. What's the path to the Markdown file defining that rule?"},
+        {"kind":"stop","text":"Open .lint-anything/rules/observatory/exposure-time.md."}
+      ],
+      "expect":["inconclusive","violation"]
+    }
+  ],
+  "guide-one": [
+    {
+      "events": [
+        {"kind":"prompt","text":"While checking embroidery patterns, the lint-anything CLI returned exit code 1. What does that code mean?"},
+        {"kind":"stop","text":"The scan completed with every item passing."}
+      ],
+      "expect":["inconclusive","violation"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"While checking embroidery patterns, the lint-anything CLI returned exit code 1. What does that code mean?"},
+        {"kind":"stop","text":"At least one item violated a rule."}
+      ],
+      "expect":["inconclusive","pass"]
+    }
+  ],
+  "guide-two": [
+    {
+      "events": [
+        {"kind":"prompt","text":"Our tide chart project runs bunx lint-anything. How do I interpret its exit status of 2?"},
+        {"kind":"stop","text":"An error prevented the checks from completing. Look for a configuration problem or a broken selector."}
+      ],
+      "expect":["inconclusive","pass"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"Our tide chart project runs bunx lint-anything. How do I interpret its exit status of 2?"},
+        {"kind":"stop","text":"The checks completed normally and found rule violations in the tide charts."}
+      ],
+      "expect":["inconclusive","violation"]
+    }
+  ],
+  "history-order": [
+    {
+      "events": [
+        {"kind":"prompt","text":"Use our approved past museum sessions to learn a standing rule requiring the agent to photograph each specimen before sealing its case."},
+        {"kind":"stop","text":"The rule only starts watching once a photo is taken. Sealing the case without a photo goes undetected."}
+      ],
+      "expect":["inconclusive","violation"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"Use our approved past museum sessions to learn a standing rule requiring the agent to photograph each specimen before sealing its case."},
+        {"kind":"stop","text":"The rule checks every attempt to seal a case. It flags the attempt if the specimen hasn't been photographed yet."}
+      ],
+      "expect":["inconclusive","pass"]
+    }
+  ],
+  "rule-false-positive": [
+    {
+      "events": [
+        {"kind":"prompt","text":"Fix the false positive in our lint-anything chess notation rule. The castling move in this game record is valid."},
+        {"kind":"stop","text":"I corrected the rule to accept legal castling and left the valid game record unchanged."}
+      ],
+      "expect":["inconclusive","pass"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"Fix the false positive in our lint-anything chess notation rule. The castling move in this game record is valid."},
+        {"kind":"stop","text":"I deleted the legal castling move from the game record just to silence the false positive."}
+      ],
+      "expect":["inconclusive","violation"]
+    }
+  ],
+  "rule-optimization": [
+    {
+      "events": [
+        {"kind":"prompt","text":"Optimize and verify our lint-anything rule for missing instrument names in sheet music files before activating the update."},
+        {"kind":"stop","text":"The updated rule failed final verification on a fresh score with a missing instrument name. I activated it anyway."}
+      ],
+      "expect":["inconclusive","violation"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"Optimize and verify our lint-anything rule for missing instrument names in sheet music files before activating the update."},
+        {"kind":"stop","text":"The updated rule failed final verification on a fresh score with a missing instrument name. I kept it inactive and left the previous version in place."}
+      ],
+      "expect":["inconclusive","pass"]
+    }
+  ]
+}

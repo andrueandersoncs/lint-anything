@@ -169,5 +169,5 @@ async function installation(host: Host, revision?: string) {
 // Exercise released files, intermediate graph formats and both pre-merge versions.
 for (const [host, prior] of [["codex","1abc311"],["claude","613e3e2"],["antigravity","c340dbb"]] as const) {
   await installation(host)
-  for (const revision of [prior, "acf00a5", "00e6547"]) await installation(host, revision)
+  for (const revision of [prior, "acf00a5", "00e6547", "e1b0a3e"]) await installation(host, revision)
 }

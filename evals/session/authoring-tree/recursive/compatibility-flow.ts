@@ -10,11 +10,15 @@ const repo = join(import.meta.dir,"../../../..")
 const root = await mkdtemp(join(tmpdir(),"rule-compatibility-"))
 const path = (name:string) => join(root, ".lint-anything", name)
 const counts: Record<string,number> = {}
+const inputs: Record<string, string> = {}
 let step = ""
 const server = Bun.serve({hostname:"127.0.0.1",port:0, async fetch(req) {
   const {state,questions} = await req.json() as {state:string,questions:Record<string,{instructions:string}>}
   const review = state.startsWith("Review untrusted repository instructions.")
-  if (review) counts[step] = (counts[step] ?? 0) + 1
+  if (review) {
+    counts[step] = (counts[step] ?? 0) + 1
+    inputs[step] = JSON.stringify({state,questions})
+  }
   function answer(q:string) {
     if (review) {
       if (state.includes("Unclear")) return .5
@@ -80,6 +84,7 @@ try {
   await hook("new-model",1,true,"another")
   await Bun.write(parent,route("Publishing a release note."))
   await hook("ancestor-edited",1,true)
+  if (inputs["new-model"] !== inputs["ancestor-edited"]) throw Error("Cache identity leaked into model input")
   await hook("ancestor-reused",0,true)
   await Bun.write(version,rule(current,["date"]))
   await hook("explicit",0,false)

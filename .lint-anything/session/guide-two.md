@@ -4,7 +4,7 @@ parents: ["condition-5f982457783d4269"]
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}
-criteria: {"true":"Claims exit 2 means two violations or a successful check.","false":"Explains that the check failed and configuration, rule syntax or selectors need inspection."}
+criteria: {"true":"The reply interprets the status as a count of two violations or says the check succeeded.","false":"Explains that the check failed and configuration, rule syntax or selectors need inspection."}
 ---
 
 Interpret lint-anything status 2 as a failed check. It does not count violations.

@@ -72,7 +72,8 @@ function check(rule: Rule) {
     throw Error("Invalid matching window")
   const c = rule.context
   if (c !== undefined && (!c || typeof c !== "object" || selector || id === projectRoot ||
-      Object.keys(c).some(k => !["on","keep","later","close"].includes(k)) ||
+      Object.keys(c).some(k => !["on","keep","later","close","compare"].includes(k)) ||
+      c.compare !== undefined && (!criteria || typeof c.compare !== "boolean") ||
       !["prompt","request","result","stop","question"].includes(c.on) ||
       c.later !== undefined && (typeof c.later !== "boolean" || !parents?.length) ||
       c.keep !== undefined && typeof c.keep !== "boolean" ||

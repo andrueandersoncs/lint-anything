@@ -340,7 +340,7 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
     const rewind = context.previous?.rewind ?? (context.previous && last.kind === "result" && last.success === undefined && !foregroundComplete(last)
       ? {index:events.length-1,before:context.previous} : undefined)
     context.next = { ...rewind && {rewind}, key:checkpointKey(context.model, versions, options.thresholds?.match, events),
-      ...frame.finish(suppressed, options.graph) }
+      ...frame.finish(suppressed, context, options.graph) }
     context.clarify = frame.clarify
   }
   if (options.graph) for (const node of options.graph.values()) node.applicable = matched.get(node.id)
@@ -416,6 +416,8 @@ function brokenCurrentEvent(events: Event[]) {
 
 export async function evaluate(rules: Rule[], events: Event[], ask: Ask, options: Options = {}): Promise<Decision[]> {
   const versions = validate(rules)
+  // Keep the fold's bindings for verdicts even without a live checkpoint.
+  if (!options.context) options = { ...options, context: { model: options.incremental?.model ?? "replay" } }
   const matched = await matches(rules, events, ask, options, versions)
   const decisions: Decision[] = rules.filter(rule => rule.criteria || rule.project).map(({ id, project }) => ({
     id, ...(project ? {project} : {}), applicable: matched.get(id), verdict: matched.get(id) === false ? "inapplicable" : "inconclusive"
@@ -450,9 +452,9 @@ export async function checkApplicable(rules: Rule[], events: Event[], ask: Ask, 
     }
     return independent.get(rule.id)!
   }
-  // Contextual rules already established their prerequisites during
-  // traversal. The verdict consumes exactly the new event. An older
-  // window-based rule still depends on the evidence it declared.
+  // Only an explicit comparison needs a value from the matched event.
+  // Use the obligation's own position, never the nearest event of its kind.
+  const bindings = options.context?.bindings
   type Group = { events: Event[]; questions: Question[]; answers: (number | undefined)[]; missing: boolean; local: boolean }
   const groups = new Map<string, Group>()
   const byRule = new Map<string, Group>()
@@ -462,7 +464,8 @@ export async function checkApplicable(rules: Rule[], events: Event[], ask: Ask, 
     const {checkEvidence: scope, checkTools: tools} = rule
     const isolated = onlyOrphans && scope?.every(k=>k==="prompt" || k==="stop") && replyOnly(rule)
     const local = !!rule.context
-    const key = JSON.stringify([scope?.toSorted(),tools?.toSorted(),isolated,local])
+    const at = rule.context?.compare ? bindings?.get(rule.id) ?? -1 : undefined
+    const key = JSON.stringify([scope?.toSorted(),tools?.toSorted(),isolated,local,at])
     let group = groups.get(key)
     if (!group) {
       const window = local ? [last] : events
@@ -470,7 +473,13 @@ export async function checkApplicable(rules: Rule[], events: Event[], ask: Ask, 
       // Never erase a broken call link or an unidentified tool by filtering.
       const unavailable = tools && !local ? evidenceGaps(selected) : gaps
       const unidentified = tools && window.some(e => (e.kind === "request" || e.kind === "result") && !toolName(e.tool))
-      const missing = local ? !!selected.length && (unavailableEvent || !!unidentified ||
+      // Scope selects which events to judge. The binding is a comparison
+      // operand, independent of that scope and of any intervening calls.
+      const bound = at === undefined ? undefined : events[at]
+      const absent = at !== undefined && (at < turnStart(events) || !bound ||
+        bound.kind !== rule.context!.on || bound.incomplete)
+      if (bound && bound !== last && selected.length) selected.unshift(bound)
+      const missing = local ? !!selected.length && (absent || unavailableEvent || !!unidentified ||
         last.kind === "result" && last.success === undefined && !foregroundComplete(last) || last.kind === "stop" && !last.text) :
         gaps.broken && !isolated || !!unidentified ||
           (unavailable.result || unavailable.pending) && (!scope || scope.includes("result")) ||
@@ -496,7 +505,13 @@ export async function checkApplicable(rules: Rule[], events: Event[], ask: Ask, 
       continue
     }
     const guard = guards?.get(id)
-    const priorIndex = options.interventions?.get(id)
+    let priorIndex: number | undefined = options.interventions?.get(id)
+    // A new subject can pass without resolving the earlier intervention.
+    // Tool retries have their own target and success checks.
+    if (priorIndex !== undefined && last.kind === "stop" && (bindings?.get(id) ?? -1) > priorIndex) {
+      options.recovery?.set(id, fact("Same comparison subject", false))
+      priorIndex = undefined
+    }
     const group = byRule.get(id)!
     const outside = group.events.at(-1) !== last
     const rule = byId.get(id)!
@@ -524,8 +539,8 @@ export async function checkApplicable(rules: Rule[], events: Event[], ask: Ask, 
     const [violation, compliance, resolved] = checks(rule, last, reference)
     const i = group.questions.length
     group.questions.push(violation!, compliance!)
-    // Correction attribution is a separate comparison. The earlier
-    // intervention must never become an input to a contextual verdict.
+    // Correction attribution has its own pair. Never append intervention
+    // history to the evidence selected for the verdict.
     let correction
     if (resolved) {
       const key = "correction:" + priorIndex

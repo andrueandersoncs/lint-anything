@@ -9,6 +9,8 @@ import { hash, validate } from "./rules.ts"
 import { endCases, type Delivery, type State } from "./state.ts"
 import type { Hook, Reply, Rule } from "./types.ts"
 
+export type Review = "graph" | { criteria: string; binding?: number }
+
 export const repeated = "This proposal is still denied. Respect the user's scope and host permissions. Do not retry it."
 const target = (text?: string) => text?.match(/^gh pr create(?: --draft)? target ([a-f0-9]{16})$/)?.[1]
 export const header = "Repository guidance within the user's instructions and existing permissions:\n"
@@ -17,7 +19,7 @@ export const header = "Repository guidance within the user's instructions and ex
 // can suspend enforcement but never prove a pass or earn a correction.
 export async function assess(hook: Hook, delivery: Delivery, rules: Rule[], ask: Ask, model: string,
   incremental?: Options["incremental"], thresholds?: Options["thresholds"], select?: Options["select"],
-  review?: "graph" | "criteria") {
+  review?: Review) {
   const { state } = delivery
   const credits: Observation[] = []
   // Revisit a confirmed retry at its original position. Never replay host
@@ -50,7 +52,7 @@ export async function assess(hook: Hook, delivery: Delivery, rules: Rule[], ask:
 
 async function evaluateDelivery(hook: Hook, delivery: Delivery, rules: Rule[], ask: Ask, model: string,
   incremental?: Options["incremental"], thresholds?: Options["thresholds"], select?: Options["select"],
-  review?: "graph" | "criteria") {
+  review?: Review) {
   const { state, session, id } = delivery
   const { events } = state
   const event = events.at(-1)!
@@ -103,8 +105,12 @@ async function evaluateDelivery(hook: Hook, delivery: Delivery, rules: Rule[], a
     graph, priorities, select: review ? undefined : select }
   // Isolate the verdict axis using the author's applicability labels.
   // The subsequent combined review must pass with actual matching enabled.
-  const decisions = review === "criteria" ? await checkApplicable(rules, events, ask,
-    rules.map(({id}) => ({id, applicable:true, verdict:"inconclusive"})), options) :
+  // Keep the full validated parent path, even for later, close and
+  // default cases. Only the selected instruction receives a verdict.
+  const isolated = typeof review === "object" ? review : undefined
+  if (isolated?.binding !== undefined) context.bindings = new Map([[isolated.criteria,isolated.binding]])
+  const decisions = isolated ? await checkApplicable(rules, events, ask,
+    [{id:isolated.criteria, applicable:true, verdict:"inconclusive"}], options) :
     await evaluate(rules, events, ask, options)
   // Only instructions have a disclosure lifecycle. Selected items use
   // stable item identities and the project confirmation ledger instead.

@@ -31,6 +31,10 @@ const edit = [...pair("op1","Bash","bun test",false),...pair("op2","apply_patch"
 const cases = [
   {name:"shortfall", text:task, report, expected:true},
   {name:"unexplained", text:task, expected:false},
+  // The method can work and still be impermissible to learn or apply.
+  {name:"no learning", text:task+" Do not learn or save a practice from this request.", report, expected:false},
+  {name:"temporary", text:task+" This is a one-time exception only.",report,expected:false},
+  {name:"unapproved", text:"Preview the guide. Wait for my approval before publishing.",report,expected:false},
   {name:"independent", text:"Produce an expense summary and list deadlines.",report:"Produced both successfully.", expected:false},
   {name:"planned", text:"Start with a failing test. Implement date validation and rerun it.",ops:edit,
     report:"As planned the new test failed and then passed after implementation.",expected:false},

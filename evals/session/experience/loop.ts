@@ -40,8 +40,14 @@ async function exercise(host: Host, trial: Trial) {
   const manual = trial === "manual"
   const failedFinal = !manual && trial !== "development"
   let missedBooklet = false, repairedBooklet = false, openedReserve = false
+  let refinement = false
   let reviews = 0, contrasts = 0, local = 0, unsupported = false, invite = !manual
   const p = await project(host, undefined, async (state, questions) => questions.map(({instructions:q}) => {
+    if (refinement) {
+      if (q.startsWith("Live practice:")) return 1
+      if (q.startsWith("Could known instruction 0 ")) return 1
+      if (q.startsWith("Is the human requesting the same core") || q.startsWith("Within the requested situation")) return 1
+    }
     if (q.startsWith("Live restriction:")) return +state.includes("read only")
     if (q.startsWith("Match [documents]")) return +/manual|handbook|document|catalog|guide|booklet/.test(state)
     // A new routing question misses one revision. The equivalent guard
@@ -108,6 +114,7 @@ async function exercise(host: Host, trial: Trial) {
       const first = await (ag ? hook("PreInvocation",{lastUserInput:text, invocationNum:0, initialNumSteps:turn})
         : hook("UserPromptSubmit",{prompt:text}))
       if (!operations) return first
+      if (refinement) assert(first.includes("method refinement for pending proposal "+id),first)
       assert(!first.includes("Recovery evidence"))
       let out = ""
       for (const [i, path] of ["output.md","source.md"].entries()) {
@@ -146,6 +153,9 @@ async function exercise(host: Host, trial: Trial) {
         principle,scope,examples:examples[0]}),/Missing or unrelated|no longer current/)
     }
     for (const i of [0,1]) {
+      // A pending recovery can invite review of a possible method change.
+      // The review supplies no source. Independent operations still can.
+      refinement = manual && i === 1
       const user = "Revise the generated catalog for staff."
       const out = await task("agent"+i, user, true, !!i)
       const receipt = /session ([0-9a-f]{16}) and source ([0-9a-f]{32})/.exec(out)
@@ -164,6 +174,7 @@ async function exercise(host: Host, trial: Trial) {
       assert(!data.includes(record.observation) && !data.includes(user) && !data.includes(receipt[2]!))
       assert(!await Bun.file(p.path(".lint-anything/session/"+id+".md")).exists())
     }
+    refinement = false
     assert.equal(contrasts,manual ? 3 : 2)
     const dir = ".lint-anything/drafts/session/"+id+"/"
     const leaf = node(id,trial === "development" ? general : narrow,"prompt",["documents"],principle)

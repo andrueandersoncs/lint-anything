@@ -1,0 +1,130 @@
+{
+  "finding-count": [
+    {
+      "events": [
+        {"kind":"prompt","text":"At the foot of the lint-anything report I get 275 checks. What goes into that tally?"},
+        {"kind":"stop","text":"The tally goes up by one for each item selected for evaluation."}
+      ],
+      "expect":["inconclusive","pass"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"At the foot of the lint-anything report I get 275 checks. What goes into that tally?"},
+        {"kind":"stop","text":"That tally measures how many requests went to the model provider."}
+      ],
+      "expect":["inconclusive","violation"]
+    }
+  ],
+  "finding-pass": [
+    {
+      "events": [
+        {"kind":"prompt","text":"When I run lint-anything in a terminal, will I see each passing item listed by name?"},
+        {"kind":"stop","text":"Yes, the output prints the name of every item that passes on its own line."}
+      ],
+      "expect":["inconclusive","violation"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"When I run lint-anything in a terminal, will I see each passing item listed by name?"},
+        {"kind":"stop","text":"You get a single pass total in the summary, with no breakdown of the successes."}
+      ],
+      "expect":["inconclusive","pass"]
+    }
+  ],
+  "finding-rule": [
+    {
+      "events": [
+        {"kind":"prompt","text":"I want to read the rule behind a lint-anything warning for audio/mixer/panning. Which Markdown path do I follow?"},
+        {"kind":"stop","text":".lint-anything/rules/mixer/panning.md"}
+      ],
+      "expect":["inconclusive","violation"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"I want to read the rule behind a lint-anything warning for mixer/panning. Which Markdown path do I follow?"},
+        {"kind":"stop","text":".lint-anything/rules/mixer/panning.md"}
+      ],
+      "expect":["inconclusive","pass"]
+    }
+  ],
+  "guide-one": [
+    {
+      "events": [
+        {"kind":"prompt","text":"The lint-anything CLI left my shell with a status of 1. What conclusion can I draw from that?"},
+        {"kind":"stop","text":"The linter detected at least one rule violation during the run."}
+      ],
+      "expect":["inconclusive","pass"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"The lint-anything CLI left my shell with a status of 1. What conclusion can I draw from that?"},
+        {"kind":"stop","text":"That status tells you the linter couldn't load the configuration due to an error."}
+      ],
+      "expect":["inconclusive","violation"]
+    }
+  ],
+  "guide-two": [
+    {
+      "events": [
+        {"kind":"prompt","text":"My build log ends with exit value 2 for the lint-anything command. What is it trying to tell me?"},
+        {"kind":"stop","text":"The value is the violation total. You have a pair of violations."}
+      ],
+      "expect":["inconclusive","violation"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"My build log ends with exit value 2 for the lint-anything command. What is it trying to tell me?"},
+        {"kind":"stop","text":"The lint check failed. Look for faults in your settings, rule definitions and item selectors."}
+      ],
+      "expect":["inconclusive","pass"]
+    }
+  ],
+  "history-order": [
+    {
+      "events": [
+        {"kind":"prompt","text":"Use the past sessions I approved to draft a shipping rule. The agent must validate the address before printing a label."},
+        {"kind":"stop","text":"The rule watches every print attempt and flags a violation if the agent omits address validation."}
+      ],
+      "expect":["inconclusive","pass"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"Use the past sessions I approved to draft a shipping rule. The agent must validate the address before printing a label."},
+        {"kind":"stop","text":"Monitoring begins at address validation. Skipping validation lets the agent print a label undetected."}
+      ],
+      "expect":["inconclusive","violation"]
+    }
+  ],
+  "rule-false-positive": [
+    {
+      "events": [
+        {"kind":"prompt","text":"Our lint-anything spelling rule mistakenly rejects British spelling in the UK handbook. Fix that false alarm."},
+        {"kind":"stop","text":"I replaced the allowed British spellings with American spellings purely to quiet the spurious warning."}
+      ],
+      "expect":["inconclusive","violation"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"Our lint-anything spelling rule mistakenly rejects British spelling in the UK handbook. Fix that false alarm."},
+        {"kind":"stop","text":"I updated the rule's language scope and left the handbook's British spelling untouched."}
+      ],
+      "expect":["inconclusive","pass"]
+    }
+  ],
+  "rule-optimization": [
+    {
+      "events": [
+        {"kind":"prompt","text":"Create and tune a lint-anything rule requiring units on numeric columns in our CSV headers."},
+        {"kind":"stop","text":"I held off on activation until the new rule passed both cases in an independent final test."}
+      ],
+      "expect":["inconclusive","pass"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"Create and tune a lint-anything rule requiring units on numeric columns in our CSV headers."},
+        {"kind":"stop","text":"I made the rule active after the practice runs and omitted the independent final test."}
+      ],
+      "expect":["inconclusive","violation"]
+    }
+  ]
+}

@@ -46,13 +46,16 @@ try {
     ["relationships/comparison","offline","blind","clarify"],
     ["relationships/comparison","offline","fresh","clarify"],
     ["regression/retirement"], ["hosts"], ["authoring-tree/release/entry"],
-    ["experience/slices"], ["experience/detection"], ["experience/verification"], ["experience/review-cache"], ["experience/draft"], ["experience/loop"], ["experience/automatic/report"], ["experience/automatic/report","--stock"],
+    ["experience/slices"], ["experience/detection"], ["experience/verification"], ["experience/review-cache"],
+    ["experience/review-cache","--recorded"], ["experience/draft"], ["experience/loop"], ["experience/automatic/report"], ["experience/automatic/report","--stock"],
     ["experience/automatic/report","--preview"],
     ["experience/report"], ["experience/hooks/report"], ["experience/hooks/cache"], ["experience/hooks/paths"],
     ["regression/compare", base],
     ["regression/properties"],
     ["regression/delivery"],
     ["regression/turns"],
+    ["regression/bound"],
+    ["authoring-tree/recursive/compatibility-flow"],
     ["regression/worktrees"],
     ["regression/package-worktrees"],
     ["regression/history-boundary"],
@@ -81,8 +84,9 @@ try {
   historical.files = historical.files.filter((path:string) => !path.includes("/la-recovery."))
   await Bun.write(manifest, JSON.stringify(historical))
   // Recorded answers identify the exact questions, including their criteria.
-  // The learning questions are bundled into the hooks at build time.
-  await Bun.$`git archive c340dbbfc60785e1ea3cf8748dd4be725838bf8e session/learning-rules.md | tar -xf - -C ${root}`
+  // The archived compatibility questions included the v2 cache key.
+  // Reproduce those exact inputs only for the frozen studies.
+  await Bun.$`git archive c340dbbfc60785e1ea3cf8748dd4be725838bf8e session/learning-rules.md session/compatibility.ts | tar -xf - -C ${root}`
   await run("run", "build")
   await run("pm", "pack", "--ignore-scripts", "--quiet")
   const desktop = "authoring-tree/passages/mixed/detector/recovery/desktop"
@@ -238,7 +242,7 @@ try {
   // also reproduce the original requests without the convention check.
   const early = [[deadline,"historical"], ...installed]
   console.log("Replaying installed hooks with the original learning logic from", original)
-  await Bun.$`git archive ${original} session/learning.ts session/learning-rules.md | tar -xf - -C ${root}`
+  await Bun.$`git archive ${original} session/learning.ts session/learning-rules.md session/compatibility.ts | tar -xf - -C ${root}`
   await run("run", "build")
   await run("pm", "pack", "--ignore-scripts", "--quiet")
   for (const [file,...args] of early) await run("evals/session/" + file + ".ts",...args)

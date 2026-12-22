@@ -4,6 +4,7 @@ import assert from "node:assert/strict"
 import { Database } from "bun:sqlite"
 import { assess } from "../../../session/assessment.ts"
 import { checkApplicable, evaluate } from "../../../session/engine.ts"
+import { optimize, quietReport, reviewDraft, timely } from "../../../session/replay.ts"
 import { hash, loadRules, serialize } from "../../../session/rules.ts"
 import { advance, type State } from "../../../session/state.ts"
 import type { Event, Rule } from "../../../session/types.ts"
@@ -19,13 +20,13 @@ const done = stop("I prepared the report.")
 const missing: Event = {kind:"stop"}
 const rule = node("ready","Report requested.","prompt",["report"],"Report the results.")
 const graph = [node("report","Prepare a report.","prompt",[],"",true),rule]
-const inputs: Event[][] = []
+const inputs: { id:string; items:Event[] }[] = []
 const judge: Ask = async (state,qs) => qs.map(({instructions:q})=>{
   if (q.startsWith("Do the completed operations")) return 1
   if (q.startsWith("Match ")) return Number(state.includes(q.startsWith("Match [close]") ? "cancel" : start.text!))
   if (/^(Violation|Compliance) /.test(q)) {
     const items: Event[] = JSON.parse(state.split("\n")[1]!)
-    inputs.push(items)
+    inputs.push({id:q.split("[")[1]!.split("]")[0]!, items})
     if (items.at(-1)?.text === "ambiguous") return .5
     return Number(q.startsWith("Violation") === (items.at(-1)?.text === "bad"))
   }
@@ -55,7 +56,10 @@ for (const event of events) {
     reached.add(id)
   }
   const {call,...evidence} = event
-  for (const items of inputs) assert.deepEqual(items,[evidence])
+  for (const {id,items} of inputs) {
+    const compare = instructions.find(r=>r.id===id)!.context!.compare
+    assert.deepEqual(items,compare ? [active[0],evidence] : [evidence],id)
+  }
 }
 assert.deepEqual([...reached].sort(),instructions.map(r=>r.id).sort())
 const cases: Event[][] = [
@@ -75,16 +79,76 @@ for (const history of cases) {
     for (const [i,r] of instructions.entries()) {
       assert(r.enforce && "event" in r.enforce, "Enumerate new enforcement form for "+r.id)
       const due = r.enforce.event === last.kind
-      assert.equal(missingChecks.has(r.id),due && last===missing,r.id)
-      assert.equal(evaluated.has(r.id),due && last!==missing,r.id)
+      // A forced applicability bit supplies no binding. A comparison
+      // must not guess which of the two human messages was matched.
+      const unavailable = last===missing || !!r.context?.compare
+      assert.equal(missingChecks.has(r.id),due && unavailable,r.id)
+      assert.equal(evaluated.has(r.id),due && !unavailable,r.id)
       assert.equal(decisions[i]!.verdict, evaluated.has(r.id) ? "pass" : "inconclusive",r.id)
       checks++
     }
     const {call,...evidence} = last
-    for (const items of inputs) assert.deepEqual(items,[evidence])
+    for (const {items} of inputs) assert.deepEqual(items,[evidence])
     assert.equal(inputs.length,evaluated.size*2)
   }
 }
+
+// A nonmatching continuation must not replace a matched event. Exercise
+// isolated scoring and combined review with the same labels and inputs.
+const compare: Rule = {...rule,context:{on:"prompt",compare:true}}
+const paths = [graph[0]!, compare]
+inputs.length = 0
+const selected = await optimize([],paths,compare,new Map([[compare.id,[
+  {events:[start,add,stop("bad")],expect:["inconclusive","inapplicable","violation"]},
+  {events:[start,add,done],expect:["inconclusive","inapplicable","pass"]}
+]]]),judge,quietReport(),{matches:[],criteria:[]},{timely:true})
+assert.deepEqual(selected,compare)
+assert.equal(inputs.length,8)
+for (const {items} of inputs) assert.deepEqual(items,[start,items.at(-1)])
+assert.throws(()=>serialize({...graph[0]!,context:{on:"prompt",compare:true}}))
+
+// Both turns match, but competing guidance fills the second prompt's budget.
+// The disclosure in the first turn cannot satisfy the new obligation.
+const peers:Rule[] = ["first","second"].map(id => ({
+  ...node(id,"An invitation arrived.","prompt",[],"x".repeat(2000)), when:{signal:"practice-invited"}
+}))
+const next:Event = {...start,signals:["practice-invited"]}
+const disconnected = [{events:[start,next,done],expect:["inconclusive","inconclusive","pass"]}] as const
+const ledger = await reviewDraft([], [...peers,...paths], new Map([[compare.id,disconnected]]),
+  compare.id,judge,quietReport(),"Timing")
+assert(ledger.get(JSON.stringify([start]))!.sent.has(compare.id))
+assert(!ledger.get(JSON.stringify([start,next]))!.sent.has(compare.id))
+assert.throws(()=>timely(ledger,compare.id,disconnected),/No guidance before the required verdict/)
+
+// A close takes effect on the next event. Isolated scoring must also
+// preserve the parent path of a later-only instruction.
+const finish = node("finish","Report completed.","stop",["report"],"",false,"report")
+inputs.length = 0
+const closing = [...paths,finish]
+assert.equal((await evaluate(closing,[start,done],force))[0]!.verdict,"pass")
+assert.deepEqual(inputs[0]!.items,[start,done])
+assert.equal((await evaluate(closing,[start,done,done],force))[0]!.applicable,false)
+const follow: Ask = async (s,qs) => (await judge(s,qs)).map((score,i) =>
+  qs[i]!.instructions.startsWith("Match [ready]") ? 1 : score)
+const later: Rule = {...compare,context:{on:"prompt",later:true,compare:true}}
+inputs.length = 0
+assert.deepEqual(await optimize([],[graph[0]!,later],later,new Map([[later.id,[
+  {events:[start,add,done],expect:["inapplicable","inconclusive","pass"]}
+]]]),follow,quietReport(),{matches:[],criteria:[]}),later)
+for (const {items} of inputs) assert.deepEqual(items,[prompt(add.text!),done])
+
+// A new matched result replaces the original subject. An optimistic
+// correction answer cannot credit this pass to a different subject.
+const read: Rule = {...compare,context:{on:"result",compare:true},checkEvidence:["stop"]}
+const firstRead = {...result,success:true}
+const again = {...request,call:"b",text:"another file"}
+const nextRead = {...again,kind:"result" as const,success:true}
+inputs.length = 0
+const latest = await evaluate([graph[0]!,read],[start,request,firstRead,stop("bad"),again,nextRead,done],
+  force,{interventions:new Map([[read.id,3]]),followUp:true})
+assert.equal(latest[0]!.verdict,"pass")
+assert(!latest[0]!.resolves)
+assert.deepEqual(inputs[0]!.items,[{kind:"result",tool:"Read",text:"another file",success:true},done])
 
 // Compare checkpoint reuse with a cold traversal after every event.
 async function journey(events: Event[], rebuild: boolean, rules = graph) {

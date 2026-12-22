@@ -8,7 +8,8 @@ import type { Rule } from "./types.ts"
 export const Refactor = Schema.Struct({ action: Schema.Literal("refactor"), id: Id, children: Schema.NonEmptyArray(Id) })
 export const Context = Schema.Struct({
   on: Schema.Literals(["prompt","request","result","stop","question"]),
-  keep: Schema.optional(Schema.Boolean), later: Schema.optional(Schema.Boolean), close: Schema.optional(Id)
+  keep: Schema.optional(Schema.Boolean), later: Schema.optional(Schema.Boolean), close: Schema.optional(Id),
+  compare: Schema.optional(Schema.Boolean)
 })
 export const Restructure = Schema.Struct({
   action: Schema.Literal("restructure"), id: Id,

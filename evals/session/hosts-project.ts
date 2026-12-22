@@ -14,7 +14,7 @@ export const configs = { codex: ".codex/hooks.json", claude: ".claude/settings.j
 
 type Agent = (path: string, body: any) => Response
 
-export async function project(host: Host, agent?: Agent, decisions?: Ask) {
+export async function project(host: Host, agent?: Agent, decisions?: Ask, archivePath = archive) {
   const home = await realpath(await mkdtemp(join(tmpdir(), "lint-host-")))
   const cwd = join(home, "checkout")
   const path = (name: string) => join(cwd, name)
@@ -85,7 +85,7 @@ export async function project(host: Host, agent?: Agent, decisions?: Ask) {
     await symlink(process.execPath, env.BUN_INSTALL + "/bin/bun")
     await Bun.write(path("package.json"), '{"private":true}')
     await run(["git", "init", "-q"])
-    await run([process.execPath, "add", "-d", "--ignore-scripts", archive])
+    await run([process.execPath, "add", "-d", "--ignore-scripts", archivePath])
     await Bun.write(path(".lint-anything/session/ready.md"), `---
 match: A pull request is requested.
 criteria:

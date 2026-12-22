@@ -52,7 +52,7 @@ try {
   await Bun.write(path, quote + "\n")
   const review = async (practice: string, excerpt = quote) =>
     JSON.parse(
-      await p.run([process.execPath, "--no-env-file", pkg + "/skills/lint-anything/scripts/guide.js"], {
+      await p.run([process.execPath, "--no-env-file", pkg + "/dist/scripts/guide.js"], {
         guide: "AGENTS.md",
         quote: excerpt,
         practice

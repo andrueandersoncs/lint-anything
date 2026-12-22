@@ -52,7 +52,7 @@ bun --no-env-file challenge.ts
 bun --no-env-file authors.ts
 bun --no-env-file judge.ts
 cd ../../..
-bun --no-env-file evals/session/authoring-tree/installed.ts
+bun --no-env-file evals/session/authoring-tree/frozen.ts seed
 bun --no-env-file evals/session/authoring-tree/feedback.ts
 bun --no-env-file evals/session/authoring-tree/real-teaching.ts
 ```

@@ -92,7 +92,7 @@ async function audit(host:Host, folder:string) {
   const late = await find("report",/only ([a-f\d]{8}) as plain/)
   const file = Bun.file(join(cwd,"probe.txt"))
   const config = await Bun.file(join(cwd,configs[host])).text()
-  const handlers = config.match(/lint-anything\/scripts\/(prompt|tool|stop)\.js/g)?.length ?? 0
+  const handlers = config.match(/lint-anything\/dist\/scripts\/(prompt|tool|stop)\.js/g)?.length ?? 0
   const path = join(homedir(),".cache/lint-anything/feedback",sha(cwd)+".sqlite")
   const traces:object[] = []
   if (await Bun.file(path).exists()) {

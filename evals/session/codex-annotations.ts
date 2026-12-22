@@ -57,7 +57,7 @@ async function send(turn_id: string, prompt: string, expected?: string, expectGu
   const start = bodies.length
   const input = {hook_event_name:"UserPromptSubmit",session_id:session,turn_id,prompt,
     transcript_path:turn_id === "ordinary" ? undefined : transcript}
-  const child = Bun.spawn([process.execPath,"--no-env-file",join(packed,"skills/lint-anything/scripts/prompt.js"),"codex"],{
+  const child = Bun.spawn([process.execPath,"--no-env-file",join(packed,"dist/scripts/prompt.js"),"codex"],{
     cwd, env:{HOME:home,PATH:process.env.PATH,LINT_ANYTHING_MODEL:"fixture",LINT_ANYTHING_ENDPOINT:server.url.href},
     stdin:new Blob([JSON.stringify(input)]),stdout:"pipe",stderr:"pipe",timeout:8000
   })

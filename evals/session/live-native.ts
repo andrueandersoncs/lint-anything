@@ -73,7 +73,7 @@ for (const host of ["codex", "claude", "antigravity"] as const) {
         source = next.source
       }
       stage = "extract-0"
-      const script = pkg + "/skills/lint-anything/scripts/review-session.js"
+      const script = pkg + "/dist/scripts/review-session.js"
       const result = JSON.parse(await project.run([process.execPath, "--no-env-file", script],
         {action: "extract", session, source, principles})) as {
         leads: {group: string; source: string; session: string; when: string}[]
@@ -89,7 +89,7 @@ for (const host of ["codex", "claude", "antigravity"] as const) {
         stage = "transfer-" + i + "-0"
         const context = await another(text)
         if (failure || context.some(s => handles.some(handle => s.includes(handle)) ||
-          /Session practices:|Session learning:|Repository guidance within|Use the lint-anything skill/.test(s)))
+          /Session practices:|Session learning:|Repository guidance within|Session token /.test(s)))
           throw Error(host + " unexpected request or guidance at " + stage)
       }
       if (!traceMode) return

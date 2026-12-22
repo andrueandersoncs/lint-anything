@@ -2,7 +2,7 @@
 // reports to the installed hooks. They cannot prove an observation occurred.
 import { rm } from "node:fs/promises"
 import { parseRule, serialize, validate } from "../../../../session/rules.ts"
-import { skill } from "../../../../timeline/hook-settings.ts"
+import { legacySkill as skill } from "../../../../timeline/hook-settings.ts"
 import { configs, project } from "../../hosts-project.ts"
 import { live, recorded, save } from "../decision.ts"
 import { corpus, install } from "./install.ts"

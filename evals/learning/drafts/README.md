@@ -4,7 +4,7 @@ December 15, 2026. [Evaluation plan](PLAN.md) · [Original smoke checks](../READ
 
 ## Decision
 
-Use the [drafting guidance](../../../skills/lint-anything/references/drafting.md) and [scope paragraph](../../../skills/lint-anything/references/whole-file.md) provisionally for first drafts where a single breach anywhere in a whole file counts. The writer identifies who owns the responsibility, considers indirect ways to break the rule, and describes a similar case that should pass. The paragraph makes it explicit that compliant code in the same file cannot cancel a violation.
+Use the [drafting guidance](../../../docs/manual/drafting.md) and [scope paragraph](../../../docs/manual/whole-file.md) provisionally for first drafts where a single breach anywhere in a whole file counts. The writer identifies who owns the responsibility, considers indirect ways to break the rule, and describes a similar case that should pass. The paragraph makes it explicit that compliant code in the same file cannot cancel a violation.
 
 Both validation rates improved. **The result fell short of our statistical criterion across rule families.** Retain all verification checks before activation. Both alternative fixed instructions lost recall on development messages. The later [decision model comparison](../comparison/README.md) supersedes the fixed approach.
 

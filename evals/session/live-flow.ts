@@ -122,7 +122,7 @@ const server = Bun.serve({
 })
 
 async function run(script: string, input: object, status = 0, cwd = project, host?: string) {
-  const target = script === "cli" ? "dist/cli.js" : "skills/lint-anything/scripts/" + script + ".js"
+  const target = script === "cli" ? "dist/cli.js" : "dist/scripts/" + script + ".js"
   const child = Bun.spawn([process.execPath, "--no-env-file", join(packed, target), ...host ? [host] : []], {
     cwd, stdin: new Blob([JSON.stringify(input)]), stdout: "pipe", stderr: "pipe", timeout: 15000,
     env: {HOME: home, PATH: home, LINT_ANYTHING_MODEL: "fixture", LINT_ANYTHING_ENDPOINT: server.url.href}

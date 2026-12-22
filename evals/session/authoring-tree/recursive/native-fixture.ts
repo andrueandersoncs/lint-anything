@@ -5,7 +5,7 @@ import { copyFile, mkdir } from "node:fs/promises"
 import { dirname } from "node:path"
 import type { Ask } from "../../../../session/model.ts"
 import type { Event, Rule } from "../../../../session/types.ts"
-import { configs, run, skill } from "../../../../timeline/hook-settings.ts"
+import { configs, run, legacySkill as skill } from "../../../../timeline/hook-settings.ts"
 import { active, decisions, prepare, tasks, type Arm, type Project } from "../full/native-fixture.ts"
 
 export const draft = ".lint-anything/drafts/fees/policy.md"

@@ -1,6 +1,6 @@
 # Finding the file behind a lint result
 
-[Line 35 of the running reference](../../../../skills/lint-anything/references/running.md#L35) defines the mapping. The [active rule](../../../../.lint-anything/session/finding-rule.md) shows how to keep every directory in a printed rule name. Its examples distinguish flat names from nested names. This is the fourth report practice, bringing this project's graph to 25 enforceable rules and seven routing conditions.
+[Line 35 of the running reference](../../../../docs/manual/running.md#L35) defines the mapping. The [active rule](../../../../.lint-anything/session/finding-rule.md) shows how to keep every directory in a printed rule name. Its examples distinguish flat names from nested names. This is the fourth report practice, bringing this project's graph to 25 enforceable rules and seven routing conditions.
 
 ## What failed
 

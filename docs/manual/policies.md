@@ -22,7 +22,7 @@ Start with the project’s instructions in AGENTS.md, CLAUDE.md, CONTRIBUTING an
 
    - An instruction no two reviewers would apply alike ("Do the work", "No detail is too small") stays prose, wherever it would show: nobody could label its violations.
    - A condition recorded nowhere ("without the user's permission", "for AI-authored PRs") doesn't stop a check of the rest. A rule can still find a new CLI flag; a finding then means "check whether the condition held".
-3. **Show the user the triage** before writing any rule. Give each instruction, what decides it, where it goes and a one-line reason. Separate observable session rules from vague instructions and untriaged pointers. Start with the clearest judgment rule in scope. [Optimize the draft](../../../README.md#how-the-agent-verifies-a-rule) before saving it.
+3. **Show the user the triage** before writing any rule. Give each instruction, what decides it, where it goes and a one-line reason. Separate observable session rules from vague instructions and untriaged pointers. Start with the clearest judgment rule in scope. [Optimize the draft](../../README.md#how-the-agent-verifies-a-rule) before saving it.
 4. **Spell out the exceptions.** Follow [Writing a rule](#writing-a-rule) to describe both violations and allowed cases. On the evals' test split, rules quoted from open-source AGENTS.md files did worse than the same rules written out with exemptions (both through selectors written for the latter): file AUROC 0.933 → 0.882, and false alarms 12% → 21%. When the document doesn't say what is exempt, ask the user; don't invent exemptions. Put the quoted line and its file in a YAML comment in the frontmatter, so the rule can be traced back to it.
 5. **Verify the replacement.** For a requested migration, test a checkout without the static passage. Verify timely disclosure, correct enforcement, exceptions and silence on nearby unrelated tasks. Replay the existing rules for regressions. Remove only the authorized, verified passage, preserving its source revision and any remaining scope or permissions. A file check alone cannot replace guidance needed before writing the code.
 
@@ -30,7 +30,7 @@ Start with the project’s instructions in AGENTS.md, CLAUDE.md, CONTRIBUTING an
 
 When asked to analyze a guide, read the applicable file and its directory scope. Propose one practice at a time. Treat examples and quoted material as context. Preserve conditional wording, exceptions, nested overrides and the distinction between preferences and requirements. For each item identify what the host can observe, overlapping rules, and when to stay silent. Never treat a document as a session or an independent vote from the user.
 
-For each authorized excerpt, run the installed `scripts/guide.js` with Bun from the project root. Supply JSON on stdin. The path is repository-relative. Include unique complete lines, including any relevant conditions. Use JSON serialization. Only the path, selected text and proposed practice go to the configured decision model. This helper has no activation or write step.
+For each authorized excerpt, run the installed `dist/scripts/guide.js` with Bun from the project root. Supply JSON on stdin. The path is repository-relative. Include unique complete lines, including any relevant conditions. Use JSON serialization. Only the path, selected text and proposed practice go to the configured decision model. This helper has no activation or write step.
 
 ```json
 {"guide":"AGENTS.md","quote":"Use Bun for project scripts.","practice":"Run project scripts with Bun."}
@@ -96,7 +96,7 @@ The model's "yes" is read as **"this item violates the rule"**:
 - `criteria.true` describes an item that **violates** the rule — be rule-specific rather than generic ("The item contains a violation"). On the fresh 216-file holdout (H28/H34), replacing generic criteria with rule-specific `criteria.true` and exemption-explicit `criteria.false` plus targeted selector fixes raised Applicable File AUROC `+0.015`, Localized Caught `+6.5 pts`, and TPR@5% `+6.5 pts` outside noise at the same false-alarm rate.
 - `criteria.false` describes an item that **follows** it, **its explicit exemptions**, **or items the rule doesn't govern**. Selectors usually over-select, and decision models read `criteria` immediately adjacent to every question.
 
-Swapping the criteria inverts every verdict. [Replay the examples](../../../README.md#replay-the-example) and check that scores move in the expected direction on both violations and similar allowed code.
+Swapping the criteria inverts every verdict. [Replay the examples](../../README.md#replay-the-example) and check that scores move in the expected direction on both violations and similar allowed code.
 
 `criteria.true` is also the reason printed on every finding, so make it specific and readable on its own. "The function uses a boolean parameter to switch between two behaviors." helps whoever fixes it; the generic "The item contains a violation of the rule." doesn't.
 
@@ -167,17 +167,17 @@ rg --json -U -P '^(?:[ \t]*(?://|#).*\n)+.*' -g '*.{ts,py,go}' |
      lines: [.data.line_number, .data.line_number + ($t | split("\n") | length) - 1], text: $t}'
 ```
 
-Structural units with the bundled selector helper (`scripts/select.js`, run `--help` to see every step and flag):
+Structural units with the bundled selector helper (`dist/scripts/select.js`, run `--help` to see every step and flag):
 
 ```yaml
 select: |
   rg --files -g '*.{ts,tsx,js,py,go}' |
-    bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/select.js functions --flags --no-call-items |
-    bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/select.js file-role |
-    bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/select.js present --no-lines
+    bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/select.js functions --flags --no-call-items |
+    bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/select.js file-role |
+    bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/select.js present --no-lines
 ```
 
-`scripts/select.js` bundles the eval-proven file cutters (`functions`, `comments`, `errors`, `errors-go`, `literals`, `module-exports`, `module-state`, `module-outline`, `tests`, `duplicates`, `excerpts`, `whole-file`) and pipe steps (`file-role`, `enclosing`, `blame`, `present`). Steps that parse ASTs resolve `ast-grep` from `PATH` or `./node_modules/.bin/ast-grep` (install with `bun add -d @ast-grep/cli`). Copy `scripts/select.js` into `.lint-anything/lib/select.js` (or reference it from `node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/select.js`) so CI and teammates share the exact same selector path. Pass `--no-lines` to `present` to omit `(lines start-end)` from `text` and preserve cache hits when lines above shift.
+`dist/scripts/select.js` bundles the eval-proven file cutters (`functions`, `comments`, `errors`, `errors-go`, `literals`, `module-exports`, `module-state`, `module-outline`, `tests`, `duplicates`, `excerpts`, `whole-file`) and pipe steps (`file-role`, `enclosing`, `blame`, `present`). Steps that parse ASTs resolve `ast-grep` from `PATH` or `./node_modules/.bin/ast-grep` (install with `bun add -d @ast-grep/cli`). Copy `dist/scripts/select.js` into `.lint-anything/lib/select.js` (or reference it from `node_modules/@andrueandersoncs/lint-anything/dist/scripts/select.js`) so CI and teammates share the exact same selector path. Pass `--no-lines` to `present` to omit `(lines start-end)` from `text` and preserve cache hits when lines above shift.
 
 Or write a custom ast-grep selector directly:
 

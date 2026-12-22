@@ -11,7 +11,7 @@ export async function measure(bundle:Uint8Array, script:string, id:string, promp
     if (turn) await Bun.write(p.path(".lint-anything/learning/turn.md"),turn)
     if (recovery) await Bun.write(p.path(".lint-anything/learning/recovery.md"),recovery)
     if (refinement) await Bun.write(p.path(".lint-anything/learning/field.md"),refinement)
-    const scripts = pkg+"/skills/lint-anything/scripts/"
+    const scripts = pkg+"/dist/scripts/"
     if (script==="reference") await Bun.write(p.path(scripts+"reference.js"),bundle)
     Object.assign(p.env,{LINT_ANYTHING_MODEL:model,LINT_ANYTHING_ENDPOINT:url,
       LINT_ANYTHING_API_KEY:process.env.GEMINI_API_KEY || process.env.LINT_ANYTHING_API_KEY,

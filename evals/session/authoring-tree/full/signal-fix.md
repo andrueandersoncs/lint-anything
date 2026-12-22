@@ -19,10 +19,8 @@ We ran the registered Codex hooks in disposable projects with helper binaries an
 
 These are diagnostic examples, including a revision after observing a regression. Summaries may hide existing obligations. This probe cannot establish duplicate detection, agent follow-through, or performance on other hosts. It ran no extraction or recording and imported no history. The [script](signal-fix.ts) rebuilt only the two summary variants in disposable projects. [Results](signal-fix.json) separate hook and adapted deliveries. The [24 recorded requests](signal-fix-scores.json) used 42,255 input tokens in total.
 
-Replay from the repository root with dependencies installed. The first two commands prepare the local archive if needed. Replay uses the saved scores and requires no model credentials.
+Replay from the repository root with dependencies installed. The archived package includes the exact skill references used in those hook templates. Replay uses the saved scores and requires no model credentials.
 
 ```sh
-bun run build
-bun pm pack
-bun --no-env-file evals/session/authoring-tree/full/signal-fix.ts
+bun --no-env-file evals/session/authoring-tree/frozen.ts signals
 ```

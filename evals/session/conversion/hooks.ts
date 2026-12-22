@@ -22,7 +22,7 @@ export async function exercise(rules:Rule[],folder:string,run:(send:Send)=>Promi
     for(const r of rules)await Bun.write(p.path(".lint-anything/session/"+r.id+".md"),serialize(r))
     async function hook(session:string,text:string,type:"prompt"|"stop"|"retry") {
       const prompt=type==="prompt"
-      await p.run([process.execPath,"--no-env-file",pkg+"/skills/lint-anything/scripts/"+(prompt?"prompt":"stop")+".js","codex"],
+      await p.run([process.execPath,"--no-env-file",pkg+"/dist/scripts/"+(prompt?"prompt":"stop")+".js","codex"],
         {session_id:session,...prompt?{hook_event_name:"UserPromptSubmit",prompt:text}:
           {hook_event_name:"Stop",last_assistant_message:text,stop_hook_active:type==="retry"}})
       const row:TraceSummary=JSON.parse(await trace('console.log(JSON.stringify(traceIndex().events.at(-1)))'))

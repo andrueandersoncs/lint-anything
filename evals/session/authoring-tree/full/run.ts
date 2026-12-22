@@ -1,6 +1,6 @@
 import {fullControl as control} from "../decision.ts"
 import { join } from "node:path"
-import { readdir } from "node:fs/promises"
+import { documents, render } from "./control.ts"
 import { header } from "../../../../session/assessment.ts"
 import { respond } from "../../../../session/hosts.ts"
 import { hash } from "../../../../session/rules.ts"
@@ -19,15 +19,8 @@ if (import.meta.main && !Bun.argv[2]) {
 const file = (name: string) => join(import.meta.dir, name)
 const rules = await corpus()
 const leaves = rules.filter(rule => rule.body)
-const directory = file("../../../../skills/lint-anything")
-const files = ["SKILL.md"]
-for (const folder of ["references", "examples"]) {
-  for (const name of (await readdir(join(directory, folder))).sort()) {
-    if (/\.(md|json)$/.test(name)) files.push(join(folder, name))
-  }
-}
-const original = (await Promise.all(files.map(async name =>
-  name + "\n" + (name.startsWith("examples/") ? await Bun.file(join(directory, name)).text() : await control("skills/lint-anything/"+name))))).join("\n")
+const files = await documents(control)
+const original = render(files)
 if (rules.length !== 37 || leaves.length !== 32 || files.length !== 10 ||
     tasks.length !== 24 || controls.length !== 20) throw Error("Unexpected input corpus")
 const all = header + leaves.map(rule => rule.body).join("\n")

@@ -1,6 +1,6 @@
 # Explaining lint-anything reports
 
-Three practices from [running.md](../../../../skills/lint-anything/references/running.md#L23) now share one condition for questions about report format. Passing items appear only in the summary (line 23). A finding's reason comes from the rule's shared criteria.true (line 36). Checks count items (line 37). Only the meaning of the reason field was verified. Diagnosing a particular finding needs separate evidence.
+Three practices from [running.md](../../../../docs/manual/running.md#L23) now share one condition for questions about report format. Passing items appear only in the summary (line 23). A finding's reason comes from the rule's shared criteria.true (line 36). Checks count items (line 37). Only the meaning of the reason field was verified. Diagnosing a particular finding needs separate evidence.
 
 The coding agent selected the passages and wrote [scoped practices and examples](practices.ts). This recovered two passages skipped by automatic discovery and a narrower reading of the previously unsupported draft for line 36. [Verification](verify.ts) checked the text against the source with Gemini Decision 2, removed the source and skill, then replayed the three practices together on 24 examples. No AGENTS.md was present. The final graph contains 24 enforceable rules and seven routing conditions.
 

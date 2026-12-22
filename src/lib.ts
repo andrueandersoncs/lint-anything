@@ -15,7 +15,7 @@
  * and `Path`, for example from `BunServices.layer` in `@effect/platform-bun`.
  *
  * `scorePolicy` measures a rule against labeled code (`loadLabels`: `.lint-anything/labels/<rule>.jsonl`),
- * with the metrics and bootstrap intervals the evals use; the skill's score script is built on it.
+ * with the metrics and bootstrap intervals the evals use; the packaged score script is built on it.
  */
 
 export {

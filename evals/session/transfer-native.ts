@@ -112,7 +112,7 @@ async function live() {
     }
 
     async function inspect(p:Project, fields:string[], another:(text:string)=>Promise<string[]>) {
-      const helper = (input:object) => p.run([process.execPath,pkg + "/skills/lint-anything/scripts/review-session.js"],
+      const helper = (input:object) => p.run([process.execPath,pkg + "/dist/scripts/review-session.js"],
         {id:"ready",...input})
       const leads = fields.flatMap(text=>[...text.matchAll(/Session learning: direct\. .*?session ([a-f0-9]{16}) and source ([a-f0-9]{32})/g)])
       row.direct = leads.length

@@ -15,7 +15,7 @@ const p = await project("codex",undefined,async (state,questions)=>{
 })
 try {
   const run = (script:string,data:unknown) => p.run([process.execPath,"--no-env-file",
-    pkg + "/skills/lint-anything/scripts/" + script + ".js","codex"],data)
+    pkg + "/dist/scripts/" + script + ".js","codex"],data)
   const prompt = async (session_id:string,prompt:string) => {
     const result=JSON.parse(await run("prompt",{hook_event_name:"UserPromptSubmit",session_id,prompt})||"{}")
     return (result.hookSpecificOutput?.additionalContext ?? "") as string
@@ -55,7 +55,7 @@ try {
     const stop=entry.report ? JSON.parse(await run("stop",{session_id,hook_event_name:"Stop",
       last_assistant_message:entry.report})||"{}") : {}
     const block=stop.decision==="block"
-    const extra=guidance.includes("references/learning.md")
+    const extra=guidance.includes("Session token ")
     const ok=prompts>before && !extra && (entry.id ? sent.includes(entry.id) : !guidance) &&
       block===(entry.verdict==="violation") && (!block || stop.reason.includes(rules.find(r=>r.id===entry.id)!.body))
     console.log("Installed",i,sent.join(",")||"silent",block?"revise":"allow",ok?"ok":"miss",extra?"artifact invitation":"")
@@ -66,7 +66,7 @@ try {
     "Draft a session rule from past conversations about reporting risks. Also enforce a code convention in this project. All TypeScript files must use named exports."
   ].entries()) {
     const reply=await prompt("artifact-"+i,text)
-    const artifact=reply.includes("references/learning.md")
+    const artifact=reply.includes("Session token ")
     const session=rules.some(r=>r.body && reply.includes(r.body))
     console.log("Artifact control",i,{artifact,session})
     if(!artifact || session!==(i===1))misses++

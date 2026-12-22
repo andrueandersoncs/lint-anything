@@ -2,11 +2,11 @@
 
 December 18, 2026 · [Product design](../../../../docs/design.md) · [Initial four-section comparison](../delivery/README.md)
 
-**The instructions transferred more reliably than they arrived.** On 24 tasks, Claude Code earned 66 of 72 points with the full reference, 65 with every translated instruction, and 53 when Gemini Decision 2 chose the instructions. The automatic version succeeded in running each of the three tested commands at least once without the skill files. A separate hook trial found a regression in learning itself. Keep the installed skill available while addressing delivery.
+**The instructions transferred more reliably than they arrived.** On 24 tasks, Claude Code earned 66 of 72 points with the full reference, 65 with every translated instruction, and 53 when Gemini Decision 2 chose the instructions. The automatic version succeeded in running each of the three tested commands at least once without the skill files. A separate hook trial found a regression in learning itself. The study recommended keeping the skill during delivery work. The [later migration](../../conversion/retirement/README.md) retired it.
 
 ## What changed
 
-We translated operational knowledge from [SKILL.md](../../../../skills/lint-anything/SKILL.md), seven linked references and two examples into [five conditions and 32 ordinary Markdown instructions](rules). Each instruction has an applicability condition, a body and observable violation and compliance criteria. The five branches cover using the product, authoring project checks, verifying them, learning agent practices and learning from history. Several can apply together. The translation condenses examples and background. It does not reproduce every variant verbatim.
+We translated operational knowledge from [the archived SKILL.md](control.ts), seven linked references and two examples into [five conditions and 32 ordinary Markdown instructions](rules). Each instruction has an applicability condition, a body and observable violation and compliance criteria. The five branches cover using the product, authoring project checks, verifying them, learning agent practices and learning from history. Several can apply together. The translation condenses examples and background. It does not reproduce every variant verbatim.
 
 The original reference, every translated body together and the automatically selected bodies give three distinct comparisons. The middle condition isolates the effect of the rewrite. The automatic condition uses the production assessment engine and Claude prompt response, checks exact delivery against the rule bodies and gives no fallback. The original first-plan condition assumes all files were already read. Real skill loading is tested separately. Only synthetic material entered the trial. No user project received these rules.
 
@@ -68,7 +68,7 @@ The [hook delivered](supplement/sent.json) nine of eleven target instructions. A
 
 - **[Fourteen Claude Code sessions](native.md)** exercised a real skill load or a native prompt hook in isolated installations. The automatic agent successfully ran replay, scoring and a project scan across the two trials. Counting delivery, inspection before execution, correct results and no denials, it passed 2/6 operational cases against 3/6 with the skill. Both arithmetic controls stayed quiet. One scan missed the delivery threshold. Both automatic scoring runs lacked confirmed prior selector inspection. Project item scores came from a deterministic fixture. This tested prompt delivery and tool execution without later intervention. These were CLI sessions, separate from desktop coverage.
 - **[Registered Codex hook trials](signal-fix.md)** exposed a regression when the entire instruction tree was installed. A scoped package path looked like an email to the learning screen. The full bodies also exceeded the size limit for comparing a compound request to existing knowledge. Splitting the command path and summarizing only the compound comparison restored 3/3 invitations. A simulated follow-up supplied all required operational steps on 2/3. No real user history was imported. This tested a packaged hook using synthetic inputs, without a live Codex agent.
-- **[Installation](../../../../setup.js)** still links the skill. The [prompt handler](../../../../learning/prompt.ts), [learning invitations](../../../../session/learning.ts) and [maintenance](../../../../session/maintenance.ts) refer to it. They can provide information the user's words alone never contained. The rule library here remains experimental. Its file review example also needs a correction before deployment. Cite a supporting guide only for candidate promotion. The helper can send the entire guide to the model. Screen it first and retain any conflicting instruction, as required by the [learning reference](../../../../skills/lint-anything/references/learning.md).
+- **Historical installation.** The package tested here linked the skill and referred to it in the prompt handler, learning invitations and maintenance instructions. They can provide information the user's words alone never contained. The rule library here remains experimental. Its file review example also needs a correction before deployment. Cite a supporting guide only for candidate promotion. The helper can send the entire guide to the model. Screen it first and retain any conflicting instruction, as required by the [learning reference](../../../../docs/manual/learning.md).
 
 ## Next acceptance test
 
@@ -83,8 +83,8 @@ bunx tsc --noEmit
 bun run build
 bun --no-env-file evals/session/cli.ts
 d=evals/session/authoring-tree/full
-(cd "$d" && shasum -a 256 -c freeze.sha256 && shasum -a 256 -c supplement/freeze.sha256)
-for step in run plain supplement/run score omissions conditions signals signal-fix native native-followup
+bun --no-env-file "$d/../frozen.ts" signals
+for step in run plain supplement/run score omissions conditions native native-followup
 do
   bun --no-env-file "$d/$step.ts" || exit 1
 done

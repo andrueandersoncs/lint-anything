@@ -18,7 +18,7 @@ if (
 )
   throw new Error("Use Clef on Workers AI alone")
 const root = await mkdtemp(join(tmpdir(), "learning-hooks-"))
-const selective = resolve("skills/lint-anything/scripts/prompt.js")
+const selective = resolve("dist/scripts/prompt.js")
 const fixed = join(root, "fixed.js")
 const previous = (await Bun.file("evals/learning/drafts/previous-guidance.txt").text()).trim()
 const traces = new Map<string, { scores: number[]; tokens: number; state: string; digest: string }>()

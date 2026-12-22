@@ -34,6 +34,8 @@ The [installed dashboard check](../trace-intents.ts) sends a synthetic 65-condit
 
 Project answer hits, duplicate checks combined within a call and reused compatibility reviews are separate counts. The dashboard assigns no dollar savings to them. Repeated requests share a provider fingerprint and identical request bytes. Only successful calls with one attempt qualify. Inspect both records before proposing reuse, especially when independent judgments are intentional.
 
+The [prompt cache check](../trace-prompt-cache.ts) carries the last contextual prompt batch through a request, result and Stop. It verifies full replay and rejects savings for missing revisions, changed models, changed batches, different scores and partial reuse. The [paired measurement](../experience/hooks/README.md#measured-cache-savings) compares those estimates with actual installed calls.
+
 ## Localized invalidation and continuity
 
 [Delivery checklist](../../../WORK.md) · AC 4.2 · Local comparison with `6022684`
@@ -81,6 +83,8 @@ The usage tables separate prompts, tool events and final checks. The latest prom
 Development checkouts inherit the rule graph and the Codex, Claude Code and Antigravity registrations from Git. They run this checkout’s TypeScript with Bun, including local edits. A new worktree gets the graph at its starting commit. Merge or rebase to pick up newer rules. Do not run consumer setup on top of the development hooks.
 
 Codex CLI 0.179.0 reported the primary checkout’s path for a linked worktree’s hooks. Removing the worktree’s own registration left zero hooks. Each worktree needs its own copy. For an older branch that predates these files, the same reviewed registration can run the primary checkout’s `dev/hook.ts` and read its session and learning rules. The working directory, selectors, caches, traces and writes stay in the linked worktree. Preserve customized host settings when bringing a registration across.
+
+For helper calls in a source checkout, the development hook supplies commands such as `bun dev/helper.ts review-session.js`. The helper uses the same private model settings as the hook.
 
 Review the tracked commands and grant host trust locally. Supply the decision model through the environment or an ignored checkout-local `.env.local`. Keep trace capture opt-in per checkout. Start a new host session after changing registrations. A source registration can be available even when the host has not loaded it or the model is unavailable. Run `bun --no-env-file evals/session/regression/worktrees.ts` to exercise the tracked commands in a disposable linked worktree, then run the live audit separately.
 

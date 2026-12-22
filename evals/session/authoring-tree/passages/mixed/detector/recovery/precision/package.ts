@@ -13,7 +13,7 @@ const p = await project("codex", undefined, async(evidence,questions)=>{
 const load=(name:string)=>Bun.file(import.meta.dir+"/"+name+".json").json()
 const path=(id:string)=>p.path(".lint-anything/learning/"+id+".md")
 const review=async(data:object)=>JSON.parse(await p.run([process.execPath,"--no-env-file",
-  pkg+"/skills/lint-anything/scripts/review-session.js"],data))
+  pkg+"/dist/scripts/review-session.js"],data))
 async function reject(data:object) {
   try {await review(data)} catch {
     if(failure) throw failure

@@ -7,7 +7,7 @@ import { hash, parseRule, serialize } from "../../session/rules.ts"
 import { digest, lessons, plan } from "./coding-memory-plan.ts"
 import { memoryPath, runSet, students } from "./coding-memory.ts"
 
-const scripts = resolve("skills/lint-anything/scripts")
+const scripts = resolve("dist/scripts")
 const version = Bun.argv.includes("scoped") ? "-scoped" : Bun.argv.includes("deployment") ? "-deployment" : ""
 if (!process.env.GEMINI_API_KEY) throw Error("Gemini Decision 2 configuration is required")
 if (!(await Bun.file(join(scripts, "review-session.js")).exists())) throw Error("Build the package first")

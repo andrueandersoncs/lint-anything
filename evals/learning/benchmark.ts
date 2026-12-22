@@ -76,7 +76,7 @@ if (!key) throw new Error("Set GEMINI_API_KEY for the coding agent")
 const root = await mkdtemp(join(tmpdir(), "learning-benchmark-"))
 const hooks = {
   fixed: join(root, "fixed.js"),
-  selective: resolve("skills/lint-anything/scripts/prompt.js")
+  selective: resolve("dist/scripts/prompt.js")
 }
 let detectorTokens = 0
 let trace: any

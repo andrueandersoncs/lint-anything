@@ -75,7 +75,7 @@ const p = await project("codex", undefined, async (state, questions) => {
   })
 })
 const helper = (name: string, data: unknown) =>
-  p.run([process.execPath, "--no-env-file", pkg + "/skills/lint-anything/scripts/" + name + ".js",
+  p.run([process.execPath, "--no-env-file", pkg + "/dist/scripts/" + name + ".js",
     ...(name==="prompt" ? ["codex"] : [])],data)
 const traces = (code:string) => p.run([process.execPath,"--no-env-file","-e",
   `import {changeTrace,traceIndex,readTraces} from "./${pkg}/timeline/trace-store.ts";`+code])

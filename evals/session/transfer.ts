@@ -42,7 +42,7 @@ const plan = {
 const digest = hash(JSON.stringify({model,hosts,plan}))
 const suffix = Bun.argv.includes("scoped") ? "-scoped" : Bun.argv.includes("deployment") ? "-deployment" : Bun.argv[2]==="initial" ? "-initial" : Bun.argv[2]==="live" ? "-"+Date.now() : ""
 const file = Bun.file(import.meta.dir+"/transfer"+suffix+".json")
-const scripts = resolve("skills/lint-anything/scripts")
+const scripts = resolve("dist/scripts")
 async function run(cwd:string, script:string, input:object, host:Host) {
   const child = Bun.spawn([process.execPath,script==="judge"?import.meta.path:join(scripts,script+".js"),script==="judge"?"judge":host],{
     cwd,env:{HOME:cwd,PATH:process.env.PATH,

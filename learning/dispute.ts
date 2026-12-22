@@ -110,7 +110,7 @@ export async function reassess(sessionId:string, inline:boolean) {
   return results.join("\n")
 }
 
-const scripts = "bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/"
+const scripts = "bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/"
 
 function refinement(rule:string) {
   if (!/^[\w-]+(?:\/[\w-]+)*$/.test(rule)) return "This rule name requires manual review."

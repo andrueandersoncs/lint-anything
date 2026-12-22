@@ -120,7 +120,7 @@ type Proposal = {principle: string; direct: boolean; procedural: boolean; status
 
 async function study() {
   const p = await project("codex", undefined, ask)
-  const scripts = pkg + "/skills/lint-anything/scripts/"
+  const scripts = pkg + "/dist/scripts/"
   const review = (args: object) => p.run([process.execPath, "--no-env-file", scripts + "review-session.js"], args)
   const candidate = (id: string) => Bun.file(p.path(".lint-anything/candidates/session/" + id + ".md"))
   const session = (i: number) => "investigation-" + i

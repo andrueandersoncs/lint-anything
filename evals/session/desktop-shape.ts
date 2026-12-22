@@ -6,7 +6,7 @@ import {join} from "node:path"
 const root = await realpath(Bun.argv[2]!)
 if (!root.endsWith("/orchard-codex-trial") || !(await Bun.file(join(root,"README.md")).text()).startsWith("Disposable offline hook fixture.") ||
   !(await Bun.file(join(root,".env.local")).text()).includes("http://127.0.0.1:")) throw Error("Expected the disposable project")
-const relative = "node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/prompt.js"
+const relative = "node_modules/@andrueandersoncs/lint-anything/dist/scripts/prompt.js"
 const target = join(root,relative)
 const saved = target+".original"
 if (await realpath(target)!==target || !(await lstat(target)).isFile()) throw Error("Unexpected path")

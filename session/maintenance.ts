@@ -13,9 +13,9 @@ export function rootCondition(rule: Rule) {
 export async function suggest(rules: Rule[], session: string) {
   if (rules.length < 2) return
   const review = (ids: string[]) =>
-    "Use the node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/references/session.md refactor workflow after the requested work. " +
+    "After the requested work, use bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/review-session.js with JSON on stdin for an authorized refactor. " +
     "Review shared conditions or equivalent obligations among " + ids.slice(0, 16).join(", ") +
-    ". Preserve scope and respect read-only requests."
+    ". Use restructure with routes for contextual branches or refactor with a new id and children for identical noncontextual roots. Preserve all paths and examples. Verify before retiring anything. Respect read-only requests."
 
   const repeated = new Map<string, string[]>()
   for (const rule of rules) {

@@ -243,7 +243,7 @@ try {
   await p.setup()
   await unlink(p.path(".lint-anything/session/ready.md"))
   for (const rule of review) await Bun.write(p.path(".lint-anything/session/"+rule.id+".md"),serialize(rule))
-  const send = (text:string,turn:string) => p.run([process.execPath,"--no-env-file",pkg+"/skills/lint-anything/scripts/prompt.js","codex"],
+  const send = (text:string,turn:string) => p.run([process.execPath,"--no-env-file",pkg+"/dist/scripts/prompt.js","codex"],
     {session_id:"live",turn_id:turn,hook_event_name:"UserPromptSubmit",prompt:text})
   assert((await send("viewer draft","1")).includes("Draft the guide."))
   const output = await send(wrapper("approve version one","Yes."),"2")

@@ -1,7 +1,8 @@
 // Follow-up only. Reuse the same isolation and package, replace every
 // synthetic example and task file before starting the agent.
 import { rm } from "node:fs/promises"
-import { skill } from "../../../../timeline/hook-settings.ts"
+import { fullControl } from "../decision.ts"
+import { legacySkill as skill } from "../../../../timeline/hook-settings.ts"
 import { prepare, decisions, type Arm, type Project, type Task } from "./native-fixture.ts"
 import { install } from "./install.ts"
 import type { Ask } from "../../../../session/model.ts"
@@ -92,7 +93,7 @@ function commands(p: Project, task: Variant) {
 }
 
 export async function fixture(p: Project, arm: Arm, task: Variant) {
-  const { settings } = await prepare(p, arm, task, install)
+  const { settings } = await prepare(p, arm, task, install, fullControl)
   for (const path of ["src", ".lint-anything/rules", ".lint-anything/labels", "draft.md", "east.json", "west.json"])
     await rm(p.path(path), { recursive: true, force: true })
   for (const [name, content] of Object.entries(files)) await Bun.write(p.path(name), content)

@@ -39,7 +39,7 @@ try {
     const response = JSON.parse(result || "{}")
     const text = response.hookSpecificOutput?.additionalContext ?? ""
     const invited = /Session practices: .*?session [a-f0-9]{16} and source [a-f0-9]{32}\./.test(text)
-    const fileReview = text.includes("Read references/learning.md")
+    const fileReview = text.includes("Session token ")
     if (!requests.length || response.decision || (text && !invited && !fileReview))
       throw Error("Unexpected prompt response "+id)
     rows.push({id,kind,invited,fileReview,requests:requests.splice(0).sort()})

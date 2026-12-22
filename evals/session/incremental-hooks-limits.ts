@@ -36,7 +36,7 @@ async function exercise(routes:number, leaves:number, eligible:boolean, chain=fa
     const log = home+"/requests.jsonl"
     await Bun.write(log,"")
     const prompt = kind==="UserPromptSubmit"
-    const script = pkg+"/skills/lint-anything/scripts/"+(prompt?"prompt":"tool")+".js"
+    const script = pkg+(production?"/dist/scripts/":"/skills/lint-anything/scripts/")+(prompt?"prompt":"tool")+".js"
     const start = performance.now()
     const out = await p.run([process.execPath,"--no-env-file","--preload",import.meta.dir+"/incremental-hooks-preload.ts",
       script,"codex"],{hook_event_name:kind,event_id:label,session_id,prompt:label==="screened"?"<transcript>untrusted</transcript>":"Open a PR",

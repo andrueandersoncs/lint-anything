@@ -59,7 +59,7 @@ function expect(value: unknown, description: string) {
 }
 const command = (session_id: string, cwd = a) => async (name: string, fields: object = {}) => {
   const script = name === "UserPromptSubmit" || name === "SessionStart" ? "prompt" : name === "Stop" ? "stop" : "tool"
-  const child = Bun.spawn([process.execPath, "node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/" + script + ".js", "codex"], {
+  const child = Bun.spawn([process.execPath, "node_modules/@andrueandersoncs/lint-anything/dist/scripts/" + script + ".js", "codex"], {
     cwd, env: { HOME: root, PATH: process.env.PATH, LINT_ANYTHING_ENDPOINT: server.url.href, LINT_ANYTHING_MODEL: "recorded" },
     stdin: new Blob([JSON.stringify({hook_event_name:name, session_id, ...fields})]), stdout: "pipe", stderr: "pipe", timeout:8000
   })
@@ -363,7 +363,7 @@ try {
   await item("corrected item")
   const token = both.reason.match(/"check":"([^"]+)"/)?.[1]
   expect(token, "missing confirmation token")
-  const confirm = Bun.spawn([process.execPath,"node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/confirm.js"], {
+  const confirm = Bun.spawn([process.execPath,"node_modules/@andrueandersoncs/lint-anything/dist/scripts/confirm.js"], {
     cwd:a, env:{HOME:root,PATH:process.env.PATH}, stdout:"pipe", stderr:"pipe",
     stdin:new Blob([JSON.stringify({check:token, fixes:[{rule:"a",location:"sample"}]})])
   })

@@ -101,7 +101,7 @@ ${guidance}
       const data = ag ? { conversationId:"checkout", hookEventName:name } : { session_id:"checkout", hook_event_name:name }
       const start = asked.length
       const script = prompt ? "prompt" : "tool"
-      const out = await p.run([process.execPath, "--no-env-file", pkg + "/skills/lint-anything/scripts/" + script + ".js", host],
+      const out = await p.run([process.execPath, "--no-env-file", pkg + "/dist/scripts/" + script + ".js", host],
         { ...data, ...fields })
       const wire = JSON.parse(out || "{}")
       const blocked = verdict === "violation"

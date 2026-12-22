@@ -8,7 +8,7 @@ import { fingerprint } from "../../session/learning-store.ts"
 import { hash } from "../../session/rules.ts"
 
 const dir = await realpath(await mkdtemp(join(tmpdir(), "session-learning-")))
-const scripts = resolve("skills/lint-anything/scripts")
+const scripts = resolve("dist/scripts")
 // Observe the importer's Bun.file(path).text() access before any content
 // can be read. An approved import below exercises this same probe.
 const probe = join(dir, "observe-exports.js")

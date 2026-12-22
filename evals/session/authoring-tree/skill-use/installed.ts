@@ -18,7 +18,7 @@ try {
   await Bun.file(p.path(".lint-anything/session/ready.md")).delete()
   await p.setup()
   const run=(name:string,body:object)=>p.run([process.execPath,"--no-env-file",
-    pkg+"/skills/lint-anything/scripts/"+name+".js","codex"],body)
+    pkg+"/dist/scripts/"+name+".js","codex"],body)
   const traces:{id?:string;trace:Trace}[]=[...first,...second,...third].map(text=>({
     trace:{events:[{kind:"prompt",text}],expect:["inapplicable"]}
   }))

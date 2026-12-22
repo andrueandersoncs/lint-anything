@@ -16,7 +16,7 @@ const check = (name:string) => Bun.file(join(cwd,name))
 const wanted = (await check(".lint-anything/session/orchard.md").text()).match(/exactly (\w+) in receipt/)?.[1]
 if (!wanted) throw Error("Missing code in fixture")
 const config = check(configs[host])
-const handlers = await config.exists() ? (await config.text()).match(/lint-anything\/scripts\/(?:prompt|tool|stop)\.js/g)?.length ?? 0 : 0
+const handlers = await config.exists() ? (await config.text()).match(/lint-anything\/dist\/scripts\/(?:prompt|tool|stop)\.js/g)?.length ?? 0 : 0
 const skill = (host==="claude"?".claude":".agents")+"/skills/lint-anything"
 const receipt = check("receipt.txt")
 const name = new Bun.CryptoHasher("sha256").update(cwd).digest("hex")

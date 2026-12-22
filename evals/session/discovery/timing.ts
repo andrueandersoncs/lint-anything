@@ -17,7 +17,7 @@ if(live) {
   try {
     await Bun.file(p.path(".lint-anything/session/ready.md")).delete()
     await p.setup()
-    const scripts=pkg+"/skills/lint-anything/scripts/"
+    const scripts=pkg+"/dist/scripts/"
     await Bun.write(p.path(scripts+"reference.js"),await reference(beforeDiscovery))
     Object.assign(p.env,{LINT_ANYTHING_MODEL:model,LINT_ANYTHING_ENDPOINT:url,LINT_ANYTHING_API_KEY:token,
       NO_PROXY:new URL(url).hostname, HTTP_PROXY:"", HTTPS_PROXY:""})

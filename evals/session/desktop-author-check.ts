@@ -105,7 +105,7 @@ for (const { host, id, markdown, narrow } of rules) {
         ? {hookEventName: "PreInvocation", conversationId: c.id, lastUserInput: c.prompt, invocationNum: 0}
         : {hook_event_name: "UserPromptSubmit", session_id: c.id, prompt: c.prompt}
       const reply = JSON.parse(await repo.run([process.execPath, "--no-env-file", pkg +
-        "/skills/lint-anything/scripts/prompt.js", host], payload) || "{}")
+        "/dist/scripts/prompt.js", host], payload) || "{}")
       const text = reply.hookSpecificOutput?.additionalContext ?? reply.injectSteps?.[0]?.systemMessage?.systemMessage ?? ""
       row.disclosed = teaching ? text.includes("Session practices:") : text.includes(rule.body)
       row.extra = (reply.injectSteps?.length ?? 0) > 1 || !!text && (teaching
@@ -115,7 +115,7 @@ for (const { host, id, markdown, narrow } of rules) {
       // no preceding work or observable evidence. Reconstruct that flag
       // from its twelve scores when replaying those measurements.
       const artifact = historical ? (await classify(row.batches.find(b => b.scores.length === 12)!.scores, [], false)).action !== "skip"
-        : text.includes("references/learning.md")
+        : text.includes("Session token ")
       if (historical && artifact && !text) row.extra = true
       if (row.extra) console.log(host, c.id, {
         reminder: text.includes(rule.body), artifact,

@@ -107,7 +107,7 @@ Use uppercase names for constants.
       const ag = host === "antigravity"
       const session = "leaf-fixture"
       const hook = (phase: string, name: string, data: object) => p.run(
-        [process.execPath, "--no-env-file", pkg + "/skills/lint-anything/scripts/" + phase + ".js", host],
+        [process.execPath, "--no-env-file", pkg + "/dist/scripts/" + phase + ".js", host],
         { ...ag ? { conversationId: session, hookEventName: name } : { session_id: session, hook_event_name: name }, ...data })
       const results = []
       for (const [name, prompt, file, expected] of [

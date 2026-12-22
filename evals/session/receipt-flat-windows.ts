@@ -32,7 +32,7 @@ async function live() {
       const name = ag ? "PreInvocation" : "UserPromptSubmit"
       const group = config[ag ? "lint-anything" : "hooks"][name][0]
       const cmd = (group.hooks?.[0] ?? group).command
-      if (!cmd.includes("skills/lint-anything/scripts/prompt.js")) throw Error("Unexpected hook")
+      if (!cmd.includes("dist/scripts/prompt.js")) throw Error("Unexpected hook")
       for (const {prompt} of turns) {
         history.push(prompt)
         const row:Turn = {prompt,received:[],batches:[],duplicateSilent:false}

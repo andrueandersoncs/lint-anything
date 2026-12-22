@@ -1,8 +1,8 @@
 // Opt-in project setup only. Never run during package installation or linting.
 import { appendFile, link, lstat, mkdir, open, readlink, rename, unlink } from "node:fs/promises"
-import { dirname, relative } from "node:path"
+import { basename, dirname, relative } from "node:path"
 
-import { configs, installedCommands, registrations, run, skill } from "./timeline/hook-settings.ts"
+import { configs, installedCommands, legacySkill, packageRoot, registrations, run, scripts } from "./timeline/hook-settings.ts"
 
 const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value)
 const existing = path => lstat(path).catch(error => {
@@ -37,11 +37,62 @@ function configure(settings, agent, remove) {
   else if (remove) delete settings[key]
 }
 
-// Seed ordinary editable rules once. Package entries are explicit so a
-// development checkout cannot accidentally export project-specific policies.
+// Previous unedited starters, by rule ID and SHA-256 of the complete file.
+// 613e3e2 (0.13.0) used evidence windows, c340dbb and 1abc311 used contextual matches.
+// Refresh contextual matches with their instructions. Keep legacy headers
+// intact so each child still uses the same evidence window as its parent.
+const previous = {
+  "finding-rule": ["sIJomHRiBPHINU0gD70ezBiJNVuqQVDWDlgWeL0hPQ4="],
+  "history-evidence": ["veTYAKgMoSCJJdiJgC/mC0qlJU20SkrRthHRvp883qc=", "igohbuu46CWP7OpYj3BuL7rC/yCjzpSfYtdukUTmQks=", "bCcAEDtlznh30i0tJNkqDxbQ0YS/UEoy2r7fseoBbF8="],
+  "history-scope": ["5Pi368eb5sD3+on1fN6/QEiGhkLIsZb0oBIccUNfj4A=", "AfyERLqK5hMqDS+ZLAzZF4OL9UmbIculCTfMMgK3PSw="],
+  "la-capture": ["lPXqeqaC6lArcdiVZ4kboL6EWmxqDifYva4FndGmTFc="],
+  "la-confirm": ["y58sLhRoLORf/GUV5xO2InnH9GZQSkb21pOzb3mlB6I=", "C3FZLpDLr3HE4ekMAufqZ7uz78+KwUb2OCP7Hxf8kZA="],
+  "la-consent": ["xbeUQFQMIMtjdWRDXgla4TR+YgnrzWESyZp9m3kHSbc=", "QXY+BgocVs2K+vjYC9JPuPhKY0a/iHvhYDR+brCDWbg="],
+  "la-feedback": ["ipKagqqvsyBaaAimJy0DVzfty5MpXYdGCzYMXbMGhzk=", "KGUR2ebELezxZHqPT7ubqplgETgv1seSiD5M9lCbUQo="],
+  "la-files": ["eKTxYHRW+8k4O45I5DA4ZEk16V7T0tUw1x4zeVruqEU=", "SAiXHq4TbnvbmvU0PglBqfgcsSl4fe3wlpFVip1NLk0=", "1sFbIHyTeNKk6VweKDfx4On2QfCU97nNbA9GabrSL+g="],
+  "la-guides": ["OP1kQvqQ/Iuzj7nRv3yGCvjRMhl/svqzWhLHsn+zq6g=", "BtOKwbpdYu6zo5d8ZVnMHBqNeNoustFMniU3hO0wxus="],
+  "la-live": ["nkxdzeWRwSCI6RdN8MxqvASKUwbTYp125rPAGwQTrJI=", "wP5sjbEdjv8WU3i5N+RMG/9mOJD9vVLegPTcksTZtzI="],
+  "la-replay": ["m98ib9orAXQGXqBER1wVQxvWgbEz+nQsxJQpvWEGUNs=", "ne4/zQ6RdaAHkNLRf5llS6z54fovCaGNARQZmC1RfSI="],
+  "la-run": ["qCLqtX0bEGlCwCInGuBnmshiRZtr0+OG8F0xzH5xu/g=", "wco3IwlXwy7Hwj0bRQo8/OxLyuX5MdvJDlX7YWiI2Jk="],
+  "la-session": ["buXjL0QoshGelmjZfTXEDsRmfIgP5J4TvIeEryME9Po=", "XDmowWNB7wzh3wqOhG89OK1cxY3SGKWU9pGcvNEKzso="],
+  "rule-false-positive": ["J8liJCIP4bRbOxgtrQWns5MuM8dA1Cum9UPrLjvPdqY=", "kGPduJNUGr+cH4NA6EbpGWbZadN8V+ZK2rssYZFEYO8="],
+  "rule-maintenance": ["7YLMfeGd+mMkymPAj5i2/C3RiDF07gtiP0A0Dix3+RM=", "MEZ2m463X+ojkWIFYWkpB2uEThJ3Z6DQC3p8kn6fzQc="],
+  "rule-optimization": ["115V/ceUZyYVOk7Gz26lBpylmtppjNSoZJArBFCWeaI="]
+}
+const digest = bytes => new Bun.CryptoHasher("sha256").update(bytes).digest("base64")
+
+const header = text => /^---\r?\n.*?\r?\n---(?:\r?\n|$)/s.exec(text)?.[0]
+
+async function planRule(name, source, current, windows) {
+  const id = basename(name, ".md")
+  const contents = await Bun.file(source).text()
+  const front = header(contents)
+  if (!front) throw Error("missing packaged rule header " + name)
+
+  // A 0.13.0 branch consists of a parent and its prompt children. Restore
+  // a missing member with the same evidence window as its surviving peers.
+  const branch = /^parents: \["?([a-z0-9-]+)"?\]$/m.exec(front)?.[1] ?? id
+  if (!current) return { contents, branch }
+  const bytes = await Bun.file(name).slice(0,32768).bytes()
+  const local = new TextDecoder().decode(bytes)
+  const old = header(local)
+  const mode = /^evidence: \["?prompt"?\](?:\nmatchWindow: "turn")?$/m.exec(old?.replaceAll("\r\n","\n"))?.[0]
+  if (mode) windows.set(branch,mode)
+
+  if (!Object.hasOwn(previous,id) || current.nlink !== 1 || bytes.length !== current.size) return
+  const revision = digest(bytes)
+  if (!previous[id].includes(revision)) {
+    if (local.includes(legacySkill + "/") || local.includes("references/"))
+      console.warn(`Kept local changes in ${name}. Review retired package paths against ${source}.`)
+    return
+  }
+  return { revision, contents: mode ? old + contents.slice(front.length) : contents }
+}
+
+// Package entries are explicit so a development checkout cannot accidentally
+// export project-specific policies.
 async function seedRules() {
-  const root = dirname(dirname(skill))
-  const { files } = await Bun.file(root + "/package.json").json()
+  const { files } = await Bun.file(packageRoot + "/package.json").json()
   const paths = files.filter(name => /^\.lint-anything\/(?:session\/[a-z0-9-]+\.md|examples\/session\/[a-z0-9-]+\.json)$/.test(name))
   if (!paths.length) throw Error("missing packaged session rules")
   for (const dir of [".lint-anything", ".lint-anything/session", ".lint-anything/examples", ".lint-anything/examples/session"]) {
@@ -49,25 +100,50 @@ async function seedRules() {
     if (item && !item.isDirectory()) throw Error("expected a directory at " + dir)
     if (!item) await mkdir(dir)
   }
+  const windows = new Map()
   const additions = []
   for (const name of paths) {
-    const source = root + "/" + name
+    const source = packageRoot + "/" + name
     if (!(await existing(source))?.isFile()) throw Error("missing packaged rule or example " + name)
     const current = await existing(name)
     if (current && !current.isFile()) throw Error("expected a file at " + name)
-    if (!current) additions.push([source, name])
+    if (name.endsWith(".md")) {
+      const plan = await planRule(name, source, current, windows)
+      if (plan) additions.push({name, current, ...plan})
+    } else if (!current) additions.push({name, contents: await Bun.file(source).bytes()})
   }
-  // Examples and routing conditions come first. Never replace a local
-  // revision, even if another setup process wins the race.
-  for (const [source, name] of additions) {
+  // Publish new seeds exclusively. Recheck an old seed after staging its
+  // replacement so a concurrent edit or a newly introduced link wins.
+  for (const {name, current, contents, revision, branch} of additions) {
     const tmp = name + "." + crypto.randomUUID()
-    const file = await open(tmp, "wx")
+    const file = await open(tmp, "wx", current ? 0o600 : 0o666)
     try {
-      try { await file.writeFile(await Bun.file(source).bytes()) }
-      finally { await file.close() }
-      await link(tmp, name)
-    } finally { await unlink(tmp) }
+      try {
+        const mode = windows.get(branch)
+        await file.writeFile(mode ? contents.replace(/^context: \{on: prompt\}$/m, mode) : contents)
+        if (current) await file.chmod(current.mode & 0o777)
+      } finally { await file.close() }
+      if (!current) await link(tmp, name)
+      else {
+        const now = await existing(name)
+        if (!now?.isFile() || now.nlink !== 1 || now.ino !== current.ino ||
+            digest(await Bun.file(name).bytes()) !== revision) continue
+        await rename(tmp, name)
+      }
+    } finally {
+      await unlink(tmp).catch(error => { if (error.code !== "ENOENT") throw error })
+    }
   }
+}
+
+async function removeLegacyLink(agent) {
+  const name = agent === "claude" ? ".claude/skills/lint-anything" : ".agents/skills/lint-anything"
+  // An unrelated shared skills directory is outside the migration. Do not
+  // follow either of its parents through a symlink to look for the old link.
+  if ((await existing(dirname(dirname(name))))?.isDirectory() &&
+      (await existing(dirname(name)))?.isDirectory() &&
+      (await existing(name))?.isSymbolicLink() &&
+      await readlink(name) === relative(dirname(name), legacySkill)) await unlink(name)
 }
 
 async function setup() {
@@ -77,18 +153,14 @@ async function setup() {
   const remove = action === "remove"
   const root = await Bun.$`git rev-parse --show-prefix`.quiet().nothrow()
   if (root.exitCode !== 0 || root.text().trim()) throw new Error("run setup at the root of a trusted Git repository")
-  if (!remove) for (const script of ["stop", "check", "confirm", "prompt", "tool", "candidates", "replay", "review", "review-session", "history"]) {
-    if (!await Bun.file(`${skill}/scripts/${script}.js`).exists()) throw new Error("install the built package in this project first")
+  if (!remove) for (const script of ["stop", "check", "confirm", "prompt", "tool", "candidates", "replay", "review", "review-session", "history", "guide", "score", "select"]) {
+    if (!await Bun.file(`${scripts}/${script}.js`).exists()) throw new Error("install the built package in this project first")
   }
 
   const config = configs[agent]
-  const link = agent === "claude" ? ".claude/skills/lint-anything" : ".agents/skills/lint-anything"
-  const target = relative(dirname(link), skill)
-  for (const path of [dirname(config), dirname(dirname(link)), dirname(link), config, ".gitignore"]) {
+  for (const path of [dirname(config), config, ".gitignore"]) {
     if ((await existing(path))?.isSymbolicLink()) throw new Error(`refusing to modify symlink ${path}`)
   }
-  const current = await existing(link)
-  const ours = current?.isSymbolicLink() && await readlink(link) === target
 
   const file = Bun.file(config)
   const settings = await file.exists() ? await file.json() : {}
@@ -119,7 +191,7 @@ async function setup() {
       await unlink(temporary).catch(() => {})
     }
   }
-  if (ours) await unlink(link)
+  await removeLegacyLink(agent)
   if (remove) {
     console.log(`Removed lint-anything hooks from ${config}. Rules, local data and cache exclusions stay in place.`)
     return
@@ -128,7 +200,7 @@ async function setup() {
   console.log("Hooks send prompts, recent excerpts, operation summaries, results, final messages and rule summaries to your configured decision model. Reviews can also send examples and cited guides.")
   console.log("Hooks keep private session evidence, feedback and code samples locally. Session text can include secrets without redaction. Keep sensitive information out of prompts and selectors.")
   console.log("Policies run shell commands and send selected items to your configured model. Review them before use.")
-  console.log(`Optional: ask your agent to “Learn from past sessions” and follow ${skill}/references/session.md. No historical import runs during setup. Approve the checkout, dates, exports and sharing your messages with your agent and decision model first. Final replies, operation summaries and outcomes require separate approval.`)
+  console.log("You can ask your agent to learn from past sessions. No historical import runs during setup. Approve the checkout, dates, exports and sharing your messages with your agent and decision model first. Final replies, operation summaries and outcomes require separate approval.")
 }
 
 setup().catch(error => {

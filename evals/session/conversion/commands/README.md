@@ -1,6 +1,6 @@
 # Self-hosting command guidance
 
-This migration covers five [Bun command practices](../../../../AGENTS.md#L33) and the meanings of [three CLI exit codes](../../../../skills/lint-anything/SKILL.md#L71). It covers answering those questions and disclosing guidance before work. It does not replace every sentence on those lines. For example, reporting a reason shared across findings and troubleshooting a broken selector need separate checks. Both originals remain in the project.
+This migration covers five Bun command practices and the meanings of three CLI exit codes from the [archived instructions](../sources.ts). It covers answering those questions and disclosing guidance before work. It does not replace every sentence on those lines. For example, reporting a reason shared across findings and troubleshooting a broken selector need separate checks. The two original passages start at lines 33 and 71 of `AGENTS.md` and `skills/lint-anything/SKILL.md` at `aab9bfd`.
 
 ## What changed
 

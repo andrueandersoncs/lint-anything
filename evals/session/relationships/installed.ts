@@ -36,7 +36,7 @@ async function invoke(args:string[], input?:object) {
 }
 const trace=(code:string)=>invoke([process.execPath,"--no-env-file","-e",
   `import {changeTrace,readTraces} from "./${pkg}/timeline/trace-store.ts";${code}`])
-const script=(name:string)=>[process.execPath,pkg+"/skills/lint-anything/scripts/"+name+".js"]
+const script=(name:string)=>[process.execPath,pkg+"/dist/scripts/"+name+".js"]
 const review=(input:object)=>invoke(script("review-session"),input)
 const same=thread || "original"
 const path=join(cwd,".lint-anything/candidates/session",id+".md")

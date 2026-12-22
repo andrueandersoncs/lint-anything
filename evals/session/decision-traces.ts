@@ -82,7 +82,7 @@ Use uppercase for constants.
       const foreign=await fetch(launch.origin+"/traces",{method,headers:{...headers,origin:"https://example.invalid"}})
       check(foreign.status===403,"Foreign origin")
     }
-    const path=pkg+"/skills/lint-anything/scripts/"
+    const path=pkg+"/dist/scripts/"
     const ag=host==="antigravity", session="trial-session"
     const hook=(kind:string, data:object, id=session)=>p.run([process.execPath,"--no-env-file",path+kind+".js",host],
       ag?{conversationId:id,...data}:{session_id:id,...data})

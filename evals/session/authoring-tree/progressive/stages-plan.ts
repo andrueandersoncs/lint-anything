@@ -2,7 +2,8 @@
 // stipulated. Tool signals must survive the host adapter and call linkage.
 import { normalize, observeHelper } from "../../../../session/hosts.ts"
 import type { Event } from "../../../../session/types.ts"
-import { skill } from "../../../../timeline/hook-settings.ts"
+// Commands in these recorded traces use the historical package path.
+const skill = "node_modules/@andrueandersoncs/lint-anything/skills/lint-anything"
 
 type Labels = { required?: string[], optional?: string[] }
 type Step = Labels & { event: Event }

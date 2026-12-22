@@ -2,7 +2,7 @@
 
 ## Testing and tuning a rule
 
-For ordinary file corrections, start with [automatic rule optimization](../../../README.md#how-the-agent-verifies-a-rule). Use this guide for a rule with existing labels, a broader measurement, or a selector that needs real project context. Apply the same bounded revision loop. For a new rule, keep the Markdown outside the rules directory and pass its path as the second argument to `score.js` throughout. The helper scores the draft alone when no active rule exists.
+For ordinary file corrections, start with [automatic rule optimization](../../README.md#how-the-agent-verifies-a-rule). Use this guide for a rule with existing labels, a broader measurement, or a selector that needs real project context. Apply the same bounded revision loop. For a new rule, keep the Markdown outside the rules directory and pass its path as the second argument to `score.js` throughout. The helper scores the draft alone when no active rule exists.
 
 Tune against labeled code, not against findings you happen to see. A rule tuned until it fits the cases you looked at gets worse on the ones you didn't: on the evals, one rule's selector improved on the tuning half and lost 0.06 AUROC on the held-out half.
 
@@ -14,14 +14,14 @@ Tune against labeled code, not against findings you happen to see. A rule tuned 
 2. **Label dev files** in `.lint-anything/labels/<name>.jsonl` (the rule's name, subdirectories included), with `"split": "dev"`. Commit it with the rule. Label no test files yet: they are labeled for a decision (step 6). See "Labels" below.
 3. **Score** the rule from the project root with the installed helper. Substitute the rule name and the optional draft path.
    ```sh
-   bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/score.js <name> [draft.md]
+   bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/score.js <name> [draft.md]
    ```
    It runs the selector, judges only the items in labeled files (answers share the CLI's cache), and prints per split: labels, violations reached by some item, AUROC with a 95% interval, caught, surfaced, false alarms, and ambiguous files given `review`. Then it lists the **dev** files the rule gets wrong and the labeled violations no item contains. Test files are summarized but never listed: they are held out.
 4. **Fix reach first.** Check “violations reached” and “compliant targets selected” on both sides of a comparison. A target with no items scores zero and cannot verify a pass. Inspect the actual selected items and confirm the relevant lines were judged, including reported false positives. Keep the active rule unchanged during tuning. Create fresh test labels only after choosing one draft.
 5. **Change a copy and compare on dev.** Edit a candidate copy outside the rules directory and score both:
    ```sh
    cp .lint-anything/rules/<name>.md /tmp/<name>.candidate.md   # edit the copy
-   bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/score.js <name> /tmp/<name>.candidate.md
+   bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/score.js <name> /tmp/<name>.candidate.md
    ```
    With an existing rule the comparison gives candidate − current per split with paired 95% intervals. Choose on dev. For automatic optimization, stop after at most three revisions.
 6. **Decide once, on freshly labeled test files.** When you have the candidate you would adopt, label files never labeled for this rule, with `"split": "test"`, and score the candidate against the current rule once. Adopt it only if test improves outside noise (the interval excludes 0) and nothing on test gets worse outside noise; then copy it over the rule. For a new rule, the decision is whether its test numbers are good enough to rely on it.
@@ -49,7 +49,7 @@ One JSON object per line, one per labeled file:
 - Where they disagree, or any of them calls it ambiguous, **ask the user** about that file, showing the rule, the code, and each model's reasoning. Record what the user decides; if the user says reasonable reviewers could disagree, record `ambiguous`. Ambiguous files are left out of AUROC and counted as right when they land in `review`.
 - One model alone labels with its own reading of the rule, and tuning against those labels only makes the rule agree with that reading.
 
-The lint-anything repository has worked examples: 21 rules in `evals/corpus/policies/` and the source of the bundled `scripts/select.js` helpers in `evals/steps/`. Its evals score them the same way, against a labeled corpus. `$EVAL_STEPS` exists only inside those evals; in real projects use `scripts/select.js` (or copy it into `.lint-anything/lib/`).
+The lint-anything repository has worked examples: 21 rules in `evals/corpus/policies/` and the source of the bundled `dist/scripts/select.js` helpers in `evals/steps/`. Its evals score them the same way, against a labeled corpus. `$EVAL_STEPS` exists only inside those evals; in real projects use `dist/scripts/select.js` (or copy it into `.lint-anything/lib/`).
 
 <a name="quick-checklist-for-a-tuned-policy"></a>
 

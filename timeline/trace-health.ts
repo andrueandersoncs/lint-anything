@@ -1,7 +1,7 @@
 import { lstatSync, readFileSync } from "node:fs"
 import { dirname } from "node:path"
 
-import { configs, developmentRun, registrations, run, skill } from "./hook-settings.ts"
+import { configs, developmentRun, registrations, run, scripts } from "./hook-settings.ts"
 import type { ModelTrace } from "../src/model-trace.ts"
 import type { TraceSummary } from "./trace-types.ts"
 
@@ -33,8 +33,8 @@ export function installedHooks() {
       let available = false
       if (configured) try {
         const files = development
-          ? ["dev/hook.ts", script === "stop" ? "learning/check.ts" : script === "tool" ? "session/tool.ts" : "learning/prompt.ts"]
-          : (script === "stop" ? ["stop", "check"] : [script]).map(s => `${skill}/scripts/${s}.js`)
+          ? ["dev/hook.ts", "dev/model.ts", "dev/helper.ts", script === "stop" ? "learning/check.ts" : script === "tool" ? "session/tool.ts" : "learning/prompt.ts"]
+          : (script === "stop" ? ["stop", "check"] : [script]).map(s => `${scripts}/${s}.js`)
         available = files.every(file => lstatSync(file, {throwIfNoEntry: false})?.isFile())
       } catch { /* A broken installation cannot establish availability. */ }
       return { name, configured, available, ...(development && { development }) }

@@ -74,7 +74,7 @@ async function run(label: string, expected: Expect, cwd: string, rows: object[],
   await Bun.write(input, rows.map(r=>JSON.stringify(r)).join("\n"))
   const start = sent.length
   const scope = { consent:true, discovery:true, contextConsent, repository:cwd, commandWorktrees, files:[input], from:stamp(0), until:stamp(7) }
-  const child = Bun.spawn([process.execPath, "--no-env-file", join(packed,"skills/lint-anything/scripts/history.js")], {
+  const child = Bun.spawn([process.execPath, "--no-env-file", join(packed,"dist/scripts/history.js")], {
     cwd, stdin:new Blob([JSON.stringify(scope)]), stdout:"pipe", stderr:"pipe", timeout:8000,
     env:{ HOME:root, PATH:root, LINT_ANYTHING_MODEL:"fixture", LINT_ANYTHING_ENDPOINT:model.url.href }
   })

@@ -8,12 +8,12 @@ import { version } from "../../package.json"
 const archive = resolve(`andrueandersoncs-lint-anything-${version}.tgz`)
 const cwd = await realpath(await mkdtemp(join(tmpdir(), "lint-anything project-")))
 const pkg = "node_modules/@andrueandersoncs/lint-anything"
-const scripts = pkg + "/skills/lint-anything/scripts"
+const scripts = pkg + "/dist/scripts"
 const root = ".lint-anything"
 const draft = root + "/drafts/pricing"
-const skill = "skills/lint-anything/examples/thin-routes"
-const policy = await Bun.file(skill + ".md").text()
-const dev = await Bun.file(skill + ".json").json()
+const example = "docs/examples/thin-routes"
+const policy = await Bun.file(example + ".md").text()
+const dev = await Bun.file(example + ".json").json()
 const fresh = {
   path: "src/routes/freight.ts",
   before: {

@@ -43,7 +43,7 @@ trust_level="trusted"
   const hooks = response.result.data[0].hooks
   if (hooks.length !== 6) throw Error("unexpected hook count")
   const prefix = 'export PATH="${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims"; root=$(git rev-parse --show-toplevel) && cd "$root" && bun '
-  const commands = ["stop", "tool", "prompt"].map(script => prefix + pkg + "/skills/lint-anything/scripts/" + script + ".js codex")
+  const commands = ["stop", "tool", "prompt"].map(script => prefix + pkg + "/dist/scripts/" + script + ".js codex")
   const trusted = hooks.map((hook: any) => {
     if (!commands.includes(hook.command) || hook.sourcePath !== cwd + "/.codex/hooks.json") throw Error("unexpected hook")
     return `[hooks.state.${JSON.stringify(hook.key)}]\ntrusted_hash=${JSON.stringify(hook.currentHash)}`

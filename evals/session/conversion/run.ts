@@ -9,7 +9,7 @@ import {rm} from "node:fs/promises"
 if(live && !process.env.GEMINI_API_KEY) process.env.GEMINI_API_KEY=process.env.LINT_ANYTHING_API_KEY
 const ask=await recorded("../conversion/scores")
 const p=await project("codex",undefined,ask)
-const helper=(input:object)=>p.run([process.execPath,"--no-env-file",pkg+"/skills/lint-anything/scripts/guide.js"],
+const helper=(input:object)=>p.run([process.execPath,"--no-env-file",pkg+"/dist/scripts/guide.js"],
   {consent:true,...input}).then(JSON.parse)
 const reject=async (input:object)=>{
   try {await helper(input)} catch(error) {
@@ -90,7 +90,7 @@ try {
   if(replayed.result!=="replayed" || replayed.active!==false) throw Error("Missing combined verification")
   for(const r of verified) await Bun.write(p.path(".lint-anything/session/"+r.id+".md"),r.markdown)
   const hook=(name:string,id:string,data:object)=>p.run([process.execPath,"--no-env-file",pkg+
-    "/skills/lint-anything/scripts/"+(name==="Stop"?"stop":"prompt")+".js","codex"],
+    "/dist/scripts/"+(name==="Stop"?"stop":"prompt")+".js","codex"],
     {hook_event_name:name,session_id:id,...data}).then(s=>JSON.parse(s||"{}"))
   const expected:string[]=[]
   for(const c of fixtures){

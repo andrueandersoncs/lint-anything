@@ -2,7 +2,7 @@
 // and the recorded decision provider. Never save hook text or private references.
 import { rm } from "node:fs/promises"
 import { configs, pkg, project } from "../../hosts-project.ts"
-import { skill } from "../../../../timeline/hook-settings.ts"
+import { legacySkill as skill, scripts } from "../../../../timeline/hook-settings.ts"
 import { screened } from "../../../../session/privacy.ts"
 import { serialize, validate } from "../../../../session/rules.ts"
 import type { Rule } from "../../../../session/types.ts"
@@ -81,7 +81,7 @@ for (const arm of ["absent","original","split","short","compound"] as const) {
       await rm(p.path(name), {recursive:true, force:true})
     for (const r of rules) await Bun.write(p.path(".lint-anything/session/" + r.id + ".md"),serialize(r))
     if (arm === "short" || arm === "compound") {
-      const helper = p.path(skill + "/scripts/prompt.js")
+      const helper = p.path(scripts + "/prompt.js")
       await rm(helper)
       await Bun.write(helper, await shortHook(arm === "compound"))
     }

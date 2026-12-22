@@ -119,7 +119,7 @@ Use this checkout only. Its existing lint-anything hooks and packaged review hel
   await Bun.$`git init -q`.cwd(cwd).env(env).quiet()
   await Bun.$`${process.execPath} add -d --ignore-scripts ./candidate.tgz`.cwd(cwd).env(env).quiet()
   await Bun.$`${process.execPath} ${pkg}/setup.js ${host}`.cwd(cwd).env(env).quiet()
-  // The assisted arm uses the packaged scripts and skill, but each
+  // The assisted arm uses the packaged scripts and rules, but each
   // synthetic delivery must be the only prompt event for that task.
   if (arm === "assisted") await unlink(join(cwd, ".codex/hooks.json"))
 }

@@ -17,19 +17,22 @@ const server = Bun.serve({
   hostname:"127.0.0.1", port:0,
   async fetch(req) {
     assert.equal(req.headers.get("authorization"),authorization)
-    const {questions} = await req.json() as { questions: Record<string,{instructions:string}> }
+    const {state,questions} = await req.json() as { state: string; questions: Record<string,{instructions:string}> }
     for (const {instructions} of Object.values(questions)) {
       if (instructions.startsWith("Match [dev-verify]"))
         assert.doesNotMatch(instructions,/parent path|Guidance under consideration/)
     }
+    const positive = state.includes("extract conventions")
+      ? /^(Match \[la-(learn|guides)\]|Compatible|Compliance)/
+      : /^(Match \[dev-(change|verify)\]|Compatible|Compliance)/
     return Response.json({answers:Object.fromEntries(Object.entries(questions).map(([id,q])=>[
-      id,{noul:/^(Match \[dev-(change|verify)\]|Compatible|Compliance)/.test(q.instructions) ? .99 : .01}
+      id,{noul:positive.test(q.instructions) ? .99 : .01}
     ]))})
   }
 })
 const env: Record<string,string> = { HOME:home, USER:"fixture", PATH:dirname(process.execPath)+":/usr/bin:/bin" }
-async function run(cmd:string[], input?:unknown) {
-  const child = Bun.spawn(cmd, {cwd:input ? join(cwd,"session") : cwd, env, timeout:20000,
+async function run(cmd:string[], input?:unknown, dir=input ? join(cwd,"session") : cwd) {
+  const child = Bun.spawn(cmd, {cwd:dir, env, timeout:20000,
     stdin:new Blob([JSON.stringify(input) ?? ""]),stdout:"pipe",stderr:"pipe"})
   const [status,out,err] = await Promise.all([child.exited,child.stdout.text(),child.stderr.text()])
   assert.equal(status,0,err)
@@ -99,6 +102,17 @@ LINT_ANYTHING_API_KEY=$PROVIDER_KEY
         console.log(readTraces(hash("codex:codex")).map(e=>e.kind).join(","))
       `])
       assert.equal(kinds,"start,prompt,request,result,stop")
+      const file = "references/fixture.md"
+      const quote = "Publish pull requests ready for review."
+      await Bun.write(file,quote+"\n")
+      const guide = await invoke("UserPromptSubmit",{session_id:"learn",prompt:"Please extract conventions from "+file})
+      const instruction = JSON.parse(guide).hookSpecificOutput.additionalContext
+      assert(instruction.includes("bun dev/helper.ts guide.js"))
+      assert(!instruction.includes("node_modules/"))
+      const citation = JSON.parse(await run(["bun","dev/helper.ts","guide.js"],
+        {guide:file,quote,practice:quote},cwd))
+      assert.equal(citation.guide,file)
+      await rm(file)
     }
     console.log(host,hooks.length,"source hooks, project guidance delivered")
   }

@@ -245,7 +245,7 @@ async function audit() {
   if (expected.size !== included.length || expected.has(digest(""))) throw Error()
   process.chdir(cwd)
   if (stat(".lint-anything")?.isSymbolicLink()) throw Error()
-  const handlers = (await read(configs[host]))?.match(/lint-anything\/scripts\/(prompt|tool|stop)\.js/g)?.length ?? 0
+  const handlers = (await read(configs[host]))?.match(/lint-anything\/dist\/scripts\/(prompt|tool|stop)\.js/g)?.length ?? 0
   const cache = privateRecords(cwd)
   const impact = impactRecords()
   const matches = impact?.filter(r => r.kind === "match") ?? []

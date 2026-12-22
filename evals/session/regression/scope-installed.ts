@@ -14,7 +14,7 @@ await withModel(async ask => {
     try {
       const session_id = "dispatch-scope"
       const run = (file: string, hook_event_name: string, raw: object) =>
-        p.run([process.execPath, "--no-env-file", pkg+"/skills/lint-anything/scripts/"+file+".js", "codex"],
+        p.run([process.execPath, "--no-env-file", pkg+"/dist/scripts/"+file+".js", "codex"],
           {hook_event_name,session_id,...raw})
       const journal = (action: string) => p.run([process.execPath, "--no-env-file", "-e",
         'import {changeTrace,readTraces} from "./'+pkg+'/timeline/trace-store.ts";'+action])

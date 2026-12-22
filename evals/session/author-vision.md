@@ -11,7 +11,7 @@ The two learned reports began with `Update:` and accurately described the comple
 
 ## Development and verification
 
-A Codex agent authored the synthetic teaching exchange, draft, contrasts and revisions using the [session skill](../../skills/lint-anything/references/session.md). A second agent wrote both application prompts based on the convention alone. The author opened them only after verification. The first prompt asked for a written status update. A simulated response omitted its heading. A standing correction required the literal prefix `Update:` in this repository unless the user supplied another heading.
+A Codex agent authored the synthetic teaching exchange, draft, contrasts and revisions using the [session instructions](../../docs/manual/session.md). A second agent wrote both application prompts based on the convention alone. The author opened them only after verification. The first prompt asked for a written status update. A simulated response omitted its heading. A standing correction required the literal prefix `Update:` in this repository unless the user supplied another heading.
 
 The [training ledger](author-vision-training.json) retains all four stages. Each resumed the same isolated exchange by playing back the preceding decisions. Gemini Decision 2 supplied every new decision.
 

@@ -116,7 +116,7 @@ async function cycle(c: Case) {
   log.stage = "teaching"
   await surface(c.teacher, async (p, send) => {
     const helper = async (input: object) =>
-      p.run([process.execPath, pkg + "/skills/lint-anything/scripts/review-session.js"], input)
+      p.run([process.execPath, pkg + "/dist/scripts/review-session.js"], input)
     for (const [i, text] of c.corrections.entries()) {
       const received = await send(text)
       const lead = received.match(

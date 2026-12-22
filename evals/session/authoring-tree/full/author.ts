@@ -1,18 +1,11 @@
 import {original as control} from "../../conversion/sources.ts"
-import { mkdtemp, readdir, rm } from "node:fs/promises"
+import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { documents, render } from "./control.ts"
 import { screened } from "../../../../session/privacy.ts"
 
-const directory = join(import.meta.dir, "../../../../skills/lint-anything")
-const names = ["SKILL.md"]
-for (const folder of ["references", "examples"]) {
-  for (const name of (await readdir(join(directory, folder))).sort()) {
-    if (/\.(md|json)$/.test(name)) names.push(join(folder, name))
-  }
-}
-export const original = (await Promise.all(names.map(async name =>
-  name + "\n" + (name.startsWith("examples/") ? await Bun.file(join(directory, name)).text() : await control("skills/lint-anything/"+name))))).join("\n")
+export const original = render(await documents(control))
 
 export const model = "claude-sonnet-5-5"
 const { HOME, PATH, USER, LOGNAME, TMPDIR, SHELL, LANG } = process.env

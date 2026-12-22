@@ -105,7 +105,7 @@ const ask:Ask = async (state,qs) => {
   data.batches.push(result)
   return result.scores
 }
-const scripts = pkg+"/skills/lint-anything/scripts/"
+const scripts = pkg+"/dist/scripts/"
 async function fresh(host:"codex"|"claude") {
   const repo = await project(host,undefined,ask)
   await rm(repo.path(".lint-anything/session/ready.md"))

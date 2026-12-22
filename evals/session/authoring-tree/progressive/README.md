@@ -55,7 +55,7 @@ bun run build
 bun --no-env-file evals/session/cli.ts
 bun --no-env-file evals/session/hosts.ts
 d=evals/session/authoring-tree/progressive
-(cd "$d" && shasum -a 256 -c freeze.sha256 stages.sha256)
+bun --no-env-file "$d/../frozen.ts" files
 for study in routes plans summary stages stages-diagnosis native continuity refine local
 do
   bun --no-env-file "$d/$study.ts" || exit 1
@@ -67,8 +67,6 @@ for cohort in known pairs reporting
 do
   bun --no-env-file "$d/mixed.ts" replay "$cohort" report || exit 1
 done
-bun --no-env-file "$d/installed.ts" replay reporting checked
-bun --no-env-file "$d/installed.ts" replay files checked
 ```
 
 The [earlier mixed comparison](mixed.md) uses the original verification condition. Historical manifests for the [reporting](reporting.md) and [file](files.md) experiments identify their pre-integration commits. Those snapshots preserve the initial approach, including its regressions.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 import { capture, trace } from "./timeline/trace.ts"
-// The lint-anything skill's score script, bundled to skills/lint-anything/scripts/score.js. Scores a policy
+// The package's score script, bundled to dist/scripts/score.js. Scores a policy
 // against the code labeled for it in .lint-anything/labels/<policy>.jsonl, from the project root:
 //   bun score.js <policy>                  the policy in .lint-anything/rules/<policy>.md
 //   bun score.js <policy> <candidate.md>   compare with a draft, or score the draft alone for a new rule

@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// Skill helper. Exercise a draft on the correction and its boundary cases.
+// Exercise a draft on the correction and its boundary cases.
 // Each revision gets an isolated checkout of one file, even when paths repeat.
 import { readCases, targets, type ReplayCase } from "./learning/examples.ts"
 import { capture, trace } from "./timeline/trace.ts"

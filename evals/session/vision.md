@@ -48,8 +48,7 @@ bun --no-env-file evals/session/branches.ts
 bun --no-env-file evals/session/branches-native.ts
 bun --no-env-file evals/session/desktop-late-report.ts
 bun --no-env-file evals/session/reporting-preview.ts
-bun --no-env-file evals/session/incremental-hooks.ts production
-bun --no-env-file evals/session/incremental-hooks-limits.ts production
+bun --no-env-file evals/session/authoring-tree/frozen.ts caching
 bun --no-env-file evals/session/maintenance.ts | diff -u evals/session/maintenance.json -
 bun --no-env-file evals/session/codex-annotations.ts | diff -u evals/session/codex-annotations.json -
 bun --no-env-file evals/session/history-context.ts | diff -u evals/session/history-context.json -

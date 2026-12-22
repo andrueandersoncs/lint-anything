@@ -4,7 +4,7 @@ The [agent helper](../../../session/guide.ts) accepts an authorized Markdown sou
 
 ## Running a conversion
 
-Send one JSON object per invocation on stdin to `bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/guide.js` from the project root. Each action requires `consent: true` for the selected sources and decision model. The existing single-passage review input remains available.
+Send one JSON object per invocation on stdin to `bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/guide.js` from the project root. Each action requires `consent: true` for the selected sources and decision model. The existing single-passage review input remains available.
 
 1. **Discover** instructions in named files. Include skill references explicitly. Discovery reads the adjacent skill header for scope. Headings supply context. Code fences, block quotes and front matter cannot become practices by themselves. Use `individual: true` to separate sentences on a line. Leave it out for the line inventory.
 
@@ -26,7 +26,7 @@ Send one JSON object per invocation on stdin to `bun node_modules/@andrueanderso
 
 ## Measured results
 
-The first pass of the line inventory evaluated 312 nonempty prose lines. Gemini Decision 2 identified 196 candidates, left 41 for review and skipped 75. Of the 196 automatic drafts, 195 passed the model's source check. [One passage](../../../skills/lint-anything/references/running.md#L36) stayed under review. The 195 drafts shared 44 routing conditions. This measures model agreement with the citations. There is no human gold label for every line. A passage can contain multiple practices or depend on another paragraph.
+The first pass of the line inventory evaluated 312 nonempty prose lines. Gemini Decision 2 identified 196 candidates, left 41 for review and skipped 75. Of the 196 automatic drafts, 195 passed the model's source check. [One passage](../../../docs/manual/running.md#L36) stayed under review. The 195 drafts shared 44 routing conditions. This measures model agreement with the citations. There is no human gold label for every line. A passage can contain multiple practices or depend on another paragraph.
 
 The updated inventory includes a second pass for operational definitions.
 

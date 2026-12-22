@@ -3,7 +3,7 @@ import {fullControl as control} from "../decision.ts"
 // runner and its measurements independently reproducible.
 import { version } from "../../../../package.json"
 import { hash } from "../../../../session/rules.ts"
-import { skill } from "../../../../timeline/hook-settings.ts"
+import { scripts } from "../../../../timeline/hook-settings.ts"
 import { project } from "../../hosts-project.ts"
 import { model, url } from "../../incremental-plan.ts"
 import { here, live, recorded, save, studyInput } from "../decision.ts"
@@ -102,7 +102,7 @@ async function trial(task: Variant, arm: Arm, row?: Row): Promise<Row> {
     const {allowed,settings} = await fixture(p,arm,task)
     if (row) {
       if (arm === "tree") {
-        const raw = await p.run([process.execPath,skill+"/scripts/prompt.js","claude"], {
+        const raw = await p.run([process.execPath,scripts+"/prompt.js","claude"], {
           session_id:"fixture",hook_event_name:"UserPromptSubmit",prompt
         })
         const replay = guidance(raw)

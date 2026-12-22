@@ -70,16 +70,13 @@ The [final combined run](desktop-author-teaching.json) produced 12/12 practice i
 
 ## Reproduction
 
-Build with `bun run build` and `bun pm pack --quiet`. Run `bun evals/session/desktop-author.ts "$(mktemp -d)"` with the operator's Gemini configuration. The helper prints the private fixture root and serves for up to one hour. Review and approve only the local trial hooks. Use a separate new local conversation for each named task in the manifest. Snapshot after each with `bun --no-env-file evals/session/desktop-author-audit.ts HOST CHECKOUT MANIFEST`. For the assisted Codex trial only, use `bun --no-env-file evals/session/desktop-author-bridge.ts CHECKOUT NAME` before asking the agent to run `bun .agents/skills/lint-anything/scripts/prompt.js codex < .trial-request.json` in that checkout. The fixture builder removes the generated native hook registration from the assisted checkout, keeping the installed scripts and skill. Insert the queue task after activation with `bun --no-env-file evals/session/desktop-author-unseen.ts CHECKOUT`. Remove the fixture registrations and temporary trust afterward.
+Build with `bun run build` and `bun pm pack --quiet`. Run `bun evals/session/desktop-author.ts "$(mktemp -d)"` with the operator's Gemini configuration. The helper prints the private fixture root and serves for up to one hour. Review and approve only the local trial hooks. Use a separate new local conversation for each named task in the manifest. Snapshot after each with `bun --no-env-file evals/session/desktop-author-audit.ts HOST CHECKOUT MANIFEST`. For the assisted Codex trial only, use `bun --no-env-file evals/session/desktop-author-bridge.ts CHECKOUT NAME` before asking the agent to run `bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/prompt.js codex < .trial-request.json` in that checkout. The fixture builder removes the generated native hook registration from the assisted checkout, keeping the installed scripts and rules. Insert the queue task after activation with `bun --no-env-file evals/session/desktop-author-unseen.ts CHECKOUT`. Remove the fixture registrations and temporary trust afterward.
 
 The desktop pilots used package 0.12.0 at `f29ba195a5ea62137120b6e1cf76501954b18482e9a7f5ad0723a365509fc4de`. The scored Claude and Antigravity authoring sessions used `e5732509a3108b8ef02a808f40b50bf723f5182a602baf13abf781d8212e228d`. The assisted Codex package and first combined check used `8f8f3e35e4fd2607b7f736a415ffb763f51ea8076b9db85fb2113855970dfde7`. Subsequent packed checks used the novelty revision `4308d931fdd10e55a0f137bf0ddacf1dff0bf09c6fb2aa2e71d66b8820437c61` and the artifact guard `0a4041a44f27a5a798602c8834cdb5b89c4ebc84a3b8f11bf1be6c4cb0850016`. Final packaged checks and offline replays cover those later changes. The desktop agents were not rerun from scratch after every revision.
 
-The following commands require no key. The historical modes reproduce the earlier novelty abstention and artifact selection from recorded decisions. Live measurements require a separate checkout without the corresponding output ledger. Replace `replay` with `live` and provide Gemini configuration for the current teaching or challenge measurement.
+The [offline replay](authoring-tree/frozen.ts) builds the recorded version in a temporary directory and requires no key. The historical modes reproduce the earlier novelty abstention and artifact selection from recorded decisions. Live measurements require a separate checkout without the corresponding output ledger. Run `desktop-author-check.ts live teaching` or `desktop-author-check.ts live challenge` with Gemini configured for a fresh measurement.
 
 ```sh
 bun --no-env-file evals/session/desktop-novelty.ts
-for phase in initial intermediate teaching challenge
-do
-  bun --no-env-file evals/session/desktop-author-check.ts replay "$phase" || exit 1
-done
+bun --no-env-file evals/session/authoring-tree/frozen.ts desktop
 ```

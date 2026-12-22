@@ -19,7 +19,7 @@ export async function paired(commit:string, candidate?:string, refinement?:strin
   const baseline = await reference(commit)
   const frozen = candidate && await reference(candidate)
 
-  const scripts = pkg+"/skills/lint-anything/scripts/"
+  const scripts = pkg+"/dist/scripts/"
 
   async function panel(name:string,digest:string) {
     const raw = await Bun.file(file(name)).text()

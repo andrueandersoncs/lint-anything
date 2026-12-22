@@ -3,7 +3,7 @@ import type { Item } from "./item.ts"
 import { defaultThreshold, judge, reviewFloor, select } from "./lint.ts"
 import type { Policy } from "./policy.ts"
 
-// Scoring a policy against labeled code: what a tuning agent measures with the skill's score script, and
+// Scoring a policy against labeled code: what a tuning agent measures with the packaged score script, and
 // what the evals report on their corpus. Labels name code locations, not selector items, so a changed
 // selector is scored against the same labels.
 

@@ -80,7 +80,7 @@ export async function checkout(host: Host, judge = ask) {
     await file("session/ready.md").delete()
     await p.setup()
     const run = (script: string, payload: object) => p.run([
-      process.execPath, "--no-env-file", pkg + "/skills/lint-anything/scripts/" + script + ".js",
+      process.execPath, "--no-env-file", pkg + "/dist/scripts/" + script + ".js",
       ...script === "review-session" ? [] : [host]
     ], payload)
     const prompt = async (session_id: string, prompt: string): Promise<string> =>

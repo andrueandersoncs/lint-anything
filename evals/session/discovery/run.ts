@@ -12,7 +12,7 @@ if (live && !process.env.GEMINI_API_KEY && process.env.LINT_ANYTHING_API_KEY)
 const ask=await recorded("../discovery/scores")
 const previous=await reference(beforeDiscovery)
 const p=await project("codex",undefined,ask)
-const scripts=pkg+"/skills/lint-anything/scripts/"
+const scripts=pkg+"/dist/scripts/"
 const traces=(code:string)=>p.run([process.execPath,"--no-env-file","-e",
   `import {changeTrace,traceIndex,readTraces} from "./${pkg}/timeline/trace-store.ts";`+code])
 try {

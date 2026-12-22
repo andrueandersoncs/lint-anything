@@ -33,13 +33,22 @@ bun node_modules/@andrueandersoncs/lint-anything/setup.js claude
 bun node_modules/@andrueandersoncs/lint-anything/setup.js antigravity
 ```
 
-Setup installs editable Markdown rules under `.lint-anything/session/` and their examples under `.lint-anything/examples/session/`. It merges project hooks into existing JSON settings, removes the old package skill link and excludes `.lint-anything/cache/` from Git. It needs a POSIX shell. Running it again restores missing files and hooks while preserving local edits and unrelated skills. Review existing files with matching names before upgrading. Removing hooks leaves project rules and examples in place.
+The package delivers agent instructions through a rule graph. It ships no skill, reference manuals or `AGENTS.md`. Setup installs editable Markdown rules under `.lint-anything/session/` and their examples under `.lint-anything/examples/session/`. It merges project hooks into existing JSON settings, removes the old package skill link and excludes `.lint-anything/cache/` from Git. It needs a POSIX shell. Running it again restores missing files and hooks, migrates known unedited starter instructions and preserves local edits and unrelated skills. If a custom rule or selector calls an older helper, replace `skills/lint-anything/scripts/` with `dist/scripts/` under the package root. Review existing files with matching names before upgrading. Removing hooks leaves project rules and examples in place.
 
 | Agent | Project hook |
 | --- | --- |
 | [Codex](https://developers.openai.com/codex/hooks/) | `.codex/hooks.json` |
 | [Claude Code](https://code.claude.com/docs/en/hooks#stop) | `.claude/settings.json` |
 | [Antigravity](https://antigravity.google/docs/hooks/) | `.agents/hooks.json` |
+
+The [hook registrations](timeline/hook-settings.ts) invoke three Bun scripts in `dist/scripts/`. `prompt.js` handles startup and human prompts, `tool.js` handles tool events and interruptions, and `stop.js` loads `check.js` for final session and project checks. The nine other [build outputs in that directory](package.json) run on demand.
+
+| Task | Scripts |
+| --- | --- |
+| Record a candidate, confirm a fix or dispute a finding | `candidates.js`, `confirm.js` |
+| Verify, activate and maintain file and session rules | `review.js`, `review-session.js` |
+| Examine approved session exports or written guidance | `history.js`, `guide.js` |
+| Extract code, replay examples and score labeled files | `select.js`, `replay.js`, `score.js` |
 
 [Connect a decision model](#choosing-a-decision-model) with the project's environment or an untracked `.env.local`. Review the hooks and rules before enabling them in a new session. **Selectors execute shell commands, and your model receives the selected content.** Review changes to selectors and their dependencies just as you would a build script.
 
@@ -80,7 +89,7 @@ Suppose you ask “Fix the checkout bug and open a PR.” Both top-level cases b
 
 Nesting works through `parents`. Give `report-tests.md` the field `parents: [debugging, ready-pr]`. Either parent path is enough, and the child must still match its own condition. If both paths qualify, the hook evaluates the child once. The PR rule gives its own instruction **and** leads to a more specific case. A condition like `debugging` needs only a `match`, with no body or `criteria`.
 
-Shared children make the hierarchy a directed acyclic graph. The review helper rejects cycles and missing parents. The hook skips a child when all available parent paths are confidently excluded. An uncertain path stays open for a more specific match. See the [functional programming parallels in the design](docs/design.md#semantic-pattern-matching).
+Shared children make the hierarchy a directed acyclic graph. The review helper rejects cycles and missing parents. A contextual child needs at least one established parent. Write only the next distinction in its match. The hook keeps track of which path applies. See the [functional programming parallels in the design](docs/design.md#semantic-pattern-matching).
 
 [Contextual pattern matching across turns](docs/contextual-matching.md) lets a child like “The user agrees” use a question established earlier. A local `_` case runs only when every explicit alternative is ruled out. This repository and the starter rules use contextual matching throughout. Existing Markdown keeps its declared evidence windows until you migrate it.
 
@@ -88,7 +97,7 @@ Shared children make the hierarchy a directed acyclic graph. The review helper r
 
 The first event starts with no saved scores. The matcher retains facts established along active paths. For example, a tool read can leave a request for a PR in force without asking the decision model about it again. For each newly eligible contextual match, the model sees the current observation and local condition. The graph supplies the parent context without appending ancestor definitions or the proposed guidance.
 
-The matcher also keeps the last prompt’s contextual scores through tool events and Stop. It checks eligibility afresh, then reuses a complete batch only for the same model, evidence and ordered questions, including IDs and criteria. A change to the instruction alone can reuse a score. The current instruction still goes through conflict, delivery and enforcement checks. See the [agreement example](docs/contextual-matching.md).
+The matcher also keeps the last prompt’s contextual scores through tool events and Stop. It checks eligibility afresh, then reuses a complete batch only for the same model, evidence and ordered questions, including IDs and criteria. A change to the instruction alone can reuse a score. The current instruction still goes through conflict, delivery and enforcement checks. See the [installed comparison](evals/session/experience/hooks/README.md#measured-cache-savings).
 
 A missing tool outcome leaves branches that require it inconclusive. Independent branches can reuse their scores. A broken event sequence or model cascade disables score reuse. In experiments, “full traversal” disables applicability score reuse at every event. It still skips branches whose parent paths were ruled out.
 
@@ -114,7 +123,7 @@ when: {signal: history-seeds}
 ---
 ```
 
-`when` gates this path through the graph. A shared child can still qualify through another parent. If a rule also has a natural-language `match`, both conditions must hold on this path. An instruction with criteria always needs a `match`. A routing node can use just `when`. Review the [observations and example format](skills/lint-anything/references/session.md#draft-and-verify) and the [recursive delivery experiment](evals/session/authoring-tree/recursive/README.md).
+`when` gates this path through the graph. A shared child can still qualify through another parent. If a rule also has a natural-language `match`, both conditions must hold on this path. An instruction with criteria always needs a `match`. A routing node can use just `when`. Review the [observations and example format](docs/manual/session.md#draft-and-verify) and the [recursive delivery experiment](evals/session/authoring-tree/recursive/README.md).
 
 Use `match` to decide **when the agent needs the instruction**. Add an optional `enforce` condition to decide **when to judge the agent's behavior**. For example, an agent investigating a failed deployment can receive guidance immediately. The following rule checks the final report only after a deployment has actually failed.
 
@@ -142,7 +151,7 @@ Use `operation` for an exact comparison with the recorded tool summary. For exam
 
 A verified correction has its own path. If a rule only checks proposals and the hook denies a draft PR, the same rule can still recognize a successful retry for that PR. A different PR, an abandoned proposal or an unconfirmed outcome earns no credit. The runtime alone controls denials and requests for revisions. A rule cannot grant permission, execute a command or rewrite a tool call.
 
-Inspect the path in **Decision traces → Conversations → Matching graph**. Select a rule to see its conditions, the events that matched and the checks behind each decision. [Replay the conversation](#decision-traces) to see which outcomes a different condition would change. The [authoring guide](skills/lint-anything/references/session.md#draft-and-verify) covers the full syntax, optimization and verification on fresh examples.
+Inspect the path in **Decision traces → Conversations → Matching graph**. Select a rule to see its conditions, the events that matched and the checks behind each decision. [Replay the conversation](#decision-traces) to see which outcomes a different condition would change. The [authoring guide](docs/manual/session.md#draft-and-verify) covers the full syntax, optimization and verification on fresh examples.
 
 Use `conflicts: [other-rule]` on a rule for known conflicts. When both match, both are withheld. A child of a withheld rule can still apply through another matching parent.
 
@@ -150,7 +159,7 @@ Guidance is sent once per continuous match, including across follow-up prompts, 
 
 ### Learning during a session
 
-**Learning from feedback.** Say “Always open PRs ready for review.” The agent can take the instruction directly to verification. A local correction with uncertain scope needs support from two independent sessions. The [session workflow](skills/lint-anything/references/session.md) covers scoped proposals, one-use feedback references, synthetic examples, independent tuning of applicability and verdicts, fresh holdouts, exceptions, disputed findings and extracting repeated conditions. The agent writes the examples and draft. The review helper replays every labeled prefix through the same engine. Share verified Markdown and synthetic examples through Git. A fresh checkout needs no private cache to use a rule.
+**Learning from feedback.** Say “Always open PRs ready for review.” The agent can take the instruction directly to verification. A local correction with uncertain scope needs support from two independent sessions. The [session workflow](docs/manual/session.md) covers scoped proposals, one-use feedback references, synthetic examples, independent tuning of applicability and verdicts, fresh holdouts, exceptions, disputed findings and extracting repeated conditions. The agent writes the examples and draft. The review helper replays every labeled prefix through the same engine. Share verified Markdown and synthetic examples through Git. A fresh checkout needs no private cache to use a rule.
 
 **Learning while you work.** “Investigate the slowdown, cite your primary sources and get an independent review” can teach two practices. The prompt hook checks for specific methods alongside corrections. When it finds a potential lesson, it sends the agent one short request to review the methods after finishing your task. The agent proposes each practice and when it belongs. The decision model checks each one against the current request. No history import is needed.
 
@@ -179,11 +188,11 @@ A confirmed change can merit review even within one conversation. A matching act
 
 The [live hook evaluation](evals/session/relationships/installed.ts) exercises these examples with pending proposals and active rules. Related instructions can still be missed. In a compound request, the hook may ask the agent to extract a separate instruction while withholding support for an ambiguous one. [Recorded comparisons](evals/session/discovery/README.md) show how often the hook invited learning and how much input the extra checks used.
 
-This uses the configured decision model and existing learning permissions. Comparisons can send your request, relevant annotations, existing instructions and their conditions or recorded scopes. No history import is needed. With capture on, the local trace includes these comparisons. A review request alone changes no files. The agent uses the existing [session review process](skills/lint-anything/references/session.md) to verify evidence and examples before changing an active rule. Proposals remain in `.lint-anything/candidates/session/`.
+This uses the configured decision model and existing learning permissions. Comparisons can send your request, relevant annotations, existing instructions and their conditions or recorded scopes. No history import is needed. With capture on, the local trace includes these comparisons. A review request alone changes no files. The agent uses the existing [session review process](docs/manual/session.md) to verify evidence and examples before changing an active rule. Proposals remain in `.lint-anything/candidates/session/`.
 
 ### How this project uses its own rules
 
-**Correcting an unwanted learning suggestion.** A short reply like “No emoji” can decline a single design choice. If lint-anything mistakes it for a reusable convention, you can correct that suggestion on the next turn. The agent can propose a narrower [learning condition](skills/lint-anything/references/session.md#detector-refinement) and test it against examples of both local edits and real practices. A draft takes effect only after separate verification.
+**Correcting an unwanted learning suggestion.** A short reply like “No emoji” can decline a single design choice. If lint-anything mistakes it for a reusable convention, you can correct that suggestion on the next turn. The agent can propose a narrower [learning condition](docs/manual/session.md#detector-refinement) and test it against examples of both local edits and real practices. A draft takes effect only after separate verification.
 
 **Correcting a missed suggestion.** If a mixed request contains a reusable practice that the hook overlooked, you can point it out on the next turn. For uncertain matches the hook can ask the agent to review the detector. A separately verified project condition can nominate a specific human passage in a future request. The hook still checks permission, scope and existing rules. The earlier message grants no permission to record a practice. A separate optional condition can withhold a suggestion when the final request withdraws an earlier approval. The [requalification report](evals/session/authoring-tree/passages/mixed/detector/recovery/precision/README.md) tracks both conditions and the installed hooks separately.
 
@@ -201,9 +210,9 @@ A second [condition](.lint-anything/session/rule-authoring.md) routes work on th
 - [False positives](.lint-anything/session/rule-false-positive.md) protects allowed behavior and requires a nearby real violation to stay detectable.
 - [Maintenance](.lint-anything/session/rule-maintenance.md) distinguishes sharing a condition from retiring a duplicate obligation and covers rollback.
 
-The hooks can challenge a visible claim about a draft. To verify the draft itself, the agent must run it against labeled examples. A correction to any of these rules goes through the same review process as other project rules. The [pilot](evals/session/authoring-tree/comparison.md), [300-pair comparison](evals/session/authoring-tree/replication/README.md) and [two further comparisons](evals/session/authoring-tree/continuity/README.md) measured how the resulting drafts behaved. The follow-ups found more violations with targeted guidance. Timing and tool proposals still need work. [History consent](.lint-anything/session/la-consent.md) is also a rule. Packaged references provide the helper schemas.
+The hooks can challenge a visible claim about a draft. To verify the draft itself, the agent must run it against labeled examples. A correction to any of these rules goes through the same review process as other project rules. The [pilot](evals/session/authoring-tree/comparison.md), [300-pair comparison](evals/session/authoring-tree/replication/README.md) and [two further comparisons](evals/session/authoring-tree/continuity/README.md) measured how the resulting drafts behaved. The follow-ups found more violations with targeted guidance. Timing and tool proposals still need work. [History consent](.lint-anything/session/la-consent.md) is also a rule. Matching instructions include the relevant helper calls.
 
-Setup includes these branches and [their example suites](.lint-anything/examples/session/). The agent receives matching instructions through hooks. Without working hooks there is no automatic guidance. You can still run the CLI and use the [helper reference](skills/lint-anything/references/session.md) directly.
+Setup includes these branches and [their example suites](.lint-anything/examples/session/). The agent receives matching instructions through hooks. Without working hooks there is no automatic guidance. You can still run the CLI and use the [helper reference](docs/manual/session.md) directly.
 
 ### Learn from past sessions
 
@@ -211,13 +220,13 @@ In the [dashboard](#project-impact), select **Learn from past sessions** to copy
 
 Approve the exact checkout, time range, local JSONL exports and sharing selected human excerpts with the agent and configured decision model. These excerpts can include addresses, file paths, URLs and secrets. By default each message can include the preceding human request. **Separate consent** lets the helper include short visible final replies, operation summaries and outcomes from that exchange. Sharing the visible assistant passages selected in Codex annotations has its own opt-in. The helper checks split comments and answers together for restrictions on learning before assessing each field. Keep sensitive exports out of the selection.
 
-The [history workflow](skills/lint-anything/references/session.md#learn-from-past-sessions) looks for how you ask agents to work, including instructions inside ordinary tasks. A request to compare approaches, explain tradeoffs and get an independent review can suggest several rules. Your agent drafts each practice separately. The decision model checks it against the approved collection, including messages that never triggered discovery. It looks for support from independent sessions, temporary exceptions and changes of policy. Each explicitly approved worktree must belong to the same Git repository.
+The [history workflow](docs/manual/session.md#learn-from-past-sessions) looks for how you ask agents to work, including instructions inside ordinary tasks. A request to compare approaches, explain tradeoffs and get an independent review can suggest several rules. Your agent drafts each practice separately. The decision model checks it against the approved collection, including messages that never triggered discovery. It looks for support from independent sessions, temporary exceptions and changes of policy. Each explicitly approved worktree must belong to the same Git repository.
 
 The history helper keeps an encrypted snapshot of the approved fields locally for up to 24 hours for this search. If [decision trace capture](#decision-traces) is on, the journal can also retain every field sent to the decision model in plain text for the selected 1–30 days. Pause capture before importing to avoid making this separate copy. A search can require one model decision request per field per practice, plus discovery and scope checks. The live prompt hook never scans your history. Historical lessons earn no live impact credit.
 
 ### Session evidence and limits
 
-Live learning batches the method check with ordinary session feedback. Ambiguous cases, comparisons with existing practices, and review of individual proposals can require additional model requests. A one-use reference to a live request expires after 24 hours. A new prompt or cancellation invalidates the previous turn's unused references. Local fingerprints of recorded passages help catch copies for 30 days. The shared candidate keeps opaque source identifiers, a paraphrase, its scope and synthetic examples. [The agent workflow](skills/lint-anything/references/session.md#learn-from-a-live-request) describes the checks.
+Live learning batches the method check with ordinary session feedback. Ambiguous cases, comparisons with existing practices, and review of individual proposals can require additional model requests. A one-use reference to a live request expires after 24 hours. A new prompt or cancellation invalidates the previous turn's unused references. Local fingerprints of recorded passages help catch copies for 30 days. The shared candidate keeps opaque source identifiers, a paraphrase, its scope and synthetic examples. [The agent workflow](docs/manual/session.md#learn-from-a-live-request) describes the checks.
 
 The hooks keep visible human and final assistant text, operation summaries, opaque IDs, outcome flags, active obligations and up to 4,096 reusable scores in the checkout-specific database under `~/.cache/lint-anything/feedback/`. Live Codex annotations pair each comment with the visible passage it refers to. Quoted assistant text helps interpret the comment. Only human words can establish a standing instruction. The dashboard can search and expand these selections in captured conversations. **Session evidence and active rules can contain secrets, addresses, paths and URLs.** The hooks do not redact them before local storage or transmission to the configured decision model.
 
@@ -340,11 +349,11 @@ match: A successful edit of src/offset.ts is visible in this turn.
 evidence: [result]
 ```
 
-Either parent can lead to this check. The model evaluates the edit condition once, even when both paths match. Human requests and evidence needed by the parents remain visible. Without a local `match`, the rule inherits any confirmed parent match. An uncertain path alone cannot start a command. A child with its own condition can still confirm a complete path through an uncertain parent. See the [three-turn example](evals/session/graph-leaves.md) and [authoring guide](skills/lint-anything/references/policies.md).
+Either parent can lead to this check. The model evaluates the edit condition once, even when both paths match. Human requests and evidence needed by the parents remain visible. Without a local `match`, the rule inherits any confirmed parent match. An uncertain path alone cannot start a command. A child with its own condition can still confirm a complete path through an uncertain parent. See the [three-turn example](evals/session/graph-leaves.md) and [authoring guide](docs/manual/policies.md).
 
 Rules with neither `match` nor `parents` share one question about project work in the current turn. A read-only review can qualify. A greeting after a fix should leave the selectors idle. The shared condition uses human requests and attempted operations. A linked completion with unknown status still permits checking the selected files. Rules requiring the outcome remain inconclusive. Truncated evidence and unpaired operations suspend scoped project checks. A host that omits the final reply can still support checks based on the prompt or edits. A standalone Stop without a prompt can run only unscoped checks. Running `bunx lint-anything` directly still checks every project rule.
 
-Each [rule’s selector](#rules) is a shell command that chooses what to check. For example, the [pricing rule](skills/lint-anything/examples/thin-routes.md) selects nonempty files matching `src/routes/**/*.ts`. If you edit only `checkout.ts`, an untouched `shipping.ts` can still trigger a finding. A different selector could check commit history or an API. Identical selectors share a run, and unchanged questions can reuse [cached answers](#how-it-works).
+Each [rule’s selector](#rules) is a shell command that chooses what to check. For example, the [pricing rule](docs/examples/thin-routes.md) selects nonempty files matching `src/routes/**/*.ts`. If you edit only `checkout.ts`, an untouched `shipping.ts` can still trigger a finding. A different selector could check commit history or an API. Identical selectors share a run, and unchanged questions can reuse [cached answers](#how-it-works).
 
 On a violation, the hook asks the agent to rerun the CLI, inspect the findings and fix only confirmed problems it introduced within the requested scope. It must respect read-only requests and leave unrelated code alone. The agent reports the findings it introduced and fixed through the bundled confirmation helper. On the next stop in that continuation, the hook silently rechecks only the reported rules that still match and have unchanged definitions, parent paths and model. This can rerun selectors and ask the model about changed inputs. It never blocks a second time. Reviews, inconclusive results and setup errors alone produce a notice. The hook has a 120-second timeout.
 
@@ -377,7 +386,7 @@ In a [416-case evaluation](evals/learning/promotion/README.md), the review helpe
 
 - **Correct an edit.** Give your agent a correction like the checkout example above. It automatically tries similar mistakes and allowed cases, improves the draft, then checks a fresh pair before saving.
 - **That’s a false positive.** Tell the agent what should be allowed, for example “Formatting a price is fine.” It reproduces the finding, keeps that code as a regression example and checks the revised rule against earlier examples. Compliant application code stays intact.
-- **Learn this codebase.** Ask the agent to analyze `AGENTS.md` for instructions worth turning into rules. The agent proposes individual practices. The [guide review helper](skills/lint-anything/references/policies.md#review-an-agentsmd-passage) checks each proposal against the cited lines with the configured decision model. It returns the source location and whether the wording supports the practice. It cannot activate a rule. Ask for a shortlist to stop before drafting. See [how we migrated our own development check](evals/session/guides/README.md).
+- **Learn this codebase.** Ask the agent to analyze `AGENTS.md` for instructions worth turning into rules. The agent proposes individual practices. The [guide review helper](docs/manual/policies.md#review-an-agentsmd-passage) checks each proposal against the cited lines with the configured decision model. It returns the source location and whether the wording supports the practice. It cannot activate a rule. Ask for a shortlist to stop before drafting. See [how we migrated our own development check](evals/session/guides/README.md).
 
 ### When the agent disagrees with a finding
 
@@ -389,7 +398,7 @@ Separately from fix previews, the hook holds the full selected text of each elig
 
 Ask your coding agent to pick an instruction from a project guide, a skill or a supported learning proposal, then compare its behavior with and without the written instructions. For example, “Convert the dependency installation instruction in AGENTS.md. Show me when it would apply and test it in a disposable copy without AGENTS.md. Leave the draft inactive.”
 
-The agent can send JSON on stdin to `bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/guide.js`. The [conversion example](evals/session/conversion/README.md) includes the input shapes, replay procedure and measured limits. The helper needs explicit permission for the selected files and proposals. It sends instruction text and examples to the configured decision model. Learning from raw transcripts still goes through [history discovery](skills/lint-anything/references/session.md) first.
+The agent can send JSON on stdin to `bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/guide.js`. The [conversion example](evals/session/conversion/README.md) includes the input shapes, replay procedure and measured limits. The helper needs explicit permission for the selected files and proposals. It sends instruction text and examples to the configured decision model. Learning from raw transcripts still goes through [history discovery](docs/manual/session.md) first.
 
 The helper produces ordinary Markdown matching conditions and rules for agent behavior. It can check a combined hierarchy in a separate checkout where the original files are absent. It never deletes instructions, runs a command from a document or activates a rule. A written instruction cannot count as an extra session supporting a proposal.
 
@@ -423,7 +432,7 @@ Edit the [project configuration for your agent](#install-the-agent-hooks). Remov
 
 ### Why we use a decision model for feedback
 
-The UserPromptSubmit hook asks the project's decision model whether a message teaches a reusable rule. For “Run the checkout tests,” the hook stays silent. For “All pricing decisions belong in the pricing service,” it asks the agent to capture the original code and follow the [learning workflow](skills/lint-anything/references/learning.md). The agent checks the user's intent and verifies the draft before activation. If the model fails or exceeds the five-second decision timeout, the task proceeds without a learning instruction.
+The UserPromptSubmit hook asks the project's decision model whether a message teaches a reusable rule. For “Run the checkout tests,” the hook stays silent. For “All pricing decisions belong in the pricing service,” it asks the agent to capture the original code and follow the [learning workflow](docs/manual/learning.md). The agent checks the user's intent and verifies the draft before activation. If the model fails or exceeds the five-second decision timeout, the task proceeds without a learning instruction.
 
 We initially chose a fixed instruction for speed and cost. In a [400-message comparison](evals/learning/comparison/README.md) using synthetic feedback and real code, Clef reduced unnecessary suggestions to create or revise a rule from **108 to 6**. Precision rose from 64% to 97%. Recall was similar at 96% and 97%. On disputed findings, Clef suggested refining the existing rule 99 times out of 100, compared with 65 for fixed guidance. We chose selective guidance to avoid starting unnecessary work and creating competing rules.
 
@@ -435,14 +444,14 @@ See the [learning evaluation](evals/learning/README.md) for the three-way benchm
 
 ### Replay the example
 
-Run this with a configured model, even in a project with no active rules.
+From this repository with a configured model, build the helpers and run the example. This works even with no active file rules.
 
 ```sh
-skill=node_modules/@andrueandersoncs/lint-anything/skills/lint-anything
-bun "$skill/scripts/replay.js" "$skill/examples/thin-routes.md" "$skill/examples/thin-routes.json"
+bun run build
+bun dist/scripts/replay.js docs/examples/thin-routes.md docs/examples/thin-routes.json
 ```
 
-A [sample rule](skills/lint-anything/examples/thin-routes.md) and [seven examples](skills/lint-anything/examples/thin-routes.json) produced these results with Clef.
+A [sample rule](docs/examples/thin-routes.md) and [seven examples](docs/examples/thin-routes.json) produced these results with Clef.
 
 ```text
 before  src/routes/checkout.ts:2  violation
@@ -588,15 +597,15 @@ A missing rules directory, one with no `.md` files, or an invalid rule stops the
 
 Tell your coding agent what to enforce. It can tune the selector, body and criteria together using [labeled examples](#tuning-against-labels). For example, the rules in `evals/corpus/selectors-excerpts/` reproduce the earlier CLI’s behavior by selecting 1,000-byte excerpts and using its original wording and criteria.
 
-The package includes guides for [writing selectors and rules](skills/lint-anything/references/policies.md), [tuning](skills/lint-anything/references/tuning.md) and [interpreting findings](skills/lint-anything/references/running.md). It ships with `replay.js`, `score.js` and `select.js`. See [installation](#install-the-agent-hooks) for project setup.
+This repository includes guides for [writing selectors and rules](docs/manual/policies.md), [tuning](docs/manual/tuning.md) and [interpreting findings](docs/manual/running.md). The package ships `replay.js`, `score.js` and `select.js` in `dist/scripts/`. See [installation](#install-the-agent-hooks) for project setup.
 
 ### Tuning against labels
 
 A rule's labels live in `.lint-anything/labels/<rule>.jsonl`, next to the rules and committed with them; the CLI never reads them. Each line labels one file (`path`, or `item` for items without a path) as `violates` (with the line ranges of its violations), `complies`, or `ambiguous`, and puts it in the `dev` or `test` split. The package's script scores a rule against them from the project root, judging only items in labeled files:
 
 ```sh
-bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/score.js <rule>                  # per split: reach, AUROC [95%], caught, surfaced, false alarms
-bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/score.js <rule> candidate.md     # compare with current, or score a new draft on its own
+bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/score.js <rule>                  # per split: reach, AUROC [95%], caught, surfaced, false alarms
+bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/score.js <rule> candidate.md     # compare with current, or score a new draft on its own
 ```
 
 An item counts as a violation when its lines overlap a labeled violation, and a file scores its highest item score, so labels stay valid when the selector changes. It lists dev mistakes and unreached violations; test is only summarized. A change is picked on dev and decided once, on freshly labeled test files, which then move to dev: in simulated tuning runs on the corpus, rechecking one test split candidate after candidate adopted a candidate no better than the current rule in 23–34% of runs within ten candidates (`evals/RESEARCH.md`, H25). The tuning guide asks for labels from two or three different models, with the user settling their disagreements. The evals score the corpus with the same code (`src/score.ts`).
@@ -630,7 +639,7 @@ An item counts as a violation when its lines overlap a labeled violation, and a 
   - Context belongs in each item's text, and computed facts beat raw data: a TODO's age in days lets the model judge "older than 90 days" at 99% accuracy; its commit date and today's date do not. Context costs input tokens.
   - Packing a rule's items as questions of one request matches one request per item and costs 2.4× less.
 - An item's answer is cached by its text and the contents of its media, so whatever they hold decides when it is asked again. Line numbers in the text (as in the example above) re-ask every item below an edit in that file; text without them stays cached until the item itself changes. `path` and `lines` set the finding's location either way.
-- Structural units (functions, classes, handlers, tests, comments, exports, mutable state, magic literals) are easiest to select with the package's bundled `scripts/select.js` helper (built from `evals/steps/`, run as `bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/select.js --help`) or directly with [ast-grep](https://ast-grep.github.io/). A selector lists the files it judges (`rg --files -g '*.{ts,tsx,js,py,go}'`) and pipes their paths through a file-cutting step (`functions`, `comments`, `errors`, `errors-go`, `literals`, `module-exports`, `module-state`, `module-outline`, `tests`, `duplicates`, `excerpts`), optional context steps (`file-role`, `enclosing`, `blame`), and `present` (pass `--no-lines` to omit line numbers from `text` for cache hits). Steps that parse ASTs (`functions`, `errors`, `errors-go`, `literals`, `tests`) resolve `ast-grep` from `PATH` or `./node_modules/.bin/ast-grep`.
+- Structural units (functions, classes, handlers, tests, comments, exports, mutable state, magic literals) are easiest to select with the package's bundled `dist/scripts/select.js` helper (built from `evals/steps/`, run as `bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/select.js --help`) or directly with [ast-grep](https://ast-grep.github.io/). A selector lists the files it judges (`rg --files -g '*.{ts,tsx,js,py,go}'`) and pipes their paths through a file-cutting step (`functions`, `comments`, `errors`, `errors-go`, `literals`, `module-exports`, `module-state`, `module-outline`, `tests`, `duplicates`, `excerpts`), optional context steps (`file-role`, `enclosing`, `blame`), and `present` (pass `--no-lines` to omit line numbers from `text` for cache hits). Steps that parse ASTs (`functions`, `errors`, `errors-go`, `literals`, `tests`) resolve `ast-grep` from `PATH` or `./node_modules/.bin/ast-grep`.
 - Rules with the same `select` command share one run of it per lint run, so a selector several rules use can live in a script (for example `.lint-anything/lib/functions.sh`) that each calls.
 
 ## How it works

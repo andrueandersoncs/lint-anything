@@ -5,9 +5,9 @@ import { lstat } from "node:fs/promises"
 import { isAbsolute, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { codexEnvelope, codexPrompt, pairedReply } from "./privacy.ts"
-import { hash } from "./rules.ts"
+import { graphRoot, hash } from "./rules.ts"
 import { dispatchSignal, toolName } from "./operations.ts"
-import { skill } from "../timeline/hook-settings.ts"
+import { legacySkill, packageRoot, scripts } from "../timeline/hook-settings.ts"
 import { maxTraceBytes } from "../timeline/trace-size.ts"
 import type { Hook, Host, Reply } from "./types.ts"
 
@@ -52,7 +52,9 @@ function command(value: unknown) {
   if (program === "bun" && verb) {
     const path = relative(process.cwd(), resolve(verb))
     for (const helper of ["history","review-session","candidates","review","replay","score","confirm"]) {
-      if (path === skill + "/scripts/" + helper + ".js") return "lint-anything " + helper
+      if (graphRoot && resolve(verb) === resolve(graphRoot,"dev/helper.ts") && task === helper + ".js")
+        return "lint-anything " + helper
+      if (path === scripts + "/" + helper + ".js" || path === legacySkill + "/scripts/" + helper + ".js") return "lint-anything " + helper
     }
   }
   if (line !== literal) return "shell command"
@@ -415,11 +417,26 @@ export function canGuide(hook: Hook): boolean {
   return hook.event?.kind === "request" || (hook.event?.kind === "result" && hook.event.success === true)
 }
 
+// Adapt commands only at delivery. The graph and decision requests keep
+// the same contents as the installed package, even in a source checkout.
+function developmentCommands(text: string) {
+  const source = (file:string) => graphRoot === process.cwd() ? file : `"$(git rev-parse --git-common-dir)/../${file}"`
+  const runner = source("dev/helper.ts")
+  return text.replaceAll(`bun ${scripts}/`,`bun ${runner} `)
+    .replaceAll(`Use the packaged helpers in ${scripts} with Bun`,`Run helpers with bun ${runner} <name>.js`)
+    .replaceAll(`bun ${packageRoot}/timeline/server.ts`,`bun ${source("timeline/server.ts")}`)
+}
+
 // A reply may supply context, deny the proposed operation or request a single
 // continuation. Never approve, replace arguments or overwrite a tool result.
 export function respond(hook: Hook, { guidance, block, warning }: Reply): object | undefined {
   const ag = hook.host === "antigravity"
   if (hook.canceled) return ag ? { decision: "stop" } : undefined
+  if (graphRoot) {
+    if (guidance) guidance = developmentCommands(guidance)
+    if (block) block = developmentCommands(block)
+    if (warning) warning = developmentCommands(warning)
+  }
   if (hook.event?.kind === "stop") {
     if (block && !hook.followUp) return { decision: ag ? "continue" : "block", reason: block }
     if (ag) return { decision: "stop" }

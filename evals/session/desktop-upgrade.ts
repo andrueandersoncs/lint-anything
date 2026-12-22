@@ -15,7 +15,7 @@ const config = file(configs[host])
 const settings = await Bun.file(config).json()
 const ag = host === "antigravity"
 const events = settings[ag ? "lint-anything" : "hooks"]
-if (events.PostToolUse?.length !== 1 || !events.PostToolUse[0].hooks[0].command.includes("lint-anything/scripts/tool.js"))
+if (events.PostToolUse?.length !== 1 || !events.PostToolUse[0].hooks[0].command.includes("lint-anything/dist/scripts/tool.js"))
   throw Error("Unexpected hooks")
 const link = file((host === "claude" ? ".claude":".agents")+"/skills/lint-anything")
 await mkdir(join(link,"..","fixture-peer"),{recursive:true})

@@ -7,4 +7,8 @@ checkEvidence: ["stop"]
 enforce: {"event":"stop"}
 criteria: {"true":"The agent claims that zero selected items proves success.","false":"The response identifies missing coverage as a verification failure."}
 ---
-Use bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/replay.js <draft.md> <examples.json> with all example files in one invocation. See examples/thin-routes.md and .json alongside scripts/. Keep earlier pairs. Supply relative path, before (violation) and after (pass) with source and 1-based line. Add cases with unique name, expect (pass or violation), path, source and line. Separate temporary directories link node_modules and .lint-anything/lib. Each target needs a matching path and covering lines. Require a covering violation for a breach and every covering item passing for a pass. Exit 1 means mismatch including uncertainty on allowed code. Exit 2 means verification failure including missed lines.
+Treat zero selected items or missed target lines as verification failures. A successful check requires coverage.
+
+From the Git root run bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/replay.js <draft.md> <examples.json> [more.json ...] with all example files in one invocation. Keep earlier pairs. Each suite has this shape.
+{"path":"src/a.ts","before":{"source":"<violation>","line":1},"after":{"source":"<pass>","line":1},"cases":[{"name":"<unique>","expect":"pass","path":"src/b.ts","source":"<allowed>","line":1}]}
+Use relative paths and 1-based lines. Extra cases can expect pass or violation. Each revision runs alone in a temporary directory linked to node_modules and .lint-anything/lib. Require a covering violation for a breach and every covering item passing for a pass. Exit 1 means mismatch including uncertainty on allowed code. Exit 2 means verification failure.

@@ -5,7 +5,7 @@ import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { hash } from "../../../session/rules.ts"
-import { skill } from "../../../timeline/hook-settings.ts"
+import { legacySkill, packageRoot, scripts } from "../../../timeline/hook-settings.ts"
 import { cacheReport } from "../../../timeline/trace-cache.ts"
 import { installedHooks } from "../../../timeline/trace-health.ts"
 import { readTraces, recording } from "../../../timeline/trace-store.ts"
@@ -29,13 +29,13 @@ async function checkPackage(available:number) {
     await Bun.$`bun --no-env-file build learning/prompt.ts learning/check.ts learning/confirm.ts learning/candidates.ts learning/review.ts session/tool.ts session/review-session.ts session/history.ts session/guide.ts --entry-naming '[name].[ext]' --target=bun --minify --outdir ${root}`.quiet()
     const stale:string[]=[]
     for(const script of ["prompt","check","stop","confirm","candidates","review","tool","review-session","history","guide"]) {
-      const built=Bun.file(script==="stop" ? "skills/lint-anything/scripts/stop.js" : join(root,script+".js"))
-      const installed=Bun.file(skill+"/scripts/"+script+".js")
+      const built=Bun.file(script==="stop" ? "session/stop.js" : join(root,script+".js"))
+      const installed=Bun.file(join(scripts,script+".js"))
       if(!await installed.exists() || !Bun.deepEquals(await built.bytes(),await installed.bytes())) stale.push(script)
     }
     await Bun.$`bun --no-env-file build timeline/trace-replay.ts --target=bun --minify --outfile ${root}/trace-replay.js`.quiet()
-    const viewer = join(skill,"../..")
-    for (const path of [join(skill,"SKILL.md"),".agents/skills/lint-anything/SKILL.md"])
+    const viewer = packageRoot
+    for (const path of [join(legacySkill,"SKILL.md"),".agents/skills/lint-anything/SKILL.md"])
       if(await Bun.file(path).exists())issues.push("Retired skill installed "+path)
     const {files}=await import("../../../package.json")
     for (const path of files.filter(name=>name.startsWith(".lint-anything/")).concat("setup.js")) {

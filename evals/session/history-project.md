@@ -39,5 +39,5 @@ The candidate still needs independent support from a second session and fresh fi
 With a configured Gemini Decision 2 endpoint and a fresh build, the following command sends only the synthetic draft evaluation to the decision provider. Replaying private discovery requires the original exports and consent.
 
 ```sh
-echo '{"action":"replay","id":"rule-ownership"}' | bun skills/lint-anything/scripts/review-session.js
+echo '{"action":"replay","id":"rule-ownership"}' | bun dist/scripts/review-session.js
 ```

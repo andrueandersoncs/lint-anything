@@ -1,12 +1,14 @@
 // Shared by setup and the dashboard’s read-only installation check.
 
-export const skill = "node_modules/@andrueandersoncs/lint-anything/skills/lint-anything"
+export const packageRoot = "node_modules/@andrueandersoncs/lint-anything"
+export const scripts = packageRoot + "/dist/scripts"
+export const legacySkill = packageRoot + "/skills/lint-anything"
 export const configs = { codex: ".codex/hooks.json", claude: ".claude/settings.json", antigravity: ".agents/hooks.json" }
-const scriptCommand = (script: string) => `root=$(git rev-parse --show-toplevel) && cd "$root" && bun ${skill}/scripts/${script}.js`
+const scriptCommand = (dir: string, script: string) => `root=$(git rev-parse --show-toplevel) && cd "$root" && bun ${dir}/${script}.js`
 // GUI processes may not inherit an interactive shell's PATH. Keep tracked
 // commands portable across checkouts, without recording anyone's home path.
 const paths = 'export PATH="${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims"'
-export const run = (agent: string, script: string) => `${paths}; ${scriptCommand(script)} ${agent}`
+export const run = (agent: string, script: string) => `${paths}; ${scriptCommand(scripts,script)} ${agent}`
 
 // This repository checks in its own source hooks. Consumer setup continues
 // to use the package entry points above. The same registration can be copied
@@ -16,11 +18,12 @@ export const developmentRun = (agent: string, script: string) =>
   `entry=dev/hook.ts; [ -f "$entry" ] || entry="$(git rev-parse --git-common-dir)/../dev/hook.ts"; ` +
   `bun "$entry" ${agent} ${script}`
 
-// Only setup needs the pre-agent form, for upgrading or removing a
-// registration. Other handlers can invoke the same file with custom options.
+// Only setup accepts the old package paths, including the pre-agent form.
+// A custom invocation with other arguments belongs to its author.
 export function installedCommands(agent: string, script: string) {
-  const commands = new Set([run(agent,script)])
-  if (agent !== "antigravity") commands.add(scriptCommand(script))
+  const old = scriptCommand(legacySkill + "/scripts", script)
+  const commands = new Set([run(agent,script), `${paths}; ${old} ${agent}`])
+  if (agent !== "antigravity") commands.add(old)
   return commands
 }
 

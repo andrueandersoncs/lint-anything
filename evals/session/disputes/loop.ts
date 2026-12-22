@@ -16,7 +16,7 @@ const p=await project("codex",undefined,async(state,qs)=>{
   }
   return qs.map(()=>.01)
 })
-const script=(name:string,...args:string[])=>[process.execPath,"--no-env-file",pkg+"/skills/lint-anything/scripts/"+name+".js",...args]
+const script=(name:string,...args:string[])=>[process.execPath,"--no-env-file",pkg+"/dist/scripts/"+name+".js",...args]
 const name="audit/channel",path="write.ts",source='publish("harbor")\n'
 const write=(target:string,text:string)=>Bun.write(p.path(target),text)
 const active=".lint-anything/rules/"+name+".md", examples=".lint-anything/examples/"+name+".json"

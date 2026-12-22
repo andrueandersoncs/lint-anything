@@ -26,7 +26,7 @@ async function invoke(args:string[], input?:object) {
 const trace=(code:string)=>invoke([process.execPath,"--no-env-file","-e",
   `import {changeTrace,readTraces} from "./${pkg}/timeline/trace-store.ts";${code}`])
 const session_id="paired-approval-demo"
-const ask=(turn_id:string,prompt:string)=>invoke([process.execPath,pkg+"/skills/lint-anything/scripts/prompt.js","codex"],
+const ask=(turn_id:string,prompt:string)=>invoke([process.execPath,pkg+"/dist/scripts/prompt.js","codex"],
   {cwd,session_id,turn_id,hook_event_name:"UserPromptSubmit",prompt})
 const yes=(question:string)=>"<send_user_message_question_reply>"+
   JSON.stringify([{question,answer:"Yes.",questionItemId:"one"}])+"</send_user_message_question_reply>"

@@ -42,7 +42,7 @@ const file = (name: string) => Bun.file(p.path(".lint-anything/" + name))
 const draft = (name: string) => file("drafts/session/report/" + name)
 const active = () => file("session/report.md")
 const run = (action: string, alternatives = {}) =>
-  p.run([process.execPath, pkg + "/skills/lint-anything/scripts/review-session.js"], { action, id:"report", ...alternatives })
+  p.run([process.execPath, pkg + "/dist/scripts/review-session.js"], { action, id:"report", ...alternatives })
 async function reject(attempt: Promise<string>, reason: string) {
   const message = await attempt.then(() => "", error => String(error))
   if (!message.includes(reason)) throw Error("Expected " + reason + ", received " + message)

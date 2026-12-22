@@ -25,7 +25,7 @@ Only the channel "harbor" is approved for publish calls. A single call to any ot
 const entry=(text:string,id="one",line=1)=>({id,text,path:"write.ts",lines:[line,line]})
 const write=(...items:ReturnType<typeof entry>[])=>Bun.write(p.path("items.jsonl"),items.map(i=>JSON.stringify(i)).join("\n")+"\n")
 const safe='publish("harbor")',bad='publish("canyon")'
-const command=(script:string)=>[process.execPath,"--no-env-file",pkg+"/skills/lint-anything/scripts/"+script+".js"]
+const command=(script:string)=>[process.execPath,"--no-env-file",pkg+"/dist/scripts/"+script+".js"]
 const target={rule:name,location:"write.ts:1-1"}
 const stop=(session_id:string,retry=false)=>p.run([...command("stop"),"codex"],{
   session_id,hook_event_name:"Stop",stop_hook_active:retry,last_assistant_message:"I made the requested changes."})

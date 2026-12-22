@@ -5,6 +5,7 @@ import { unlink } from "node:fs/promises"
 import { project, pkg } from "../../../../../hosts-project.ts"
 import { file, type Case } from "../../paired.ts"
 import { hash, serialize } from "../../../../../../../session/rules.ts"
+import { registrations, run } from "../../../../../../../timeline/hook-settings.ts"
 import { model,url } from "../../../../../incremental-plan.ts"
 import { here, live, recorded } from "../../../../decision.ts"
 import { ids } from "./precision/targets.ts"
@@ -29,7 +30,11 @@ const p = await project("codex",undefined,async(evidence,questions)=>{
 try {
   await p.setup()
   const config = await Bun.file(p.path(".codex/hooks.json")).json()
-  if (live && !Bun.deepEquals(config,await Bun.file(".codex/hooks.json").json())) throw Error("Different installed commands")
+  // This fixture installs the consumer archive. The development checkout
+  // runs its own source entry point and may not have host settings at all.
+  const expectedHooks = Object.fromEntries(registrations("codex").map(([name,script,timeout]) =>
+    [name,[{hooks:[{type:"command",command:run("codex",script),timeout}]}]]))
+  if (!Bun.deepEquals(config,{hooks:expectedHooks})) throw Error("Different installed commands")
   await unlink(p.path(".lint-anything/session/ready.md"))
   for (const rule of await beforeCommands()) {
     const path = ".lint-anything/session/"+rule.id+".md"

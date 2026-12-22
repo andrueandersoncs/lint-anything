@@ -13,7 +13,7 @@ Check existing rules and candidates. Use the exact ID and principle of a pending
 From the Git root, submit up to eight separate paraphrases together to the installed helper. Use the current hook's private session and source. Keep them out of shared files and reports.
 
 ```sh
-bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/review-session.js <<'JSON'
+bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/review-session.js <<'JSON'
 {
   "action": "extract",
   "session": "<hook session>",
@@ -51,7 +51,7 @@ Confirm the hook's suggestion against the current exchange. Check `.lint-anythin
 3. Follow the helper's result. Verify explicit standing instructions immediately. Implicit or historical support needs two independent sessions. A repeated preference within one session counts once. Leave inactive candidates in place. They expire 30 days after support and can be dismissed by setting their Markdown frontmatter status to `dismissed`. Never rename a closed lesson to evade dismissal, conflict or expiry.
 
 ```sh
-bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/review-session.js <<'JSON'
+bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/review-session.js <<'JSON'
 {
   "action": "record",
   "id": "ready-pr",
@@ -70,6 +70,8 @@ JSON
 ## Draft and verify
 
 Work in `.lint-anything/drafts/session/<id>/`. Author `rule.md` with a natural-language applicability condition, contrasting observable criteria and a concise instruction. Use the [authoring rules](#rules-for-writing-rules) for scope and timing. Omit the body and criteria on parents used purely for routing. Multiple parent paths are alternatives. Use `conflicts` for known incompatible leaf IDs.
+
+Look for an existing path that establishes the situation. Write each child’s `match` as the next, more specific question, taking its ancestors as given. For a shared child, check that the question makes sense on each parent path independently. Put any detail the agent needs to act in the instruction itself. Test a fresh example with incidental names changed and a nearby case where the instruction should stay silent.
 
 For a new session path, start with `context: {on: prompt}` for a human request. Choose `request`, `result` or `stop` for a tool proposal, its outcome or the visible reply. Use `on: question` followed by a prompt child for a decision about a proposal. A child can simply ask “The user agrees.” Use `keep: true` only for facts that survive a later prompt, and give them a condition that closes or replaces them. An instruction remains checkable within its turn. Exercise unrelated tasks, an exact repeat, a change of subject and the same reply under a different question. Test ambiguity and the absence of required evidence. For an existing path, preserve its declared evidence windows until you can migrate and verify the whole connected path together.
 
@@ -110,7 +112,7 @@ Each guard has one key. Combine conditions with nonempty `all` or `any` lists. U
 
 For a particular file or command, use the reduced summary visible in the trace. For example, `{"all":[{"event":"request"},{"operation":"edit file src/routes.ts"}]}` checks the proposal to edit that path. Try a different file under the same request. A recorded `git add` cannot tell you which file was staged. If a distinction is missing from the recorded operation, keep it undecided. Use the rule match to establish the task and consult the whole sequence in the verdict criteria.
 
-`after` requires a strictly earlier event in the same turn. For a report required only after a failed deployment, use `{"all":[{"event":"stop"},{"after":{"all":[{"success":false},{"match":"The operation attempted a deployment."}]}}]}`. Nest another `after` to look earlier than that event. For mandatory prerequisites see [timing](../../../.lint-anything/session/history-order.md).
+`after` requires a strictly earlier event in the same turn. For a report required only after a failed deployment, use `{"all":[{"event":"stop"},{"after":{"all":[{"success":false},{"match":"The operation attempted a deployment."}]}}]}`. Nest another `after` to look earlier than that event. For mandatory prerequisites see [timing](../../.lint-anything/session/history-order.md).
 
 An unmet or uncertain `enforce` condition withholds new findings. Guidance and child rules remain unchanged. Prompts alone always await further evidence. A linked correction can still pass outside the guard. It needs both confirmed compliance and confirmation that it resolves the earlier intervention. Check an unrelated operation, a failed retry and a successful correction on development and fresh traces.
 
@@ -180,17 +182,17 @@ The helper checks affected paths, replays both graphs and compares peer decision
 
 Use the instructions already supplied by session hooks. If the host lacks hooks or the project does not use the relevant branch, consult only the matching Markdown below. Use the project version when present. Respect waivers, the current request and project permissions. Do not restore dismissed rules, bypass a withheld match or copy the package rules into a project automatically.
 
-The [rule authoring branch](../../../.lint-anything/session/rule-authoring.md) covers changes to the rules themselves.
+The [rule authoring branch](../../.lint-anything/session/rule-authoring.md) covers changes to the rules themselves.
 
-- [Optimization](../../../.lint-anything/session/rule-optimization.md) for writing or tuning a check of project files or data.
-- [False positives](../../../.lint-anything/session/rule-false-positive.md) for correcting a rule that flagged allowed behavior.
-- [Maintenance](../../../.lint-anything/session/rule-maintenance.md) for restructuring or consolidating rules.
+- [Optimization](../../.lint-anything/session/rule-optimization.md) for writing or tuning a check of project files or data.
+- [False positives](../../.lint-anything/session/rule-false-positive.md) for correcting a rule that flagged allowed behavior.
+- [Maintenance](../../.lint-anything/session/rule-maintenance.md) for restructuring or consolidating rules.
 
-The [history branch](../../../.lint-anything/session/history-learning.md) covers learning from past sessions.
+The [history branch](../../.lint-anything/session/history-learning.md) covers learning from past sessions.
 
-- [Independent sources](../../../.lint-anything/session/history-evidence.md) applies when extracting practices from approved history. Look for concrete methods in requests, corrections and endorsements. Exclude product requirements and private motives.
-- [Scope](../../../.lint-anything/session/history-scope.md) applies when drafting the match. Check what the host actually records. A reduced command may omit the arguments an author expects to see.
-- [Timing](../../../.lint-anything/session/history-order.md) applies only to a mandatory earlier step. A generic import prompt can leave that ordering unknown. Consult the instruction when the requirement first becomes apparent in a corroborated practice.
+- [Independent sources](../../.lint-anything/session/history-evidence.md) applies when extracting practices from approved history. Look for concrete methods in requests, corrections and endorsements. Exclude product requirements and private motives.
+- [Scope](../../.lint-anything/session/history-scope.md) applies when drafting the match. Check what the host actually records. A reduced command may omit the arguments an author expects to see.
+- [Timing](../../.lint-anything/session/history-order.md) applies only to a mandatory earlier step. A generic import prompt can leave that ordering unknown. Consult the instruction when the requirement first becomes apparent in a corroborated practice.
 
 The links refer to files at the package root, also available under `node_modules/@andrueandersoncs/lint-anything/.lint-anything/session/`. A correction about these instructions follows the same live feedback and review process as any other rule. Revise the existing ID, retain earlier examples and supply a fresh pair before replacing an active version.
 
@@ -204,7 +206,7 @@ If the user also approves sharing visible passages selected in Codex annotations
 
 Explain both passes. The first looks for corrections and for directions about how to perform the work. It keeps the selected collection encrypted in the checkout's private cache for up to 24 hours if it finds a seed. When Decision traces capture is enabled, include its separate retention in the consent discussion. The local trace journal can keep every model input in plain text for the selected 1–30 days. Pausing capture before the import avoids this copy. The second compares each agent-authored practice against every eligible field. Plan for roughly one request per field per practice plus discovery, scope and ambiguity checks. Discuss large imports before starting. No prompt hook starts either pass.
 
-After approval, send one JSON object on stdin from the Git root to `bun node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/history.js`. Use the approved real absolute paths and ISO instants. The start is inclusive and the end exclusive.
+After approval, send one JSON object on stdin from the Git root to `bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/history.js`. Use the approved real absolute paths and ISO instants. The start is inclusive and the end exclusive.
 
 ```json
 {
@@ -302,5 +304,5 @@ Respect the user's scope and any prohibition on learning. Explain why a change w
 ```
 
 2. Supply one to three candidate graphs. Each graph lists parents before children. For `field`, `direct`, `approval` and `turn`, end with `suppress`. For `recovery`, end with `invite` and label every example with just `human` and `invite`. For example, pair `{"human":"Include the measurements with every estimate so I can check the result.","invite":true}` with `{"human":"Add an estimates tab to the app.","invite":false}`. Keep the same condition ID throughout both steps. Use `parents` for a narrower check. Combine earlier decisions without a new model call using a node such as `{"id":"suppress","when":{"all":["withdrawn","no-independent"]}}`. Each `all` or `any` takes a nonempty list of earlier checks. Use the plain ID for a confirmed match, `no-` for rejection, `maybe-` for uncertainty, `possible-` for a match or uncertainty and `unconfirmed-` for rejection or uncertainty. Name intermediate combinations when nesting them. The helper tries candidates in order against retained and new examples, then evaluates only the first passing candidate on reserved contrasts. It writes a draft under `.lint-anything/drafts/learning/` and returns its version. A failed check leaves the active condition unchanged.
-3. Freeze the draft. Test it in a disposable checkout with fresh contrasts from a different task family, including similar valid methods. For lint-anything development, run the [detector qualification](../../../evals/session/authoring-tree/passages/mixed/detector/README.md) before adopting the change. Preserve every failure. Do not reuse qualification examples for selection.
+3. Freeze the draft. Test it in a disposable checkout with fresh contrasts from a different task family, including similar valid methods. For lint-anything development, run the [detector qualification](../../evals/session/authoring-tree/passages/mixed/detector/README.md) before adopting the change. Preserve every failure. Do not reuse qualification examples for selection.
 4. To activate, send `{"action":"verify-learning","id":"field","previous":null,"version":"<returned version>","holdout":[...]}` with a new, balanced set of contrasts. Use the same previous version as in step 1. This replays prior examples and checks fresh ones. Changing a rule by hand invalidates its recorded version.

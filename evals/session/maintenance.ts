@@ -6,7 +6,7 @@ import { join } from "node:path"
 import { serialize } from "../../session/rules.ts"
 
 const dir = await mkdtemp(join(tmpdir(), "session-maintenance-"))
-const scripts = join(dir, "node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts")
+const scripts = join(dir, "node_modules/@andrueandersoncs/lint-anything/dist/scripts")
 const root = join(dir, ".lint-anything")
 const file = (path: string) => Bun.file(join(root, path))
 const write = (path: string, value: unknown) => Bun.write(file(path), typeof value === "string" ? value : JSON.stringify(value))

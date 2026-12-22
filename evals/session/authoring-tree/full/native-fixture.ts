@@ -1,4 +1,5 @@
-import {original as control} from "../../conversion/sources.ts"
+import { original } from "../../conversion/sources.ts"
+import { documents } from "./control.ts"
 // One disposable project per turn. Both arms run the identical artifact
 // helpers against four deterministic judgments. Only routing uses Gemini.
 import { mkdir, readdir, rm, symlink } from "node:fs/promises"
@@ -7,7 +8,7 @@ import { configs, pkg, type project } from "../../hosts-project.ts"
 import { parseRule, validate } from "../../../../session/rules.ts"
 import type { Rule } from "../../../../session/types.ts"
 import type { Ask } from "../../../../session/model.ts"
-import { run, skill } from "../../../../timeline/hook-settings.ts"
+import { run, legacySkill as skill } from "../../../../timeline/hook-settings.ts"
 
 export type Arm = "skill" | "tree"
 export type Project = Awaited<ReturnType<typeof project>>
@@ -97,7 +98,8 @@ export function decisions(prompt: string, ask: Ask, items: number[], rules: Rule
   }
 }
 
-export async function prepare(p: Project, arm: Arm, task: Task, install: (root: string) => Promise<unknown>) {
+// The full and recursive studies fingerprint different revisions of the control.
+export async function prepare(p: Project, arm: Arm, task: Task, install: (root: string) => Promise<unknown>, control = original) {
   await p.setup()
   const path = p.path, linked = ".claude/skills/lint-anything"
   const { hooks: { UserPromptSubmit } } = await Bun.file(path(configs.claude)).json()
@@ -107,9 +109,12 @@ export async function prepare(p: Project, arm: Arm, task: Task, install: (root: 
   for (const name of [".lint-anything", configs.claude, "bun.lock", pkg+"/.lint-anything", pkg+"/README.md"])
     await remove(name)
   await Bun.write(path("package.json"), '{"private":true}')
+  // Both historical arms name this helper path. Recreate it in the
+  // disposable fixture only, pointing to the current executable helpers.
+  await mkdir(path(skill), {recursive:true})
+  await symlink("../../dist/scripts",path(skill+"/scripts"))
   if (arm === "tree") {
     await remove(".claude/skills")
-    for (const name of await readdir(path(skill))) if (name !== "scripts") await remove(skill + "/" + name)
     await install(p.cwd)
   }
   const rules = []
@@ -123,9 +128,8 @@ export async function prepare(p: Project, arm: Arm, task: Task, install: (root: 
       .filter(name => /(^|\/)(SKILL\.md|references\/|\.agents\/|\.claude\/skills\/)/i.test(name))
     if (!rules.length || residual.length) throw Error("Unisolated fixture")
   } else {
-    await Bun.write(path(skill+"/SKILL.md"),await control("skills/lint-anything/SKILL.md"))
-    for(const name of await readdir(path(skill+"/references")))
-      await Bun.write(path(skill+"/references/"+name),await control("skills/lint-anything/references/"+name))
+    for (const [name,text] of await documents(control))
+      await Bun.write(path(skill+"/"+name),text)
     await mkdir(path(".claude/skills"),{recursive:true})
     await symlink("../../"+skill,path(linked))
   }

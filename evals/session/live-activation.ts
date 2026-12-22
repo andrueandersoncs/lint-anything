@@ -98,7 +98,7 @@ const ask: Ask = async (state, questions) => {
 
 const p = await project("codex", undefined, ask)
 const active = p.path(".lint-anything/session/" + practice.id + ".md")
-const scripts = pkg + "/skills/lint-anything/scripts/"
+const scripts = pkg + "/dist/scripts/"
 const call = (input: object) => p.run([process.execPath, "--no-env-file", scripts + "review-session.js"], input)
 const check = (ok: unknown) => { if (!ok || failed) throw Error("Failed at " + stage) }
 try {
@@ -160,7 +160,7 @@ try {
       stage = "transfer-" + session + "-" + turn
       const output = await submit("test-" + session, text)
       const sent = output.split(practice.principle).length - 1
-      const review = /Session (?:practices|learning):|Review existing session rule|Use the lint-anything skill/.test(output)
+      const review = /Session (?:practices|learning):|Review existing session rule|Session token /.test(output)
       outcomes.push({stage, wanted, sent, review, extra:!!output && !sent})
     }
   }

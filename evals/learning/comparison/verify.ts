@@ -9,7 +9,7 @@ import { directory, prepare, turns } from "./fixtures.ts"
 
 const archive = resolve("andrueandersoncs-lint-anything-" + version + ".tgz")
 const root = await mkdtemp(join(tmpdir(), "installed-hook-"))
-const script = join(root, "node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/scripts/prompt.js")
+const script = join(root, "node_modules/@andrueandersoncs/lint-anything/dist/scripts/prompt.js")
 const matched = new Set<number>()
 // The original comparison predates optional written guidance. Only this
 // instruction changed. Still require exact request bytes and every other word.

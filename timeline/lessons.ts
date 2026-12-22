@@ -31,7 +31,7 @@ async function markdown(path: string) {
 }
 
 // Read only the prose below the selector and criteria. Prefer the heading
-// or first sentence following the skill's standard instructions.
+// or first sentence following the standard learning instructions.
 function summarize(source: string) {
   const body = /^---\n.*?\n---\n(.*)$/s.exec(source)?.[1]?.trim()
   if (!body) return ""

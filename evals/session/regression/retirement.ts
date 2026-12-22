@@ -56,17 +56,37 @@ for(const path of ["AGENTS.md","skills/lint-anything/SKILL.md"]){
   console.log(path,lines.filter(s=>s.trim()).length,"nonempty source lines mapped")
 }
 
-// Exercise the retained manual through discovery and draft construction.
+// Reject a reintroduced manual or skill dependency in the package or graph.
+if(files.some(name=>/^(?:skills|references|docs)(?:\/|$)|(?:^|\/)(?:SKILL|AGENTS)\.md$/.test(name))) throw Error("Shipped static guidance")
+for (const rule of graph) if (shipped.has(".lint-anything/session/"+rule.id+".md") &&
+    /(?:skills\/lint-anything|references\/[^ ]+\.md)/.test(rule.body))
+  throw Error("Starter rule still depends on a separate manual: "+rule.id)
+
+// User-owned references can still be converted. Exercise a disposable
+// historical document without reintroducing it to the product or checkout.
 // Script the model's support verdict to isolate scope and activation behavior.
 const {convert} = await import("../../../session/conversion.ts")
-const manual = "skills/lint-anything/references/running.md"
-const discovered = await convert({consent:true,action:"discover",files:[manual]},
-  async (_,questions)=>questions.map(()=>1))
-if (!("items" in discovered) || !discovered.items) throw Error("Missing manual")
-const passage=discovered.items.find(item=>item.text.includes("**No arguments.**"))
-if(passage?.domain!=="Reference "+manual)throw Error("Unscoped reference")
-const draft=await convert({consent:true,action:"draft",practices:[
-  {source:passage.source,id:"reference-example",body:"Run lint-anything without file arguments."}
-]},async (_,questions)=>questions.map(q=>q.instructions.includes("NEW obligation")?0:1))
-if(!("rules" in draft) || !draft.rules || draft.active || !draft.rules.some(r=>r.markdown.includes(passage.domain)) ||
-   !draft.rules.some(r=>r.id==="reference-example")) throw Error("Missing scoped draft")
+const {mkdtemp,rm} = await import("node:fs/promises")
+const {tmpdir}=await import("node:os")
+const {join}=await import("node:path")
+const cwd=process.cwd()
+const fixture=await mkdtemp(join(tmpdir(),"manual-"))
+const manual="references/running.md"
+try {
+  const reference=await original("skills/lint-anything/references/running.md")
+  await Bun.write(join(fixture,manual),reference)
+  process.chdir(fixture)
+  const discovered = await convert({consent:true,action:"discover",files:[manual]},
+    async (_,questions)=>questions.map(()=>1))
+  if (!("items" in discovered) || !discovered.items) throw Error("Missing manual")
+  const passage=discovered.items.find(item=>item.text.includes("**No arguments.**"))
+  if(passage?.domain!=="Reference "+manual)throw Error("Unscoped reference")
+  const draft=await convert({consent:true,action:"draft",practices:[
+    {source:passage.source,id:"reference-example",body:"Run lint-anything without file arguments."}
+  ]},async (_,questions)=>questions.map(q=>q.instructions.includes("NEW obligation")?0:1))
+  if(!("rules" in draft) || !draft.rules || draft.active || !draft.rules.some(r=>r.markdown.includes(passage.domain)) ||
+     !draft.rules.some(r=>r.id==="reference-example")) throw Error("Missing scoped draft")
+} finally {
+  process.chdir(cwd)
+  await rm(fixture,{recursive:true,force:true})
+}

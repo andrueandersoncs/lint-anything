@@ -1,6 +1,6 @@
 # Explaining a specific finding
 
-[The running reference](../../../../skills/lint-anything/references/running.md#L36) tells the agent to consult both the flagged item and the rule file. The [diagnosis instruction](../../../../.lint-anything/session/finding-diagnosis.md) asks for a concrete comparison. The [lookup instruction](../../../../.lint-anything/session/finding-rule.md) applies to requests for a file path. The [reason instruction](../../../../.lint-anything/session/finding-reason.md) explains why the CLI prints the same text for different items.
+[The running reference](../../../../docs/manual/running.md#L36) tells the agent to consult both the flagged item and the rule file. The [diagnosis instruction](../../../../.lint-anything/session/finding-diagnosis.md) asks for a concrete comparison. The [lookup instruction](../../../../.lint-anything/session/finding-rule.md) applies to requests for a file path. The [reason instruction](../../../../.lint-anything/session/finding-reason.md) explains why the CLI prints the same text for different items.
 
 ## Does the agent need this instruction?
 

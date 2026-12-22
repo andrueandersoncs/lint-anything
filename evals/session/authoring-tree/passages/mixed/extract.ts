@@ -73,7 +73,7 @@ export async function exercise({id,comment,method,declined,example}:Case, extern
     }
   })
   const helper = async (name:string,data:unknown) => {
-    const result = await p.run([process.execPath,"--no-env-file",pkg+"/skills/lint-anything/scripts/"+name+".js",
+    const result = await p.run([process.execPath,"--no-env-file",pkg+"/dist/scripts/"+name+".js",
       ...(name==="prompt" ? ["codex"]:[])],data)
     if (error) throw error
     return result

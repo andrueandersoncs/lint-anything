@@ -24,3 +24,9 @@ The [paired replay](replay.ts) separately runs two hand-authored drafts against 
 An independent reviewer supplied [two additional pairs](challenge.json) without seeing the pilot code or results. Wording was fixed before scoring these cases. The prerequisite rule requested revisions for both flawed reports and passed both sound reports. The incident prompt exposed a separate miss. The support reminder matched but its compatibility score of 0.701 fell below 0.8, so it was withheld on that prompt. The two reports share the same prompt and are not independent routing trials.
 
 The experiment used 37 provider requests and 14,077 reported input tokens. Identical requests shared answers, keyed by a digest of evidence, questions and model. The small constructed sample measures these particular routing and assessment decisions. It leaves open whether coding agents given this guidance produce better rules from real historical evidence than agents using the existing skill alone.
+
+## Reproducing the archived package comparisons
+
+Use `bun --no-env-file evals/session/authoring-tree/frozen.ts` from the repository root to verify the original source files for the full, progressive and release manifests. The [checker](frozen.ts) reads each snapshot with `git show`. The recorded requests and digests include old helper paths and instruction files. Today's package ships its graph and uses `dist/scripts`.
+
+Add `seed desktop files signals follow-up` to the command to run all five groups of historical hook checks, or select individual groups. Each builds a separate temporary checkout with the original package and the local dependencies. For the current installed graph, build and pack the project and run `bun --no-env-file evals/session/authoring-tree/release/entry.ts`.

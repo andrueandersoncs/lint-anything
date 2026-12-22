@@ -2,7 +2,7 @@ import {fullControl as control} from "../decision.ts"
 // Cold native Claude Code comparison. Default mode only replays saved evidence.
 import { version } from "../../../../package.json"
 import { hash } from "../../../../session/rules.ts"
-import { skill } from "../../../../timeline/hook-settings.ts"
+import { scripts } from "../../../../timeline/hook-settings.ts"
 import { project } from "../../hosts-project.ts"
 import { model, url } from "../../incremental-plan.ts"
 import { here, live, recorded, save, studyInput } from "../decision.ts"
@@ -125,14 +125,14 @@ async function trial(task: Task, arm: Arm, row?: Row): Promise<Row> {
     return ask(evidence, questions)
   }, items, rules))
   try {
-    const { settings } = await prepare(p, arm, task, install)
+    const { settings } = await prepare(p, arm, task, install, control)
     if (!row) {
       const result = await launch(p, task, arm, settings)
       return {...result, batches, items}
     }
     if (arm === "tree") {
       // Replay only the exact prompt sent to the installed native handler.
-      const output = await p.run([process.execPath, skill+"/scripts/prompt.js", "claude"], {
+      const output = await p.run([process.execPath, scripts+"/prompt.js", "claude"], {
         session_id: "fixture", hook_event_name: "UserPromptSubmit", prompt
       })
       const replay = guidance(output)

@@ -46,7 +46,7 @@ Use green.
       return JSON.parse(await r.text())
     }
     await api({ action:"capture", enabled:true, days:1 })
-    const hooks = pkg + "/skills/lint-anything/scripts/"
+    const hooks = pkg + "/dist/scripts/"
     for (const n of [1,2,3]) {
       const session_id = "color" + n
       await run([process.execPath, "--no-env-file", hooks+"prompt.js", "codex"],

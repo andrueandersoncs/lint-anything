@@ -17,7 +17,7 @@ const p = await project("codex",undefined,async(evidence,questions)=>{
     return scores[key]?.scores ?? await novel(evidence,questions)
   } catch (error) { failed=true;console.error(error);return questions.map(()=>undefined) }
 })
-const command = (script:string)=>[process.execPath,"--no-env-file",pkg+"/skills/lint-anything/scripts/"+script+".js"]
+const command = (script:string)=>[process.execPath,"--no-env-file",pkg+"/dist/scripts/"+script+".js"]
 const review = (data:object)=>p.run(command("review-session"), data).then(r=>JSON.parse(r))
 async function send(session:string,turn:string,prompt:string) {
   const raw = await p.run([...command("prompt"),"codex"],{

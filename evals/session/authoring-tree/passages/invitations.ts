@@ -22,7 +22,7 @@ async function panel(name:string, output:string, digest:string) {
     return scores
   })
   try {
-    const scripts = pkg+"/skills/lint-anything/scripts/"
+    const scripts = pkg+"/dist/scripts/"
     await Bun.write(p.path(scripts+"reference.js"),earlier)
     await Bun.write(p.path(scripts+"archived.js"),later)
     for (const {id,request,annotations,eligible} of JSON.parse(raw)) {

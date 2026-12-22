@@ -2,7 +2,7 @@
 
 December 18, 2026 · AC 2.1, 3.1–3.2, 4.1 and 6.3 · Gemini Decision 2 · Claude Code 2.1.347 · Bun 1.4.4
 
-**Keep the skill installed.** The [candidate](rules/) lost three required instructions on fresh requests relative to the [previous tree](../recursive/install.ts). In a separate learning trial a real helper confirmed that a candidate was ready for verification, yet the corresponding instruction never reached the agent. The [release criteria](protocol.md) require both paths to work.
+**Historical verdict.** This trial recommended keeping the skill installed. The [later migration](../../conversion/retirement/README.md) retired it. The [candidate](rules/) lost three required instructions on fresh requests relative to the [previous tree](../recursive/install.ts). In a separate learning trial a real helper confirmed that a candidate was ready for verification, yet the corresponding instruction never reached the agent. The [release criteria](protocol.md) require both paths to work.
 
 Two independent reviewers inspected the existing implementation before any changes. They found stale promises of email and path filtering, missing guidance on the new event conditions, and example commands that ran in a shell but were invisible to hook matching. They then revised the 32 instruction bodies. The candidate keeps 32 routing conditions and uses ordinary session Markdown throughout. A separate author supplied and labeled fresh prompts without seeing the candidate's answers. A final reviewer independently reproduced the routing losses and the automatic agent's hook responses.
 
@@ -62,16 +62,14 @@ bun run build
 bun --no-env-file evals/session/cli.ts
 bun --no-env-file evals/session/hosts.ts
 d=evals/session/authoring-tree/release
-(cd "$d" && shasum -a 256 -c freeze.sha256 && shasum -a 256 -c follow-up.sha256)
-for check in entry routes omissions native-replay learning linked
+bun --no-env-file "$d/../frozen.ts" follow-up
+for check in entry routes omissions native-replay
 do
   bun --no-env-file "$d/$check.ts" || exit 1
 done
 bun --no-env-file "$d/routes.ts" replay holdout
-bun --no-env-file "$d/learning.ts" replay readiness
-bun --no-env-file "$d/learning.ts" replay prepare
 ```
 
 The earlier [full-reference study](../full/README.md) hashes every source document. Reproduce its original plans at `8a6e034`, before the references changed. Its results are separate from this comparison.
 
-The archived follow-up runner at `df3eac1` had SHA-256 `0cbc21526941ea47a720027ebca1c8da5e9b8752dff2c26b8af906484067f508`. The current runner abstains on the [later reporting check](../progressive/reporting.md) to preserve the original trials. The updated manifest covers this replay adapter. Original prompts, scores and results are unchanged.
+The archived follow-up runner at `df3eac1` had SHA-256 `0cbc21526941ea47a720027ebca1c8da5e9b8752dff2c26b8af906484067f508`. The replay at `e645792` abstains on the [later reporting check](../progressive/reporting.md) to preserve the original trials. The updated manifest covers this replay adapter. Original prompts, scores and results are unchanged.

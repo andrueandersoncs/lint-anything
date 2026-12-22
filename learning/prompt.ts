@@ -10,7 +10,7 @@ import { discover } from "../session/learning.ts"
 
 const guidance = {
   "false-positive":
-    'Investigate the disputed finding. To recover queued examples during authorized review, send {"reviews":"<rule name>"} on stdin to the packaged scripts/confirm.js with Bun. This reruns that selector. Verify each location against the rule before labeling it. Keep compliant code unchanged and add confirmed examples as passes.',
+    'Investigate the disputed finding. To recover queued examples during authorized review, send {"reviews":"<rule name>"} on stdin to confirm.js with Bun. This reruns that selector. Verify each location against the rule before labeling it. Keep compliant code unchanged and add confirmed examples as passes.',
   miss: "Investigate the missed violation. Repair selector coverage as well as wording and add both revisions.",
   exception: "Review the existing policy for a scope exception. Retain controls for prohibited behavior.",
   approval: "Capture the specifically approved code as a pass and contrast it with a violating variation.",
@@ -28,7 +28,7 @@ function instruction({ action, candidate }: Detection, session: string, prompt: 
     ? rememberPrompt(token, session, prompt, path)
     : undefined
   return [
-    "Read node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/references/learning.md and use the packaged helpers. Before editing capture the affected working file verbatim, including uncommitted changes and its repository-relative path. Complete the user's request first.",
+    "Use the packaged helpers in node_modules/@andrueandersoncs/lint-anything/dist/scripts with Bun and JSON on stdin. Before editing capture the affected working file verbatim, including uncommitted changes and its repository-relative path. Complete the user's request first.",
     guidance[action],
     ...(action === "draft" || action === "approval"
       ? ['Include "origin":"automatic" in review.js only for a new rule inferred from feedback without a request to create or remember a rule.']
@@ -86,7 +86,7 @@ const prompt: PromptActions = {
     const policies = screened(await policySummaries())
     if (!(await overlap(policies))) return
     return {
-      guidance: "Use node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/references/learning.md for an automatic policy review this session. Check active rules for shared intent. If confirmed, evaluate a consolidated draft with review.js and merge against every original example and a fresh pair. Retire originals only on success. Preserve unrelated work and respect read-only requests."
+      guidance: "Use bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/review.js for an automatic policy review this session. Check active rules for shared intent. If confirmed, evaluate a consolidated draft with review.js and merge against every original example and a fresh pair. Retire originals only on success. Preserve unrelated work and respect read-only requests."
     }
   }
 }

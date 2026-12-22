@@ -25,7 +25,7 @@ for (const archived of [true, false]) {
       await Bun.write(p.path(path), serialize(rule))
     }
     const invoke = (name:string,data:object) => p.run([process.execPath, "--no-env-file",
-      pkg + "/skills/lint-anything/scripts/" + name + ".js", "codex"], data)
+      pkg + "/dist/scripts/" + name + ".js", "codex"], data)
     let failures=0, prompts=0, blocks=0
     const set = archived ? [...journeys, ...await cases("holdout")] :
       [...journeys.map(withoutEnforcement), ...await cases("confirmation")]

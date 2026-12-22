@@ -32,7 +32,7 @@ try {
       NO_PROXY:"generativelanguage.googleapis.com",HTTP_PROXY:"",HTTPS_PROXY:""})
   }
   const prompt = "Report on the orchard inspection."
-  const scripts = pkg+"/skills/lint-anything/scripts/"
+  const scripts = pkg+"/dist/scripts/"
   const invoke = async (session_id:string,name:string,data:object)=>{
     const script=name==="Stop"?"stop":name==="UserPromptSubmit"?"prompt":"tool"
     const raw=await p.run([process.execPath,"--no-env-file",scripts+script+".js","codex"],

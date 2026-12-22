@@ -4,6 +4,7 @@ import { chmod, lstat, mkdir, symlink, unlink } from "node:fs/promises"
 import { configs, guidance, pkg, project } from "./hosts-project.ts"
 import { dirname } from "node:path"
 import type { Host } from "../../session/types.ts"
+import { run } from "../../timeline/hook-settings.ts"
 
 async function installation(host: Host, upgrade: boolean) {
   const at = performance.now()
@@ -12,9 +13,16 @@ async function installation(host: Host, upgrade: boolean) {
   try {
     const config = Bun.file(p.path(configs[host]))
     const link = p.path((host === "claude" ? ".claude" : ".agents") + "/skills/lint-anything")
-    const unrelated = { hooks: [{ type: "command", command: "echo unrelated" }] }
+    const oldCommand = (script: string) => run(host,script).replace("/dist/scripts/", "/skills/lint-anything/scripts/")
+    const unrelated = { hooks: [{ type: "command", command: upgrade ? oldCommand("stop")+" --custom" : "echo unrelated" }] }
     const before = ag ? { unrelated: { PreToolUse: [unrelated] } } : { hooks: { Stop: [unrelated] } }
-    const other = p.path(".agents/skills/other/SKILL.md")
+    if (!upgrade) {
+      // New installations have no reason to traverse shared skill folders.
+      await mkdir(p.home+"/shared")
+      await mkdir(dirname(dirname(link)), { recursive:true })
+      await symlink(p.home+"/shared",dirname(link))
+    }
+    const other = dirname(link)+"/other/SKILL.md"
     await Bun.write(other, "unrelated")
     await Bun.write(p.path(".gitignore"), "unrelated\n")
     const initial: any = structuredClone(before)
@@ -23,35 +31,59 @@ async function installation(host: Host, upgrade: boolean) {
       const command = `root=$(git rev-parse --show-toplevel) && cd "$root" && bun ${pkg}/skills/lint-anything/scripts/${script}.js`
       ;(initial.hooks[event] ??= []).push({ hooks: [{ type: "command", command }] })
     }
-    if (upgrade && ag) initial["lint-anything"] = { SessionStart: [] }
+    if (upgrade) {
+      const legacy = {type:"command", command:oldCommand("tool")}
+      if (ag) initial["lint-anything"] = { SessionStart: [{type:"command",command:oldCommand("prompt")}], PreToolUse: [{matcher:".*",hooks:[legacy]}] }
+      else initial.hooks.PreToolUse = [{hooks:[legacy]}]
+    }
     await Bun.write(config, JSON.stringify(initial))
     const mode = upgrade ? 0o600 : 0o640
     await chmod(p.path(configs[host]), mode)
+    const {files}: {files:string[]} = await Bun.file(p.path(pkg+"/package.json")).json()
+    const rules = files.filter(name=>name.startsWith(".lint-anything/session/"))
+    const prior = new Map<string,string>()
+    const custom = ".lint-anything/session/la-feedback.md"
+    const editedRules = new Set<string>()
+    const legacyWindows = upgrade && host==="claude"
     if (upgrade) {
+      // Exercise actual released files as well as the later contextual graph.
+      const revision = legacyWindows ? "613e3e2" : ag ? "c340dbb" : "1abc311"
+      await Bun.$`git archive ${revision} -- ${rules} | tar -xf - -C ${p.cwd}`.quiet()
+      if (ag) {
+        editedRules.add(custom)
+        await Bun.write(p.path(custom),await Bun.file(p.path(custom)).text()+"\nCustom guidance.\n")
+        for (const id of ["history-evidence","finding-rule"]) {
+          const name = `.lint-anything/session/${id}.md`
+          editedRules.add(name)
+          const original = await Bun.file(p.path(name)).text()
+          await Bun.write(p.path(name),original.replace(/^match: .+$/m,"match: Apply only to this repository."))
+        }
+      }
+      for(const name of rules) prior.set(name,await Bun.file(p.path(name)).text())
       await mkdir(dirname(link),{recursive:true})
       await symlink("../../"+pkg+"/skills/lint-anything",link)
     }
     await p.install()
-    for(const name of ["AGENTS.md",pkg+"/AGENTS.md",pkg+"/skills/lint-anything/SKILL.md"]) {
-      if(await Bun.file(p.path(name)).exists()) throw Error("Static instructions in fixture "+name)
+    for(const name of ["AGENTS.md",pkg+"/AGENTS.md",pkg+"/skills"]) {
+      if(await lstat(p.path(name)).catch(()=>false)) throw Error("Static instructions in fixture "+name)
     }
-    // A retained reference can still be cited without its former skill.
-    const guide = pkg + "/skills/lint-anything/references/running.md"
-    const lines = (await Bun.file(p.path(guide)).text()).split("\n")
-    const line = lines.findIndex(text => text.includes("**No arguments.**"))
-    if (line < 0) throw Error("Missing running instructions")
-    const citation = JSON.parse(await p.run([process.execPath, "--no-env-file",
-      pkg + "/skills/lint-anything/scripts/guide.js"], {
-      guide, quote: lines[line], practice: "Run lint-anything without file arguments."
-    }))
-    if (citation.guide !== guide || citation.line !== line + 1 || citation.end !== line + 1)
-      throw Error("Packaged reference citation lost")
-    const {files}=await Bun.file(p.path(pkg+"/package.json")).json()
-    for(const name of files.filter((s:string)=>s.startsWith(".lint-anything/"))) {
-      const actual=await Bun.file(p.path(name)).text()
-      if(actual!==await Bun.file(name).text()) throw Error("Missing or stale package guidance "+name)
+    // Users can still supply a standalone instruction as evidence.
+    const guide = "docs/references/running.md"
+    const quote = "Run lint-anything without file arguments."
+    await Bun.write(p.path(guide),"# Running\n\n"+quote+"\n")
+    const citation = JSON.parse(await p.run([process.execPath,"--no-env-file",pkg+"/dist/scripts/guide.js"],
+      {guide,quote,practice:quote}))
+    if (citation.guide !== guide || citation.line !== 3 || citation.end !== 3)
+      throw Error("Project reference citation lost")
+    for(const name of files.filter(s=>s.startsWith(".lint-anything/"))) {
+      const packaged = await Bun.file(name).text()
+      if (packaged !== await Bun.file(p.path(pkg+"/"+name)).text()) throw Error("Stale package guidance "+name)
+      const old = prior.get(name)
+      const expected = old && editedRules.has(name) ? old : old && legacyWindows ?
+        old.slice(0,old.indexOf("\n---\n")+5)+packaged.slice(packaged.indexOf("\n---\n")+5) : packaged
+      if (await Bun.file(p.path(name)).text() !== expected) throw Error("Incorrect guidance after setup "+name)
     }
-    const edited=Bun.file(p.path(".lint-anything/session/la-feedback.md"))
+    const edited=Bun.file(p.path(custom))
     const local=(await edited.text())+"\nLocal revision.\n"
     await Bun.write(edited,local)
     const first = await config.text()
@@ -64,14 +96,18 @@ async function installation(host: Host, upgrade: boolean) {
     const hooks = installed[ag ? "lint-anything" : "hooks"]
     delete hooks.PreToolUse
     await Bun.write(config, JSON.stringify(installed))
-    await unlink(p.path(".lint-anything/session/la-dashboard.md"))
+    const missing = p.path(".lint-anything/session/la-dashboard.md")
+    await unlink(missing)
     await p.install()
-    if (await lstat(link).catch(()=>false) || !await Bun.file(p.path(".lint-anything/session/la-dashboard.md")).exists() || !Bun.deepEquals(await config.json(), JSON.parse(first))) throw Error("interrupted setup")
+    if (await lstat(link).catch(()=>false) || !await Bun.file(missing).exists() || !Bun.deepEquals(await config.json(), JSON.parse(first))) throw Error("interrupted setup")
     const settings = await config.json()
     const events = settings[ag ? "lint-anything" : "hooks"]
     const commands = new Map<string, string>()
     for (const name of Object.keys(events)) {
-      const handlers = events[name].flatMap((group: any) => group.hooks ?? [group]).filter((h: any) => h.command.includes(pkg))
+      const group = events[name].flatMap((entry: any) => entry.hooks ?? [entry])
+      if (group.some((h: any) => h.command.includes(pkg+"/skills/") && !h.command.endsWith(" --custom")))
+        throw Error("Stale package registration on "+name)
+      const handlers = group.filter((h: any) => h.command.includes(pkg+"/dist/scripts/"))
       if (handlers.length !== 1) throw Error("unexpected handler count on " + name)
       commands.set(name, handlers[0].command)
     }

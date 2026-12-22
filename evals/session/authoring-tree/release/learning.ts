@@ -6,7 +6,7 @@ import { readdir, rm } from "node:fs/promises"
 import { ready, type Proposal } from "../../../../session/learning-store.ts"
 import { hash, parseRule, serialize } from "../../../../session/rules.ts"
 import type { State } from "../../../../session/state.ts"
-import { skill } from "../../../../timeline/hook-settings.ts"
+import { scripts } from "../../../../timeline/hook-settings.ts"
 import { configs, project } from "../../hosts-project.ts"
 import { model, url } from "../../incremental-plan.ts"
 import { live, recorded, save } from "../decision.ts"
@@ -157,7 +157,7 @@ async function trial(cases: typeof fixtures) {
       async function helper(input: { action: string, source: string } & Record<string, unknown>) {
         const { action } = input
         handles.add(input.source)
-        const command = "bun " + skill + "/scripts/review-session.js <<'JSON'\n" + JSON.stringify(input) + "\nJSON"
+        const command = "bun " + scripts + "/review-session.js <<'JSON'\n" + JSON.stringify(input) + "\nJSON"
         const fields = { tool_name: "Bash", tool_use_id: action, tool_input: { command } }
         const proposal = await hook(action + " proposal", "PreToolUse", fields)
         if (proposal.blocked) return

@@ -39,7 +39,7 @@ try {
   }
   const events = async () => (await api<{events:TraceEvent[]}>()).events
   const script = (file:string,event:string,session:string,data:object) =>
-    p.run([process.execPath,"--no-env-file",pkg+"/skills/lint-anything/scripts/"+file+".js","codex"],
+    p.run([process.execPath,"--no-env-file",pkg+"/dist/scripts/"+file+".js","codex"],
       {hook_event_name:event,session_id:session,...data})
   const prompt = (s:string,text:string) => script("prompt","UserPromptSubmit",s,{prompt:text})
   const stop = (s:string,text:string,retry=false) => script("stop","Stop",s,{last_assistant_message:text,stop_hook_active:retry})

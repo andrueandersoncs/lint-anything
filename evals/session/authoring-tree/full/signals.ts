@@ -2,7 +2,7 @@
 // Only the fixed synthetic prompts and public rule data reach the provider.
 import { rm } from "node:fs/promises"
 import { configs, project } from "../../hosts-project.ts"
-import { skill } from "../../../../timeline/hook-settings.ts"
+import { legacySkill as skill } from "../../../../timeline/hook-settings.ts"
 import { live, recorded, save } from "../decision.ts"
 import { corpus, install } from "./install.ts"
 

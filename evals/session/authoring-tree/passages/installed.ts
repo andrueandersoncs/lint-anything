@@ -21,7 +21,7 @@ async function exercise(history:boolean, comment:boolean) {
   const prompt = "<response-annotations>"+JSON.stringify(annotations)+"</response-annotations>\n## My request:\n"+request
   const p = await project("codex", undefined, ask)
   const helper = (name:string, data:unknown) => p.run([process.execPath, "--no-env-file",
-    pkg+"/skills/lint-anything/scripts/"+name+".js", ...(name==="prompt"?["codex"]:[])],data)
+    pkg+"/dist/scripts/"+name+".js", ...(name==="prompt"?["codex"]:[])],data)
   const trace = (code:string) => p.run([process.execPath,"--no-env-file","-e",
     `import {changeTrace,traceIndex,readTraces} from "./${pkg}/timeline/trace-store.ts";`+code])
   try {

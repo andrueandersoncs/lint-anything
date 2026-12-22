@@ -28,7 +28,7 @@ const p = await project("codex", undefined, async (state, questions) => question
 const file = (path: string) => p.path(".lint-anything/" + path)
 const write = (name: string, value: object|string) => Bun.write(file(name), typeof value === "string" ? value : JSON.stringify(value))
 const helper = (script: string, data: object, host?: string) =>
-  p.run([process.execPath, "--no-env-file", pkg + "/skills/lint-anything/scripts/" + script + ".js", ...host ? [host] : []], data)
+  p.run([process.execPath, "--no-env-file", pkg + "/dist/scripts/" + script + ".js", ...host ? [host] : []], data)
 const prompt = (session_id: string, text: string) =>
   helper("prompt", {session_id, hook_event_name:"UserPromptSubmit", prompt:text}, "codex")
 const stop = (session_id: string, text: string, retry = false) =>

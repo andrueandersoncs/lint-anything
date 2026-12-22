@@ -1,11 +1,11 @@
 #!/usr/bin/env bun
-// The lint-anything skill's reusable selector helpers, bundled to skills/lint-anything/scripts/select.js.
+// The package's reusable selector helpers, bundled to dist/scripts/select.js.
 // Pipelines pipe file paths (e.g. `rg --files -g '*.ts'`) into a file-cutting step, optionally through
 // pipe steps that add computed context, and end with `present` (which renders context fields into `text`):
 //
 //   rg --files -g '*.{ts,tsx,js,py,go}' |
-//     bun <skill>/scripts/select.js functions --flags --no-call-items |
-//     bun <skill>/scripts/select.js present --no-lines
+//     bun <package>/dist/scripts/select.js functions --flags --no-call-items |
+//     bun <package>/dist/scripts/select.js present --no-lines
 import { run as blame } from "./evals/steps/blame.ts"
 import { run as comments } from "./evals/steps/comments.ts"
 import { run as duplicates } from "./evals/steps/duplicates.ts"

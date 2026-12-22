@@ -8,7 +8,7 @@ import { fixtures } from "./cases.ts"
 
 const split = Bun.argv[2]
 if (split !== "dev" && split !== "validation") throw Error("Choose dev or validation")
-const scripts = resolve("skills/lint-anything/scripts")
+const scripts = resolve("dist/scripts")
 const root = await mkdtemp(join(tmpdir(), "lint-promotion-"))
 const rows = fixtures(split)
 const results = `evals/results/learning/promotion/${split}`

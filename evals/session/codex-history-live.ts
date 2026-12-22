@@ -111,7 +111,7 @@ async function run(plan:typeof base, saved?:Run) {
     return batch.scores
   }
   const p = await project("codex",undefined,ask)
-  const scripts = pkg+"/skills/lint-anything/scripts/"
+  const scripts = pkg+"/dist/scripts/"
   const call = (name:string,args:object) => p.run([process.execPath,"--no-env-file",scripts+name+".js"],args)
   const candidate = () => Bun.file(p.path(".lint-anything/candidates/session/"+id+".md"))
   const active = () => Bun.file(p.path(".lint-anything/session/"+id+".md"))

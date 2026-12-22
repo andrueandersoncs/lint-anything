@@ -26,7 +26,7 @@ export async function codexTrust(binary:string, cwd:string, home:string) {
   const reply = buffer.trim().split("\n").map(row => JSON.parse(row)).find(r => r.id === 2)
   const hooks = reply.result.data[0].hooks
   const prefix = 'export PATH="${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims"; root=$(git rev-parse --show-toplevel) && cd "$root" && bun '
-  const allowed = ["stop","prompt","tool"].map(s => prefix + pkg + "/skills/lint-anything/scripts/" + s + ".js codex")
+  const allowed = ["stop","prompt","tool"].map(s => prefix + pkg + "/dist/scripts/" + s + ".js codex")
   const own = hooks.filter((hook:any) => hook.sourcePath === join(cwd,configs.codex) && allowed.includes(hook.command))
   if (own.length !== 6) throw Error("hook review failed")
   const state = own.map((hook:any) => JSON.stringify(hook.key)+"={trusted_hash="+JSON.stringify(hook.currentHash)+"}").join(",")

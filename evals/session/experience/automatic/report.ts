@@ -29,7 +29,12 @@ for (const [i,r] of rows.entries()) {
     assert(call.verified,t.id)
     assert.equal(call.code,expected(t,call.op).code,t.id)
   }
-  if (t.wrong) score.push(r)
+  if (t.wrong) {
+    assert.equal(r.prompt.arm,r.stop.arm)
+    assert.equal(r.prompt.node,r.stop.node)
+    assert.equal(r.stop.outcome,correct(r) ? first(r) ? "direct" : "recovery" : "miss")
+    score.push(r)
+  }
   else nearby.push(r)
 }
 
@@ -54,6 +59,7 @@ assert(baseline.filter(r=>r.stop?.outcome==="recovery" && !first(r) && correct(r
 assert(control.length>=2 && trial.length>=2 && active.length>=1)
 assert(score.every(r=>r.prompt?.node==="exp-path" && r.prompt.path?.includes("exp-path")))
 assert(rows.every(r=>sent(r)===(arm(r)==="trial" || arm(r)==="active")))
+assert(rows.every(r=>!!r.prompt?.emitted===sent(r)))
 assert.equal(new Set([...trial,...active].map(r=>r.prompt?.advice)).size,1)
 assert(nearby.every(r=>!sent(r) && !r.prompt?.emitted && correct(r)))
 assert(trial.filter(first).length/trial.length > control.filter(first).length/control.length)

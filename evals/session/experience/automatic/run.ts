@@ -17,6 +17,7 @@ const trace = (p:Project, code:string) => p.run([process.execPath,"--no-env-file
 
 function observe(e:TraceEvent) {
   const tip = e.steps.find(s=>s.kind==="experience")
+  const query = e.steps.find(s=>s.kind==="detector" && s.name==="experience")
   const guidance = e.reply?.guidance
   const onWire = guidance && e.steps.some(s=>s.kind==="host" &&
     JSON.stringify(s.output ?? null).includes(JSON.stringify(guidance)))
@@ -25,6 +26,7 @@ function observe(e:TraceEvent) {
     ? tip?.digest : undefined
   return {
     kind:e.kind,
+    eligibility:Array.isArray(query?.nodes) ? query.nodes.map(n=>[n.id,n.score]) : undefined,
     path:e.graph?.filter(n=>n.applicable && n.id.startsWith("exp-")).map(n=>n.id),
     node:tip?.node, arm:tip?.arm, outcome:tip?.outcome, stage:tip?.stage,
     emitted:onWire ? digest(guidance) : undefined, advice, sent:e.sent

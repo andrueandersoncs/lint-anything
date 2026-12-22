@@ -1,6 +1,8 @@
 // The oracle is independent of the traversal. All roots are labeled, all
 // descendants accept any open path. No network, timestamps or random UUIDs.
-import {replay,quietReport} from "../../../session/replay.ts"
+import assert from "node:assert/strict"
+import {replay,quietReport,reviewDraft,timely} from "../../../session/replay.ts"
+import type { Trace } from "../../../session/learning-store.ts"
 import { assess } from "../../../session/assessment.ts"
 import { advance, type State } from "../../../session/state.ts"
 import type { Event,Rule } from "../../../session/types.ts"
@@ -111,3 +113,36 @@ await replay([rule],new Map([[rule.id,[{
 }]]]),async(_,qs)=>qs.map(q=>q.instructions.startsWith("Violation") ? .01 : .99),
   report,"Recorded denial",undefined,(_,qs)=>{reused+=qs.filter(q=>q.instructions.startsWith("Match [")).length})
 check(reused===2,"Lost a reusable match after a recorded denial")
+
+// A recovered practice can classify both outcomes correctly yet first
+// disclose its advice when the completed operation is already visible.
+for (const on of ["prompt", "result"] as const) {
+  const draft: Rule = {
+    id: "prepare-index", context: {on}, match: "A catalog search is requested.",
+    body: "Refresh the index before searching.", enforce: {event:"result"},
+    criteria: {true:"The search used a stale index.", false:"The search used a fresh index."}
+  }
+  const before = on === "prompt" ? "inconclusive" : "inapplicable"
+  const cases: Trace[] = ["stale", "fresh"].map(index => {
+    const call = {call:"lookup", tool:"Search", text:"Search the " + index + " index"}
+    return {
+      events:[{kind:"prompt", text:"Find the new catalog entry."},
+        {kind:"request", ...call}, {kind:"result", ...call, success:true}],
+      expect:[before, before, index === "stale" ? "violation" : "pass"]
+    }
+  })
+  const ask: Ask = async (state, questions) => questions.map(({instructions}) => {
+    if (instructions.startsWith("Match")) return .99
+    if (instructions.startsWith("Violation")) return state.includes("stale") ? .99 : .01
+    if (instructions.startsWith("Compliance")) return state.includes("fresh") ? .99 : .01
+    throw Error(instructions)
+  })
+  const ledger = await reviewDraft([], [draft], new Map([[draft.id, cases]]), draft.id, ask, quietReport(), "Recovery")
+  for (const example of cases) {
+    if (on === "prompt") timely(ledger, draft.id, [example])
+    else {
+      assert(ledger.get(JSON.stringify(example.events))?.sent.has(draft.id))
+      assert.throws(() => timely(ledger, draft.id, [example]), /No guidance before the required verdict/)
+    }
+  }
+}

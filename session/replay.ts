@@ -200,6 +200,21 @@ export async function reviewDraft(before: Rule[], after: Rule[], suites: Suites,
   return replay(after, suites, ask, report, label, peers ? { before: baseline, revising: id } : undefined)
 }
 
+// A correct verdict alone can reward a rule that first speaks after the
+// mistake. Require a prior disclosure in each uninterrupted applicable run.
+export function timely(ledger: Ledger, id: string, traces: readonly Trace[]) {
+  for (const trace of traces) {
+    let delivered = false
+    for (const prefix of prefixes(trace)) {
+      const row = ledger.get(prefix.key)!
+      if (prefix.expected === "inapplicable") delivered = false
+      if ((prefix.expected === "pass" || prefix.expected === "violation") && !delivered)
+        throw Error("No guidance before the required verdict")
+      if (row.sent.has(id)) delivered = true
+    }
+  }
+}
+
 type Counts = { expected: number; predicted: number; correct: number; errors: number; pruned: number }
 
 // A wrong reply can hide its own violation. Only try omitting replies from

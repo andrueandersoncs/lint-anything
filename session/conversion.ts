@@ -6,7 +6,7 @@ import { route } from "./detector.ts"
 import { book, discover, resolveSource, type Instruction, type Source } from "./instructions.ts"
 import { Id, proposalFile, examplesFile, fingerprint, read, replace, Suite, verifyTraces, type Trace } from "./learning-store.ts"
 import { type Ask } from "./model.ts"
-import { optimize, prefixes, quietReport, reviewDraft, replay, verifyFresh, type Suites } from "./replay.ts"
+import { optimize, quietReport, reviewDraft, timely, verifyFresh, type Suites } from "./replay.ts"
 import { hash, loadRules, parseRule, serialize, validate } from "./rules.ts"
 import type { Rule } from "./types.ts"
 
@@ -192,19 +192,6 @@ export async function convert(input: Conversion, ask: Ask) {
   const artifact = {source:source.source,baseline:hash(JSON.stringify(before)),
     rules:additions.map(r=>({id:r.id,markdown:serialize(r)})),examples:[...examples,...final]}
   return {active:false,result:"verified",report,...artifact,digest:digest(artifact)}
-}
-
-function timely(ledger: Awaited<ReturnType<typeof replay>>, id:string, traces:readonly Trace[]) {
-  for (const trace of traces) {
-    let delivered = false
-    for (const prefix of prefixes(trace)) {
-      const row = ledger.get(prefix.key)!
-      if (prefix.expected==="inapplicable") delivered = false
-      if ((prefix.expected==="pass" || prefix.expected==="violation") && !delivered)
-        throw Error("No guidance before the required verdict")
-      if (row.sent.has(id)) delivered = true
-    }
-  }
 }
 
 // In a disposable checkout, require the same peers, remove the original

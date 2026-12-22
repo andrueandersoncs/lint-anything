@@ -3,7 +3,7 @@
 import assert from "node:assert/strict"
 import { configs, project, pkg } from "../hosts-project.ts"
 import { node, prompt, stop } from "../contextual-fixture.ts"
-import { serialize } from "../../../session/rules.ts"
+import { parseRule, serialize } from "../../../session/rules.ts"
 import type { Host } from "../../../session/types.ts"
 
 const id = "editable-source"
@@ -24,11 +24,11 @@ async function exercise(host: Host) {
   const p = await project(host, undefined, async (state, questions) => questions.map(({instructions:q}) => {
     if (q.startsWith("Live restriction:")) return +state.includes("read only")
     if (q.startsWith("Match [documents]")) return +/manual|handbook|document|catalog|guide|booklet/.test(state)
-    if (q.startsWith("Match [condition-")) return +/Revise|Update|Amend|Correct|Change/.test(state)
+    if (/^(Match|Guard) \[condition-/.test(q)) return +/Revise|Update|Amend|Correct|Change/.test(state)
     if (q.startsWith("Match ["+id+"]")) {
       local++
       assert(!q.includes("documents") && !q.includes(principle))
-      return +state.includes("generated")
+      return +(q.includes("The copy is generated.") && state.includes("generated"))
     }
     if (q.startsWith("Do the completed operations")) {
       reviews++
@@ -127,14 +127,22 @@ async function exercise(host: Host) {
     }
     assert.equal(contrasts,3)
     const dir = ".lint-anything/drafts/session/"+id+"/"
-    const leaf = node(id,"The copy is generated.","prompt",["documents"],principle)
+    const leaf = node(id,"This particular copy is generated.","prompt",["documents"],principle)
     leaf.criteria = {true:"Only the output was edited.", false:"The source was edited and exported."}
     await Bun.write(p.path(dir+"rule.md"),serialize(leaf))
     await Bun.write(p.path(dir+"examples.json"),JSON.stringify([
       boundary("Revise a handwritten guide.","exception"),boundary("Update a generated chart.","near-miss")]))
     await Bun.write(p.path(dir+"final.json"),JSON.stringify(pair("Amend a generated booklet.",
       "Skipped the source and changed the copy.","Corrected the master file and exported again.")))
-    const path = [{match:"A revision is requested.",context:{on:"prompt"}}]
+    const entry = "A revision is requested."
+    const path = [{match:"",when:{match:entry},context:{on:"prompt"}}]
+    await assert.rejects(helper({action:"replay",id,path}),/unexpected prefix decisions/)
+    await helper({action:"optimize",id,path,matches:["The copy is generated."],criteria:[]})
+    const selected = parseRule(id, await Bun.file(p.path(dir+"rule.md")).text())
+    assert.equal(selected.match,"The copy is generated.")
+    assert.deepEqual(selected.parents,["documents"])
+    assert(![...new Bun.Glob("condition-*.md").scanSync(p.path(".lint-anything/session"))].length)
+    await helper({action:"replay",id,path:[{match:entry,context:{on:"prompt"}}]})
     for (const action of ["replay","review"]) await helper({action,id,path})
     const routers = new Bun.Glob("condition-*.md").scanSync(p.path(".lint-anything/session"))
     const [router, ...extra] = [...routers]

@@ -2,6 +2,8 @@
 
 December 22, 2026 · Exploratory pilot at c340dbb · Codex CLI 0.179.0 · Bun 1.4.4
 
+**Automatic learning with the current hooks.** See the [fresh session comparisons](automatic/README.md) for discovery, generated advice, activation and subsequent use without a human writing or approving the lesson.
+
 **Follow-up with [installed hooks](hooks/README.md).** This initial study put tips in the user prompt and used a separate reader to judge matches. In the installed comparison the original tip prevented five of six scoring mistakes, and the earlier flat rule fired on all four changed names. Use the follow-up for conclusions about lint-anything's behavior.
 
 **Ask about surprises.** When a local command contradicted its help, agents asked to report useful surprises identified all four recoveries. Agents asked to report mistakes identified one. A separate reader with the commands and their outputs found all four in both groups. It found none from the much smaller operation summaries and success flags. The strongest advantage of asking the agent may be access to context the hooks deliberately discard.

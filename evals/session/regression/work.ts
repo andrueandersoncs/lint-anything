@@ -4,6 +4,7 @@ import {releaseInventory} from "../release/readiness.ts"
 const required = new Map([
   ["Static retirement","evals/session/regression/retirement.ts"],
   ["Desktop refinement","evals/session/release/verify.ts"],
+  ["Learning from tool retries","evals/session/experience/loop.ts"],
   ["Autonomous refinement","evals/session/disputes/loop.ts"],
   ["Finding disputes","evals/session/disputes/run.ts"],
   ["Finding diagnosis","evals/session/conversion/diagnosis/native.ts"],

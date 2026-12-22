@@ -20,7 +20,7 @@ For automatic setup, [copy the setup prompt](https://lint-anything.dev/) and pas
 
 The hooks support [session rules](#session-rules) and artifact checks. To recover earlier corrections, ask your agent to [learn from past sessions](#learn-from-past-sessions). To install or upgrade, run the commands below at the project root with [Bun](https://bun.sh) 1.2.23 or later. Run setup for each agent you use to enable its hooks.
 
-**Before enabling automatic learning**, check that your configured decision model may receive prompts, recent conversation excerpts including code, operation summaries, results and final responses. The project hooks can also keep short feedback, session identifiers and samples of flagged and corrected code in a private local cache for the dashboard. This also applies when upgrading a project that already has the UserPromptSubmit hook. See [what the hook sends and saves](#what-automatic-learning-sends-and-saves).
+**Before enabling automatic learning**, check that your configured decision model may receive prompts, recent conversation excerpts including code, operation summaries, results and final responses. Eligible tool queries can receive [locally learned advice](#learning-from-a-tool-retry) during trials and after promotion. The project hooks can also keep short feedback, session identifiers and samples of flagged and corrected code in a private local cache for the dashboard. This also applies when upgrading a project that already has the UserPromptSubmit hook. See [what the hook sends and saves](#what-automatic-learning-sends-and-saves).
 
 ```sh
 bun add -d @andrueandersoncs/lint-anything
@@ -52,7 +52,7 @@ The [hook registrations](timeline/hook-settings.ts) invoke three Bun scripts in 
 
 [Connect a decision model](#choosing-a-decision-model) with the project's environment or an untracked `.env.local`. Review the hooks and rules before enabling them in a new session. **Selectors execute shell commands, and your model receives the selected content.** Review changes to selectors and their dependencies just as you would a build script.
 
-In a desktop app, ask the agent to check that the project hooks ran in a fresh conversation. A passing artifact check alone cannot confirm this. In our [desktop trials](evals/session/desktop.md), Codex received guidance when the user submitted a message in a new local project chat. Automated connector submissions missed the prompt.
+In ChatGPT Desktop, use **Review hooks** in the composer or **Settings → Hooks** to review new or changed definitions. [Hook trust](https://learn.chatgpt.com/docs/hooks#plugin-bundled-hooks) is separate from Git checkout. After review, ask the agent to check that the project hooks ran in a fresh conversation. A passing artifact check alone cannot confirm this. In our [desktop trials](evals/session/desktop.md), Codex received guidance when the user submitted a message in a new local project chat. Automated connector submissions missed the prompt.
 
 ## Session rules
 
@@ -333,9 +333,33 @@ One message can teach both kinds of lesson. For example, “Use the shared price
 | When | Hook | What happens |
 | --- | --- | --- |
 | A session starts | `SessionStart` | Marks expired candidate rules and compares active rule summaries for overlap. If two rules look redundant, the agent reviews their scope. Combining them requires passing both sets of examples and a fresh mistake and fix. |
-| You send a message | `UserPromptSubmit` or first `PreInvocation` | The decision model matches relevant instructions and looks for reusable feedback. It can ask the agent to draft a rule, record a candidate rule, or investigate a disputed or missed finding. For routine requests the hook adds no instructions to the agent’s context. |
+| You send a message | `UserPromptSubmit` or first `PreInvocation` | The decision model matches relevant instructions and looks for reusable feedback. It can ask the agent to draft a rule, record a candidate rule, or investigate a disputed or missed finding. An eligible local query can receive [advice learned from retries](#learning-from-a-tool-retry). |
 | The agent proposes or finishes a tool call | `PreToolUse` and `PostToolUse` | Check applicable instructions, intercept confirmed breaches where supported and associate outcomes with proposals. |
 | The agent tries to finish a turn | `Stop` | Follows the matching branches to check the final response and run applicable project selectors. A violation can keep the turn open once for investigation. |
+
+### Learning from a tool retry
+
+The source build enables this for a narrow class of local queries when the project hooks run. For example, two agents ask a local tool for a test ratio. Both try the supplied file path, get a usage error, switch to a nested ID and return the ratio printed by the tool. The next agent can benefit without anyone writing a rule, rating an answer or approving an individual lesson.
+
+The [learning graph](session/learning-rules.md#experience) checks the task and restrictions. The hook binds the lesson to the most specific unambiguous prompt router already matched, or the built-in query condition when no project router applies. It uses the path established before any command. Matching questions keep their existing evidence and cache keys. Ordinary instructions, feedback and blocks take precedence. Learned advice cannot block an action, grant permission, execute a command or edit a tracked rule.
+
+1. **Observe.** Require two independent sessions and different targets with the same failed and recovered argument forms. The first result must fail or show a shortfall. Link both requests to their completions, check the same operation and target, then compare the labeled value with the final answer. An exit code alone is insufficient.
+2. **Compare.** On four more eligible requests with new targets, withhold the advice, send it twice, then withhold it again. The learner observes work the user requested. It never starts extra agents or reruns commands. These assignments are prospective and ordered. They do not establish causality on arbitrary tasks.
+3. **Promote or suspend.** Both guided cases must obtain the expected kind of value on the first attempt. All four must return the observed value. The guided cases together must use fewer calls, and at least one control must repeat the detour. A conflicting result suspends the lesson. Missing evidence on an assigned case keeps it pending and prevents further disclosure. The same checks monitor subsequent uses.
+
+**Scope.** The [adapter](session/experience/query.ts) recognizes one named local script run with sh, Bash, Node, Bun or Python, a single target, and a labeled count, ratio, score, total, percentage or verified receipt. A short, fixed vocabulary describes the action, removal of leading directories or an extension, and the verification flag for a requested receipt. It accepts at most four calls including help. It checks that the reported value agrees with the tool. Only an independent source can establish whether the tool itself was correct. A new script revision, host, graph version or decision model starts a separate comparison.
+
+An ambiguous successful result in Codex can trigger a request for a single visible progress marker, `LESSON: surprise`. The hook checks for that exact message between the two command completions in the same turn. A marker alone cannot support a candidate. A control's verified retry without a marker can count toward cost, but cannot confirm a mistake. The result adapter checks up to 512 characters locally. Raw tool output, arbitrary commands and progress prose stay out of the learning graph and advice. An eligible request can add one decision batch for intent and restrictions.
+
+**Inspect or stop learning.** In Decision traces, open **Evidence → Learning from recoveries** to see the node, assignment and outcome. With or without trace capture, query the private checkout cache from the project root.
+
+```sh
+echo '{"action":"experience"}' | bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/review-session.js
+```
+
+The report includes the generated advice and per-group results. To suspend an entry, include `"dismiss":"<id from report>"` in the same request. Set `LINT_ANYTHING_EXPERIENCE=off` in the hook environment to stop collection and delivery. The private store keeps at most 256 comparisons, each with the six discovery and trial records and up to 58 subsequent observations. Entries contain normalized forms, counts and opaque identifiers. They expire 30 days after creation and are removed on the next private cache write. They stay local to this checkout. Shared Markdown rules and feedback candidates have their own verification process.
+
+In the [installed comparisons](evals/session/experience/automatic/README.md#unmodified-starter-installation), fresh agents learned to use a nested ID after a usage error and to request verification after a successful dry run. Across the two successful starter installations, four controls used 12 shell calls and four agents using active advice used four. All 20 tasks finished correctly. The [first dry-run experiment](evals/session/experience/automatic/README.md#when-the-wrong-call-succeeds) exposed a suspension after a missing marker. The [offline exercise](evals/session/experience/loop.ts) checks that case, interrupted trials, counterexamples, marker ordering and withdrawal.
 
 ### What gets checked at the end of a turn?
 
@@ -392,7 +416,7 @@ In a [416-case evaluation](evals/learning/promotion/README.md), the review helpe
 
 For a text finding raised by the end-of-turn hook, the coding agent can quote evidence from the exact item. lint-anything checks the quote, then asks the decision model to reconsider the whole item under the original rule. The agent can’t waive the finding. A confirmed false positive asks the same agent to refine the existing rule after finishing your task, within your permissions. The agent drafts a clearer rule, adds the unchanged file as a passing example and runs verification. Activation requires the original disputed input to pass, previous examples to hold and a fresh violation and pass to be classified correctly. The selector and matching scope stay fixed. A dispute earns no fix credit.
 
-Separately from fix previews, the hook holds the full selected text of each eligible finding encrypted in the local feedback cache for up to 30 minutes, even if the agent never challenges it. The review queue keeps fingerprints for 30 days. Automatic verification requires a reproducible file and line range. The draft and verified examples retain a copy of the file. If verification fails or the turn ends early, the original rule remains active. A later relevant editing task can automatically bring the pending work back to the agent. A running coding agent and permission to use the configured model are required. Trace capture, when enabled, records model inputs separately. See the [handoff and verification results](evals/session/disputes/README.md), [three desktop trials](evals/session/release/README.md) and [release limitations](docs/release-readiness.md).
+Separately from fix previews, the hook holds the full selected text of each eligible finding encrypted in the local feedback cache for up to 30 minutes, even if the agent never challenges it. The review queue keeps fingerprints for 30 days. Automatic verification requires reproducible text. The selector can identify the item by file and line range or by a unique, stable item ID. ID-based replay must reproduce the exact selected item. The revision must preserve the verdict on every other selected text item, including genuine violations. The draft and verified examples retain a copy of the file. If verification fails or the turn ends early, the original rule remains active. A later relevant editing task can automatically bring the pending work back to the agent. A running coding agent and permission to use the configured model are required. Trace capture, when enabled, records model inputs separately. See the [handoff and verification results](evals/session/disputes/README.md), [three desktop trials](evals/session/release/README.md) and [release limitations](docs/release-readiness.md).
 
 ### Convert instructions into session rules
 

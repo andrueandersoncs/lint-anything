@@ -2,6 +2,8 @@
 
 December 22, 2026 · c340dbb · Codex CLI 0.179.0 · Bun 1.4.4 · Gemini Decision 2
 
+In the [subsequent installed study](../automatic/README.md), the learner itself chose the node, generated guidance, tested it and decided whether to activate it.
+
 **The maintainer proposed letting the active path establish the situation, with guidance or correction attached to a matching node.** In six unguided sessions the graph recognized all six recoveries without a report from the agent. When we attached the [previously learned tip](../transfer.ts) to an earlier node, five of six fresh agents avoided the mistake. The [prompt-only pilot](../README.md) missed this effect.
 
 The first 52 single-turn, read-only Codex sessions ran in disposable projects with the packaged hooks and starter rules. A [follow-up](#what-did-the-decision-model-see) ran 24 more sessions with only the two experimental nodes. The tasks are synthetic. The [protocol](protocol.md) separates the three comparisons and the follow-up motivated by a missed preview. The experiments installed rules only in disposable projects.

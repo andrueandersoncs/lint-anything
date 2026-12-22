@@ -1,16 +1,20 @@
 # What you can rely on today
 
-These are the limits of seven workflows in the current repository. The [release checklist](release-readiness.md) lists the evidence still needed for broader claims. See [setup](../README.md#install-the-agent-skill) and [what automatic learning sends and saves](../README.md#what-automatic-learning-sends-and-saves) before enabling hooks.
+These are the limits of the workflows in the current repository. The [release checklist](release-readiness.md) lists the evidence still needed for broader claims. See [setup](../README.md#install-the-agent-hooks) and [what automatic learning sends and saves](../README.md#what-automatic-learning-sends-and-saves) before enabling hooks.
+
+## Can the agent learn without a correction?
+
+For [certain local queries](../README.md#learning-from-a-tool-retry) the hooks can discover a repeatable recovery, try generated advice in new sessions, measure the difference in tool calls and promote it locally. This requires complete observations and a matching returned value. A single failure, a marker or an agent’s judgment alone cannot activate guidance. The [installed study](../evals/session/experience/automatic/README.md) used Codex CLI and two synthetic patterns.
 
 ## Can the agent fix a rule that flags valid code?
 
 Yes, for an eligible text finding raised by an end-of-turn hook. Suppose a rule allows three retries but flags a file containing exactly three. The agent can quote that item. lint-anything checks the quote and asks the model to reconsider the whole item. If the model confirms the mistake and you allow maintenance, the agent can refine the existing rule. The original file must pass and excessive retries must still fail. An unsuccessful review leaves the original rule active.
 
-An ordinary CLI scan cannot start this process by itself. If the item changed, the agent needs fresh evidence. In [three desktop trials](../evals/session/release/README.md), the initial errors were deliberately supplied. The trials show how the agents recovered. They don't predict how often real findings will be wrong. [Dispute instructions](../README.md#when-the-agent-disagrees-with-a-finding)
+A unique stable ID can identify a text item without line numbers. The revision must preserve other selected text verdicts. An ordinary CLI scan cannot start this process by itself. If the item changed, the agent needs fresh evidence. In [three desktop trials](../evals/session/release/README.md), the initial errors were deliberately supplied. The trials show how the agents recovered. They don't predict how often real findings will be wrong. [Dispute instructions](../README.md#when-the-agent-disagrees-with-a-finding)
 
 ## Can I remove my instruction files?
 
-Keep them while converting. Ask your agent to [convert a named instruction source](../README.md#convert-instructions-into-session-rules). Review a practice in a separate checkout without the original instructions. Check both the task that needs it and a similar task that should receive no reminder. The converter leaves your files in place. This project still uses its own agent instructions and skill while it verifies the remaining practices.
+Keep them while converting. Ask your agent to [convert a named instruction source](../README.md#convert-instructions-into-session-rules). Review a practice in a separate checkout without the original instructions. Check both the task that needs it and a similar task that should receive no reminder. The converter leaves your files in place. This project distributes its instructions as a session graph.
 
 ## When should guidance appear?
 

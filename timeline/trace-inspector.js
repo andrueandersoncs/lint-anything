@@ -702,6 +702,15 @@ export function evidence(event, openQuestions, annotate, openRule, records, jump
     box.append(panel(heading("Project checks"), list))
   }
   if (event.prefix?.length) box.append(expand("Ordered evidence available to the hook", () => orderedEvents(event.prefix)))
+  for (const step of steps(event, "experience")) {
+    const arm = {observe:"Observing", control:"Advice withheld", trial:"Testing advice",
+      active:"Active advice", suspended:"Advice suspended"}[step.arm]
+    const outcome = {direct:"Value obtained on first attempt", recovery:"Value obtained after retry",
+      miss:"No matching value", other:"Unconfirmed recovery"}[step.outcome]
+    box.append(panel(heading("Learning from recoveries"),
+      muted([step.node,arm,step.stage].filter(Boolean).join(" · ")),
+      outcome ? el("p","tr-text",outcome+" · "+step.calls+" tool calls") : ""))
+  }
   const learning = steps(event, "detector")
   if (learning.length) box.append(expand("Learning decisions", () =>
     listBox(learning, graph => {
@@ -719,7 +728,7 @@ export function evidence(event, openQuestions, annotate, openRule, records, jump
       }))
     })))
   // The outgoing adapter payload already has its own Hook response tab.
-  const other = event.steps.filter(s => !["detector", "model", "artifact", "assessment", "lifecycle", "host"].includes(s.kind))
+  const other = event.steps.filter(s => !["experience", "detector", "model", "artifact", "assessment", "lifecycle", "host"].includes(s.kind))
   if (other.length) box.append(expand("Other processing steps", () =>
     listBox(other, s => expand([s.kind, s.rule, s.action, s.reason].filter(Boolean).join(" · "), () => pre(s)))))
   if (event.observations?.length) box.append(expand("Impact observations", () => pre(event.observations)))

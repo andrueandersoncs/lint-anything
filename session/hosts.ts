@@ -298,6 +298,28 @@ async function* codexCompletions(file: ReturnType<typeof Bun.file>, turn: string
   }
 }
 
+// Only check the one requested, public observation between two linked
+// commands of this turn. No progress text enters the session or trace.
+export const marker = "LESSON: surprise"
+export async function reportedShortfall({host,session,turn,transcript}:Hook, first:string, retry:string) {
+  if (host !== "codex" || !turn || !transcript?.endsWith("-"+session+".jsonl") ||
+      !(await lstat(transcript)).isFile()) return false
+  const order:string[] = []
+  for await (const payload of codexCompletions(Bun.file(transcript),turn)) {
+    const item = payload.item
+    if (payload.thread_id !== session || payload.turn_id !== turn || typeof item?.id !== "string") continue
+    if (item.type === "CommandExecution") {
+      const call = hash(item.id)
+      if (call === first || call === retry) order.push(call)
+    } else if (item.type === "AgentMessage" && item.phase === "commentary" &&
+        Array.isArray(item.content) && item.content.length === 1 && item.content[0]?.text === marker) {
+      order.push(marker)
+    }
+  }
+  // The transcript iterator reads newest first.
+  return Bun.deepEquals(order,[retry,marker,first])
+}
+
 type Receipt = { type:string; status:string; exit_code?:number; command?:string; kind?:string; agent_thread_id?:string }
 
 // Resolve the entire set in one backwards pass. An ambiguous receipt never

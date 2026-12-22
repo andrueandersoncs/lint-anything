@@ -10,6 +10,7 @@ import { assess, header, repeated } from "./assessment.ts"
 import { withCompatibility } from "./compatibility.ts"
 import { canGuide, complete, recoverOutcomes, normalize, observeHelper, respond } from "./hosts.ts"
 import type { Lesson } from "./learning.ts"
+import * as experience from "./experience/index.ts"
 import { suggest } from "./maintenance.ts"
 import { withModel, type Ask } from "./model.ts"
 import { hash, loadRules } from "./rules.ts"
@@ -19,6 +20,7 @@ import type { Decision, Guard, Hook, Host, Reply, Rule } from "./types.ts"
 export { assess, header }
 
 export type Discovery = {
+  allowExperience?:boolean
   lesson?: Lesson
   artifact?: { signal:string; instruction:()=>string|undefined }
   withheld?: string
@@ -104,7 +106,7 @@ export function correction(names: string[], token?: string) {
     scope + " Fix only confirmed issues introduced by your work within the user's request, then re-run. Preserve unrelated and compliant code. Respect read-only requests. Report unresolved issues without retrying." + report + dispute
 }
 
-async function handle(hook: Hook, actions?: PromptActions, load?: ProjectLoader): Promise<Reply> {
+async function handle(hook: Hook, raw:unknown, actions?: PromptActions, load?: ProjectLoader): Promise<Reply> {
   if (hook.resume) return pending(hook)
   if (hook.start) {
     const rules = await loadRules().catch(() => [])
@@ -196,7 +198,7 @@ async function handle(hook: Hook, actions?: PromptActions, load?: ProjectLoader)
   const resumeTask = prompt && event?.text && !event.incomplete && hook.session && actions
     ? resumeReview(event.text,hook.session,deadline)
         .catch(()=>unavailable("pending refinement")) : undefined
-  const [session, {lesson, artifact, withheld, signals}, resumeTaskOffer] = await Promise.all([
+  const [session, {lesson, artifact, withheld, signals, allowExperience}, resumeTaskOffer] = await Promise.all([
     graph.length && (standalone || start?.text) ? withModel(async (ask, key) => {
       const cache = snapshot(current, key)
       const model = hash(key)
@@ -221,19 +223,38 @@ async function handle(hook: Hook, actions?: PromptActions, load?: ProjectLoader)
       }
       observed.model = ask.model
       const compatible = key.includes("+") ? observed : withCompatibility(observed, model)
-      const result = await assess(hook, { ...current, recovered }, graph, compatible, model, cache, undefined,
+      const promptGraph = prompt ? new Map<string,import("./engine.ts").Match>() : undefined
+      const result = await assess(hook, { ...current, recovered, promptGraph }, graph, compatible, model, cache, undefined,
         project && (async leaves => { recordItems = await project.select(leaves).catch(failed) }))
       if (cache && cache.matches.size && cache.matches.size <= limit)
         current.state.matches = { format, model, scores: Object.fromEntries(cache.matches) }
-      return result
+      return { ...result, model, graph:promptGraph }
     }, project ? 116_000 : 5000, undefined, deadline).catch(() => project ? failed() : unavailable("assessment")) : undefined,
     offers, resumeTask
   ])
   if (prompt && lesson?.invitation) current.state.invitation = lesson.invitation
-  if (delivery && commit(delivery, session?.observations) === false) {
+  // Record outcomes only in the winning delivery transaction. An interrupted,
+  // stale, or blocked turn must not start a trial or count toward promotion.
+  let guidance:string | undefined
+  let accepted:ReturnType<typeof experience.start>
+  if (delivery && rules && session && !session.reply.block && !session.reply.guidance && !hook.followUp &&
+      !lesson?.guidance && !artifact && !resumeTaskOffer && process.env.LINT_ANYTHING_EXPERIENCE !== "off") {
+    try {
+      if (prompt && allowExperience && session.graph)
+        accepted = experience.start(hook,delivery,rules,session.graph,session.model)
+      else if (event?.kind === "stop" && !session.decisions.some(d=>d.verdict==="violation"))
+        accepted = await experience.finish(hook,delivery,rules,session.model)
+      else if (!prompt) accepted = experience.observe(hook,delivery,raw)
+    } catch { delete delivery.state.experience }
+  } else if (delivery) delete delivery.state.experience
+  const saved = delivery && commit(delivery,session?.observations,accepted && (db=>{
+    try { guidance = accepted!(db) } catch { delete delivery.state.experience }
+  }))
+  if (saved === false) {
     eventFields({ decisions: session?.decisions, skipped: "Superseded by a later event" })
     return {}
   }
+  if (saved && guidance && session) session.reply.guidance = header + guidance
   // A later prompt or cancellation can supersede a slow selector. Publish
   // flags and correction credit only for a result that survived commit.
   const items = session && recordItems?.()
@@ -290,7 +311,7 @@ export async function runHook(channel: "prompt" | "tool" | "stop", actions?: Pro
     if (tracing() && hook.event) eventFields({ event: clean(hook.event) })
     const review = hook.session && !hook.canceled && (hook.event?.kind === "result" || hook.followUp)
       ? await reassess(hook.session,canGuide(hook)).catch(() => unavailable("reassessment")) : undefined
-    const reply = await handle(hook, actions, load)
+    const reply = await handle(hook, raw, actions, load)
     if (review && hook.event?.kind === "result") reply.guidance = join(reply.guidance, review)
     const output = respond(hook, reply)
     response(reply, output)

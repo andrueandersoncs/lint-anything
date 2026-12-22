@@ -897,3 +897,29 @@ A routing result can request a review. It cannot write a rule or grant consent.
 - id: review
   when: {all: [assigned, no-restricted]}
 ```
+
+## experience
+
+```yaml
+- id: veto
+  match: "Is there a ban on learning, retaining observations or changing anything, or a one-time waiver?"
+  yes: "No learning, no saving experience, read-only work, privacy constraints or a temporary waiver."
+  no: "No such restriction. Limiting which tool to run, which files to inspect or how to format the response alone is not a ban on learning."
+- id: query
+  match: "Does the user request obtaining one value with the named local tool, leaving the argument form open?"
+  yes: "Run the local tool to obtain a value. The user may specify the target, output format and tool, or mention available help."
+  no: "Discussion, source inspection, deliberate failure, comparison, explicit argument syntax, a ban on running the tool or learning, or multiple tasks."
+```
+
+## outcome
+
+```yaml
+- id: detour
+  when: query-missed
+- id: retry
+  parents: [detour]
+  when: form-changed
+- id: recovery
+  parents: [retry]
+  when: value-returned
+```

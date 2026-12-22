@@ -19,7 +19,8 @@ const inputs = new Set([
   "active","annotated","mixed","prior","product","ordinary","strong","weak","recognized","undecided",
   "several","method","pending","unlinked","confirmed","indirect","standing","proposed","undisputed",
   "independent","bound","uncontested","unchanged","unmatched","uncorrected","objection","initial",
-  "proposal","standalone","nonlocal","distinct","observable","candidate","inactive","unobservable","practice-offered","single"
+  "proposal","query-missed","form-changed","value-returned",
+  "standalone","nonlocal","distinct","observable","candidate","inactive","unobservable","practice-offered","single"
 ])
 export function compile(definitions: Definition[], allowedInputs: ReadonlySet<string> = inputs) {
   const questions = new Map<string, Question>()

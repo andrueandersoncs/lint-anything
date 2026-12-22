@@ -522,6 +522,7 @@ export async function discover(events: Event[], provider: Ask, passages?: Passag
   const {decision} = result
   return {
     files:decision.has("file-review"), ask,
+    allowExperience: (result.restriction ?? 1) < .8 && !mixed && !result.annotations?.length,
     async practice(session:string, rules:Rule[], prompt?:string, priorBlocks:readonly {id:string; version:string}[]=[],
       previousInvitation?:Slot|"miss"):Promise<Lesson|undefined> {
       if (decision.has("clarify-actor") && !result.annotations?.length) {

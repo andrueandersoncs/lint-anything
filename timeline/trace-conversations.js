@@ -222,7 +222,7 @@ function activity(e, inspect, records) {
     const rule = project || (e.blocked ? e.interventions?.[0] : !issue && e.sent?.[0])
     // Agent handoff instructions and session identifiers belong in the
     // recorded response. Keep any actual rule wording visible alongside it.
-    if (e.learning && !issue) {
+    if (e.learning && !issue && !e.steps?.some(s=>s.kind==="experience")) {
       const guidance = e.rules?.filter(r => e.sent.includes(r.id) && r.body && output?.includes(r.body))
         .map(r => r.body).join("\n")
       if (guidance) action(label, guidance, "trace", rule, "session")

@@ -20,6 +20,7 @@ interface Opportunity {
 }
 
 export interface State {
+  experience?: import("./experience/index.ts").Turn
   lastCommand?: string
   unconfirmed?: Record<string,string> // fingerprinted call -> hashed host receipt ID
   checkingUntil?: number
@@ -44,6 +45,7 @@ export interface Delivery {
   revision: number
   live?: boolean
   recovered?: number[]
+  promptGraph?: Map<string,import("./engine.ts").Match>
   id: string
   state: State
   previousInvitation?: State["invitation"]
@@ -66,6 +68,7 @@ export function clean(event: Event): Event {
 // Drop unusable history at the next prompt so gaps cannot disable all turns.
 export function advance(state: State, event: Event) {
   if (event.kind === "prompt") {
+    delete state.experience
     if (!event.text || state.canceled || state.restartOnPrompt || (state.context ? evidenceGaps(state.events).broken : incomplete(state.events))) {
       delete state.context
       state.events = []
@@ -289,7 +292,8 @@ export function consumePending(state: State, rules: Rule[], versions: Map<string
 // A parallel proposal can arrive before the first decision returns. Merge
 // denials by call ID, without replacing the newer evidence or reviving a
 // superseded task. Ordinary stale guidance and verdicts are discarded.
-export function commit({ session, revision, state }: Delivery, observations: Observation[] = []) {
+export function commit({ session, revision, state }: Delivery, observations: Observation[] = [],
+  accepted?: (db:import("bun:sqlite").Database) => void) {
   return withCache("write", db => {
     const row = db.query<Row, [string]>("SELECT revision,state FROM live WHERE id=?").get(session)
     if (!row) return false
@@ -353,6 +357,7 @@ export function commit({ session, revision, state }: Delivery, observations: Obs
         }
       }
     }
+    if (update === state) accepted?.(db)
     db.run("UPDATE live SET state=? WHERE id=?", [JSON.stringify(update), session])
     return true
   })

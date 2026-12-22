@@ -43,6 +43,7 @@ try {
     ["relationships/comparison","offline","blind","clarify"],
     ["relationships/comparison","offline","fresh","clarify"],
     ["regression/retirement"], ["hosts"], ["authoring-tree/release/entry"],
+    ["experience/loop"], ["experience/automatic/report"], ["experience/automatic/report","--stock"],
     ["experience/report"], ["experience/hooks/report"], ["experience/hooks/cache"], ["experience/hooks/paths"],
     ["regression/compare", base],
     ["regression/properties"],

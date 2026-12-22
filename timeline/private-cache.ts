@@ -24,6 +24,7 @@ export function withCache<T>(mode: "create" | "write" | "read", run: (db: Databa
       if (mode === "read") return run(db)
       db.run("PRAGMA secure_delete = ON")
       db.run("CREATE TABLE IF NOT EXISTS live (id TEXT PRIMARY KEY, revision INTEGER, expires INTEGER, state TEXT)")
+      db.run("CREATE TABLE IF NOT EXISTS experience (id TEXT PRIMARY KEY, expires INTEGER, study TEXT)")
       db.run("CREATE TABLE IF NOT EXISTS prompts (ref TEXT PRIMARY KEY, expires INTEGER, entry BLOB)")
       db.run(`CREATE TABLE IF NOT EXISTS support (candidate TEXT, session TEXT, expires INTEGER,
         entry TEXT, PRIMARY KEY(candidate, session))`)
@@ -32,6 +33,7 @@ export function withCache<T>(mode: "create" | "write" | "read", run: (db: Databa
       db.run("CREATE INDEX IF NOT EXISTS by_rule ON samples(rule, id)")
       return db.transaction(() => {
         db.run("DELETE FROM live WHERE expires <= ?", [Date.now()])
+        db.run("DELETE FROM experience WHERE expires <= ?", [Date.now()])
         db.run("DELETE FROM prompts WHERE expires <= ?", [Date.now()])
         db.run("DELETE FROM support WHERE expires <= ?", [Date.now()])
         db.run("DELETE FROM samples WHERE day < date('now', '-89 days')")

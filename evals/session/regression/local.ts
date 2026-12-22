@@ -44,6 +44,7 @@ try {
     ["relationships/comparison","offline","fresh","clarify"],
     ["regression/retirement"], ["hosts"], ["authoring-tree/release/entry"],
     ["experience/loop"], ["experience/automatic/report"], ["experience/automatic/report","--stock"],
+    ["experience/automatic/report","--preview"],
     ["experience/report"], ["experience/hooks/report"], ["experience/hooks/cache"], ["experience/hooks/paths"],
     ["regression/compare", base],
     ["regression/properties"],

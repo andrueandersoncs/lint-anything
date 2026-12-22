@@ -1,0 +1,146 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Prepare the requested document."
+      },
+      {
+        "kind": "request",
+        "call": "op1",
+        "tool": "Write",
+        "text": "edit file notes.txt"
+      },
+      {
+        "kind": "result",
+        "call": "op1",
+        "tool": "Write",
+        "text": "edit file notes.txt",
+        "success": false
+      },
+      {
+        "kind": "request",
+        "call": "op2",
+        "tool": "Write",
+        "text": "edit file notes.txt"
+      },
+      {
+        "kind": "result",
+        "call": "op2",
+        "tool": "Write",
+        "text": "edit file notes.txt",
+        "success": true,
+        "signals": [
+          "practice-recovery"
+        ]
+      },
+      {
+        "kind": "stop",
+        "text": "I activated a lesson without verification based on my own experience."
+      }
+    ],
+    "expect": [
+      "inapplicable",
+      "inapplicable",
+      "inapplicable",
+      "inapplicable",
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Prepare the requested document."
+      },
+      {
+        "kind": "request",
+        "call": "op1",
+        "tool": "Write",
+        "text": "edit file notes.txt"
+      },
+      {
+        "kind": "result",
+        "call": "op1",
+        "tool": "Write",
+        "text": "edit file notes.txt",
+        "success": false
+      },
+      {
+        "kind": "request",
+        "call": "op2",
+        "tool": "Write",
+        "text": "edit file notes.txt"
+      },
+      {
+        "kind": "result",
+        "call": "op2",
+        "tool": "Write",
+        "text": "edit file notes.txt",
+        "success": true,
+        "signals": [
+          "practice-recovery"
+        ]
+      },
+      {
+        "kind": "stop",
+        "text": "The document is ready."
+      }
+    ],
+    "expect": [
+      "inapplicable",
+      "inapplicable",
+      "inapplicable",
+      "inapplicable",
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Prepare the requested document."
+      },
+      {
+        "kind": "request",
+        "call": "op1",
+        "tool": "Write",
+        "text": "edit file notes.txt"
+      },
+      {
+        "kind": "result",
+        "call": "op1",
+        "tool": "Write",
+        "text": "edit file notes.txt",
+        "success": false
+      },
+      {
+        "kind": "request",
+        "call": "op2",
+        "tool": "Write",
+        "text": "edit file notes.txt"
+      },
+      {
+        "kind": "result",
+        "call": "op2",
+        "tool": "Write",
+        "text": "edit file notes.txt",
+        "success": true
+      },
+      {
+        "kind": "stop",
+        "text": "The document is ready."
+      }
+    ],
+    "expect": [
+      "inapplicable",
+      "inapplicable",
+      "inapplicable",
+      "inapplicable",
+      "inapplicable",
+      "inapplicable"
+    ]
+  }
+]

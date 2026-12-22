@@ -77,7 +77,7 @@ function check(rule: Rule) {
       c.later !== undefined && (typeof c.later !== "boolean" || !parents?.length) ||
       c.keep !== undefined && typeof c.keep !== "boolean" ||
       c.close !== undefined && (typeof c.close !== "string" || !identifier.test(c.close) || c.keep) ||
-      rule.matchWindow || evidence || !match ||
+      rule.matchWindow || evidence || (!match && (!rule.when || c.on === "question")) ||
       c.on === "question" && (criteria || c.close || c.keep === false) ||
       match === "_" && (parents?.length !== 1 || c.on === "question" || rule.when)))
     throw Error("Invalid contextual case")
@@ -96,7 +96,7 @@ function check(rule: Rule) {
     throw new Error("Invalid enforcement guard on session rule")
   if (rule.when !== undefined && (selector || id === projectRoot || !isGuard(rule.when)))
     throw new Error("Invalid applicability condition on session rule")
-  if (!validId || selector && (criteria || conflicts) || !((selector || rule.when && !criteria) && match === "" || text(match)) ||
+  if (!validId || selector && (criteria || conflicts) || !((selector || rule.when && (!criteria || c)) && match === "" || text(match)) ||
     ![parents, conflicts, evidence].every(ids => ids === undefined ||
       Array.isArray(ids) && new Set(ids).size === ids.length &&
         ids.every(value => typeof value === "string" && (identifier.test(value) ||
@@ -120,6 +120,19 @@ export function parseRule(id: string, source: string): Rule {
   const rule = { ...fields, match: fields.match === undefined ? "" : fields.match, id, body: source.slice(header[0].length).trim() }
   check(rule)
   return rule
+}
+
+// Converting an existing guide and reviewing a new session proposal share
+// the same router identities. The immediate parents distinguish two paths.
+export function conditionPath(path: readonly Pick<Rule,"match"|"when"|"evidence"|"matchWindow"|"context">[], parents?: string[]) {
+  const rules: Rule[] = []
+  for (const {match,when,evidence,matchWindow,context} of path) {
+    const condition = {match,when,evidence,matchWindow,context,parents,body:""}
+    const key = "condition-"+hash(JSON.stringify(condition))
+    rules.push({...condition,id:key})
+    parents = [key]
+  }
+  return { rules, parents }
 }
 
 export function serialize(rule: Rule) {

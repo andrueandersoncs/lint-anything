@@ -35,6 +35,7 @@ const Support = Schema.Struct({
   session: Session,
   incident: Session,
   scope: Summary,
+  recovery: Schema.optional(Schema.Boolean),
   examples: Suite
 })
 const Objection = Schema.Struct({
@@ -206,7 +207,7 @@ export function verifyEvents(events: Trace["events"]) {
       const allowed = e.kind === "prompt" ? promptSignals :
         dispatch && e.success === undefined ? [dispatch] :
         e.kind === "result" && e.success && e.call && commands.get(e.call) === e.text
-          ? helperSignals.get(e.text ?? "") : undefined
+          ? [...helperSignals.get(e.text ?? "") ?? [], "practice-recovery"] : undefined
       if (!allowed || !e.signals.length || e.incomplete || new Set(e.signals).size !== e.signals.length ||
           !e.signals.every(signal => allowed.includes(signal)))
         throw new Error("Use distinct prompt observations or signals from a linked dispatch or successful helper")

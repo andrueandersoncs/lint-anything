@@ -6,7 +6,8 @@ import type { Database } from "bun:sqlite"
 import { sessionRecurrence } from "../timeline/sessions.ts"
 import { allowField, nominate, vetoTurn, type Slot } from "./refinements.ts"
 import { proposals, proposal, today } from "./learning-store.ts"
-import { annotationNotice, safeText, screened, turnLimitState, usableContext } from "./privacy.ts"
+import { projectEvents } from "./evidence.ts"
+import { annotationNotice, safeText, screened, turnLimitState } from "./privacy.ts"
 import { hash, validate } from "./rules.ts"
 import { compare, fits, type Ask } from "./model.ts"
 import type { Event, Passage, Rule } from "./types.ts"
@@ -24,6 +25,7 @@ export type Lead = {
   prompt?: string
   expiresAt?: number
   procedural?: true
+  operations?: Event[]
   disputed?: string[]
   reviewOnly?: string[]
   text: string
@@ -41,13 +43,7 @@ export type Lead = {
 export function preceding(events: Event[]): Event[] {
   const recent = events.slice(-6, -1)
   const start = recent.findLastIndex(e => e.kind === "prompt")
-  const calls = new Map<string, string>()
-  return recent.slice(Math.max(start, 0)).map(({kind, text, tool, call, success, denied, incomplete}) => {
-    if (!usableContext({kind, text, tool, incomplete}))
-      return { kind, incomplete: true }
-    if (call && !calls.has(call)) calls.set(call, "op" + (calls.size + 1))
-    return { kind, text, tool, call: call && calls.get(call), success, denied }
-  })
+  return projectEvents(recent.slice(Math.max(start, 0)))
 }
 
 export function feedbackEvidence({ prior, text, annotations }: Pick<Lead, "prior" | "text" | "annotations">) {
@@ -522,7 +518,7 @@ export async function discover(events: Event[], provider: Ask, passages?: Passag
   const {decision} = result
   return {
     files:decision.has("file-review"), ask,
-    allowExperience: (result.restriction ?? 1) < .8 && !mixed && !result.annotations?.length,
+    observe: decision.has("observe"),
     async practice(session:string, rules:Rule[], prompt?:string, priorBlocks:readonly {id:string; version:string}[]=[],
       previousInvitation?:Slot|"miss"):Promise<Lesson|undefined> {
       if (decision.has("clarify-actor") && !result.annotations?.length) {

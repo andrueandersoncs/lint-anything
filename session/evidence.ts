@@ -18,7 +18,7 @@ export function projectEvents(events: readonly Event[]): Event[] {
 // A view of the current turn's already normalized events, never host payloads.
 // Use it to look for learning opportunities, not to prove completeness: an
 // unknown outcome or broken pair contributes neither success nor failure.
-export function operationSlice(events: readonly Event[]): Event[] | undefined {
+export function operationSlice(events: readonly Event[], requireComplete = false): Event[] | undefined {
   const prompt = events.findLastIndex(e => e.kind === "prompt")
   if (events[prompt]?.incomplete) return
   const requests = new Map<string, Event | undefined>()
@@ -49,6 +49,7 @@ export function operationSlice(events: readonly Event[]): Event[] | undefined {
     completed.delete(call)
   }
   if (!completed.size) return
+  if (requireComplete && events.slice(prompt + 1).filter(e => e.kind === "result").length !== completed.size) return
 
   // Keep whole pairs within the replay budget. Preserve request order
   // and completion order even when the agent ran commands in parallel.

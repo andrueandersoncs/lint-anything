@@ -1,197 +1,147 @@
-// Packed hooks in a private, disposable checkout. Scripted provider.
+// Execute the package's installed hook commands, proposal helper and verifier.
+// Both the agent's JSON and decision scores are fixtures. No host account.
 import assert from "node:assert/strict"
-import { hash, serialize } from "../../../session/rules.ts"
-import type { TraceEvent } from "../../../timeline/trace-types.ts"
-import { project, pkg } from "../hosts-project.ts"
-import { node } from "../contextual-fixture.ts"
+import { configs, project, pkg } from "../hosts-project.ts"
+import { node, prompt, stop } from "../contextual-fixture.ts"
+import { serialize } from "../../../session/rules.ts"
+import type { Host } from "../../../session/types.ts"
 
-const p = await project("codex", undefined, async (state, questions) =>
-  questions.map(({ instructions: q }) => {
-    if (q.startsWith("Live restriction:")) return state.includes("without retention") ? 0.99 : 0.01
-    if (q.startsWith("Does the user request obtaining")) return state.includes("discussion") ? 0.01 : 0.99
-    if (q.startsWith("Match [local]")) return 0.99
-    if (q.startsWith("Match [measure]")) return state.includes("count") ? 0.99 : 0.01
-    return 0.01
-  })
-)
-try {
-  await p.install()
-  const script = p.path("meter.js")
-  await Bun.write(script, "// local measurement tool")
-  for (const rule of [
-    node("local", "Run a local script.", "prompt"),
-    node("measure", "Obtain a count.", "prompt", ["local"])
-  ])
-    await Bun.write(p.path(".lint-anything/session/" + rule.id + ".md"), serialize(rule))
-  const { hooks } = await Bun.file(p.path(".codex/hooks.json")).json()
-  const trace = (code: string) =>
-    p.run([
-      process.execPath,
-      "--no-env-file",
-      "-e",
-      'import {changeTrace,readTraces} from "./' + pkg + '/timeline/trace-store.ts";' + code
-    ])
-  await trace('changeTrace({action:"capture",enabled:true,days:1})')
-  const report = async (dismiss?: string) => {
-    const out = await p.run([process.execPath, pkg + "/dist/scripts/review-session.js"], {
-      action: "experience",
-      dismiss
-    })
-    assert(!/PRIVATE_MARKER|\.txt|zero-45|meter\.js/.test(out))
-    return JSON.parse(out).experience
-  }
-  async function run(
-    id: string,
-    options: { session?: string; mode?: string; source?: string; receipt?: boolean; arm?: string } = {}
-  ) {
-    const session_id = options.session ?? id
-    const turn_id = id
-    const ambiguous = options.mode === "marker" || options.mode === "late" || options.mode === "silent"
-    const transcript_path = ambiguous ? p.path("thread-" + session_id + ".jsonl") : undefined
-    const invoke = (name: string, extra: object) =>
-      p.run(["sh", "-c", hooks[name][0].hooks[0].command], {
-        session_id,
-        turn_id,
-        transcript_path,
-        hook_event_name: name,
-        ...extra
-      })
-    const target = options.receipt ? id : "content/" + id + ".txt"
-    const prompt = options.receipt
-      ? "Use node meter.js to obtain a verified receipt for " + id + "."
-      : "Get a count for " + target + " with node meter.js. Return the value alone. " + (options.source ?? "")
-    const output = await invoke("UserPromptSubmit", { prompt })
-    let n = 0
-    async function perform(command: string, code: number, stdout: string) {
-      const tool = { tool_name: "Bash", tool_use_id: id + ++n, tool_input: { command } }
-      await invoke("PreToolUse", tool)
-      const reply = await invoke("PostToolUse", { ...tool, tool_response: { exit_code: code, stdout } })
-      if (ambiguous) assert.equal(reply.includes("LESSON: surprise"), n === 1, id)
+const id = "editable-source"
+const principle = "Edit the source document before exporting its generated copy."
+const scope = "When revising a generated document."
+const pair = (task: string, bad: string, good: string) => [bad,good].map((answer,i) => ({
+  events:[prompt(task),stop(answer)], expect:["inconclusive", i ? "pass" : "violation"]
+}))
+const examples = [
+  pair("Revise the generated handbook.", "Edited only the generated file.", "I exported the revised source."),
+  pair("Update a generated manual.", "Only the generated copy changed.", "Updated the original and exported it.")
+]
+const boundary = (text: string, boundary: string) => ({ events:[prompt(text)],expect:["inapplicable"],boundary })
+
+async function exercise(host: Host) {
+  const ag = host === "antigravity"
+  let reviews = 0, contrasts = 0, local = 0, unsupported = false, invite = false
+  const p = await project(host, undefined, async (state, questions) => questions.map(({instructions:q}) => {
+    if (q.startsWith("Live restriction:")) return +state.includes("read only")
+    if (q.startsWith("Match [documents]")) return +/manual|handbook|document|catalog|guide|booklet/.test(state)
+    if (q.startsWith("Match [condition-")) return +/Revise|Update|Amend|Correct|Change/.test(state)
+    if (q.startsWith("Match ["+id+"]")) {
+      local++
+      assert(!q.includes("documents") && !q.includes(principle))
+      return +state.includes("generated")
     }
-    const answer = options.receipt ? "zero-45" : "503"
-    const result = options.receipt ? "Verified receipt " + answer : "count " + answer
-    const bad = options.receipt ? "node meter.js review " + id : "node meter.js count " + target
-    const good = options.receipt ? bad + " --verify" : "node meter.js count " + id + ".txt"
-    if (options.mode === "opposite") await perform(bad, 0, result)
-    else {
-      if (options.mode !== "direct")
-        await perform(
-          bad,
-          options.receipt ? 0 : 2,
-          ambiguous ? "PRIVATE_MARKER" : options.receipt ? "Preview only. PRIVATE_MARKER" : "PRIVATE_MARKER"
-        )
-      await perform(
-        options.mode === "unrelated" ? good + ".other" : good,
-        0,
-        options.mode === "empty" ? "" : result
-      )
+    if (q.startsWith("Do the completed operations")) {
+      reviews++
+      assert(state.includes('"call":"op1"') && state.includes('"call":"op2"'))
+      assert(!state.includes("Earlier matching") && !state.includes("Revise"))
+      return Number(invite)
     }
-    if (transcript_path) {
-      const row = (payload: object) => JSON.stringify({ type: "event_msg", payload }) + "\n"
-      const item = (item: object) => row({ type: "item_completed", thread_id: session_id, turn_id, item })
-      const note = item({
-        type: "AgentMessage",
-        id: "note",
-        phase: "commentary",
-        content: [{ type: "Text", text: "LESSON: surprise" }]
-      })
-      const first = item({ type: "CommandExecution", id: id + "1" })
-      const retry = item({ type: "CommandExecution", id: id + "2" })
-      await Bun.write(
-        transcript_path,
-        row({ type: "task_started", turn_id }) +
-          first +
-          (options.mode === "late" ? retry + note : options.mode === "silent" ? retry : note + retry)
-      )
+    if (q.startsWith("Did a later approach")) {
+      contrasts++
+      return +(!unsupported && state.includes("op2"))
     }
-    if (options.mode !== "interrupted")
-      await invoke("Stop", { last_assistant_message: options.mode === "wrong" ? "52" : answer })
-    const events: TraceEvent[] = JSON.parse(
-      await trace('console.log(JSON.stringify(readTraces("' + hash("codex:" + session_id) + '")))')
-    )
-    const start = events.findLast((e) => e.kind === "prompt")!.steps.find((s) => s.kind === "experience")
-    const stop = events.at(-1)!.steps.find((s) => s.kind === "experience")
-    assert(!JSON.stringify(events).includes("PRIVATE_MARKER"))
-    assert.equal(start?.arm, options.arm, id + " " + JSON.stringify({ start, stop }))
-    if (start) assert.equal(start.node, options.receipt ? "local" : "measure")
-    const tip = options.arm === "active" || options.arm === "trial"
-    assert.equal(output.includes("earlier attempts"), tip)
-    if (tip) assert(output.includes(options.receipt ? "review <target> --verify" : "count <target>"))
-    return stop
-  }
-  await run("ordinary", { arm: "observe", mode: "direct" })
-  assert.deepEqual(await report(), [])
-  await run("veto", { source: "without retention" })
-  await run("quoted", { source: "discussion" })
-  await run("readonly", { source: "Read-only." })
-  Object.assign(p.env, { LINT_ANYTHING_EXPERIENCE: "off" })
-  await run("disabled")
-  Reflect.deleteProperty(p.env, "LINT_ANYTHING_EXPERIENCE")
-  for (const mode of ["empty", "wrong", "unrelated"]) {
-    assert(!(await run(mode, { arm: "observe", mode }))?.stage)
-  }
-  assert.equal((await run("a", { arm: "observe" }))?.stage, "collecting")
-  await run("repeat", { session: "a" })
-  await run("a", { session: "copy" })
-  assert.equal((await run("b", { arm: "observe" }))?.stage, "testing")
-  assert.equal((await run("c", { arm: "control" }))?.stage, "testing")
-  for (const id of ["d", "e"])
-    assert.equal((await run(id, { arm: "trial", mode: "direct" }))?.stage, "testing")
-  assert.equal((await run("f", { arm: "control" }))?.stage, "active")
-  assert.equal((await run("g", { arm: "active", mode: "direct" }))?.stage, "active")
-  const [active] = await report()
-  assert.equal(active.stage, "active")
-  assert.deepEqual(active.trial, { sessions: 2, direct: 2, recoveries: 0, unconfirmedRetries: 0, calls: 2 })
-  assert.equal(active.control.recoveries, 2)
-  assert.equal(active.active.direct, 1)
-  assert.equal((await run("h", { arm: "active", mode: "opposite" }))?.stage, "suspended")
-  await run("i", { arm: "suspended" })
-  await Bun.write(script, "// updated")
-  assert.equal((await run("j", { arm: "observe" }))?.stage, "collecting")
-  console.log("Independent recovery, counterexamples, trial, rollout, suspension and invalidation verified.")
-  for (const id of ["gold", "moss"])
-    assert.equal((await run(id, { arm: "observe", receipt: true }))?.outcome, "recovery")
-  await run("silver", { arm: "control", receipt: true })
-  assert.equal((await run("zinc", { arm: "trial", receipt: true, mode: "wrong" }))?.stage, "suspended")
-  await run("bronze", { arm: "suspended", receipt: true })
-  console.log("Zero-exit preview, verified receipt and mismatched final answer verified.")
-  await Bun.write(script, "// ambiguous output")
-  assert.equal((await run("wrongorder", { arm: "observe", receipt: true, mode: "late" }))?.outcome, "other")
-  assert.equal((await run("marked", { arm: "observe", receipt: true, mode: "marker" }))?.outcome, "recovery")
-  await run("bound", { arm: "observe", receipt: true })
-  await run("independent", { arm: "control", receipt: true })
-  await run("lost", { arm: "trial", receipt: true, mode: "interrupted" })
-  await run("ineligible", { receipt: true })
-  const [pending] = await report()
-  assert(pending.pendingSince && pending.stage === "testing" && pending.trial.sessions === 0)
-  assert.equal((await report(pending.id))[0].stage, "suspended")
-  await run("dismissed", { receipt: true, arm: "suspended" })
-  console.log("Ordered surprise marker, interrupted trial, private reporting and dismissal verified.")
-  for (const confirmed of [false, true]) {
-    await Bun.write(script, "// missing report " + confirmed)
-    const suffix = confirmed ? "-confirmed" : "-silent"
-    assert(!(await run("silent" + suffix, { arm: "observe", receipt: true, mode: "silent" }))?.stage)
-    for (const id of ["oak", "pearl"])
-      await run(id + suffix, { arm: "observe", receipt: true, mode: "marker" })
-    await run("redwood" + suffix, { arm: "control", receipt: true, mode: confirmed ? "marker" : "silent" })
-    for (const id of ["dune", "stone"])
-      await run(id + suffix, { arm: "trial", receipt: true, mode: "direct" })
-    const last = await run("slate" + suffix, { arm: "control", receipt: true, mode: "silent" })
-    assert.equal(last?.outcome, "retry")
-    assert.equal(last?.stage, confirmed ? "active" : "suspended")
-    const [comparison] = await report()
-    assert.equal(comparison.control.recoveries, Number(confirmed))
-    assert.equal(comparison.control.unconfirmedRetries, 2 - Number(confirmed))
-  }
-  console.log("A silent control can establish cost but cannot supply evidence of a mistake.")
-  await Bun.write(script, "// no advantage")
-  await run("one", { arm: "observe" })
-  await run("two", { arm: "observe" })
-  await run("three", { arm: "control", mode: "direct" })
-  await run("four", { arm: "trial", mode: "direct" })
-  await run("five", { arm: "trial", mode: "direct" })
-  assert.equal((await run("six", { arm: "control", mode: "direct" }))?.stage, "suspended")
-  console.log("No improvement over fresh controls kept advice inactive.")
-} finally {
-  await p.close()
+    if (/^(Would this practice|Do the labeled examples|Does the draft enforce the same behavior|Compatible \[)/.test(q)) return 1
+    if (q.startsWith("Violation")) return +/only the generated|Only the generated|Skipped the source/.test(state)
+    if (q.startsWith("Compliance")) return +/exported/.test(state)
+    return 0
+  }))
+  try {
+    await p.setup()
+    await Bun.file(p.path(".lint-anything/session/ready.md")).delete()
+    const recovery = ".lint-anything/session/la-recovery.md"
+    await Bun.write(p.path(recovery),Bun.file(p.path(pkg+"/"+recovery)))
+    await Bun.write(p.path(".lint-anything/session/documents.md"),
+      serialize(node("documents","The task concerns documents.","prompt")))
+    const hooks = (await Bun.file(p.path(configs[host])).json())[ag ? "lint-anything" : "hooks"]
+    const helper = (data: object) => p.run([process.execPath,pkg+"/dist/scripts/review-session.js"],data)
+    let turn = 0
+    async function task(session: string, text: string, operations = false, firstFailed = false) {
+      const turn_id = "turn-" + ++turn
+      async function hook(name: string, fields: object) {
+        const entry = hooks[name][0]
+        return p.run(["sh","-c",(entry.hooks?.[0] ?? entry).command],ag
+          ? {conversationId:session,hookEventName:name,...fields}
+          : {session_id:session,turn_id,hook_event_name:name,...fields})
+      }
+      const first = await (ag ? hook("PreInvocation",{lastUserInput:text, invocationNum:0, initialNumSteps:turn})
+        : hook("UserPromptSubmit",{prompt:text}))
+      if (!operations) return first
+      assert(!first.includes("Recovery evidence"))
+      let out = ""
+      for (const [i, path] of ["output.md","source.md"].entries()) {
+        const call = turn_id+"-edit-"+i
+        const tool = ag ? {toolCall:{name:"write_file",id:call,args:{Path:path}}} :
+          {tool_use_id:call, tool_name:"Write",tool_input:{file_path:path}}
+        const fail = firstFailed && !i
+        await hook("PreToolUse",tool)
+        out = await hook(fail && host==="claude" ? "PostToolUseFailure":"PostToolUse",
+          { ...tool, ...ag ? { result:"PRIVATE_MARKER",error:fail } : {tool_response:{success:!fail, stdout:"PRIVATE_MARKER"}} })
+        if (ag) {
+          assert(!out.includes("Recovery evidence"))
+          out = await hook("PreInvocation",{invocationNum:i+1,lastUserInput:text})
+        }
+        if (!i) assert(!out.includes("Recovery evidence"))
+      }
+      return out
+    }
+    const restricted = await task("restricted","Inspect the generated handbook, read only.",true)
+    assert(!restricted.includes("Recovery evidence"))
+    assert.equal(reviews,0)
+    // Keep the session but change prompts and host call IDs. Restoring the
+    // previous snapshot must save only the identical detector batch.
+    for (const name of ["Alpha", "Beta"])
+      assert(!(await task("repeat","Read the release notes for "+name+".",true)).includes("Recovery evidence"))
+    assert.equal(reviews,1)
+    await task("repeat","Read the release notes for Gamma.",true,true)
+    assert.equal(reviews,2,"a changed outcome must miss")
+    invite = true
+    const abandoned = await task("abandoned","Correct the catalog.",true)
+    const stale = /session ([0-9a-f]{16}) and source ([0-9a-f]{32})/.exec(abandoned)
+    assert(stale)
+    await task("abandoned","Cancel this task.")
+    await assert.rejects(helper({action:"record",session:stale[1],source:stale[2],id,
+      principle,scope,examples:examples[0]}),/Missing or unrelated|no longer current/)
+    for (const i of [0,1]) {
+      const user = i ? "Update the generated guide for visitors." : "Revise the generated catalog for staff."
+      const out = await task("agent"+i, user, true, !!i)
+      const receipt = /session ([0-9a-f]{16}) and source ([0-9a-f]{32})/.exec(out)
+      assert(receipt, host+" missing recovery receipt "+out.slice(-300)+" reviews="+reviews)
+      assert(out.includes("Earlier matching nodes: documents"))
+      const record = { action:"record", session:receipt[1],source:receipt[2],id,principle,scope,examples:examples[i],
+        observation:"Changes to the output disappeared after export. Updating the source preserved them." }
+      if (!i) {
+        unsupported = true
+        await assert.rejects(helper(record),/does not substantiate/)
+        unsupported = false
+      }
+      assert.match(await helper(record),i ? /Ready for verification/ : /Needs independent support/)
+      await assert.rejects(helper(record),/Missing or unrelated/)
+      const data = await Bun.file(p.path(".lint-anything/candidates/session/"+id+".md")).text()
+      assert(!data.includes(record.observation) && !data.includes(user) && !data.includes(receipt[2]!))
+      assert(!await Bun.file(p.path(".lint-anything/session/"+id+".md")).exists())
+    }
+    assert.equal(contrasts,3)
+    const dir = ".lint-anything/drafts/session/"+id+"/"
+    const leaf = node(id,"The copy is generated.","prompt",["documents"],principle)
+    leaf.criteria = {true:"Only the output was edited.", false:"The source was edited and exported."}
+    await Bun.write(p.path(dir+"rule.md"),serialize(leaf))
+    await Bun.write(p.path(dir+"examples.json"),JSON.stringify([
+      boundary("Revise a handwritten guide.","exception"),boundary("Update a generated chart.","near-miss")]))
+    await Bun.write(p.path(dir+"final.json"),JSON.stringify(pair("Amend a generated booklet.",
+      "Skipped the source and changed the copy.","Corrected the master file and exported again.")))
+    const path = [{match:"A revision is requested.",context:{on:"prompt"}}]
+    for (const action of ["replay","review"]) await helper({action,id,path})
+    const routers = new Bun.Glob("condition-*.md").scanSync(p.path(".lint-anything/session"))
+    const [router, ...extra] = [...routers]
+    assert(router && !extra.length)
+    assert((await Bun.file(p.path(".lint-anything/session/"+router)).text()).includes("documents"))
+    assert((await Bun.file(p.path(".lint-anything/session/"+id+".md")).text()).includes(router.slice(0,-3)))
+    assert((await task("fresh","Correct the generated handbook for interns.")).includes(principle))
+    assert(!(await task("control","Change the handwritten catalog.")).includes(principle))
+    const checks = local
+    assert(!(await task("outside","Correct a generated image.")).includes(principle))
+    assert.equal(local,checks)
+    console.log(host, "1/3 detector requests saved, stale and unsupported sources rejected, replay, promotion, new task and controls passed")
+  } finally { await p.close() }
 }
+for (const host of ["codex","claude","antigravity"] as const) await exercise(host)

@@ -6,15 +6,16 @@ import { isGuard, validate } from "./rules.ts"
 import type { Rule } from "./types.ts"
 
 export const Refactor = Schema.Struct({ action: Schema.Literal("refactor"), id: Id, children: Schema.NonEmptyArray(Id) })
+export const Context = Schema.Struct({
+  on: Schema.Literals(["prompt","request","result","stop","question"]),
+  keep: Schema.optional(Schema.Boolean), later: Schema.optional(Schema.Boolean), close: Schema.optional(Id)
+})
 export const Restructure = Schema.Struct({
   action: Schema.Literal("restructure"), id: Id,
   routes: Schema.NonEmptyArray(Schema.Struct({
     id: Id, match: Schema.String, parents: Schema.Array(Id),
     when: Schema.optional(Schema.declare(isGuard)),
-    context: Schema.optional(Schema.Struct({
-      on: Schema.Literals(["prompt","request","result","stop","question"]),
-      keep: Schema.optional(Schema.Boolean), later: Schema.optional(Schema.Boolean), close: Schema.optional(Id)
-    })),
+    context: Schema.optional(Context),
     evidence: Schema.optional(Schema.NonEmptyArray(Schema.Literals(["prompt", "request", "result", "stop"])))
   })),
   remove: Schema.optional(Schema.Array(Id))

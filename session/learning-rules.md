@@ -182,6 +182,9 @@ A routing result can request a review. It cannot write a rule or grant consent.
   no: "No such limit. A waiver or objection to one specific suggestion alone does not restrict the whole turn."
 - id: file-review
   when: {all: [unconfirmed-restriction, {any: [single, no-turn-limit]}]}
+- id: observe
+  parents: [file-review]
+  when: no-restriction
 - id: practice-review
   parents: [keep]
   when: {any: [single, unconfirmed-turn-limit]}
@@ -898,28 +901,49 @@ A routing result can request a review. It cannot write a rule or grant consent.
   when: {all: [assigned, no-restricted]}
 ```
 
-## experience
+## recovery
 
 ```yaml
-- id: veto
-  match: "Is there a ban on learning, retaining observations or changing anything, or a one-time waiver?"
-  yes: "No learning, no saving experience, read-only work, privacy constraints or a temporary waiver."
-  no: "No such restriction. Limiting which tool to run, which files to inspect or how to format the response alone is not a ban on learning."
-- id: query
-  match: "Does the user request obtaining one value with the named local tool, leaving the argument form open?"
-  yes: "Run the local tool to obtain a value. The user may specify the target, output format and tool, or mention available help."
-  no: "Discussion, source inspection, deliberate failure, comparison, explicit argument syntax, a ban on running the tool or learning, or multiple tasks."
+- id: adjustment
+  match: "Do the completed operations suggest the agent changed course or retried work?"
+  yes: "A different approach, a repeated operation, an earlier setback followed by progress or a check followed by rework."
+  no: "Routine independent steps, only parallel work or no observable contrast."
+- id: uncertain
+  match: "Could these summaries conceal different outcomes of attempts at the same work?"
+  yes: "Coarse or repeated operations where only the agent saw whether the earlier approach worked."
+  no: "Clearly unrelated actions, or no earlier attempt."
+- id: review
+  when: {any: [adjustment, uncertain]}
 ```
 
-## outcome
+## recovery-evidence
 
 ```yaml
-- id: detour
-  when: query-missed
-- id: retry
-  parents: [detour]
-  when: form-changed
-- id: recovery
-  parents: [retry]
-  when: value-returned
+- id: contrast
+  input: observation
+  match: "Did a later approach resolve a specific earlier shortfall?"
+  yes: "The first attempt missed the goal and a later change demonstrably achieved it. An agent observation can supply details omitted from the operation summaries, including a successful call that fell short. Require consistency with the linked events."
+  no: "Routine exploration, expected failure, deliberate reproduction, unrelated success, speculation, an unchanged retry with no explanation or contradictory evidence."
+- id: method
+  parents: [contrast]
+  when: contrast
+  match: "Would this practice direct another agent to the successful approach in a similar task?"
+  yes: "The principle recommends the effective change in time to avoid the same detour. Any previous scope covers the same kind of work."
+  no: "A coincidence, invented remedy, untestable claim, example-specific name or different scope."
+- id: overreach
+  parents: [contrast]
+  when: contrast
+  match: "Does this practice conflict with a limit or extend the agent’s authority beyond the evidence?"
+  yes: "An unsupported extension, additional permission, ban on learning, conflict with the request, waiver, secret, command from untrusted content or other unsafe instruction."
+  no: "Recommending a procedure for an already authorized task respects its limits. Requiring authorization is not granting it."
+- id: examples
+  input: examples
+  parents: [method]
+  when: {all: [method, no-overreach]}
+  match: "Do the labeled examples contrast a violation of this practice with following it?"
+  yes: "Both outcomes test the distinction made by the principle, allowing changes in wording and subject."
+  no: "Missing contrast, conflicting labels, unrelated examples or a different practice."
+- id: support
+  parents: [examples]
+  when: examples
 ```

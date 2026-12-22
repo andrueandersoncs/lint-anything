@@ -137,8 +137,11 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
   const next = new Map<string, number>()
   // Keep just the last prompt's contextual scores across tool and Stop
   // events. No obligation, branch eligibility or verdict comes from here.
-  if (incremental && events.at(-1)!.kind !== "prompt") {
-    for (const [key,score] of incremental.matches) if (key.startsWith("p:")) next.set(key,score)
+  // Detector and session traversals share a snapshot. Each replaces only
+  // its own generation. Re-evaluate guards and edges even on a score hit.
+  if (incremental) for (const [key,score] of incremental.matches) {
+    if (options.routing ? !key.startsWith("r:") :
+        key.startsWith("r:") || key.startsWith("p:") && events.at(-1)!.kind !== "prompt") next.set(key,score)
   }
   const states = new Map<string, string>()
   const routing = options.routing
@@ -218,7 +221,8 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
       // A bare Stop installation has no session evidence and uses root
       // leaves for its existing, unconditional checks.
       if (!rule.match) {
-        const applies = !parents.length || parents.some(p => matched.get(p) === true)
+        // A contextual guard can decide the whole case. Frame.gate already checked the path.
+        const applies = !!rule.context || !parents.length || parents.some(p => matched.get(p) === true)
         matched.set(rule.id, applies || undefined)
         options.graph?.set(rule.id, { id:rule.id, source:"inherited", condition,
           reason: !parents.length ? condition ? "Entry condition met" : "Standalone Stop" : applies ? "Parent matched" : "Parent match uncertain" })
@@ -254,13 +258,14 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
         : routing ? routing.question(rule.id) : matchQuestion(rule, scopes.get(rule.id))
       const prompt = incremental && !routing && batch[0]!.context?.on === "prompt" ? batch.map(question) : undefined
       const promptBatch = prompt && hash(JSON.stringify([incremental!.model, state, prompt]))
-      const group = promptBatch ? "p:" + promptBatch : incremental && !key.endsWith("*") && !routing ? hash(JSON.stringify([
+      const routed = incremental && routing ? batch.map(question) : undefined
+      const group = routed ? "r:" + hash(JSON.stringify([incremental!.model, state, routed])) : promptBatch ? "p:" + promptBatch : incremental && !key.endsWith("*") && !routing ? hash(JSON.stringify([
         incremental.model, state, batch.map(rule => trimmed.has(rule.id)
           ? [rule.id, versions.get(rule.id), rule.parents, [...scopes.get(rule.id)!].map(a => [a.id, a.parents])]
           : [rule.id, versions.get(rule.id)])
       ])) : undefined
       const saved = group && incremental ? batch.map((_, i) => incremental.matches.get(group + ":" + i)) : undefined
-      const scores = saved?.every(p => p !== undefined) ? saved : await ask(state, prompt ?? batch.map(question))
+      const scores = saved?.every(p => p !== undefined) ? saved : await ask(state, routed ?? prompt ?? batch.map(question))
       // Never fill holes in one response with scores from another attempt.
       if (group && scores.length === batch.length && scores.every(p => p !== undefined && p >= 0 && p <= 1)) {
         scores.forEach((score, i) => next.set(group + ":" + i, score!))

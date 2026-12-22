@@ -106,7 +106,7 @@ function finish(event: TraceEvent, epoch: string) {
   summary.sessionRules = graph?.map(n => n.id).filter(id => !id.startsWith("@")) ?? summary.matched
   summary.rulesTouched = [...new Set([...touched,...summary.sessionRules,...artifactRules])]
   summary.versions = versions ?? Object.fromEntries(observations.map(o => [o.rule,o.version]))
-  summary.learning = !!summary.offers || steps.some(s=>s.kind==="experience")
+  summary.learning = !!summary.offers || !!input?.signals?.includes("practice-recovery") || steps.some(s=>s.kind==="experience")
   Object.assign(event, summary, { versions: versions ?? summary.versions })
   const details = JSON.stringify(event, privateFields)
   const brief = JSON.parse(JSON.stringify(summary, privateFields)) as TraceSummary

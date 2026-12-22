@@ -43,7 +43,7 @@ try {
     ["relationships/comparison","offline","blind","clarify"],
     ["relationships/comparison","offline","fresh","clarify"],
     ["regression/retirement"], ["hosts"], ["authoring-tree/release/entry"],
-    ["experience/loop"], ["experience/automatic/report"], ["experience/automatic/report","--stock"],
+    ["experience/slices"], ["experience/detection"], ["experience/verification"], ["experience/loop"], ["experience/automatic/report"], ["experience/automatic/report","--stock"],
     ["experience/automatic/report","--preview"],
     ["experience/report"], ["experience/hooks/report"], ["experience/hooks/cache"], ["experience/hooks/paths"],
     ["regression/compare", base],
@@ -62,6 +62,10 @@ try {
   console.log("Replaying historical panels with pre-migration Markdown and current hook code")
   await rm(join(root,".lint-anything/session"), { recursive:true })
   await Bun.$`git archive 4b24c0509614e4eb0b65f3270117c579f650db44 .lint-anything/session | tar -xf - -C ${root}`
+  const manifest = Bun.file(join(root,"package.json"))
+  const historical = await manifest.json()
+  historical.files = historical.files.filter((path:string) => !path.includes("/la-recovery."))
+  await Bun.write(manifest, JSON.stringify(historical))
   await run("pm", "pack", "--ignore-scripts", "--quiet")
   const checks = [
     ["disputes/run"],

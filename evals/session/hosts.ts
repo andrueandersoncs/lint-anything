@@ -48,7 +48,9 @@ async function installation(host: Host, upgrade: boolean) {
     if (upgrade) {
       // Exercise actual released files as well as the later contextual graph.
       const revision = legacyWindows ? "613e3e2" : ag ? "c340dbb" : "1abc311"
-      await Bun.$`git archive ${revision} -- ${rules} | tar -xf - -C ${p.cwd}`.quiet()
+      const released = (await Bun.$`git ls-tree -r --name-only ${revision} .lint-anything/session`.quiet()).text().split("\n")
+      const previousRules = rules.filter(name => released.includes(name))
+      await Bun.$`git archive ${revision} -- ${previousRules} | tar -xf - -C ${p.cwd}`.quiet()
       if (ag) {
         editedRules.add(custom)
         await Bun.write(p.path(custom),await Bun.file(p.path(custom)).text()+"\nCustom guidance.\n")
@@ -59,7 +61,7 @@ async function installation(host: Host, upgrade: boolean) {
           await Bun.write(p.path(name),original.replace(/^match: .+$/m,"match: Apply only to this repository."))
         }
       }
-      for(const name of rules) prior.set(name,await Bun.file(p.path(name)).text())
+      for(const name of previousRules) prior.set(name,await Bun.file(p.path(name)).text())
       await mkdir(dirname(link),{recursive:true})
       await symlink("../../"+pkg+"/skills/lint-anything",link)
     }

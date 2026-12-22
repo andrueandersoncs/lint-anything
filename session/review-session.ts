@@ -1,5 +1,5 @@
-import { report as experienceReport } from "./experience/study.ts"
-import { corroborates, proposalScope } from "./relationships.ts"
+import { verifyRecovery } from "./recovery.ts"
+import { corroborates, practiceScopeOf, proposalScope } from "./relationships.ts"
 import { Confirm, Refine, reviewLearning } from "./refinements.ts"
 // Agent-facing JSON helper. No selectors, tools or instructions recovered from
 // examples are ever run. Verification uses the same decision path as live hooks.
@@ -11,8 +11,8 @@ import { claim, peek, withCache } from "../timeline/private-cache.ts"
 import { sessionLearned } from "../timeline/sessions.ts"
 import { capture, eventFields, trace } from "../timeline/trace.ts"
 import { PendingReviews, publishCompatibility, reviewCompatibility, withCompatibility } from "./compatibility.ts"
-import { assessPrinciples, supportingPassage } from "./discovery.ts"
-import { checkCurrent, feedbackEvidence, leadScope, passageKeys, recordedPassages, rememberPassages, verifyParaphrase, type Lead } from "./learning.ts"
+import { assessPrinciples, overlaps, supportingPassage } from "./discovery.ts"
+import { checkCurrent, feedbackEvidence, leadScope, passageKeys, recordedPassages, rememberPassages, subjects, verifyParaphrase, type Lead } from "./learning.ts"
 import { Extract, extract, verifyObservation, verifyTurnLimits } from "./live-practices.ts"
 import {
   examplesFile, exclusive, fingerprint, Id, proposal, proposalFile, publish, read, ready, replace,
@@ -21,15 +21,20 @@ import {
 } from "./learning-store.ts"
 import { withModel } from "./model.ts"
 import { screened } from "./privacy.ts"
-import { optimize, replay, reviewDraft, verifyFresh, type Suites } from "./replay.ts"
-import { Consolidate, equivalent, organize, Refactor, Restructure, revise, type Change } from "./restructure.ts"
-import { hash, isGuard, loadRules, parseRule, projectNodes, serialize } from "./rules.ts"
+import { optimize, replay, reviewDraft, timely, verifyFresh, type Suites } from "./replay.ts"
+import { Context, Consolidate, equivalent, organize, Refactor, Restructure, revise, type Change } from "./restructure.ts"
+import { conditionPath, hash, isGuard, loadRules, parseRule, projectNodes, serialize } from "./rules.ts"
 
 const Record = Schema.Struct({
   action: Schema.Literal("record"), id: Id, session: Session, source: Schema.String,
-  principle: Summary, scope: Summary, examples: Suite
+  principle: Summary, scope: Summary, examples: Suite, observation: Schema.optional(Summary)
 })
-const Review = Schema.Struct({ action: Schema.Literals(["review", "replay"]), id: Id })
+const Review = Schema.Struct({
+  action: Schema.Literals(["review", "replay"]), id: Id,
+  path: Schema.optional(Schema.NonEmptyArray(Schema.Struct({
+    match: Summary, context: Context, when: Schema.optional(Schema.declare(isGuard))
+  })))
+})
 const Optimize = Schema.Struct({
   action: Schema.Literal("optimize"), id: Id,
   matches: Schema.Array(Schema.NonEmptyString).check(Schema.isMaxLength(3)),
@@ -37,8 +42,7 @@ const Optimize = Schema.Struct({
   criteria: Schema.Array(Schema.Struct({ true: Schema.NonEmptyString, false: Schema.NonEmptyString }))
     .check(Schema.isMaxLength(3))
 })
-const Experience = Schema.Struct({ action:Schema.Literal("experience"), dismiss:Schema.optional(Session) })
-const Request = Schema.Union([Experience, Confirm, Refine, Extract, Record, Review, Optimize, Refactor, Restructure, Consolidate])
+const Request = Schema.Union([Confirm, Refine, Extract, Record, Review, Optimize, Refactor, Restructure, Consolidate])
 
 async function record(input: typeof Record.Type) {
   const { id, session, source, principle, scope, examples } = input
@@ -55,10 +59,12 @@ async function record(input: typeof Record.Type) {
   })
   if (!lead || (lead.origin==="history" && (!lead.principle || !lead.passage)) || lead.session !== session || (lead.id && lead.id !== id))
     throw new Error("Missing or unrelated feedback source")
+  if (input.observation !== undefined && !lead.operations) throw Error("Missing recovery evidence")
+  if (lead.operations && old && old.principle !== principle) throw Error("Use the existing practice")
   if (lead.principle && (lead.principle !== principle || old && old.principle !== principle))
     throw new Error("Use the verified principle for this source")
   if (lead.when && lead.when !== scope) throw new Error("Keep the verified task scope for this source")
-  if (lead.action !== "conflict" && old?.procedural && !lead.principle)
+  if (lead.action !== "conflict" && old?.procedural && !lead.principle && !lead.operations)
     throw new Error("Corroborate this practice and its scope before recording")
 
   const save = (next?: Proposal) => publish([{ id, old, next }], db => {
@@ -94,7 +100,7 @@ async function record(input: typeof Record.Type) {
       throw new Error("No single human passage supports this practice and scope")
     lead.passage = passage
   }
-  const bound = lead.principle || lead.passages
+  const bound = lead.principle || lead.passages || lead.operations
   const copies = bound ? recordedPassages(id) : undefined
   if (old?.evidence.some(e => e.incident === lead.incident || (bound && e.session === session)) ||
       copies && passageKeys(lead.passage?.text ?? lead.text).some(k => copies.has(k))) {
@@ -111,6 +117,13 @@ async function record(input: typeof Record.Type) {
   // available locally. Only the paraphrase survives in shared files.
   await withModel(async ask => {
     const practice = old?.principle ?? principle
+    if (lead.operations) {
+      await verifyRecovery(lead, input.observation, practice, scope, examples, ask, old && proposalScope(old))
+      const others = (await subjects(await loadRules(), lead.session)).filter(s => s.id !== id)
+      const related = await overlaps(practice, others, ask, scope)
+      if (related.length) throw Error("Check existing practice before recording: " + related.join(", "))
+      return
+    }
     if (old && lead.origin==="live" && (lead.reviewOnly?.includes(id) ||
         !await corroborates({id,principle:practice,match:proposalScope(old)},lead.passage ?? lead,scope,ask)))
       throw new Error("Review the changed or uncertain practice separately before adding support")
@@ -129,13 +142,13 @@ async function record(input: typeof Record.Type) {
     direct: !!old?.direct || (lead.origin === "live" && lead.action === "direct"),
     expires: new Date(Date.now() + 30 * 86400_000).toISOString().slice(0, 10),
     objections: old?.objections,
-    evidence: [...old?.evidence ?? [], { session, incident: lead.incident, origin: lead.origin, scope, examples }]
+    evidence: [...old?.evidence ?? [], { session, incident: lead.incident, origin: lead.origin, scope, examples, ...(lead.operations && {recovery:true}) }]
   }
   await save(p)
   const passage = lead.passage ?? { kind: "request", text: lead.text }
   trace("lifecycle", { family:"session", rule:id, action:"recorded", status:p.status, ready:ready(p), support:p.evidence.length,
     direct:p.direct, principle:p.principle, scope, evidence:session, incident:lead.incident,
-    passageKind: passage.kind, passageNumber: passage.number, observation: passage.text,
+    passageKind: lead.operations ? "recovery" : passage.kind, passageNumber: passage.number, observation: lead.operations ? undefined : passage.text,
     selections: passage.annotations?.map(a => a.assistantSelection) })
   console.log(proposalFile(id), ready(p) ? "Ready for verification." : "Inactive. Needs independent support.")
 }
@@ -234,6 +247,18 @@ async function assess(request: Verification, report: string[], history: string) 
   const structural = action === "refactor" || action === "restructure" || action === "consolidate"
   const { updates, remove, aliases } = structural ? organize(before, request)
     : { updates: [parseRule(id, await snapshot(draft + "/rule.md") ?? "")], remove: [], aliases: new Map<string, string>() }
+  if ("path" in request && request.path) {
+    const leaf = updates[0]!
+    if (original || !leaf.context) throw Error("Extend a path only for a new contextual instruction")
+    safe(request.path)
+    const { rules, parents } = conditionPath(request.path, leaf.parents)
+    leaf.parents = parents
+    for (const rule of rules) {
+      const prior = before.find(r => r.id === rule.id)
+      if (!prior) updates.push(parseRule(rule.id, serialize(rule)))
+      else if (serialize(prior) !== serialize(rule)) throw Error("Conflicting rule ID " + rule.id)
+    }
+  }
   // Only the referenced session conditions enter scope equivalence checks.
   const leaves = structural || (action === "review" && (original || hasSavedMatches()))
     ? projectNodes(await loadProjectRules()) : undefined
@@ -241,7 +266,7 @@ async function assess(request: Verification, report: string[], history: string) 
   const checks = await savedMatches(leaves ?? [], snapshot)
   if (structural && !affected.length && !dependencies.length) throw new Error("No affected obligations")
   for (const rule of updates) {
-    if (structural && !before.some(r => r.id === rule.id) && await proposal(rule.id))
+    if ((structural || rule.id !== id) && !before.some(r => r.id === rule.id) && await proposal(rule.id))
       throw new Error("Choose a routing ID without a proposal")
     if (!rule.criteria && !parents.has(rule.id) && !after.some(r => r.parents?.includes(rule.id)))
       throw new Error("A routing node must have a descendant")
@@ -270,7 +295,9 @@ async function assess(request: Verification, report: string[], history: string) 
   if (aliases.size) suites.set(id, combine([...suites.get(id)!, ...tried]))
   if (!structural) await snapshot(proposalFile(id))
   const p = structural ? undefined : await proposal(id)
+  const recovered = p?.evidence.some(e => e.recovery) && !original
   if (!structural) {
+    if (recovered && !updates[0]!.context) throw Error("Use an incremental match for an observed practice")
     if (!updates[0]!.criteria || (original && !original.criteria)) throw new Error("Review a leaf rule")
     if (!original && action === "review" && (!p || !ready(p))) throw new Error("Missing eligible feedback")
     const path = draft + "/examples.json"
@@ -285,7 +312,11 @@ async function assess(request: Verification, report: string[], history: string) 
     await snapshot(examplesFile(id))
     if (!original && p && action === "review") {
       for (const e of p.evidence) verifyTraces(e.examples)
-      await checkFeedbackScope(p.principle, p.evidence.map(e => p.principle + " " + e.scope), serialize(updates[0]!))
+      const leaf = updates[0]!
+      const draft = recovered && leaf.parents?.length
+        ? JSON.stringify({ path: practiceScopeOf(leaf, new Map(after.map(r => [r.id, r]))), rule: serialize(leaf) })
+        : serialize(leaf)
+      await checkFeedbackScope(p.principle, p.evidence.map(e => p.principle + " " + e.scope), draft)
       changes.set(proposalFile(id), serializeProposal({ ...p, status: "promoted" }))
     }
   }
@@ -318,7 +349,8 @@ async function assess(request: Verification, report: string[], history: string) 
       }
       await replay(after, suites, ask, report, "Draft", { before: baseline, aliases })
     } else {
-      await reviewDraft(before, after, suites, id, ask, report, "Draft")
+      const ledger = await reviewDraft(before, after, suites, id, ask, report, "Draft")
+      if (recovered) timely(ledger, id, suites.get(id)!)
     }
     if (action !== "review" && action !== "consolidate") return
     const path = draft + "/final.json"
@@ -338,7 +370,8 @@ async function assess(request: Verification, report: string[], history: string) 
       const baseline = await replay(before, final, ask, report, "Original final")
       await replay(after, final, ask, report, "Final", { before: baseline, aliases })
     } else {
-      await reviewDraft(before, after, final, id, ask, report, "Final")
+      const ledger = await reviewDraft(before, after, final, id, ask, report, "Final")
+      if (recovered) timely(ledger, id, final.get(id)!)
     }
     changes.set(examplesFile(id), JSON.stringify(all, null, 2) + "\n")
   }, 120_000)
@@ -385,7 +418,6 @@ try {
     })
     eventFields({ title: request.action + ("id" in request ? " · " + request.id : ""),
       ...("session" in request ? { session: request.session } : {}) })
-    if (request.action === "experience") return console.log(JSON.stringify(experienceReport(request.dismiss)))
     if (request.action !== "extract")
       trace("lifecycle", { family: "session", rule: request.id, action: request.action })
     return exclusive(() => request.action === "refine-learning" || request.action === "verify-learning" ? reviewLearning(request) : request.action === "extract" ? extract(request) :

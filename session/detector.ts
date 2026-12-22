@@ -4,7 +4,7 @@
 import source from "./learning-rules.md" with { type: "text" }
 import type { Question } from "../src/decision-model.ts"
 import { trace, tracing } from "../src/trace-scope.ts"
-import { matches, type Match } from "./engine.ts"
+import { matches, type Match, type Options } from "./engine.ts"
 import { hash, validate } from "./rules.ts"
 import type { Guard, Rule } from "./types.ts"
 import type { Ask } from "./model.ts"
@@ -19,7 +19,7 @@ const inputs = new Set([
   "active","annotated","mixed","prior","product","ordinary","strong","weak","recognized","undecided",
   "several","method","pending","unlinked","confirmed","indirect","standing","proposed","undisputed",
   "independent","bound","uncontested","unchanged","unmatched","uncorrected","objection","initial",
-  "proposal","query-missed","form-changed","value-returned",
+  "proposal",
   "standalone","nonlocal","distinct","observable","candidate","inactive","unobservable","practice-offered","single"
 ])
 export function compile(definitions: Definition[], allowedInputs: ReadonlySet<string> = inputs) {
@@ -72,7 +72,7 @@ export function check(name:string,id:string,index?:number|string): Question {
   return index === undefined ? question : {...question,instructions:question.instructions.replace("{index}",()=>String(index))}
 }
 
-export async function route(name:string, ask:Ask, views:Record<string,string>, facts:string[] = [], index?:number, book = graph(name)) {
+export async function route(name:string, ask:Ask, views:Record<string,string>, facts:string[] = [], index?:number, book = graph(name), incremental?: Options["incremental"]) {
   const {rules,questions,dependencies,views:bindings,versions,version} = book
   const nodes = new Map<string,Match>()
   const matched = await matches(rules,[{kind:"prompt"}],async (state,items)=>{
@@ -80,7 +80,7 @@ export async function route(name:string, ask:Ask, views:Record<string,string>, f
     if (scores.length!==items.length || scores.some(s=>s===undefined || !(s>=0 && s<=1)))
       throw Error("Incomplete learning decision")
     return scores
-  },{graph:nodes,thresholds:name==="file-review" ? {match:.6,verdict:.8} : undefined,routing:{
+  },{graph:nodes,incremental,thresholds:name==="file-review" ? {match:.6,verdict:.8} : undefined,routing:{
     dependencies,
     input(id) {
       const key = bindings.get(id)!

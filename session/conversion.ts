@@ -7,7 +7,7 @@ import { book, discover, resolveSource, type Instruction, type Source } from "./
 import { Id, proposalFile, examplesFile, fingerprint, read, replace, Suite, verifyTraces, type Trace } from "./learning-store.ts"
 import { type Ask } from "./model.ts"
 import { optimize, quietReport, reviewDraft, timely, verifyFresh, type Suites } from "./replay.ts"
-import { hash, loadRules, parseRule, serialize, validate } from "./rules.ts"
+import { conditionPath, hash, loadRules, parseRule, serialize, validate } from "./rules.ts"
 import type { Rule } from "./types.ts"
 
 type Condition = Pick<Rule,"match"|"when"|"evidence"|"matchWindow"|"context">
@@ -50,14 +50,7 @@ function hierarchy(source: Instruction, practice: Practice) {
   ]
   if (source.domain.startsWith("Project directory ") && source.domain !== "Project directory .")
     path.unshift({match:"The work concerns files under "+source.domain+"."})
-  const rules: Rule[] = []
-  let parents: string[] | undefined
-  for (const {match,when,evidence,matchWindow,context} of path) {
-    const condition = {match,when,evidence,matchWindow,context,parents,body:""}
-    const key = "condition-"+hash(JSON.stringify(condition))
-    rules.push({...condition,id:key})
-    parents = [key]
-  }
+  const {rules, parents} = conditionPath(path)
   const {when,enforce,evidence,matchWindow,context,checkEvidence,checkTools} = practice
   const match = practice.match ?? "The current task calls for the following practice within "+source.domain.split("\n")[0]+
     ". Respect exceptions and later changes of intent. "+body

@@ -6,7 +6,6 @@ import { expireFeedback, rememberPrompt } from "../timeline/feedback.ts"
 import { runHook, unavailable, type PromptActions } from "../session/runtime.ts"
 import { safeText } from "../session/privacy.ts"
 import { trace } from "../timeline/trace.ts"
-import { eligible } from "../session/experience/index.ts"
 import { discover } from "../session/learning.ts"
 
 const guidance = {
@@ -75,8 +74,7 @@ const prompt: PromptActions = {
       await verifyFile(context,state,initial,turn.ask,!!lesson?.guidance).catch(()=>unavailable("artifact"))
     if (!result) return {lesson}
     trace("learning", {family:"artifact",action:result.action,rule:result.candidate,probabilities:result.probabilities})
-    if (result.action==="skip") return {lesson,allowExperience:turn.allowExperience && !lesson?.guidance &&
-      await eligible(event.text,ask).catch(()=>false)}
+    if (result.action==="skip") return {lesson,observe:turn.observe && !lesson?.guidance}
     return {lesson,artifact:{
       signal:"artifact-"+result.action,
       instruction:()=>instruction(result,session,context.prompt,transcript)

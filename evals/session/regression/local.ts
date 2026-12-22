@@ -182,7 +182,6 @@ try {
     ["authoring-tree/passages/mixed/latency","offline","interrupted"],
     ["incremental-hooks-limits", "production"],
     ["live-practice-transfer", "replay"],
-    ["authoring-tree/skill-use/installed"],
   ]
   for (const [file, ...args] of checks) await run("evals/session/" + file + ".ts", ...args)
   // Reproduce the full record of rejected proposals. Keep every mismatch
@@ -226,6 +225,7 @@ try {
     [desktop,"offline","narrow"],
     [desktop,"offline","precision"],
     [desktop],
+    ["authoring-tree/skill-use/installed"],
   ]
   console.log("Replaying installed hooks with the original learning logic from", original)
   await Bun.$`git archive ${original} session/learning.ts session/learning-rules.md | tar -xf - -C ${root}`

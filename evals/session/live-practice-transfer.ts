@@ -16,7 +16,7 @@ const url = "https://generativelanguage.googleapis.com/v1beta/decisions"
 const sha = (s: string | ArrayBuffer) => new Bun.CryptoHasher("sha256").update(s).digest("hex")
 const archive = Bun.file("andrueandersoncs-lint-anything-" + version + ".tgz")
 const archiveId = sha(await archive.arrayBuffer())
-const file = Bun.file(import.meta.dir + "/live-practice-transfer.current.json")
+const file = Bun.file(import.meta.dir + "/live-practice-transfer.relationships.json")
 if (live && await file.exists()) throw Error("Preserve the recorded attempt")
 
 const when = "When presenting the findings of an investigation."
@@ -50,7 +50,7 @@ const examples = teaching.map((_, i) => methods.map(m => pair(m.id, i)))
 const inputs = sha(JSON.stringify({model, url, methods, foil, timeline, teaching, followups, examples}))
 if (inputs !== "2b7c580df270e5df1c0df45faf0f25d1e65a394eb48cd8b9768f20d7a710144a")
   throw Error("Fixtures changed since initial study")
-type Batch = { stage: string; digest: string; novelty: boolean; scores: number[]; requests: number; tokens: number }
+type Batch = { stage: string; digest: string; relationship: boolean; scores: number[]; requests: number; tokens: number }
 type Run = {
   version: string; bun: string; model: string; inputs: string; archive: string; script: string
   started: string; finished?: string; stopped?: string; batches: Batch[]; observations: object[]; misses: string[]
@@ -59,9 +59,10 @@ const run: Run = live ? {
   version, bun: Bun.version, model, inputs, archive: archiveId, script: sha(await Bun.file(import.meta.path).text()),
   started: new Date().toISOString(), batches: [], observations: [], misses: []
 } : await file.json()
-// The frozen answers are from 0.12.0. Replay them through the current archive.
-if (run.model !== model || run.version !== (live ? version : "0.12.0") || run.inputs !== inputs ||
+// Replay the relationship-aware study through the current archive.
+if (run.model !== model || run.version !== (live ? version : "0.13.0") || run.inputs !== inputs ||
     !live && (!run.finished || run.stopped)) throw Error("Changed fixtures or incomplete ledger")
+if (live && !process.env.GEMINI_API_KEY) process.env.GEMINI_API_KEY=process.env.LINT_ANYTHING_API_KEY
 const layer = live ? DecisionModel.layerFor(endpointTarget({model, url,
   token: await Effect.runPromise(Config.Redacted("GEMINI_API_KEY"))})) : undefined
 const unused = [...run.batches]
@@ -81,14 +82,14 @@ const ask: Ask = async (state, questions) => {
   if (failed || plan.oversized.length || questions.some(q => q.media?.length) ||
       /\/Users\/|\/private\/|\/home\/|[a-f0-9]{32}/i.test(serialized)) return stop("invalid input")
   const digest = sha(serialized)
-  const novelty = questions.some(q => q.instructions.startsWith("Live novelty:"))
+  const relationship = questions.some(q => q.instructions.startsWith("Is the human requesting the same core action"))
   if (!layer) {
     // The artifact and session detectors run concurrently within a prompt.
     // Require one exact ordered request digest per batch within its stage.
     const index = unused.findIndex(b => b.stage === phase && b.digest === digest)
     if (index < 0) return stop("unexpected request")
     const b = unused.splice(index, 1)[0]!
-    if (b.novelty !== novelty || !(b.tokens > 0) || b.requests !== plan.requests.length ||
+    if (b.relationship !== relationship || !(b.tokens > 0) || b.requests !== plan.requests.length ||
         b.scores.length !== questions.length || !b.scores.every(s => Number.isFinite(s) && s >= 0 && s <= 1))
       return stop("invalid scores")
     return b.scores
@@ -102,7 +103,7 @@ const ask: Ask = async (state, questions) => {
     const stats = (yield* api.stats).get("transfer")
     if (!stats?.inputTokens || stats.unmetered || stats.requests !== plan.requests.length ||
         scores.length !== questions.length || !scores.every(Result.isSuccess)) throw Error("Incomplete decision")
-    return {stage: phase, digest, novelty, scores: scores.map(s => s.success), requests: stats.requests, tokens: stats.inputTokens}
+    return {stage: phase, digest, relationship, scores: scores.map(s => s.success), requests: stats.requests, tokens: stats.inputTokens}
   }).pipe(Effect.provide(layer), Effect.timeout(4600))).catch(() => undefined)
   if (!batch) return stop("provider unavailable")
   remaining += size - batch.tokens
@@ -125,18 +126,18 @@ async function study() {
   const session = (i: number) => "investigation-" + i
   const key = (i: number) => hash("codex:" + session(i))
   const receipts = new Set<string>()
-  async function prompt(label: string, i: number, text: string, expect: boolean, novelty = false) {
+  async function prompt(label: string, i: number, text: string, expect: boolean, comparisons = 0) {
     stage = label
     const out = await p.run([process.execPath, "--no-env-file", scripts + "prompt.js", "codex"],
       {hook_event_name: "UserPromptSubmit", session_id: session(i), turn_id: label, prompt: text})
     const context: string = out ? JSON.parse(out).hookSpecificOutput?.additionalContext ?? "" : ""
     const token = context.match(/session ([a-f0-9]{16}) and source ([a-f0-9]{32})/)
     const offers = context.split("Session practices:").length - 1
-    const score = run.batches.find(b => b.stage === stage && b.novelty)?.scores[0]
+    const checked = run.batches.filter(b => b.stage === stage && b.relationship).length
     const valid = !!token && token[1] === key(i) && offers === 1
     const other = context.split("\n").filter(line => line && !line.startsWith("Session practices:")).length
-    note({offers, other, empty: !out, novelty: score ?? null}, (expect ? valid && !other : !out) &&
-      (!novelty || score !== undefined && (expect ? score >= .8 : score < .8)))
+    note({offers, other, empty: !out, checked}, (expect ? valid && !other : !out) &&
+      checked>=comparisons)
     if (!valid) return
     receipts.add(token[2]!)
     return {session: token[1]!, source: token[2]!}
@@ -160,7 +161,7 @@ async function study() {
     await rm(p.path(".lint-anything/session/ready.md"))
     await p.setup()
     for (const [i, text] of teaching.entries()) {
-      const receipt = await prompt("teach-" + i, i, text, true)
+      const receipt = await prompt("teach-" + i, i, text, true, i*methods.length)
       if (!receipt) continue
       const leads = await extract("extract-" + i, receipt, [...methods, foil], methods.map(m => m.id))
       for (const [j, m] of methods.entries()) {
@@ -187,10 +188,10 @@ async function study() {
     }
     const snapshot = () => Promise.all(methods.map(m => candidate(m.id).text().catch(() => "")))
     const before = await snapshot()
-    await prompt("repeat", 1, followups.repeat, false, true)
+    await prompt("repeat", 1, followups.repeat, false, 2)
     await prompt("greeting", 1, followups.greeting, false)
     await prompt("routine", 1, followups.routine, false)
-    const novel = await prompt("novel", 1, followups.novel, true, true)
+    const novel = await prompt("novel", 1, followups.novel, true, 1)
     if (novel) await extract("new-only", novel, [methods[0]!, timeline], [timeline.id])
     stage = "inactive"
     const unchanged = Bun.deepEquals(before, await snapshot())
@@ -203,7 +204,7 @@ async function study() {
 await save()
 try {
   await study()
-  if (failed || unused.length || sha(await archive.arrayBuffer()) !== archiveId) throw Error("Incomplete replay")
+  if (misses.length || failed || unused.length || sha(await archive.arrayBuffer()) !== archiveId) throw Error("Incomplete replay")
   if (live) run.finished = new Date().toISOString()
   else if (!Bun.deepEquals(run.observations, observations) || !Bun.deepEquals(run.misses, misses))
     throw Error("Changed observations")

@@ -1,3 +1,4 @@
+import { corroborates, proposalScope } from "./relationships.ts"
 import { Confirm, Refine, reviewLearning } from "./refinements.ts"
 // Agent-facing JSON helper. No selectors, tools or instructions recovered from
 // examples are ever run. Verification uses the same decision path as live hooks.
@@ -108,6 +109,9 @@ async function record(input: typeof Record.Type) {
   // available locally. Only the paraphrase survives in shared files.
   await withModel(async ask => {
     const practice = old?.principle ?? principle
+    if (old && lead.origin==="live" && (lead.reviewOnly?.includes(id) ||
+        !await corroborates({id,principle:practice,match:proposalScope(old)},lead.passage ?? lead,scope,ask)))
+      throw new Error("Review the changed or uncertain practice separately before adding support")
     await verifyTurnLimits(lead, practice, scope, ask)
     // Each corroborated annotation establishes one observation. Check the
     // proposed standing rule against all observations during promotion.

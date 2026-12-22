@@ -31,7 +31,10 @@ const novel = "For PRIVATE_caches state the measurement technique and include co
 const restricted = ["Report the timings this way just once.", "Show the method. Do not learn this.",
   "Read-only review. Include the run count."]
 const routine = ["hi", "Please correct a typo in the title.", "Why is the report missing?", "Add a timing column to the UI."]
-const teaching = [joint, copy, resumed, independent, mixed, reversal, standing, novel]
+const wider = "Describe the measurement procedure in production incident reports too."
+const refined = "Explain your measurement method and include the instrumentation used."
+const both = "Explain the measurement procedure in incident reports too. Report trial counts for this benchmark."
+const teaching = [wider, refined, both, joint, copy, resumed, independent, mixed, reversal, standing, novel]
 const broad = "Include all benchmarks in a public report."
 const known = "Summarize the benchmark using the usual timing method and trial counts."
 const corrected = "You missed the timing procedure again. Include it and report a confidence interval."
@@ -59,6 +62,16 @@ const server = Bun.serve({
       return new Response("Unavailable", {status: 400})
     }
     function decide(q: string) {
+      if (q.startsWith("Could known instruction")) {
+        const subject=data.known[Number(q.match(/instruction (\d+)/)?.[1])].principle
+        return [wider,refined,both,corrected].includes(human) && subject===method.principle
+      }
+      if (q.startsWith("Does the human change HOW")) return human===refined
+      if (q.startsWith("Is the human requesting the same core action")) return true
+      if (q.startsWith("Does the requested method apply")) return human===wider || human===both && data.principle===method.principle ||
+        human===method.principle+" Apply this when: "+count.when
+      if (q.startsWith("Within the requested situation")) return human===refined
+      if (q.startsWith("Apart from the listed practices")) return human===both || human===corrected
       if (q.startsWith("Session feedback:")) return [standing, reversal, corrected].includes(human)
       if (q.startsWith("Standing instruction:")) return human === standing
       if (q.startsWith("Policy revision:")) return human === reversal
@@ -244,6 +257,8 @@ try {
   // session repeats a long passage with a different project name.
   const stale = await extract(query(await seed(copy, "copy")))
   check(stale.leads.length === 2, "Expected independent source tokens before recording")
+  const early = await extract(query(await seed(wider, "early"),[method]))
+  check(early.leads.length===1,"Expected a lead before the proposal existed")
   const single = new Map<string, string>()
   for (const p of practices) {
     const input = record(batch.leads.find(l => l.group === p.id)!, "parser")
@@ -263,6 +278,20 @@ try {
     check((await review({action: "review", id: p.id}, true)).includes("Missing eligible feedback"),
       "One session reached replay")
   }
+  // A lead created before a competing record cannot bypass the fresh
+  // relationship check. Even an independent session cannot expand scope.
+  check((await review(record(early.leads[0]!, "early"),true)).includes("separately"),"Stale scope accepted")
+  for (const [text,label] of [[wider,"scope expansion"],[refined,"method refinement"]] as const) {
+    const result = await prompt(text,"first")
+    check(result.includes(label+" for pending proposal method") && !result.includes("and source"),"Missing targeted "+label)
+    check(!await prompt(text,"first"),"Repeated "+label)
+  }
+  const separate = await extract(query(await seed(both,"both")))
+  check(separate.review.includes("method") && separate.leads.length===1 && separate.leads[0]?.group==="count",
+    "Changed method overshadowed a distinct practice or received a vote")
+  const misplaced = await extract(query(await seed(independent, "wrong-scope"),[{...method,when:count.when}]))
+  check(!misplaced.leads.length && misplaced.review.includes("method"),"Different scope earned support")
+  check(await candidate("method").text()===single.get("method"),"Review modified support")
   const same = await extract(query(await seed(resumed, "first")))
   check(!same.leads.length, "Same session counted twice")
   check(!await prompt(joint, "first"), "Repeated request in session produced another invitation")

@@ -37,6 +37,11 @@ try {
   // Verify the actual migrated graph and package before replaying studies
   // whose recorded requests name the previous Markdown and its peers.
   const current = [
+    ["live-flow"],
+    ["relationships/baseline","offline"],
+    ["relationships/comparison","offline","clarify"],
+    ["relationships/comparison","offline","blind","clarify"],
+    ["relationships/comparison","offline","fresh","clarify"],
     ["regression/retirement"],
     ["regression/compare", base],
     ["regression/properties"],

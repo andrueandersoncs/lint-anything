@@ -51,4 +51,10 @@ For an authorized repeat, use a disposable checkout with the current ledger abse
 
 ## December 19 remeasurement
 
-The [current ledger](live-practice-transfer.current.json) uses the same frozen inputs, now including the indexed overlap requests. Gemini Decision 2 answered 38 requests using 19,191 input tokens. No expected stage was missed. The two practices became eligible after independent sessions, the unsupported cost estimate was rejected, and the subsequent greeting and spelling request stayed quiet. The installed offline replay matched all observations. The runner now reads this ledger. The revision ledger remains unchanged for use with commit `50b3ac5`. The proposals here are synthetic and remain inactive.
+The [December 19 ledger](live-practice-transfer.current.json) uses the same frozen inputs, now including the indexed overlap requests. Gemini Decision 2 answered 38 requests using 19,191 input tokens. No expected stage was missed. The two practices became eligible after independent sessions, the unsupported cost estimate was rejected, and the subsequent greeting and spelling request stayed quiet. The installed offline replay matched all observations. This ledger can be replayed at `9ab8827`. The revision ledger remains unchanged for use with commit `50b3ac5`. The proposals here are synthetic and remain inactive.
+
+## Comparing the method and scope
+
+The [relationship-aware replay](live-practice-transfer.relationships.json) uses the same two teaching sessions and follow-ups. Both proposed practices received two independent observations. The repeated request, greeting and routine edit stayed silent. Only the new timeline request received a new source. Both proposals stayed inactive. The runner now requires individual comparisons for the second session, repeat and new practice. It also checks the actual hook response, issued sources and stored support.
+
+The first implementation mistook the other instruction in a compound request for an extra step and missed the second teaching session. Checking which method the step belongs to restored all 14 expected stages. Gemini Decision 2 used 58 requests and 26,918 input tokens, up from 38 and 19,191. This includes extraction and recording. The result establishes behavior on this fixture and does not measure overall accuracy.

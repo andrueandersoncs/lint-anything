@@ -6,6 +6,8 @@ Use this workflow for feedback about observable actions, ordering, responses or 
 
 A **Session practices** hook is a private invitation to review the current request, including methods embedded in a task. Finish the work first. In the same turn, identify every distinct observable method the human actually requested. Keep the human's limits. Exclude features of the product, vague quality goals, quoted text, temporary instructions and private reasoning. Withdrawn, read-only or restricted requests need no learning work. Never inspect history for this step.
 
+A request to review a **scope expansion** or **method refinement** names the existing rule or proposal. Compare the new situation or procedure with its current conditions. Preserve prior examples and test the difference separately. A review alone has no extraction source and adds no evidence. If the same message includes an extraction source for another practice, keep the requested change out of that practice's support.
+
 Check existing rules and candidates. Use the exact ID and principle of a pending practice, even when the human disputes it. Do not rename a closed or active rule. State the narrow situation that calls for each practice in `when`. A performance comparison might require both an independent review and a description of the measurement method. A quick question about a metric needs neither.
 
 From the Git root, submit up to eight separate paraphrases together to the installed helper. Use the current hook's private session and source. Keep them out of shared files and reports.

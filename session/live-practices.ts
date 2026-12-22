@@ -1,3 +1,4 @@
+import { corroborates } from "./relationships.ts"
 // The hook hands off one screened human request. This review never opens
 // exports, looks up other conversations or treats the agent's prose as proof.
 import { Schema } from "effect"
@@ -108,7 +109,7 @@ export async function extract({ session, source, principles }: typeof Extract.Ty
     for (const item of principles) {
       const { id, principle, when } = item
       const current = choices.find(s => s.id === id)
-      if (rules.some(r => r.id === id) || current && (current.closed || current.principle !== principle)) {
+      if (seed.reviewOnly?.includes(id) || rules.some(r => r.id === id) || current && (current.closed || current.principle !== principle)) {
         review.add(id)
         continue
       }
@@ -124,6 +125,10 @@ export async function extract({ session, source, principles }: typeof Extract.Ty
         review.add(id)
         continue
       }
+      if (current && !await corroborates(current,passage,when,ask)) {
+        review.add(id)
+        continue
+      }
       const recorded = recordedPassages(id)
       if (passageKeys(passage.text).some(k => recorded.has(k))) { review.add(id); continue }
       const related = await overlaps(principle, [...choices.filter(s => s.id !== id), ...accepted], ask, when)
@@ -136,7 +141,7 @@ export async function extract({ session, source, principles }: typeof Extract.Ty
     }
     // A new name, omitted disputed clause or paraphrased reversal cannot
     // turn contrary feedback into a second vote. Check the old wording.
-    const revisit = choices.filter(s => review.has(s.id) && !s.active && !s.closed &&
+    const revisit = choices.filter(s => review.has(s.id) && !seed.reviewOnly?.includes(s.id) && !s.active && !s.closed &&
       !principles.some(p => p.id === s.id && p.principle === s.principle))
     for (const [id, relation] of await assessPrinciples(events, revisit, ask)) {
       if (relation === "conflict") conflicts.push(id)

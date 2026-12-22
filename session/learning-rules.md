@@ -185,6 +185,8 @@ A routing result can request a review. It cannot write a rule or grant consent.
 - id: practice-review
   parents: [keep]
   when: {any: [single, unconfirmed-turn-limit]}
+- id: clarify-actor
+  when: {all: [single, no-keep, mixed-check, multiple, no-revision, maybe-developer, unconfirmed-software]}
 - id: component-review
   parents: [practice-review]
   when: {all: [possible-practice, unconfirmed-restriction, no-revision, {any: [{all: [mixed, no-turn-limit]}, {all: [single, possible-standing]}]}]}
@@ -784,4 +786,114 @@ A routing result can request a review. It cannot write a rule or grant consent.
   no: "The actions are clearly distinct and maintaining one rule cannot address the other."
 - id: distinct
   when: {all: [independent, no-related]}
+```
+
+## practice-relationship
+
+```yaml
+- id: method
+  match: "Is the human requesting the same core action as the known practice, ignoring differences in when it applies?"
+  "yes": "They request this method, even as part of another task or for another situation."
+  "no": "Unrelated request, subject only in common, or not asking for the method."
+- id: expands
+  match: Does the requested method apply to a new kind of work outside the stated scope?
+  "yes": They extend this practice to a different or broader situation.
+  "no": "Same situation, an instance already included, or no such method requested."
+- id: changes
+  match: "Within the requested situation, would the known method itself be insufficient because a specific procedural step is changed or added?"
+  "yes": "The method itself is modified, e.g. requiring an extra step or a different procedure."
+  "no": "Same action, possibly with different wording, objects or applicability, or another unrelated task."
+- id: withdrawn
+  match: "Is the practice withdrawn, one-time only, or learning forbidden?"
+  "yes": "The human retracts it, makes a temporary exception or restricts learning."
+  no: No such restriction.
+- id: eligible
+  when: {all: [method, no-withdrawn]}
+- id: refinement
+  parents: [eligible]
+  when: changes
+- id: expansion
+  parents: [eligible]
+  when: {all: [expands, unconfirmed-changes]}
+- id: equivalent
+  parents: [eligible]
+  when: {all: [no-changes, no-expands]}
+- id: duplicate
+  parents: [equivalent]
+  when: active
+- id: corroboration
+  parents: [equivalent]
+  when: pending
+- id: separate
+  when: {all: [no-method, no-withdrawn]}
+```
+
+## practice-clarify
+
+```yaml
+- id: method
+  match: "Does the human request the core action described in the principle, even as one part of a larger request?"
+  "yes": "The request contains that activity, including when it adds further requirements."
+  "no": "Only an unrelated action, shared subject alone or no request."
+- id: expands
+  match: Is there clear positive evidence that the user wants this action in an additional category of situations?
+  "yes": The user identifies a different domain or trigger where the action is to be used.
+  "no": "Just a rephrasing, concrete instance, or equivalent terms for the same situation."
+- id: changes
+  match: Does the human explicitly add a procedural requirement to the known action?
+  "yes": Following the principle as written would miss a specific requested step.
+  "no": The procedure is unchanged.
+- id: withdrawn
+  match: "Does the human explicitly limit this to a single exception, retract it, or prohibit saving feedback?"
+  "yes": "A waiver, reversal, express one-off restriction or direction against learning."
+  "no": "Ordinary task context, including an upcoming task, without an explicit restriction."
+```
+
+## practice-remainder
+
+```yaml
+- id: distinct
+  match: "Apart from the listed practices and any changes to their scope or procedure, does the human specify another independent way the assistant should work?"
+  yes: "A separate requested working method remains after removing those practices."
+  no: "Only the task, product behavior, known methods or changes to them remain."
+```
+
+## practice-attribution
+
+```yaml
+- id: inside
+  match: "Does the human change HOW to carry out this particular method, independently of the other practices?"
+  yes: "They modify the procedure itself or add a step inside it."
+  no: "They request a task using this method, specify the desired result, or separately assign another activity. Another practice's requirements do not modify this procedure."
+- id: expands
+  match: "Is there clear positive evidence that the user wants this action in an additional category of situations?"
+  yes: "The user identifies a different domain or trigger where the action is to be used."
+  no: "Just a rephrasing, concrete instance, or equivalent terms for the same situation."
+- id: other
+  match: "Is there an independent reporting or work requirement outside this practice?"
+  yes: "A separate obligation which would remain useful without this practice."
+  no: "No other requirement, or merely modifying this procedure."
+- id: separate
+  when: {all: [no-inside, other]}
+- id: expansion
+  parents: [separate]
+  when: expands
+- id: equivalent
+  parents: [separate]
+  when: no-expands
+```
+
+## practice-actor
+
+```yaml
+- id: assigned
+  match: "Does the user instruct the assistant to perform or arrange this specific practice, even if the request also discusses a product?"
+  yes: "The assistant must take this action or arrange for someone to help it do so."
+  no: "Only a task outcome, a question, quoted material or an action of the software or someone else."
+- id: restricted
+  match: "Does the request limit or prohibit learning about this practice?"
+  yes: "A waiver, cancellation, read-only request, one-off instruction or any restriction on learning."
+  no: "No such restriction."
+- id: review
+  when: {all: [assigned, no-restricted]}
 ```

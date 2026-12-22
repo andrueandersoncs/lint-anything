@@ -32,7 +32,7 @@ console.table(rows.map(r=>({id:r.id,eligible:r.eligible,before:r.before.invited,
   priorTokens:r.before.tokens,currentTokens:r.after.tokens})))
 const prior=rows.reduce((sum,r)=>sum+r.before.tokens,0)
 const current=rows.reduce((sum,r)=>sum+r.after.tokens,0)
-if(prior!==50427 || current!==51665) throw Error("Changed mixed discovery input cost "+JSON.stringify({prior,current}))
+if(prior!==50427 || current!==53146) throw Error("Changed mixed discovery input cost "+JSON.stringify({prior,current}))
 console.log("Discovery input tokens",{prior,current})
 if (missed.length) throw Error("Unexpected component delivery "+missed.map(r=>r.id))
 

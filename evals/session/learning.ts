@@ -43,6 +43,7 @@ const server = Bun.serve({
       await Bun.sleep(50)
     }
     function response(q: string, yes: string) {
+      if (q.startsWith("Is the human requesting the same core action")) return true
       if (q.startsWith("Support:")) return /"human":"(?:Always|No,|Again)/.test(state)
       if (q.startsWith("Conflict:")) return state.includes('"human":"Allow drafts')
       if (q.startsWith("Task scope:")) return true

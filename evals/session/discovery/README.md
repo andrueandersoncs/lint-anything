@@ -8,7 +8,7 @@ A turn-wide veto closes both branches before the hook reads project feedback for
 
 ## Paired results
 
-**Cost and recognition together.** With the project's refinements, the hook averaged 7.15 → 6.73 provider requests per prompt. Estimated input cost per 1,000 prompts fell from $0.3674 to $0.3327 at the study's assumed $0.10 per million input tokens. Both builds invited learning on 649 of 654 eligible prompts. The replay measures invitations. Establishing that an agent turned each invitation into a verified, useful rule requires a separate evaluation.
+**Cost and recognition together.** With the project's refinements, the hook averaged 7.15 → 7.22 provider requests per prompt. Estimated input cost per 1,000 prompts fell from $0.3674 to $0.3451 at the study's assumed $0.10 per million input tokens. Both builds invited learning on 649 of 654 eligible prompts. The replay measures invitations. Establishing that an agent turned each invitation into a verified, useful rule requires a separate evaluation.
 
 The [local runner](../regression/local.ts) reports requests, yes/no checks, tokens, estimated input cost and learning outcomes side by side. The 95th percentile uses the nearest rank. The comparison checks every paired prompt for new or repeated model inputs, additional requests, checks or input tokens and changed outcomes. A cheaper aggregate cannot offset a regression on an individual prompt. These checks protect a fixed replay. A research experiment can separately test whether extra work improves outcomes enough to justify its cost.
 
@@ -22,11 +22,11 @@ The [larger comparison](regression.ts) uses recorded model answers on matched pr
 
 | Configuration | Prompts | Practice invitations on eligible prompts, both builds | Unwanted practice / file offers, both builds | Model requests before → after | Input tokens before → after |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Package defaults | 836 | 364 / 366 | 1 / 0 | 5,354 → 4,995 | 2,902,055 → 2,600,326 |
-| Earlier combined refinement | 1,268 | 575 / 582 | 0 / 1 | 9,013 → 8,483 | 4,645,591 → 4,197,689 |
-| Project refinements | 1,412 | 649 / 654 | 1 / 1 | 10,090 → 9,509 | 5,187,039 → 4,697,478 |
+| Package defaults | 836 | 364 / 366 | 1 / 0 | 5,354 → 5,377 | 2,902,055 → 2,695,112 |
+| Earlier combined refinement | 1,268 | 575 / 582 | 0 / 1 | 9,013 → 9,087 | 4,645,591 → 4,350,777 |
+| Project refinements | 1,412 | 649 / 654 | 1 / 1 | 10,090 → 10,196 | 5,187,039 → 4,872,167 |
 
-No prompt gained or lost an invitation, changed the character count of guidance, skipped the permission check or introduced a new model input on these panels. The reduced totals reflect pruned file work. Historical studies still reproduce the exact pre-change request ledgers. The new regression runs the current package against that revision and reports changed cases by ID.
+No prompt gained or lost an invitation or skipped a permission check. The table compares the independent detectors at `ffff6b1` to the current hook. The new relationship checks cost more than the immediately preceding implementation. On the project panel, the previous replay at `9ab8827` used 9,509 requests and 4,697,478 input tokens. Checking for related instructions added 687 requests and 174,689 input tokens, about $0.0124 per thousand prompts at the study rate. [Per-case differences](component-cost.json) pin the new inputs and costs. These fixtures test first prompts with an unrelated active rule. The [two-session comparison](../live-practice-transfer.md) measures the additional work when related practices actually exist.
 
 With the project refinements, five misses remain. Three stopped at novelty checks and two at endorsement checks. The model accepted a withdrawn reporting preference on `validation-0-8`. It offered both paths on `precision-5-3`, which asks for a conversion factor in a code comment. The original protocol counts the file offer as unwanted even though a file check is plausible. The new mixed-lesson cases explicitly test when both invitations are justified.
 

@@ -21,7 +21,10 @@ const archived=await reference(beforeDiscovery)
 // The current hook also asks "Same session convention?" for the ready rule.
 // Pin that exact request separately from the six in the historical comparison.
 const convention="07e3f790811933af"
-async function run(version:"archived"|"current", delay?:string) {
+// The historical package still uses the session deadline, but predates
+// the extra question. Choose the expected protocol before seeing any score.
+const installed = Bun.argv[2] === "historical" ? "historical" : "current"
+async function run(version:"archived"|"historical"|"current", delay?:string) {
   const batches=new Map<string,number>()
   let failure:unknown
   const p=await project("codex",undefined,async(state,questions)=>{
@@ -71,5 +74,5 @@ const total=[...baseline.values()].reduce((n,k)=>n+k,0)
 const candidates=[...baseline].filter(([,n])=>total-n===original.after.tokens)
 console.log("Batches consistent with missing usage",candidates)
 if(candidates.length!==1) throw Error("No unique single-batch explanation")
-for(const batches of [await run("archived",candidates[0]![0]),await run("current"),await run("current",candidates[0]![0])])
+for(const batches of [await run("archived",candidates[0]![0]),await run(installed),await run(installed,candidates[0]![0])])
   for(const [key,n] of baseline) if(batches.get(key)!==n) throw Error("Changed original batch "+key)

@@ -85,7 +85,18 @@ try {
   await Bun.$`git archive c340dbbfc60785e1ea3cf8748dd4be725838bf8e session/learning-rules.md | tar -xf - -C ${root}`
   await run("run", "build")
   await run("pm", "pack", "--ignore-scripts", "--quiet")
+  const desktop = "authoring-tree/passages/mixed/detector/recovery/desktop"
+  const deadline = "authoring-tree/passages/mixed/deadline"
+  const installed = [
+    ["authoring-tree/evaluation/installed"],
+    ["authoring-tree/passages/installed"],
+    [desktop,"offline","narrow"],
+    [desktop,"offline","precision"],
+    [desktop],
+    ["authoring-tree/skill-use/installed"],
+  ]
   const checks = [
+    [deadline], ...installed,
     ["disputes/run"],
     ["disputes/loop"],
     ["disputes/reminders"],
@@ -223,18 +234,9 @@ try {
   const reports = ["discovery/regression","discovery/timing","regression/cache"]
   for (const file of reports) await run("evals/session/" + file + ".ts")
 
-  // These recordings predate the check for an existing practice. Rebuild
-  // only here so the extra question is still exercised by newer suites.
-  const desktop = "authoring-tree/passages/mixed/detector/recovery/desktop"
-  const early = [
-    ["authoring-tree/passages/mixed/deadline"],
-    ["authoring-tree/evaluation/installed"],
-    ["authoring-tree/passages/installed"],
-    [desktop,"offline","narrow"],
-    [desktop,"offline","precision"],
-    [desktop],
-    ["authoring-tree/skill-use/installed"],
-  ]
+  // Rebuild only in the disposable copy. The same installed studies must
+  // also reproduce the original requests without the convention check.
+  const early = [[deadline,"historical"], ...installed]
   console.log("Replaying installed hooks with the original learning logic from", original)
   await Bun.$`git archive ${original} session/learning.ts session/learning-rules.md | tar -xf - -C ${root}`
   await run("run", "build")

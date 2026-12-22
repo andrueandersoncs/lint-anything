@@ -12,7 +12,7 @@ The [local runner](local.ts) builds a disposable copy of the working tree, check
 
 The runner ends with a [paired discovery comparison](../discovery/README.md#paired-results), recorded hook timings and the [cache comparison](#cache-effectiveness). Inspect the project rows together. A reduction in requests can hide larger inputs, slower responses or lost learning opportunities. The discovery comparison uses its own fixed reference, independent of the revision selected for the engine comparison.
 
-The runner exercises the current learning questions with synthetic events through the installed hooks. For historical panels it rebuilds with the original learning questions from `c340dbb`. Seven checks predate the question about whether feedback repeats an existing practice. The deadline test, three installed tests covering evaluation, passages and skill use, and three desktop command replays use the learning logic and questions from `4b24c05` in the disposable checkout. All replays require the original requests to match the recorded answers.
+The runner exercises the current learning questions with synthetic events through the installed hooks. For historical panels it rebuilds with the original learning questions from `c340dbb`. Seven installed checks run twice. The deadline test, the evaluation, passages and skill use tests and three desktop command replays exercise the newer convention check and then replay the learning logic and questions from `4b24c05` in the disposable checkout. The deadline study requires seven requests with the convention check and six without it. All replays require the original requests to match the recorded answers.
 
 ## Cache effectiveness
 

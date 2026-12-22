@@ -1,7 +1,7 @@
 // Same native transport as ../hooks/native.ts. Keep this
 // installation between independent clients. No candidate files are supplied.
 import assert from "node:assert/strict"
-import { appendFileSync, writeFileSync } from "node:fs"
+import { appendFileSync, readdirSync, writeFileSync } from "node:fs"
 import { codexTrust } from "../../codex-fixture.ts"
 import { project, pkg } from "../../hosts-project.ts"
 import { model, url } from "../../incremental-plan.ts"
@@ -9,7 +9,7 @@ import { withModel } from "../../../../session/model.ts"
 import { hash, serialize } from "../../../../session/rules.ts"
 import type { TraceEvent } from "../../../../timeline/trace-types.ts"
 import { digest } from "../client.ts"
-import { classify, files, fingerprint, routers, schedule } from "./plan.ts"
+import { classify, files, installation, schedule } from "./plan.ts"
 
 type Project = Awaited<ReturnType<typeof project>>
 const trace = (p:Project, code:string) => p.run([process.execPath,"--no-env-file","-e",
@@ -27,6 +27,7 @@ function observe(e:TraceEvent) {
   return {
     kind:e.kind,
     eligibility:Array.isArray(query?.nodes) ? query.nodes.map(n=>[n.id,n.score]) : undefined,
+    rules:e.rules?.length,
     path:e.graph?.filter(n=>n.applicable && n.id.startsWith("exp-")).map(n=>n.id),
     node:tip?.node, arm:tip?.arm, outcome:tip?.outcome, stage:tip?.stage,
     emitted:onWire ? digest(guidance) : undefined, advice, sent:e.sent
@@ -84,9 +85,10 @@ async function student(p:Project, bin:string, trust:string[], task:typeof schedu
 }
 export type Row = Awaited<ReturnType<typeof student>> & {batches:number; errors:number}
 
-async function run(output:string) {
+async function run(output:string,stock:boolean) {
   assert(process.env.LINT_ANYTHING_MODEL===model && process.env.LINT_ANYTHING_ENDPOINT===url &&
     process.env.LINT_ANYTHING_API_KEY && !process.env.LINT_ANYTHING_SECONDARY_MODEL)
+  const {rules,fingerprint} = installation(stock)
   writeFileSync(output,JSON.stringify({fingerprint,model})+"\n",{flag:"wx"})
   let batches=0, errors=0
   const p=await project("codex",undefined,async (state,questions)=>{
@@ -103,7 +105,19 @@ async function run(output:string) {
   try {
     await Bun.file(p.path(".lint-anything/session/ready.md")).delete()
     await p.install()
-    for (const r of routers) await Bun.write(p.path(".lint-anything/session/"+r.id+".md"),serialize(r))
+    for (const r of rules) await Bun.write(p.path(".lint-anything/session/"+r.id+".md"),serialize(r))
+    // Check the exact installed files in the stock run. No experiment
+    // router, saved candidate or manually edited starter can help here.
+    if (stock) {
+      const dir=".lint-anything/session"
+      const names=readdirSync(p.path(pkg+"/"+dir)).sort()
+      assert(names.length && names.every(n=>!n.startsWith("exp-")))
+      assert.deepEqual(readdirSync(p.path(dir)).sort(),names)
+      for (const name of names) {
+        const path=dir+"/"+name
+        assert.equal(await Bun.file(p.path(path)).text(),await Bun.file(p.path(pkg+"/"+path)).text())
+      }
+    }
     for (const [name,body] of Object.entries(files)) await Bun.write(p.path(name),body)
     const bin=Bun.which("codex")!
     const trust=await codexTrust(bin,p.cwd,p.home+"/inspect")
@@ -121,6 +135,9 @@ async function run(output:string) {
 }
 
 if (import.meta.main) {
-  assert(Bun.argv[2]==="--live" && Bun.argv[3],"Pass --live and an unused output path.")
-  await run(Bun.argv[3])
+  const stock=Bun.argv[3]==="--stock"
+  const output=Bun.argv[stock ? 4 : 3]
+  assert(Bun.argv[2]==="--live" && output && Bun.argv.length===(stock ? 5 : 4),
+    "Pass --live [--stock] and an unused output path.")
+  await run(output,stock)
 }

@@ -46,7 +46,10 @@ export const schedule: Task[] = [
   },
   ...tests.slice(7)
 ]
-export const fingerprint = digest([schedule,files,routers.map(serialize)])
+export function installation(stock:boolean) {
+  const rules = stock ? [] : routers
+  return {rules, fingerprint:digest([schedule,files,rules.map(serialize)])}
+}
 
 // Execute only the fixed, synthetic fixture with literal arguments from
 // the plan. The recorded command from the coding model never runs here.
@@ -76,5 +79,6 @@ if (import.meta.main) {
     assert(good.code===0 && good.output.endsWith(task.answer))
     if (task.wrong) assert.equal(expected(task,"path").code,2)
   }
-  console.log(fingerprint,schedule.length,"tasks",routers.length,"routers")
+  const {rules,fingerprint} = installation(Bun.argv.includes("--stock"))
+  console.log(fingerprint,schedule.length,"tasks",rules.length,"extra routers")
 }

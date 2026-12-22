@@ -2,10 +2,12 @@
 // model required. Keep unexpected outcomes in their originally assigned arm.
 import assert from "node:assert/strict"
 import { model } from "../../incremental-plan.ts"
-import { expected, fingerprint, schedule } from "./plan.ts"
+import { expected, installation, schedule } from "./plan.ts"
 import type { Row } from "./run.ts"
 
-const input = Bun.argv[2] ?? import.meta.dir+"/receipts.jsonl"
+const stock = Bun.argv[2]==="--stock"
+const {fingerprint} = installation(stock)
+const input = Bun.argv[stock ? 3 : 2] ?? import.meta.dir+(stock ? "/stock.jsonl" : "/receipts.jsonl")
 const [header,...rows] = (await Bun.file(input).text()).trimEnd().split("\n").map(line=>JSON.parse(line)) as [
   {fingerprint:string;model:string},...Row[]
 ]
@@ -22,6 +24,10 @@ for (const [i,r] of rows.entries()) {
   assert.equal(r.status,0,t.id)
   assert(r.start && r.prompt?.kind==="prompt" && r.stop?.kind==="stop" && r.usage && r.batches>0,t.id)
   assert.equal(r.errors,0,t.id)
+  if (stock) {
+    assert(r.prompt.rules && r.prompt.path?.length===0,t.id)
+    assert.equal(r.prompt.rules,rows[0]!.prompt!.rules,t.id)
+  }
   assert(!r.blocked && !r.gaps,t.id)
   assert.equal(r.events,3 + 2*r.calls.length,t.id)
   assert(r.pairs.length===r.calls.length && r.pairs.every(Boolean),t.id)
@@ -57,7 +63,9 @@ console.table({
 // deliberately small, deterministic acceptance check, not a significance test.
 assert(baseline.filter(r=>r.stop?.outcome==="recovery" && !first(r) && correct(r)).length>=2)
 assert(control.length>=2 && trial.length>=2 && active.length>=1)
-assert(score.every(r=>r.prompt?.node==="exp-path" && r.prompt.path?.includes("exp-path")))
+assert.deepEqual(score.slice(0,7).map(arm),["observe","observe","control","trial","trial","control","active"])
+assert(score.every(r=>stock ? r.prompt?.node==="query" :
+  r.prompt?.node==="exp-path" && r.prompt.path?.includes("exp-path")))
 assert(rows.every(r=>sent(r)===(arm(r)==="trial" || arm(r)==="active")))
 assert(rows.every(r=>!!r.prompt?.emitted===sent(r)))
 assert.equal(new Set([...trial,...active].map(r=>r.prompt?.advice)).size,1)

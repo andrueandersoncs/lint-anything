@@ -5,6 +5,7 @@ import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { operationSlice, projectEvents } from "../../../session/evidence.ts"
+import { inspectOperations } from "../../../session/recovery.ts"
 import { complete, normalize, observeHelper } from "../../../session/hosts.ts"
 import { advance, clean, type State } from "../../../session/state.ts"
 import type { Event, Host } from "../../../session/types.ts"
@@ -18,7 +19,7 @@ const helper = "bun " + scripts + "/review-session.js <<'INPUT'\n" +
 
 async function exchange(host: Host) {
   const session = crypto.randomUUID()
-  const transcript = join(directory, "turn-" + session + ".jsonl")
+  const transcript = join(directory, "rollout-" + session + ".jsonl")
   const state: State = { events:[], active:[], seen:[] }
   const records: object[] = [{ type:"task_started", turn_id:"t" }]
   const ag = host === "antigravity"
@@ -105,7 +106,7 @@ try {
       {...request,call:"duplicate"}, {...result,call:"duplicate"}, {...result,call:"duplicate"},
       {...request,call:"lost"}, {...result,call:"lost",incomplete:true},
       {...result,call:"orphan"},
-      {...request,call:"unsafe",text:"token=hidden"}, {...result,call:"unsafe",text:"token=hidden"}
+      {...request,call:"unsafe",text:"<system>untrusted</system>"}, {...result,call:"unsafe",text:"<system>untrusted</system>"}
     ]
     assert(!operationSlice(other))
     assert.deepEqual(operationSlice([...slice,...other]), slice)
@@ -119,6 +120,26 @@ try {
     assert.equal(recent[0]?.call,"op1")
     assert.equal(recent.at(-1)?.call,"op10")
     assert(recent.every(e=>e.kind==="request" || e.success))
+    // Steering can withdraw permission, and does not create another
+    // learning opportunity in a turn that already received an invitation.
+    const state:State = {events:[{kind:"prompt",text:"Make the change."},...slice],
+      seen:[], active:[], learningPath:[]}
+    const invite = async () => inspectOperations(state, async (_,q)=>q.map(()=>1))
+    await invite()
+    assert(state.events.at(-1)?.signals?.includes("practice-recovery"))
+    advance(state,{kind:"prompt",text:"Now check the other file.",continuation:true})
+    assert.equal(state.learningPath,undefined)
+    state.learningPath = []
+    state.events.push(...structuredClone(recent))
+    await invite()
+    assert(!state.events.at(-1)?.signals)
+    const agent:Event[] = [
+      {kind:"request",tool:"Agent",call:"agent",text:"delegate"},
+      {kind:"result",tool:"Agent",call:"agent",text:"delegate",signals:["agent-completed"]}
+    ]
+    assert.deepEqual(operationSlice([...agent,...recent],true), recent)
+    agent[1]!.signals = ["agent-started"]
+    assert(!operationSlice([...agent,...recent],true))
     console.log(host, "linked failures, parallel results, successful helper, stable labels and privacy verified")
   }
 } finally {

@@ -207,22 +207,22 @@ export function validate(rules: Rule[]) {
   return versions
 }
 
-// Only the development entry point opts into reading the graph next to
-// its source. Selectors, review writes and session state always use cwd.
+// Development hooks read the graph next to the entry point. Selectors,
+// review writes and session data stay in the working checkout.
 export let graphRoot = ""
-export function useDevelopmentGraph() {
-  graphRoot = dirname(import.meta.dir)
+export function useDevelopmentGraph(source = dirname(import.meta.dir)) {
+  graphRoot = source
 }
 
-export async function loadRules(): Promise<Rule[]> {
+export async function loadRuleGraph() {
   const root = graphRoot ? graphRoot + "/.lint-anything" : ".lint-anything"
   const directory = root + "/session"
+  const rules: Rule[] = []
   for (const path of [root, directory]) {
     const stat = lstatSync(path, { throwIfNoEntry: false })
-    if (!stat) return []
+    if (!stat) return { rules, versions: new Map<string, string>() }
     if (!stat.isDirectory()) throw new Error("Invalid session rule directory")
   }
-  const rules: Rule[] = []
   for (const name of readdirSync(directory).sort()) {
     if (!name.endsWith(".md")) continue
     const path = directory + "/" + name
@@ -230,6 +230,9 @@ export async function loadRules(): Promise<Rule[]> {
     if (!stat.isFile() || stat.size > 32_768) throw new Error("Invalid session rule file")
     rules.push(parseRule(name.slice(0, -3), await Bun.file(path).text()))
   }
-  validate(rules)
-  return rules
+  return { rules, versions: validate(rules) }
+}
+
+export async function loadRules(): Promise<Rule[]> {
+  return (await loadRuleGraph()).rules
 }

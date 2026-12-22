@@ -9,6 +9,9 @@ import { revise } from "../../../session/restructure.ts"
 import { conditionPath, hash, loadRules, parseRule } from "../../../session/rules.ts"
 import { recorded, live } from "../authoring-tree/decision.ts"
 import { model, url } from "../incremental-plan.ts"
+import { recordedContext } from "../recorded-context.ts"
+
+if (!live) await recordedContext("experience/draft")
 
 if (live && !process.env.GEMINI_API_KEY) process.env.GEMINI_API_KEY = process.env.LINT_ANYTHING_API_KEY
 const provider = await recorded("../experience/draft-scores")

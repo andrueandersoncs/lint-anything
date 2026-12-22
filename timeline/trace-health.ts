@@ -1,13 +1,23 @@
 import { lstatSync, readFileSync } from "node:fs"
-import { dirname } from "node:path"
+import { dirname, join } from "node:path"
 
-import { configs, developmentRun, registrations, run, scripts } from "./hook-settings.ts"
+import { configs, developmentRun, previousRun, registrations, run, scripts } from "./hook-settings.ts"
 import type { ModelTrace } from "../src/model-trace.ts"
 import type { TraceSummary } from "./trace-types.ts"
 
 // Never evaluate project commands or return settings contents to the viewer.
 // Only report registrations whose command matches setup or a development entry point exactly.
 export function installedHooks() {
+  let primary: string | null | undefined
+  function primaryRoot() {
+    if (primary === undefined) {
+      const result = Bun.spawnSync(["git","rev-parse","--path-format=absolute","--git-common-dir"],
+        {stdout:"pipe",stderr:"ignore"})
+      const common = result.stdout.toString().trimEnd()
+      primary = result.exitCode === 0 && common.endsWith("/.git") ? dirname(common) : null
+    }
+    return primary
+  }
   return Object.entries(configs).map(([host, path]) => {
     let events: Record<string, unknown> = {}
     let unreadable = false
@@ -29,13 +39,16 @@ export function installedHooks() {
         host === "antigravity" && !name.endsWith("ToolUse") ? [g] : Array.isArray(g?.hooks) ? g.hooks : []) : []
       const has = (command: string) => handlers.some(h => h?.type === "command" && h.command === command)
       const development = has(developmentRun(host, script))
-      const configured = development || has(run(host, script))
+      const portable = development || has(run(host, script))
+      const configured = portable || has(previousRun(host,script))
       let available = false
       if (configured) try {
         const files = development
           ? ["dev/hook.ts", "dev/model.ts", "dev/helper.ts", script === "stop" ? "learning/check.ts" : script === "tool" ? "session/tool.ts" : "learning/prompt.ts"]
           : (script === "stop" ? ["stop", "check"] : [script]).map(s => `${scripts}/${s}.js`)
-        available = files.every(file => lstatSync(file, {throwIfNoEntry: false})?.isFile())
+        const entry = files[0]!
+        const root = portable && !lstatSync(entry,{throwIfNoEntry:false}) ? primaryRoot() : ""
+        available = root !== null && files.every(file => lstatSync(join(root,file), {throwIfNoEntry: false})?.isFile())
       } catch { /* A broken installation cannot establish availability. */ }
       return { name, configured, available, ...(development && { development }) }
     })

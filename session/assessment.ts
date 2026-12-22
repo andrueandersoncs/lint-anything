@@ -6,7 +6,7 @@ import { selectGuidance, undisclosed } from "./guidance.ts"
 import { canGuide } from "./hosts.ts"
 import type { Ask } from "./model.ts"
 import { hash, validate } from "./rules.ts"
-import type { Delivery, State } from "./state.ts"
+import { endCases, type Delivery, type State } from "./state.ts"
 import type { Hook, Reply, Rule } from "./types.ts"
 
 export const repeated = "This proposal is still denied. Respect the user's scope and host permissions. Do not retry it."
@@ -60,7 +60,7 @@ async function evaluateDelivery(hook: Hook, delivery: Delivery, rules: Rule[], a
   const active = new Map<string, State["active"]>()
   // Each new human turn starts a distinct contextual obligation. Retaining
   // a fact does not carry over the last disclosure or correction credit.
-  const local = new Set(stage === "prompt" ? rules.filter(r=>r.context).map(r=>r.id) : [])
+  const local = new Set(stage === "prompt" && !event.continuation ? rules.filter(r=>r.context).map(r=>r.id) : [])
   for (const entry of state.active) {
     if (entry.version !== versions.get(entry.id) || local.has(entry.id)) continue
     if (!active.has(entry.id)) active.set(entry.id, [])
@@ -97,8 +97,9 @@ async function evaluateDelivery(hook: Hook, delivery: Delivery, rules: Rule[], a
   const priorities = new Map<string,number>()
   const blocked = new Set<string>()
   const missingChecks = new Set<string>()
+  const evaluated = new Set<string>()
   const context: NonNullable<Options["context"]> = { model, previous:state.context, live:delivery.live }
-  const options = { context, missingChecks, interventions, recovery, followUp: hook.followUp, blocked, incremental, thresholds,
+  const options = { context, missingChecks, evaluated, interventions, recovery, followUp: hook.followUp, blocked, incremental, thresholds,
     graph, priorities, select: review ? undefined : select }
   // Isolate the verdict axis using the author's applicability labels.
   // The subsequent combined review must pass with actual matching enabled.
@@ -153,7 +154,7 @@ async function evaluateDelivery(hook: Hook, delivery: Delivery, rules: Rule[], a
         op.intervention.index === previousStop) : undefined) ?? group.at(-1)
     // A new requested response is a new opportunity, even when the same
     // writing convention remains in context throughout a conversation.
-    if (stage === "prompt" && opportunity && !opportunity.target &&
+    if (stage === "prompt" && !event.continuation && opportunity && !opportunity.target &&
         (opportunity.settled || opportunity.intervention?.stage === "stop")) opportunity = undefined
     // A final-response violation needs its own follow-up. It cannot resolve
     // or replace a denied proposal for a particular object.
@@ -198,9 +199,17 @@ async function evaluateDelivery(hook: Hook, delivery: Delivery, rules: Rule[], a
     }
     observations.push({
       rule: rule.id, version: v, session, opportunity: opportunity.key, event: id, stage,
+      evaluated: evaluated.has(rule.id),
       evidence: event, verdict: decision.verdict, missing: missingChecks.has(rule.id), disclosed, intervened, resolves: !!decision.resolves
     })
   }
+  // Account for every previously active case, including a path which
+  // closed before its scheduled check, and siblings sharing one rule.
+  const reported = new Set(observations.map(o => o.opportunity))
+  const retained = new Set(next.map(op => op.key))
+  const ended = state.active.filter(op => !reported.has(op.key) && (stage === "stop" || !retained.has(op.key)))
+  observations.push(...endCases(session, ended, id, stage))
+  if (stage === "stop") for (const op of next) op.ended = true
   state.active = next
   if (next.some(op => op.pending)) state.pendingGraph = hash(JSON.stringify([...versions]))
   const reply: Reply = {

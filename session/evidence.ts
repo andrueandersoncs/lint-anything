@@ -1,5 +1,4 @@
-import { sensitive } from "../timeline/privacy.ts"
-import { toolName } from "./operations.ts"
+import { foregroundComplete, toolName } from "./operations.ts"
 import { screened, usableContext } from "./privacy.ts"
 import type { Event } from "./types.ts"
 
@@ -32,8 +31,7 @@ export function operationSlice(events: readonly Event[], requireComplete = false
     const { call, tool, text } = event
     if (!call) continue
     const prior = requests.get(call)
-    if (!event.incomplete && !event.denied && toolName(tool) && screened(text, 500) &&
-        !sensitive(tool) && !sensitive(text)) {
+    if (!event.incomplete && !event.denied && toolName(tool) && screened(text, 500)) {
       if (event.kind === "request" && !requests.has(call)) {
         requests.set(call, event)
         continue
@@ -49,7 +47,9 @@ export function operationSlice(events: readonly Event[], requireComplete = false
     completed.delete(call)
   }
   if (!completed.size) return
-  if (requireComplete && events.slice(prompt + 1).filter(e => e.kind === "result").length !== completed.size) return
+  // A completed foreground agent is neither a failed nor a successful
+  // operation. Other linked actions can still demonstrate a recovery.
+  if (requireComplete && events.slice(prompt + 1).filter(e => e.kind === "result" && !foregroundComplete(e)).length !== completed.size) return
 
   // Keep whole pairs within the replay budget. Preserve request order
   // and completion order even when the agent ran commands in parallel.

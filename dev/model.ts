@@ -1,7 +1,8 @@
 // Development only. The local Git config is shared by linked worktrees,
 // never by clones. Use one complete model configuration, never a key from
 // one source with a URL from another. Do not source a shell script.
-import { isAbsolute } from "node:path"
+import { dirname, isAbsolute, join } from "node:path"
+import { existsSync } from "node:fs"
 import { parseEnv } from "node:util"
 
 const settings = ["LINT_ANYTHING_ENDPOINT","LINT_ANYTHING_MODEL","LINT_ANYTHING_API_KEY",
@@ -22,4 +23,16 @@ if (!settings.some(key => process.env[key] !== undefined)) {
       if (value !== undefined) process.env[key] = value
     }
   }
+}
+
+// A fresh Git worktree has source and rules, but no installed dependencies.
+// Load one complete engine with its own dependencies. Keep this entry
+// point's rules and the working checkout's storage in either case.
+export const source = dirname(import.meta.dir)
+export let engine = source
+if (!existsSync(join(source,"node_modules"))) {
+  const git = await Bun.$`git rev-parse --path-format=absolute --git-common-dir`.quiet()
+  const primary = dirname(git.text().trimEnd())
+  if (existsSync(join(primary,"dev/hook.ts")) && existsSync(join(primary,"node_modules")))
+    engine = primary
 }

@@ -8,6 +8,11 @@ export type Annotation = { comment?: string; assistantSelection: string }
 export type Passage = { kind: "request" | "comment"; number?: number; text: string; annotations?: Annotation[] }
 export interface Event {
   kind: Kind
+  // A further human instruction delivered inside the same running host turn.
+  // An absent flag starts a turn, as in recordings without a host turn ID.
+  continuation?: true
+  // Call IDs confirmed complete as of this event, never at dispatch time.
+  agentCompletions?: readonly string[]
   // Normalized facts from the hook or a completed helper. Never tool output.
   signals?: readonly string[]
   text?: string  // user request, visible final response, or bounded operation description
@@ -20,11 +25,22 @@ export interface Event {
   denied?: boolean
 }
 
+export function turnStart(events: readonly Event[]) {
+  return Math.max(0, events.findLastIndex(e => e.kind === "prompt" && !e.continuation))
+}
+
+export type AgentStep = { id: string; step: number } // hashed child identity and parent step
+
 export interface Hook {
   host: Host
   session: string
   id?: string  // stable delivery ID, when available
   turn?: string
+  rollout?: string  // Codex history version, independent of path and thread ID
+  rewind?: boolean  // explicit rewind interrupt
+  promptStamp?: string  // fingerprint of Antigravity's USER_INPUT creation time
+  assignment?: AgentStep
+  finishedAgents?: AgentStep[]
   event?: Event  // absent at startup or cancellation
   annotated?: boolean  // selection target has no verified prior exchange
   passages?: Passage[]
@@ -64,8 +80,8 @@ export interface Rule {
   matchWindow?: "turn"
   // A local case consumes one event on an established path.
   context?: { on: Kind | "question"; keep?: boolean; later?: boolean; close?: string }
-  // Independent scope for a verdict. Always retain prompts and require the
-  // current event. Without this declaration every outcome is required.
+  // Contextual cases check just the current event. Older window-based
+  // rules can also use this field to project a sequence of evidence.
   checkEvidence?: Kind[]
   // Only include proposals and results for these exact host tool names.
   checkTools?: string[]

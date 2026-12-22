@@ -450,8 +450,8 @@ try {
         events[1]?.call !== "op1" || events[2]?.call !== "op1" || !events[2]?.success ||
         !events[1]?.text?.includes("--draft") || i < 2 && events[3]?.text !== reply) throw Error("Missing exchange")
     const proposal = record(session,source,["search","invoice","editor"][i]!)
-    if (!i && !(await run("review-session",{...proposal,scope:reply},dir,1)).match(/Paraphrase|verified task scope/))
-      throw Error("Copied original exchange")
+    if (!i && !(await run("review-session",{...proposal,scope:reply},dir,1)).includes("verified task scope"))
+      throw Error("Accepted a different scope from the verified one")
     const outcome = await run("review-session",proposal)
     if (!outcome.includes(i ? "Ready for verification" : "Inactive")) throw Error("Support gate")
   }

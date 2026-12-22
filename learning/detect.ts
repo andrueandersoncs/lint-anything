@@ -1,6 +1,5 @@
 import type { Ask } from "../session/model.ts"
 import type { Question } from "../src/decision-model.ts"
-import { redactViewer } from "../timeline/privacy.ts"
 import { annotationNotice } from "../session/privacy.ts"
 import type { Event } from "../session/types.ts"
 import { checks, check, combineObservations, route } from "../session/detector.ts"
@@ -25,7 +24,7 @@ function needsFileEvidence(result: Detection) {
 export function fileView(context: Context) {
   const questions: Question[] = []
   const ids = Object.keys(context.candidates)
-  for (const id of ids.map(redactViewer)) {
+  for (const id of ids) {
     questions.push(check("file-evidence","pending",id),check("file-evidence","conflict",id))
   }
   const state = [
@@ -36,9 +35,7 @@ export function fileView(context: Context) {
     "Preceding conversation: " + context.recent,
     "Latest human message: " + context.prompt
   ].join("\n")
-  // Only sanitize the model input. The quote cache separately rejects the
-  // original message if it contains a viewer link.
-  return {state:redactViewer(state), questions, ids, active:Object.keys(context.policies).length>0}
+  return {state, questions, ids, active:Object.keys(context.policies).length>0}
 }
 
 // Pending subjects share the ordered evidence batch with the convention

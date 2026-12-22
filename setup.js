@@ -38,12 +38,14 @@ function configure(settings, agent, remove) {
 }
 
 // Previous unedited starters, by rule ID and SHA-256 of the complete file.
-// 613e3e2 (0.13.0) used evidence windows, c340dbb and 1abc311 used contextual matches.
+// 613e3e2 (0.13.0) used evidence windows. c340dbb, 1abc311, acf00a5
+// and 00e6547 used contextual matches.
 // Refresh contextual matches with their instructions. Keep legacy headers
 // intact so each child still uses the same evidence window as its parent.
 const previous = {
   "finding-rule": ["sIJomHRiBPHINU0gD70ezBiJNVuqQVDWDlgWeL0hPQ4="],
   "history-evidence": ["veTYAKgMoSCJJdiJgC/mC0qlJU20SkrRthHRvp883qc=", "igohbuu46CWP7OpYj3BuL7rC/yCjzpSfYtdukUTmQks=", "bCcAEDtlznh30i0tJNkqDxbQ0YS/UEoy2r7fseoBbF8="],
+  "history-order": ["4gAHMLVoK4tZ9EiaGTyQ42rQ7B1nM0pRnJk1Ieog/iQ=", "iPwDwuFWxwiwSo4ipyCIkWTV8Vylh1tKWsvksf82JMQ="],
   "history-scope": ["5Pi368eb5sD3+on1fN6/QEiGhkLIsZb0oBIccUNfj4A=", "AfyERLqK5hMqDS+ZLAzZF4OL9UmbIculCTfMMgK3PSw="],
   "la-capture": ["lPXqeqaC6lArcdiVZ4kboL6EWmxqDifYva4FndGmTFc="],
   "la-confirm": ["y58sLhRoLORf/GUV5xO2InnH9GZQSkb21pOzb3mlB6I=", "C3FZLpDLr3HE4ekMAufqZ7uz78+KwUb2OCP7Hxf8kZA="],
@@ -52,6 +54,7 @@ const previous = {
   "la-files": ["eKTxYHRW+8k4O45I5DA4ZEk16V7T0tUw1x4zeVruqEU=", "SAiXHq4TbnvbmvU0PglBqfgcsSl4fe3wlpFVip1NLk0=", "1sFbIHyTeNKk6VweKDfx4On2QfCU97nNbA9GabrSL+g="],
   "la-guides": ["OP1kQvqQ/Iuzj7nRv3yGCvjRMhl/svqzWhLHsn+zq6g=", "BtOKwbpdYu6zo5d8ZVnMHBqNeNoustFMniU3hO0wxus="],
   "la-live": ["nkxdzeWRwSCI6RdN8MxqvASKUwbTYp125rPAGwQTrJI=", "wP5sjbEdjv8WU3i5N+RMG/9mOJD9vVLegPTcksTZtzI="],
+  "la-recovery": ["m4oZLRNkzUlNSgYWteG/hajar1LRALCofcibq/Hll40="],
   "la-replay": ["m98ib9orAXQGXqBER1wVQxvWgbEz+nQsxJQpvWEGUNs=", "ne4/zQ6RdaAHkNLRf5llS6z54fovCaGNARQZmC1RfSI="],
   "la-run": ["qCLqtX0bEGlCwCInGuBnmshiRZtr0+OG8F0xzH5xu/g=", "wco3IwlXwy7Hwj0bRQo8/OxLyuX5MdvJDlX7YWiI2Jk="],
   "la-session": ["buXjL0QoshGelmjZfTXEDsRmfIgP5J4TvIeEryME9Po=", "XDmowWNB7wzh3wqOhG89OK1cxY3SGKWU9pGcvNEKzso="],
@@ -79,7 +82,7 @@ async function planRule(name, source, current, windows) {
   const mode = /^evidence: \["?prompt"?\](?:\nmatchWindow: "turn")?$/m.exec(old?.replaceAll("\r\n","\n"))?.[0]
   if (mode) windows.set(branch,mode)
 
-  if (!Object.hasOwn(previous,id) || current.nlink !== 1 || bytes.length !== current.size) return
+  if (local === contents || !Object.hasOwn(previous,id) || current.nlink !== 1 || bytes.length !== current.size) return
   const revision = digest(bytes)
   if (!previous[id].includes(revision)) {
     if (local.includes(legacySkill + "/") || local.includes("references/"))
@@ -197,8 +200,9 @@ async function setup() {
     return
   }
   console.log(`Installed session rules in .lint-anything/session/. Review the hooks in ${config}, trust them in your agent and start a new local session.`)
+  console.log(`Include ${config}, .lint-anything/session/ and .lint-anything/examples/session/ in version control for new worktrees. Hooks use the local installation first, then the primary checkout’s package.`)
   console.log("Hooks send prompts, recent excerpts, operation summaries, results, final messages and rule summaries to your configured decision model. Reviews can also send examples and cited guides.")
-  console.log("Hooks keep private session evidence, feedback and code samples locally. Session text can include secrets without redaction. Keep sensitive information out of prompts and selectors.")
+  console.log("Hooks keep private session evidence, feedback and code samples locally. Session text, file paths and code previews can include secrets without redaction. Keep sensitive information out of prompts and selectors.")
   console.log("Policies run shell commands and send selected items to your configured model. Review them before use.")
   console.log("You can ask your agent to learn from past sessions. No historical import runs during setup. Approve the checkout, dates, exports and sharing your messages with your agent and decision model first. Final replies, operation summaries and outcomes require separate approval.")
 }

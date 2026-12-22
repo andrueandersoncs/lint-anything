@@ -10,6 +10,7 @@ export interface TraceSummary {
   at: number // UTC milliseconds
   ms: number
   kind: string // prompt, request, result, stop, start, resume, cancel, review, history, ...
+  continuation?: true // another human message in the same running turn
   title: string // short event preview
   matched: string[]
   sent: string[] // disclosed rule IDs
@@ -59,7 +60,7 @@ export interface TraceEvent extends TraceSummary {
   rules?: Rule[]
   decisions?: Decision[]
   observations?: Observation[]
-  reply?: Reply // combined, private handles omitted
+  reply?: Reply // combined hook reply
   sessionReply?: Reply
   model?: string // opaque fingerprint
   incremental?: boolean

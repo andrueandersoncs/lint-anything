@@ -12,7 +12,7 @@ import type { Trial } from "./correction-live.ts"
 import { jobs, rule } from "./correction-plan.ts"
 
 if (Bun.argv.length > 2) throw Error("Run offline without arguments.")
-const { data, subjects, make } = await import("./branch-live.ts")
+const { data, subjects, make, branchDigest } = await import("./branch-live.ts")
 const { model, url } = data.config
 const key = hash(url + " " + model)
 function check(cond: unknown, message: string): asserts cond {
@@ -49,7 +49,7 @@ async function capture(i: number, arm: string) {
         row.tokens += b.tokens
         return b.scores.map(p => p ?? undefined)
       }, key, cache))
-    check(hash(JSON.stringify(got)) === saved.digest && row.steps.length === saved.batches.length, "Outcome changed")
+    check(branchDigest(got) === saved.digest && row.steps.length === saved.batches.length, "Outcome changed")
     row.sessionReply = got.reply
     row.decisions = got.decisions
     row.observations = got.observations

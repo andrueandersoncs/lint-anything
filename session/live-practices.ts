@@ -7,7 +7,7 @@ import { trace } from "../src/trace-scope.ts"
 import { assessPrinciples, overlaps, supportingPassage } from "./discovery.ts"
 import type { Passage } from "./types.ts"
 import {
-  checkCurrent, leadScope, passageKeys, practiceScope, recordedPassages, subjects, verifyParaphrase, type Lead
+  checkCurrent, leadScope, passageKeys, practiceScope, recordedPassages, subjects, type Lead
 } from "./learning.ts"
 import { Id, proposal, publish, Session, Summary, withObjections, type ProposalChange } from "./learning-store.ts"
 import { withModel, type Ask } from "./model.ts"
@@ -77,7 +77,6 @@ export async function extract({ session, source, principles }: typeof Extract.Ty
   if (new Set(principles.map(p => p.id)).size !== principles.length ||
       principles.some(p => !screened(p.principle, 500) || !screened(p.when, 500)))
     throw new Error("Use distinct IDs and screened practices and conditions")
-  verifyParaphrase(seed, principles)
   for (const { id, principle, when } of principles)
     trace("lifecycle", { family: "session", rule: id, action: "extract", principle, when })
   const rules = await loadRules()

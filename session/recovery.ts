@@ -9,7 +9,7 @@ import type { Ask } from "./model.ts"
 import { screened } from "./privacy.ts"
 import { hash } from "./rules.ts"
 import type { Delivery, State } from "./state.ts"
-import type { Guard, Rule } from "./types.ts"
+import { turnStart, type Guard, type Rule } from "./types.ts"
 
 const signal = "practice-recovery"
 export const listens = (guard?: Guard) => observesSignals(guard, signal)
@@ -18,9 +18,13 @@ export const listens = (guard?: Guard) => observesSignals(guard, signal)
 // grant permission. An earlier result must precede the later request.
 export async function inspectOperations(state: State, ask: Ask, cache?: Options["incremental"]) {
   if (!state.learningPath || state.stopped || process.env.LINT_ANYTHING_EXPERIENCE === "off") return
+  // A steering message can change the task or withdraw permission, but
+  // cannot earn a second invitation in the same host turn. Only pair
+  // attempts made under the most recent instruction.
+  if (state.events.slice(turnStart(state.events)).some(e => e.signals?.includes(signal))) return
   const turn = state.events.slice(state.events.findLastIndex(e => e.kind === "prompt"))
   const last = turn.at(-1)
-  if (last?.kind !== "result" || !last.success || turn.some(e => e.signals?.includes(signal))) return
+  if (last?.kind !== "result" || !last.success) return
   const gaps = evidenceGaps(turn)
   if (gaps.broken || gaps.result || gaps.pending) return
   const operations = operationSlice(turn, true)

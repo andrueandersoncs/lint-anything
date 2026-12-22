@@ -1,5 +1,5 @@
-// Checkout-local measurements only. Neither the browser nor this database
-// needs the prompt, tool arguments, rule prose, transcript path or session ID.
+// Checkout-local measurements only. The database never needs the prompt,
+// tool arguments, rule prose, transcript path or session ID.
 import { Database } from "bun:sqlite"
 import { closeSync, lstatSync, mkdirSync, openSync } from "node:fs"
 import { hash } from "./activity.ts"
@@ -15,6 +15,12 @@ export interface Observation {
   stage: Stage
   evidence?: { text?: string; success?: boolean }
   verdict: "inconclusive" | "pass" | "violation"
+  // Only completed behavior checks can be inconclusive. A reminder, match
+  // or unrelated tool result can arrive without any check taking place.
+  evaluated?: boolean
+  // True marks a synthetic close of an existing case (e.g. cancellation
+  // or retirement). False keeps a case open across an intermediate Stop.
+  ended?: boolean
   disclosed: boolean
   delivered?: boolean
   missing?: boolean
@@ -86,8 +92,15 @@ export function sessionRecurrence(rule: string, version: string, session: string
     [key("feedback", rule, session), rule, version]))
 }
 
+// The first decisive outcome wins, including when a later event contradicts
+// it. Until then keep the strongest evidence. Old "uncertain" rows combine
+// skips and inconclusive checks. Only a decisive verdict can replace them.
+const priority = {
+  pending: 0, unevaluated: 1, proposal: 2, inconclusive: 3, missing: 4, uncertain: 5, pass: 6, violation: 6
+}
+
 interface Case {
-  initial: "pending" | "missing" | "uncertain" | "pass" | "violation"
+  initial: keyof typeof priority
   breach: string | null
   intervention: string | null
   correction: string | null
@@ -107,8 +120,18 @@ function label({ stage, evidence }: Observation) {
   return "operation"
 }
 
-// One row per obligation. No success is inferred from a proposal, absence
-// of violations, or a pass lacking the engine's positive retry association.
+function outcome({ stage, verdict, missing, evaluated, ended }: Observation): Case["initial"] {
+  if (missing) return "missing"
+  if (stage !== "prompt") {
+    if (verdict === "violation") return "violation"
+    if (verdict === "pass") return stage === "request" ? "proposal" : "pass"
+    if (evaluated) return "inconclusive"
+  }
+  return (ended ?? stage === "stop") ? "unevaluated" : "pending"
+}
+
+// One row per obligation. Passing a proposal does not prove the action ran
+// and cannot credit a correction, even on a retry.
 export function recordSessions(entries: readonly Observation[]) {
   if (!entries.length) return
   update(db => {
@@ -117,28 +140,21 @@ export function recordSessions(entries: readonly Observation[]) {
     const save = db.prepare(`UPDATE impact SET sent=max(sent,?), receipt=coalesce(receipt,?),
       initial=?, breach=?, intervention=?, correction=? WHERE id=?`)
     for (const entry of entries) {
-      const { rule, version, session, opportunity, event, stage, verdict } = entry
+      const { rule, version, session, opportunity, event, stage } = entry
       if (!valid(rule, version) || ![session, opportunity, event].every(value => opaque.test(value))) continue
       if (!["prompt", "request", "result", "stop"].includes(stage)) continue
       const id = key("match", rule, version, session, opportunity)
-      if (!entry.resolves) create.run(id, rule, version)
+      if (!entry.resolves && !entry.ended) create.run(id, rule, version)
       const row = find.get(id)
       if (!row) continue
       const reference = stage + ":" + label(entry) + ":" + event
-      const final = stage === "result" || stage === "stop"
-      const pass = final && verdict === "pass" && !entry.missing
-      const violation = stage !== "prompt" && verdict === "violation" && !entry.missing
+      const result = outcome(entry)
       if (entry.resolves) {
-        if (!pass || !row.intervention || row.intervention.endsWith(":" + event)) continue
+        if (result !== "pass" || !row.intervention || row.intervention.endsWith(":" + event)) continue
         row.correction ??= reference
       }
-      if (row.initial !== "pass" && row.initial !== "violation") {
-        if (pass) row.initial = "pass"
-        else if (violation) row.initial = "violation"
-        else if (entry.missing) row.initial = "missing"
-        else if (final && row.initial !== "missing") row.initial = "uncertain"
-      }
-      if (violation) {
+      if (priority[result] > priority[row.initial]) row.initial = result
+      if (result === "violation") {
         row.breach ??= reference
         if (entry.intervened) row.intervention ??= reference
       }
@@ -159,7 +175,10 @@ interface Version {
   delivered: number
   passed: number
   conclusive: number
+  proposals: number
   pending: number
+  unevaluated: number
+  inconclusive: number
   uncertain: number
   missing: number
   violations: number
@@ -177,7 +196,7 @@ interface Sample {
   correction: string | null
 }
 
-export function readSessions() {
+function readCounts() {
   let db
   try {
     db = database(false)
@@ -187,7 +206,9 @@ export function readSessions() {
         sum(kind='match') AS applicable,sum(sent) AS disclosed,count(receipt) AS receipts,
         coalesce(sum(receipt),0) AS delivered,sum(initial='pass') AS passed,
         sum(initial IN ('pass','violation')) AS conclusive,
-        sum(kind='match' AND initial='pending') AS pending,sum(initial='uncertain') AS uncertain,
+        sum(initial='proposal') AS proposals,sum(kind='match' AND initial='pending') AS pending,
+        sum(initial='unevaluated') AS unevaluated,sum(initial='inconclusive') AS inconclusive,
+        sum(initial='uncertain') AS uncertain,
         sum(initial='missing') AS missing,count(breach) AS violations,count(intervention) AS interventions,
         count(*) FILTER (WHERE correction IS NOT NULL AND intervention LIKE 'request:%') AS intercepted,
         count(*) FILTER (WHERE correction IS NOT NULL AND intervention NOT LIKE 'request:%') AS corrected
@@ -217,4 +238,33 @@ export function readSessions() {
   } finally {
     db?.close()
   }
+}
+
+// Keep today's wording separate from historical measurements. A change to
+// a parent condition can change a version even if the instruction is intact.
+async function currentInstructions(rows: Version[]) {
+  const instructions: Record<string, { version: string; instruction: string; condition?: string }> = {}
+  if (!rows.length) return instructions
+  // Installed packages ship the same validated rule reader in the replay bundle.
+  const source = import.meta.dir + "/../session/rules.ts"
+  const { loadRuleGraph }: Pick<typeof import("../session/rules.ts"), "loadRuleGraph"> =
+    await import(await Bun.file(source).exists() ? source : import.meta.dir + "/../dist/trace-replay.js")
+  const { rules, versions } = await loadRuleGraph()
+  const recorded = new Set(rows.map(row => row.rule))
+  for (const { id, body, match } of rules) {
+    if (!recorded.has(id) || !body) continue
+    instructions[id] = {
+      version: versions.get(id)!, instruction: body,
+      condition: match && match !== "_" ? match : undefined
+    }
+  }
+  return instructions
+}
+
+export async function readSessions() {
+  const counts = readCounts()
+  if (!counts) return null
+  // A missing or invalid active rule must not erase previously measured outcomes.
+  const instructions = await currentInstructions(counts.versions.total).catch(() => undefined)
+  return { ...counts, instructions }
 }

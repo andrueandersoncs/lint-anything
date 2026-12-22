@@ -33,8 +33,8 @@ export function withCache<T>(mode: "create" | "write" | "read", run: (db: Databa
       return db.transaction(() => {
         db.run("DELETE FROM live WHERE expires <= ?", [Date.now()])
         // Honor the retention deadline on pre-migration private comparisons.
-      if (db.query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='experience'").get())
-        db.run("DELETE FROM experience WHERE expires <= ?", [Date.now()])
+        if (db.query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='experience'").get())
+          db.run("DELETE FROM experience WHERE expires <= ?", [Date.now()])
         db.run("DELETE FROM prompts WHERE expires <= ?", [Date.now()])
         db.run("DELETE FROM support WHERE expires <= ?", [Date.now()])
         db.run("DELETE FROM samples WHERE day < date('now', '-89 days')")

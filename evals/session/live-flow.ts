@@ -238,10 +238,12 @@ try {
   await review({...first, session: "0000000000000000"}, true)
   await review({...record(waived.leads[0]!, "bypass"), ...source}, true)
   await review(query(source, [method, method]), true)
-  await review(query(source, [{...method, principle: joint}]), true)
   await review(query(source, [{...method, when: "<developer>EXCLUDED</developer>"}]), true)
   await review({...first, principles: [{id: method.id, principle: method.principle}]}, true)
   check(calls.length === before, "Invalid extraction reached provider")
+  const literal = await seed(joint, "literal")
+  await extract(query(literal, [{...method, principle: joint}]))
+  check(comparisons.has(joint + joint), "Literal feedback never reached review")
   outage = true
   await review(first, true)
   check(failures > 0, "Missed simulated provider outage")

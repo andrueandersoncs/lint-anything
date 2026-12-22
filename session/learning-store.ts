@@ -1,4 +1,4 @@
-// Shared records contain synthetic/sanitized examples and opaque support IDs.
+// Shared records contain the submitted examples and opaque support IDs.
 // The original human message lives only in a short-lived encrypted local lead.
 import { lstatSync, mkdirSync, renameSync, rmSync } from "node:fs"
 import type { Database } from "bun:sqlite"
@@ -6,7 +6,7 @@ import { Schema } from "effect"
 import { withCache } from "../timeline/private-cache.ts"
 import { safeText } from "./privacy.ts"
 import { hash } from "./rules.ts"
-import { dispatchSignal, toolName } from "./operations.ts"
+import { assignsWork, claudeAgent, dispatchSignal, foregroundComplete, toolName } from "./operations.ts"
 import type { Event } from "./types.ts"
 
 export const Id = Schema.String.check(Schema.isPattern(/^[a-z0-9][a-z0-9_-]{0,79}$/))
@@ -14,6 +14,8 @@ export const Session = Schema.String.check(Schema.isPattern(/^[0-9a-f]{16}$/))
 export const Summary = Schema.NonEmptyString.check(Schema.isMaxLength(500), Schema.isPattern(/^[^\r\n]+$/))
 const EventData = Schema.Struct({
   kind: Schema.Literals(["prompt", "request", "result", "stop"]),
+  continuation: Schema.optional(Schema.Literal(true)),
+  agentCompletions: Schema.optional(Schema.Array(Id)),
   signals: Schema.optional(Schema.Array(Id).check(Schema.isMaxLength(4))),
   text: Schema.optional(Summary),
   replyTo: Schema.optional(Schema.NullOr(Summary)),
@@ -54,7 +56,7 @@ const Proposal = Schema.Struct({
 })
 export type Proposal = typeof Proposal.Type
 // Contrary observations have separate source references and never count
-// toward promotion. Store only opaque IDs and a screened agent paraphrase.
+// toward promotion. Store only opaque IDs and the agent’s proposed wording.
 export function withObjections(p: Proposal, extra: readonly (typeof Objection.Type)[]): Proposal {
   const observations = new Map([...p.objections ?? [], ...extra].map(o => [o.incident, o]))
   const objections = [...observations.values()]
@@ -69,7 +71,7 @@ export const examplesFile = (id: string) => `.lint-anything/examples/session/${i
 export const ruleFile = (id: string) => `.lint-anything/session/${id}.md`
 
 export function safe(value: unknown) {
-  if (typeof value === "string" && !safeText(value)) throw new Error("Remove sensitive or quoted material")
+  if (typeof value === "string" && !safeText(value)) throw new Error("Remove quoted material, role markers or control characters")
   if (value && typeof value === "object") Object.values(value).forEach(safe)
 }
 
@@ -81,7 +83,7 @@ function checkPath(file: string, root = "") {
     path = path ? path + "/" + part : part
     if (lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink()) throw new Error("Unexpected symlink")
   }
-  return lstatSync(file, { throwIfNoEntry: false })
+  return lstatSync(path, { throwIfNoEntry: false })
 }
 
 export async function read(path: string, root = "") {
@@ -172,10 +174,13 @@ export async function proposals() {
 // treats cosmetic edits as insufficient evidence of a fresh example.
 export function fingerprint(trace: { events: readonly Event[] }, purpose: "example" | "freshness" = "example") {
   const calls = new Map<string, number>()
-  return hash(JSON.stringify(trace.events.map(({kind, text, tool, call, success, incomplete, denied, signals, replyTo}) => {
+  return hash(JSON.stringify(trace.events.map(({kind, text, tool, call, success, incomplete, denied, signals, replyTo,
+    continuation, agentCompletions}) => {
     if (call && !calls.has(call)) calls.set(call, calls.size)
     const content = purpose === "freshness" ? text?.toLowerCase().replace(/\s+/g, " ").trim() : text
     return [kind, content, tool, call && calls.get(call), success, !!incomplete, !!denied,
+      ...continuation ? [{continuation}] : [],
+      ...agentCompletions ? [{agentCompletions:agentCompletions.map(id => calls.get(id)).sort()}] : [],
       ...replyTo !== undefined ? [{replyTo:purpose==="freshness" ? replyTo?.toLowerCase().replace(/\s+/g," ").trim() ?? null : replyTo}] : [],
       ...purpose === "example" && signals?.length ? [signals.toSorted()] : []]
   })))
@@ -198,13 +203,27 @@ export function verifyEvents(events: Trace["events"]) {
   const open = new Map<string, string>()
   const commands = new Map<string, string | undefined>()
   const seen = new Set<string>()
+  const assigned = new Map<string,boolean>()
+  let running = false
   for (const e of events) {
+    if (e.continuation !== undefined && (e.continuation !== true || e.kind !== "prompt" || !running))
+      throw Error("A continuation must be a prompt inside an unfinished turn")
+    if (e.kind === "prompt") {
+      if (!e.continuation) for (const [call,background] of assigned) if (!background) assigned.delete(call)
+      running = true
+    }
+    if (e.kind === "stop") running = false
+    if (e.agentCompletions && (e.kind !== "stop" || !e.signals?.includes("agent-completed") ||
+        !e.agentCompletions.length || !e.agentCompletions.every(call => assigned.delete(call))))
+      throw Error("Link each agent completion to a distinct outstanding assignment")
     if (e.replyTo !== undefined && (e.kind !== "prompt" || !e.text)) throw Error("A linked answer requires a human prompt")
     if (e.tool !== undefined && !toolName(e.tool)) throw Error("Use the exact host tool name")
-    const dispatch = e.kind === "result" && dispatchSignal(e.tool)
+    const dispatch = e.kind === "result" && (!claudeAgent(e.tool) || !!e.signals) && dispatchSignal(e.tool)
     if (dispatch && e.success === true) throw Error("Dispatch does not establish a successful review")
     if (e.signals) {
       const allowed = e.kind === "prompt" ? promptSignals :
+        e.kind === "stop" && e.agentCompletions ? ["agent-completed"] :
+        foregroundComplete(e) ? ["agent-completed"] :
         dispatch && e.success === undefined ? [dispatch] :
         e.kind === "result" && e.success && e.call && commands.get(e.call) === e.text
           ? [...helperSignals.get(e.text ?? "") ?? [], "practice-recovery"] : undefined
@@ -224,6 +243,9 @@ export function verifyEvents(events: Trace["events"]) {
     if (e.kind === "result" && !e.incomplete &&
         (!e.call || !e.tool || e.tool !== open.get(e.call) || !open.delete(e.call)))
       throw new Error("Link results by tool and call ID to earlier requests or mark them incomplete")
+    if (e.kind === "result" && !e.incomplete && assignsWork(e.tool) && e.call && e.success === undefined &&
+        (!claudeAgent(e.tool) || e.signals?.includes("agent-started")))
+      assigned.set(e.call,claudeAgent(e.tool))
     if (e.kind === "stop" && open.size && !e.incomplete)
       throw new Error("Mark Stop incomplete when a result is missing")
   }

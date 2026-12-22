@@ -67,7 +67,7 @@ export function attachmentEvidence(ask, q) {
 export function requestPayload(r) {
   if (!r.payload) return muted("Request body unavailable for this recording.")
   return expand("Request body", () => stack(
-    muted("Provider fields and values in wire order. Private handles are masked. The digest above covers the original bytes."),
+    muted("Provider fields and values in wire order. The digest above covers the original bytes."),
     pre(r.payload), r.media?.length ? attachments(r.media) : ""))
 }
 

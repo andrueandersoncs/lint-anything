@@ -63,15 +63,27 @@ function sampleSessions(date) {
   const pr = {
     rule: "ready-for-review", version: "348ec5b52106ee11", learned: 1, repeats: 0,
     applicable: 4, disclosed: 4, receipts: 0, delivered: 0, passed: 1, conclusive: 4,
-    pending: 0, uncertain: 0, missing: 0, violations: 3, interventions: 3, intercepted: 1, corrected: 0
+    proposals: 0, pending: 0, unevaluated: 0, inconclusive: 0, uncertain: 0, missing: 0,
+    violations: 3, interventions: 3, intercepted: 1, corrected: 0
   }
   const verify = {
     rule: "verify-latest-edit", version: "ac095a2dfa7e95d9", learned: 1, repeats: 1,
     applicable: 8, disclosed: 7, receipts: 0, delivered: 0, passed: 4, conclusive: 6,
-    pending: 1, uncertain: 0, missing: 1, violations: 2, interventions: 1, intercepted: 0, corrected: 1
+    proposals: 0, pending: 1, unevaluated: 0, inconclusive: 0, uncertain: 0, missing: 1,
+    violations: 2, interventions: 1, intercepted: 0, corrected: 1
   }
   const both = [pr, verify]
   return {
+    instructions: {
+      [pr.rule]: {
+        version: pr.version, condition: "You ask your agent to open a pull request.",
+        instruction: "Open pull requests ready for review."
+      },
+      [verify.rule]: {
+        version: verify.version, condition: "Your agent has edited code and is about to report the result.",
+        instruction: "Run checks on the latest edit before reporting success."
+      }
+    },
     versions: { total: both, quarter: both, month: both, week: [pr] },
     samples: [
       { rule: pr.rule, version: pr.version, day: date(2), breach: "request:draft:bafe552a",

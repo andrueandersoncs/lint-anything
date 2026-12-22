@@ -1,11 +1,10 @@
 import type { Annotation, Event, Passage } from "./types.ts"
-import { redactViewer } from "../timeline/privacy.ts"
 
 // Hosts supply visible text and operation summaries. Keep role and envelope
 // boundaries intact. The spelling of a path, address or credential does not
 // decide whether a field belongs to this exchange.
 export function visibleText(text: string) {
-  return typeof text === "string" && redactViewer(text) === text &&
+  return typeof text === "string" &&
     !/(?:^\s*# Response annotations:|<\/?response-annotations\b)/im.test(text) &&
     !/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(text) &&
     !/(?:^\s*(?:user|system|developer|assistant|human|tool|transcript)\s*:|^# (?:AGENTS\.md instructions|Browser comments)|<\/?(?:transcript|reasoning|thinking|environment_context|system-reminder|system|developer|tool_result|app-context)\b|["']role["']\s*:)/im.test(text)

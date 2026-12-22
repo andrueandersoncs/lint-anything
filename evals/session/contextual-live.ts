@@ -12,11 +12,13 @@ import { withCompatibility } from "../../session/compatibility.ts"
 import { assess } from "../../session/assessment.ts"
 import { advance, type State } from "../../session/state.ts"
 import type { Event } from "../../session/types.ts"
+import { recordedContext } from "./recorded-context.ts"
 import { prompt, review, stop } from "./contextual-fixture.ts"
 
 const live = Bun.argv.includes("--live")
 // Archived questions must be replayed against the source that issued them.
 const archive = Bun.argv.find(x=>["--initial","--revised","--original","--migration"].includes(x))
+if (!archive && !live) await recordedContext("contextual-live")
 if (archive) {
   assert(!live)
   const snapshot=await mkdtemp(join(tmpdir(),"context-study-"))

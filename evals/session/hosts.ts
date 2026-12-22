@@ -4,9 +4,10 @@ import { chmod, lstat, mkdir, symlink, unlink } from "node:fs/promises"
 import { configs, guidance, pkg, project } from "./hosts-project.ts"
 import { dirname } from "node:path"
 import type { Host } from "../../session/types.ts"
-import { run } from "../../timeline/hook-settings.ts"
+import { previousRun, run } from "../../timeline/hook-settings.ts"
 
-async function installation(host: Host, upgrade: boolean) {
+async function installation(host: Host, revision?: string) {
+  const upgrade = !!revision
   const at = performance.now()
   const p = await project(host)
   const ag = host === "antigravity"
@@ -32,9 +33,12 @@ async function installation(host: Host, upgrade: boolean) {
       ;(initial.hooks[event] ??= []).push({ hooks: [{ type: "command", command }] })
     }
     if (upgrade) {
-      const legacy = {type:"command", command:oldCommand("tool")}
-      if (ag) initial["lint-anything"] = { SessionStart: [{type:"command",command:oldCommand("prompt")}], PreToolUse: [{matcher:".*",hooks:[legacy]}] }
-      else initial.hooks.PreToolUse = [{hooks:[legacy]}]
+      // A project can have both the original command and a later
+      // registration with a fallback to the primary checkout.
+      const legacy = [oldCommand("tool"),previousRun(host,"tool"),previousRun(host,"tool").replace("/dist/scripts/", "/skills/lint-anything/scripts/")]
+        .map(command=>({type:"command",command}))
+      if (ag) initial["lint-anything"] = { SessionStart: [{type:"command",command:oldCommand("prompt")}], PreToolUse: [{matcher:".*",hooks:legacy}] }
+      else initial.hooks.PreToolUse = [{hooks:legacy}]
     }
     await Bun.write(config, JSON.stringify(initial))
     const mode = upgrade ? 0o600 : 0o640
@@ -44,21 +48,21 @@ async function installation(host: Host, upgrade: boolean) {
     const prior = new Map<string,string>()
     const custom = ".lint-anything/session/la-feedback.md"
     const editedRules = new Set<string>()
-    const legacyWindows = upgrade && host==="claude"
-    if (upgrade) {
-      // Exercise actual released files as well as the later contextual graph.
-      const revision = legacyWindows ? "613e3e2" : ag ? "c340dbb" : "1abc311"
+    const legacyWindows = revision === "613e3e2"
+    if (revision) {
       const released = (await Bun.$`git ls-tree -r --name-only ${revision} .lint-anything/session`.quiet()).text().split("\n")
       const previousRules = rules.filter(name => released.includes(name))
       await Bun.$`git archive ${revision} -- ${previousRules} | tar -xf - -C ${p.cwd}`.quiet()
       if (ag) {
         editedRules.add(custom)
         await Bun.write(p.path(custom),await Bun.file(p.path(custom)).text()+"\nCustom guidance.\n")
-        for (const id of ["history-evidence","finding-rule"]) {
+        for (const id of ["history-evidence","finding-rule","history-order","la-recovery"]) {
           const name = `.lint-anything/session/${id}.md`
+          if (!previousRules.includes(name)) continue
           editedRules.add(name)
           const original = await Bun.file(p.path(name)).text()
-          await Bun.write(p.path(name),original.replace(/^match: .+$/m,"match: Apply only to this repository."))
+          const edited = original.replace(/^match: .+$/m,"match: Apply only to this repository.")
+          await Bun.write(p.path(name),edited === original ? original+"\nCustom guidance.\n" : edited)
         }
       }
       for(const name of previousRules) prior.set(name,await Bun.file(p.path(name)).text())
@@ -83,7 +87,7 @@ async function installation(host: Host, upgrade: boolean) {
       const old = prior.get(name)
       const expected = old && editedRules.has(name) ? old : old && legacyWindows ?
         old.slice(0,old.indexOf("\n---\n")+5)+packaged.slice(packaged.indexOf("\n---\n")+5) : packaged
-      if (await Bun.file(p.path(name)).text() !== expected) throw Error("Incorrect guidance after setup "+name)
+      if (await Bun.file(p.path(name)).text() !== expected) throw Error("Incorrect guidance after setup "+name+" from "+(revision ?? "fresh install"))
     }
     const edited=Bun.file(p.path(custom))
     const local=(await edited.text())+"\nLocal revision.\n"
@@ -156,11 +160,14 @@ async function installation(host: Host, upgrade: boolean) {
         JSON.stringify(await config.json()) !== JSON.stringify(before) || await lstat(link).catch(() => false) ||
         (await Bun.file(other).text()) !== "unrelated" || (await Bun.file(p.path(".gitignore")).text()) !== "unrelated\n/.lint-anything/cache/\n")
       throw Error("unrelated settings changed")
-    console.log({ host, upgrade, handlers: commands.size, installRecoveryMs: Math.round(ready - at), traceMs: Math.round(used - ready) })
+    console.log({ host, revision: revision ?? "fresh", handlers: commands.size, installRecoveryMs: Math.round(ready - at), traceMs: Math.round(used - ready) })
   } finally {
     await p.close()
   }
 }
 
-for (const host of ["codex", "claude", "antigravity"] as const)
-  for (const upgrade of [false, true]) await installation(host, upgrade)
+// Exercise released files, intermediate graph formats and both pre-merge versions.
+for (const [host, prior] of [["codex","1abc311"],["claude","613e3e2"],["antigravity","c340dbb"]] as const) {
+  await installation(host)
+  for (const revision of [prior, "acf00a5", "00e6547"]) await installation(host, revision)
+}

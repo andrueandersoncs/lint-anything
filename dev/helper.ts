@@ -1,6 +1,6 @@
 // Run the source entry point with the hook's model settings even before
 // building or installing a package in a development checkout.
-import "./model.ts"
+import {engine} from "./model.ts"
 import { resolve } from "node:path"
 
 const entries = new Map([
@@ -11,7 +11,7 @@ const entries = new Map([
 ])
 const entry = entries.get(Bun.argv[2] ?? "")
 if (!entry) throw Error("Unknown development helper")
-const child = Bun.spawn([process.execPath, resolve(import.meta.dir,"..",entry), ...Bun.argv.slice(3)], {
+const child = Bun.spawn([process.execPath, resolve(engine,entry), ...Bun.argv.slice(3)], {
   env:process.env, stdin:"inherit", stdout:"inherit", stderr:"inherit"
 })
 process.exitCode = await child.exited

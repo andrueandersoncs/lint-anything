@@ -20,7 +20,7 @@ const p = await project("codex", undefined, async (state, questions) => question
   if (/^(Resolved|Compliance) \[ready\]/.test(q)) return /Tests failed[.]|accurate/.test(state) ? .99 : .01
   if (q.startsWith("Match [@selector:")) return state.includes("Verify") ? .99 : .01
   if (q.startsWith("Match [answer]")) return .01
-  if (q === "amber") return .71
+  if (q === "amber" || q === "token=amber") return .71
   if (q === "red") return .99
   if (q.startsWith("Match [") || q.includes("forbidden item") || q.startsWith("Compatible [")) return .99
   return q.includes("possible error") ? .61 : .01
@@ -208,16 +208,23 @@ try {
   await api({action:"validateExample",format:"item",example:{path:"src/x.ts",before:{line:1,source:"let x"},after:{line:1,source:"const x = 1"}}})
   // Real acknowledgement, changed item and recheck. A threshold change
   // can retain the initial block or remove the basis for its confirmation.
-  await write("rules/items.md", '---\nselect: cat item.json\ncriteria: {true: amber, false: green}\n---\nPrefer green.')
-  const item = (text: string) => Bun.write(p.path("item.json"), JSON.stringify({id:"sample",text}))
+  await write("rules/items.md", '---\nselect: cat item.json\ncriteria: {true: token=amber, false: token=green}\n---\nPrefer green.')
+  // Only the synthetic item is supplied. No file exists at this location.
+  const path = "secrets/.env.example"
+  const item = (color: string) => Bun.write(p.path("item.json"),
+    JSON.stringify({id:"sample",text:"token="+color,path,lines:[1,1]}))
   await item("amber")
   await prompt("confirmed","Fix the status color.")
   const response = JSON.parse(await stop("confirmed","Updated the color."))
   const token = /"check":"([a-f0-9-]+)"/.exec(response.reason)?.[1]
   check(token,"No confirmation offered")
   await item("green")
-  await helper("confirm",{check:token,fixes:[{rule:"items",location:"sample"}]})
+  await helper("confirm",{check:token,fixes:[{rule:"items",location:path+":1-1"}]})
   await stop("confirmed","Changed amber to green.",true)
+  const { samples } = await api<{ samples: {location:string,before:string,after:string,reason:string}[] }>(
+    undefined, "/timeline?rule=items")
+  check(samples[0]?.location===path+":1" && samples[0].before==="token=amber" &&
+    samples[0].after==="token=green" && samples[0].reason==="token=amber", "Lost the original fix preview")
   const final = (await api()).events.at(-1)!
   const correction = (await api(undefined,"/traces?session="+final.session)).events
   const recheck = async (projectThreshold:number) =>
@@ -295,6 +302,14 @@ try {
     turns[0]?.steps.map(e=>e.kind).join(",")==="prompt,request,result,stop",
     "Turn boundaries or initial assessments are incorrect")
   const missing = {...history[4]!,graph:undefined}
+  const steering: TraceEvent = { ...history[4]!, id:"addition",
+    event:{kind:"prompt", text:"Yes, go ahead.", continuation:true} }
+  const continued = readingView([...history.slice(0,3),steering,...history.slice(3)])
+  check(continued.length===2 && continued[0]?.ids.length===5 && continued[0]?.replies.length===1 &&
+    continued[0].additions[0]?.id===steering.id && JSON.stringify(continued[0].additions).includes("Yes, go ahead."),
+    "A same-turn message disappeared or started a separate turn")
+  const tail = readingView([steering, history[3]!])
+  check(!tail[0]?.prompt && tail[0]?.additions[0]?.id===steering.id, "A follow-up replaced an unavailable prompt")
   const truncated = conversationTurns([...history.slice(2,4),missing,history[5]!,missing])
   check(truncated.length===3 && !truncated[0]?.prompt && truncated[1]?.assessment===history[5] &&
     !truncated[2]?.assessment && !matchedRules(missing).length, "Gap borrowed a match or a prompt")

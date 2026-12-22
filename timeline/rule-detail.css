@@ -1,0 +1,25 @@
+/* Let comparisons use the full page width. Keep feedback readable on wide displays. */
+#rule-summary { max-width: 52ch }
+#evidence :is(blockquote, p), #rule-impact p { max-width: 68ch }
+#rule-impact .lifetime strong { margin-bottom: 6px }
+#rule-impact p { min-height: 0 }
+#rule-impact .breakdown { margin-top: 18px }
+#recent-fixes .inspection summary { display: grid; grid-template-columns: auto minmax(0, 1fr); font-weight: 500 }
+#recent-fixes .inspection summary code { max-width: none }
+#recent-fixes .reason { color: var(--muted) }
+#rule-technical { margin-top: 24px; color: var(--muted); font-size: 14px }
+#rule-technical summary { width: fit-content; cursor: pointer }
+#rule-technical summary:hover { color: var(--accent) }
+#rule-technical p { margin: 16px 0 10px }
+#rule-name { margin-left: 8px }
+#rule-history > div {
+  border-top: 1px solid var(--border); padding-block: 10px; display: grid;
+  grid-template-columns: 130px 190px minmax(0, 1fr); gap: 8px; align-items: center;
+}
+#rule-history > div > span:first-child { color: var(--ink) }
+#rule-history .session { min-width: 0 }
+@media (max-width: 750px) {
+  #rule-impact { grid-row: 1 }
+  #rule-history > div { grid-template-columns: 1fr auto; gap: 6px; font-size: 13px }
+  #rule-history > div > :nth-child(3) { grid-column: 1 / -1 }
+}

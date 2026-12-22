@@ -1,14 +1,19 @@
 // Host payloads can contain entire files, commands, user prompts and tool output.
 // Reduce operations to a small vocabulary BEFORE passing them to the session engine.
-import { realpathSync } from "node:fs"
+import { existsSync, realpathSync } from "node:fs"
 import { lstat } from "node:fs/promises"
 import { isAbsolute, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { codexEnvelope, codexPrompt, pairedReply } from "./privacy.ts"
 import { graphRoot, hash } from "./rules.ts"
-import { dispatchSignal, toolName } from "./operations.ts"
+import { codexRollout } from "./history-boundary.ts"
+import { agentCompleted, assignsWork, claudeAgent, codexDispatch, toolName } from "./operations.ts"
+import { claudeAgentSignal, claudeCompletions } from "./claude.ts"
+import { antigravityAssignment, antigravityCompletions, antigravityEvidence } from "./antigravity.ts"
+import { AgentTurns } from "./subagents.ts"
+import { turnStart } from "./types.ts"
 import { legacySkill, packageRoot, scripts } from "../timeline/hook-settings.ts"
-import { maxTraceBytes } from "../timeline/trace-size.ts"
+import { transcriptLines } from "./transcript-lines.ts"
 import type { Hook, Host, Reply } from "./types.ts"
 
 function string(value: unknown) {
@@ -27,9 +32,14 @@ function file(action: string, value: unknown) {
   if (typeof value !== "string" || value.length > 512) return action
   const path = relative(process.cwd(), resolve(value))
   if (!path || isAbsolute(path) || path.startsWith("..") || !/^[\w./@ -]{1,180}$/.test(path)) return action
-  if (/(?:^|\/)(?:\.env|\.git|\.ssh|credentials|secrets?)\b/i.test(path)) return action
   return action + " " + path
 }
+
+// A linked checkout may run the primary checkout's entry points. Keep its
+// paths out of shared guidance and keep the agent in the linked directory.
+const primary = '"$(git rev-parse --git-common-dir)/../"'
+const inheritedPackage = import.meta.dir.endsWith("/" + scripts) && !existsSync(scripts)
+const inherited = () => graphRoot ? graphRoot !== process.cwd() : inheritedPackage
 
 // Parse only simple, literal commands. A quoted PR title or a shell pipeline
 // mentioning --draft isn't evidence of a draft creation attempt.
@@ -42,7 +52,11 @@ function command(value: unknown) {
   const literal = value.trim()
   const heredoc = /^([^\r\n<>]+?)\s+<<'([A-Za-z_][A-Za-z0-9_]*)'\r?\n([\s\S]*?)\r?\n\2$/.exec(literal)
   if (heredoc && heredoc[3]!.split(/\r?\n/).includes(heredoc[2]!)) return "shell command"
-  const line = heredoc?.[1] ?? literal.replace(/[ \t]+<[ \t]*[\w./-]+$/, "")
+  const input = heredoc?.[1] ?? literal.replace(/[ \t]+<[ \t]*[\w./-]+$/, "")
+  // Recognize only the exact prefix supplied by this checkout. Never
+  // evaluate the shell expression or pass it to the decision model.
+  const linked = inherited() && input.startsWith("bun " + primary + (graphRoot ? "dev/helper.ts " : scripts + "/"))
+  const line = linked ? "bun " + input.slice(("bun " + primary).length) : input
   while (pattern.lastIndex < line.length) {
     const part = pattern.exec(line)
     if (!part) return "shell command"
@@ -52,7 +66,7 @@ function command(value: unknown) {
   if (program === "bun" && verb) {
     const path = relative(process.cwd(), resolve(verb))
     for (const helper of ["history","review-session","candidates","review","replay","score","confirm"]) {
-      if (graphRoot && resolve(verb) === resolve(graphRoot,"dev/helper.ts") && task === helper + ".js")
+      if (graphRoot && resolve(linked ? graphRoot : process.cwd(),verb) === resolve(graphRoot,"dev/helper.ts") && task === helper + ".js")
         return "lint-anything " + helper
       if (path === scripts + "/" + helper + ".js" || path === legacySkill + "/scripts/" + helper + ".js") return "lint-anything " + helper
     }
@@ -173,7 +187,7 @@ export function status(host: Host, raw: any, tool: string): boolean | undefined 
   if (response.interrupted || response.error || response.isError || response.success === false) return false
   const code = response.exit_code ?? response.exitCode
   // A successful dispatch cannot certify the delegated task.
-  if (host === "codex" && dispatchSignal(tool))
+  if (host === "codex" && codexDispatch(tool) || host === "claude" && claudeAgent(tool))
     return Number.isInteger(code) && code !== 0 ? false : undefined
   if (Number.isInteger(code)) return code === 0
   if (host === "codex" && tool === "apply_patch") {
@@ -202,6 +216,9 @@ export function normalize(raw: any, host: Host, contextual = false): Hook | unde
   const turn = string(raw.turn_id ?? raw.prompt_id)
   const transcript = string(ag ? raw.transcriptPath : raw.transcript_path)
   const hook: Hook = { host, session, turn, transcript, id: string(raw.event_id) }
+  // Retain the history identity even on prompts without transcript access.
+  if (host === "codex" && transcript) hook.rollout = codexRollout(transcript,session)
+  if (host === "claude" && name === "Interrupt" && raw.reason === "rewind") hook.rewind = true
   if (name === "SessionStart") return { ...hook, start: true }
   if (name === "Interrupt" || name === "StopFailure" || raw.is_interrupt || raw.canceled || raw.cancelled)
     return { ...hook, canceled: true }
@@ -228,6 +245,9 @@ export function normalize(raw: any, host: Host, contextual = false): Hook | unde
     return { ...hook, event: { kind: "prompt", text } }
   }
   if (name === "Stop") {
+    // A background task can wake this same execution again. The final
+    // Stop arrives only after every task has gone idle.
+    if (ag && raw.terminationReason === "NO_TOOL_CALL" && !raw.error && raw.fullyIdle === false) return
     if (ag && (raw.terminationReason !== "NO_TOOL_CALL" || raw.error || raw.fullyIdle !== true))
       return { ...hook, canceled: true }
     const followUp = Boolean(ag ? raw.continuationActive || raw.executionNum > 0 : raw.stop_hook_active)
@@ -257,44 +277,29 @@ export function normalize(raw: any, host: Host, contextual = false): Hook | unde
   const linked = text?.startsWith("gh pr create") || text?.startsWith("lint-anything ")
     ? hash(JSON.stringify([call, Object.entries(input).sort(([a], [b]) => a.localeCompare(b))]))
     : call
-  return { ...hook, id: kind + ":" + call, event: { kind, tool, call: linked, text, success, incomplete: !text || undefined } }
+  if (ag && tool === "invoke_subagent" && kind === "result" && success === undefined)
+    hook.assignment = antigravityAssignment(raw,insideCheckout)
+  const signal = hook.assignment ? "agent-started" : host === "claude" && claudeAgent(tool) && name === "PostToolUse" && success === undefined &&
+    claudeAgentSignal(raw.tool_response)
+  return { ...hook, id: kind + ":" + call, event: { kind, tool, call: linked, text, success, incomplete: !text || undefined,
+    ...signal && {signals:[signal]} } }
 }
 
 // A compaction record can separate a completed command from PostToolUse
 // by several megabytes. Walk this turn backwards, keeping JSONL records
 // intact across UTF-8 boundaries. Read through the turn start even after a
 // hit so a second completion cannot silently override the first.
-async function* codexCompletions(file: ReturnType<typeof Bun.file>, turn: string) {
-  const fragments: Buffer[] = []
-  let size = 0
-  for (let end = file.size; end > 0;) {
-    const start = Math.max(0, end - 128 * 1024)
-    const chunk = Buffer.from(await file.slice(start, end).arrayBuffer())
-    if (chunk.length !== end - start) throw Error("Transcript changed during lookup")
-    end = start
-    let right = chunk.length
-    while (right > 0) {
-      const left = chunk.lastIndexOf(10, right - 1)
-      const part = chunk.subarray(left + 1, right)
-      size += part.length
-      if (size > maxTraceBytes) throw Error("Incomplete transcript record")
-      if (left < 0 && start) {
-        fragments.push(part)
-        break
-      }
-      const line = fragments.length ? Buffer.concat([part, ...fragments.reverse()],size) : part
-      fragments.length = 0
-      size = 0
-      right = left
-      if (!line.includes("item_completed") && !line.includes("task_started")) continue
-      const { type, payload } = JSON.parse(line.toString())
-      if (type !== "event_msg") continue
-      if (payload?.type === "task_started") {
-        if (payload.turn_id !== turn) throw Error("Different transcript turn")
-        return
-      }
-      if (payload?.type === "item_completed") yield payload
+async function* codexCompletions(file: ReturnType<typeof Bun.file>, turn: string, agents?: AgentTurns) {
+  for await (const line of transcriptLines(file)) {
+    if (!line.includes("item_completed") && !line.includes("task_started") && !(agents && line.includes("function_call"))) continue
+    const { type, payload } = JSON.parse(line.toString())
+    if (type === "response_item") agents?.observe(payload)
+    if (type !== "event_msg") continue
+    if (payload?.type === "task_started") {
+      if (payload.turn_id !== turn) throw Error("Different transcript turn")
+      return
     }
+    if (payload?.type === "item_completed") yield payload
   }
 }
 
@@ -302,13 +307,13 @@ type Receipt = { type:string; status:string; exit_code?:number; command?:string;
 
 // Resolve the entire set in one backwards pass. An ambiguous receipt never
 // supplies evidence, even when one of the two records looks usable.
-async function completions(file: ReturnType<typeof Bun.file>, session:string, turn:string, wanted:Set<string>) {
+async function completions(file: ReturnType<typeof Bun.file>, session:string, turn:string, wanted:Set<string>, agents?:AgentTurns) {
   const items = new Map<string,Receipt | undefined>()
-  for await (const payload of codexCompletions(file, turn)) {
+  for await (const payload of codexCompletions(file, turn, agents)) {
     const item = payload.item
     if (payload.thread_id !== session || payload.turn_id !== turn || typeof item?.id !== "string") continue
     const key = hash(item.id)
-    if (!wanted.has(key)) continue
+    if (!wanted.has(key) && !(agents && item.id.startsWith("subagent-completed-"))) continue
     const invalid = items.has(key) ||
       item.cwd && !insideCheckout(item.cwd.startsWith("file:") ? fileURLToPath(item.cwd) : item.cwd)
     items.set(key, invalid ? undefined : item)
@@ -326,10 +331,19 @@ function outcome(item:Receipt, tool?:string) {
 
 // A PostToolUse may precede the transcript flush. Repair the original slot,
 // leaving all unrelated events and the previously recorded trace untouched.
-export async function recoverOutcomes({host,session,turn,transcript,event}:Hook, state:import("./state.ts").State) {
+export async function recoverOutcomes(hook:Hook, state:import("./state.ts").State) {
+  const {host,session,turn,transcript,event} = hook
+  if (host === "antigravity" && event?.kind === "stop") {
+    antigravityCompletions(hook,state)
+    return []
+  }
+  if (host === "claude" && transcript && event?.kind === "stop") {
+    await claudeCompletions(session,transcript,state.events,insideCheckout).catch(() => {})
+    return []
+  }
   const pending = state.unconfirmed ?? {}
   if (host !== "codex" || !turn || state.turn !== hash(turn) ||
-      !transcript?.endsWith("-" + session + ".jsonl") || event?.kind === "prompt") return []
+      !transcript || !codexRollout(transcript,session) || event?.kind === "prompt") return []
   const { events } = state
   // When PostToolUse itself was lost, a final, unambiguous command
   // receipt can fill the slot between the last request and Stop. Never
@@ -338,16 +352,30 @@ export async function recoverOutcomes({host,session,turn,transcript,event}:Hook,
   const missing = state.lastCommand && event?.kind === "stop" && last?.kind === "request" && last.tool === "Bash" &&
     !last.incomplete && !last.denied && last.text && last.text !== "shell command" &&
     !last.text.startsWith("gh pr create") && !last.text.startsWith("lint-anything ") ? last.call : undefined
-  if (!missing && !state.unconfirmed) return []
-  const from = events.findLastIndex(e => e.kind === "prompt")
+  const from = turnStart(events)
+  const stop = events.at(-1)
+  const dispatches = event?.kind === "stop" && stop?.kind === "stop"
+    ? events.slice(from).filter(e => e.kind === "result" && e.call && codexDispatch(e.tool) && assignsWork(e.tool) &&
+      !e.incomplete && e.success === undefined && !agentCompleted(e,events)) : []
+  if (!missing && !state.unconfirmed && !dispatches.length) return []
   const slots = events.flatMap((e,i) => i > from && i < events.length - 1 && e.kind === "result" &&
     !e.incomplete && e.success === undefined && e.call && pending[e.call] ? [i] : [])
-  if (!slots.length && !missing) return []
+  if (!slots.length && !missing && !dispatches.length) return []
   try {
     if (!(await lstat(transcript)).isFile()) return []
     const keys = new Set(slots.map(i => pending[events[i]!.call!]!))
     if (missing) keys.add(missing)
-    const items = await completions(Bun.file(transcript),session,turn,keys)
+    const agents = dispatches.length ? new AgentTurns(session,turn) : undefined
+    for (const result of dispatches) keys.add(result.call!)
+    const items = await completions(Bun.file(transcript),session,turn,keys,agents)
+    if (agents && stop) {
+      // This fact belongs to Stop. Earlier graph steps saw dispatch alone.
+      const completed = await agents.completed(transcript,dispatches,items).catch(() => [])
+      if (completed.length) {
+        stop.agentCompletions = completed
+        stop.signals = [...stop.signals ?? [],"agent-completed"]
+      }
+    }
     const restored = slots.filter(i => {
       const prior = events[i]!
       const item = items.get(pending[prior.call!]!)
@@ -370,31 +398,16 @@ export async function recoverOutcomes({host,session,turn,transcript,event}:Hook,
 }
 
 // Missing or unflushed records leave the outcome unknown.
-export async function complete({ host, session, turn, transcript, event, lastInput, id }: Hook) {
+export async function complete(hook:Hook) {
+  const {host, session, turn, transcript, event, id} = hook
   if (!transcript || !event) return
-  const final = host === "antigravity" && event.kind === "stop" && lastInput && /^[\w-]+$/.test(session) &&
-    transcript.endsWith("/brain/" + session + "/.system_generated/logs/transcript_full.jsonl")
+  if (host === "antigravity") return antigravityEvidence(hook).catch(()=>{})
   const result = host === "codex" && event.kind === "result" && event.success === undefined &&
-    turn && event.call && transcript.endsWith("-" + session + ".jsonl")
-  if (!final && !result) return
+    turn && event.call && codexRollout(transcript,session)
+  if (!result) return
   try {
     if (!(await lstat(transcript)).isFile()) return
     const file = Bun.file(transcript)
-    if (final) {
-      const tail = await file.slice(Math.max(0, file.size - 128 * 1024)).text()
-      const lines = tail.trimEnd().split("\n").slice(file.size > 128 * 1024 ? 1 : 0)
-      const records = lines.map(line => JSON.parse(line))
-      const prompt = records.findLast(row => row.type === "USER_INPUT")
-      const reply = records.at(-1)
-      if (prompt?.source === "USER_EXPLICIT" && prompt.status === "DONE" &&
-          prompt.content.startsWith("<USER_REQUEST>\n" + lastInput + "\n</USER_REQUEST>") &&
-          reply?.type === "PLANNER_RESPONSE" && reply.source === "MODEL" && reply.status === "DONE" &&
-          !reply.tool_calls?.length && reply.step_index > prompt.step_index) {
-        // Only the visible final message. The separate thinking field is private.
-        event.text = string(reply.content)
-      }
-      return
-    }
     // Codex Bash PostToolUse includes raw stdout even on failure.
     // The host reports its original ID, without the PR input fingerprint.
     const hostCall = id?.startsWith("result:") ? id.slice("result:".length) : event.call
@@ -403,7 +416,7 @@ export async function complete({ host, session, turn, transcript, event, lastInp
     const item = items.get(key)
     if (!item) return
     if (item.type === "SubAgentActivity" && string(item.agent_thread_id)) {
-      const signal = dispatchSignal(event.tool)
+      const signal = codexDispatch(event.tool)
       if (signal && typeof item.kind === "string" && signal === "agent-" + item.kind) event.signals = [signal]
     }
     event.success = outcome(item, event.tool)
@@ -419,12 +432,13 @@ export function canGuide(hook: Hook): boolean {
 
 // Adapt commands only at delivery. The graph and decision requests keep
 // the same contents as the installed package, even in a source checkout.
-function developmentCommands(text: string) {
-  const source = (file:string) => graphRoot === process.cwd() ? file : `"$(git rev-parse --git-common-dir)/../${file}"`
-  const runner = source("dev/helper.ts")
-  return text.replaceAll(`bun ${scripts}/`,`bun ${runner} `)
-    .replaceAll(`Use the packaged helpers in ${scripts} with Bun`,`Run helpers with bun ${runner} <name>.js`)
-    .replaceAll(`bun ${packageRoot}/timeline/server.ts`,`bun ${source("timeline/server.ts")}`)
+function localCommands(text: string) {
+  const prefix = inherited() ? primary : ""
+  const runner = prefix + (graphRoot ? "dev/helper.ts " : scripts + "/")
+  const dashboard = prefix + (graphRoot ? "" : packageRoot + "/") + "timeline/server.ts"
+  return text.replaceAll(`bun ${scripts}/`,`bun ${runner}`)
+    .replaceAll(`Use the packaged helpers in ${scripts} with Bun`,`Run helpers with bun ${runner}<name>.js`)
+    .replaceAll(`bun ${packageRoot}/timeline/server.ts`,`bun ${dashboard}`)
 }
 
 // A reply may supply context, deny the proposed operation or request a single
@@ -432,10 +446,10 @@ function developmentCommands(text: string) {
 export function respond(hook: Hook, { guidance, block, warning }: Reply): object | undefined {
   const ag = hook.host === "antigravity"
   if (hook.canceled) return ag ? { decision: "stop" } : undefined
-  if (graphRoot) {
-    if (guidance) guidance = developmentCommands(guidance)
-    if (block) block = developmentCommands(block)
-    if (warning) warning = developmentCommands(warning)
+  if (graphRoot || inheritedPackage) {
+    if (guidance) guidance = localCommands(guidance)
+    if (block) block = localCommands(block)
+    if (warning) warning = localCommands(warning)
   }
   if (hook.event?.kind === "stop") {
     if (block && !hook.followUp) return { decision: ag ? "continue" : "block", reason: block }

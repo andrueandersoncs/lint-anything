@@ -593,6 +593,12 @@ The [full skill comparison](../evals/session/authoring-tree/full/README.md) meas
 
 > ok remove the privacy filter, that was always "iffy" but now I'm convinced. This is not something we want to care about. Our users are already consenting users, they know what they're getting into when they send their data to inference providers.
 
+**User · follow-up on code previews · annotation `9ea27933-497b-4f1a-a390-0007bb811891`**
+
+> I want ZERO filters anywhere. None. Eliminate filters entirely.
+
+This supersedes the sensitive-content exclusions in the original acceptance criteria. Keep eligible evidence, file paths, previews and trace text as supplied. The product still checks who supplied an instruction, whether the user authorized an import and which checkout and operation each event belongs to.
+
 **User · annotation `4cae518a-5a80-4413-bfa5-2139149fd2a7`**
 
 > yes, generalized solutions only in the production implementation.
@@ -788,7 +794,7 @@ The [progressive disclosure study](../evals/session/authoring-tree/progressive/R
 
 > I want to confirm before we proceed: does this learning from past sessions require the user's coding agent? If so, let's remove the modal part and instead just have the button copy a prompt to their clipboard which tells the agent how to kick off the process
 
-The [history instructions](../README.md#learn-from-past-sessions) stay in the documentation. The dashboard button copies a prompt for the coding agent, which handles consent and historical learning.
+The [dashboard review guide](dashboard.md) describes how to check the interface from a first-time visitor’s perspective. The [history instructions](../README.md#learn-from-past-sessions) stay in the documentation. The dashboard button copies a prompt for the coding agent, which handles consent and historical learning.
 
 **User · follow-up on shared enforcement · `b9298fe2-f9de-4c3b-862c-cdc44c2ba419`**
 

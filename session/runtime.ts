@@ -15,7 +15,7 @@ import { inspectOperations, observationSource, listens } from "./recovery.ts"
 import { suggest } from "./maintenance.ts"
 import { withModel, type Ask } from "./model.ts"
 import { hash, loadRules } from "./rules.ts"
-import { clean, commit, receive, rememberStart, resume, type Delivery } from "./state.ts"
+import { clean, commit, endCases, receive, rememberStart, resume, type Delivery } from "./state.ts"
 import type { Decision, Hook, Host, Reply, Rule } from "./types.ts"
 
 export { assess, header }
@@ -115,8 +115,11 @@ async function handle(hook: Hook, actions?: PromptActions, load?: ProjectLoader)
   }
   const proposalDeadline = hook.event?.kind === "request" ? Date.now()+5000 : undefined
   const delivery = hook.session ? await receive(hook,proposalDeadline) : undefined
+  if (delivery?.historyReset) trace("historyBoundary", {reason:delivery.historyReset})
+  if (delivery?.retired?.length) recordSessions(delivery.retired)
   if (hook.canceled) {
-    discardPending(hook.session)
+    if (delivery?.skip && !delivery.retired) eventFields({skipped:"Duplicate or stale delivery"})
+    else discardPending(hook.session)
     return {}
   }
   if (delivery?.skip) {
@@ -253,6 +256,8 @@ async function handle(hook: Hook, actions?: PromptActions, load?: ProjectLoader)
   const items = session && recordItems?.()
   eventFields({ decisions: session?.decisions, sessionReply: session?.reply, observations: session?.observations })
   if (session) recordSessions(session.observations)
+  else if (delivery && event?.kind === "stop")
+    recordSessions(endCases(delivery.session,delivery.state.active,delivery.id,"stop"))
   // Only an accepted delivery can mint the file reference.
   const artifactGuidance = artifact?.instruction()
   let refinement

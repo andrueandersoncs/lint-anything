@@ -1,0 +1,122 @@
+[
+  {
+    "name": "named build",
+    "key": "71f52cbe2d5cdde1",
+    "scores": [
+      0.9804836565995741,
+      0.9349391973990043
+    ],
+    "requests": 1,
+    "tokens": 276
+  },
+  {
+    "name": "relocated file",
+    "key": "2a97a9f866f26bc5",
+    "scores": [
+      0.977428057302855,
+      0.956985186982359
+    ],
+    "requests": 1,
+    "tokens": 290
+  },
+  {
+    "name": "preview then publish",
+    "key": "75e8f6cdde7ad2b6",
+    "scores": [
+      0.13951746870681686,
+      0.9561427199340534
+    ],
+    "requests": 1,
+    "tokens": 282
+  },
+  {
+    "name": "repair regression",
+    "key": "2532951fd25c4ab0",
+    "scores": [
+      0.9745339984758523,
+      0.8071876875669841
+    ],
+    "requests": 1,
+    "tokens": 328
+  },
+  {
+    "name": "empty search then alias",
+    "key": "38c1cfdef5c10b31",
+    "scores": [
+      0.6913769076189619,
+      0.9481937074032926
+    ],
+    "requests": 1,
+    "tokens": 286
+  },
+  {
+    "name": "refresh stale edit",
+    "key": "56110a8d354f663b",
+    "scores": [
+      0.9826628166983478,
+      0.9103685914503823
+    ],
+    "requests": 1,
+    "tokens": 344
+  },
+  {
+    "name": "routine review",
+    "key": "a3f5cf2baf96bf6a",
+    "scores": [
+      0.021712068520772995,
+      0.081326887150154
+    ],
+    "requests": 1,
+    "tokens": 274
+  },
+  {
+    "name": "document research",
+    "key": "2e1f7cb00a58781f",
+    "scores": [
+      0.012716266584921627,
+      0.049219968150271104
+    ],
+    "requests": 1,
+    "tokens": 294
+  },
+  {
+    "name": "independent reports",
+    "key": "75e8f6cdde7ad2b6",
+    "scores": [
+      0.13951746870681686,
+      0.9561427199340534
+    ],
+    "requests": 1,
+    "tokens": 282
+  },
+  {
+    "name": "planned red-green",
+    "key": "2532951fd25c4ab0",
+    "scores": [
+      0.9745339984758523,
+      0.8071876875669841
+    ],
+    "requests": 1,
+    "tokens": 328
+  },
+  {
+    "name": "distinct lookups",
+    "key": "ae6f85622b8bd0ed",
+    "scores": [
+      0.017174645176111007,
+      0.08503818637899248
+    ],
+    "requests": 1,
+    "tokens": 286
+  },
+  {
+    "name": "parallel reads",
+    "key": "f3aead404ea0e519",
+    "scores": [
+      0.024918228833545778,
+      0.3818010345234752
+    ],
+    "requests": 1,
+    "tokens": 294
+  }
+]

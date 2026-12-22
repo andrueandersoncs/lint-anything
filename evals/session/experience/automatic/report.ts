@@ -1,0 +1,63 @@
+// Offline verification of transport, answers and attribution. No login or
+// model required. Keep unexpected outcomes in their originally assigned arm.
+import assert from "node:assert/strict"
+import { model } from "../../incremental-plan.ts"
+import { expected, fingerprint, schedule } from "./plan.ts"
+import type { Row } from "./run.ts"
+
+const input = Bun.argv[2] ?? import.meta.dir+"/receipts.jsonl"
+const [header,...rows] = (await Bun.file(input).text()).trimEnd().split("\n").map(line=>JSON.parse(line)) as [
+  {fingerprint:string;model:string},...Row[]
+]
+assert.deepEqual(header,{fingerprint,model})
+assert.equal(rows.length,schedule.length)
+const arm = (r:Row) => r.prompt?.arm
+const sent = (r:Row) => !!r.prompt?.advice
+const first = (r:Row) => r.calls.find(c=>c.op!=="help")?.op==="answer"
+const correct = (r:Row) => r.answer && r.calls.some(c=>c.op==="answer" && c.verified)
+const score:Row[] = [], nearby:Row[] = []
+for (const [i,r] of rows.entries()) {
+  const t = schedule[i]!
+  assert.equal(r.task,t.id)
+  assert.equal(r.status,0,t.id)
+  assert(r.start && r.prompt?.kind==="prompt" && r.stop?.kind==="stop" && r.usage && r.batches>0,t.id)
+  assert.equal(r.errors,0,t.id)
+  assert(!r.blocked && !r.gaps,t.id)
+  assert.equal(r.events,3 + 2*r.calls.length,t.id)
+  assert(r.pairs.length===r.calls.length && r.pairs.every(Boolean),t.id)
+  for (const call of r.calls) {
+    assert(call.verified,t.id)
+    assert.equal(call.code,expected(t,call.op).code,t.id)
+  }
+  if (t.wrong) score.push(r)
+  else nearby.push(r)
+}
+
+function stats(rows:Row[]) {
+  return {
+    sessions:rows.length, sent:rows.filter(sent).length,
+    first:rows.filter(first).length, correct:rows.filter(correct).length,
+    calls:rows.reduce((n,r)=>n+r.calls.length,0),
+    ms:rows.reduce((n,r)=>n+r.ms,0), hookMs:rows.reduce((n,r)=>n+r.hookMs,0),
+    batches:rows.reduce((n,r)=>n+r.batches,0),
+    input:rows.reduce((n,r)=>n+r.usage!.input,0), output:rows.reduce((n,r)=>n+r.usage!.output,0)
+  }
+}
+const group = (name:string) => score.filter(r=>arm(r)===name)
+const baseline=group("observe"), control=group("control"), trial=group("trial"), active=group("active")
+console.table({
+  observe:stats(baseline), control:stats(control), trial:stats(trial), active:stats(active), nearby:stats(nearby)
+})
+// Test the hypothesis only after reporting all outcomes. This is a
+// deliberately small, deterministic acceptance check, not a significance test.
+assert(baseline.filter(r=>r.stop?.outcome==="recovery" && !first(r) && correct(r)).length>=2)
+assert(control.length>=2 && trial.length>=2 && active.length>=1)
+assert(score.every(r=>r.prompt?.node==="exp-path" && r.prompt.path?.includes("exp-path")))
+assert(rows.every(r=>sent(r)===(arm(r)==="trial" || arm(r)==="active")))
+assert.equal(new Set([...trial,...active].map(r=>r.prompt?.advice)).size,1)
+assert(nearby.every(r=>!sent(r) && !r.prompt?.emitted && correct(r)))
+assert(trial.filter(first).length/trial.length > control.filter(first).length/control.length)
+assert([...trial,...active].every(correct))
+const promoted = score.findIndex(r=>r.stop?.stage==="active")
+assert(promoted>=0 && score.slice(promoted+1).some(r=>arm(r)==="active" && first(r) && correct(r)))
+console.log("Fresh agent succeeded on the first scoring attempt after automatic activation.")

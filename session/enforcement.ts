@@ -3,6 +3,16 @@ import type { Ask } from "./model.ts"
 import { annotationNotice } from "./privacy.ts"
 import type { Event, Guard, Rule } from "./types.ts"
 
+// A previous observation can affect eligibility, but it cannot consume
+// a new delivery's evidence handle on behalf of an earlier event.
+export function observesSignals(g?: Guard, current?: string): boolean {
+  if (!g) return false
+  if ("any" in g) return g.any.some(child => observesSignals(child,current))
+  if ("all" in g) return g.all.some(child => observesSignals(child,current))
+  if ("after" in g) return !current && observesSignals(g.after)
+  return "signal" in g && (!current || g.signal === current)
+}
+
 export interface EnforcementStep {
   label: string
   result: "yes" | "no" | "unknown" | "skipped"

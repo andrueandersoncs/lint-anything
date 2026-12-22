@@ -36,6 +36,11 @@ async function exercise(host: Host) {
       assert(!state.includes("Earlier matching") && !state.includes("Revise"))
       return Number(invite)
     }
+    if (q.startsWith("Same obligation?")) {
+      // No instruction applied to these tasks before the invitation. A
+      // comparison against the invitation itself would invent a duplicate.
+      assert(!state.includes("After completing the user's work"))
+    }
     if (q.startsWith("Did a later approach")) {
       contrasts++
       return +(!unsupported && state.includes("op2"))
@@ -102,7 +107,7 @@ async function exercise(host: Host) {
     await assert.rejects(helper({action:"record",session:stale[1],source:stale[2],id,
       principle,scope,examples:examples[0]}),/Missing or unrelated|no longer current/)
     for (const i of [0,1]) {
-      const user = i ? "Update the generated guide for visitors." : "Revise the generated catalog for staff."
+      const user = "Revise the generated catalog for staff."
       const out = await task("agent"+i, user, true, !!i)
       const receipt = /session ([0-9a-f]{16}) and source ([0-9a-f]{32})/.exec(out)
       assert(receipt, host+" missing recovery receipt "+out.slice(-300)+" reviews="+reviews)

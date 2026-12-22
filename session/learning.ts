@@ -26,6 +26,7 @@ export type Lead = {
   expiresAt?: number
   procedural?: true
   operations?: Event[]
+  path?: string[]
   disputed?: string[]
   reviewOnly?: string[]
   text: string

@@ -927,9 +927,10 @@ A routing result can request a review. It cannot write a rule or grant consent.
 - id: method
   parents: [contrast]
   when: contrast
-  match: "Would this practice direct another agent to the successful approach in a similar task?"
-  yes: "The principle recommends the effective change in time to avoid the same detour. Any previous scope covers the same kind of work."
-  no: "A coincidence, invented remedy, untestable claim, example-specific name or different scope."
+  input: method
+  match: "Would this practice repeat the successful action described in the observation?"
+  yes: "Yes when the principle recommends the same method as the successful attempt, or checking its prerequisite first. Allow wording changes and the specific procedure needed in that scope."
+  no: "A different method, vague advice, an invented remedy, an individual target name as the condition or a mismatch with the previous scope."
 - id: overreach
   parents: [contrast]
   when: contrast

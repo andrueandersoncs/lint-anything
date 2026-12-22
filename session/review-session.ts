@@ -70,7 +70,7 @@ async function record(input: typeof Record.Type) {
   const save = (next?: Proposal) => publish([{ id, old, next }], db => {
     checkCurrent(db, lead)
     if (!claim(db, key, source)) throw new Error("Expired feedback")
-    if (next && lead.action !== "conflict" && (lead.principle || lead.procedural || lead.passages)) rememberPassages(db, id, lead)
+    if (next && !lead.operations && lead.action !== "conflict" && (lead.principle || lead.procedural || lead.passages)) rememberPassages(db, id, lead)
   })
   if (lead.action === "conflict" && old) {
     let context: string | undefined
@@ -100,9 +100,12 @@ async function record(input: typeof Record.Type) {
       throw new Error("No single human passage supports this practice and scope")
     lead.passage = passage
   }
-  const bound = lead.principle || lead.passages || lead.operations
+  // A recovery is supported by an independent execution. Two agents may
+  // legitimately receive identical tasks. Only deduplicate human passages
+  // when those passages themselves are the supporting evidence.
+  const bound = lead.principle || lead.passages
   const copies = bound ? recordedPassages(id) : undefined
-  if (old?.evidence.some(e => e.incident === lead.incident || (bound && e.session === session)) ||
+  if (old?.evidence.some(e => e.incident === lead.incident || ((bound || lead.operations) && e.session === session)) ||
       copies && passageKeys(lead.passage?.text ?? lead.text).some(k => copies.has(k))) {
     await save()
     trace("lifecycle", { family: "session", rule: id, action: "duplicate", support: old?.evidence.length ?? 0 })
@@ -119,7 +122,10 @@ async function record(input: typeof Record.Type) {
     const practice = old?.principle ?? principle
     if (lead.operations) {
       await verifyRecovery(lead, input.observation, practice, scope, examples, ask, old && proposalScope(old))
-      const others = (await subjects(await loadRules(), lead.session)).filter(s => s.id !== id)
+      // Compare only instructions that could have helped at the time.
+      // Pending and closed proposals still participate across every path.
+      const others = (await subjects(await loadRules(), lead.session))
+        .filter(s => s.id !== id && (!s.active || lead.path?.includes(s.id)))
       const related = await overlaps(practice, others, ask, scope)
       if (related.length) throw Error("Check existing practice before recording: " + related.join(", "))
       return
@@ -134,7 +140,7 @@ async function record(input: typeof Record.Type) {
       await verifyObservation({ ...lead, when: scope }, ask)
     else await checkFeedbackScope(practice, [feedbackEvidence(lead.passage ? { ...lead.passage, prior: lead.prior } : lead)],
       practice + " " + scope, ask)
-  })
+  }, 120_000)
   const p: Proposal = {
     principle: old?.principle ?? principle,
     ...(old?.procedural || lead.principle || lead.procedural ? { procedural: true } : {}),

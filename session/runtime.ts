@@ -6,6 +6,7 @@ import { reassess, resumeReview } from "../learning/dispute.ts"
 import { discardPending } from "../timeline/activity.ts"
 import { recordSessions } from "../timeline/sessions.ts"
 import { evidenceGaps, incomplete } from "./engine.ts"
+import { observesSignals } from "./enforcement.ts"
 import { assess, header, repeated } from "./assessment.ts"
 import { withCompatibility } from "./compatibility.ts"
 import { canGuide, complete, recoverOutcomes, normalize, observeHelper, respond } from "./hosts.ts"
@@ -15,7 +16,7 @@ import { suggest } from "./maintenance.ts"
 import { withModel, type Ask } from "./model.ts"
 import { hash, loadRules } from "./rules.ts"
 import { clean, commit, receive, rememberStart, resume, type Delivery } from "./state.ts"
-import type { Decision, Guard, Hook, Host, Reply, Rule } from "./types.ts"
+import type { Decision, Hook, Host, Reply, Rule } from "./types.ts"
 
 export { assess, header }
 
@@ -39,19 +40,11 @@ export type ProjectLoader = (hook: Hook, rules: Rule[], standalone: boolean) => 
 } | undefined>
 const join = (...parts: (string | undefined)[]) => parts.filter(Boolean).join("\n") || undefined
 
-function observesSignals(g?: Guard): boolean {
-  if (!g) return false
-  if ("any" in g) return g.any.some(observesSignals)
-  if ("all" in g) return g.all.some(observesSignals)
-  if ("after" in g) return observesSignals(g.after)
-  return "signal" in g
-}
-
 export function usesSignals(rule: Rule) {
   return observesSignals(rule.when) || observesSignals(rule.enforce)
 }
 // Sessions have their own bounded checkout-private row. Persist only the
-// last contextual prompt and last event batches. Bump the format for a change to the request
+// last contextual prompt, detector and event batches. Bump the format for a change to the request
 // encoding, packing, or interpretation of a score within the same release.
 const format = version + "/session-batches-4"
 const limit = 4096
@@ -241,6 +234,13 @@ async function handle(hook: Hook, actions?: PromptActions, load?: ProjectLoader)
   if (prompt && observe && rules && session?.graph && !lesson?.restricted && !resumeTaskOffer &&
       process.env.LINT_ANYTHING_EXPERIENCE !== "off" && rules.some(r=>listens(r.when))) {
     current.state.learningPath = rules.filter(r=>session.graph?.get(r.id)?.applicable).map(r=>r.id)
+  }
+  // Retain only the established case IDs before the invitation. Later
+  // authoring must not compare the practice with its own invitation.
+  if (!prompt && current.state.learningPath && session && !event?.signals?.length) {
+    const path = new Set(current.state.learningPath)
+    for (const decision of session.decisions) if (decision.applicable && !decision.project) path.add(decision.id)
+    current.state.learningPath = [...path]
   }
   const saved = delivery && commit(delivery, session?.observations)
   if (saved === false) {

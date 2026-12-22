@@ -1,6 +1,7 @@
 import type { Observation } from "../timeline/sessions.ts"
 import { route } from "./detector.ts"
 import { evidenceGaps, type Options } from "./engine.ts"
+import { observesSignals } from "./enforcement.ts"
 import { operationSlice } from "./evidence.ts"
 import { leadToken, type Lead } from "./learning.ts"
 import type { Trace } from "./learning-store.ts"
@@ -11,12 +12,7 @@ import type { Delivery, State } from "./state.ts"
 import type { Guard, Rule } from "./types.ts"
 
 const signal = "practice-recovery"
-export function listens(guard?: Guard): boolean {
-  if (!guard) return false
-  if ("all" in guard) return guard.all.some(listens)
-  if ("any" in guard) return guard.any.some(listens)
-  return "signal" in guard && guard.signal === signal
-}
+export const listens = (guard?: Guard) => observesSignals(guard, signal)
 
 // The detector can invite a closer look. It cannot declare a mistake or
 // grant permission. An earlier result must precede the later request.
@@ -52,7 +48,7 @@ export function observationSource({ session, state }: Pick<Delivery,"session"|"s
   if (!operations?.length) return
   const incident = hash(JSON.stringify([session, state.prompt, operations]))
   const source = leadToken({ session, prompt: state.prompt, incident, origin: "live", action: "candidate",
-    text: prompt.text, procedural: true, operations })
+    text: prompt.text, procedural: true, operations, path: state.learningPath })
   if (source) return "Recovery evidence for session " + session + " and source " + source + "." +
     (state.learningPath.length ? " Earlier matching nodes: " + state.learningPath.join(", ") + "." : "")
 }
@@ -65,8 +61,9 @@ export async function verifyRecovery(lead: Lead, observation: string | undefined
     JSON.stringify(fields)
   const judgment = await route("recovery-evidence", ask, {
     observation: data(evidence),
-    turn: data({ request: lead.text, ...(observation ? {agentObservation:observation} : {operations:lead.operations}),
+    method: data({ ...(observation ? {agentObservation:observation} : {operations:lead.operations}),
       principle, scope, previousScope }),
+    turn: data({request:lead.text, principle, scope, previousScope}),
     examples: data({principle, scope, examples})
   })
   if (!judgment.has("support")) throw Error("The observed outcome does not substantiate this practice and scope")

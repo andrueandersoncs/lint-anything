@@ -1,6 +1,6 @@
 {
   "version": "0.13.0",
-  "sha256": "5e3d5d41cdd70906f404f83dab59a1b539d4186802ed7cff4623abc805b5394a",
+  "sha256": "df0c5c2ece7593aa6d9d6a958e7518ad348196926d71354374d81ff66b8cb766",
   "bun": "1.4.4",
   "models": "scripted on loopback",
   "results": [

@@ -8,6 +8,11 @@ const scriptCommand = (script: string) => `root=$(git rev-parse --show-toplevel)
 const paths = 'export PATH="${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims"'
 export const run = (agent: string, script: string) => `${paths}; ${scriptCommand(script)} ${agent}`
 
+// This repository checks in its own source hooks. Consumer setup continues
+// to use the package entry points above.
+export const developmentRun = (agent: string, script: string) =>
+  `${paths}; root=$(git rev-parse --show-toplevel) && cd "$root" && bun dev/hook.ts ${agent} ${script}`
+
 // Only setup needs the pre-agent form, for upgrading or removing a
 // registration. Other handlers can invoke the same file with custom options.
 export function installedCommands(agent: string, script: string) {

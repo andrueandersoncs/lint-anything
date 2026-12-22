@@ -11,38 +11,46 @@ import { installedHooks } from "../../../timeline/trace-health.ts"
 import { readTraces, recording } from "../../../timeline/trace-store.ts"
 import type { TraceEvent } from "../../../timeline/trace-types.ts"
 
-const root = await mkdtemp(join(tmpdir(),"lint-dev-"))
 const issues:string[]=await (await import("./work.ts")).outstanding()
-try {
+{
   const hooks = installedHooks().find(h=>h.host==="codex")!.hooks
   const available=hooks.filter(h=>h.available).length
   if(available!==hooks.length) issues.push("Missing or changed Codex hook registration")
-  // Build the working sources, including uncommitted edits. Comparing the
-  // package version or an old ignored build against itself misses local drift.
-  await Bun.$`bun --no-env-file build learning/prompt.ts learning/check.ts learning/confirm.ts learning/candidates.ts learning/review.ts session/tool.ts session/review-session.ts session/history.ts session/guide.ts --entry-naming '[name].[ext]' --target=bun --minify --outdir ${root}`.quiet()
-  const stale:string[]=[]
-  for(const script of ["prompt","check","stop","confirm","candidates","review","tool","review-session","history","guide"]) {
-    const built=Bun.file(script==="stop" ? "skills/lint-anything/scripts/stop.js" : join(root,script+".js"))
-    const installed=Bun.file(skill+"/scripts/"+script+".js")
-    if(!await installed.exists() || !Bun.deepEquals(await built.bytes(),await installed.bytes())) stale.push(script)
-  }
-  await Bun.$`bun --no-env-file build timeline/trace-replay.ts --target=bun --minify --outfile ${root}/trace-replay.js`.quiet()
-  const viewer = join(skill,"../..")
-  for (const path of [join(skill,"SKILL.md"),".agents/skills/lint-anything/SKILL.md"])
-    if(await Bun.file(path).exists())issues.push("Retired skill installed "+path)
-  const {files}=await import("../../../package.json")
-  for (const path of files.filter(name=>name.startsWith(".lint-anything/")).concat("setup.js")) {
-    const installed=Bun.file(join(viewer,path))
-    if (!await installed.exists() || !Bun.deepEquals(await Bun.file(path).bytes(),await installed.bytes())) stale.push(path)
-  }
-  for (const path of ["dist/trace-replay.js", ...new Bun.Glob("timeline/*.{ts,js,css,html}").scanSync(".")]) {
-    const built=Bun.file(path==="dist/trace-replay.js" ? join(root,"trace-replay.js") : path)
-    const installed=Bun.file(join(viewer,path))
-    if (!await installed.exists() || !Bun.deepEquals(await built.bytes(),await installed.bytes())) stale.push(path)
-  }
-  console.log({available,stale,capturing:!!recording()})
-  if(stale.length) issues.push("Installed hooks or dashboard differ from the working sources")
-} finally {await rm(root,{recursive:true,force:true})}
+  if (hooks.every(h=>h.development)) {
+    console.log({available,source:"checkout",capturing:!!recording()})
+  } else await checkPackage(available)
+}
+
+async function checkPackage(available:number) {
+  const root = await mkdtemp(join(tmpdir(),"lint-dev-"))
+  try {
+    // Build the working sources, including uncommitted edits. Comparing the
+    // package version or an old ignored build against itself misses local drift.
+    await Bun.$`bun --no-env-file build learning/prompt.ts learning/check.ts learning/confirm.ts learning/candidates.ts learning/review.ts session/tool.ts session/review-session.ts session/history.ts session/guide.ts --entry-naming '[name].[ext]' --target=bun --minify --outdir ${root}`.quiet()
+    const stale:string[]=[]
+    for(const script of ["prompt","check","stop","confirm","candidates","review","tool","review-session","history","guide"]) {
+      const built=Bun.file(script==="stop" ? "skills/lint-anything/scripts/stop.js" : join(root,script+".js"))
+      const installed=Bun.file(skill+"/scripts/"+script+".js")
+      if(!await installed.exists() || !Bun.deepEquals(await built.bytes(),await installed.bytes())) stale.push(script)
+    }
+    await Bun.$`bun --no-env-file build timeline/trace-replay.ts --target=bun --minify --outfile ${root}/trace-replay.js`.quiet()
+    const viewer = join(skill,"../..")
+    for (const path of [join(skill,"SKILL.md"),".agents/skills/lint-anything/SKILL.md"])
+      if(await Bun.file(path).exists())issues.push("Retired skill installed "+path)
+    const {files}=await import("../../../package.json")
+    for (const path of files.filter(name=>name.startsWith(".lint-anything/")).concat("setup.js")) {
+      const installed=Bun.file(join(viewer,path))
+      if (!await installed.exists() || !Bun.deepEquals(await Bun.file(path).bytes(),await installed.bytes())) stale.push(path)
+    }
+    for (const path of ["dist/trace-replay.js", ...new Bun.Glob("timeline/*.{ts,js,css,html}").scanSync(".")]) {
+      const built=Bun.file(path==="dist/trace-replay.js" ? join(root,"trace-replay.js") : path)
+      const installed=Bun.file(join(viewer,path))
+      if (!await installed.exists() || !Bun.deepEquals(await built.bytes(),await installed.bytes())) stale.push(path)
+    }
+    console.log({available,stale,capturing:!!recording()})
+    if(stale.length) issues.push("Installed hooks or dashboard differ from the working sources")
+  } finally {await rm(root,{recursive:true,force:true})}
+}
 
 function openRequests(e:TraceEvent, current?:string) {
   const pending=new Set<string>()

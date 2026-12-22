@@ -1,0 +1,107 @@
+// Exercise what Git actually gives a new worktree. Run after committing.
+// No checkout-local package, host settings, model credentials or traces copied.
+import assert from "node:assert/strict"
+import { mkdtemp, rm } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { dirname, join } from "node:path"
+import { configs, developmentRun, registrations } from "../../../timeline/hook-settings.ts"
+import { installedHooks } from "../../../timeline/trace-health.ts"
+import { loadRules } from "../../../session/rules.ts"
+
+const home = await mkdtemp(join(tmpdir(), "lint-development-"))
+const clone = join(home,"repo")
+const cwd = join(home,"new worktree")
+const original = process.cwd()
+let authorization: string|null = "Bearer synthetic"
+const server = Bun.serve({
+  hostname:"127.0.0.1", port:0,
+  async fetch(req) {
+    assert.equal(req.headers.get("authorization"),authorization)
+    const {questions} = await req.json() as { questions: Record<string,{instructions:string}> }
+    return Response.json({answers:Object.fromEntries(Object.entries(questions).map(([id,q])=>[
+      id,{noul:/^(Match \[dev-(change|verify)\]|Compatible|Compliance)/.test(q.instructions) ? .99 : .01}
+    ]))})
+  }
+})
+const env: Record<string,string> = { HOME:home, USER:"fixture", PATH:dirname(process.execPath)+":/usr/bin:/bin" }
+async function run(cmd:string[], input?:unknown) {
+  const child = Bun.spawn(cmd, {cwd:input ? join(cwd,"session") : cwd, env, timeout:20000,
+    stdin:new Blob([JSON.stringify(input) ?? ""]),stdout:"pipe",stderr:"pipe"})
+  const [status,out,err] = await Promise.all([child.exited,child.stdout.text(),child.stderr.text()])
+  assert.equal(status,0,err)
+  return out.trim()
+}
+try {
+  await Bun.$`git clone --quiet --shared --no-checkout . ${clone}`
+  await Bun.$`git -C ${clone} worktree add --quiet --detach ${cwd} HEAD`
+  const model = join(home,"private model.env")
+  await Bun.write(model,`LINT_ANYTHING_MODEL=fixture
+LINT_ANYTHING_ENDPOINT=${server.url.origin}/decision
+PROVIDER_KEY=synthetic
+LINT_ANYTHING_API_KEY=$PROVIDER_KEY
+`)
+  await Bun.$`git -C ${clone} config --local lint-anything.developmentEnv ${model}`
+  process.chdir(cwd)
+  // Install the normal development dependencies. No build or consumer setup.
+  await Bun.$`bun --no-env-file install --frozen-lockfile --ignore-scripts`.quiet()
+  assert(!await Bun.file("node_modules/@andrueandersoncs/lint-anything/package.json").exists())
+  const rules = await loadRules()
+  const guidance = rules.find(r=>r.id==="dev-verify")!.body
+  assert(guidance.length>0)
+  const tracked = await run(["git","ls-files",".lint-anything/session/*.md"])
+  assert.equal(rules.length,tracked.split("\n").length)
+  await run([process.execPath,"--no-env-file","-e",`
+    import {recording,changeTrace} from "./timeline/trace-store.ts"
+    if(recording()) throw Error("Unexpected inherited recording")
+    changeTrace({action:"capture", enabled:true, days:1})
+  `])
+  for (const {host,hooks} of installedHooks()) {
+    assert(hooks.every(h=>h.available && h.development))
+    if (host==="claude") {
+      // A host configuration replaces the shared settings as a unit.
+      await Bun.write(model,"LINT_ANYTHING_ENDPOINT=http://127.0.0.1:1/disabled\nLINT_ANYTHING_MODEL=disabled\nLINT_ANYTHING_API_KEY=fixture\n")
+      authorization=null
+      env.LINT_ANYTHING_MODEL="override"
+      env.LINT_ANYTHING_ENDPOINT=server.url.origin+"/decision"
+    }
+    const ag = host==="antigravity"
+    const file = configs[host as keyof typeof configs]
+    const events = (await Bun.file(file).json())[ag ? "lint-anything" : "hooks"]
+    const commands = new Map<string,string>()
+    for (const [name,script,timeout] of registrations(host)) {
+      const handler = {type:"command",command:developmentRun(host,script),timeout}
+      const group = events[name][0]
+      assert.deepEqual(events[name],[ag && !name.endsWith("ToolUse") ? handler :
+        {...ag && {matcher:".*"},hooks:[handler]}])
+      commands.set(name,(group.hooks?.[0] ?? group).command)
+    }
+    const prompt = "Implement a fix for lint-anything's hook evaluator."
+    const invoke = (name:string,fields={})=>run(["sh","-c",commands.get(name)!],ag
+      ? {hookEventName:name,conversationId:host,lastUserInput:prompt,...fields}
+      : {hook_event_name:name,session_id:host,turn_id:"one",...fields})
+    await invoke("SessionStart")
+    const reply = JSON.parse(await invoke(ag ? "PreInvocation" : "UserPromptSubmit",
+      {prompt,invocationNum:0,initialNumSteps:1}) || "{}")
+    const text = ag ? reply.injectSteps?.[0]?.systemMessage?.systemMessage : reply.hookSpecificOutput?.additionalContext
+    assert(text?.includes(guidance),host+" missed project guidance")
+    if(host==="codex") {
+      const tool = {tool_name:"Bash", tool_use_id:"check", tool_input:{command:"bun index.ts"}}
+      await invoke("PreToolUse",tool)
+      await invoke("PostToolUse",{...tool,tool_response:{exit_code:0}})
+      await invoke("Stop",{last_assistant_message:"Verified the fix."})
+      const kinds = await run([process.execPath,"--no-env-file","-e",`
+        import {readTraces} from "./timeline/trace-store.ts"
+        import {hash} from "./session/rules.ts"
+        console.log(readTraces(hash("codex:codex")).map(e=>e.kind).join(","))
+      `])
+      assert.equal(kinds,"start,prompt,request,result,stop")
+    }
+    console.log(host,hooks.length,"source hooks, project guidance delivered")
+  }
+  assert.equal(await run(["git","status","--porcelain"]),"")
+  console.log(rules.length,"tracked rules, Codex prompt through Stop traced, worktree clean")
+} finally {
+  process.chdir(original)
+  server.stop(true)
+  await rm(home,{recursive:true,force:true})
+}

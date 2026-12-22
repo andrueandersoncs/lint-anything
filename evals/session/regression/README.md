@@ -78,7 +78,13 @@ The usage tables separate prompts, tool events and final checks. The latest prom
 2. Collect the final result of each background job you started for the work, including jobs whose exit was already announced. Use `write_stdin` with the returned session ID and empty input until the exit code arrives. Keep intentional services running. The audit excludes its own invocation and flags outstanding results. A missing observation is not proof of success or failure.
 3. Inspect the last completed turn and the current one separately. The current final check runs after the reply. On the next turn verify it in the trace. Preserve unexpected results, reproduce them with synthetic data and report what changed or remains uncertain. Never export private trace contents as fixtures.
 
-A merge changes the working sources. Codex runs the package installed under `node_modules` in each checkout. Updating that local copy requires a separate install. Rebuild and package the working sources, verify the archive against the intended experiment, back up the previous installation and replace only the authorized checkout's package. Verify the commands and audit again. Local testing grants no public release approval.
+Development checkouts inherit the rule graph and the Codex, Claude Code and Antigravity registrations from Git. They run this checkout’s TypeScript with Bun, including local edits. A new worktree gets the graph at its starting commit. Merge or rebase to pick up newer rules. Do not run consumer setup on top of the development hooks.
+
+Review the tracked commands and grant host trust locally. Supply the decision model through the environment or an ignored checkout-local `.env.local`. Keep trace capture opt-in per checkout. Start a new host session after changing registrations. A source registration can be available even when the host has not loaded it or the model is unavailable. Run `bun --no-env-file evals/session/regression/worktrees.ts` to exercise the tracked commands in a disposable linked worktree, then run the live audit separately.
+
+To opt trusted worktrees of one local clone into shared decision model settings, run `git config --local lint-anything.developmentEnv "$PWD/.env.local"` in the checkout with the private model file. This stores only an absolute path in local Git configuration. Development hooks read only the model variables. A worktree or host supplying any of them overrides the whole shared configuration. Review worktree code before trusting hooks. Prompts, operation summaries and rule text can reach the selected model. Unset the local option with `git config --local --unset lint-anything.developmentEnv`. A clone receives neither the setting nor the file.
+
+For projects using the packaged hooks, verify the installed build against the intended experiment separately. Local testing grants no public release approval.
 
 ### December 19, 2026 observations
 

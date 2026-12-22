@@ -1,12 +1,12 @@
 import { lstatSync, readFileSync } from "node:fs"
 import { dirname } from "node:path"
 
-import { configs, registrations, run, skill } from "./hook-settings.ts"
+import { configs, developmentRun, registrations, run, skill } from "./hook-settings.ts"
 import type { ModelTrace } from "../src/model-trace.ts"
 import type { TraceSummary } from "./trace-types.ts"
 
 // Never evaluate project commands or return settings contents to the viewer.
-// Only report registrations whose command matches setup exactly.
+// Only report registrations whose command matches setup or a development entry point exactly.
 export function installedHooks() {
   return Object.entries(configs).map(([host, path]) => {
     let events: Record<string, unknown> = {}
@@ -27,13 +27,17 @@ export function installedHooks() {
       const groups = events[name]
       const handlers = Array.isArray(groups) ? groups.flatMap(g =>
         host === "antigravity" && !name.endsWith("ToolUse") ? [g] : Array.isArray(g?.hooks) ? g.hooks : []) : []
-      const configured = handlers.some(h => h?.type === "command" && h.command === run(host, script))
+      const has = (command: string) => handlers.some(h => h?.type === "command" && h.command === command)
+      const development = has(developmentRun(host, script))
+      const configured = development || has(run(host, script))
       let available = false
       if (configured) try {
-        available = (script === "stop" ? ["stop", "check"] : [script]).every(s =>
-          lstatSync(`${skill}/scripts/${s}.js`, {throwIfNoEntry: false})?.isFile())
+        const files = development
+          ? ["dev/hook.ts", script === "stop" ? "learning/check.ts" : script === "tool" ? "session/tool.ts" : "learning/prompt.ts"]
+          : (script === "stop" ? ["stop", "check"] : [script]).map(s => `${skill}/scripts/${s}.js`)
+        available = files.every(file => lstatSync(file, {throwIfNoEntry: false})?.isFile())
       } catch { /* A broken installation cannot establish availability. */ }
-      return { name, configured, available }
+      return { name, configured, available, ...(development && { development }) }
     })
     return { host, path, unreadable, hooks }
   })

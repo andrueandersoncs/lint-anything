@@ -1,0 +1,49 @@
+{
+  "lint-anything": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" && bun dev/hook.ts antigravity stop",
+        "timeout": 120
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" && bun dev/hook.ts antigravity prompt",
+        "timeout": 12
+      }
+    ],
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" && bun dev/hook.ts antigravity prompt",
+        "timeout": 12
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" && bun dev/hook.ts antigravity tool",
+            "timeout": 12
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" && bun dev/hook.ts antigravity tool",
+            "timeout": 12
+          }
+        ]
+      }
+    ]
+  }
+}

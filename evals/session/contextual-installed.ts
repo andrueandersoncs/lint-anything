@@ -50,10 +50,11 @@ try {
     graph:unknown[], sent:string[], requests:number, incomplete?:boolean, modelErrors?:unknown[], skipped?:string
   }[]
   console.log(events.map(({sent,requests})=>({sent,requests})))
-  assert.deepEqual(events.map(e=>e.sent),[["feature-proposal"],["feature-delivery"],[]])
+  assert.deepEqual(events.map(e=>e.sent),[["feature-proposal"],["dev-integration","feature-delivery"],[]])
   assert(events.every(e=>e.graph?.length===rules.length&&!e.incomplete&&!e.modelErrors?.length&&!e.skipped))
   assert.deepEqual(outputs.map(o=>o.includes("draft the public guide")),[true,false,false])
   assert.deepEqual(outputs.map(o=>o.includes("Turn the approved examples")),[false,true,false])
+  assert.deepEqual(outputs.map(o=>o.includes("recursive context matching")),[false,true,false])
 } finally {
   await rm(home,{recursive:true,force:true})
 }

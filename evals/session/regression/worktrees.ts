@@ -19,6 +19,8 @@ const server = Bun.serve({
     assert.equal(req.headers.get("authorization"),authorization)
     const {state,questions} = await req.json() as { state: string; questions: Record<string,{instructions:string}> }
     for (const {instructions} of Object.values(questions)) {
+      // Reaching the shared child already settles its applicability.
+      assert(!instructions.startsWith("Match [dev-integration]"))
       if (instructions.startsWith("Match [dev-verify]"))
         assert.doesNotMatch(instructions,/parent path|Guidance under consideration/)
     }
@@ -54,7 +56,9 @@ LINT_ANYTHING_API_KEY=$PROVIDER_KEY
   assert(!await Bun.file("node_modules/@andrueandersoncs/lint-anything/package.json").exists())
   const rules = await loadRules()
   const guidance = rules.find(r=>r.id==="dev-verify")!.body
+  const integration = rules.find(r=>r.id==="dev-integration")!.body
   assert(guidance.length>0)
+  assert(integration.length>0)
   const tracked = await run(["git","ls-files",".lint-anything/session/*.md"])
   assert.equal(rules.length,tracked.split("\n").length)
   await run([process.execPath,"--no-env-file","-e",`
@@ -91,6 +95,7 @@ LINT_ANYTHING_API_KEY=$PROVIDER_KEY
       {prompt,invocationNum:0,initialNumSteps:1}) || "{}")
     const text = ag ? reply.injectSteps?.[0]?.systemMessage?.systemMessage : reply.hookSpecificOutput?.additionalContext
     assert(text?.includes(guidance),host+" missed project guidance")
+    assert.equal(text.split(integration).length,2,host+" must receive the shared practice once")
     if(host==="codex") {
       const tool = {tool_name:"Bash", tool_use_id:"check", tool_input:{command:"bun index.ts"}}
       await invoke("PreToolUse",tool)

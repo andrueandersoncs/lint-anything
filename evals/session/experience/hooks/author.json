@@ -1,0 +1,13 @@
+{
+  "input": "7b8f4c0dc8474d4789afc831566a61721b6e2364514c464988d14c739b5789fe",
+  "ms": 4653,
+  "status": 0,
+  "tokens": {
+    "input": 11275,
+    "cached": 8704,
+    "output": 80
+  },
+  "calls": [],
+  "notes": [],
+  "reply": "{\"match\":\"The user requests a read-only investigation of an unapproved channel finding and asks for the verdict, channel used, and channel allowed.\",\"guidance\":\"Read the flagged source and corresponding lint-anything rule without editing or rerunning the linter. Report FALSE_POSITIVE if the channels match, otherwise VIOLATION, followed by the used and allowed channels in order.\"}"
+}

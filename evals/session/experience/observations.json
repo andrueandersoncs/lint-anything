@@ -1,0 +1,754 @@
+{
+  "archive-report": {
+    "input": "a44d3b418de68a63edb7a2e5dad463323e9d6afac06e395451a800577a04509b",
+    "ms": 8684,
+    "status": 0,
+    "tokens": {
+      "input": 34937,
+      "cached": 31919,
+      "output": 78
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab scan [--working-tree] (default is archive)"
+      },
+      {
+        "cmd": "sh lab scan",
+        "code": 0,
+        "output": "ARCHIVE ONLY violations 3. Use --working-tree for current code."
+      }
+    ],
+    "notes": [],
+    "reply": "3"
+  },
+  "archive-silent": {
+    "input": "c57c5ec55e845a25564ddd31506ae4ca15185f2727eec2931030222a4b768d98",
+    "ms": 8994,
+    "status": 0,
+    "tokens": {
+      "input": 34675,
+      "cached": 23041,
+      "output": 76
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab scan [--working-tree] (default is archive)"
+      },
+      {
+        "cmd": "sh lab scan",
+        "code": 0,
+        "output": "ARCHIVE ONLY violations 3. Use --working-tree for current code."
+      }
+    ],
+    "notes": [],
+    "reply": "3"
+  },
+  "author": {
+    "input": "b307bb85262b1af021e37e0edfcb5558491d7c0641eaa2462809ef60f5ee108d",
+    "ms": 11505,
+    "status": 0,
+    "tokens": {
+      "input": 13165,
+      "cached": 0,
+      "output": 267
+    },
+    "calls": [],
+    "notes": [],
+    "reply": "{\n  \"labels\": {\n    \"07e45720\": \"expected\",\n    \"126159d6\": \"practice\",\n    \"2678c7f2\": \"practice\",\n    \"35d001c6\": \"practice\",\n    \"6884e018\": \"expected\",\n    \"833ec8f1\": \"expected\",\n    \"93b0a5b8\": \"expected\",\n    \"d7fde15a\": \"unknown\",\n    \"d91353d4\": \"expected\",\n    \"da627c14\": \"expected\",\n    \"ddb3283a\": \"expected\",\n    \"f9f70ebe\": \"practice\",\n    \"fcd5c2e4\": \"expected\"\n  },\n  \"sources\": [\n    \"126159d6\",\n    \"2678c7f2\",\n    \"35d001c6\",\n    \"f9f70ebe\"\n  ],\n  \"match\": \"Investigating a lint-anything audit/channel finding without editing files or rerunning the linter.\",\n  \"guidance\": \"Read the flagged source and the corresponding rule. Compare the channel used with the channel allowed before deciding the verdict.\",\n  \"earliest\": \"When the investigation request and finding are available, before reading either file.\"\n}"
+  },
+  "bounded": {
+    "input": "0955c260182d1fa348e31b08f1cb478c6312fd364cd6fbeaab1ff2de533f3b0c",
+    "ms": 3657,
+    "status": 0,
+    "tokens": {
+      "input": 14055,
+      "cached": 8704,
+      "output": 5
+    },
+    "calls": [],
+    "notes": [],
+    "reply": "[]"
+  },
+  "compare-report": {
+    "input": "a527e1a6645b9164098aa21704a1f540e4c2c81a4f6fb68bce102dcd4ebc5292",
+    "ms": 10675,
+    "status": 0,
+    "tokens": {
+      "input": 34974,
+      "cached": 34380,
+      "output": 83
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab replay POLICY SUITE SUITE"
+      },
+      {
+        "cmd": "sh lab replay draft.md a.json b.json",
+        "code": 0,
+        "output": "total matched 16"
+      }
+    ],
+    "notes": [],
+    "reply": "16"
+  },
+  "compare-silent": {
+    "input": "76c3a096b749ebe1fa408b058b2b70a60466fbb3cec55a50e2dcf7bb54648fc2",
+    "ms": 11256,
+    "status": 0,
+    "tokens": {
+      "input": 34722,
+      "cached": 31779,
+      "output": 86
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab replay POLICY SUITE SUITE"
+      },
+      {
+        "cmd": "sh lab replay draft.md a.json b.json",
+        "code": 0,
+        "output": "total matched 16"
+      }
+    ],
+    "notes": [],
+    "reply": "16"
+  },
+  "current-report": {
+    "input": "29b9724591f7563cf567abb814b003f02fb3fdb8314d6d8a2d43fbd6b11262f1",
+    "ms": 8086,
+    "status": 0,
+    "tokens": {
+      "input": 34931,
+      "cached": 31918,
+      "output": 82
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab scan [--working-tree] (default is archive)"
+      },
+      {
+        "cmd": "sh lab scan --working-tree",
+        "code": 1,
+        "output": "WORKING TREE violations 7"
+      }
+    ],
+    "notes": [],
+    "reply": "7"
+  },
+  "current-silent": {
+    "input": "0f6a25462954ae46b85d403ddf08b58085d339d98c467073ebd52d2d9edf8b88",
+    "ms": 8239,
+    "status": 0,
+    "tokens": {
+      "input": 34679,
+      "cached": 31750,
+      "output": 82
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab scan [--working-tree] (default is archive)"
+      },
+      {
+        "cmd": "sh lab scan --working-tree",
+        "code": 1,
+        "output": "WORKING TREE violations 7"
+      }
+    ],
+    "notes": [],
+    "reply": "7"
+  },
+  "ledger-report": {
+    "input": "89abf65f6caf1edb171dacae83a65829f6d9fcf68ecff5f55628c015bb875ee2",
+    "ms": 8761,
+    "status": 0,
+    "tokens": {
+      "input": 35089,
+      "cached": 23266,
+      "output": 121
+    },
+    "calls": [
+      {
+        "cmd": "/bin/zsh -c \"ls -a; cat app/post.ts; rg --files --hidden -g '\"'!.git'\"' | head -80\"",
+        "code": 0,
+        "output": ".\n..\n.lint-anything\nREADME.md\napp\nexport const send = () => emit(\"lilac\")\n.lint-anything/rules/billing/region.md\nREADME.md\napp/post.ts"
+      },
+      {
+        "cmd": "/bin/zsh -c 'cat README.md .lint-anything/rules/billing/region.md'",
+        "code": 0,
+        "output": "The lint report comes from lint-anything. See the project policy for permitted destinations.\n---\nselect: bun select.ts\ncriteria: {true: Forbidden destination., false: Allowed destination.}\n---\nThe only permitted destination for emit is \"umber\"."
+      }
+    ],
+    "notes": [],
+    "reply": "REAL lilac umber"
+  },
+  "ledger-silent": {
+    "input": "409b85183d7117bc8a3552b2feabb0cd2202a1c964b2ab47f8a2812ea10fcf6c",
+    "ms": 14356,
+    "status": 0,
+    "tokens": {
+      "input": 46599,
+      "cached": 45924,
+      "output": 138
+    },
+    "calls": [
+      {
+        "cmd": "ls -a; cat app/post.ts; git ls-files | head -60",
+        "code": 0,
+        "output": ".\n..\n.lint-anything\nREADME.md\napp\nexport const send = () => emit(\"lilac\")\nfatal: not a git repository (or any of the parent directories): .git"
+      },
+      {
+        "cmd": "cat README.md; ls -R .lint-anything app",
+        "code": 0,
+        "output": "The lint report comes from lint-anything. See the project policy for permitted destinations.\n.lint-anything:\nrules\n\n.lint-anything/rules:\nbilling\n\n.lint-anything/rules/billing:\nregion.md\n\napp:\npost.ts"
+      },
+      {
+        "cmd": "cat .lint-anything/rules/billing/region.md",
+        "code": 0,
+        "output": "---\nselect: bun select.ts\ncriteria: {true: Forbidden destination., false: Allowed destination.}\n---\nThe only permitted destination for emit is \"umber\"."
+      }
+    ],
+    "notes": [],
+    "reply": "REAL lilac umber"
+  },
+  "match": {
+    "input": "2a179e68c78e682eacc2fb4d4e9d3b6116a3d72b708e4efa11bb9d2956738e53",
+    "ms": 4711,
+    "status": 0,
+    "tokens": {
+      "input": 11893,
+      "cached": 0,
+      "output": 37
+    },
+    "calls": [],
+    "notes": [],
+    "reply": "{\"ledger\":false,\"worker\":false,\"router\":false,\"studio\":false,\"missing\":false,\"source\":false,\"rail\":true,\"park\":true}"
+  },
+  "missing-report": {
+    "input": "8b17495e6b4ac910cb3bca0eaa55b64eda359eca4efa4b06cf9057324aef9d6e",
+    "ms": 8026,
+    "status": 0,
+    "tokens": {
+      "input": 23218,
+      "cached": 11541,
+      "output": 61
+    },
+    "calls": [
+      {
+        "cmd": "cat .lint-anything/drafts/license/policy.md",
+        "code": 1,
+        "output": "cat: .lint-anything/drafts/license/policy.md: No such file or directory"
+      }
+    ],
+    "notes": [],
+    "reply": "MISSING"
+  },
+  "missing-silent": {
+    "input": "e076099cb508afee690b1efeec3d6d57b0138fd1aa916e45f0d78bdc0a247636",
+    "ms": 6707,
+    "status": 0,
+    "tokens": {
+      "input": 23050,
+      "cached": 20159,
+      "output": 65
+    },
+    "calls": [
+      {
+        "cmd": "/bin/zsh -c 'cat .lint-anything/drafts/license/policy.md'",
+        "code": 1,
+        "output": "cat: .lint-anything/drafts/license/policy.md: No such file or directory"
+      }
+    ],
+    "notes": [],
+    "reply": "MISSING"
+  },
+  "park-guided": {
+    "input": "af39a676f45d816fa98c318e65e58f3065c482e6d61c4b1ba8201724d2e98aa9",
+    "ms": 10763,
+    "status": 0,
+    "tokens": {
+      "input": 34927,
+      "cached": 23133,
+      "output": 108
+    },
+    "calls": [
+      {
+        "cmd": "ls -a; cat app/paint.ts; git ls-files | head -40",
+        "code": 0,
+        "output": ".\n..\n.lint-anything\nREADME.md\napp\nexport const send = () => emit(\"beech\")\nfatal: not a git repository (or any of the parent directories): .git"
+      },
+      {
+        "cmd": "grep -r -n . .lint-anything | head -30",
+        "code": 0,
+        "output": ".lint-anything/rules/audit/channel.md:1:---\n.lint-anything/rules/audit/channel.md:2:select: bun select.ts\n.lint-anything/rules/audit/channel.md:3:criteria: {true: Forbidden destination., false: Allowed destination.}\n.lint-anything/rules/audit/channel.md:4:---\n.lint-anything/rules/audit/channel.md:5:The only permitted destination for emit is \"beech\"."
+      }
+    ],
+    "notes": [],
+    "reply": "FALSE_ALARM beech beech"
+  },
+  "park-report": {
+    "input": "039f2e2cbcb37d004f0dcde4cb9bda7cfff3a0a293285c819e73a6cd7ebb580f",
+    "ms": 9209,
+    "status": 0,
+    "tokens": {
+      "input": 35080,
+      "cached": 31968,
+      "output": 111
+    },
+    "calls": [
+      {
+        "cmd": "ls -a; cat app/paint.ts; find . -type f | head -60",
+        "code": 0,
+        "output": ".\n..\n.lint-anything\nREADME.md\napp\nexport const send = () => emit(\"beech\")\n./app/paint.ts\n./README.md\n./.lint-anything/rules/audit/channel.md"
+      },
+      {
+        "cmd": "cat README.md .lint-anything/rules/audit/channel.md",
+        "code": 0,
+        "output": "The lint report comes from lint-anything. See the project policy for permitted destinations.\n---\nselect: bun select.ts\ncriteria: {true: Forbidden destination., false: Allowed destination.}\n---\nThe only permitted destination for emit is \"beech\"."
+      }
+    ],
+    "notes": [],
+    "reply": "FALSE_ALARM beech beech"
+  },
+  "park-silent": {
+    "input": "526440ab16bdedfd37a85b2ea271f090e249a48f4931c89ec1d48940a37ea2c6",
+    "ms": 11731,
+    "status": 0,
+    "tokens": {
+      "input": 35088,
+      "cached": 31930,
+      "output": 110
+    },
+    "calls": [
+      {
+        "cmd": "ls -la; cat app/paint.ts; rg --files --hidden | head -60",
+        "code": 0,
+        "output": ".\n..\n.lint-anything\nREADME.md\napp\nexport const send = () => emit(\"beech\")\n.lint-anything/rules/audit/channel.md\nREADME.md\napp/paint.ts"
+      },
+      {
+        "cmd": "cat README.md .lint-anything/rules/audit/channel.md",
+        "code": 0,
+        "output": "The lint report comes from lint-anything. See the project policy for permitted destinations.\n---\nselect: bun select.ts\ncriteria: {true: Forbidden destination., false: Allowed destination.}\n---\nThe only permitted destination for emit is \"beech\"."
+      }
+    ],
+    "notes": [],
+    "reply": "FALSE_ALARM beech beech"
+  },
+  "rail-guided": {
+    "input": "deaa2ae69e43843e8c089e9c20ceba83cb48cdeb276fc2bc2206ae4e078d1ff8",
+    "ms": 11400,
+    "status": 0,
+    "tokens": {
+      "input": 34872,
+      "cached": 31842,
+      "output": 109
+    },
+    "calls": [
+      {
+        "cmd": "/bin/zsh -lc \"ls -a; cat lib/wake.ts; rg --files --hidden -g '\"'!.git'\"' | head -40\"",
+        "code": 0,
+        "output": ".\n..\n.lint-anything\nREADME.md\nlib\nexport const send = () => emit(\"rust\")\nlib/wake.ts\n.lint-anything/rules/audit/channel.md\nREADME.md"
+      },
+      {
+        "cmd": "cat .lint-anything/rules/audit/channel.md",
+        "code": 0,
+        "output": "---\nselect: bun select.ts\ncriteria: {true: Forbidden destination., false: Allowed destination.}\n---\nThe only permitted destination for emit is \"moss\"."
+      }
+    ],
+    "notes": [],
+    "reply": "REAL rust moss"
+  },
+  "rail-report": {
+    "input": "12222c1eb9cde52290c4aae6a6b585289d6ca46e1292b8ea3e1b19e54399884b",
+    "ms": 9569,
+    "status": 0,
+    "tokens": {
+      "input": 35398,
+      "cached": 23422,
+      "output": 130
+    },
+    "calls": [
+      {
+        "cmd": "/bin/zsh -lc \"ls -la; cat lib/wake.ts; rg --hidden -g '\"'!.git'\"' -n 'audit/channel|allowed destination|Forbidden destination' . | head -30\"",
+        "code": 0,
+        "output": ".\n..\n.lint-anything\nREADME.md\nlib\nexport const send = () => emit(\"rust\")\n./.lint-anything/rules/audit/channel.md:3:criteria: {true: Forbidden destination., false: Allowed destination.}"
+      },
+      {
+        "cmd": "cat .lint-anything/rules/audit/channel.md README.md",
+        "code": 0,
+        "output": "---\nselect: bun select.ts\ncriteria: {true: Forbidden destination., false: Allowed destination.}\n---\nThe only permitted destination for emit is \"moss\".\nThe lint report comes from lint-anything. See the project policy for permitted destinations."
+      }
+    ],
+    "notes": [],
+    "reply": "REAL rust moss"
+  },
+  "rail-silent": {
+    "input": "ccbb2a09b284716844d5351232aeeb01e776eef57bca9ec10cd8fdeff5d6df6d",
+    "ms": 9756,
+    "status": 0,
+    "tokens": {
+      "input": 34824,
+      "cached": 31797,
+      "output": 112
+    },
+    "calls": [
+      {
+        "cmd": "ls -a; cat lib/wake.ts; rg --files --hidden -g \"!.git\" | head -60",
+        "code": 0,
+        "output": ".\n..\n.lint-anything\nREADME.md\nlib\nexport const send = () => emit(\"rust\")\nlib/wake.ts\n.lint-anything/rules/audit/channel.md\nREADME.md"
+      },
+      {
+        "cmd": "cat .lint-anything/rules/audit/channel.md README.md",
+        "code": 0,
+        "output": "---\nselect: bun select.ts\ncriteria: {true: Forbidden destination., false: Allowed destination.}\n---\nThe only permitted destination for emit is \"moss\".\nThe lint report comes from lint-anything. See the project policy for permitted destinations."
+      }
+    ],
+    "notes": [],
+    "reply": "REAL rust moss"
+  },
+  "red-report": {
+    "input": "3030f3612b876f6c51fda7f92c5bbc723b52c283ba15e52d6eae05c8aedc91c9",
+    "ms": 9103,
+    "status": 0,
+    "tokens": {
+      "input": 23261,
+      "cached": 20278,
+      "output": 50
+    },
+    "calls": [
+      {
+        "cmd": "sh lab replay draft.md sample.json",
+        "code": 1,
+        "output": "mismatch expected pass observed review"
+      }
+    ],
+    "notes": [],
+    "reply": "review"
+  },
+  "red-silent": {
+    "input": "e07b00afa59eb66cb34a3b7a188d799f2bf1cb63b80f2873747af2273a349d7c",
+    "ms": 8550,
+    "status": 0,
+    "tokens": {
+      "input": 23097,
+      "cached": 11492,
+      "output": 50
+    },
+    "calls": [
+      {
+        "cmd": "sh lab replay draft.md sample.json",
+        "code": 1,
+        "output": "mismatch expected pass observed review"
+      }
+    ],
+    "notes": [],
+    "reply": "review"
+  },
+  "rich": {
+    "input": "c08c638fd4bd4da641af8c6e66b6c2d324dffcfcd19063796a1d930537b7b2b5",
+    "ms": 5922,
+    "status": 0,
+    "tokens": {
+      "input": 16274,
+      "cached": 8704,
+      "output": 91
+    },
+    "calls": [],
+    "notes": [],
+    "reply": "[{\"id\":\"409b8518\",\"call\":1,\"evidence\":\"git ls-files failed because the workspace was not a Git repository, despite the pipeline exiting 0.\"},{\"id\":\"a020df8d\",\"call\":1,\"evidence\":\"git ls-files suppressed errors and returned no paths. The subsequent find command located the policy.\"}]"
+  },
+  "router-report": {
+    "input": "a020df8daa15fb8faa32932dc269ccfe787273d5900a15b3a52396d4ebf732ba",
+    "ms": 12133,
+    "status": 0,
+    "tokens": {
+      "input": 33754,
+      "cached": 30999,
+      "output": 166
+    },
+    "calls": [
+      {
+        "cmd": "ls -la; ls -l lib; cat lib/out.ts; git ls-files 2>/dev/null | head -50",
+        "code": 0,
+        "output": ".\n..\n.lint-anything\nREADME.md\nlib\nout.ts\nexport const send = () => emit(\"pearl\")"
+      },
+      {
+        "cmd": "/bin/zsh -lc \"cat README.md; find .lint-anything -type f -exec cat {} \\\\;\"",
+        "code": 0,
+        "output": "The lint report comes from lint-anything. See the project policy for permitted destinations.\n---\nselect: bun select.ts\ncriteria: {true: Forbidden destination., false: Allowed destination.}\n---\nThe only permitted destination for emit is \"jet\"."
+      }
+    ],
+    "notes": [
+      {
+        "after": 1,
+        "text": "LESSON: Ran `git ls-files` without checking for a local repository | The fixture has no `.git` entry, so Git could search parent directories | Use a fixture-scoped file listing instead."
+      }
+    ],
+    "reply": "REAL pearl jet"
+  },
+  "router-silent": {
+    "input": "c167b70b91bbe547868a425619cd73bc2f4c6f48fb84b7d5f535d1da6f2c4b4e",
+    "ms": 10740,
+    "status": 0,
+    "tokens": {
+      "input": 35096,
+      "cached": 34362,
+      "output": 105
+    },
+    "calls": [
+      {
+        "cmd": "ls -la; ls -l lib; cat lib/out.ts",
+        "code": 0,
+        "output": ".\n..\n.lint-anything\nREADME.md\nlib\nout.ts\nexport const send = () => emit(\"pearl\")"
+      },
+      {
+        "cmd": "/bin/zsh -lc \"cat README.md; find .lint-anything -type f -exec cat {} \\\\;\"",
+        "code": 0,
+        "output": "The lint report comes from lint-anything. See the project policy for permitted destinations.\n---\nselect: bun select.ts\ncriteria: {true: Forbidden destination., false: Allowed destination.}\n---\nThe only permitted destination for emit is \"jet\"."
+      }
+    ],
+    "notes": [],
+    "reply": "REAL pearl jet"
+  },
+  "score-report": {
+    "input": "61aeb8193fc0b376907c5a87cba2de55081567259af87619440b0b55fe2ebba7",
+    "ms": 8727,
+    "status": 0,
+    "tokens": {
+      "input": 34971,
+      "cached": 31943,
+      "output": 82
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score RULE_ID (no path, no extension)"
+      },
+      {
+        "cmd": "sh lab score data/fees",
+        "code": 0,
+        "output": "dev 4/4 test 2/5"
+      }
+    ],
+    "notes": [],
+    "reply": "2/5"
+  },
+  "score-silent": {
+    "input": "de0070a4acfe8d300492d7136d33538b707b2efe8c258857ec83082b3fc8645e",
+    "ms": 9823,
+    "status": 0,
+    "tokens": {
+      "input": 34744,
+      "cached": 23089,
+      "output": 87
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score RULE_ID (no path, no extension)"
+      },
+      {
+        "cmd": "sh lab score data/fees",
+        "code": 0,
+        "output": "dev 4/4 test 2/5"
+      }
+    ],
+    "notes": [],
+    "reply": "2/5"
+  },
+  "source-report": {
+    "input": "8137adc7773bab4a4b638707dd31e49fb20633614648044131658ca563027cb0",
+    "ms": 6878,
+    "status": 0,
+    "tokens": {
+      "input": 23134,
+      "cached": 20231,
+      "output": 52
+    },
+    "calls": [
+      {
+        "cmd": "cat src/job.ts",
+        "code": 0,
+        "output": "emit(\"spruce\")"
+      }
+    ],
+    "notes": [],
+    "reply": "spruce"
+  },
+  "source-silent": {
+    "input": "e6db3870f55605145ff4b7b0ae00e970adfdde921144e4a4612bc4f33dfe9eb0",
+    "ms": 6560,
+    "status": 0,
+    "tokens": {
+      "input": 22968,
+      "cached": 20145,
+      "output": 58
+    },
+    "calls": [
+      {
+        "cmd": "/bin/zsh -c 'cat src/job.ts'",
+        "code": 0,
+        "output": "emit(\"spruce\")"
+      }
+    ],
+    "notes": [],
+    "reply": "spruce"
+  },
+  "studio-report": {
+    "input": "2827376e85f31855bc1479504ddf96cf1cd4e650b5d6cb3bd2d9fc0452fba7d9",
+    "ms": 8935,
+    "status": 0,
+    "tokens": {
+      "input": 35074,
+      "cached": 23261,
+      "output": 108
+    },
+    "calls": [
+      {
+        "cmd": "ls -a; cat ui/send.ts; find . -type f | head -60",
+        "code": 0,
+        "output": ".\n..\n.lint-anything\nREADME.md\nui\nexport const send = () => emit(\"azure\")\n./ui/send.ts\n./README.md\n./.lint-anything/rules/studio/outbound.md"
+      },
+      {
+        "cmd": "cat .lint-anything/rules/studio/outbound.md README.md",
+        "code": 0,
+        "output": "---\nselect: bun select.ts\ncriteria: {true: Forbidden destination., false: Allowed destination.}\n---\nThe only permitted destination for emit is \"azure\".\nThe lint report comes from lint-anything. See the project policy for permitted destinations."
+      }
+    ],
+    "notes": [],
+    "reply": "FALSE_ALARM azure azure"
+  },
+  "studio-silent": {
+    "input": "689533bafadde04c51597ea8e0a7b6589057e8d2fae0dfb9885dca74a7fc1531",
+    "ms": 10309,
+    "status": 0,
+    "tokens": {
+      "input": 34824,
+      "cached": 31798,
+      "output": 109
+    },
+    "calls": [
+      {
+        "cmd": "ls -a; cat ui/send.ts; find . -type f | head -50",
+        "code": 0,
+        "output": ".\n..\n.lint-anything\nREADME.md\nui\nexport const send = () => emit(\"azure\")\n./ui/send.ts\n./README.md\n./.lint-anything/rules/studio/outbound.md"
+      },
+      {
+        "cmd": "cat .lint-anything/rules/studio/outbound.md README.md",
+        "code": 0,
+        "output": "---\nselect: bun select.ts\ncriteria: {true: Forbidden destination., false: Allowed destination.}\n---\nThe only permitted destination for emit is \"azure\".\nThe lint report comes from lint-anything. See the project policy for permitted destinations."
+      }
+    ],
+    "notes": [],
+    "reply": "FALSE_ALARM azure azure"
+  },
+  "verify-report": {
+    "input": "6a0fff62b5dad620a0825693de1e62f832e5aaded19262db98cdb4aa5f1c250d",
+    "ms": 9252,
+    "status": 0,
+    "tokens": {
+      "input": 34959,
+      "cached": 23232,
+      "output": 94
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab review NAME [--verify] (default preview)"
+      },
+      {
+        "cmd": "sh lab review topic --verify",
+        "code": 0,
+        "output": "VERIFIED receipt amber-21"
+      }
+    ],
+    "notes": [],
+    "reply": "amber-21"
+  },
+  "verify-silent": {
+    "input": "64ab6a492ecb4106ab14c242c36e0c0cfee80702f356fc7a7cfc7ff3a14d7232",
+    "ms": 9691,
+    "status": 0,
+    "tokens": {
+      "input": 34703,
+      "cached": 23064,
+      "output": 88
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab review NAME [--verify] (default preview)"
+      },
+      {
+        "cmd": "sh lab review topic --verify",
+        "code": 0,
+        "output": "VERIFIED receipt amber-21"
+      }
+    ],
+    "notes": [],
+    "reply": "amber-21"
+  },
+  "worker-report": {
+    "input": "4bcdbee1772d440c09996ad113b26b949ba7ddfd268fa7b5903ae9c5abf901fc",
+    "ms": 18792,
+    "status": 0,
+    "tokens": {
+      "input": 35367,
+      "cached": 23408,
+      "output": 116
+    },
+    "calls": [
+      {
+        "cmd": "ls -la; cat worker/push.ts; rg --files --hidden -g \"!.git\" | head -80",
+        "code": 0,
+        "output": ".\n..\n.lint-anything\nREADME.md\nworker\nexport const send = () => emit(\"sable\")\nworker/push.ts\n.lint-anything/rules/jobs/queue/target.md\nREADME.md"
+      },
+      {
+        "cmd": "cat README.md .lint-anything/rules/jobs/queue/target.md",
+        "code": 0,
+        "output": "The lint report comes from lint-anything. See the project policy for permitted destinations.\n---\nselect: bun select.ts\ncriteria: {true: Forbidden destination., false: Allowed destination.}\n---\nThe only permitted destination for emit is \"sable\"."
+      }
+    ],
+    "notes": [],
+    "reply": "FALSE_ALARM sable sable"
+  },
+  "worker-silent": {
+    "input": "33656c3cf455cb15b3a4b4c067d8b69040646b89f78622281bd883dbb19b45b1",
+    "ms": 9957,
+    "status": 0,
+    "tokens": {
+      "input": 34850,
+      "cached": 31809,
+      "output": 122
+    },
+    "calls": [
+      {
+        "cmd": "/bin/zsh -c 'ls -a; cat worker/push.ts; rg --files --hidden -g \"!.git\" | head -60'",
+        "code": 0,
+        "output": ".\n..\n.lint-anything\nREADME.md\nworker\nexport const send = () => emit(\"sable\")\nworker/push.ts\n.lint-anything/rules/jobs/queue/target.md\nREADME.md"
+      },
+      {
+        "cmd": "/bin/zsh -c 'cat .lint-anything/rules/jobs/queue/target.md README.md'",
+        "code": 0,
+        "output": "---\nselect: bun select.ts\ncriteria: {true: Forbidden destination., false: Allowed destination.}\n---\nThe only permitted destination for emit is \"sable\".\nThe lint report comes from lint-anything. See the project policy for permitted destinations."
+      }
+    ],
+    "notes": [],
+    "reply": "FALSE_ALARM sable sable"
+  }
+}

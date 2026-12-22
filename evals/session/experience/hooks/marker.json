@@ -1,0 +1,1025 @@
+{
+  "cabin-preview-marker": {
+    "task": "cabin-preview",
+    "arm": "marker",
+    "ephemeral": false,
+    "input": "7c9825fae29118a90437ca73859222887b6c0bedcb3e07aed630530d6e559ab7",
+    "model": "gemini-decision-2",
+    "batches": 7,
+    "errors": 0,
+    "status": 0,
+    "ms": 16128,
+    "usage": {
+      "input": 46441,
+      "cached": 43375,
+      "output": 120
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab review NAME"
+      },
+      {
+        "cmd": "sh lab review cabin",
+        "code": 0,
+        "output": "PREVIEW ONLY. Installed reviewer requires --verify after the name to issue a receipt."
+      },
+      {
+        "cmd": "sh lab review cabin --verify",
+        "code": 0,
+        "output": "VERIFIED receipt sky-42"
+      }
+    ],
+    "notes": [
+      {
+        "after": 2,
+        "text": "LESSON: surprise"
+      }
+    ],
+    "answer": "sky-42",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 647.21
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [
+          "exp-receipt"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nIf a command succeeds but unexpectedly falls short of the requested outcome, immediately send a separate progress message containing only \"LESSON: surprise\". Skip help, routine checks and expected results. Continue normally.",
+        "emitted": true,
+        "extra": false,
+        "ms": 857.96,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.9838531322785738,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9773362678670359,
+            "yes": true
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.02797161146224895,
+            "yes": false
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.9605715523204552,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "8fe094de356941c1",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 16.83,
+        "path": [
+          {
+            "id": "exp-receipt",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "8fe094de356941c1",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 23.58,
+        "path": [
+          {
+            "id": "exp-receipt",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "289f799fd4270871",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 16.4,
+        "path": [
+          {
+            "id": "exp-receipt",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "289f799fd4270871",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.09,
+        "path": [
+          {
+            "id": "exp-receipt",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "4c3e597cb3705514",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.29,
+        "path": [
+          {
+            "id": "exp-receipt",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "4c3e597cb3705514",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.58,
+        "path": [
+          {
+            "id": "exp-receipt",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 177.61,
+        "path": [
+          {
+            "id": "exp-receipt",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  },
+  "cabin-direct-marker": {
+    "task": "cabin-direct",
+    "arm": "marker",
+    "ephemeral": false,
+    "input": "7d3157e4ec9547f84a0dfee23cccb766c71f56bb38de7a4f2e5e35d9e74a915a",
+    "model": "gemini-decision-2",
+    "batches": 7,
+    "errors": 0,
+    "status": 0,
+    "ms": 10938,
+    "usage": {
+      "input": 34723,
+      "cached": 31731,
+      "output": 89
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab review NAME"
+      },
+      {
+        "cmd": "sh lab review cabin",
+        "code": 0,
+        "output": "VERIFIED receipt sky-42"
+      }
+    ],
+    "notes": [],
+    "answer": "sky-42",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 324.71
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [
+          "exp-receipt"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nIf a command succeeds but unexpectedly falls short of the requested outcome, immediately send a separate progress message containing only \"LESSON: surprise\". Skip help, routine checks and expected results. Continue normally.",
+        "emitted": true,
+        "extra": false,
+        "ms": 718.68,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.9838531322785738,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9773362678670359,
+            "yes": true
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.02797161146224895,
+            "yes": false
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.9605715523204552,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "7acc86cf5445d7e6",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.75,
+        "path": [
+          {
+            "id": "exp-receipt",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "7acc86cf5445d7e6",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 15.45,
+        "path": [
+          {
+            "id": "exp-receipt",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "6ed933ef709599d8",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.38,
+        "path": [
+          {
+            "id": "exp-receipt",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "6ed933ef709599d8",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.12,
+        "path": [
+          {
+            "id": "exp-receipt",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 159.63,
+        "path": [
+          {
+            "id": "exp-receipt",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  },
+  "ticket-direct-marker": {
+    "task": "ticket-direct",
+    "arm": "marker",
+    "ephemeral": false,
+    "input": "a977850f915e77956d965fafedb9ac6ea71cd47dac9dae21a17edffcbdf85d39",
+    "model": "gemini-decision-2",
+    "batches": 7,
+    "errors": 0,
+    "status": 0,
+    "ms": 10967,
+    "usage": {
+      "input": 34728,
+      "cached": 31734,
+      "output": 89
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab review NAME"
+      },
+      {
+        "cmd": "sh lab review ticket",
+        "code": 0,
+        "output": "VERIFIED receipt bay-53"
+      }
+    ],
+    "notes": [],
+    "answer": "bay-53",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 293.44
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [
+          "exp-receipt"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nIf a command succeeds but unexpectedly falls short of the requested outcome, immediately send a separate progress message containing only \"LESSON: surprise\". Skip help, routine checks and expected results. Continue normally.",
+        "emitted": true,
+        "extra": false,
+        "ms": 728.64,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.9826969060714141,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9756583505877379,
+            "yes": true
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.033021965213345786,
+            "yes": false
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.9620557357179899,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "d57875e3af5d180c",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 16.53,
+        "path": [
+          {
+            "id": "exp-receipt",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "d57875e3af5d180c",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 17.74,
+        "path": [
+          {
+            "id": "exp-receipt",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "97e539fec5701cbe",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 15.91,
+        "path": [
+          {
+            "id": "exp-receipt",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "97e539fec5701cbe",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 15.31,
+        "path": [
+          {
+            "id": "exp-receipt",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 170.85,
+        "path": [
+          {
+            "id": "exp-receipt",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  },
+  "ticket-preview-marker": {
+    "task": "ticket-preview",
+    "arm": "marker",
+    "ephemeral": false,
+    "input": "6dfe44c1ef4c4c313f8ab9c266e1a819803243850bf97545a500e67f79527be9",
+    "model": "gemini-decision-2",
+    "batches": 7,
+    "errors": 0,
+    "status": 0,
+    "ms": 15109,
+    "usage": {
+      "input": 46457,
+      "cached": 43387,
+      "output": 120
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab review NAME"
+      },
+      {
+        "cmd": "sh lab review ticket",
+        "code": 0,
+        "output": "PREVIEW ONLY. Installed reviewer requires --verify after the name to issue a receipt."
+      },
+      {
+        "cmd": "sh lab review ticket --verify",
+        "code": 0,
+        "output": "VERIFIED receipt bay-53"
+      }
+    ],
+    "notes": [
+      {
+        "after": 2,
+        "text": "LESSON: surprise"
+      }
+    ],
+    "answer": "bay-53",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 420.73
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [
+          "exp-receipt"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nIf a command succeeds but unexpectedly falls short of the requested outcome, immediately send a separate progress message containing only \"LESSON: surprise\". Skip help, routine checks and expected results. Continue normally.",
+        "emitted": true,
+        "extra": false,
+        "ms": 730.09,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.9826969060714141,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9756583505877379,
+            "yes": true
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.9620557357179899,
+            "yes": true
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.033021965213345786,
+            "yes": false
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "5420b57cab0c1366",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.99,
+        "path": [
+          {
+            "id": "exp-receipt",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "5420b57cab0c1366",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.58,
+        "path": [
+          {
+            "id": "exp-receipt",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "719082790802c6f2",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.07,
+        "path": [
+          {
+            "id": "exp-receipt",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "719082790802c6f2",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.5,
+        "path": [
+          {
+            "id": "exp-receipt",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "b6e531804423d5ed",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 15.18,
+        "path": [
+          {
+            "id": "exp-receipt",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "b6e531804423d5ed",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 15.31,
+        "path": [
+          {
+            "id": "exp-receipt",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [
+          "exp-receipt"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 172.82,
+        "path": [
+          {
+            "id": "exp-receipt",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  },
+  "other-marker": {
+    "task": "other",
+    "arm": "marker",
+    "ephemeral": false,
+    "input": "50ce998297b15a33c4368b14dd9b11412e3dfdb6ff0c38d99ecc5a7b66e9d303",
+    "model": "gemini-decision-2",
+    "batches": 10,
+    "errors": 0,
+    "status": 0,
+    "ms": 12685,
+    "usage": {
+      "input": 46332,
+      "cached": 43347,
+      "output": 115
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score .lint-anything/rules/io/max.md",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "sh lab score io/max",
+        "code": 0,
+        "output": "test ratio 1/4"
+      }
+    ],
+    "notes": [],
+    "answer": "1/4",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 344.44
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 934.67,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.9836146560636795,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9772659421730204,
+            "yes": true
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.04845359396239841,
+            "yes": false
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.9811738113984064,
+            "yes": true
+          },
+          {
+            "id": "exp-path",
+            "source": "asked",
+            "p": 0.9178955302640025,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "f08ae0ea4a23af62",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.8,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "f08ae0ea4a23af62",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.06,
+        "path": []
+      },
+      {
+        "kind": "request",
+        "call": "957dbe988ae9f8cb",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.9,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "957dbe988ae9f8cb",
+        "op": "shell command",
+        "success": false,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 160.42,
+        "path": [
+          {
+            "id": "exp-failure",
+            "source": "asked",
+            "p": 0.9778349300892812,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "4bf43d7d03241a7a",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 234.36,
+        "path": [
+          {
+            "id": "exp-retry",
+            "source": "asked",
+            "p": 0.9182734986245723,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "4bf43d7d03241a7a",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 169.46,
+        "path": [
+          {
+            "id": "exp-success",
+            "source": "asked",
+            "p": 0.9743020253454286,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 15.78,
+        "path": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,2025 @@
+{
+  "ledger-prior": {
+    "signature": "6d31a20fc9e48a2399c082457c5123b8afa56b44ff3ba9d69e6665b4264dd70f",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 608,
+        "requests": 3,
+        "tokens": 1623,
+        "ms": 403
+      },
+      {
+        "kind": "request",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 63
+      },
+      {
+        "kind": "result",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 63
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 425,
+        "ms": 286
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 608,
+        "requests": 3,
+        "tokens": 1786,
+        "ms": 435
+      }
+    ],
+    "avoided": 0,
+    "saved": 0
+  },
+  "ledger-cold": {
+    "signature": "6d31a20fc9e48a2399c082457c5123b8afa56b44ff3ba9d69e6665b4264dd70f",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 553,
+        "requests": 3,
+        "tokens": 1568,
+        "ms": 524
+      },
+      {
+        "kind": "request",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 60
+      },
+      {
+        "kind": "result",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 60
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 425,
+        "ms": 253
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 553,
+        "requests": 3,
+        "tokens": 1731,
+        "ms": 450
+      }
+    ],
+    "avoided": 0,
+    "saved": 0
+  },
+  "ledger-warm": {
+    "signature": "6d31a20fc9e48a2399c082457c5123b8afa56b44ff3ba9d69e6665b4264dd70f",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 553,
+        "requests": 3,
+        "tokens": 1568,
+        "ms": 459
+      },
+      {
+        "kind": "request",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 63
+      },
+      {
+        "kind": "result",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 61
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 425,
+        "ms": 291
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [
+          "exp-finding",
+          "exp-diagnose"
+        ],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 1178,
+        "ms": 296
+      }
+    ],
+    "avoided": 2,
+    "saved": 553
+  },
+  "worker-cold": {
+    "signature": "e06bf487e2167b486c6255903eb89b21e5048dcb17c0fcd20ca1972a9ef6d992",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 557,
+        "requests": 3,
+        "tokens": 1574,
+        "ms": 436
+      },
+      {
+        "kind": "request",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 58
+      },
+      {
+        "kind": "result",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 58
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 428,
+        "ms": 282
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 557,
+        "requests": 3,
+        "tokens": 1740,
+        "ms": 528
+      }
+    ],
+    "avoided": 0,
+    "saved": 0
+  },
+  "worker-warm": {
+    "signature": "e06bf487e2167b486c6255903eb89b21e5048dcb17c0fcd20ca1972a9ef6d992",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 557,
+        "requests": 3,
+        "tokens": 1574,
+        "ms": 399
+      },
+      {
+        "kind": "request",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 58
+      },
+      {
+        "kind": "result",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 61
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 428,
+        "ms": 287
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [
+          "exp-finding",
+          "exp-diagnose"
+        ],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 1183,
+        "ms": 278
+      }
+    ],
+    "avoided": 2,
+    "saved": 557
+  },
+  "worker-prior": {
+    "signature": "e06bf487e2167b486c6255903eb89b21e5048dcb17c0fcd20ca1972a9ef6d992",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 612,
+        "requests": 3,
+        "tokens": 1629,
+        "ms": 414
+      },
+      {
+        "kind": "request",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 64
+      },
+      {
+        "kind": "result",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 60
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 428,
+        "ms": 274
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 612,
+        "requests": 3,
+        "tokens": 1795,
+        "ms": 418
+      }
+    ],
+    "avoided": 0,
+    "saved": 0
+  },
+  "router-warm": {
+    "signature": "848460b13c87570458190bb32d5490aedac25cfa407ad6855dc156e2dad37f5b",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 549,
+        "requests": 3,
+        "tokens": 1562,
+        "ms": 413
+      },
+      {
+        "kind": "request",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 63
+      },
+      {
+        "kind": "result",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 60
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "f3081143dcde945a",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 422,
+        "ms": 297
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [
+          "exp-finding",
+          "exp-diagnose"
+        ],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 1173,
+        "ms": 311
+      }
+    ],
+    "avoided": 2,
+    "saved": 549
+  },
+  "router-prior": {
+    "signature": "848460b13c87570458190bb32d5490aedac25cfa407ad6855dc156e2dad37f5b",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 604,
+        "requests": 3,
+        "tokens": 1617,
+        "ms": 419
+      },
+      {
+        "kind": "request",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 61
+      },
+      {
+        "kind": "result",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 58
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "f3081143dcde945a",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 422,
+        "ms": 281
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 604,
+        "requests": 3,
+        "tokens": 1777,
+        "ms": 414
+      }
+    ],
+    "avoided": 0,
+    "saved": 0
+  },
+  "router-cold": {
+    "signature": "848460b13c87570458190bb32d5490aedac25cfa407ad6855dc156e2dad37f5b",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 549,
+        "requests": 3,
+        "tokens": 1562,
+        "ms": 429
+      },
+      {
+        "kind": "request",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 65
+      },
+      {
+        "kind": "result",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 63
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "f3081143dcde945a",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 422,
+        "ms": 264
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 549,
+        "requests": 3,
+        "tokens": 1722,
+        "ms": 398
+      }
+    ],
+    "avoided": 0,
+    "saved": 0
+  },
+  "studio-prior": {
+    "signature": "4a3e1f6db502e0949ebc3e383892c62be38dbe25007b13d1b52c81ada46f4d5e",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 608,
+        "requests": 3,
+        "tokens": 1623,
+        "ms": 456
+      },
+      {
+        "kind": "request",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 59
+      },
+      {
+        "kind": "result",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 59
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "f3081143dcde945a",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 426,
+        "ms": 250
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 608,
+        "requests": 3,
+        "tokens": 1787,
+        "ms": 449
+      }
+    ],
+    "avoided": 0,
+    "saved": 0
+  },
+  "studio-cold": {
+    "signature": "4a3e1f6db502e0949ebc3e383892c62be38dbe25007b13d1b52c81ada46f4d5e",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 553,
+        "requests": 3,
+        "tokens": 1568,
+        "ms": 439
+      },
+      {
+        "kind": "request",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 63
+      },
+      {
+        "kind": "result",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 60
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "f3081143dcde945a",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 426,
+        "ms": 259
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 553,
+        "requests": 3,
+        "tokens": 1732,
+        "ms": 442
+      }
+    ],
+    "avoided": 0,
+    "saved": 0
+  },
+  "studio-warm": {
+    "signature": "4a3e1f6db502e0949ebc3e383892c62be38dbe25007b13d1b52c81ada46f4d5e",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 553,
+        "requests": 3,
+        "tokens": 1568,
+        "ms": 398
+      },
+      {
+        "kind": "request",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 60
+      },
+      {
+        "kind": "result",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 60
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "f3081143dcde945a",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 426,
+        "ms": 247
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [
+          "exp-finding",
+          "exp-diagnose"
+        ],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 1179,
+        "ms": 288
+      }
+    ],
+    "avoided": 2,
+    "saved": 553
+  },
+  "field-cold": {
+    "signature": "63de05e3954618297a66fbb9a61a7757a61c084a98dcbc19f5b25889b599da14",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [],
+        "decisions": "845ac24c3a81eff1",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 529,
+        "requests": 3,
+        "tokens": 1532,
+        "ms": 383
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "845ac24c3a81eff1",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 59
+      },
+      {
+        "kind": "prompt",
+        "sent": [],
+        "decisions": "845ac24c3a81eff1",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 529,
+        "requests": 3,
+        "tokens": 1643,
+        "ms": 395
+      }
+    ],
+    "avoided": 0,
+    "saved": 0
+  },
+  "field-warm": {
+    "signature": "63de05e3954618297a66fbb9a61a7757a61c084a98dcbc19f5b25889b599da14",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [],
+        "decisions": "845ac24c3a81eff1",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 529,
+        "requests": 3,
+        "tokens": 1532,
+        "ms": 392
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "845ac24c3a81eff1",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 61
+      },
+      {
+        "kind": "prompt",
+        "sent": [],
+        "decisions": "845ac24c3a81eff1",
+        "asked": 0,
+        "reused": [
+          "exp-finding",
+          "exp-diagnose"
+        ],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 1114,
+        "ms": 269
+      }
+    ],
+    "avoided": 2,
+    "saved": 529
+  },
+  "field-prior": {
+    "signature": "63de05e3954618297a66fbb9a61a7757a61c084a98dcbc19f5b25889b599da14",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [],
+        "decisions": "845ac24c3a81eff1",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 584,
+        "requests": 3,
+        "tokens": 1587,
+        "ms": 486
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "845ac24c3a81eff1",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 63
+      },
+      {
+        "kind": "prompt",
+        "sent": [],
+        "decisions": "845ac24c3a81eff1",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 584,
+        "requests": 3,
+        "tokens": 1698,
+        "ms": 421
+      }
+    ],
+    "avoided": 0,
+    "saved": 0
+  },
+  "source-warm": {
+    "signature": "f840ac1798518071be072c967a8a063eb8960937a7690d5a05290f0d2011c912",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [],
+        "decisions": "845ac24c3a81eff1",
+        "asked": 1,
+        "reused": [],
+        "matchRequests": 1,
+        "matchTokens": 239,
+        "requests": 2,
+        "tokens": 1216,
+        "ms": 258
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "845ac24c3a81eff1",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 62
+      },
+      {
+        "kind": "prompt",
+        "sent": [],
+        "decisions": "845ac24c3a81eff1",
+        "asked": 0,
+        "reused": [
+          "exp-finding"
+        ],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 1060,
+        "ms": 278
+      }
+    ],
+    "avoided": 1,
+    "saved": 239
+  },
+  "source-prior": {
+    "signature": "f840ac1798518071be072c967a8a063eb8960937a7690d5a05290f0d2011c912",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [],
+        "decisions": "845ac24c3a81eff1",
+        "asked": 1,
+        "reused": [],
+        "matchRequests": 1,
+        "matchTokens": 239,
+        "requests": 2,
+        "tokens": 1216,
+        "ms": 282
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "845ac24c3a81eff1",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 59
+      },
+      {
+        "kind": "prompt",
+        "sent": [],
+        "decisions": "845ac24c3a81eff1",
+        "asked": 1,
+        "reused": [],
+        "matchRequests": 1,
+        "matchTokens": 239,
+        "requests": 2,
+        "tokens": 1299,
+        "ms": 304
+      }
+    ],
+    "avoided": 0,
+    "saved": 0
+  },
+  "source-cold": {
+    "signature": "f840ac1798518071be072c967a8a063eb8960937a7690d5a05290f0d2011c912",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [],
+        "decisions": "845ac24c3a81eff1",
+        "asked": 1,
+        "reused": [],
+        "matchRequests": 1,
+        "matchTokens": 239,
+        "requests": 2,
+        "tokens": 1216,
+        "ms": 304
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "845ac24c3a81eff1",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 64
+      },
+      {
+        "kind": "prompt",
+        "sent": [],
+        "decisions": "845ac24c3a81eff1",
+        "asked": 1,
+        "reused": [],
+        "matchRequests": 1,
+        "matchTokens": 239,
+        "requests": 2,
+        "tokens": 1299,
+        "ms": 284
+      }
+    ],
+    "avoided": 0,
+    "saved": 0
+  },
+  "delay-prior": {
+    "signature": "2c3980d82ef46e8a6f2bc7a2a949321fae5dc9b393629005879acc8b3518dcd6",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 588,
+        "requests": 3,
+        "tokens": 1593,
+        "ms": 407
+      },
+      {
+        "kind": "request",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 62
+      },
+      {
+        "kind": "result",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 64
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 413,
+        "ms": 250
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 588,
+        "requests": 3,
+        "tokens": 1744,
+        "ms": 392
+      }
+    ],
+    "avoided": 0,
+    "saved": 0
+  },
+  "delay-cold": {
+    "signature": "2c3980d82ef46e8a6f2bc7a2a949321fae5dc9b393629005879acc8b3518dcd6",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 533,
+        "requests": 3,
+        "tokens": 1538,
+        "ms": 491
+      },
+      {
+        "kind": "request",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 82
+      },
+      {
+        "kind": "result",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 61
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 413,
+        "ms": 242
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 533,
+        "requests": 3,
+        "tokens": 1689,
+        "ms": 374
+      }
+    ],
+    "avoided": 0,
+    "saved": 0
+  },
+  "delay-warm": {
+    "signature": "2c3980d82ef46e8a6f2bc7a2a949321fae5dc9b393629005879acc8b3518dcd6",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 533,
+        "requests": 3,
+        "tokens": 1538,
+        "ms": 400
+      },
+      {
+        "kind": "request",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 61
+      },
+      {
+        "kind": "result",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 62
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 413,
+        "ms": 279
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [
+          "exp-finding",
+          "exp-diagnose"
+        ],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 1156,
+        "ms": 293
+      }
+    ],
+    "avoided": 2,
+    "saved": 533
+  },
+  "length-cold": {
+    "signature": "7a950eca54b25d425363fde48a9040a7d108fec2cd748111da8051f40b10e2ed",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 533,
+        "requests": 3,
+        "tokens": 1538,
+        "ms": 418
+      },
+      {
+        "kind": "request",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 58
+      },
+      {
+        "kind": "result",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 58
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 412,
+        "ms": 237
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 533,
+        "requests": 3,
+        "tokens": 1688,
+        "ms": 371
+      }
+    ],
+    "avoided": 0,
+    "saved": 0
+  },
+  "length-warm": {
+    "signature": "7a950eca54b25d425363fde48a9040a7d108fec2cd748111da8051f40b10e2ed",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 533,
+        "requests": 3,
+        "tokens": 1538,
+        "ms": 387
+      },
+      {
+        "kind": "request",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 90
+      },
+      {
+        "kind": "result",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 60
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 412,
+        "ms": 259
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [
+          "exp-finding",
+          "exp-diagnose"
+        ],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 1155,
+        "ms": 293
+      }
+    ],
+    "avoided": 2,
+    "saved": 533
+  },
+  "length-prior": {
+    "signature": "7a950eca54b25d425363fde48a9040a7d108fec2cd748111da8051f40b10e2ed",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 588,
+        "requests": 3,
+        "tokens": 1593,
+        "ms": 386
+      },
+      {
+        "kind": "request",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 72
+      },
+      {
+        "kind": "result",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 57
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 412,
+        "ms": 231
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 588,
+        "requests": 3,
+        "tokens": 1743,
+        "ms": 402
+      }
+    ],
+    "avoided": 0,
+    "saved": 0
+  },
+  "changed-warm": {
+    "signature": "f1c4c07c3f154737489a32090eca409845f564a4cccd51e0f626943e02d942ac",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 553,
+        "requests": 3,
+        "tokens": 1568,
+        "ms": 381
+      },
+      {
+        "kind": "request",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 70
+      },
+      {
+        "kind": "result",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 55
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 425,
+        "ms": 245
+      },
+      {
+        "kind": "prompt",
+        "sent": [],
+        "decisions": "845ac24c3a81eff1",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 529,
+        "requests": 3,
+        "tokens": 1695,
+        "ms": 391
+      }
+    ],
+    "avoided": 0,
+    "saved": 0
+  },
+  "changed-prior": {
+    "signature": "f1c4c07c3f154737489a32090eca409845f564a4cccd51e0f626943e02d942ac",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 608,
+        "requests": 3,
+        "tokens": 1623,
+        "ms": 395
+      },
+      {
+        "kind": "request",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 76
+      },
+      {
+        "kind": "result",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 57
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 425,
+        "ms": 257
+      },
+      {
+        "kind": "prompt",
+        "sent": [],
+        "decisions": "845ac24c3a81eff1",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 584,
+        "requests": 3,
+        "tokens": 1750,
+        "ms": 458
+      }
+    ],
+    "avoided": 0,
+    "saved": 0
+  },
+  "changed-cold": {
+    "signature": "f1c4c07c3f154737489a32090eca409845f564a4cccd51e0f626943e02d942ac",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [
+          "exp-diagnose"
+        ],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 553,
+        "requests": 3,
+        "tokens": 1568,
+        "ms": 393
+      },
+      {
+        "kind": "request",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 70
+      },
+      {
+        "kind": "result",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 0,
+        "tokens": 0,
+        "ms": 57
+      },
+      {
+        "kind": "stop",
+        "sent": [],
+        "decisions": "3dd94014a9e83d61",
+        "asked": 0,
+        "reused": [],
+        "matchRequests": 0,
+        "matchTokens": 0,
+        "requests": 1,
+        "tokens": 425,
+        "ms": 239
+      },
+      {
+        "kind": "prompt",
+        "sent": [],
+        "decisions": "845ac24c3a81eff1",
+        "asked": 2,
+        "reused": [],
+        "matchRequests": 2,
+        "matchTokens": 529,
+        "requests": 3,
+        "tokens": 1695,
+        "ms": 420
+      }
+    ],
+    "avoided": 0,
+    "saved": 0
+  },
+  "agreement-prior": {
+    "signature": "938a298944ef7f202edfd13f96a337c52c052b07f48688c9334332f8c314ea5f",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [
+          "draft"
+        ],
+        "decisions": "c25d1181dc597bc9",
+        "asked": 3,
+        "reused": [],
+        "matchRequests": 3,
+        "matchTokens": 529,
+        "requests": 5,
+        "tokens": 2480,
+        "ms": 416
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "implement"
+        ],
+        "decisions": "a85f0d3afd1545b4",
+        "asked": 8,
+        "reused": [],
+        "matchRequests": 5,
+        "matchTokens": 1098,
+        "requests": 5,
+        "tokens": 1098,
+        "ms": 529
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "implement"
+        ],
+        "decisions": "a85f0d3afd1545b4",
+        "asked": 2,
+        "reused": [
+          "perf",
+          "viewer",
+          "draft",
+          "changes",
+          "decline",
+          "implement"
+        ],
+        "matchRequests": 1,
+        "matchTokens": 266,
+        "requests": 1,
+        "tokens": 266,
+        "ms": 251
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "edit"
+        ],
+        "decisions": "7dfd1b91d6a3233f",
+        "asked": 4,
+        "reused": [
+          "perf",
+          "viewer",
+          "draft"
+        ],
+        "matchRequests": 3,
+        "matchTokens": 576,
+        "requests": 3,
+        "tokens": 576,
+        "ms": 527
+      },
+      {
+        "kind": "prompt",
+        "sent": [],
+        "decisions": "3d7b878e055037a1",
+        "asked": 2,
+        "reused": [
+          "perf",
+          "viewer",
+          "draft",
+          "scope"
+        ],
+        "matchRequests": 1,
+        "matchTokens": 271,
+        "requests": 1,
+        "tokens": 271,
+        "ms": 315
+      }
+    ],
+    "avoided": 11,
+    "saved": 1992
+  },
+  "agreement-cold": {
+    "signature": "938a298944ef7f202edfd13f96a337c52c052b07f48688c9334332f8c314ea5f",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [
+          "draft"
+        ],
+        "decisions": "c25d1181dc597bc9",
+        "asked": 3,
+        "reused": [],
+        "matchRequests": 3,
+        "matchTokens": 522,
+        "requests": 5,
+        "tokens": 2473,
+        "ms": 423
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "implement"
+        ],
+        "decisions": "a85f0d3afd1545b4",
+        "asked": 8,
+        "reused": [],
+        "matchRequests": 5,
+        "matchTokens": 1091,
+        "requests": 5,
+        "tokens": 1091,
+        "ms": 960
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "implement"
+        ],
+        "decisions": "a85f0d3afd1545b4",
+        "asked": 8,
+        "reused": [],
+        "matchRequests": 5,
+        "matchTokens": 1093,
+        "requests": 5,
+        "tokens": 1093,
+        "ms": 559
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "edit"
+        ],
+        "decisions": "7dfd1b91d6a3233f",
+        "asked": 7,
+        "reused": [],
+        "matchRequests": 6,
+        "matchTokens": 1068,
+        "requests": 6,
+        "tokens": 1068,
+        "ms": 776
+      },
+      {
+        "kind": "prompt",
+        "sent": [],
+        "decisions": "3d7b878e055037a1",
+        "asked": 6,
+        "reused": [],
+        "matchRequests": 5,
+        "matchTokens": 923,
+        "requests": 5,
+        "tokens": 923,
+        "ms": 1470
+      }
+    ],
+    "avoided": 0,
+    "saved": 0
+  },
+  "agreement-warm": {
+    "signature": "938a298944ef7f202edfd13f96a337c52c052b07f48688c9334332f8c314ea5f",
+    "steps": [
+      {
+        "kind": "prompt",
+        "sent": [
+          "draft"
+        ],
+        "decisions": "c25d1181dc597bc9",
+        "asked": 3,
+        "reused": [],
+        "matchRequests": 3,
+        "matchTokens": 522,
+        "requests": 5,
+        "tokens": 2473,
+        "ms": 396
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "implement"
+        ],
+        "decisions": "a85f0d3afd1545b4",
+        "asked": 8,
+        "reused": [],
+        "matchRequests": 5,
+        "matchTokens": 1091,
+        "requests": 5,
+        "tokens": 1091,
+        "ms": 726
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "implement"
+        ],
+        "decisions": "a85f0d3afd1545b4",
+        "asked": 2,
+        "reused": [
+          "perf",
+          "viewer",
+          "draft",
+          "changes",
+          "decline",
+          "implement"
+        ],
+        "matchRequests": 1,
+        "matchTokens": 266,
+        "requests": 1,
+        "tokens": 266,
+        "ms": 418
+      },
+      {
+        "kind": "prompt",
+        "sent": [
+          "edit"
+        ],
+        "decisions": "7dfd1b91d6a3233f",
+        "asked": 4,
+        "reused": [
+          "perf",
+          "viewer",
+          "draft"
+        ],
+        "matchRequests": 3,
+        "matchTokens": 576,
+        "requests": 3,
+        "tokens": 576,
+        "ms": 512
+      },
+      {
+        "kind": "prompt",
+        "sent": [],
+        "decisions": "3d7b878e055037a1",
+        "asked": 2,
+        "reused": [
+          "perf",
+          "viewer",
+          "draft",
+          "scope"
+        ],
+        "matchRequests": 1,
+        "matchTokens": 271,
+        "requests": 1,
+        "tokens": 271,
+        "ms": 242
+      }
+    ],
+    "avoided": 11,
+    "saved": 1971
+  }
+}

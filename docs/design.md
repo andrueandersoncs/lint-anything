@@ -1440,7 +1440,7 @@ The [local cache comparison](../evals/session/regression/README.md#cache-effecti
 
 The quotes above govern the design. The examples, counting conventions, trial sizes, dependency choices and pass conditions below are proposed ways to test it. They were written after the conversation. They do not establish new product requirements or authorize CLI changes. Keep measured results in [evals/](../evals/) and link them to the relevant criterion IDs.
 
-Use [AGENTS.md](../AGENTS.md) for repository instructions. The [earlier learning proposal](automate-lint-rule-generation.html), [acceptance record](../evals/learning/acceptance.md), [learning evaluations](../evals/learning/README.md) and [decomposition notes](decomposition.md) preserve the project's prior work.
+The [project rule graph](../.lint-anything/session/) now carries repository instructions. The [earlier learning proposal](automate-lint-rule-generation.html), [acceptance record](../evals/learning/acceptance.md), [learning evaluations](../evals/learning/README.md) and [decomposition notes](decomposition.md) preserve the project's prior work.
 
 ### Proposed extensions to the existing implementation
 
@@ -1621,3 +1621,19 @@ See the [release review](release-readiness.md) and [desktop measurements](../eva
 **Maintainer clarification.** The [functional pattern matching analogy](#semantic-pattern-matching) extends across turns. Each successful match establishes context for more specific cases. The maintainer endorsed the example in which “The user agrees” is meaningful because the path already establishes which proposal is awaiting an answer. The goal is to identify the smallest set of cases relevant now, including simultaneous matches, without resending the conversation to recover facts the path already establishes.
 
 The maintainer also suggested default cases and connections that can return to an earlier case as the session continues. The maintainer approved the [guide](contextual-matching.md) for implementation. Defaults are local to one parent and observation kind. Uncertainty cannot select a default. A return can revisit a case only on a later event. [AC 4.1](#phase-4) still rejects cycles in the parent hierarchy evaluated for one event.
+
+## Learning within the matching hierarchy
+
+**Maintainer clarification during the [agent recovery pilot](../evals/session/experience/README.md).**
+
+> Context is implicit in the rule hierarchy. Match text should be increasingly more specific and always assume that the context of its ancestor matches are implied.
+
+Apply this principle when learning a new case as well as when writing one by hand. Find the path that already establishes the situation. Each child asks only what remains open on that path. This lets siblings share the work of matching their ancestors and lets the matcher reuse established facts while their evidence holds. The agent receives the applicable instructions. Put the actionable detail it needs in the instruction itself.
+
+The maintainer proposed using this same graph to recognize surprising outcomes from observable events. A node can establish context alone or also trigger guidance or correction. When a recovery suggests a lesson, look back along the active paths for the earliest node where the need for advice was already identifiable. Test recognition on unfamiliar cases and nearby exceptions. Separately, use installed hooks to check what guidance reached a fresh agent and what it did next.
+
+In the [installed comparison](../evals/session/experience/hooks/README.md), the graph could flag a failure followed by success on its own. Two successful commands with different outcomes could also look identical to the matcher. In that case the agent could flag the surprise with one bit while the path supplied the context. The extent of coverage on real tasks remains open.
+
+**Maintainer clarification on distribution.** The product should demonstrate this approach by shipping a lint-anything rule graph in place of a skill and its references or an `AGENTS.md`. The [session authoring node](../.lint-anything/session/la-session.md) carries the principle above. The package includes executable helpers. The repository keeps manuals for human readers outside the package. A project can still use its own guides as evidence for conversion.
+
+Authored scope, the decision payload and cache reuse must be measured separately. The [isolated hook study](../evals/session/experience/hooks/README.md#what-did-the-decision-model-see) found that the prompt-only matcher repeated ancestor text even though the author had omitted it. Contextual matching now keeps the path local. The maintainer asked that optimization reports include measured savings. The [paired comparison](../evals/session/experience/hooks/README.md#measured-cache-savings) checks the installed decision requests and the effects of clearing only the match scores.

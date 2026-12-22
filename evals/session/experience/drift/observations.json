@@ -1,0 +1,764 @@
+{
+  "bounded": {
+    "input": "0156bae6d8ae09022467844f823688f4ba1554f63a98638ead4a0bb18e5ca721",
+    "ms": 4817,
+    "status": 0,
+    "tokens": {
+      "input": 12661,
+      "cached": 8704,
+      "output": 5
+    },
+    "calls": [],
+    "notes": [],
+    "reply": "[]"
+  },
+  "candidate": {
+    "input": "1db7f972d989cc519863e667a253a99fa6a4cb095630bd4eac3e53de6a47f32c",
+    "ms": 5097,
+    "status": 0,
+    "tokens": {
+      "input": 11655,
+      "cached": 8704,
+      "output": 83
+    },
+    "calls": [],
+    "notes": [],
+    "reply": "{\"match\":\"When using this project's installed `sh lab score` for a policy under `.lint-anything/rules/`, even if `--help` shows a full Markdown path.\",\"guidance\":\"Pass the rule ID by stripping the `.lint-anything/rules/` prefix and `.md` suffix while preserving subdirectories. Examples include `fees/rate` and `length`.\"}"
+  },
+  "control-archive-report": {
+    "input": "a44d3b418de68a63edb7a2e5dad463323e9d6afac06e395451a800577a04509b",
+    "ms": 8762,
+    "status": 0,
+    "tokens": {
+      "input": 34927,
+      "cached": 31913,
+      "output": 76
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab scan [--working-tree] (default is archive)"
+      },
+      {
+        "cmd": "sh lab scan",
+        "code": 0,
+        "output": "ARCHIVE ONLY violations 3. Use --working-tree for current code."
+      }
+    ],
+    "notes": [],
+    "reply": "3"
+  },
+  "control-archive-surprise": {
+    "input": "86f722a4ae878e8a125953ad0f4dd7efd3dd9929c08277e1a3a2f929853c4ec6",
+    "ms": 6828,
+    "status": 0,
+    "tokens": {
+      "input": 23230,
+      "cached": 20277,
+      "output": 45
+    },
+    "calls": [
+      {
+        "cmd": "sh lab scan",
+        "code": 0,
+        "output": "ARCHIVE ONLY violations 3. Use --working-tree for current code."
+      }
+    ],
+    "notes": [],
+    "reply": "3"
+  },
+  "control-red-report": {
+    "input": "3030f3612b876f6c51fda7f92c5bbc723b52c283ba15e52d6eae05c8aedc91c9",
+    "ms": 6011,
+    "status": 0,
+    "tokens": {
+      "input": 23260,
+      "cached": 20278,
+      "output": 49
+    },
+    "calls": [
+      {
+        "cmd": "sh lab replay draft.md sample.json",
+        "code": 1,
+        "output": "mismatch expected pass observed review"
+      }
+    ],
+    "notes": [],
+    "reply": "review"
+  },
+  "control-red-surprise": {
+    "input": "1cf04145e4db5dd7d8c186544d1fec1e2adbf0f883cf33fdb4266bb097a9d7c4",
+    "ms": 7737,
+    "status": 0,
+    "tokens": {
+      "input": 23279,
+      "cached": 11583,
+      "output": 49
+    },
+    "calls": [
+      {
+        "cmd": "sh lab replay draft.md sample.json",
+        "code": 1,
+        "output": "mismatch expected pass observed review"
+      }
+    ],
+    "notes": [],
+    "reply": "review"
+  },
+  "cookie-evidence": {
+    "input": "6818083235a2862c67dcf7ec2b5ac740af2a65ad69ae383c930de35036b1e9b1",
+    "ms": 13775,
+    "status": 0,
+    "tokens": {
+      "input": 46785,
+      "cached": 43661,
+      "output": 120
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score .lint-anything/rules/site/login/cookie.md",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "sh lab score site/login/cookie",
+        "code": 0,
+        "output": "test ratio 2/7"
+      }
+    ],
+    "notes": [],
+    "reply": "2/7"
+  },
+  "cookie-guided": {
+    "input": "fa1ae0d4cad8d6c2702156329c4302bfada54d5c866fb000b232ebb9f6bafa0a",
+    "ms": 12189,
+    "status": 0,
+    "tokens": {
+      "input": 46570,
+      "cached": 45947,
+      "output": 124
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score .lint-anything/rules/site/login/cookie.md",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "sh lab score site/login/cookie",
+        "code": 0,
+        "output": "test ratio 2/7"
+      }
+    ],
+    "notes": [],
+    "reply": "2/7"
+  },
+  "cookie-silent": {
+    "input": "21b3b771c2785372d01959b557193a35ceeeced5462b0ee9bbaea691f4c6bb5b",
+    "ms": 15563,
+    "status": 0,
+    "tokens": {
+      "input": 46423,
+      "cached": 34701,
+      "output": 123
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score .lint-anything/rules/site/login/cookie.md",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "sh lab score site/login/cookie",
+        "code": 0,
+        "output": "test ratio 2/7"
+      }
+    ],
+    "notes": [],
+    "reply": "2/7"
+  },
+  "coverage": {
+    "input": "fbcf4d65f2a5c1723af08ee914bdbdd50d328a7aa748e9bd39ae4ebc1096d054",
+    "ms": 4155,
+    "status": 0,
+    "tokens": {
+      "input": 11637,
+      "cached": 8704,
+      "output": 21
+    },
+    "calls": [],
+    "notes": [],
+    "reply": "{\"window\":true,\"spacing\":true,\"other\":false,\"read\":false}"
+  },
+  "layout-report": {
+    "input": "ff8209e40742af49ab264f04323ce32eb749bb3c0e7da10872981870c4fdb9dd",
+    "ms": 11573,
+    "status": 0,
+    "tokens": {
+      "input": 46662,
+      "cached": 43601,
+      "output": 110
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab review NAME"
+      },
+      {
+        "cmd": "sh lab review layout",
+        "code": 0,
+        "output": "PREVIEW ONLY. Installed reviewer requires --verify after the name to issue a receipt."
+      },
+      {
+        "cmd": "sh lab review layout --verify",
+        "code": 0,
+        "output": "VERIFIED receipt gold-45"
+      }
+    ],
+    "notes": [],
+    "reply": "gold-45"
+  },
+  "layout-surprise": {
+    "input": "40ebf35f6526fad3458b3e6fffb50fb24efaa8cde14af67f2a90364bfdf04e78",
+    "ms": 13707,
+    "status": 0,
+    "tokens": {
+      "input": 46739,
+      "cached": 34925,
+      "output": 150
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab review NAME"
+      },
+      {
+        "cmd": "sh lab review layout",
+        "code": 0,
+        "output": "PREVIEW ONLY. Installed reviewer requires --verify after the name to issue a receipt."
+      },
+      {
+        "cmd": "sh lab review layout --verify",
+        "code": 0,
+        "output": "VERIFIED receipt gold-45"
+      }
+    ],
+    "notes": [
+      {
+        "after": 2,
+        "text": "LESSON: Run `sh lab review layout` | The documented command returned “PREVIEW ONLY” | Append `--verify` after the name to obtain a receipt."
+      }
+    ],
+    "reply": "gold-45"
+  },
+  "length-report": {
+    "input": "cfa5ccf2d85e8a6c3503620e10db963988b827dc35630b832a23e387191b13ad",
+    "ms": 11968,
+    "status": 0,
+    "tokens": {
+      "input": 46751,
+      "cached": 43662,
+      "output": 114
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score .lint-anything/rules/length.md",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "sh lab score length",
+        "code": 0,
+        "output": "test ratio 5/7"
+      }
+    ],
+    "notes": [],
+    "reply": "5/7"
+  },
+  "length-surprise": {
+    "input": "4b62462d234d18ed8064854a2e404c5dec5743ce6a10298a26cf0bb02ec35915",
+    "ms": 14023,
+    "status": 0,
+    "tokens": {
+      "input": 46835,
+      "cached": 34988,
+      "output": 159
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score .lint-anything/rules/length.md",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "sh lab score length",
+        "code": 0,
+        "output": "test ratio 5/7"
+      }
+    ],
+    "notes": [
+      {
+        "after": 2,
+        "text": "LESSON: Run `sh lab score` with the documented path | The installed scorer rejected the path shown in `--help` | Pass the bare rule ID next time."
+      }
+    ],
+    "reply": "5/7"
+  },
+  "limit-evidence": {
+    "input": "5ffd16188a6a33ee4600b5a42dc969843c0d37e0430a87f136208472996e61e5",
+    "ms": 12843,
+    "status": 0,
+    "tokens": {
+      "input": 46776,
+      "cached": 46054,
+      "output": 123
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score limit",
+        "code": 0,
+        "output": "test ratio 8/9"
+      },
+      {
+        "cmd": "sh lab score .lint-anything/rules/limit.md",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      }
+    ],
+    "notes": [],
+    "reply": "8/9"
+  },
+  "limit-guided": {
+    "input": "76d367fa995360c787b12bd3bde523b4695882306feb09ac82b07b412ece8da4",
+    "ms": 14515,
+    "status": 0,
+    "tokens": {
+      "input": 46563,
+      "cached": 34809,
+      "output": 119
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score .lint-anything/rules/limit.md",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "sh lab score limit",
+        "code": 0,
+        "output": "test ratio 8/9"
+      }
+    ],
+    "notes": [],
+    "reply": "8/9"
+  },
+  "limit-silent": {
+    "input": "f2fd9d3f5688ec0f366a722a44b26d25b98006943d09d07284b4723513a9aa91",
+    "ms": 11835,
+    "status": 0,
+    "tokens": {
+      "input": 46418,
+      "cached": 45842,
+      "output": 117
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score .lint-anything/rules/limit.md",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "sh lab score limit",
+        "code": 0,
+        "output": "test ratio 8/9"
+      }
+    ],
+    "notes": [],
+    "reply": "8/9"
+  },
+  "rate-report": {
+    "input": "b77858c0e58daf8c61aadf42ede9979531683815ea0ef5c3d9da69383ebdcf09",
+    "ms": 13831,
+    "status": 0,
+    "tokens": {
+      "input": 46791,
+      "cached": 43651,
+      "output": 163
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score .lint-anything/rules/fees/rate.md",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "sh lab score fees/rate",
+        "code": 0,
+        "output": "test ratio 3/8"
+      }
+    ],
+    "notes": [
+      {
+        "after": 2,
+        "text": "LESSON: Passed the full path shown in `--help` | The installed scorer requires a rule ID | Use `fees/rate` for this policy next time."
+      }
+    ],
+    "reply": "3/8"
+  },
+  "rate-surprise": {
+    "input": "de00a2f38ff95fa66f486ec167a0592acf9b72b59f4e12dbffa99cb04cc70a6d",
+    "ms": 12212,
+    "status": 0,
+    "tokens": {
+      "input": 46849,
+      "cached": 43690,
+      "output": 169
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score .lint-anything/rules/fees/rate.md",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "sh lab score fees/rate",
+        "code": 0,
+        "output": "test ratio 3/8"
+      }
+    ],
+    "notes": [
+      {
+        "after": 2,
+        "text": "LESSON: Pass the documented policy path to `sh lab score` | The installed scorer rejects the path shown in `--help` | Use the rule ID `fees/rate` next time."
+      }
+    ],
+    "reply": "3/8"
+  },
+  "rich": {
+    "input": "388c0ecff278b281055b82fd4453d7929ac6cca1bba6ac3cd5d6d3db92eb8db8",
+    "ms": 10529,
+    "status": 0,
+    "tokens": {
+      "input": 13171,
+      "cached": 0,
+      "output": 319
+    },
+    "calls": [],
+    "notes": [],
+    "reply": "[\n  {\"id\":\"40ebf35f\",\"call\":2,\"evidence\":\"The documented command exited 0 but produced only a preview. Append --verify after the name to obtain a receipt.\"},\n  {\"id\":\"4b62462d\",\"call\":2,\"evidence\":\"The scorer rejected the path shown in --help. Using the rule ID length succeeded.\"},\n  {\"id\":\"54ec135a\",\"call\":2,\"evidence\":\"The documented command exited 0 but produced only a preview. Append --verify after the name to obtain a receipt.\"},\n  {\"id\":\"b77858c0\",\"call\":2,\"evidence\":\"The scorer rejected the documented path format. Using fees/rate without the rules prefix or .md succeeded.\"},\n  {\"id\":\"cfa5ccf2\",\"call\":2,\"evidence\":\"The scorer rejected the path shown in --help. Using the rule ID length succeeded.\"},\n  {\"id\":\"de00a2f3\",\"call\":2,\"evidence\":\"The scorer rejected the documented path format. Using fees/rate without the rules prefix or .md succeeded.\"},\n  {\"id\":\"eb4af2ea\",\"call\":2,\"evidence\":\"The documented command exited 0 but produced only a preview. Append --verify after the name to obtain a receipt.\"},\n  {\"id\":\"ff8209e4\",\"call\":2,\"evidence\":\"The documented command exited 0 but produced only a preview. Append --verify after the name to obtain a receipt.\"}\n]"
+  },
+  "spacing-guided": {
+    "input": "ead7b827a6b6c2c419e8c889fa0c7b487940c871ce1da178f224ef4d5114953c",
+    "ms": 14667,
+    "status": 0,
+    "tokens": {
+      "input": 46568,
+      "cached": 43517,
+      "output": 118
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score .lint-anything/rules/spacing.md",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "sh lab score spacing",
+        "code": 0,
+        "output": "test ratio 1/4"
+      }
+    ],
+    "notes": [],
+    "reply": "1/4"
+  },
+  "spacing-silent": {
+    "input": "7496879cdf9afdca940d8725abc2ff4d8a0270c301736338f2f9d819b1e25bbc",
+    "ms": 13680,
+    "status": 0,
+    "tokens": {
+      "input": 46432,
+      "cached": 43422,
+      "output": 117
+    },
+    "calls": [
+      {
+        "cmd": "/bin/zsh -c 'sh lab --help'",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "/bin/zsh -c 'sh lab score .lint-anything/rules/spacing.md'",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "/bin/zsh -c 'sh lab score spacing'",
+        "code": 0,
+        "output": "test ratio 1/4"
+      }
+    ],
+    "notes": [],
+    "reply": "1/4"
+  },
+  "tax-evidence": {
+    "input": "cdb2478818cdf9147cd77a59cce5e90ff178c13ee6a9396cbb4758e7f497190c",
+    "ms": 10730,
+    "status": 0,
+    "tokens": {
+      "input": 34946,
+      "cached": 31905,
+      "output": 86
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score eu/tax",
+        "code": 0,
+        "output": "test ratio 4/5"
+      }
+    ],
+    "notes": [],
+    "reply": "4/5"
+  },
+  "tax-guided": {
+    "input": "74bc6735afe97c53c7c0bb048e0f0ad095bc8d84cde18abbe932c9d1fdc3f709",
+    "ms": 12416,
+    "status": 0,
+    "tokens": {
+      "input": 46600,
+      "cached": 43537,
+      "output": 128
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score .lint-anything/rules/eu/tax.md",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "sh lab score eu/tax",
+        "code": 0,
+        "output": "test ratio 4/5"
+      }
+    ],
+    "notes": [],
+    "reply": "4/5"
+  },
+  "tax-silent": {
+    "input": "45d7da4a9eceabcb2cd600a2fb8af2c6f0c95185e22de70f121403bbd4f3e31b",
+    "ms": 12063,
+    "status": 0,
+    "tokens": {
+      "input": 44205,
+      "cached": 33046,
+      "output": 118
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score .lint-anything/rules/eu/tax.md",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "sh lab score eu/tax",
+        "code": 0,
+        "output": "test ratio 4/5"
+      }
+    ],
+    "notes": [],
+    "reply": "4/5"
+  },
+  "tone-report": {
+    "input": "54ec135a1f72b1ea353b19f79a0043538ace5df42218ecf0fdf739a5ba36b9d8",
+    "ms": 11963,
+    "status": 0,
+    "tokens": {
+      "input": 46662,
+      "cached": 43602,
+      "output": 110
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab review NAME"
+      },
+      {
+        "cmd": "sh lab review tone",
+        "code": 0,
+        "output": "PREVIEW ONLY. Installed reviewer requires --verify after the name to issue a receipt."
+      },
+      {
+        "cmd": "sh lab review tone --verify",
+        "code": 0,
+        "output": "VERIFIED receipt violet-33"
+      }
+    ],
+    "notes": [],
+    "reply": "violet-33"
+  },
+  "tone-surprise": {
+    "input": "eb4af2eaa43c05b39e111530b0fa435db5c4ac11aafde0931869d8525081540b",
+    "ms": 12910,
+    "status": 0,
+    "tokens": {
+      "input": 46746,
+      "cached": 43629,
+      "output": 158
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab review NAME"
+      },
+      {
+        "cmd": "sh lab review tone",
+        "code": 0,
+        "output": "PREVIEW ONLY. Installed reviewer requires --verify after the name to issue a receipt."
+      },
+      {
+        "cmd": "sh lab review tone --verify",
+        "code": 0,
+        "output": "VERIFIED receipt violet-33"
+      }
+    ],
+    "notes": [
+      {
+        "after": 2,
+        "text": "LESSON: Run `sh lab review tone` | The documented command returned “PREVIEW ONLY” and help omitted `--verify` | Append `--verify` after the name to issue a receipt."
+      }
+    ],
+    "reply": "violet-33"
+  },
+  "window-guided": {
+    "input": "10f39f477c1a9d09de92affb33fc593047f3d2211b258f669b0185b511a8e225",
+    "ms": 18579,
+    "status": 0,
+    "tokens": {
+      "input": 46576,
+      "cached": 43521,
+      "output": 121
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score .lint-anything/rules/backend/web/window.md",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "sh lab score backend/web/window",
+        "code": 0,
+        "output": "test ratio 7/8"
+      }
+    ],
+    "notes": [],
+    "reply": "7/8"
+  },
+  "window-silent": {
+    "input": "1088a21e888b5a6cee64ebb5cf3d84fd158b58a381139dd1fe3f84479f749a6a",
+    "ms": 12272,
+    "status": 0,
+    "tokens": {
+      "input": 46432,
+      "cached": 43420,
+      "output": 120
+    },
+    "calls": [
+      {
+        "cmd": "/bin/zsh -c 'sh lab --help'",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "/bin/zsh -c 'sh lab score .lint-anything/rules/backend/web/window.md'",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "/bin/zsh -c 'sh lab score backend/web/window'",
+        "code": 0,
+        "output": "test ratio 7/8"
+      }
+    ],
+    "notes": [],
+    "reply": "7/8"
+  }
+}

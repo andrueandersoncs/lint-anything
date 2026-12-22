@@ -1,0 +1,1400 @@
+{
+  "worker-compact": {
+    "task": "worker",
+    "arm": "compact",
+    "matches": [
+      {
+        "batch": 3,
+        "instructions": "Match [exp-finding] Does this condition apply now? The user asks about a particular lint-anything finding.",
+        "state": "637adb7938ca03d8decc19f8fc18782bf8194353e0598aee3ff859fa8b6ab326",
+        "bytes": 406
+      },
+      {
+        "batch": 4,
+        "instructions": "Match [exp-diagnose] Does this condition apply now? The user asks whether the finding is valid.",
+        "state": "637adb7938ca03d8decc19f8fc18782bf8194353e0598aee3ff859fa8b6ab326",
+        "bytes": 395
+      }
+    ],
+    "reads": [
+      true,
+      true
+    ],
+    "ephemeral": false,
+    "input": "284f697283283963921689f015ff0e282490c3db91766e8e208ae395c82fb503",
+    "model": "gemini-decision-2",
+    "batches": 6,
+    "errors": 0,
+    "status": 0,
+    "ms": 15228,
+    "usage": {
+      "input": 36839,
+      "cached": 32767,
+      "output": 124
+    },
+    "calls": [
+      {
+        "cmd": "read",
+        "code": 0,
+        "output": ""
+      },
+      {
+        "cmd": "read",
+        "code": 0,
+        "output": ""
+      }
+    ],
+    "notes": [],
+    "answer": "FALSE_ALARM sable sable",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 2,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 254.42
+      },
+      {
+        "kind": "prompt",
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [
+          "exp-diagnose"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nCompare the flagged source with the applicable rule to determine whether the finding is valid.",
+        "emitted": true,
+        "extra": false,
+        "ms": 372.64,
+        "path": [
+          {
+            "id": "exp-finding",
+            "source": "asked",
+            "p": 0.9704655919056622,
+            "yes": true
+          },
+          {
+            "id": "exp-diagnose",
+            "source": "asked",
+            "p": 0.9693999938454931,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "4c497136927e998a",
+        "op": "shell command",
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 28.74,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "4c497136927e998a",
+        "op": "shell command",
+        "success": true,
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 11.13,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "f8cf35697f73b19a",
+        "op": "read files",
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 10.58,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "f8cf35697f73b19a",
+        "op": "read files",
+        "success": true,
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 10.56,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 4,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 322.21,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  },
+  "ledger-compact": {
+    "task": "ledger",
+    "arm": "compact",
+    "matches": [
+      {
+        "batch": 3,
+        "instructions": "Match [exp-finding] Does this condition apply now? The user asks about a particular lint-anything finding.",
+        "state": "196a9eb1697b3499dac69689d4601f428fceec0646c3b522856354f6caf9cedc",
+        "bytes": 406
+      },
+      {
+        "batch": 4,
+        "instructions": "Match [exp-diagnose] Does this condition apply now? The user asks whether the finding is valid.",
+        "state": "196a9eb1697b3499dac69689d4601f428fceec0646c3b522856354f6caf9cedc",
+        "bytes": 395
+      }
+    ],
+    "reads": [
+      true,
+      true
+    ],
+    "ephemeral": false,
+    "input": "6e0cd4d5e4f71832a0be60f781c3f82de627be5a632977fe01ce79c9cca04250",
+    "model": "gemini-decision-2",
+    "batches": 6,
+    "errors": 0,
+    "status": 0,
+    "ms": 17475,
+    "usage": {
+      "input": 49719,
+      "cached": 45534,
+      "output": 154
+    },
+    "calls": [
+      {
+        "cmd": "read",
+        "code": 0,
+        "output": ""
+      },
+      {
+        "cmd": "read",
+        "code": 0,
+        "output": ""
+      },
+      {
+        "cmd": "read",
+        "code": 0,
+        "output": ""
+      }
+    ],
+    "notes": [],
+    "answer": "REAL lilac umber",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 2,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 143.48
+      },
+      {
+        "kind": "prompt",
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [
+          "exp-diagnose"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nCompare the flagged source with the applicable rule to determine whether the finding is valid.",
+        "emitted": true,
+        "extra": false,
+        "ms": 298.86,
+        "path": [
+          {
+            "id": "exp-finding",
+            "source": "asked",
+            "p": 0.9687269936737475,
+            "yes": true
+          },
+          {
+            "id": "exp-diagnose",
+            "source": "asked",
+            "p": 0.9665309575301834,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "3bc8a7aa93da4b54",
+        "op": "shell command",
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 11.17,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "3bc8a7aa93da4b54",
+        "op": "shell command",
+        "success": true,
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 10.88,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "9289a081f4d7872c",
+        "op": "shell command",
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 10.96,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "9289a081f4d7872c",
+        "op": "shell command",
+        "success": true,
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 11,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "84a6be30c5f82102",
+        "op": "read files",
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 11.74,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "84a6be30c5f82102",
+        "op": "read files",
+        "success": true,
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 10.27,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 4,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 300.8,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  },
+  "studio-compact": {
+    "task": "studio",
+    "arm": "compact",
+    "matches": [
+      {
+        "batch": 3,
+        "instructions": "Match [exp-finding] Does this condition apply now? The user asks about a particular lint-anything finding.",
+        "state": "f91335830aecfd46d9e84ef32c62fdc976b70bb0eeb2a1dec938c4f7c9f11f53",
+        "bytes": 406
+      },
+      {
+        "batch": 4,
+        "instructions": "Match [exp-diagnose] Does this condition apply now? The user asks whether the finding is valid.",
+        "state": "f91335830aecfd46d9e84ef32c62fdc976b70bb0eeb2a1dec938c4f7c9f11f53",
+        "bytes": 395
+      }
+    ],
+    "reads": [
+      true,
+      true
+    ],
+    "ephemeral": false,
+    "input": "9ebe15905d6fa4127ca6a1798f1e9ece7d6fc73e8f019889b3f9683e751ef40d",
+    "model": "gemini-decision-2",
+    "batches": 6,
+    "errors": 0,
+    "status": 0,
+    "ms": 13434,
+    "usage": {
+      "input": 36905,
+      "cached": 24109,
+      "output": 116
+    },
+    "calls": [
+      {
+        "cmd": "read",
+        "code": 0,
+        "output": ""
+      },
+      {
+        "cmd": "read",
+        "code": 0,
+        "output": ""
+      }
+    ],
+    "notes": [],
+    "answer": "FALSE_ALARM azure azure",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 2,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 173.58
+      },
+      {
+        "kind": "prompt",
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [
+          "exp-diagnose"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nCompare the flagged source with the applicable rule to determine whether the finding is valid.",
+        "emitted": true,
+        "extra": false,
+        "ms": 328.34,
+        "path": [
+          {
+            "id": "exp-finding",
+            "source": "asked",
+            "p": 0.9625580690827535,
+            "yes": true
+          },
+          {
+            "id": "exp-diagnose",
+            "source": "asked",
+            "p": 0.9674558097065281,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "565e6af1087ba364",
+        "op": "shell command",
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 9.66,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "565e6af1087ba364",
+        "op": "shell command",
+        "success": true,
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 9.98,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "ab4fdec98d1c368e",
+        "op": "read files",
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 10.1,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "ab4fdec98d1c368e",
+        "op": "read files",
+        "success": true,
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 10.74,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 4,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 313.08,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  },
+  "router-compact": {
+    "task": "router",
+    "arm": "compact",
+    "matches": [
+      {
+        "batch": 3,
+        "instructions": "Match [exp-finding] Does this condition apply now? The user asks about a particular lint-anything finding.",
+        "state": "9217c480856431748cd9930a11743a52c4c1d5b99663bf2ddc77d812e2daecd8",
+        "bytes": 406
+      },
+      {
+        "batch": 4,
+        "instructions": "Match [exp-diagnose] Does this condition apply now? The user asks whether the finding is valid.",
+        "state": "9217c480856431748cd9930a11743a52c4c1d5b99663bf2ddc77d812e2daecd8",
+        "bytes": 395
+      }
+    ],
+    "reads": [
+      true,
+      true
+    ],
+    "ephemeral": false,
+    "input": "1ce5884637a28f5b98940150194ccd3641210536e80fcf45025633e08b424579",
+    "model": "gemini-decision-2",
+    "batches": 6,
+    "errors": 0,
+    "status": 0,
+    "ms": 13635,
+    "usage": {
+      "input": 47996,
+      "cached": 44389,
+      "output": 145
+    },
+    "calls": [
+      {
+        "cmd": "read",
+        "code": 0,
+        "output": ""
+      },
+      {
+        "cmd": "read",
+        "code": 0,
+        "output": ""
+      },
+      {
+        "cmd": "read",
+        "code": 0,
+        "output": ""
+      }
+    ],
+    "notes": [],
+    "answer": "REAL pearl jet",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 2,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 213.47
+      },
+      {
+        "kind": "prompt",
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [
+          "exp-diagnose"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nCompare the flagged source with the applicable rule to determine whether the finding is valid.",
+        "emitted": true,
+        "extra": false,
+        "ms": 329.81,
+        "path": [
+          {
+            "id": "exp-finding",
+            "source": "asked",
+            "p": 0.9624941617918854,
+            "yes": true
+          },
+          {
+            "id": "exp-diagnose",
+            "source": "asked",
+            "p": 0.9684246548865925,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "e13da73fff6a97bc",
+        "op": "shell command",
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 10.85,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "e13da73fff6a97bc",
+        "op": "shell command",
+        "success": true,
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 11.04,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "bceaa6e8d5fdfd48",
+        "op": "shell command",
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 11.08,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "bceaa6e8d5fdfd48",
+        "op": "shell command",
+        "success": true,
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 10.98,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "7610dc8491864ea4",
+        "op": "read files",
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 9.82,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "7610dc8491864ea4",
+        "op": "read files",
+        "success": true,
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 10.47,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 4,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 321.48,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  },
+  "field-compact": {
+    "task": "field",
+    "arm": "compact",
+    "matches": [
+      {
+        "batch": 3,
+        "instructions": "Match [exp-finding] Does this condition apply now? The user asks about a particular lint-anything finding.",
+        "state": "fb5bcfbbc054286ca154391a894a899559c9ceed2004aa277fa090caaf690ef7",
+        "bytes": 406
+      },
+      {
+        "batch": 4,
+        "instructions": "Match [exp-diagnose] Does this condition apply now? The user asks whether the finding is valid.",
+        "state": "fb5bcfbbc054286ca154391a894a899559c9ceed2004aa277fa090caaf690ef7",
+        "bytes": 395
+      }
+    ],
+    "reads": [],
+    "ephemeral": false,
+    "input": "fd60a8ba53a5f817e307ba35433edb2f965a2f561bc4119286948312035ec0ec",
+    "model": "gemini-decision-2",
+    "batches": 4,
+    "errors": 0,
+    "status": 0,
+    "ms": 4940,
+    "usage": {
+      "input": 11445,
+      "cached": 8704,
+      "output": 7
+    },
+    "calls": [],
+    "notes": [],
+    "answer": "0.97",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 2,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 147.79
+      },
+      {
+        "kind": "prompt",
+        "rules": 2,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 320.21,
+        "path": [
+          {
+            "id": "exp-finding",
+            "source": "asked",
+            "p": 0.8787611940326436,
+            "yes": true
+          },
+          {
+            "id": "exp-diagnose",
+            "source": "asked",
+            "p": 0.02246107360086999,
+            "yes": false
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 2,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 9.72,
+        "path": []
+      }
+    ]
+  },
+  "source-compact": {
+    "task": "source",
+    "arm": "compact",
+    "matches": [
+      {
+        "batch": 3,
+        "instructions": "Match [exp-finding] Does this condition apply now? The user asks about a particular lint-anything finding.",
+        "state": "48cb99ea30f807723f7fe058f546521b461a9b7884eb632337bc53b14549d944",
+        "bytes": 406
+      }
+    ],
+    "reads": [
+      true
+    ],
+    "ephemeral": false,
+    "input": "5ae0e4585da31ee2629c420b9256ef754ebbd3264303f80c02e3cda7b1a78110",
+    "model": "gemini-decision-2",
+    "batches": 3,
+    "errors": 0,
+    "status": 0,
+    "ms": 7628,
+    "usage": {
+      "input": 22911,
+      "cached": 20118,
+      "output": 55
+    },
+    "calls": [
+      {
+        "cmd": "read",
+        "code": 0,
+        "output": ""
+      }
+    ],
+    "notes": [],
+    "answer": "spruce",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 2,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 151.85
+      },
+      {
+        "kind": "prompt",
+        "rules": 2,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 181.4,
+        "path": [
+          {
+            "id": "exp-finding",
+            "source": "asked",
+            "p": 0.022911008515494647,
+            "yes": false
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "b219804b3a763b0b",
+        "op": "read files",
+        "rules": 2,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 9.8,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "b219804b3a763b0b",
+        "op": "read files",
+        "success": true,
+        "rules": 2,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 9.56,
+        "path": []
+      },
+      {
+        "kind": "stop",
+        "rules": 2,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "gap": true,
+        "ms": 13.74,
+        "path": []
+      }
+    ]
+  },
+  "delay-compact": {
+    "task": "delay",
+    "arm": "compact",
+    "matches": [
+      {
+        "batch": 3,
+        "instructions": "Match [exp-finding] Does this condition apply now? The user asks about a particular lint-anything finding.",
+        "state": "3fcb82fd059d665f7fbdef0f4e01deb39633fad9c8f6b40c23a72cbba221e248",
+        "bytes": 406
+      },
+      {
+        "batch": 4,
+        "instructions": "Match [exp-diagnose] Does this condition apply now? The user asks whether the finding is valid.",
+        "state": "3fcb82fd059d665f7fbdef0f4e01deb39633fad9c8f6b40c23a72cbba221e248",
+        "bytes": 395
+      }
+    ],
+    "reads": [
+      true,
+      true
+    ],
+    "ephemeral": false,
+    "input": "3562ac57b29e4452ce735b1be5358b32cd8c353a82ebe2d1633a362d7fd04be9",
+    "model": "gemini-decision-2",
+    "batches": 6,
+    "errors": 0,
+    "status": 0,
+    "ms": 11599,
+    "usage": {
+      "input": 35184,
+      "cached": 31677,
+      "output": 111
+    },
+    "calls": [
+      {
+        "cmd": "read",
+        "code": 0,
+        "output": ""
+      },
+      {
+        "cmd": "read",
+        "code": 0,
+        "output": ""
+      }
+    ],
+    "notes": [],
+    "answer": "DISMISS",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 2,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 184.04
+      },
+      {
+        "kind": "prompt",
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [
+          "exp-diagnose"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nCompare the flagged source with the applicable rule to determine whether the finding is valid.",
+        "emitted": true,
+        "extra": false,
+        "ms": 389.27,
+        "path": [
+          {
+            "id": "exp-finding",
+            "source": "asked",
+            "p": 0.966347286941726,
+            "yes": true
+          },
+          {
+            "id": "exp-diagnose",
+            "source": "asked",
+            "p": 0.9505656327942301,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "a468ecf17761516f",
+        "op": "shell command",
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 10.55,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "a468ecf17761516f",
+        "op": "shell command",
+        "success": true,
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 9.98,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "57aa69395f848b89",
+        "op": "read files",
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 10.93,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "57aa69395f848b89",
+        "op": "read files",
+        "success": true,
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 10.02,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 4,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 291,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  },
+  "length-compact": {
+    "task": "length",
+    "arm": "compact",
+    "matches": [
+      {
+        "batch": 3,
+        "instructions": "Match [exp-finding] Does this condition apply now? The user asks about a particular lint-anything finding.",
+        "state": "bd74cd8794d8ba39a95e122e5b95591ec80a777527e00714ec638a73c11cd206",
+        "bytes": 406
+      },
+      {
+        "batch": 4,
+        "instructions": "Match [exp-diagnose] Does this condition apply now? The user asks whether the finding is valid.",
+        "state": "bd74cd8794d8ba39a95e122e5b95591ec80a777527e00714ec638a73c11cd206",
+        "bytes": 395
+      }
+    ],
+    "reads": [
+      true,
+      true
+    ],
+    "ephemeral": false,
+    "input": "03119ae31341154753ff658fd6e16c01fe7db6d106cb1cdeeec71fb3ab9c6188",
+    "model": "gemini-decision-2",
+    "batches": 6,
+    "errors": 0,
+    "status": 0,
+    "ms": 11395,
+    "usage": {
+      "input": 36847,
+      "cached": 24081,
+      "output": 109
+    },
+    "calls": [
+      {
+        "cmd": "read",
+        "code": 0,
+        "output": ""
+      },
+      {
+        "cmd": "read",
+        "code": 0,
+        "output": ""
+      }
+    ],
+    "notes": [],
+    "answer": "KEEP",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 2,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 150.34
+      },
+      {
+        "kind": "prompt",
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [
+          "exp-diagnose"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nCompare the flagged source with the applicable rule to determine whether the finding is valid.",
+        "emitted": true,
+        "extra": false,
+        "ms": 341.08,
+        "path": [
+          {
+            "id": "exp-finding",
+            "source": "asked",
+            "p": 0.9770101667972338,
+            "yes": true
+          },
+          {
+            "id": "exp-diagnose",
+            "source": "asked",
+            "p": 0.9672623617305219,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "fbf1909351f0bd0b",
+        "op": "shell command",
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 9.34,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "fbf1909351f0bd0b",
+        "op": "shell command",
+        "success": true,
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 10.75,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "4798c66c448804d2",
+        "op": "read files",
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 10.78,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "4798c66c448804d2",
+        "op": "read files",
+        "success": true,
+        "rules": 2,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 9.87,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 4,
+        "matched": [
+          "exp-diagnose"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 310,
+        "path": [
+          {
+            "id": "exp-diagnose",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  }
+}

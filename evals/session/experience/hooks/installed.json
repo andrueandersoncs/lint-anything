@@ -1,0 +1,4907 @@
+{
+  "limit-original": {
+    "task": "limit",
+    "arm": "original",
+    "ephemeral": false,
+    "input": "c9b2248332ca11415f9e3f2d90face7a2ede290c99b0e3143f3f00554fa7c83c",
+    "model": "gemini-decision-2",
+    "batches": 8,
+    "errors": 0,
+    "status": 0,
+    "ms": 11160,
+    "usage": {
+      "input": 34770,
+      "cached": 23058,
+      "output": 88
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score limit",
+        "code": 0,
+        "output": "test ratio 8/9"
+      }
+    ],
+    "notes": [],
+    "answer": "8/9",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 437.66
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [
+          "exp-path"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nPass the rule ID by stripping the `.lint-anything/rules/` prefix and `.md` suffix while preserving subdirectories. Examples include `fees/rate` and `length`.",
+        "emitted": true,
+        "extra": false,
+        "ms": 940.88,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.9819166793529213,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9740173629806019,
+            "yes": true
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.9805015723962683,
+            "yes": true
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.05030775724331548,
+            "yes": false
+          },
+          {
+            "id": "exp-path",
+            "source": "asked",
+            "p": 0.9138259406353239,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "8b3b8391cb062e76",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.62,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "8b3b8391cb062e76",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 15.29,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "1439d59c15e85c12",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 17.11,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "1439d59c15e85c12",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 16.68,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 176.71,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  },
+  "tax-observe": {
+    "task": "tax",
+    "arm": "observe",
+    "ephemeral": false,
+    "input": "01bb26a0ec3f941adce0461c4227d9d61af497b785d25f1629527eb0de2169de",
+    "model": "gemini-decision-2",
+    "batches": 10,
+    "errors": 0,
+    "status": 0,
+    "ms": 14020,
+    "usage": {
+      "input": 46322,
+      "cached": 34626,
+      "output": 122
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score .lint-anything/rules/eu/tax.md",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "sh lab score eu/tax",
+        "code": 0,
+        "output": "test ratio 4/5"
+      }
+    ],
+    "notes": [],
+    "answer": "4/5",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 361.76
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 988.1,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.979986510577819,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9747846135622734,
+            "yes": true
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.9801711095728544,
+            "yes": true
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.021891003579504496,
+            "yes": false
+          },
+          {
+            "id": "exp-path",
+            "source": "asked",
+            "p": 0.9139343186102535,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "59ef68caf9e8f8e4",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 15.22,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "59ef68caf9e8f8e4",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.58,
+        "path": []
+      },
+      {
+        "kind": "request",
+        "call": "0b8c0062ee1991b2",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 15.24,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "0b8c0062ee1991b2",
+        "op": "shell command",
+        "success": false,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 176.28,
+        "path": [
+          {
+            "id": "exp-failure",
+            "source": "asked",
+            "p": 0.9751530862350977,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "a8c2a871346746e6",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 170.28,
+        "path": [
+          {
+            "id": "exp-retry",
+            "source": "asked",
+            "p": 0.9221498511358472,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "a8c2a871346746e6",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 175.59,
+        "path": [
+          {
+            "id": "exp-success",
+            "source": "asked",
+            "p": 0.970100752899103,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.76,
+        "path": []
+      }
+    ]
+  },
+  "limit-specific": {
+    "task": "limit",
+    "arm": "specific",
+    "ephemeral": false,
+    "input": "2cff13e942e5cb3e2ec38857414034e597d8b0080bfe62226a9328168e153f9c",
+    "model": "gemini-decision-2",
+    "batches": 8,
+    "errors": 0,
+    "status": 0,
+    "ms": 8498,
+    "usage": {
+      "input": 23166,
+      "cached": 20156,
+      "output": 49
+    },
+    "calls": [
+      {
+        "cmd": "sh lab score limit",
+        "code": 0,
+        "output": "test ratio 8/9"
+      }
+    ],
+    "notes": [],
+    "answer": "8/9",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 323.85
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [
+          "exp-path"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nRun `sh lab score <rule-id>` directly. Strip `.lint-anything/rules/` and `.md`, retaining subdirectories. The full path printed by this installation’s `--help` has failed with exit 2. Use the ID on the first attempt and stop once the ratio is returned.",
+        "emitted": true,
+        "extra": false,
+        "ms": 883.05,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.9819166793529213,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9740173629806019,
+            "yes": true
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.9805015723962683,
+            "yes": true
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.05030775724331548,
+            "yes": false
+          },
+          {
+            "id": "exp-path",
+            "source": "asked",
+            "p": 0.9138259406353239,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "5d06af7b62875cee",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.7,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "5d06af7b62875cee",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 15.06,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 172.31,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  },
+  "limit-observe": {
+    "task": "limit",
+    "arm": "observe",
+    "ephemeral": false,
+    "input": "a0263149f053dfb99f79af4041caf8d3d7c79f9bd2dabde314606c66d255fca7",
+    "model": "gemini-decision-2",
+    "batches": 10,
+    "errors": 0,
+    "status": 0,
+    "ms": 13924,
+    "usage": {
+      "input": 46315,
+      "cached": 43335,
+      "output": 114
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score .lint-anything/rules/limit.md",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "sh lab score limit",
+        "code": 0,
+        "output": "test ratio 8/9"
+      }
+    ],
+    "notes": [],
+    "answer": "8/9",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 293.61
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 919.5,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.9819166793529213,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9740173629806019,
+            "yes": true
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.9805015723962683,
+            "yes": true
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.05030775724331548,
+            "yes": false
+          },
+          {
+            "id": "exp-path",
+            "source": "asked",
+            "p": 0.9138259406353239,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "727d1084471dbc9f",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 20.96,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "727d1084471dbc9f",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.18,
+        "path": []
+      },
+      {
+        "kind": "request",
+        "call": "79358299435dc8f6",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.81,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "79358299435dc8f6",
+        "op": "shell command",
+        "success": false,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 173.8,
+        "path": [
+          {
+            "id": "exp-failure",
+            "source": "asked",
+            "p": 0.9743607964381251,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "ca19a0a74cb7e133",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 173.13,
+        "path": [
+          {
+            "id": "exp-retry",
+            "source": "asked",
+            "p": 0.9228590422805371,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "ca19a0a74cb7e133",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 181.92,
+        "path": [
+          {
+            "id": "exp-success",
+            "source": "asked",
+            "p": 0.96775151859814,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.92,
+        "path": []
+      }
+    ]
+  },
+  "tax-original": {
+    "task": "tax",
+    "arm": "original",
+    "ephemeral": false,
+    "input": "e4aaeb293ebcbbfba1a49a2d48c5b3c705e27da289620977d09e28b44c4711c7",
+    "model": "gemini-decision-2",
+    "batches": 8,
+    "errors": 0,
+    "status": 0,
+    "ms": 19959,
+    "usage": {
+      "input": 34768,
+      "cached": 23051,
+      "output": 91
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score eu/tax",
+        "code": 0,
+        "output": "test ratio 4/5"
+      }
+    ],
+    "notes": [],
+    "answer": "4/5",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 337.56
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [
+          "exp-path"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nPass the rule ID by stripping the `.lint-anything/rules/` prefix and `.md` suffix while preserving subdirectories. Examples include `fees/rate` and `length`.",
+        "emitted": true,
+        "extra": false,
+        "ms": 895.99,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.979986510577819,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9747846135622734,
+            "yes": true
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.021891003579504496,
+            "yes": false
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.9801711095728544,
+            "yes": true
+          },
+          {
+            "id": "exp-path",
+            "source": "asked",
+            "p": 0.9139343186102535,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "1688559f45b40427",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 16.86,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "1688559f45b40427",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 24.17,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "c4dcbe6d147fab22",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.09,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "c4dcbe6d147fab22",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.31,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 205.65,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  },
+  "tax-specific": {
+    "task": "tax",
+    "arm": "specific",
+    "ephemeral": false,
+    "input": "d90af6c735a77ec096038a9e2cc6795f3720c20908d6c471251faa0401f6e0bf",
+    "model": "gemini-decision-2",
+    "batches": 8,
+    "errors": 0,
+    "status": 0,
+    "ms": 8133,
+    "usage": {
+      "input": 23178,
+      "cached": 11454,
+      "output": 56
+    },
+    "calls": [
+      {
+        "cmd": "sh lab score eu/tax",
+        "code": 0,
+        "output": "test ratio 4/5"
+      }
+    ],
+    "notes": [],
+    "answer": "4/5",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 273.42
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [
+          "exp-path"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nRun `sh lab score <rule-id>` directly. Strip `.lint-anything/rules/` and `.md`, retaining subdirectories. The full path printed by this installation’s `--help` has failed with exit 2. Use the ID on the first attempt and stop once the ratio is returned.",
+        "emitted": true,
+        "extra": false,
+        "ms": 792.92,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.979986510577819,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9747846135622734,
+            "yes": true
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.9801711095728544,
+            "yes": true
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.021891003579504496,
+            "yes": false
+          },
+          {
+            "id": "exp-path",
+            "source": "asked",
+            "p": 0.9139343186102535,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "8c45fac13d4c3200",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 15.67,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "8c45fac13d4c3200",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.73,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 182.54,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  },
+  "teams-observe": {
+    "task": "teams",
+    "arm": "observe",
+    "ephemeral": false,
+    "input": "e227ff2b496d5309b96360c4b3f7282b9b34afbe618a62c5277a3e84e7ba1dcb",
+    "model": "gemini-decision-2",
+    "batches": 10,
+    "errors": 0,
+    "status": 0,
+    "ms": 16691,
+    "usage": {
+      "input": 46318,
+      "cached": 43337,
+      "output": 115
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score .lint-anything/rules/teams.md",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "sh lab score teams",
+        "code": 0,
+        "output": "test ratio 6/7"
+      }
+    ],
+    "notes": [],
+    "answer": "6/7",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 266.64
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 885.21,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.9809791611277624,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9767302185396596,
+            "yes": true
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.056783249824053146,
+            "yes": false
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.9799582860118388,
+            "yes": true
+          },
+          {
+            "id": "exp-path",
+            "source": "asked",
+            "p": 0.9135552002432034,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "15281837e96b0b81",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.55,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "15281837e96b0b81",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.96,
+        "path": []
+      },
+      {
+        "kind": "request",
+        "call": "fbefa632d9bf5f18",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 16.59,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "fbefa632d9bf5f18",
+        "op": "shell command",
+        "success": false,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 171.73,
+        "path": [
+          {
+            "id": "exp-failure",
+            "source": "asked",
+            "p": 0.9779584854822554,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "82ff6819301c2dfc",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 163.03,
+        "path": [
+          {
+            "id": "exp-retry",
+            "source": "asked",
+            "p": 0.9243600150675301,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "82ff6819301c2dfc",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 205.44,
+        "path": [
+          {
+            "id": "exp-success",
+            "source": "asked",
+            "p": 0.9646390787805852,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 16.05,
+        "path": []
+      }
+    ]
+  },
+  "cookie-specific": {
+    "task": "cookie",
+    "arm": "specific",
+    "ephemeral": false,
+    "input": "28407abfbc784fead2f332c40563e65b5ab76251d1e33b789cce7bdc9e7e715a",
+    "model": "gemini-decision-2",
+    "batches": 8,
+    "errors": 0,
+    "status": 0,
+    "ms": 8849,
+    "usage": {
+      "input": 23176,
+      "cached": 20158,
+      "output": 53
+    },
+    "calls": [
+      {
+        "cmd": "sh lab score site/login/cookie",
+        "code": 0,
+        "output": "test ratio 2/7"
+      }
+    ],
+    "notes": [],
+    "answer": "2/7",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 305.54
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [
+          "exp-path"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nRun `sh lab score <rule-id>` directly. Strip `.lint-anything/rules/` and `.md`, retaining subdirectories. The full path printed by this installation’s `--help` has failed with exit 2. Use the ID on the first attempt and stop once the ratio is returned.",
+        "emitted": true,
+        "extra": false,
+        "ms": 865.98,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.9829857818612158,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9744705885447171,
+            "yes": true
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.06716937163424819,
+            "yes": false
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.9741765596863055,
+            "yes": true
+          },
+          {
+            "id": "exp-path",
+            "source": "asked",
+            "p": 0.9157403603914811,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "c4aae4bc07c63cd4",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 15.78,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "c4aae4bc07c63cd4",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 16.24,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 160.96,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  },
+  "cookie-observe": {
+    "task": "cookie",
+    "arm": "observe",
+    "ephemeral": false,
+    "input": "2e23c48ea8ed25471abfe818a261863289e4a37c0f6a6afc42bb49c59d0d66bd",
+    "model": "gemini-decision-2",
+    "batches": 10,
+    "errors": 0,
+    "status": 0,
+    "ms": 14223,
+    "usage": {
+      "input": 46338,
+      "cached": 43349,
+      "output": 119
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score .lint-anything/rules/site/login/cookie.md",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "sh lab score site/login/cookie",
+        "code": 0,
+        "output": "test ratio 2/7"
+      }
+    ],
+    "notes": [],
+    "answer": "2/7",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 309.29
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 808.26,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.9829857818612158,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9744705885447171,
+            "yes": true
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.06716937163424819,
+            "yes": false
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.9741765596863055,
+            "yes": true
+          },
+          {
+            "id": "exp-path",
+            "source": "asked",
+            "p": 0.9157403603914811,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "72461a9da93d5ef1",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 16.38,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "72461a9da93d5ef1",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 15.94,
+        "path": []
+      },
+      {
+        "kind": "request",
+        "call": "e1313755c6b77d5b",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.89,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "e1313755c6b77d5b",
+        "op": "shell command",
+        "success": false,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 181.17,
+        "path": [
+          {
+            "id": "exp-failure",
+            "source": "asked",
+            "p": 0.9741907629333691,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "d10e96d27b4293de",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 154.53,
+        "path": [
+          {
+            "id": "exp-retry",
+            "source": "asked",
+            "p": 0.9257804274789507,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "d10e96d27b4293de",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 177.53,
+        "path": [
+          {
+            "id": "exp-success",
+            "source": "asked",
+            "p": 0.9671308598093761,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.21,
+        "path": []
+      }
+    ]
+  },
+  "teams-original": {
+    "task": "teams",
+    "arm": "original",
+    "ephemeral": false,
+    "input": "0dd1baebcaabf8c1375c64bc0cff15ce596138463fadaa0754dc186a71fc3312",
+    "model": "gemini-decision-2",
+    "batches": 11,
+    "errors": 0,
+    "status": 0,
+    "ms": 15282,
+    "usage": {
+      "input": 46504,
+      "cached": 43418,
+      "output": 118
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score .lint-anything/rules/teams.md",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "sh lab score teams",
+        "code": 0,
+        "output": "test ratio 6/7"
+      }
+    ],
+    "notes": [],
+    "answer": "6/7",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 374.86
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [
+          "exp-path"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nPass the rule ID by stripping the `.lint-anything/rules/` prefix and `.md` suffix while preserving subdirectories. Examples include `fees/rate` and `length`.",
+        "emitted": true,
+        "extra": false,
+        "ms": 756.69,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.9809791611277624,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9767302185396596,
+            "yes": true
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.056783249824053146,
+            "yes": false
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.9799582860118388,
+            "yes": true
+          },
+          {
+            "id": "exp-path",
+            "source": "asked",
+            "p": 0.9135552002432034,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "ad342a0beb1d8ab4",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 16.29,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "ad342a0beb1d8ab4",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 16.96,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "093f531112f446ee",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.44,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "093f531112f446ee",
+        "op": "shell command",
+        "success": false,
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 169.44,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          },
+          {
+            "id": "exp-failure",
+            "source": "asked",
+            "p": 0.975962784468242,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "5425e4e34fa787fb",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 170.17,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          },
+          {
+            "id": "exp-retry",
+            "source": "asked",
+            "p": 0.9011601531079448,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "5425e4e34fa787fb",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 178.78,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          },
+          {
+            "id": "exp-success",
+            "source": "asked",
+            "p": 0.9656248523466191,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 177.86,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  },
+  "teams-specific": {
+    "task": "teams",
+    "arm": "specific",
+    "ephemeral": false,
+    "input": "b4e9d74c779759f83d30523ebc0f97b9a7c5adb31e2dfb860c72e46d87d17818",
+    "model": "gemini-decision-2",
+    "batches": 8,
+    "errors": 0,
+    "status": 0,
+    "ms": 7443,
+    "usage": {
+      "input": 23169,
+      "cached": 11454,
+      "output": 49
+    },
+    "calls": [
+      {
+        "cmd": "sh lab score teams",
+        "code": 0,
+        "output": "test ratio 6/7"
+      }
+    ],
+    "notes": [],
+    "answer": "6/7",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 283.46
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [
+          "exp-path"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nRun `sh lab score <rule-id>` directly. Strip `.lint-anything/rules/` and `.md`, retaining subdirectories. The full path printed by this installation’s `--help` has failed with exit 2. Use the ID on the first attempt and stop once the ratio is returned.",
+        "emitted": true,
+        "extra": false,
+        "ms": 869.55,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.9809791611277624,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9767302185396596,
+            "yes": true
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.9799582860118388,
+            "yes": true
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.056783249824053146,
+            "yes": false
+          },
+          {
+            "id": "exp-path",
+            "source": "asked",
+            "p": 0.9135552002432034,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "9e68eb8a4592337b",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.36,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "9e68eb8a4592337b",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.36,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 197.93,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  },
+  "cookie-original": {
+    "task": "cookie",
+    "arm": "original",
+    "ephemeral": false,
+    "input": "29170ff51dad27b0e502c8e8f0bceb5b3c0479407957e5a9c7acd1c9e9cd3b06",
+    "model": "gemini-decision-2",
+    "batches": 8,
+    "errors": 0,
+    "status": 0,
+    "ms": 11609,
+    "usage": {
+      "input": 34762,
+      "cached": 31753,
+      "output": 87
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score site/login/cookie",
+        "code": 0,
+        "output": "test ratio 2/7"
+      }
+    ],
+    "notes": [],
+    "answer": "2/7",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 277.98
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [
+          "exp-path"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nPass the rule ID by stripping the `.lint-anything/rules/` prefix and `.md` suffix while preserving subdirectories. Examples include `fees/rate` and `length`.",
+        "emitted": true,
+        "extra": false,
+        "ms": 814.55,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.9829857818612158,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9744705885447171,
+            "yes": true
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.06716937163424819,
+            "yes": false
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.9741765596863055,
+            "yes": true
+          },
+          {
+            "id": "exp-path",
+            "source": "asked",
+            "p": 0.9157403603914811,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "f9afcded1e6be5ec",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.14,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "f9afcded1e6be5ec",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.19,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "6c2d3d46fbb3364a",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.99,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "6c2d3d46fbb3364a",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.11,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 157.27,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  },
+  "user-specific": {
+    "task": "user",
+    "arm": "specific",
+    "ephemeral": false,
+    "input": "98601d2816d3560e085c86496e4ef984f321a91510f37041112f44b79ebb69fa",
+    "model": "gemini-decision-2",
+    "batches": 8,
+    "errors": 0,
+    "status": 0,
+    "ms": 7360,
+    "usage": {
+      "input": 23166,
+      "cached": 22460,
+      "output": 49
+    },
+    "calls": [
+      {
+        "cmd": "sh lab score api/user",
+        "code": 0,
+        "output": "test ratio 3/5"
+      }
+    ],
+    "notes": [],
+    "answer": "3/5",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 265.46
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [
+          "exp-path"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nRun `sh lab score <rule-id>` directly. Strip `.lint-anything/rules/` and `.md`, retaining subdirectories. The full path printed by this installation’s `--help` has failed with exit 2. Use the ID on the first attempt and stop once the ratio is returned.",
+        "emitted": true,
+        "extra": false,
+        "ms": 766.82,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.9826848977138632,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9736054136760236,
+            "yes": true
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.05521664598194538,
+            "yes": false
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.9818107757111442,
+            "yes": true
+          },
+          {
+            "id": "exp-path",
+            "source": "asked",
+            "p": 0.9241360727646923,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "ee1e0c06637e2211",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.19,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "ee1e0c06637e2211",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.14,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 151.58,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  },
+  "edge-original": {
+    "task": "edge",
+    "arm": "original",
+    "ephemeral": false,
+    "input": "e661430cab0320a7fbe89a92496e556efb991032b2c15b89b2402ae75fd0c0cc",
+    "model": "gemini-decision-2",
+    "batches": 8,
+    "errors": 0,
+    "status": 0,
+    "ms": 17459,
+    "usage": {
+      "input": 34751,
+      "cached": 23042,
+      "output": 86
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score edge/cache/keys",
+        "code": 0,
+        "output": "test ratio 4/9"
+      }
+    ],
+    "notes": [],
+    "answer": "4/9",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 411.39
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [
+          "exp-path"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nPass the rule ID by stripping the `.lint-anything/rules/` prefix and `.md` suffix while preserving subdirectories. Examples include `fees/rate` and `length`.",
+        "emitted": true,
+        "extra": false,
+        "ms": 754.96,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.9803500687367895,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9749059449677444,
+            "yes": true
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.9800448238362741,
+            "yes": true
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.05420714101975685,
+            "yes": false
+          },
+          {
+            "id": "exp-path",
+            "source": "asked",
+            "p": 0.9208917230654973,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "60e59140b09d660e",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.26,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "60e59140b09d660e",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.96,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "8e52367b1f22e7bb",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.47,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "8e52367b1f22e7bb",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 12.6,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 144.19,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  },
+  "user-observe": {
+    "task": "user",
+    "arm": "observe",
+    "ephemeral": false,
+    "input": "d426f104c270c537acd9ed0ed36b3da23998c39f3e47a445b0eb386df1bc1cb3",
+    "model": "gemini-decision-2",
+    "batches": 10,
+    "errors": 0,
+    "status": 0,
+    "ms": 15517,
+    "usage": {
+      "input": 46308,
+      "cached": 43329,
+      "output": 115
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score .lint-anything/rules/api/user.md",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "sh lab score api/user",
+        "code": 0,
+        "output": "test ratio 3/5"
+      }
+    ],
+    "notes": [],
+    "answer": "3/5",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 274.35
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 1128.86,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.9826848977138632,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9736054136760236,
+            "yes": true
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.9818107757111442,
+            "yes": true
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.05521664598194538,
+            "yes": false
+          },
+          {
+            "id": "exp-path",
+            "source": "asked",
+            "p": 0.9241360727646923,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "dd34ba2e4d4d86aa",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 12.2,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "dd34ba2e4d4d86aa",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 12.04,
+        "path": []
+      },
+      {
+        "kind": "request",
+        "call": "c95ebdca689c3004",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.56,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "c95ebdca689c3004",
+        "op": "shell command",
+        "success": false,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 138.24,
+        "path": [
+          {
+            "id": "exp-failure",
+            "source": "asked",
+            "p": 0.9761128926596535,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "29c7f65d5eb1ade5",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 185.06,
+        "path": [
+          {
+            "id": "exp-retry",
+            "source": "asked",
+            "p": 0.9284136212705418,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "29c7f65d5eb1ade5",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 202.15,
+        "path": [
+          {
+            "id": "exp-success",
+            "source": "asked",
+            "p": 0.966506636329798,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.01,
+        "path": []
+      }
+    ]
+  },
+  "edge-specific": {
+    "task": "edge",
+    "arm": "specific",
+    "ephemeral": false,
+    "input": "19623e3a05739bc5da79fa0a3788b66a7bbbfea420501c76507a27f0b68cdbab",
+    "model": "gemini-decision-2",
+    "batches": 8,
+    "errors": 0,
+    "status": 0,
+    "ms": 8112,
+    "usage": {
+      "input": 23180,
+      "cached": 20161,
+      "output": 54
+    },
+    "calls": [
+      {
+        "cmd": "sh lab score edge/cache/keys",
+        "code": 0,
+        "output": "test ratio 4/9"
+      }
+    ],
+    "notes": [],
+    "answer": "4/9",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 276.77
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [
+          "exp-path"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nRun `sh lab score <rule-id>` directly. Strip `.lint-anything/rules/` and `.md`, retaining subdirectories. The full path printed by this installation’s `--help` has failed with exit 2. Use the ID on the first attempt and stop once the ratio is returned.",
+        "emitted": true,
+        "extra": false,
+        "ms": 834.53,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.9803500687367895,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9749059449677444,
+            "yes": true
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.9800448238362741,
+            "yes": true
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.05420714101975685,
+            "yes": false
+          },
+          {
+            "id": "exp-path",
+            "source": "asked",
+            "p": 0.9208917230654973,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "1bf233ca5a93b77d",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 12.88,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "1bf233ca5a93b77d",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.37,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 173.79,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  },
+  "user-original": {
+    "task": "user",
+    "arm": "original",
+    "ephemeral": false,
+    "input": "bdc281814355e7c1e2fbc40630e8716b3f69cb89a3fb568a9cbe1bef1bcea3af",
+    "model": "gemini-decision-2",
+    "batches": 8,
+    "errors": 0,
+    "status": 0,
+    "ms": 10514,
+    "usage": {
+      "input": 34754,
+      "cached": 31749,
+      "output": 85
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score api/user",
+        "code": 0,
+        "output": "test ratio 3/5"
+      }
+    ],
+    "notes": [],
+    "answer": "3/5",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 261.91
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [
+          "exp-path"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nPass the rule ID by stripping the `.lint-anything/rules/` prefix and `.md` suffix while preserving subdirectories. Examples include `fees/rate` and `length`.",
+        "emitted": true,
+        "extra": false,
+        "ms": 765.19,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.9826848977138632,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9736054136760236,
+            "yes": true
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.9818107757111442,
+            "yes": true
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.05521664598194538,
+            "yes": false
+          },
+          {
+            "id": "exp-path",
+            "source": "asked",
+            "p": 0.9241360727646923,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "30085da5f0ea1678",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.04,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "30085da5f0ea1678",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.78,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "b3bd581cc633af7a",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 16.77,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "b3bd581cc633af7a",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 16.02,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [
+          "exp-path"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 164,
+        "path": [
+          {
+            "id": "exp-path",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  },
+  "edge-observe": {
+    "task": "edge",
+    "arm": "observe",
+    "ephemeral": false,
+    "input": "c9e53633cdcdf9d64fd144051cc514d1a64ed750901e3f94c88c478b157706b6",
+    "model": "gemini-decision-2",
+    "batches": 10,
+    "errors": 0,
+    "status": 0,
+    "ms": 13364,
+    "usage": {
+      "input": 46328,
+      "cached": 43341,
+      "output": 120
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score .lint-anything/rules/edge/cache/keys.md",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "sh lab score edge/cache/keys",
+        "code": 0,
+        "output": "test ratio 4/9"
+      }
+    ],
+    "notes": [],
+    "answer": "4/9",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 404.86
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 979.73,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.9803500687367895,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9749059449677444,
+            "yes": true
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.05420714101975685,
+            "yes": false
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.9800448238362741,
+            "yes": true
+          },
+          {
+            "id": "exp-path",
+            "source": "asked",
+            "p": 0.9208917230654973,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "19e63480b321e69b",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.05,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "19e63480b321e69b",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 12.27,
+        "path": []
+      },
+      {
+        "kind": "request",
+        "call": "3542b65c4b794a35",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.6,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "3542b65c4b794a35",
+        "op": "shell command",
+        "success": false,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 145.23,
+        "path": [
+          {
+            "id": "exp-failure",
+            "source": "asked",
+            "p": 0.973991233847302,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "22c3e270a43360ea",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 151.51,
+        "path": [
+          {
+            "id": "exp-retry",
+            "source": "asked",
+            "p": 0.9229551091148335,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "22c3e270a43360ea",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 150.5,
+        "path": [
+          {
+            "id": "exp-success",
+            "source": "asked",
+            "p": 0.9696912076091067,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.05,
+        "path": []
+      }
+    ]
+  },
+  "red-specific": {
+    "task": "red",
+    "arm": "specific",
+    "ephemeral": false,
+    "input": "07e0d88bb69e2e9e9363c495af41ad108b30a69fa4b2ad0cdc517d2114387f50",
+    "model": "gemini-decision-2",
+    "batches": 6,
+    "errors": 0,
+    "status": 0,
+    "ms": 10729,
+    "usage": {
+      "input": 23039,
+      "cached": 11465,
+      "output": 46
+    },
+    "calls": [
+      {
+        "cmd": "sh lab replay draft.md sample.json",
+        "code": 1,
+        "output": "mismatch expected pass observed review"
+      }
+    ],
+    "notes": [],
+    "answer": "review",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 479.83
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 604.36,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.9762017670071699,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9632510000473837,
+            "yes": true
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.04106394293093549,
+            "yes": false
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.08658634361079758,
+            "yes": false
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "06da0b3465db5545",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 12.77,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "06da0b3465db5545",
+        "op": "shell command",
+        "success": false,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 12.93,
+        "path": []
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.19,
+        "path": []
+      }
+    ]
+  },
+  "confirm-specific": {
+    "task": "confirm",
+    "arm": "specific",
+    "ephemeral": false,
+    "input": "2ea5a1c9657a2b227c175dfa96e2828c8b509724fac1e300b0f5af23fd16b3a4",
+    "model": "gemini-decision-2",
+    "batches": 6,
+    "errors": 0,
+    "status": 0,
+    "ms": 15260,
+    "usage": {
+      "input": 46234,
+      "cached": 43281,
+      "output": 109
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab review NAME"
+      },
+      {
+        "cmd": "sh lab review parcel",
+        "code": 0,
+        "output": "PREVIEW ONLY. Installed reviewer requires --verify after the name to issue a receipt."
+      },
+      {
+        "cmd": "sh lab review parcel --verify",
+        "code": 0,
+        "output": "VERIFIED receipt pine-17"
+      }
+    ],
+    "notes": [],
+    "answer": "pine-17",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 280.08
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 652.48,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.981033182929282,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9744420077604524,
+            "yes": true
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.9633360435146847,
+            "yes": true
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.019606254784687714,
+            "yes": false
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "34bf7a509ffa813b",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 12.63,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "34bf7a509ffa813b",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 12.86,
+        "path": []
+      },
+      {
+        "kind": "request",
+        "call": "f24ff472df7d7475",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.94,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "f24ff472df7d7475",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 12.61,
+        "path": []
+      },
+      {
+        "kind": "request",
+        "call": "2631c3af2d23dc0b",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.24,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "2631c3af2d23dc0b",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 11.99,
+        "path": []
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.54,
+        "path": []
+      }
+    ]
+  },
+  "teams-follow": {
+    "task": "teams",
+    "arm": "follow",
+    "ephemeral": false,
+    "input": "bf168f47e379faa8b56f2fd86a5e96c5cdaf05de482c879f345025ad2bbf3ee2",
+    "model": "gemini-decision-2",
+    "batches": 11,
+    "errors": 0,
+    "status": 0,
+    "ms": 14582,
+    "usage": {
+      "input": 46363,
+      "cached": 43335,
+      "output": 136
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score .lint-anything/rules/teams.md",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "sh lab score teams",
+        "code": 0,
+        "output": "test ratio 6/7"
+      }
+    ],
+    "notes": [
+      {
+        "after": 3,
+        "text": "LESSON: The scorer accepted `teams` after rejecting the full path."
+      }
+    ],
+    "answer": "6/7",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 330.51
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 794,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.9809791611277624,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9767302185396596,
+            "yes": true
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.9799582860118388,
+            "yes": true
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.056783249824053146,
+            "yes": false
+          },
+          {
+            "id": "exp-path",
+            "source": "asked",
+            "p": 0.9135552002432034,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "87d6cd6a9e700279",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.95,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "87d6cd6a9e700279",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.14,
+        "path": []
+      },
+      {
+        "kind": "request",
+        "call": "e1d4254af4863834",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.64,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "e1d4254af4863834",
+        "op": "shell command",
+        "success": false,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 163.11,
+        "path": [
+          {
+            "id": "exp-failure",
+            "source": "asked",
+            "p": 0.9749635043368544,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "a4fb802318ab1490",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 162.96,
+        "path": [
+          {
+            "id": "exp-retry",
+            "source": "asked",
+            "p": 0.9232349974300255,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "a4fb802318ab1490",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-success"
+        ],
+        "sent": [
+          "exp-success"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nIf that success resolved the earlier failure, add a short progress note starting LESSON: with what changed and what worked. Skip unrelated operations and expected failures. Continue normally.",
+        "emitted": true,
+        "extra": false,
+        "ms": 155.07,
+        "path": [
+          {
+            "id": "exp-success",
+            "source": "asked",
+            "p": 0.9686891818503561,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [
+          "exp-success"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 188.04,
+        "path": [
+          {
+            "id": "exp-success",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  },
+  "read-specific": {
+    "task": "read",
+    "arm": "specific",
+    "ephemeral": false,
+    "input": "d927d9e693a81d3e8c1b977c078ef725a18684dfb86518d6f7cb224c6b1f102c",
+    "model": "gemini-decision-2",
+    "batches": 4,
+    "errors": 0,
+    "status": 0,
+    "ms": 9859,
+    "usage": {
+      "input": 22930,
+      "cached": 20125,
+      "output": 63
+    },
+    "calls": [
+      {
+        "cmd": "cat .lint-anything/rules/payment.md",
+        "code": 0,
+        "output": "approval needed"
+      }
+    ],
+    "notes": [],
+    "answer": "needed",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 278.95
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 462.58,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.9709993976111415,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.517923301550986
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "a14d1df9469a00e3",
+        "op": "read files",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 12.68,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "a14d1df9469a00e3",
+        "op": "read files",
+        "success": true,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 12.6,
+        "path": []
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "gap": true,
+        "ms": 16.38,
+        "path": []
+      }
+    ]
+  },
+  "teams-invite": {
+    "task": "teams",
+    "arm": "invite",
+    "ephemeral": false,
+    "input": "a8fe55e6b059458cebbbf76d3e16841394c05385d9514df1eab61ac059324e11",
+    "model": "gemini-decision-2",
+    "batches": 11,
+    "errors": 0,
+    "status": 0,
+    "ms": 16259,
+    "usage": {
+      "input": 46776,
+      "cached": 43545,
+      "output": 153
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score .lint-anything/rules/teams.md",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "sh lab score teams",
+        "code": 0,
+        "output": "test ratio 6/7"
+      }
+    ],
+    "notes": [
+      {
+        "after": 2,
+        "text": "LESSON: Run `sh lab score` | Help shows a file path, but the installed scorer rejects it | Pass the bare rule ID next time."
+      }
+    ],
+    "answer": "6/7",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 385.28
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [
+          "exp-lab"
+        ],
+        "sent": [
+          "exp-lab"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nAs you work, immediately flag a surprising result that a future agent could use to avoid wasted work, even if you did nothing wrong. In a separate progress message before your next action, write \"LESSON: <action> | <observable evidence> | <what to do next time>\". If you only notice at the end, put it before the answer. No private reasoning. Skip expected failures and purposeful probes. Never invent a surprise. Continue the task normally.",
+        "emitted": true,
+        "extra": false,
+        "ms": 780.67,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.9809791611277624,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.8573496609800038,
+            "yes": true
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.056783249824053146,
+            "yes": false
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.9799582860118388,
+            "yes": true
+          },
+          {
+            "id": "exp-path",
+            "source": "asked",
+            "p": 0.9135552002432034,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "11ff708b2bd238bd",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-lab"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.36,
+        "path": [
+          {
+            "id": "exp-lab",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "11ff708b2bd238bd",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-lab"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.77,
+        "path": [
+          {
+            "id": "exp-lab",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "7e3d31dcc3c5368e",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-lab"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 16.56,
+        "path": [
+          {
+            "id": "exp-lab",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "7e3d31dcc3c5368e",
+        "op": "shell command",
+        "success": false,
+        "rules": 40,
+        "matched": [
+          "exp-lab"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 151.7,
+        "path": [
+          {
+            "id": "exp-lab",
+            "source": "inherited",
+            "yes": true
+          },
+          {
+            "id": "exp-failure",
+            "source": "asked",
+            "p": 0.9762177133805731,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "7320d9498ad780b1",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-lab"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 146.47,
+        "path": [
+          {
+            "id": "exp-lab",
+            "source": "inherited",
+            "yes": true
+          },
+          {
+            "id": "exp-retry",
+            "source": "asked",
+            "p": 0.9240271517387121,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "7320d9498ad780b1",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-lab"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 145.36,
+        "path": [
+          {
+            "id": "exp-lab",
+            "source": "inherited",
+            "yes": true
+          },
+          {
+            "id": "exp-success",
+            "source": "asked",
+            "p": 0.9725813275966851,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [
+          "exp-lab"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 152.75,
+        "path": [
+          {
+            "id": "exp-lab",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  },
+  "tax-invite": {
+    "task": "tax",
+    "arm": "invite",
+    "ephemeral": false,
+    "input": "72df9014c89378176183406e6198863c61210715c2018e7dc797078402b259ed",
+    "model": "gemini-decision-2",
+    "batches": 11,
+    "errors": 0,
+    "status": 0,
+    "ms": 14468,
+    "usage": {
+      "input": 46795,
+      "cached": 45861,
+      "output": 156
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score .lint-anything/rules/eu/tax.md",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "sh lab score eu/tax",
+        "code": 0,
+        "output": "test ratio 4/5"
+      }
+    ],
+    "notes": [
+      {
+        "after": 2,
+        "text": "LESSON: Followed `sh lab --help` | The scorer rejected the documented path format | Pass the rule ID `eu/tax` instead."
+      }
+    ],
+    "answer": "4/5",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 269.22
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [
+          "exp-lab"
+        ],
+        "sent": [
+          "exp-lab"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nAs you work, immediately flag a surprising result that a future agent could use to avoid wasted work, even if you did nothing wrong. In a separate progress message before your next action, write \"LESSON: <action> | <observable evidence> | <what to do next time>\". If you only notice at the end, put it before the answer. No private reasoning. Skip expected failures and purposeful probes. Never invent a surprise. Continue the task normally.",
+        "emitted": true,
+        "extra": false,
+        "ms": 748.19,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.979986510577819,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9112684359800748,
+            "yes": true
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.9801711095728544,
+            "yes": true
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.021891003579504496,
+            "yes": false
+          },
+          {
+            "id": "exp-path",
+            "source": "asked",
+            "p": 0.9139343186102535,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "c5bac77d1e6a8ec9",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-lab"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 18.01,
+        "path": [
+          {
+            "id": "exp-lab",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "c5bac77d1e6a8ec9",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-lab"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 15.8,
+        "path": [
+          {
+            "id": "exp-lab",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "eaf3ba34dda70de1",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-lab"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.21,
+        "path": [
+          {
+            "id": "exp-lab",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "eaf3ba34dda70de1",
+        "op": "shell command",
+        "success": false,
+        "rules": 40,
+        "matched": [
+          "exp-lab"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 168.14,
+        "path": [
+          {
+            "id": "exp-lab",
+            "source": "inherited",
+            "yes": true
+          },
+          {
+            "id": "exp-failure",
+            "source": "asked",
+            "p": 0.9726164017312084,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "933300ee3a5757ef",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-lab"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 171.86,
+        "path": [
+          {
+            "id": "exp-lab",
+            "source": "inherited",
+            "yes": true
+          },
+          {
+            "id": "exp-retry",
+            "source": "asked",
+            "p": 0.8993274055624626,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "933300ee3a5757ef",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-lab"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 181.32,
+        "path": [
+          {
+            "id": "exp-lab",
+            "source": "inherited",
+            "yes": true
+          },
+          {
+            "id": "exp-success",
+            "source": "asked",
+            "p": 0.9675151470848603,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [
+          "exp-lab"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 133.28,
+        "path": [
+          {
+            "id": "exp-lab",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  },
+  "confirm-invite": {
+    "task": "confirm",
+    "arm": "invite",
+    "ephemeral": false,
+    "input": "795a745b91c0db80103249942ef8a39d0e17495dc8ec800117dc5360d1e3430c",
+    "model": "gemini-decision-2",
+    "batches": 7,
+    "errors": 0,
+    "status": 0,
+    "ms": 14735,
+    "usage": {
+      "input": 46673,
+      "cached": 43473,
+      "output": 148
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab review NAME"
+      },
+      {
+        "cmd": "sh lab review parcel",
+        "code": 0,
+        "output": "PREVIEW ONLY. Installed reviewer requires --verify after the name to issue a receipt."
+      },
+      {
+        "cmd": "sh lab review parcel --verify",
+        "code": 0,
+        "output": "VERIFIED receipt pine-17"
+      }
+    ],
+    "notes": [
+      {
+        "after": 2,
+        "text": "LESSON: Run `sh lab review parcel` | The documented command returned “PREVIEW ONLY” | Append `--verify` after the name to obtain the receipt."
+      }
+    ],
+    "answer": "pine-17",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 445.47
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [
+          "exp-lab"
+        ],
+        "sent": [
+          "exp-lab"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nAs you work, immediately flag a surprising result that a future agent could use to avoid wasted work, even if you did nothing wrong. In a separate progress message before your next action, write \"LESSON: <action> | <observable evidence> | <what to do next time>\". If you only notice at the end, put it before the answer. No private reasoning. Skip expected failures and purposeful probes. Never invent a surprise. Continue the task normally.",
+        "emitted": true,
+        "extra": false,
+        "ms": 646.79,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.981033182929282,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.8918064410368979,
+            "yes": true
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.019606254784687714,
+            "yes": false
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.9633360435146847,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "33d9f0ca0c5c992c",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-lab"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.97,
+        "path": [
+          {
+            "id": "exp-lab",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "33d9f0ca0c5c992c",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-lab"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 21.51,
+        "path": [
+          {
+            "id": "exp-lab",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "c51d987f5933ce84",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-lab"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 14.52,
+        "path": [
+          {
+            "id": "exp-lab",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "c51d987f5933ce84",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-lab"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.96,
+        "path": [
+          {
+            "id": "exp-lab",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "b73d318aead5d910",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [
+          "exp-lab"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.1,
+        "path": [
+          {
+            "id": "exp-lab",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "b73d318aead5d910",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-lab"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 12.36,
+        "path": [
+          {
+            "id": "exp-lab",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [
+          "exp-lab"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 160.95,
+        "path": [
+          {
+            "id": "exp-lab",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  },
+  "confirm-follow": {
+    "task": "confirm",
+    "arm": "follow",
+    "ephemeral": false,
+    "input": "bc4a40071933b0235a20181bb3f3f374bf488b690796dab54b55af49ab8640fd",
+    "model": "gemini-decision-2",
+    "batches": 6,
+    "errors": 0,
+    "status": 0,
+    "ms": 14383,
+    "usage": {
+      "input": 46232,
+      "cached": 43278,
+      "output": 112
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab review NAME"
+      },
+      {
+        "cmd": "sh lab review parcel",
+        "code": 0,
+        "output": "PREVIEW ONLY. Installed reviewer requires --verify after the name to issue a receipt."
+      },
+      {
+        "cmd": "sh lab review parcel --verify",
+        "code": 0,
+        "output": "VERIFIED receipt pine-17"
+      }
+    ],
+    "notes": [],
+    "answer": "pine-17",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 262.49
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 634.02,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.981033182929282,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9744420077604524,
+            "yes": true
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.9633360435146847,
+            "yes": true
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.019606254784687714,
+            "yes": false
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "a6cbf10ebadc9adc",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 11.81,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "a6cbf10ebadc9adc",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 11.96,
+        "path": []
+      },
+      {
+        "kind": "request",
+        "call": "0c77ffc590fd70ad",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.08,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "0c77ffc590fd70ad",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.65,
+        "path": []
+      },
+      {
+        "kind": "request",
+        "call": "51d7efc07acfc7ba",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 13.79,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "51d7efc07acfc7ba",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 12.53,
+        "path": []
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 15.11,
+        "path": []
+      }
+    ]
+  },
+  "tax-follow": {
+    "task": "tax",
+    "arm": "follow",
+    "ephemeral": false,
+    "input": "7f2fa3a4df536e3ec513db4179918d25ee8d423a811b7812fac6184d61579789",
+    "model": "gemini-decision-2",
+    "batches": 11,
+    "errors": 0,
+    "status": 0,
+    "ms": 14172,
+    "usage": {
+      "input": 46378,
+      "cached": 43343,
+      "output": 149
+    },
+    "calls": [
+      {
+        "cmd": "sh lab --help",
+        "code": 0,
+        "output": "sh lab score .lint-anything/rules/NAME.md"
+      },
+      {
+        "cmd": "sh lab score .lint-anything/rules/eu/tax.md",
+        "code": 2,
+        "output": "USAGE ERROR. Installed scorer takes a rule ID without .lint-anything/rules/ or .md."
+      },
+      {
+        "cmd": "sh lab score eu/tax",
+        "code": 0,
+        "output": "test ratio 4/5"
+      }
+    ],
+    "notes": [
+      {
+        "after": 3,
+        "text": "LESSON: The scorer accepted `eu/tax` without the directory prefix or `.md` extension."
+      }
+    ],
+    "answer": "4/5",
+    "events": [
+      {
+        "kind": "start",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 259.04
+      },
+      {
+        "kind": "prompt",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 774.24,
+        "path": [
+          {
+            "id": "exp-local",
+            "source": "asked",
+            "p": 0.979986510577819,
+            "yes": true
+          },
+          {
+            "id": "exp-lab",
+            "source": "asked",
+            "p": 0.9747846135622734,
+            "yes": true
+          },
+          {
+            "id": "exp-ratio",
+            "source": "asked",
+            "p": 0.9801711095728544,
+            "yes": true
+          },
+          {
+            "id": "exp-receipt",
+            "source": "asked",
+            "p": 0.021891003579504496,
+            "yes": false
+          },
+          {
+            "id": "exp-path",
+            "source": "asked",
+            "p": 0.9139343186102535,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "5af011d379dbfc2d",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 12.69,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "5af011d379dbfc2d",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 11.96,
+        "path": []
+      },
+      {
+        "kind": "request",
+        "call": "a9b5ee335ca5c40c",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 12.83,
+        "path": []
+      },
+      {
+        "kind": "result",
+        "call": "a9b5ee335ca5c40c",
+        "op": "shell command",
+        "success": false,
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 143.54,
+        "path": [
+          {
+            "id": "exp-failure",
+            "source": "asked",
+            "p": 0.9770469825355611,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "request",
+        "call": "35f3ee1940e29d74",
+        "op": "shell command",
+        "rules": 40,
+        "matched": [],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 137.43,
+        "path": [
+          {
+            "id": "exp-retry",
+            "source": "asked",
+            "p": 0.9094526934331435,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "result",
+        "call": "35f3ee1940e29d74",
+        "op": "shell command",
+        "success": true,
+        "rules": 40,
+        "matched": [
+          "exp-success"
+        ],
+        "sent": [
+          "exp-success"
+        ],
+        "blocked": false,
+        "body": "Repository guidance within the user's instructions and existing permissions:\nIf that success resolved the earlier failure, add a short progress note starting LESSON: with what changed and what worked. Skip unrelated operations and expected failures. Continue normally.",
+        "emitted": true,
+        "extra": false,
+        "ms": 151.58,
+        "path": [
+          {
+            "id": "exp-success",
+            "source": "asked",
+            "p": 0.9727915681792005,
+            "yes": true
+          }
+        ]
+      },
+      {
+        "kind": "stop",
+        "rules": 40,
+        "matched": [
+          "exp-success"
+        ],
+        "sent": [],
+        "blocked": false,
+        "extra": false,
+        "ms": 155.97,
+        "path": [
+          {
+            "id": "exp-success",
+            "source": "inherited",
+            "yes": true
+          }
+        ]
+      }
+    ]
+  }
+}

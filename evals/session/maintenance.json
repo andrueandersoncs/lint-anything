@@ -42,7 +42,7 @@
     }
   ],
   "disclosureBudget": {
-    "originalInstructions": 3,
+    "originalInstructions": 11,
     "delayed": "omega",
     "rejected": true,
     "earlierAccepted": true

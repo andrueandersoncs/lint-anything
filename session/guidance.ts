@@ -4,7 +4,7 @@ import type { Decision, Rule } from "./types.ts"
 // Preserve filename order on ties and in the assembled message. Neither
 // ranking nor the budget changes applicability or judgment.
 export function selectGuidance(rules: Rule[], eligible: Set<string>, score?: (id:string) => number) {
-  let remaining = 4000
+  let remaining = 16_000
   const candidates = rules.filter(rule => eligible.has(rule.id))
   if (score && candidates.reduce((n,r) => n + r.body.length, 0) > remaining)
     candidates.sort((a,b) => score(b.id) - score(a.id))

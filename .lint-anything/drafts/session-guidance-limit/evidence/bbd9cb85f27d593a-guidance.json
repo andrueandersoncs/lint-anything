@@ -1,0 +1,11 @@
+{
+  "path": "session/guidance.ts",
+  "before": {
+    "line": 7,
+    "source": "import type { Decision, Rule } from \"./types.ts\"\n\n// Only compete for space when the eligible instructions cannot all fit.\n// Preserve filename order on ties and in the assembled message. Neither\n// ranking nor the budget changes applicability or judgment.\nexport function selectGuidance(rules: Rule[], eligible: Set<string>, score?: (id:string) => number) {\n  let remaining = 4000\n  const candidates = rules.filter(rule => eligible.has(rule.id))\n  if (score && candidates.reduce((n,r) => n + r.body.length, 0) > remaining)\n    candidates.sort((a,b) => score(b.id) - score(a.id))\n  const selected = new Set<string>()\n  for (const rule of candidates) {\n    if (rule.body.length > remaining) continue\n    remaining -= rule.body.length\n    selected.add(rule.id)\n  }\n  return selected\n}\n\nexport function undisclosed(decisions: Iterable<Decision>, sent: Set<string>) {\n  const eligible = new Set<string>()\n  for (const d of decisions) {\n    if (d.applicable && !sent.has(d.id)) eligible.add(d.id)\n  }\n  return eligible\n}\n"
+  },
+  "after": {
+    "line": 7,
+    "source": "import type { Decision, Rule } from \"./types.ts\"\n\n// Only compete for space when the eligible instructions cannot all fit.\n// Preserve filename order on ties and in the assembled message. Neither\n// ranking nor the budget changes applicability or judgment.\nexport function selectGuidance(rules: Rule[], eligible: Set<string>, score?: (id:string) => number) {\n  let remaining = 16_000\n  const candidates = rules.filter(rule => eligible.has(rule.id))\n  if (score && candidates.reduce((n,r) => n + r.body.length, 0) > remaining)\n    candidates.sort((a,b) => score(b.id) - score(a.id))\n  const selected = new Set<string>()\n  for (const rule of candidates) {\n    if (rule.body.length > remaining) continue\n    remaining -= rule.body.length\n    selected.add(rule.id)\n  }\n  return selected\n}\n\nexport function undisclosed(decisions: Iterable<Decision>, sent: Set<string>) {\n  const eligible = new Set<string>()\n  for (const d of decisions) {\n    if (d.applicable && !sent.has(d.id)) eligible.add(d.id)\n  }\n  return eligible\n}\n"
+  }
+}

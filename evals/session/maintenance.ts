@@ -114,7 +114,10 @@ async function budgetRegression() {
   const project = join(cwd, ".lint-anything")
   const save = (path: string, text: string) => Bun.write(join(project, path), text)
   const cases = JSON.stringify([...pair("budget"), ...controls])
-  for (const id of ["alpha", "beta", "omega"]) {
+  // Ten 1,499-character bodies fit with the short first instruction.
+  // Growing that instruction to the same size displaces the last peer.
+  const ids = ["alpha", ...Array.from({length:9}, (_,i) => "beta-"+i), "omega"]
+  for (const id of ids) {
     await save("session/"+id+".md", serialize({...ready,id,body:id==="alpha"?ready.body:"Explain the change. ".repeat(75)}))
     await save("examples/session/"+id+".json", cases)
   }
@@ -130,7 +133,7 @@ async function budgetRegression() {
   await save(active, await Bun.file(join(project,proposed)).text())
   await save(proposed, original)
   await invoke({action:"replay",id:"alpha"}, false, "review-session", cwd)
-  return {originalInstructions:3, delayed:"omega", rejected:true, earlierAccepted:true}
+  return {originalInstructions:ids.length, delayed:"omega", rejected:true, earlierAccepted:true}
 }
 
 try {

@@ -109,15 +109,15 @@ assert.throws(()=>serialize({...graph[0]!,context:{on:"prompt",compare:true}}))
 
 // Both turns match, but competing guidance fills the second prompt's budget.
 // The disclosure in the first turn cannot satisfy the new obligation.
-const peers:Rule[] = ["first","second"].map(id => ({
-  ...node(id,"An invitation arrived.","prompt",[],"x".repeat(2000)), when:{signal:"practice-invited"}
+const peers:Rule[] = Array.from({length:8}, (_,i) => ({
+  ...node("peer-"+i,"An invitation arrived.","prompt",[],"x".repeat(2000)), when:{signal:"practice-invited"}
 }))
 const next:Event = {...start,signals:["practice-invited"]}
 const disconnected = [{events:[start,next,done],expect:["inconclusive","inconclusive","pass"]}] as const
 const ledger = await reviewDraft([], [...peers,...paths], new Map([[compare.id,disconnected]]),
   compare.id,judge,quietReport(),"Timing")
 assert(ledger.get(JSON.stringify([start]))!.sent.has(compare.id))
-assert(!ledger.get(JSON.stringify([start,next]))!.sent.has(compare.id))
+assert.deepEqual(ledger.get(JSON.stringify([start,next]))!.sent, new Set(peers.map(rule=>rule.id)))
 assert.throws(()=>timely(ledger,compare.id,disconnected),/No guidance before the required verdict/)
 
 // A close takes effect on the next event. Isolated scoring must also

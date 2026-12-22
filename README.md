@@ -119,7 +119,7 @@ For older rules without `context`, the verdict uses the declared evidence window
 
 For a rule without `context` that checks only edits made through the host's `Edit` tool, use `checkEvidence: [request, result]` with `checkTools: [Edit]`. A missing `Read` outcome then leaves that check intact. If the rule requires reading the file before editing, include both tools. On a contextual path, establish the read through an earlier match and check the edit at its own event. Tool names are exact and case-sensitive. Leave the list out if other tools could affect the verdict. A trigger such as `when: {tool: Edit}` alone says nothing about which earlier operations the check needs.
 
-When eligible instructions exceed the 4,000-character allowance, the strongest matches get space first. The hook includes whole instructions and breaks ties in filename order. All applicable rules still participate in enforcement.
+Each hook can send up to 16,000 characters of rule instructions. If they exceed that limit, the strongest matches get space first. The hook includes whole instructions and breaks ties in filename order. All applicable rules still participate in enforcement, including those that did not fit.
 
 ### Guidance and enforcement
 
@@ -164,7 +164,7 @@ Inspect the path in **Decision traces → Conversations → Matching graph**. Se
 
 Use `conflicts: [other-rule]` on a rule for known conflicts. When both match, both are withheld. A child of a withheld rule can still apply through another matching parent.
 
-Guidance is sent once per continuous match, including across follow-up prompts, within a 4,000-character budget per hook. A rejected attempt receives a reason. Repeated denied attempts get a short reminder. Stop combines session and artifact findings into at most one continuation and rechecks without a second block. Explicit user instructions and host permissions take precedence.
+Guidance is sent once per continuous match, including across follow-up prompts. A rejected attempt receives a reason. Repeated denied attempts get a short reminder. Stop combines session and artifact findings into at most one continuation and rechecks without a second block. Explicit user instructions and host permissions take precedence.
 
 ### Learning during a session
 

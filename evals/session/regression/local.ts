@@ -84,9 +84,10 @@ try {
   historical.files = historical.files.filter((path:string) => !path.includes("/la-recovery."))
   await Bun.write(manifest, JSON.stringify(historical))
   // Recorded answers identify the exact questions, including their criteria.
-  // The archived compatibility questions included the v2 cache key.
+  // The archived compatibility questions included the v2 cache key and
+  // the recorded hooks selected up to 4,000 characters of guidance.
   // Reproduce those exact inputs only for the frozen studies.
-  await Bun.$`git archive c340dbbfc60785e1ea3cf8748dd4be725838bf8e session/learning-rules.md session/compatibility.ts | tar -xf - -C ${root}`
+  await Bun.$`git archive c340dbbfc60785e1ea3cf8748dd4be725838bf8e session/learning-rules.md session/compatibility.ts session/guidance.ts | tar -xf - -C ${root}`
   await run("run", "build")
   await run("pm", "pack", "--ignore-scripts", "--quiet")
   const desktop = "authoring-tree/passages/mixed/detector/recovery/desktop"

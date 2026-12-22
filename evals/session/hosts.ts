@@ -1,8 +1,12 @@
 // AC 1.1, 2.3, 6.3. Exercise the installed hook commands with recorded host
 // envelopes. See hosts-live.ts for actual agent processes.
 import { chmod, lstat, mkdir, symlink, unlink } from "node:fs/promises"
+import assert from "node:assert/strict"
 import { configs, guidance, pkg, project } from "./hosts-project.ts"
+import { node } from "./contextual-fixture.ts"
 import { dirname } from "node:path"
+import { header } from "../../session/assessment.ts"
+import { serialize } from "../../session/rules.ts"
 import type { Host } from "../../session/types.ts"
 import { previousRun, run } from "../../timeline/hook-settings.ts"
 
@@ -166,8 +170,35 @@ async function installation(host: Host, revision?: string) {
   }
 }
 
+// The lowest-scoring instruction is first alphabetically and only one
+// character long. The other eight must arrive whole, in filename order.
+async function guidanceLimit(host: Host) {
+  const ag = host === "antigravity"
+  const p = await project(host, undefined, async (_,questions) => questions.map(({instructions:q}) =>
+    q.startsWith("Match [extra]") ? .81 : Number(q.startsWith("Match [section-") || q.startsWith("Compatible"))))
+  try {
+    await p.setup()
+    const bodies = Array.from({length:8}, (_,i) => String(i).repeat(2000))
+    for (const [i,body] of ["x", ...bodies].entries()) {
+      const id = i ? "section-"+i : "extra"
+      const rule = node(id,"Include this section.","prompt",[],body)
+      await Bun.write(p.path(".lint-anything/session/"+id+".md"), serialize(rule))
+    }
+    const hooks = (await Bun.file(p.path(configs[host])).json())[ag ? "lint-anything" : "hooks"]
+    const name = ag ? "PreInvocation" : "UserPromptSubmit"
+    const entry = hooks[name][0]
+    const prompt = "Prepare a report."
+    const reply = JSON.parse(await p.run(["sh","-c",(entry.hooks?.[0] ?? entry).command], ag ?
+      {hookEventName:name,conversationId:"limit",lastUserInput:prompt,invocationNum:0,initialNumSteps:1} :
+      {hook_event_name:name,session_id:"limit",turn_id:"1",prompt}))
+    const received = ag ? reply.injectSteps?.[0]?.systemMessage?.systemMessage : reply.hookSpecificOutput?.additionalContext
+    assert.equal(received, header + bodies.join("\n"), host)
+  } finally { await p.close() }
+}
+
 // Exercise released files, intermediate graph formats and both pre-merge versions.
 for (const [host, prior] of [["codex","1abc311"],["claude","613e3e2"],["antigravity","c340dbb"]] as const) {
+  await guidanceLimit(host)
   await installation(host)
   for (const revision of [prior, "acf00a5", "00e6547", "e1b0a3e"]) await installation(host, revision)
 }

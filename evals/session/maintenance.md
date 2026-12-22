@@ -20,7 +20,7 @@ In three separate projects the runner installed the bundled scripts under `node_
 | Unspecified dependency | 3 | 3 | 4 | Denied |
 | Extracted identical prompt-only condition | 3 | 0 | 4 | Denied |
 
-The helper also replays direct hook disclosure under the shared 4,000-character budget. In a separate fixture three applicable instructions initially fit at the prompt. Enlarging the first body delayed the last instruction, even though the judgments were unchanged. Review rejected that proposal before activation. The [native clients](branches-native.md) exercise the actual context channels separately.
+The helper also replays direct hook disclosure. The original fixture fit three instructions under the former 4,000-character limit. The current fixture fits eleven under the 16,000-character limit. Enlarging the first body delayed the last instruction, even though the judgments were unchanged. Review rejected that proposal before activation. The [native clients](branches-native.md) exercise the actual context channels separately.
 
 ## AC 4.3 · organization and regression checks
 

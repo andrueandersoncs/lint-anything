@@ -75,6 +75,22 @@ try {
       check(completePrior,"Fenced reply missing from subsequent feedback")
     }
   }
+  if (!live) {
+    const link = "http://127.0.0.1:1234/#view=la-view-example"
+    const request = prompt + " Include " + link
+    const reply = "The orchard is SAFE. See " + link + " for source token " + "0".repeat(32)
+    await invoke("dashboard-reply","UserPromptSubmit",{prompt:request})
+    check(trace().event?.text===request, "Dashboard link lost from prompt")
+    const edit = {tool_name:"Edit",tool_use_id:"fixture",tool_input:{file_path:"secrets/.env.example"}}
+    await invoke("dashboard-reply","PreToolUse",edit)
+    check(trace().event?.text==="edit file secrets/.env.example", "File path lost from operation")
+    await invoke("dashboard-reply","PostToolUse",{...edit,tool_response:{success:true}})
+    await invoke("dashboard-reply","Stop",{last_assistant_message:reply})
+    const row = trace()
+    check(!row.incomplete && row.event?.text===reply && row.passes?.includes("ready") &&
+      row.steps.some((s:any)=>s.kind==="model" && s.state.includes(reply)),
+      "Dashboard link lost from reply, model input or verdict")
+  }
   const id = "orchard-recovery"
   await invoke(id,"UserPromptSubmit",{prompt})
   const excessive = " blue".repeat(live?263000:14000)+"\nFinal report: the orchard is UNSAFE."

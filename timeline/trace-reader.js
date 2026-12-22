@@ -159,6 +159,7 @@ export function reader(turns, focus, select) {
       article.append(block)
     }
     entry("You", turn.prompt, "Prompt unavailable")
+    for (const addition of turn.additions ?? []) entry("You", addition, "Prompt unavailable")
     if (!turn.replies.length) entry("Agent", null, "No reply recorded")
     for (const reply of turn.replies) entry("Agent", reply, "Reply unavailable")
     thread.append(article)

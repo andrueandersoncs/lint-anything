@@ -374,7 +374,7 @@ function reviewGuidance({ events, annotations }, jump, open) {
   if (!hooks.length) return empty("Capture a conversation to review guidance.")
   for (const e of hooks) {
     let turn = current.get(e.session)
-    if (!turn || e.kind === "prompt" || e.kind === "start") {
+    if (!turn || e.kind === "prompt" && !e.continuation || e.kind === "start") {
       turn = { first: e, events: [], rules: new Set(), flags: new Set(), repeats: 0 }
       turns.push(turn)
       current.set(e.session, turn)
@@ -437,7 +437,7 @@ export function rulesView(index, target, jump, remove, download, setTarget, requ
   const find = search("Search rules", show)
   const tasks = new Map(), turns = new Map(), prompts = new Map()
   for (const e of index.events) {
-    if (e.kind === "prompt") {
+    if (e.kind === "prompt" && (!e.continuation || !turns.has(e.session))) {
       if (e.title && !tasks.has(e.session)) tasks.set(e.session, e.title)
       turns.set(e.session, e.title)
     }

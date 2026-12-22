@@ -6,7 +6,7 @@ import { Schema } from "effect"
 import { hold, peek, withCache } from "../timeline/private-cache.ts"
 import { assessPrinciples, discover, overlaps, supportingPassage, taskScope } from "./discovery.ts"
 import type { Counts, Prompt } from "./history.ts"
-import { leadToken, passageKeys, preceding, recordedPassages, subjects, verifyParaphrase, type Lead, type Subject } from "./learning.ts"
+import { leadToken, passageKeys, preceding, recordedPassages, subjects, type Lead, type Subject } from "./learning.ts"
 import { exclusive, Id, proposal, proposalFile, replace, serializeProposal, Session, Summary, withObjections } from "./learning-store.ts"
 import { trace } from "../src/trace-scope.ts"
 import { type Ask, withModel } from "./model.ts"
@@ -116,8 +116,6 @@ export async function corroborate(input: unknown, signal: AbortSignal) {
   for (const item of principles) {
     const { id, principle, when } = item
     if (when !== undefined && !screened(when, 500)) throw new Error("Invalid applicability condition")
-    for (const prompt of prompts)
-      verifyParaphrase({ ...prompt, origin: "history", action: "candidate" }, [principle, when])
     const current = choices.find(s => s.id === id)
     if (current && (current.active || current.closed || current.principle !== principle)) {
       revisit(id)

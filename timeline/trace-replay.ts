@@ -22,6 +22,7 @@ import type { TraceEvent } from "./trace-types.ts"
 import { projectBatch, proposedGraph } from "./trace-experiment.js"
 export { compareLibrary } from "./trace-library.ts"
 export { validateExample } from "./trace-validation.ts"
+export { loadRuleGraph } from "../session/rules.ts"
 export const guardPreview = (guard: unknown) => isGuard(guard) ? describeGuard(guard) : undefined
 
 export class ReplayError extends Error {}
@@ -330,7 +331,8 @@ async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, 
     if (signal?.aborted) throw new ReplayError("Replay canceled.")
     const { id, session, host } = record
     let rules = plan.graphs.get(id)
-    if (record.kind === "prompt" || record.kind === "cancel") uncertainRechecks.clear()
+    if (record.kind === "prompt" && !record.event?.continuation && !record.skipped ||
+        record.kind === "cancel" && !record.skipped) uncertainRechecks.clear()
     const withheld = record.followUp ? rules?.flatMap(r =>
       r.project && uncertainRechecks.has(r.project) ? [r.project] : []) : undefined
     if (withheld?.length && rules) {
@@ -375,13 +377,15 @@ async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, 
       if (row.missing) gap = true
       if (!candidate.unknownProjects && !!candidate.block !== !!original.block) diverged = true
     }
-    if (record.kind === "cancel") {
+    const boundary = record.steps.find(step=>step.kind==="historyBoundary")
+    if (boundary || record.kind === "cancel" && !record.skipped) {
       state = blank()
       scores.clear()
       previous.clear()
+      uncertainRechecks.clear()
       gap = diverged = false
-      row.notes.push("Canceled session state.")
-      continue
+      row.notes.push(typeof boundary?.reason === "string" ? boundary.reason : "Canceled session state.")
+      if (record.kind === "cancel") continue
     }
     if (record.kind === "resume" && rules && host === "antigravity") {
       const versions = validate(rules)
@@ -406,7 +410,7 @@ async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, 
     delete event.denied
     delete state.pendingGraph
     for (const op of state.active) delete op.pending
-    if (event.kind === "prompt" && incomplete(state.events)) {
+    if (event.kind === "prompt" && !event.continuation && incomplete(state.events)) {
       scores.clear()
       previous.clear()
       gap = false

@@ -16,7 +16,8 @@ type Agent = (path: string, body: any) => Response
 
 export async function project(host: Host, agent?: Agent, decisions?: Ask) {
   const home = await realpath(await mkdtemp(join(tmpdir(), "lint-host-")))
-  const cwd = join(home, "checkout")
+  const primary = join(home, "checkout")
+  let cwd = primary
   const path = (name: string) => join(cwd, name)
   const prefixes: Event[][] = []
   let leak = false
@@ -64,6 +65,14 @@ export async function project(host: Host, agent?: Agent, decisions?: Ask) {
     return out.trim()
   }
   const install = (...args: string[]) => run([process.execPath, pkg + "/setup.js", host, ...args])
+  async function linked() {
+    await run(["git","add","-f","--",".gitignore",".lint-anything/session",configs[host]])
+    await run(["git","-c","core.hooksPath=/dev/null","-c","user.name=Fixture","-c","user.email=fixture@example.invalid",
+      "commit","--quiet","--no-gpg-sign","-m","fixture"])
+    const worktree = join(home,"new checkout")
+    await run(["git","worktree","add","--quiet","--detach",worktree,"HEAD"])
+    cwd = worktree
+  }
   // Frozen fixtures supply their own complete graph and recorded questions.
   // Production installation checks use install() and keep all defaults.
   const setup = async (...args: string[]) => {
@@ -94,7 +103,7 @@ criteria:
 ---
 ${guidance}
 `)
-    return { home, cwd, path, env, prefixes, setup, install, run, close }
+    return { home, primary, get cwd() { return cwd }, linked, path, env, prefixes, setup, install, run, close }
   } catch (error) {
     await close()
     throw error

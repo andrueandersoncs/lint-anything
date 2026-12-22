@@ -12,6 +12,8 @@ import { advance,type State } from "../../session/state.ts"
 import { model, url } from "./incremental-plan.ts"
 import type { Event, Rule } from "../../session/types.ts"
 import assert from "node:assert/strict"
+import { recordedContext } from "./recorded-context.ts"
+if (!live) await recordedContext("contextual-project",Bun.argv.includes("consumer") ? ["offline","consumer"] : [])
 if(live && !process.env.GEMINI_API_KEY)process.env.GEMINI_API_KEY=process.env.LINT_ANYTHING_API_KEY
 const raw=await recorded("../contextual-project-scores")
 const pending=new Map<string,Promise<(number|undefined)[]>>()

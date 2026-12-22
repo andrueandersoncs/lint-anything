@@ -1,7 +1,6 @@
 // Only text with a file location is eligible. Never open the path or invoke a
 // selector here. Both sides come from the items the lint engine judged.
 import { sampleOwner, type Flag } from "./activity.ts"
-import { safeSource } from "./privacy.ts"
 import { claim, hold, withCache } from "./private-cache.ts"
 
 interface Selection {
@@ -24,7 +23,6 @@ interface Fix {
 function fileText(item: Selection) {
   if (!item.path || !item.lines || item.media?.length || item.text.length > 32768) return
   let text = item.text
-  if (!safeSource(item.path, text)) return
   const [start, end] = item.lines
   // select.js present adds a location and optional context. Only retain the
   // item itself, and skip ambiguous boundaries or mismatched locations.
@@ -87,7 +85,7 @@ export function keepFixes(owner: string, passed: (Candidate & { rule: string })[
       const text = fileText(item)
       if (!original || !text) continue
       const change = excerpt(original.text, text)
-      if (!change || !safeSource(item.path!, change.before) || !safeSource(item.path!, reason)) continue
+      if (!change) continue
       const start = original.start + change.offset
       const end = start + change.length - 1
       const sample: Fix = {

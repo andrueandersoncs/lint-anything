@@ -38,6 +38,9 @@ try {
   // whose recorded requests name the previous Markdown and its peers.
   const current = [
     ["live-flow"],
+    ["history-context"],
+    ["annotation-learning"],
+    ["evidence/installed"],
     ["relationships/baseline","offline"],
     ["relationships/comparison","offline","clarify"],
     ["relationships/comparison","offline","blind","clarify"],
@@ -46,19 +49,32 @@ try {
     ["regression/compare", base],
     ["regression/properties"],
     ["regression/delivery"],
+    ["regression/turns"],
+    ["regression/worktrees"],
+    ["regression/package-worktrees"],
+    ["regression/history-boundary"],
+    ["regression/claude-agents"],
+    ["regression/antigravity-agents"],
     ["hooks"],
     ["codex-annotations"],
     ["cli"],
     ["trace-intents"],
     ["trace-replay"], ["trace-prompt-cache"],
+    ["context-cost-verdict"], ["context-cost-verdict","--precise"],
+    ["context-cost-hooks"], ["context-cost-hooks","--project"],
     ["trace-experiments"],
     ["contextual"], ["contextual-live"], ["contextual-project"], ["contextual-project","offline","consumer"],
-    ["contextual-live","--initial"], ["contextual-live","--revised"], ["contextual-live","--original"]
+    ["contextual-live","--initial"], ["contextual-live","--revised"], ["contextual-live","--original"], ["contextual-live","--migration"]
   ]
   for (const [file,...args] of current) await run("evals/session/"+file+".ts",...args)
-  console.log("Replaying historical panels with pre-migration Markdown and current hook code")
+  console.log("Replaying historical panels with their original rule graph and learning questions")
   await rm(join(root,".lint-anything/session"), { recursive:true })
-  await Bun.$`git archive 4b24c0509614e4eb0b65f3270117c579f650db44 .lint-anything/session | tar -xf - -C ${root}`
+  const original = "4b24c0509614e4eb0b65f3270117c579f650db44"
+  await Bun.$`git archive ${original} .lint-anything/session | tar -xf - -C ${root}`
+  // Recorded answers identify the exact questions, including their criteria.
+  // The learning questions are bundled into the hooks at build time.
+  await Bun.$`git archive c340dbbfc60785e1ea3cf8748dd4be725838bf8e session/learning-rules.md | tar -xf - -C ${root}`
+  await run("run", "build")
   await run("pm", "pack", "--ignore-scripts", "--quiet")
   const checks = [
     ["disputes/run"],
@@ -125,17 +141,12 @@ try {
     ["guides/migration/code"],
     ["guides/migration/native"],
     ["guides/migration/plans"],
-    ["authoring-tree/passages/mixed/deadline"],
     ["authoring-tree/evaluation/run"],
     ["authoring-tree/evaluation/native"],
-    ["authoring-tree/evaluation/installed"],
     ["authoring-tree/progressive/next/native-diagnosis", "offline", "ids"],
     ["authoring-tree/progressive/native", "offline", "confirm"],
-    ["history-context"],
-    ["annotation-learning"],
     ["discovery/run"],
     ["authoring-tree/passages/run"],
-    ["authoring-tree/passages/installed"],
     ["authoring-tree/passages/invitations"],
     ["authoring-tree/passages/mixed/run"],
     ["authoring-tree/passages/mixed/direct/contrasts"],
@@ -147,18 +158,15 @@ try {
     ["authoring-tree/passages/mixed/detector/qualify"],
     ["authoring-tree/passages/mixed/detector/recovery/stage"],
     ["authoring-tree/passages/mixed/detector/recovery/precision/package"],
-    ["authoring-tree/passages/mixed/detector/recovery/desktop","offline","narrow"],
     ["authoring-tree/passages/mixed/extract","offline","narrow"],
     ["authoring-tree/passages/mixed/detector/timing","offline","narrow"],
     ["authoring-tree/passages/mixed/latency","offline","probe"],
     ["authoring-tree/passages/mixed/detector/recovery/precision/regression","offline","narrow"],
     ["authoring-tree/passages/mixed/detector/recovery/precision/comparison","offline","narrow"],
-    ["authoring-tree/passages/mixed/detector/recovery/desktop","offline","precision"],
     ["authoring-tree/passages/mixed/detector/timing","offline","precision"],
     ["authoring-tree/passages/mixed/latency","offline","precision"],
     ["authoring-tree/passages/mixed/detector/recovery/precision/regression"],
     ["authoring-tree/passages/mixed/extract","offline","precision"],
-    ["authoring-tree/passages/mixed/detector/recovery/desktop"],
     ["authoring-tree/passages/mixed/detector/recovery/defaults"],
     ["authoring-tree/passages/mixed/detector/recovery/recheck/regression"],
     ["authoring-tree/passages/mixed/detector/timing","offline","recheck"],
@@ -172,7 +180,6 @@ try {
     ["authoring-tree/passages/mixed/latency","offline","direct"],
     ["authoring-tree/passages/mixed/latency","offline","diagnose"],
     ["authoring-tree/passages/mixed/latency","offline","interrupted"],
-    ["evidence/installed"],
     ["incremental-hooks-limits", "production"],
     ["live-practice-transfer", "replay"],
     ["authoring-tree/skill-use/installed"],
@@ -204,12 +211,29 @@ try {
   await run("evals/session/authoring-tree/passages/mixed/latency.ts","reproduce","narrow")
   await run("evals/session/authoring-tree/passages/mixed/detector/recovery/precision/comparison.ts","reproduce","validation")
   console.log("Reproduced", studies.length+4, "experimental studies. Eligibility is reported separately.")
-  // Keep the paired learning, usage and latency results together at the
-  // end of the log. These studies identify their own frozen references.
+  // Keep the paired learning, usage and latency results together.
+  // These studies identify their own frozen references.
   const reports = ["discovery/regression","discovery/timing","regression/cache"]
   for (const file of reports) await run("evals/session/" + file + ".ts")
+
+  // These recordings predate the check for an existing practice. Rebuild
+  // only here so the extra question is still exercised by newer suites.
+  const desktop = "authoring-tree/passages/mixed/detector/recovery/desktop"
+  const early = [
+    ["authoring-tree/passages/mixed/deadline"],
+    ["authoring-tree/evaluation/installed"],
+    ["authoring-tree/passages/installed"],
+    [desktop,"offline","narrow"],
+    [desktop,"offline","precision"],
+    [desktop],
+  ]
+  console.log("Replaying installed hooks with the original learning logic from", original)
+  await Bun.$`git archive ${original} session/learning.ts session/learning-rules.md | tar -xf - -C ${root}`
+  await run("run", "build")
+  await run("pm", "pack", "--ignore-scripts", "--quiet")
+  for (const [file,...args] of early) await run("evals/session/" + file + ".ts",...args)
   if ((await outstanding()).length) throw Error("Open delivery or cleanup items in WORK.md")
-  console.log("Passed", current.length+checks.length+reports.length, "local checks. Engine comparison against", base)
+  console.log("Passed", current.length+checks.length+reports.length+early.length, "local checks. Engine comparison against", base)
 } finally {
   await rm(root, {recursive:true, force:true})
 }

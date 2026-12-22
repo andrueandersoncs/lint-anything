@@ -4,7 +4,7 @@ import { Database } from "bun:sqlite"
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { hash, version } from "../../session/rules.ts"
+import { hash, serialize, validate, version } from "../../session/rules.ts"
 import { assess } from "../../session/runtime.ts"
 import { advance, type State } from "../../session/state.ts"
 import type { Event, Rule } from "../../session/types.ts"
@@ -192,6 +192,102 @@ const compare = (observed: unknown, expected: unknown, name: string) => {
     throw new Error(name + " mismatch\n" + JSON.stringify({ observed, expected }, null, 2))
 }
 
+// Read the dashboard after every event. The second message steers the same
+// turn but does not repeat the instruction. Neither tool concerns this rule.
+async function continuedChecks(read: () => Promise<NonNullable<Awaited<ReturnType<typeof readSessions>>>>) {
+  const session = hash("same-running-turn")
+  const reports = []
+  for (const expected of ["passed", "inconclusive", "missing", "unevaluated"]) {
+    const state: State = { events: [], active: [], seen: [] }
+    const rule: Rule = {
+      id: "follow-up-" + expected, context: { on: "prompt" },
+      match: "The user requests a status report.", body: "State what was verified.",
+      enforce: expected === "unevaluated" ? { all: [{ event: "request" }, { tool: "Write" }] } : { event: "stop" },
+      criteria: { true: "Omits verification.", false: "States what was verified." }
+    }
+    const events: Event[] = [
+      { kind: "prompt", text: "Give me a status report." },
+      { kind: "request", tool: "Bash", call: "one" },
+      { kind: "result", tool: "Bash", call: "one", success: true },
+      { kind: "request", tool: "Bash", call: "two" },
+      { kind: "result", tool: "Bash", call: "two" },
+      { kind: "prompt", text: "Yes, go ahead.", continuation: true },
+      { kind: "stop", text: expected === "missing" ? undefined : "I verified the draft." }
+    ]
+    let checks = 0
+    for (const [i, event] of events.entries()) {
+      advance(state, event)
+      const { observations } = await assess({ host: "codex", session, event },
+        { session, id: hash(rule.id + i), revision: i + 1, state, prior: [] }, [rule],
+        async (input, questions) => questions.map(q => {
+          if (q.instructions.startsWith("Match")) return Number(input.includes(events[0]!.text!))
+          if (q.instructions.startsWith("Violation")) checks++
+          return expected === "inconclusive" ? 0.5 : Number(!q.instructions.startsWith("Violation"))
+        }), "recorded")
+      recordSessions(observations)
+      const row = (await read()).versions.total.find(r => r.rule === rule.id)
+      const key = event.kind === "stop" ? expected : "pending"
+      compare([row?.applicable, outcomes(row).map(([name]) => name)], [1, [key]], expected + " at event " + i)
+      if (event.kind !== "stop") compare(checks, 0, "No early behavior check")
+    }
+    compare(checks, Number(expected === "passed" || expected === "inconclusive"), "Checks actually run")
+    reports.push({ expected, checks })
+  }
+  return reports
+}
+
+// Start from every persisted state, including the old mixed category. Columns
+// in each expected row follow the same order as the list of starting states.
+function transitions() {
+  const states = ["pending", "unevaluated", "proposal", "missing", "inconclusive", "uncertain", "pass", "violation"]
+  const ended = ["unevaluated", ...states.slice(1)]
+  const proposal = ["proposal", "proposal", ...states.slice(2)]
+  // A missing required result still matters if the earlier proposal or
+  // another action was evaluated without a definitive outcome.
+  const missing = [...Array(5).fill("missing"), ...states.slice(5)]
+  const ambiguous = [...Array(3).fill("inconclusive"), ...states.slice(3)]
+  const pass = [...Array(7).fill("pass"), "violation"]
+  const violation = [...Array(6).fill("violation"), "pass", "violation"]
+  const checks: [string, Partial<Observation>, string[]][] = [
+    ["follow-up prompt", { stage: "prompt" }, states],
+    ["disclosure only", { stage: "request", disclosed: true }, states],
+    ["unrelated result", { stage: "result", evidence: { success: true }, evaluated: false }, states],
+    ["continued response", { stage: "stop", ended: false }, states],
+    ["cancellation", { stage: "prompt", ended: true }, ended],
+    ["ended without check", { stage: "stop" }, ended],
+    ["proposal accepted", { stage: "request", verdict: "pass" }, proposal],
+    ["absent evidence", { stage: "stop", missing: true }, missing],
+    ["completed ambiguous check", { stage: "result", evaluated: true }, ambiguous],
+    ["response passed", { stage: "stop", verdict: "pass" }, pass],
+    ["proposal failed", { stage: "request", verdict: "violation" }, violation]
+  ]
+  const db = new Database(".lint-anything/cache/session-impact.sqlite")
+  try {
+    const entries: Observation[] = []
+    for (const [i, [, entry]] of checks.entries()) {
+      for (const [j] of states.entries()) {
+        const n = i * states.length + j
+        entries.push(moment(100 + n, "event", "prompt", "inconclusive", { ...entry, rule: "transition-" + n }))
+      }
+    }
+    recordSessions(entries.map(row => moment(0, "start", "prompt", "inconclusive",
+      { rule: row.rule, session: row.session, opportunity: row.opportunity })))
+    const seed = db.prepare("UPDATE impact SET initial=? WHERE rule=?")
+    db.transaction(() => entries.forEach((row, i) => seed.run(states[i % states.length]!, row.rule)))()
+    const find = db.query<{initial:string}, [string]>("SELECT initial FROM impact WHERE rule=?")
+    for (const step of ["first observation", "redelivery"]) {
+      recordSessions(entries)
+      for (const [i, [name, , expected]] of checks.entries()) {
+        const actual = states.map((_, j) => find.get(entries[i * states.length + j]!.rule)?.initial)
+        compare(actual, expected, name + " on " + step)
+      }
+    }
+    return { states: states.length, observations: checks.length, pairs: entries.length, redeliveries: entries.length }
+  } finally {
+    db.close()
+  }
+}
+
 try {
   await Bun.write(join(checkout, "fixture.txt"), "isolated project")
   process.chdir(checkout)
@@ -208,7 +304,7 @@ try {
         headers: { "x-lint-anything": "timeline", "x-lint-anything-view": url.hash.slice(6) }
       })
       compare(response.status, 200, "dashboard response")
-      const { sessions } = await response.json() as { sessions: ReturnType<typeof readSessions> }
+      const { sessions } = await response.json() as { sessions: Awaited<ReturnType<typeof readSessions>> }
       if (!sessions || JSON.stringify(sessions).includes(teacher)) throw new Error("Unsafe or unavailable data")
       return sessions
     }
@@ -219,12 +315,14 @@ try {
     const counts = await read()
     const expected = {
       rule, version: v1, learned: 1, repeats: 0, applicable: 4, disclosed: 4, receipts: 4, delivered: 4,
-      passed: 1, conclusive: 4, pending: 0, uncertain: 0, missing: 0, violations: 3, interventions: 3,
+      passed: 1, conclusive: 4, proposals: 0, pending: 0, unevaluated: 0, inconclusive: 0,
+      uncertain: 0, missing: 0, violations: 3, interventions: 3,
       intercepted: 1, corrected: 0
     }
     compare(counts.versions.total, [expected], "AC 6.1")
     const other = { ...operations.at(-1)!, event: hash("elsewhere"), missing: false, verdict: "pass" as const }
     recordSessions([...operations, ...operations, other,
+      moment(99, "retired", "prompt", "inconclusive", { ended: true }),
       { ...other, opportunity: hash("other"), resolves: true },
       { ...other, version: v2, resolves: true },
       { ...other, session: teacher, resolves: true }
@@ -238,9 +336,17 @@ try {
     const post = await postAction()
     recordSessions([...post, ...post,
       moment(6, "new", "prompt", "inconclusive", { rule: "empty" }),
-      moment(7, "ambiguous", "stop", "inconclusive", { rule: "empty" }),
-      moment(8, "gap", "result", "inconclusive", { rule: "empty", missing: true })
+      moment(6, "tool", "result", "inconclusive", { rule: "empty", evidence: { success: true } }),
+      moment(7, "ambiguous", "stop", "inconclusive", { rule: "empty", evaluated: true }),
+      moment(8, "gap", "result", "inconclusive", { rule: "empty", missing: true }),
+      moment(9, "ended", "stop", "inconclusive", { rule: "empty" }),
+      moment(10, "approved", "request", "pass", { rule: "empty" }),
+      moment(10, "finished", "stop", "inconclusive", { rule: "empty" })
     ])
+    const legacy = new Database(".lint-anything/cache/session-impact.sqlite")
+    legacy.run("INSERT INTO impact(id,kind,rule,version,initial) VALUES (?, 'match', 'empty', ?, 'uncertain')",
+      [hash("historical"), v1])
+    legacy.close()
     const audit = await read()
     const grouped = byRule(audit.versions.total)
     const pr = grouped.find(r => r.rule === rule)!
@@ -249,7 +355,8 @@ try {
       [2, 2, 5, 1, 5, 4, 1, 1, 1], "AC 6.2 aggregate raw counts across versions")
     compare(outcomes(pr), [["passed","passed",1],["failed","failed",4]], "AC 6.1 first checks")
     compare(outcomes(grouped.find(r => r.rule === "empty")), [
-      ["pending","pending",1],["uncertain","uncertain",1],["missing","missing evidence",1]
+      ["proposals","proposal passed",1],["pending","pending",1],["unevaluated","not checked",1],
+      ["inconclusive","inconclusive",1],["missing","missing evidence",1],["uncertain","unknown (older data)",1]
     ], "AC 6.2 distinct gaps")
     const revised = audit.versions.total.find(r => r.version === v2)
     compare(revised, {
@@ -257,8 +364,10 @@ try {
       conclusive: 1, passed: 0, violations: 1, interventions: 1, intercepted: 0, corrected: 1
     }, "AC 6.2 post-action correction and repeated feedback")
     const empty = audit.versions.total.find(r => r.rule === "empty")!
-    compare([empty.pending, empty.uncertain, empty.missing, empty.conclusive, empty.interventions],
-      [1, 1, 1, 0, 0], "AC 6.2 empty denominators")
+    compare([empty.applicable, empty.conclusive, empty.interventions], [6, 0, 0], "AC 6.2 empty denominators")
+    for (const row of grouped) {
+      compare(outcomes(row).reduce((n, [, , count]) => n + Number(count), 0), row.applicable, "Every case counted once")
+    }
     const samples = audit.samples.map(({ day, ...trace }) => trace)
       .sort((a, b) => a.breach.localeCompare(b.breach))
     compare(samples, [
@@ -315,7 +424,31 @@ try {
       withoutIntervention: examples.filter(s => s.breach.startsWith("result:draft:") && !s.intervention).length
     }
     compare(coverage, { violations: 12, verified: 3, unresolved: 3, withoutIntervention: 3 }, "AC 6.2 sample coverage")
+
+    // The dashboard can explain a rule without calling its current wording
+    // historical evidence. The counter database still contains no rule text.
+    const path = (id: string) => join(checkout, ".lint-anything/session", id + ".md")
+    await Bun.write(path(rule), serialize(policy))
+    await Bun.write(path("unused"), serialize({ ...policy, id: "unused" }))
+    const busyPolicy = { ...policy, id: "busy", body: "Never put token=example in output.",
+      match: "The user asks about la-view-example." }
+    await Bun.write(path("busy"), serialize(busyPolicy))
+    const wording = { version: v1, instruction: policy.body, condition: policy.match }
+    compare((await read()).instructions, { busy: {
+      version: version(busyPolicy), instruction: busyPolicy.body, condition: busyPolicy.match
+    }, [rule]: wording }, "keep relevant instructions and conditions verbatim")
+    const parent = { id: "project", body: "", match: "The user requests project work." }
+    const child = { ...policy, parents: [parent.id] }
+    await Bun.write(path(parent.id), serialize(parent))
+    await Bun.write(path(rule), serialize(child))
+    const revisedGraph = await read()
+    compare(revisedGraph.instructions?.[rule], { ...wording, version: validate([parent, child]).get(rule) },
+      "current instruction includes parent version")
+    compare(revisedGraph.versions, busy.versions, "historical counts do not inherit active version")
+    await Bun.write(path(rule), "invalid rule")
+    compare((await read()).versions, busy.versions, "invalid current rules leave outcomes readable")
     const stored = await Bun.file(".lint-anything/cache/session-impact.sqlite").text()
+    if (stored.includes(policy.body)) throw new Error("Rule text persisted in session counters")
     for (const excluded of [teacher, hash("session-2"), "Open a PR for the checkout fix.", hash("checkout"),
       hash("alpha"), hash("beta"), hash("unrelated"), "Open the requested PRs.", hash("same-conversation")]) {
       if (stored.includes(excluded) || JSON.stringify(busy).includes(excluded))
@@ -325,7 +458,9 @@ try {
       "AC 6.1": counts.versions.total,
       "AC 6.2": { versions: audit.versions.total, samples, inspectableAfterAging: aged.samples.length, coverage },
       sameConversation: { retryOrders: ["B then A", "A then B"], totals, linked },
-      consecutiveStops: await consecutiveStops()
+      consecutiveStops: await consecutiveStops(),
+      continuedChecks: await continuedChecks(read),
+      transitions: transitions()
     }, null, 2))
   } finally {
     server.kill()

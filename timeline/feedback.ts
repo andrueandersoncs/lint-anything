@@ -2,7 +2,6 @@
 // passes a short reference, never quote text, to the learning helpers.
 import type { Database } from "bun:sqlite"
 import { claim, hold, withCache } from "./private-cache.ts"
-import { sensitive } from "./privacy.ts"
 
 interface Feedback {
   session: string
@@ -19,14 +18,6 @@ interface Evidence {
 
 const hour = 3_600_000
 
-// Omit large pastes, injected context and common credential formats. Never
-// rewrite or shorten a message and then present it as the user's words.
-function quotable(text: string) {
-  if (text.length > 800 || /\x00|```|^# (?:AGENTS\.md instructions|Browser comments)/im.test(text)) return false
-  if (/<(?:environment_context|system-reminder|system|developer|tool_result|app-context)\b/i.test(text)) return false
-  return !sensitive(text)
-}
-
 export function expireFeedback() {
   withCache("write", () => {})
 }
@@ -38,7 +29,7 @@ export function rememberPrompt(session: string, id: string, prompt: string, path
     id: /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(id) ? id : undefined,
     agent,
     at: new Date().toISOString(),
-    quote: quotable(prompt) ? prompt : null
+    quote: prompt
   }
   return withCache("create", db => hold(db, session, entry, hour))
 }

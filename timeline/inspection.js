@@ -1,4 +1,4 @@
-import { date, el, format, icon } from "./dom.js"
+import { el, format, icon } from "./dom.js"
 
 function codeBlock(title, flagged, text, start, highlight) {
   const heading = el("h3", "", icon(flagged ? "flag" : "fixed"), title)
@@ -13,18 +13,19 @@ function codeBlock(title, flagged, text, start, highlight) {
 }
 
 function fixSample(sample) {
-  const { before, after, location, reason, day, start, afterStart = start } = sample
+  const { before, after, location, reason, start, afterStart = start } = sample
   const a = before.split("\n"), b = after.split("\n")
   const size = Math.min(a.length, b.length)
   let first = 0, last = 0
   while (first < size && a[first] === b[first]) first++
   while (last < size - first && a.at(-last - 1) === b.at(-last - 1)) last++
-  const summary = el("summary", "", icon("right"), el("code", "", location), el("time", "", date(Date.parse(day))))
+  const file = el("code", "", location)
+  const summary = el("summary", "", icon("right"), reason || file)
   const item = el("details", "inspection", summary)
-  if (reason) item.append(el("p", "reason", reason))
+  if (reason) item.append(el("p", "reason", file))
   item.append(el("div", "comparison",
-    codeBlock("Flagged", true, before, start, i => i >= first && i < a.length - last),
-    codeBlock("Passed after edit", false, after, afterStart, i => i >= first && i < b.length - last)))
+    codeBlock("What lint-anything flagged", true, before, start, i => i >= first && i < a.length - last),
+    codeBlock("The agent’s edit passed the recheck", false, after, afterStart, i => i >= first && i < b.length - last)))
   return item
 }
 
@@ -33,13 +34,13 @@ export function recentFixes(section, samples) {
   const header = el("div", "fix-head", title)
   section.replaceChildren(header)
   if (samples.length) {
-    title.append(el("span", "count", format(samples.length)))
-    header.append(el("p", "", "Highlights show the edited region"))
+    title.append(el("span", "count", format(samples.length) + (samples.length === 1 ? " example" : " examples")))
+    header.append(el("p", "", "Up to 3 examples from the last 90 days. Highlights show what the agent changed."))
     const items = samples.map(fixSample)
     items[0].open = true
     section.append(...items)
   } else {
-    section.append(el("p", "unavailable", "No recent fixes with saved code for this rule."))
+    section.append(el("p", "unavailable", "No code samples are available for this rule from the last 90 days."))
   }
   section.hidden = false
 }

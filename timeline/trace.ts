@@ -6,22 +6,10 @@ import type { Reply } from "../session/types.ts"
 import { maxTraceBytes } from "./trace-size.ts"
 import { beginTrace, discardTrace, storeTrace } from "./trace-store.ts"
 import { modelHealth } from "./trace-health.ts"
-import { redactViewer } from "./privacy.ts"
 import type { TraceEvent, TraceSummary } from "./trace-types.ts"
 
 export { trace, tracing }
 export function eventFields(fields: Partial<TraceEvent>) { trace("fields", fields) }
-
-// Capability tokens are for the host only. Leave the decisions and original
-// character counts intact. Evidence has already gone through its source hook.
-function withoutKeys(text: string) {
-  return redactViewer(text)
-    .replace(/(\bsource(?: token)? )\b[a-f0-9]{32}\b/gi, "$1[private]")
-    .replace(/("check"\s*:\s*")[a-f0-9-]{36}"/gi, '$1[private]"')
-}
-function privateFields(_key: string, value: unknown) {
-  return typeof value === "string" ? withoutKeys(value) : value
-}
 
 export function response(reply: Reply, output?: object) {
   if (!tracing()) return
@@ -54,7 +42,9 @@ function finish(event: TraceEvent, epoch: string) {
     event: input, versions, ...metadata } = event
   const summary: TraceSummary = metadata
   summary.title = (input?.text || input?.tool || summary.title || event.kind).slice(0,160)
-  summary.matched = observations.map(o => o.rule)
+  if (input?.continuation) summary.continuation = true
+  // Retiring a previously matched case never establishes a fresh match.
+  summary.matched = observations.filter(o => !o.ended).map(o => o.rule)
   summary.sent = observations.filter(o => o.disclosed).map(o => o.rule)
   summary.passes = observations.filter(o => o.verdict === "pass" && !o.missing &&
     (o.stage === "stop" || o.stage === "result")).map(o => o.rule)
@@ -108,13 +98,11 @@ function finish(event: TraceEvent, epoch: string) {
   summary.versions = versions ?? Object.fromEntries(observations.map(o => [o.rule,o.version]))
   summary.learning = !!summary.offers
   Object.assign(event, summary, { versions: versions ?? summary.versions })
-  const details = JSON.stringify(event, privateFields)
-  const brief = JSON.parse(JSON.stringify(summary, privateFields)) as TraceSummary
+  const details = JSON.stringify(event)
   if (Buffer.byteLength(details) > maxTraceBytes) {
-    brief.incomplete = true
-    brief.skipped = "Event detail exceeded 16 MiB"
+    const brief = { ...summary, incomplete: true, skipped: "Event detail exceeded 16 MiB" }
     storeTrace(brief,JSON.stringify({ ...brief, steps: [] }),epoch)
-  } else storeTrace(brief,details,epoch)
+  } else storeTrace(summary,details,epoch)
 }
 
 export async function capture<T>(kind: string, run: () => Promise<T>, meta: Partial<TraceEvent> = {},

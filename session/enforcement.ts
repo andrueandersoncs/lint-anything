@@ -1,7 +1,7 @@
 import type { Question } from "../src/decision-model.ts"
 import type { Ask } from "./model.ts"
 import { annotationNotice } from "./privacy.ts"
-import type { Event, Guard, Rule } from "./types.ts"
+import { turnStart, type Event, type Guard, type Rule } from "./types.ts"
 
 export interface EnforcementStep {
   label: string
@@ -119,7 +119,7 @@ function plan(rule: Rule, events: Event[], start: number,
 // All remaining semantic predicates share one batch, restricted to events
 // they actually reference. Duplicate paths ask once per rule and event.
 export async function guardChecks(rules: Rule[], events: Event[], ask: Ask, threshold?: number) {
-  const start = Math.max(0, events.findLastIndex(e => e.kind === "prompt"))
+  const start = turnStart(events)
   const requests = new Map<string, { question: Question; index: number }>()
   const evaluate = (answers?: Map<string, number | undefined>) =>
     new Map(rules.map(rule => [rule.id, plan(rule, events, start, requests, threshold, answers)]))

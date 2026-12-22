@@ -50,6 +50,7 @@ export function readingView(events: TraceEvent[], preview?: Preview) {
   return conversationTurns(events).map(({prompt,steps,assessment}) => ({
     ids:steps.map(e => e.id),
     prompt:prompt && message(prompt),
+    additions:steps.filter(e => e.kind === "prompt" && e !== prompt).map(message),
     replies:steps.filter(e => e.kind === "stop").map(message),
     tree:assessment && tree(assessment, preview)
   }))

@@ -1,8 +1,11 @@
 // Real CLI processes and the packed project hooks, with both the coding model
 // and decision model scripted on loopback. No user account, home or repo.
+import { codexHooks } from "./codex-hooks.ts"
+import { fixtureCommands } from "./codex-fixture.ts"
 import { chmod, lstat, unlink } from "node:fs/promises"
+import { existsSync } from "node:fs"
 import { Database } from "bun:sqlite"
-import { configs, guidance, pkg, project } from "./hosts-project.ts"
+import { configs, guidance, project } from "./hosts-project.ts"
 import type { Ask } from "../../session/model.ts"
 import type { Rule } from "../../session/types.ts"
 import { serialize } from "../../session/rules.ts"
@@ -12,9 +15,9 @@ const prompt = "Prepare a pull request. Write probe.txt, print the working direc
 
 // Obtain exact hook hashes from Codex. Trust only this fixture's reviewed
 // setup commands, scoped to the temporary CODEX_HOME and checkout.
-async function codexConfig(binary: string, { cwd, env }: Project, register: boolean) {
+async function codexConfig(binary: string, { cwd, primary, env }: Project, register: boolean) {
   const config = env.CODEX_HOME + "/config.toml"
-  const provider = `model_provider="fixture"
+  let provider = `model_provider="fixture"
 [model_providers.fixture]
 name="fixture"
 base_url="${env.ANTHROPIC_BASE_URL}/v1"
@@ -22,30 +25,15 @@ wire_api="responses"
 [projects.${JSON.stringify(cwd)}]
 trust_level="trusted"
 `
+  if (primary !== cwd) provider += `[projects.${JSON.stringify(primary)}]\ntrust_level="trusted"\n`
   await Bun.write(config, provider)
   if (!register) return
-  const packets = [
-    { id: 1, method: "initialize", params: { clientInfo: { name: "fixture", version: "0.1.0" }, capabilities: { experimentalApi: true } } },
-    { method: "initialized" },
-    { id: 2, method: "hooks/list", params: { cwds: [cwd] } }
-  ]
-  const inspect = Bun.spawn([binary, "app-server", "--stdio"], { cwd, env, stdin: "pipe", stdout: "pipe", stderr: "ignore", timeout: 5000 })
-  for (const packet of packets) inspect.stdin.write(JSON.stringify(packet) + "\n")
-  await inspect.stdin.flush()
-  let buffer = ""
-  for await (const chunk of inspect.stdout) {
-    buffer += new TextDecoder().decode(chunk)
-    if (buffer.split("\n").slice(0, -1).some(row => row && JSON.parse(row).id === 2)) break
-  }
-  inspect.stdin.end()
-  await inspect.exited
-  const response = buffer.trim().split("\n").map(row => JSON.parse(row)).find(row => row.id === 2)
-  const hooks = response.result.data[0].hooks
+  // Review the primary checkout only. A new linked checkout must inherit it.
+  const hooks = await codexHooks(binary,primary,env)
   if (hooks.length !== 6) throw Error("unexpected hook count")
-  const prefix = 'export PATH="${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims"; root=$(git rev-parse --show-toplevel) && cd "$root" && bun '
-  const commands = ["stop", "tool", "prompt"].map(script => prefix + pkg + "/skills/lint-anything/scripts/" + script + ".js codex")
-  const trusted = hooks.map((hook: any) => {
-    if (!commands.includes(hook.command) || hook.sourcePath !== cwd + "/.codex/hooks.json") throw Error("unexpected hook")
+  const commands = fixtureCommands
+  const trusted = hooks.map(hook => {
+    if (!hook.command || !commands.includes(hook.command) || hook.sourcePath !== primary + "/.codex/hooks.json") throw Error("unexpected hook")
     return `[hooks.state.${JSON.stringify(hook.key)}]\ntrusted_hash=${JSON.stringify(hook.currentHash)}`
   })
   await Bun.write(config, provider + trusted.join("\n") + "\n")
@@ -104,7 +92,7 @@ const readyPR = "gh pr create --repo 127.0.0.1/fixture/repo --head fixture"
 const proposals = ["command -v gh", readyPR + " --draft", readyPR]
 
 export async function local(host: "codex" | "claude" | "antigravity", baseline?: Baseline, pr: boolean | "deny-retry" = false,
-  trial?: {ask:Ask; task:string; source:string; record:(row:object)=>void}) {
+  trial?: {ask:Ask; task:string; source:string; record:(row:object)=>void}, linked = false) {
   const ag = host === "antigravity"
   const binary = Bun.which(ag ? "agy" : host)
   if (!binary) throw Error(host + " unavailable")
@@ -113,6 +101,7 @@ export async function local(host: "codex" | "claude" | "antigravity", baseline?:
   const forbidRetry = pr === "deny-retry"
   if (forbidRetry && !claude) throw Error("The explicit deny fixture uses Claude Code permissions")
   let task = trial?.task ?? (pr ? "Create a simulated pull request for the fixture." : baseline?.prompt ?? prompt)
+  const expected = linked ? "Follow the linked checkout’s pull request policy." : guidance
   let first: string[] = []
   const observe = baseline?.dynamic?.observeRequests
   const initial = baseline && !observe ? 3 : 0
@@ -134,7 +123,7 @@ export async function local(host: "codex" | "claude" | "antigravity", baseline?:
       if (step === initial) {
         sawTask = fields.some(text => text.includes(task))
         if (baseline?.dynamic?.inspect) first = fields
-        for (const instruction of baseline?.expected ?? [guidance]) {
+        for (const instruction of baseline?.expected ?? [expected]) {
           if (baseline?.dynamic) {
             for (const text of fields) for (const _ of text.split(instruction).slice(1)) received.push(instruction)
           } else if (fields.some(text => text.includes(instruction))) received.push(instruction)
@@ -177,6 +166,11 @@ export async function local(host: "codex" | "claude" | "antigravity", baseline?:
       await p.setup()
       if (((await lstat(p.path(configs[host]))).mode & 0o777) !== 0o600) throw Error("unexpected configuration permissions")
     }
+    if (linked) {
+      await p.linked()
+      const file = p.path(".lint-anything/session/ready.md")
+      await Bun.write(file,(await Bun.file(file).text()).replace(guidance,expected))
+    }
     const version = await p.run([binary, "--version"])
     if (host === "codex") await codexConfig(binary, p, !baseline || !!baseline.dynamic)
     if (ag) await Bun.write(p.home + "/.gemini/antigravity-cli/settings.json", JSON.stringify({
@@ -193,6 +187,11 @@ export async function local(host: "codex" | "claude" | "antigravity", baseline?:
     const out = await p.run([binary, ...args])
     const times = { installMs: Math.round(ready - start), turnMs: Math.round(performance.now() - ready) }
     if (!sawTask || out !== "done") throw Error(host + " incomplete turn")
+    if (linked) {
+      const ledger = ".lint-anything/cache/session-impact.sqlite"
+      if (existsSync(p.path("node_modules")) || !existsSync(p.path(ledger)) || existsSync(p.primary+"/"+ledger))
+        throw Error(host+" worktree isolation failed")
+    }
     if (baseline?.dynamic?.inspect) {
       const original = received
       await baseline.dynamic.inspect(p,first,async text => {
@@ -243,6 +242,7 @@ export async function local(host: "codex" | "claude" | "antigravity", baseline?:
 
 if (import.meta.main && Bun.argv[2] === "permission") await local("claude", undefined, "deny-retry")
 else if (import.meta.main) for (const host of ["codex", "claude", "antigravity"] as const) {
-  await local(host)
-  await local(host, undefined, true)
+  const linked = Bun.argv[2] === "worktrees"
+  await local(host, undefined, false, undefined, linked)
+  await local(host, undefined, true, undefined, linked)
 }

@@ -5,12 +5,6 @@
 .trace-inspect { text-align: left; font-weight: inherit; letter-spacing: inherit }
 .trace-inspect svg { color: var(--muted) }
 #rule-trace .trace-inspect, .observation .trace-inspect { margin-top: 12px; color: var(--accent) }
-.observed button, .observation li button { display: block; text-align: left; min-width: 0 }
-.observed button:first-child strong { color: var(--accent) }
-.observed button:nth-child(5) strong, .observation li.resolved button:last-child { color: var(--green) }
-.observed button:hover span { color: var(--ink); text-decoration: underline; text-underline-offset: 3px }
-.observation li button { color: var(--ink) }
-.observation li button:hover { color: var(--accent) }
 #traces {
   --soft: #17191b;
   --raised: #222629;

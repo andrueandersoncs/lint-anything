@@ -2,10 +2,11 @@ import { withCache } from "../timeline/private-cache.ts"
 import type { Observation } from "../timeline/sessions.ts"
 import { evidenceGaps, incomplete } from "./engine.ts"
 import { selectGuidance } from "./guidance.ts"
+import { historyBoundary, type History } from "./history-boundary.ts"
 import { safeText, visibleText } from "./privacy.ts"
 import { maxTraceBytes } from "../timeline/trace-size.ts"
 import { hash, validate } from "./rules.ts"
-import type { Event, Hook, Rule } from "./types.ts"
+import type { AgentStep, Event, Hook, Rule } from "./types.ts"
 
 interface Opportunity {
   id: string
@@ -13,14 +14,26 @@ interface Opportunity {
   key: string
   target?: string
   settled?: boolean
+  ended?: boolean
   disclosed?: boolean
   // Older pending disclosures stored true without a match score.
   pending?: true | number
   intervention?: { index: number; target?: string; model: string; stage: "request" | "stop" }
 }
 
+// Close only an existing obligation. An interruption, a withdrawn match
+// or a changed rule is never a new match or a judgment about behavior.
+export function endCases(session: string, active: Opportunity[], event: string, stage: Event["kind"]): Observation[] {
+  return active.filter(op => !op.ended && !op.settled && !op.intervention).map(op => ({
+    session, rule:op.id, version:op.version, opportunity:op.key, event, stage,
+    evaluated:false, ended:true, verdict:"inconclusive", disclosed:false, intervened:false, resolves:false
+  }))
+}
+
 export interface State {
+  history?: History
   lastCommand?: string
+  agentAssignments?: Record<string,AgentStep>
   unconfirmed?: Record<string,string> // fingerprinted call -> hashed host receipt ID
   checkingUntil?: number
   invitation?: import("./learning.ts").Lesson["invitation"]
@@ -65,13 +78,14 @@ export function clean(event: Event): Event {
 // resets Stop's allowance, not a still-relevant instruction or prior edit.
 // Drop unusable history at the next prompt so gaps cannot disable all turns.
 export function advance(state: State, event: Event) {
-  if (event.kind === "prompt") {
+  if (event.kind === "prompt" && !event.continuation) {
     if (!event.text || state.canceled || state.restartOnPrompt || (state.context ? evidenceGaps(state.events).broken : incomplete(state.events))) {
       delete state.context
       state.events = []
       state.active = []
     }
     delete state.unconfirmed
+    delete state.agentAssignments
     delete state.restartOnPrompt
     state.canceled = state.stopped = state.continued = false
   }
@@ -160,16 +174,29 @@ function reserve(hook: Hook, previousTurn?: Pick<State,"prompt"|"turn">, proposa
         [session, revision, Date.now() + 86_400_000, JSON.stringify(state)])
     }
     const turn = hook.turn && hash(hook.turn)
+    const boundary = historyBoundary(hook,state.history,!!state.events.length)
+    if (boundary.stale) return { skip:true } as const
+    const history = boundary.next
+    const historyReset = boundary.reason
+    if (historyReset) history.generation = hash(session+":history:"+revision)
     if (hook.canceled) {
       if (!turn || !state.turn || turn === state.turn) {
-        state = { ...fresh(), seen: state.seen, canceled: true, turn }
+        const retired = endCases(session,state.active,hash(session+":cancel:"+revision),"prompt")
+        state = { ...fresh(), history, seen: historyReset ? [] : state.seen, canceled: true, turn }
         save()
+        return { skip:true, retired, historyReset } as const
       }
       return { skip: true } as const
     }
     const event = clean(hook.event!)
     if (previousTurn && (state.canceled || state.stopped || previousTurn.prompt !== state.prompt || previousTurn.turn !== state.turn))
       return {skip:true} as const
+    // There is no verified mapping from the old checkpoint to an arbitrary
+    // retained prefix. Retire existing cases, then start at the new prompt.
+    // Both happen during the same reservation, before deduplication.
+    const abandoned = historyReset ? state.active : []
+    if (historyReset) state = fresh()
+    state.history = history
     if (proposalDeadline && state.checkingUntil && Math.min(proposalDeadline,state.checkingUntil) > Date.now())
       return {wait:{prompt:state.prompt,turn:state.turn}} as const
     const prompt = event.kind === "prompt"
@@ -181,11 +208,12 @@ function reserve(hook: Hook, previousTurn?: Pick<State,"prompt"|"turn">, proposa
     // when no prompt hook owns the current turn.
     if (!prompt && !hook.followUp && !state.prompt && !state.canceled &&
         (different || stop && !turn && !hook.id)) {
-      state = { ...fresh(), seen: state.seen }
+      state = { ...fresh(), history, seen: state.seen }
     }
     const fallback = prompt ? [turn ? "" : revision, event.text, ...(event.replyTo !== undefined ? [event.replyTo] : []), ...(event.annotations ? [event.annotations] : [])] :
       stop ? [state.prompt ?? turn ?? revision, !!hook.followUp] : event.call ?? revision
-    const id = hash(JSON.stringify([session, turn, event.kind, hook.id ?? fallback]))
+    const id = hash(JSON.stringify([session, turn, event.kind, hook.id ?? fallback,
+      ...history.generation ? [history.generation] : []]))
     const duplicate = state.seen.includes(id) || (prompt && !hook.id && !turn &&
       state.events.at(-1)?.kind === "prompt" && state.events.at(-1)?.text === event.text && state.events.at(-1)?.replyTo === event.replyTo &&
       Bun.deepEquals(state.events.at(-1)?.annotations, event.annotations))
@@ -207,6 +235,11 @@ function reserve(hook: Hook, previousTurn?: Pick<State,"prompt"|"turn">, proposa
     delete state.pendingGraph
     for (const op of state.active) delete op.pending
     if (prompt) {
+      // A second message can steer a running turn. Only a matching host
+      // turn ID proves this. Repeated text or timing cannot establish it.
+      if (turn && turn === state.turn && state.prompt && !state.stopped && !state.canceled &&
+          event.text && !event.incomplete && state.events[0]?.kind === "prompt")
+        event.continuation = true
       if (state.startSignals?.length) event.signals = state.startSignals
       delete state.startSignals
       if (!hook.annotated && !state.restartOnPrompt) prior = state.events.slice(-5).map(({replyTo, ...e}) => e)
@@ -223,7 +256,12 @@ function reserve(hook: Hook, previousTurn?: Pick<State,"prompt"|"turn">, proposa
     }
     state.seen = [...state.seen.slice(-127), id]
     state.checkingUntil = proposalDeadline
+    const active = state.active
     advance(state, event)
+    if (event.kind === "result" && !event.incomplete && event.call && hook.assignment)
+      (state.agentAssignments ??= {})[event.call] = hook.assignment
+    const retired = historyReset ? endCases(session,abandoned,id,event.kind) :
+      active !== state.active ? endCases(session,active,id,event.kind) : undefined
     if (!stop) state.lastCommand = hook.commandHash
     if (hook.host === "codex" && turn && hook.id?.startsWith("result:") &&
         event.kind === "result" && !event.incomplete && event.call && event.success === undefined &&
@@ -232,7 +270,7 @@ function reserve(hook: Hook, previousTurn?: Pick<State,"prompt"|"turn">, proposa
       state.unconfirmed[event.call] = hash(hook.id.slice("result:".length))
     }
     save()
-    return { skip: false, live:true, session, revision, id, state, prior, previous, previousInvitation } as const
+    return { skip: false, live:true, session, revision, id, state, prior, previous, previousInvitation, retired, historyReset } as const
   })
 }
 
@@ -247,6 +285,7 @@ export function resume(hook: Hook, rules: Rule[], onChannel?: () => void) {
     if (!row) return
     const state: State = JSON.parse(row.state)
     if (!state.prompt || state.canceled || state.stopped || evidenceGaps(state.events).broken ||
+        historyBoundary(hook,state.history).stale ||
         (hook.turn && state.turn !== hash(hook.turn)) ||
         state.events.findLast(e => e.kind === "prompt")?.text !== hook.lastInput) return
     // Record that the host offered a valid delivery channel even when the
@@ -294,7 +333,8 @@ export function commit({ session, revision, state }: Delivery, observations: Obs
     const row = db.query<Row, [string]>("SELECT revision,state FROM live WHERE id=?").get(session)
     if (!row) return false
     const current: State = JSON.parse(row.state)
-    if (current.canceled || state.prompt !== current.prompt || current.turn !== state.turn) return false
+    if (current.canceled || state.history?.generation !== current.history?.generation ||
+        state.prompt !== current.prompt || current.turn !== state.turn) return false
     function merge(op: Opportunity, into: State, incoming: boolean) {
       const same = into.active.filter(o => o.id === op.id && o.version === op.version)
       const prior = same.find(o => o.key === op.key && o.target === op.target) ??

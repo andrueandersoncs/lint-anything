@@ -59,7 +59,8 @@ export function conversationTurns(records) {
   /** @type {{prompt?: TraceEvent, assessment?: TraceEvent, steps: TraceEvent[]}[]} */
   const turns = []
   for (const event of records) {
-    if (event.kind === "prompt" || !turns.length) turns.push({ prompt: event.kind === "prompt" ? event : undefined, steps: [] })
+    const start = event.kind === "prompt" && !event.continuation && !event.event?.continuation
+    if (start || !turns.length) turns.push({ prompt: start ? event : undefined, steps: [] })
     const turn = turns.at(-1)
     turn.steps.push(event)
     if (!turn.assessment && event.graph?.length) turn.assessment = event

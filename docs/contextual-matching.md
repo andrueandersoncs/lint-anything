@@ -6,6 +6,56 @@ Suppose your agent asks, “Do you approve this guide for implementation?” You
 
 Now suppose the agent had asked, “Should I revise the guide first?” The same **“Yes”** should lead to a revision. A matcher that sees only the word *yes* and has forgotten the question cannot distinguish those conversations.
 
+## What the hook observes
+
+A **harness** is the app running the coding agent. lint-anything supports Codex, Claude Code and Antigravity. A **thread** is a conversation. A **turn** is one run of the agent within that conversation. A user can add instructions during a turn. A **hook** is a program the harness calls to report a change or ask for a decision. An **event** is one occurrence the hook can use.
+
+| Event | What it establishes | What it leaves open |
+| --- | --- | --- |
+| `prompt` | The user supplied instructions. | Whether the agent will follow them. |
+| `request` | The agent proposed a tool call. | Whether the tool ran. |
+| `result` | The tool returned. A linked status can establish success or failure. | Whether the result satisfies a rule. |
+| `stop` | The agent attempted to finish. The host can supply the visible response. | Whether that response complies and whether the host will request a revision. |
+
+An interrupt ends the pending cases for the interrupted turn. A second prompt with the same host turn ID before completion continues the turn. The hook preserves existing obligations, checks the new message for applicable branches and honors explicit closures. A new turn has a fresh set of obligations. Facts marked for retention can still open paths in the new turn.
+
+A **match** establishes that a rule applies. An **obligation** is an instruction now due from the agent. The graph carries the evidence that established the obligation. A **verdict** judges the current event against the instruction. A separate **correction check** compares the retry with the particular intervention it might resolve.
+
+For example, a rule asks the agent to report a failed deployment accurately. The deployment result establishes the failure. A later unrelated read with no status cannot erase that fact. At the end, the verdict receives only the current reply. If the deployment result itself was missing, the graph cannot establish a failed deployment.
+
+### Resuming or rewinding a conversation
+
+The **active history** is the sequence of events that still count in a conversation. A normal resume keeps earlier facts. A rewind can replace events under the same conversation ID. Suppose you approved a release, then rewound to before your approval. The agent needs fresh permission to release.
+
+| Harness | How lint-anything recognizes a replacement |
+| --- | --- |
+| Codex | A prompt names a different saved version of the same thread. Read the log Codex identifies as active. |
+| [Claude Code](https://code.claude.com/docs/en/hooks#interrupt) | An interrupt reports `reason: rewind`. Follow parent links from the latest main conversation message when reading recent context. |
+| [Antigravity](https://antigravity.google/docs/hooks/) | A new prompt begins at an earlier step count, or reuses a step with different text or a different recorded creation time. |
+
+On a detected replacement, lint-anything ends outstanding checks and clears retained facts, approvals and cached matches. It rebuilds from the next active prompt. Even an approval in the surviving prefix needs to be established again. A check already running against the old history cannot commit its result into the replacement. Previously recorded dashboard activity remains historical. When two histories look identical in the available records, the hook cannot infer a rewind. The [cross-harness tests](../evals/session/regression/history-boundary.ts) exercise resume, replacement, duplicate deliveries, late writes and replay.
+
+### How Codex saves conversations
+
+Codex calls a saved version of a thread's history a **rollout**. Each line of its JSONL file records an event or other data such as the thread's identity. A [thread revert](https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/thread-store/src/local/revert_thread.rs#L15-L18) preserves an earlier portion of the conversation and starts a new version. The [filename](https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/rollout/src/rollout_file_name.rs#L62-L74) then includes both identifiers. The hook reads the active log named by Codex. Concatenating the two files would reintroduce abandoned work.
+
+### How to tell whether a subagent finished
+
+A **subagent** is a separate coding agent assigned part of the task. An **assignment** is one request for that agent to do work. A launch confirms that work began. A completion confirms that it finished. A separate rule must judge the quality of the result.
+
+In **Codex**, starting a subagent and assigning more work to an idle subagent each begin a turn. Sending a message to an already running subagent need not begin a turn. At Stop, lint-anything checks the following relationships.
+
+1. Match the tool call with its assignment in the parent thread and turn.
+2. Find the subagent's own history in the same checkout. Skip any copied history that precedes the subagent's first event.
+3. Match the assignment value, sender, recipient and parent turn to one turn in the subagent's history.
+4. Require that turn to finish and match the parent's completion record for the same subagent and turn.
+
+The hook records the link when it is confirmed. It never assigns a shell exit code to a subagent. Duplicate, interrupted or missing records leave the link unconfirmed. Lookup is bounded to 4,096 directory entries and 16 MiB of subagent logs in the active log's directory.
+
+In **[Claude Code](../evals/session/regression/claude-agents.ts)**, an Agent call can return a completed result immediately or report a background launch. For background work the hook waits for a system completion notice matching both the tool call and the agent. This can happen after the parent agent's first reply.
+
+In **[Antigravity](../evals/session/regression/antigravity-agents.ts)**, the parent can pause while a child is working. The hook keeps the turn open and links a unique launch to a later system notice that the same child went idle with a reply. Ambiguous records leave the outcome open.
+
 ## How to read a case
 
 In functional programming terms, imagine folding a stream of events over a set of active matches. Each step takes the previous matches and one new event, then returns the updated matches and any consequences due now.
@@ -96,17 +146,9 @@ For the revision branch, replace `approve` with a sibling asking “The agent as
 
 When migrating, update a whole connected path together. Existing installations keep their editable rules. A live session starts a new hierarchy at the current prompt so an upgrade cannot turn earlier messages into approvals. Reconfirm a pending proposal after changing the graph.
 
-Use `context` on each session case along a path. It replaces `matchWindow` and `evidence` for that path. A transient case can open children immediately. An instruction can still be checked through the rest of the turn using the usual [verdict evidence and enforcement](../README.md#guidance-and-enforcement). Keeping a fact alone never renews an instruction on a later turn. A contextual verdict sees the current turn, narrowed by any declared check scope. Missing tool results can leave that verdict unresolved. An unrelated missing status leaves the path to an open question intact.
+Use `context` on each session case along a path. It replaces `matchWindow` and `evidence` for that path. A transient case can open children immediately. An instruction can still be checked through the rest of the turn using the usual [verdict evidence and enforcement](../README.md#guidance-and-enforcement). Keeping a fact alone never renews an instruction on a later turn. A contextual verdict sees only the event being checked. A missing result affects the paths that require it. An unrelated missing status leaves the path to an open question intact.
 
-The rule author can assume the parent. The matcher checks that a path exists before asking the child. On either agreement path above, the evidence for the child can be just `[{"kind":"prompt","text":"Yes."}]`. The decision model receives the local condition, its ID and the matching criteria. The matcher keeps the prior question, the ancestor definitions and the proposed instruction out of that request. The active path determines which instruction to consider after scoring.
-
-The matcher uses separate criteria for self-contained prompts and replies to retained cases. Use `keep` only when the fact should survive. A tool call can carry forward an obligation without asking any question. This differs from a score cache hit, which occurs when a newly eligible batch has exactly the same model, evidence and ordered local questions as a saved batch. The last contextual prompt batches survive intervening tools and Stop. A changed ID or a different sibling in the batch requires a new score. The [agreement fixture](../evals/session/contextual-fixture.ts) exercises both paths.
-
-For example, the approval path asks about `implement`, `changes` and `decline` together. The revision path asks about `edit` alone. Even with identical “Yes.” evidence and “The user agrees.” conditions, the requests differ. An ID is part of the question sent to the provider. The action attached to the answer stays in the graph.
-
-The other questions can matter even when the ID stays fixed. In a [recorded example](../.lint-anything/examples/session/finding-diagnosis.json), a user asked whether the reason on a finding explains that item. The same CLI interpretation question scored 0.822 among nine packaged questions and 0.769 among eighteen project questions. At the session threshold of 0.80, one score established the condition and the other was uncertain. The groups differed in membership and order. This comparison does not isolate the effect of one neighbor or of renaming an ID.
-
-When changing the matcher, inspect the actual questions for both a prompt-only child and a reply to an earlier question. Checking only which instruction arrived missed a regression where the prompt-only path included the entire parent definition and the instruction. The [regression](../evals/session/contextual.ts) checks the requests and the resulting actions independently.
+The graph establishes prerequisites. Ask the decision model only whether this event meets this condition. Keep prior messages, ancestor definitions, proposed guidance and internal assignment IDs out of that question. Preserve meaningful evidence, such as whether an agent finished. Identical inputs can reuse earlier answers. The [cache regression](../evals/session/trace-prompt-cache.ts) compares requests after one and forty unrelated assignments and requires a different verdict request when the reply or instruction changes.
 
 To leave an approval pending, add a sibling of `implement` with no body or criteria.
 
@@ -166,7 +208,7 @@ The matcher uses the existing session storage and trace settings. It requires no
 
 Select a turn in the [conversation reader](../README.md#reading-conversations). “In context” marks earlier facts still in force. “Matched” marks new matches. Inspect the model request to see which new evidence it needed.
 
-The [local regression](../evals/session/contextual.ts) compares incremental evaluation with reconstruction from the start, including disclosures, intervention, verified correction and resulting state. It also tests late evidence and runs the packaged Codex hook in a temporary checkout. The [model evaluation](../evals/session/contextual-live.ts) replays recorded Gemini Decision 2 answers by default. Only `--live` sends synthetic examples for fresh decisions.
+The [local regression](../evals/session/contextual.ts) compares incremental evaluation with reconstruction from the start, including disclosures, intervention, verified correction and resulting state. It also tests late evidence and runs the packaged Codex hook in a temporary checkout. The [turn regression](../evals/session/regression/turns.ts) enumerates the checked-in graph, tests the inputs to every instruction and checks the installed hook against a disposable database. Its scripted answers test control flow. The recorded model studies below used an earlier verdict input. Their [offline replay](../evals/session/recorded-context.ts) runs the original questions under their original code. Their accuracy figures apply to that build. Only `--live` in the [model evaluation](../evals/session/contextual-live.ts) sends synthetic examples for fresh decisions.
 
 | Synthetic evaluation | Events | Expected instructions delivered | Unwanted instructions |
 | --- | ---: | ---: | ---: |

@@ -1,6 +1,5 @@
 import { lstat, readdir } from "node:fs/promises"
 import type { Life } from "./trace-types.ts"
-import { redactViewer } from "./privacy.ts"
 
 // Read only recognized rule records in the same checkout. In particular,
 // never open an unused final pair, selectors' target files or a transcript.
@@ -58,12 +57,12 @@ function evidence(file: Life, fields: Record<string, unknown>) {
     for (const e of fields.evidence) {
       seen.add(e.session)
       file.evidence.push({ kind:"support", session:e.session, incident:e.incident,
-        origin:e.origin === "live" ? "live" : "history", scope:typeof e.scope === "string" ? redactViewer(e.scope) : undefined })
+        origin:e.origin === "live" ? "live" : "history", scope:typeof e.scope === "string" ? e.scope : undefined })
     }
     if (Array.isArray(fields.objections)) for (const e of fields.objections) {
       if (!opaque(e?.session) || !opaque(e?.incident) || !["exception","conflict"].includes(e.kind)) continue
       file.evidence.push({ kind:e.kind, session:e.session, incident:e.incident,
-        origin:e.origin === "live" ? "live" : "history", scope:typeof e.scope === "string" ? redactViewer(e.scope) : undefined })
+        origin:e.origin === "live" ? "live" : "history", scope:typeof e.scope === "string" ? e.scope : undefined })
     }
   }
   file.support = seen.size
@@ -107,29 +106,29 @@ function describe(file: Life, guardPreview?: GuardPreview) {
   try {
     const fields = Bun.YAML.parse(header[1]!) as Record<string, unknown>
     if (file.stage === "candidate") return evidence(file, fields)
-    if (typeof fields.match === "string" && fields.match.length <= 2000) file.condition = redactViewer(fields.match)
+    if (typeof fields.match === "string" && fields.match.length <= 2000) file.condition = fields.match
     if (file.family === "session" && fields.when !== undefined) {
       const guard = guardPreview?.(fields.when)
-      file.condition = [guard ? redactViewer(guard) : "Entry condition unavailable", file.condition]
+      file.condition = [guard || "Entry condition unavailable", file.condition]
         .filter(Boolean).join(" and ")
     }
     if (Array.isArray(fields.parents) && fields.parents.length <= 100 &&
       fields.parents.every(id => typeof id === "string" && /^[a-z0-9][a-z0-9_-]{0,79}$/.test(id)))
-      file.parents = fields.parents.map(id => redactViewer(id))
+      file.parents = fields.parents
     if (Array.isArray(fields.conflicts) && fields.conflicts.every(id => typeof id === "string" && /^[a-z0-9_-]+$/.test(id)))
-      file.conflicts = fields.conflicts.map(id => redactViewer(id))
+      file.conflicts = fields.conflicts
     if (file.stage !== "active") return
     const criteria = fields.criteria as Record<string, unknown> | undefined
     const body = file.text.slice(header[0].length).trim()
     if (!body || !criteria || typeof criteria.true !== "string" || typeof criteria.false !== "string") return
     const limit = (text: string, size: number) => text.length <= size ? text : text.slice(0, size - 1) + "…"
     file.preview = { family:file.family, rule:file.rule, instruction:limit(body, 1000),
-      violation:limit(redactViewer(criteria.true), 400), compliance:limit(redactViewer(criteria.false), 400) }
+      violation:limit(criteria.true, 400), compliance:limit(criteria.false, 400) }
     if (body.length > 1000 || criteria.true.length > 400 || criteria.false.length > 400) file.preview.limited = true
     if (file.family === "session" && fields.enforce !== undefined) {
       const guard = guardPreview?.(fields.enforce)
       if (!guard) file.preview.limited = true
-      else file.preview.condition = "Check behavior when " + redactViewer(guard)
+      else file.preview.condition = "Check behavior when " + guard
     }
   } catch { /* No inferred fields for unreadable frontmatter. */ }
 }
@@ -154,7 +153,7 @@ export async function lifecycle(guardPreview?: GuardPreview) {
       if (!stat?.isFile()) continue
       let text = "Record exceeds the preview limit. Inspect the project file locally."
       if (stat.size <= Math.min(budget, 2*1024*1024)) {
-        text = redactViewer(await Bun.file(full).text().catch(() => "Record unavailable."))
+        text = await Bun.file(full).text().catch(() => "Record unavailable.")
         budget -= stat.size
       }
       const file: Life = { ...identified, path:full, text, at:stat.mtimeMs }

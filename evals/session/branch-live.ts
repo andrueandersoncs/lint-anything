@@ -118,7 +118,7 @@ async function run(i:number,arm:string) {
     const expected=prefix===4?[...ids,"verify"].sort():ids
     const exact=Bun.deepEquals(expected,active)&&Bun.deepEquals(sent,prefix===0?ids:prefix===4?["verify"]:[])&&!block&&!early.length&&
       !batches.some(b=>b.scores.includes(null))
-    const row={i,arm,prefix,ms,batches,ids:active,sent,early,block,exact,digest:hash(JSON.stringify(got))}
+    const row={i,arm,prefix,ms,batches,ids:active,sent,early,block,exact,digest:branchDigest(got)}
     if(live)data.rows.push(row)
     else if(!Bun.deepEquals(saved,row))throw Error("Changed outcome at "+[i,arm,prefix])
   }
@@ -140,3 +140,10 @@ try {
 if(data.rows.length!==200||!data.finished||data.failed)throw Error("Incomplete comparison")
 if(import.meta.main)console.log({pairs:orders.length,assessments:index,tokens,incorrect:data.rows.filter(r=>!r.exact).length})
 export { data, orders, subjects, make, type Row }
+
+// Compare precisely the fields present when these responses were recorded.
+// The new impact lifecycle flags are checked by impact.ts and turns.ts.
+export function branchDigest(result: Awaited<ReturnType<typeof assess>>) {
+  return hash(JSON.stringify({...result,
+    observations:result.observations.map(({evaluated,ended,...prior})=>prior)}))
+}

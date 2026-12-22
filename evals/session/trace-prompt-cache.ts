@@ -1,6 +1,7 @@
 // Synthetic provider receipts exercise the journal and offline dashboard.
 // Counts here test attribution only. No provider, package install or disk cache.
 import assert from "node:assert/strict"
+import { evaluate } from "../../session/engine.ts"
 import { assess } from "../../session/assessment.ts"
 import { advance, type State } from "../../session/state.ts"
 import type { Event } from "../../session/types.ts"
@@ -72,3 +73,26 @@ for (const alter of [
   assert(full.events.at(-1)!.missing >= 2)
 }
 console.log("Prompt batch attribution and replay passed through request, result and Stop")
+
+// Vary the number, identities and contents of unrelated calls. A changed
+// reply or requirement must still change the verdict request.
+async function verdict(calls: string[], text = "Drafted.", guidance = "Draft the guide.") {
+  const history: Event[] = calls.flatMap(call => [
+    {kind:"request",call,tool:"collaborationspawn_agent",text:"different work "+call},
+    {kind:"result",call,tool:"collaborationspawn_agent",signals:["agent-started"]}
+  ])
+  const current: Event = {...stop(text),agentCompletions:calls,signals:["agent-completed"]}
+  const requests:string[]=[]
+  await evaluate([{...rules[0]!,body:guidance}], [ask,...history,current], async (input,questions) => {
+    if (questions.some(q=>q.instructions.startsWith("Violation"))) requests.push(JSON.stringify([input,questions]))
+    return questions.map(q=>q.instructions.startsWith("Violation") ? 0 : 1)
+  })
+  assert.equal(requests.length,1)
+  return requests[0]!
+}
+const first = await verdict(["short"])
+assert.equal(first,await verdict(Array.from({length:40},(_,i)=>"unrelated-"+i)))
+assert.notEqual(first,await verdict(["short"],"Different response"))
+assert.notEqual(first,await verdict(["short"],"Drafted.","Explain the guide."))
+assert(!first.includes("agentCompletions") && !first.includes("short"))
+console.log("Contextual verdict unchanged across different operations and completion IDs")

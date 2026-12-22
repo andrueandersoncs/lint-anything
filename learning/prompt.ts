@@ -44,7 +44,11 @@ const screened = (summaries: Record<string, string>) =>
 
 const prompt: PromptActions = {
   async discover(hook, delivery, rules, ask, priorBlocks) {
-    const {session, transcript, passages} = hook
+    const {session, passages} = hook
+    // Claude writes the transcript asynchronously. Immediately after a
+    // rewind its newest row can still belong to the discarded branch.
+    const transcript = hook.host === "claude" && delivery.state.history?.generation &&
+      delivery.state.events.length === 1 ? undefined : hook.transcript
     const event = delivery.state.events.at(-1)!
     if (!event.text || event.incomplete) return {lesson:{restricted:true},withheld:"Learning restricted"}
     const turn = await discover([...delivery.prior,event],ask,passages)

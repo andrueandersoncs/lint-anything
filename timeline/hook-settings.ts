@@ -6,7 +6,16 @@ const scriptCommand = (script: string) => `root=$(git rev-parse --show-toplevel)
 // GUI processes may not inherit an interactive shell's PATH. Keep tracked
 // commands portable across checkouts, without recording anyone's home path.
 const paths = 'export PATH="${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims"'
-export const run = (agent: string, script: string) => `${paths}; ${scriptCommand(script)} ${agent}`
+export const previousRun = (agent: string, script: string) => `${paths}; ${scriptCommand(script)} ${agent}`
+
+// A worktree inherits project settings and rules through Git, but not
+// node_modules. Prefer its installed version. Only the entry point can
+// come from the primary checkout. All hooks still execute at this root.
+export const run = (agent: string, script: string) =>
+  `${paths}; root=$(git rev-parse --show-toplevel) && cd "$root" || exit 1; ` +
+  `entry=${skill}/scripts/${script}.js; if [ ! -f "$entry" ]; then ` +
+  `common=$(git rev-parse --git-common-dir) || exit 1; case "$common" in */.git) entry="$common/../$entry";; esac; fi; ` +
+  `bun "$entry" ${agent}`
 
 // This repository checks in its own source hooks. Consumer setup continues
 // to use the package entry points above. The same registration can be copied
@@ -19,7 +28,7 @@ export const developmentRun = (agent: string, script: string) =>
 // Only setup needs the pre-agent form, for upgrading or removing a
 // registration. Other handlers can invoke the same file with custom options.
 export function installedCommands(agent: string, script: string) {
-  const commands = new Set([run(agent,script)])
+  const commands = new Set([run(agent,script),previousRun(agent,script)])
   if (agent !== "antigravity") commands.add(scriptCommand(script))
   return commands
 }

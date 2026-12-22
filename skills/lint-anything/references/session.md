@@ -73,9 +73,9 @@ Work in `.lint-anything/drafts/session/<id>/`. Author `rule.md` with a natural-l
 
 For a new session path, start with `context: {on: prompt}` for a human request. Choose `request`, `result` or `stop` for a tool proposal, its outcome or the visible reply. Use `on: question` followed by a prompt child for a decision about a proposal. A child can simply ask “The user agrees.” Use `keep: true` only for facts that survive a later prompt, and give them a condition that closes or replaces them. An instruction remains checkable within its turn. Exercise unrelated tasks, an exact repeat, a change of subject and the same reply under a different question. Test ambiguity and the absence of required evidence. For an existing path, preserve its declared evidence windows until you can migrate and verify the whole connected path together.
 
-Verdicts use all events by default. For a rule about reply format alone, `checkEvidence: [stop]` limits checks to replies and retains prompts. Explicit scopes must include the events at which the verdict is due. Include `request` alongside `result`. Keep the full evidence for claims about completed operations. Verify both a real violation and a correction with an unrelated outcome missing. Check that an unrelated read preserves the match and that a relevant change of intent or action ends or reactivates it.
+In a contextual path, establish each prerequisite where it happens. The verdict sees only the current event. For example, match a failed test on a result node and check the final report on that path. Skipping an unrelated result must leave the report check available. An unknown test result cannot establish that the test failed. Use `enforce` to specify when a check is due. `checkEvidence` can limit the eligible event kinds. Include `request` alongside `result`. Only older paths without `context` use the whole evidence window by default.
 
-Use `checkTools` with `checkEvidence` containing `request` only when the exact host tool names cover every operation the verdict needs. For example, `checkTools: [Read, Edit]` includes both tools' proposals and, with `result` selected, their outcomes. Include controls with missing and pending outcomes for each dependency. A trigger alone does not narrow the verdict. Codex signals `agent-started` and `agent-interacted` record activity only. Neither establishes review completion or success.
+Use `checkTools` with `checkEvidence` containing `request` for the exact tool names you judge. Include controls with missing and pending outcomes for each dependency. Codex records `agent-started` and `agent-interacted` at dispatch. A separate `agent-completed` signal at Stop indicates at least one assigned turn finished. A finished turn alone cannot prove that a particular review passed.
 
 Use `when` to require observable evidence before entering a branch. A routing node can omit `match` when it has a `when` condition. An instruction still requires a natural-language match. A closed branch excludes only that path to a shared child. In a restructure request, use an empty match string for a routing node with only a `when` condition. Keep absent, failed and unrelated events in your examples.
 
@@ -85,8 +85,12 @@ For instance, `when: {signal: practice-ready}` opens a path when the recording h
 | --- | --- |
 | Prompt with learning guidance | `practice-invited`, `practice-record`, `practice-revise`, `practice-conflict`, `artifact-draft`, `artifact-approval`, `artifact-candidate`, `artifact-conflict`, `artifact-miss`, `artifact-exception`, `artifact-false-positive` |
 | First prompt after a startup suggestion | `session-maintenance`, `artifact-maintenance` |
+| Codex started a subagent or delivered a message to it | `agent-started`, `agent-interacted` |
+| Codex Stop with an assignment linked to a completed subagent turn | `agent-completed` |
 | Successful linked `lint-anything history` result | `history-seeds`, `practice-leads`, `practice-conflict` |
 | Successful linked `lint-anything review-session` result | `practice-leads`, `practice-conflict`, `practice-ready` |
+
+A subagent is a separate agent that Codex starts to perform part of the work. In an example, put `"signals":["agent-completed"],"agentCompletions":["review"]` on the final `stop` event if the subagent finished the assignment with call ID `review`. Leave `success` unset on the dispatch result. Completion establishes that the subagent finished its turn. A claim that its work was correct requires separate evidence.
 
 In a labeled example, put `"signals":["practice-ready"]` on the successful result. Use the same tool name, call ID and reduced operation on its request and result. The adapter recognizes literal Bun calls to installed helpers. An unsupported command form or unavailable output may yield no signal. Leave out raw output and source handles.
 

@@ -3,6 +3,7 @@
 import { lstat, realpath } from "node:fs/promises"
 import { isAbsolute, relative } from "node:path"
 import { operation } from "../session/hosts.ts"
+import { activeRows } from "../session/claude.ts"
 import { codexEnvelope, codexPrompt, safeText } from "../session/privacy.ts"
 
 function excerpt(record: any): string {
@@ -54,11 +55,18 @@ export async function recent(path: string | undefined, session: string) {
   }
   if (codex && (first.payload.id !== session || !inside(first.payload.cwd))) return ""
 
-  const tail = await file.slice(Math.max(0, file.size - 128 * 1024)).text()
+  const start = Math.max(0,file.size - 128 * 1024)
+  const raw = await file.slice(start).text()
+  const tail = start ? raw.slice(raw.indexOf("\n")+1) : raw
+  // A Claude transcript can retain both sides of a rewind. Only walk the
+  // current parent chain when UUIDs are available. Older flat logs and
+  // Codex's already-selected rollout keep their original line order.
+  const structured = !codex && /"parentUuid"\s*:/.test(tail)
+  const rows = structured ? [...activeRows(tail,session)] : tail.split("\n")
   const parts = []
-  for (const line of tail.split("\n").reverse()) {
+  for (const row of rows.reverse()) {
     try {
-      const record = JSON.parse(line)
+      const record = structured ? row : JSON.parse(row)
       if (record.cwd && !inside(record.cwd)) return ""
       if (record.sessionId && record.sessionId !== session) return ""
       if (!codex && (!record.cwd || !record.sessionId)) continue

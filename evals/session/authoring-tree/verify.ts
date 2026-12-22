@@ -1,11 +1,14 @@
-import { here, seed, provider } from "./decision.ts"
+import { here, seed, provider, live } from "./decision.ts"
 import type { Event, Verdict } from "../../../session/types.ts"
 import { verifyTraces, type Trace } from "../../../session/learning-store.ts"
 const rules = await seed()
 const assess = await provider("checks")
 const cases: {name:string; events:Event[]; sent:string[]; verdict?:[string,Verdict]}[] = []
 const prompt = (text:string):Event => ({kind:"prompt",text})
-const dashboard = (await Bun.file(here("../../../timeline/index.html")).text()).match(/<textarea id="history-prompt"[^>]*>([^<]+)</)![1]!
+// The recorded answers are keyed by the exact prompt from the study.
+const html = live ? await Bun.file(here("../../../timeline/index.html")).text()
+  : (await Bun.$`git -C ${import.meta.dir} show 45dd89b13f983bcbe2665526937a80c24f80fa19:timeline/index.html`.quiet()).text()
+const dashboard = html.match(/<textarea id="history-prompt"[^>]*>([^<]+)</)![1]!
 const scope = "history-scope", order = "history-order", evidence = "history-evidence"
 const derive = "Learn from approved past sessions and draft a reusable rule for naming library exports."
 const ordered = "Draft a rule from past conversations requiring the agent to inspect a source file before editing it."

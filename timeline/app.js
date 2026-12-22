@@ -1,7 +1,7 @@
 import { el, icon, format, shortDate, date } from "./dom.js"
 import { recentFixes } from "./inspection.js"
 import { sample, sampleReview, sampleFixes } from "./example.js"
-import { showSessions } from "./session-view.js"
+import { showSessions, times } from "./session-view.js"
 import { traceExplorer } from "./trace-view.js"
 
 const $ = selector => document.querySelector(selector)
@@ -37,14 +37,13 @@ let period = "total", sort = "fixes", direction = -1
 
 // Daily totals and a single keyboard stop for each chart. Arrow keys inspect
 // individual days, including days with no activity.
-function metric(kind, label, value, days, counts, description, since) {
+function metric(kind, label, days, counts) {
   const values = days.map(day => counts.get(day) ?? 0)
   const max = Math.max(1, ...values)
   const total = values.reduce((n, c) => n + c, 0)
   const plot = el("div", "plot")
   const caption = el("span", "caption")
-  const noun = kind === "fixed" ? (total === 1 ? "fix" : "fixes") : (total === 1 ? "rule" : "rules")
-  const info = format(total) + " " + noun + " in " + days.length + " days"
+  const windowLabel = "Last " + days.length + " days"
   plot.tabIndex = 0
   plot.setAttribute("role", "slider")
   plot.setAttribute("aria-label", label + " by day")
@@ -60,7 +59,7 @@ function metric(kind, label, value, days, counts, description, since) {
     if (plot.matches(":focus, :hover")) {
       caption.textContent = text
       plot.children[i].classList.add("current")
-    } else caption.textContent = info
+    } else caption.textContent = "Daily count"
   }
   values.forEach((v, i) => {
     const fill = el("i", "")
@@ -79,9 +78,89 @@ function metric(kind, label, value, days, counts, description, since) {
   }
   inspect(index)
   const legend = el("div", "legend", shortDate(Date.parse(days[0])), caption, shortDate(Date.parse(days.at(-1))))
-  const title = isExample ? label : inspectMetric(label, { metric: kind, since, scope: "artifact" })
-  return el("section", "metric " + kind, el("h2", "", icon(kind), title),
-    el("strong", "", format(value)), el("p", "", description), plot, legend)
+  const singular = kind === "fixed" ? "verified fix" : "code rule learned"
+  const title = el("h3", "", icon(kind), format(total) + " " + (total === 1 ? singular : label) + " · " + windowLabel)
+  const chart = el("section", "metric trend " + kind, title, plot, legend)
+  if (!isExample) title.append(inspectMetric("View traces", { metric: kind, since: days[0], scope: "artifact" }))
+  return chart
+}
+
+function jumpTo(target) {
+  target.focus({ preventScroll: true })
+  target.scrollIntoView({ block: "start" })
+}
+
+function highlight(kind, title, number, unit, explanation, action, visit) {
+  const card = el("section", "metric highlight " + kind,
+    el("h2", "", icon(kind), title),
+    el("div", "outcome", el("strong", "", number == null ? "—" : format(number)), " " + unit),
+    el("p", "", explanation))
+  if (visit) {
+    const link = el("button", "explore", action, icon("right"))
+    link.onclick = visit
+    card.append(link)
+  }
+  return card
+}
+
+function highlights(sessions, learned, fixed) {
+  const container = $("#highlights")
+  const total = sessions ? learned + sessions.learned : null
+  const example = rows.reduce((best, row) =>
+    row.discovered && (!best || row.fixes > best.fixes) ? row : best, null)
+  const learning = highlight("learned", "Learning from feedback", total, total === 1 ? "new rule" : "new rules",
+    !sessions ? "The total is unavailable. Only code rule history could be loaded." :
+    total ? format(sessions.learned) + " for actions and replies, " + format(learned) + " for code and project data." :
+    sessions.appliedRules ? "lint-anything used " + format(sessions.appliedRules) +
+      (sessions.appliedRules === 1 ? " existing rule" : " existing rules") +
+      (sessions.disclosed ? " and reminded your agent " + times(sessions.disclosed) : "") + "." :
+    "Tell your agent what to do differently. lint-anything can turn repeated feedback into a rule.",
+    example ? "See how a rule was learned" : "Find rules to add",
+    example ? () => viewRule(example, true) : () => jumpTo($("#rule-sources")))
+
+  const code = highlight(fixed ? "fixed" : "tools", "Code and project data", fixed, fixed === 1 ? "verified fix" : "verified fixes",
+    fixed ? "Your agent fixed issues flagged by lint-anything. Each fix passed a recheck. One edit can fix several issues." :
+    rows.length ? "A fix counts when your agent corrects a flagged issue and the change passes the same rule." :
+    "No code rules recorded yet. These rules check the files your agent edits.",
+    rows.length ? "Explore code rules" : "How code rules work", () => jumpTo($("#artifacts")))
+  container.replaceChildren(learning, actionHighlight(sessions), code)
+  container.hidden = false
+}
+
+function actionHighlight(sessions) {
+  const title = "Agent actions and replies"
+  const visit = () => jumpTo($("#sessions"))
+  if (!sessions) return highlight("help", title, null, "verified corrections", "Action and reply history is unavailable.")
+  const { interventions, intercepted, corrected, passed, conclusive, applicable } = sessions
+  const verified = intercepted + corrected
+  if (interventions) {
+    const pending = interventions - verified
+    return highlight(verified ? "fixed" : "flag", title, verified,
+      "of " + format(interventions) + (interventions === 1 ? " correction verified" : " corrections verified"),
+      "lint-anything blocked an action or asked your agent for a change " + times(interventions) + ". " +
+        (pending ? format(pending) + (pending === 1 ? " outcome is" : " outcomes are") + " unconfirmed." : "Your agent met the rule on recheck."),
+      sessions.showCorrection ? "See a verified correction" : "See what happened", sessions.showCorrection ?? visit)
+  }
+  const results = []
+  if (passed) results.push("Your agent passed " + format(passed) + (passed === 1 ? " check" : " checks") + " on the first try.")
+  if (conclusive > passed) results.push(format(conclusive - passed) + (conclusive - passed === 1 ? " check failed." : " checks failed."))
+  const { proposals, pending, unevaluated, inconclusive, missing, uncertain } = sessions
+  if (proposals) results.push(format(proposals) + (proposals === 1 ? " proposal passed." : " proposals passed."))
+  const cases = n => format(n) + (n === 1 ? " case" : " cases")
+  const remaining = applicable - conclusive - proposals
+  if ([pending, unevaluated, inconclusive, missing, uncertain].filter(Boolean).length > 2) {
+    results.push("No verdict recorded for " + cases(remaining) + ".")
+  } else {
+    if (pending) results.push(cases(pending) + (pending === 1 ? " is pending." : " are pending."))
+    if (unevaluated) results.push(cases(unevaluated) + " ended without a check.")
+    if (inconclusive) results.push(format(inconclusive) + (inconclusive === 1 ? " check was" : " checks were") + " inconclusive.")
+    if (missing) results.push(cases(missing) + " lacked evidence.")
+    if (uncertain) results.push("Older records lack detail for " + cases(uncertain) + ".")
+  }
+  return highlight("feedback", title, 0, "verified corrections",
+    applicable ? "No changes requested. " + results.join(" ") :
+      "No cases recorded in this period. lint-anything can ask your agent to revise an action or reply.",
+    "See what was checked", applicable ? visit : null)
 }
 
 function overview(requested = 0) {
@@ -104,28 +183,40 @@ function overview(requested = 0) {
   }
   rows = Array.from(catalogue.values())
   const since = period === "total" ? undefined : days[0]
-  showSessions($("#sessions"), data.sessions, period, days[0], isExample ? undefined :
+  const sessions = showSessions($("#sessions"), data.sessions, period, days[0], isExample ? undefined :
     filter => openTrace({ scope: "session", since, ...filter }))
-  const withSessions = !$("#sessions").hidden
-  $("#artifacts").hidden = !withSessions || !rows.length
-  $("#metrics").hidden = withSessions && !rows.length
   const found = rows.filter(r => r.discovered).length
   const fixed = rows.reduce((sum, r) => sum + r.fixes, 0)
-  $("#metrics").replaceChildren(
-    metric("learned", "Rules discovered and verified", found, days, discoveries,
-      "Learned automatically from your feedback.", since),
-    metric("fixed", "Agent mistakes caught and fixed", fixed, days, new Map(daily.map(r => [r.day, r.count])),
-      "Flagged by lint-anything, fixed by your agents and rechecked.", since))
-  for (const button of $("#ranges").children) button.setAttribute("aria-pressed", String(button.dataset.range === period))
-  $("#message").hidden = Boolean(rows.length) || withSessions
+  highlights(sessions, found, fixed)
+  $("#artifacts").hidden = false
   $("#workspace").hidden = !rows.length
-  if (!rows.length) {
-    const link = el("a", "cta", "Explore an example")
+  $("#code-intro").hidden = !rows.length
+  $("#code-example").hidden = !!rows.length
+  $("#metrics").replaceChildren()
+  if (rows.length) {
+    $("#metrics").append(
+      metric("learned", "code rules learned", days, discoveries),
+      metric("fixed", "verified fixes", days, new Map(daily.map(r => [r.day, r.count]))))
+  }
+  const empty = !rows.length && data.sessions?.versions.total.length === 0
+  $("#ranges").hidden = false
+  for (const button of $("#ranges").children) button.setAttribute("aria-pressed", String(button.dataset.range === period))
+  $("#message").hidden = !empty
+  if (empty) {
+    const link = el("a", "cta", "Explore an example project")
     link.href = $("#example").href
-    $("#message").replaceChildren(el("h2", "", "No impact recorded yet"),
-      el("p", "", "Teach your agent a rule and refresh to see its impact here."), link)
+    $("#message").replaceChildren(el("h2", "", "No activity recorded yet"),
+      el("p", "", "Next time your agent makes a mistake, tell it what you expected. For example, “Please open pull requests ready for review.”"),
+      el("p", "", "Once a rule is active, refresh here to see when it applied and what the agent did."), link)
   }
   showRules(requested)
+}
+
+function viewRule(row, fromOverview = false) {
+  history.replaceState({ page, period, sort, direction, fromOverview, query: $("#search").value,
+    filter: $("#filter").value, y: scrollY, rule: row.rule }, "")
+  history.pushState({ fromTable: true }, "", ruleURL(row.rule))
+  navigate()
 }
 
 function showRules(requested) {
@@ -140,7 +231,8 @@ function showRules(requested) {
   })
   matches.sort((a,b) => {
     if (sort === "discoveredAt" && Boolean(a.discoveredAt) !== Boolean(b.discoveredAt)) return a.discoveredAt ? -1 : 1
-    const by = sort === "fixes" ? a.fixes - b.fixes : (a[sort] ?? "").localeCompare(b[sort] ?? "")
+    const by = sort === "fixes" ? a.fixes - b.fixes : sort === "rule" ?
+      (a.summary || a.rule).localeCompare(b.summary || b.rule) : (a[sort] ?? "").localeCompare(b[sort] ?? "")
     return direction * by || a.rule.localeCompare(b.rule)
   })
   for (const button of document.querySelectorAll("#workspace thead button")) {
@@ -156,24 +248,23 @@ function showRules(requested) {
   const body = $("#rules")
   body.replaceChildren()
   for (const r of visible) {
-    const open = el("a", "open-rule", el("code", "", r.rule), icon("right"))
+    const open = el("a", "open-rule", r.summary ? "“" + r.summary + "”" : "Rule ID · " + r.rule, icon("right"))
     open.href = ruleURL(r.rule)
     const title = el("div", "title", open)
     if (!r.active) title.append(el("span", "archived", "Inactive"))
     const name = el("th", "", title)
+    if (r.summary && rows.some(other => other !== r && other.summary === r.summary))
+      name.append(el("p", "rule-scope", r.rule))
     name.scope = "row"
-    if (r.summary) name.append(el("p", "", r.summary))
     const bar = el("i", "")
     bar.style.width = 100 * r.fixes / max + "%"
-    const discovered = r.discoveredAt ? date(Date.parse(r.discoveredAt)) : "—"
+    const discovered = r.discoveredAt ? date(Date.parse(r.discoveredAt)) : "No record"
     const row = el("tr", "rule", name, el("td", "discovery", discovered),
       el("td", "", el("div", "score", el("span", "track", bar), format(r.fixes))))
     row.onclick = event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
       event.preventDefault()
-      history.replaceState({ page, period, sort, direction, query: $("#search").value, filter, y: scrollY, rule: r.rule }, "")
-      history.pushState({ fromTable: true }, "", open.href)
-      navigate()
+      viewRule(r)
     }
     body.append(row)
   }
@@ -208,68 +299,87 @@ function sessionLink({ agent, session, id }) {
   return el("span", "source", agent + (id ? " session" : " session token"), button)
 }
 
-function entry(kind, title, at) {
-  const stamp = at.length > 10 ? " · " + at.slice(11, 16) + " UTC" : ""
-  const time = el("time", "", date(Date.parse(at)) + stamp)
-  time.dateTime = at
-  return el("section", "step " + kind, el("span", "marker", icon(kind)),
-    el("div", "step-head", el("h3", "", title), time))
+function ruleHistory(review, samples) {
+  const history = $("#rule-history")
+  function event(title, at, source) {
+    const stamp = at.length > 10 ? " · " + at.slice(11, 16) + " UTC" : ""
+    const time = el("time", "", date(Date.parse(at)) + stamp)
+    time.dateTime = at
+    history.append(el("div", "", el("span", "", title), time, source ?? ""))
+  }
+  if (review?.at) {
+    const { feedback, verifiedBy, at } = review
+    for (const [i, message] of feedback.entries()) {
+      event("Feedback " + (i + 1), message.at, sessionLink(message))
+    }
+    const verifier = feedback.find(message => message.session === verifiedBy)
+    event("Rule activated", at, verifier && sessionLink(verifier))
+  }
+  for (const sample of samples) event("Verified fix", sample.day, el("code", "", sample.location))
+}
+
+function step(kind, title, body) {
+  return el("section", "step " + kind, el("span", "marker", icon(kind)), el("h3", "", title), body)
 }
 
 function reviewSteps(review) {
-  if (!review?.at) return el("p", "unavailable", "No initial review was saved for this rule.")
-  const { feedback, verifiedBy, at, correction } = review
+  if (!review?.at) return el("p", "unavailable", "This project has no saved record of how the rule was added.")
+  const { feedback, correction, automatic } = review
   const steps = el("div", "steps")
-  for (const message of feedback) {
-    const step = entry("feedback", message.quote ? "You" : "Supporting feedback", message.at)
-    step.querySelector("h3").append(sessionLink(message))
-    if (message.quote) step.append(el("blockquote", "", message.quote))
-    steps.append(step)
+  for (const { quote, agent } of feedback) {
+    if (quote) steps.append(step("feedback", "Feedback to " + (agent === "Agent" ? "the agent" : agent),
+      el("blockquote", "", quote)))
   }
-  if (!feedback.some(message => message.quote)) {
-    steps.append(el("section", "step learned", el("span", "marker", icon("learned")),
-      el("h3", "", "Agent summary"), el("p", "correction", correction),
-      el("p", "note", "The original wording isn’t available in this checkout.")))
+  if (!steps.childElementCount && correction) {
+    const summary = step("learned", "The agent’s summary", el("p", "correction", correction))
+    summary.append(el("p", "note", "The original feedback is unavailable."))
+    steps.append(summary)
   }
-  const verified = entry("fixed", "Verified and activated", at)
-  const verifier = feedback.find(message => message.session === verifiedBy)
-  if (verifier) verified.append(sessionLink(verifier))
-  steps.append(verified)
+  steps.append(step("fixed", automatic ? "The agent turned this feedback into a rule" : "The rule passed its tests",
+    el("p", "", "lint-anything tested the rule on examples, then activated it for this project.")))
   return steps
 }
 
-function ruleImpact(rule) {
-  const counts = data.fixes.find(item => item.rule === rule) ?? { total: 0, week: 0, month: 0, quarter: 0 }
-  const heading = el("h2", "", icon("fixed"), "Agent mistakes caught and fixed")
+function ruleImpact(counts) {
+  const heading = el("h2", "", icon("fixed"), "Verified fixes for this rule")
   const total = el("div", "lifetime", el("strong", "", format(counts.total)), "All time")
+  const context = el("p", "", counts.total
+    ? "The agent reported fixing problems flagged by lint-anything. Each edit passed a second check against this rule."
+    : "No fixes recorded yet. A fix counts when the agent reports correcting a problem and the edit passes this rule.")
+  $("#rule-impact").replaceChildren(heading, total, context)
+  if (!counts.total) return
   const breakdown = el("div", "breakdown")
   for (const [key, days] of [["week", 7], ["month", 30], ["quarter", 90]]) {
     const bar = el("i", "")
-    bar.style.width = 100 * counts[key] / Math.max(counts.total, 1) + "%"
+    bar.style.width = 100 * counts[key] / counts.total + "%"
     breakdown.append(el("div", "score", el("span", "", "Last " + days + " days"),
       el("span", "track", bar), format(counts[key])))
   }
-  $("#rule-impact").replaceChildren(heading, total, breakdown)
+  $("#rule-impact").append(breakdown)
 }
 
 async function showReview(rule) {
-  document.title = rule.rule + " · " + data.project
+  document.title = "Project rule · " + data.project
+  $("#rule-technical").open = false
+  $("#rule-history").replaceChildren()
   $("#rule-name").textContent = rule.rule
   $("#rule-status").textContent = rule.active ? "Active" : "Inactive"
   $("#rule-status").className = rule.active ? "active" : ""
-  $("#rule-summary").textContent = rule.summary || rule.rule
+  $("#rule-summary").textContent = rule.summary ? "“" + rule.summary + "”" : "This rule’s wording is unavailable"
   $("#rule-trace").replaceChildren()
   if (!isExample) $("#rule-trace").append(inspectMetric("Inspect decision traces",
     { rule: rule.rule, scope: "artifact" }))
-  ruleImpact(rule.rule)
+  const counts = data.fixes.find(item => item.rule === rule.rule) ?? { total: 0 }
+  ruleImpact(counts)
   const loading = el("p", "", "Reading the initial review…")
-  $("#evidence").replaceChildren(el("h2", "", rule.discoveredAt ? "How this rule was learned" : "Rule origin"), loading)
+  $("#evidence").replaceChildren(el("h2", "", rule.discoveredAt ? "How feedback became a rule" : "How this rule was added"), loading)
   try {
     const review = isExample ? sampleReview(rule) : await request("/timeline?rule=" + encodeURIComponent(rule.rule))
     if (!loading.isConnected) return
     loading.replaceWith(reviewSteps(review))
     const samples = isExample ? sampleFixes(rule.rule) : review?.samples ?? []
-    recentFixes($("#recent-fixes"), samples)
+    ruleHistory(review, samples)
+    if (counts.total || samples.length) recentFixes($("#recent-fixes"), samples)
   } catch (error) {
     if (error === locked) return showLocked()
     loading.textContent = "Couldn’t read this review. Check the local server and refresh."
@@ -316,7 +426,8 @@ function navigate() {
       $("#search").value = state.query
       $("#filter").value = state.filter
       overview(state.page)
-      const link = Array.from(document.querySelectorAll(".open-rule")).find(a => a.getAttribute("href") === ruleURL(state.rule))
+      const link = state.fromOverview ? $("#highlights .learned button") :
+        Array.from(document.querySelectorAll(".open-rule")).find(a => a.getAttribute("href") === ruleURL(state.rule))
       link?.focus({ preventScroll: true })
     }
     window.scrollTo(0, state?.y ?? 0)
@@ -337,9 +448,8 @@ $("#back").onclick = event => {
 
 const locked = new Error("Dashboard link missing or expired")
 function showLocked() {
-  $("#learn-history").hidden = true
-  $("#history-prompt").hidden = true
-  $("#history-status").textContent = ""
+  $("#rule-sources").hidden = true
+  clearPrompt()
   data = null
   traces.close()
   $("#traces").hidden = true
@@ -348,6 +458,10 @@ function showLocked() {
   $("#detail").hidden = true
   $("#dashboard").hidden = false
   $("#workspace").hidden = true
+  $("#rule-history").replaceChildren()
+  $("#ranges").hidden = true
+  $("#highlights").replaceChildren()
+  $("#highlights").hidden = true
   $("#sessions").hidden = true
   $("#sessions").replaceChildren()
   $("#artifacts").hidden = true
@@ -380,9 +494,9 @@ async function load() {
     if (!$("#traces").hidden) return await traces.refresh()
     const refreshingTable = data && !$("#dashboard").hidden
     data = isExample ? sample() : await request("/timeline")
-    $("#learn-history").hidden = isExample
+    $("#rule-sources").hidden = false
     $("#project").replaceChildren(icon("repo"), el("span", "", data.project))
-    if (isExample) $("#project").append(el("span", "sample", "Example data"))
+    $("#project").append(el("span", isExample ? "sample" : "scope", isExample ? "Example data" : "This checkout only"))
     overview(page)
     if (!refreshingTable || !$("#detail").hidden) navigate()
   } catch (error) {
@@ -395,25 +509,57 @@ async function load() {
   }
 }
 
-// Copy only the static request. The coding agent handles consent and import.
-const learn = $("#learn-history")
-const promptText = $("#history-prompt")
-const copyStatus = $("#history-status")
+// The dashboard only copies a request. The agent reviews sources with the user.
+const skillScope = $("#skill-scope")
+const skillName = $("#skill-name")
+const fallback = $("#prompt-fallback")
+const copyStatus = $("#copy-status")
 let resetCopy
-learn.prepend(icon("copy"))
-learn.onclick = async () => {
+
+function clearPrompt() {
   clearTimeout(resetCopy)
+  fallback.hidden = true
+  fallback.value = ""
+  copyStatus.textContent = ""
+}
+
+async function copyPrompt(text) {
+  clearPrompt()
   try {
-    await navigator.clipboard.writeText(promptText.value)
-    promptText.hidden = true
+    await navigator.clipboard.writeText(text)
     copyStatus.textContent = "Prompt copied. Paste it into your coding agent in this project."
-    resetCopy = setTimeout(() => { copyStatus.textContent = "" }, 4500)
+    resetCopy = setTimeout(clearPrompt, 4500)
   } catch {
     copyStatus.textContent = "Clipboard unavailable. Copy the selected prompt and paste it into your coding agent."
-    promptText.hidden = false
-    promptText.focus()
-    promptText.select()
+    fallback.value = text
+    fallback.hidden = false
+    fallback.focus()
+    fallback.select()
   }
+}
+
+function reviewGuide(source) {
+  return copyPrompt(source + " Follow the guide review in node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/references/policies.md. " +
+    "Show me the paths and ask before sending excerpts to the configured decision model. " +
+    "For each proposed rule, cite the source, explain when it applies, preserve exceptions and give an example it would catch. " +
+    "Flag overlaps and instructions that cannot be checked. Leave the files unchanged and proposals inactive.")
+}
+
+for (const button of document.querySelectorAll("#rule-sources button")) button.prepend(icon("copy"))
+$("#learn-history").onclick = () => copyPrompt($("#history-prompt").value)
+$("#learn-agents").onclick = () => reviewGuide("Find instructions lint-anything can check in this project’s AGENTS.md files. Respect nested directory overrides.")
+skillScope.onchange = () => {
+  clearPrompt()
+  skillName.hidden = skillScope.value !== "one"
+  if (!skillName.hidden) skillName.focus()
+}
+skillName.oninput = clearPrompt
+$("#learn-skills").onclick = () => {
+  if (skillScope.value === "all")
+    return reviewGuide("Find instructions lint-anything can check in all of this project’s SKILL.md files and their relevant references. Group proposals by skill.")
+  if (!skillName.reportValidity()) return
+  return reviewGuide("Find instructions lint-anything can check in the SKILL.md and relevant references for the project skill named or located at " +
+    JSON.stringify(skillName.value.trim()) + ". Ask me to clarify any ambiguous match.")
 }
 
 $(".search").prepend(icon("search"))

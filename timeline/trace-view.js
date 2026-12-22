@@ -68,7 +68,7 @@ function hookReply(event) {
   const section = panel(heading("Hook response to " + agent))
   if (!response) section.append(muted("No hook response was recorded for this event."))
   else if (response.output == null) section.append("The hook returned no output.")
-  else section.append(muted("Delivery may be unconfirmed. Private handles are omitted."), pre(response.output))
+  else section.append(muted("Delivery may be unconfirmed. The response can include one-use references."), pre(response.output))
   if (event.reply) section.append(expand("Prepared guidance, block and warning", () => pre(event.reply)))
   if (event.sessionReply) section.append(expand("Agent actions and replies only", () => pre(event.sessionReply)))
   return section

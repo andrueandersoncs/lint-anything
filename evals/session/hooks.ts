@@ -392,11 +392,15 @@ try {
   report.stop = {sessionOnly:solo.decision, combined:both.decision, repeatBlocks:0, artifactOnlyTurns:2,
     followUp:{artifactChecks,sessionChecks,artifactFixes:fixes,session:remaining}}
   const cancel = command("canceled")
+  const beforeCancel = new Set(impact().map(row => row.id))
   expect(await cancel(prompt,{prompt:"Verify cancellation."}), "missing cancellation context")
-  const prior = JSON.stringify(impact())
+  const prior = impact()
+  const retiring = prior.filter(row => !beforeCancel.has(row.id))
+  expect(retiring.length === 1 && retiring[0]!.initial === "pending", "expected one pending cancellation")
+  retiring[0]!.initial = "unevaluated"
   const requested = sent.length
   expect(!await cancel("Interrupt") && !await cancel("Stop",stop) && sent.length === requested &&
-    prior === JSON.stringify(impact()), "continued after cancellation")
+    Bun.deepEquals(prior,impact()), "cancellation should only retire the pending case")
   // Supersede a Stop while its selected item is still at the provider.
   const interrupted = command("during-check")
   await item("paused item")

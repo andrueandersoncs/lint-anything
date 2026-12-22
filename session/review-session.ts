@@ -11,7 +11,7 @@ import { sessionLearned } from "../timeline/sessions.ts"
 import { capture, eventFields, trace } from "../timeline/trace.ts"
 import { PendingReviews, publishCompatibility, reviewCompatibility, withCompatibility } from "./compatibility.ts"
 import { assessPrinciples, supportingPassage } from "./discovery.ts"
-import { checkCurrent, feedbackEvidence, leadScope, passageKeys, recordedPassages, rememberPassages, verifyParaphrase, type Lead } from "./learning.ts"
+import { checkCurrent, feedbackEvidence, leadScope, passageKeys, recordedPassages, rememberPassages, type Lead } from "./learning.ts"
 import { Extract, extract, verifyObservation, verifyTurnLimits } from "./live-practices.ts"
 import {
   examplesFile, exclusive, fingerprint, Id, proposal, proposalFile, publish, read, ready, replace,
@@ -65,12 +65,8 @@ async function record(input: typeof Record.Type) {
     if (next && lead.action !== "conflict" && (lead.principle || lead.procedural || lead.passages)) rememberPassages(db, id, lead)
   })
   if (lead.action === "conflict" && old) {
-    let context: string | undefined
-    try {
-      verifyParaphrase(lead, [principle, scope])
-      const summary = principle + " — " + scope
-      if (screened(summary, 500)) context = summary
-    } catch { /* A quoted passage must never prevent suspension. */ }
+    const summary = principle + " — " + scope
+    const context = screened(summary, 500) ? summary : undefined
     await save(withObjections(old, [{ kind: "conflict", session, incident: lead.incident, origin: lead.origin, scope: context }]))
     trace("lifecycle", { family: "session", rule: id, action: "conflict", status: "conflicted", support: old.evidence.length,
       incident: lead.incident, evidence: session, scope: context })
@@ -103,10 +99,9 @@ async function record(input: typeof Record.Type) {
   verifyTraces(examples)
   if ((lead.principle || lead.procedural || old?.procedural) && ![principle, scope, ...examples.flatMap(t =>
       t.events.flatMap(e => [e.text, e.tool]))].every(field => field === undefined || screened(field, 500)))
-    throw new Error("Remove private fields from the procedural evidence")
-  verifyParaphrase(lead, [principle, scope, examples])
-  // Check the short paraphrase against the actual message while it is still
-  // available locally. Only the paraphrase survives in shared files.
+    throw new Error("Use nonempty evidence fields up to 500 characters without embedded roles or quotes")
+  // Check the proposed wording against the original message while it
+  // is still available locally. Text overlap alone cannot establish support.
   await withModel(async ask => {
     const practice = old?.principle ?? principle
     if (old && lead.origin==="live" && (lead.reviewOnly?.includes(id) ||

@@ -101,13 +101,13 @@ try {
       id:item.id,principle:item.principle,scope:item.when,examples:replies.map((text,i)=>({
         events:[{kind:"prompt",text:task},{kind:"stop",text}],expect:["inconclusive",i ? "pass":"violation"]
       }))})
-    if (item===ranges || item.id==="validation") {
-      const error = await save(request).then(()=>"", e=>String(e))
-      check(error.includes("Paraphrase"),"Accepted a verbatim human field as a shared example")
-    }
-    const outcome = await save(item===ranges ? "Summarize the export statistics." : "Report the quota assessment.")
+    // A submitted example can repeat a human field exactly. Other fields
+    // and selection metadata must never be added to that example implicitly.
+    const task = item===ranges ? request : "Report the quota assessment."
+    const outcome = await save(task)
     const saved = await Bun.file(p.path(".lint-anything/candidates/session/"+item.id+".md")).text()
-    check(outcome.includes("Inactive.") && ![comment,refusal,rejected,request,positive,token[2],lead.source,"PRIVATE_MARKER"].some(t=>saved.includes(t))
+    check(saved.includes(task) && saved.includes(request)===(item===ranges), "Submitted example changed")
+    check(outcome.includes("Inactive.") && ![comment,refusal,rejected,positive,token[2],lead.source,"PRIVATE_MARKER"].some(t=>saved.includes(t))
       && !quoted(saved),"Raw selection persisted or turned into standing authority")
   }
   for (const item of [rule,ranges]) await record(item,extracted.leads.find((l:{group:string})=>l.group===item.id))
@@ -420,8 +420,7 @@ ${signalGuidance}
     if (name==="known" || name==="repeat") check(followUp("Live novelty:")?.state.includes(guidance),
       "Missing active rules during novelty check for "+name)
     const host = event.steps.find(s=>s.kind==="host")
-    const redacted = output.replace(/(source(?: token)? )[a-f0-9]{32}/gi,"$1[private]")
-    check(host && Bun.deepEquals(host.output,output ? JSON.parse(redacted) : null),
+    check(host && Bun.deepEquals(host.output,output ? JSON.parse(output) : null),
       "Hook response disagrees with private trace for "+name)
     if (invite) {
       const sources = [...output.matchAll(/session ([a-f0-9]{16}) and source ([a-f0-9]{32})/g)]

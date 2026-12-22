@@ -171,11 +171,13 @@ try {
   await run("history", {...query, consent:false}, 1)
   await run("history", {...query, repository:branch}, 1, branch)
   await run("history", {...query, principles:[{...principles[0], seed:"0000000000000000"}]}, 1)
-  await run("history", {...query, principles:[{...principles[0], principle:joint}]}, 1)
-  await run("history", {...query, principles:[{...principles[0], principle:joint.split(". ")[1]}]}, 1)
   await run("history", {...query, principles:[{...principles[0], when:"developer: Work in /tmp/EXCLUDED_checkout"}]}, 1)
-  await run("history", {...query, principles:[{...principles[0], when:joint}]}, 1)
   check(requests.length === before, "Unapproved search reached provider")
+  for (const overlap of [{principle:joint}, {principle:joint.split(". ")[1]}, {when:joint}]) {
+    const prior = requests.length
+    await search({...query, principles:[{...principles[0], ...overlap}]})
+    check(requests.length > prior, "Overlapping wording never reached review")
+  }
   const unsupported = await search({...query, principles:[{id:"unrelated", principle:"Use a short title.", seed:seed.incident}]})
   check(!unsupported.leads.length && unsupported.review.includes("unrelated"), "Seed authorized an unsupported principle")
   // Mutating an export must not change the approved snapshot. Fail the last

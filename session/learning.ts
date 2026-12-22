@@ -6,7 +6,7 @@ import type { Database } from "bun:sqlite"
 import { sessionRecurrence } from "../timeline/sessions.ts"
 import { allowField, nominate, vetoTurn, type Slot } from "./refinements.ts"
 import { proposals, proposal, today } from "./learning-store.ts"
-import { annotationNotice, safeText, screened, turnLimitState, usableContext } from "./privacy.ts"
+import { annotationNotice, screened, turnLimitState, usableContext } from "./privacy.ts"
 import { hash, validate } from "./rules.ts"
 import { compare, fits, type Ask } from "./model.ts"
 import type { Event, Passage, Rule } from "./types.ts"
@@ -54,27 +54,6 @@ export function feedbackEvidence({ prior, text, annotations }: Pick<Lead, "prior
   if (annotations?.length) return JSON.stringify({ humanFeedback: text, quotedContextOnly: annotations,
     precedingContextOnly: prior, provenance: annotationNotice(annotations).trim() })
   return prior?.length ? JSON.stringify({ precedingContextOnly: prior, humanFeedback: text }) : text
-}
-
-// Catch verbatim copies of substantive messages before recording shared
-// evidence. Small phrases and normalized operations can occur in any trace.
-export function verifyParaphrase(lead: Lead, fields: unknown) {
-  const normalize = (value: string) => value.trim().replace(/\s+/g, " ").toLowerCase()
-  const originals = [lead.text, ...(lead.passages ?? []).map(p => p.text), lead.passage?.text ?? "",
-    ...(lead.annotations ?? []).flatMap(a => [a.comment ?? "", a.assistantSelection]),
-    ...(lead.prior ?? []).flatMap(e =>
-      e.text && (e.kind === "prompt" || e.kind === "stop") ? [e.text] : [])]
-    .map(normalize).filter(s => s.length >= 24)
-  function check(value: unknown) {
-    if (typeof value === "string") {
-      const normalized = normalize(value)
-      if (originals.some(s => normalized.includes(s) ||
-          normalized.length >= 50 && s.includes(normalized)))
-        throw new Error("Paraphrase the exchange and use synthetic examples")
-    }
-    if (value && typeof value === "object") Object.values(value).forEach(check)
-  }
-  check(fields)
 }
 
 // A local refusal and a separate positive method can coexist. Ambiguity

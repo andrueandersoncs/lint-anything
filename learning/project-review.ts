@@ -14,7 +14,7 @@ const Examples = Schema.Array(Example)
 type Suites = Map<string, typeof Examples.Type>
 
 // A selector has one eligibility decision at Stop. Use the same event schema,
-// call associations and privacy checks as the prefix-labeled session suites.
+// call associations and role checks as the prefix-labeled session suites.
 export function selectorCases(...sources: (string | undefined)[]) {
   const distinct = new Map<string, typeof Example.Type>()
   for (const source of sources) {

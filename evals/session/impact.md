@@ -17,7 +17,7 @@ The [replay](impact.ts) creates an isolated checkout, sends four normalized PR o
 | AC 6.2, follow-up | One post-action correction and one later independent repeated correction | One of each. Repeating feedback in the original session or duplicating it in the later session added nothing |
 | AC 6.2, audit | Preserve first breach, intervention and later pass for both corrections | Both references reconciled. Aging one version by 90 days left both lifetime counts intact. One verified correction and two unresolved interventions remained visible |
 | AC 6.2, sample coverage | Keep independent samples for each outcome | Four cases per outcome produced three examples each of verified corrections, unresolved interventions and violations without intervention |
-| AC 6.2, unavailable rates | Separate pending, uncertain and missing evidence | One each. Zero conclusive initial decisions and zero interventions |
+| AC 6.2, unavailable rates | Separate pending, unchecked, inconclusive, missing, proposal-only and older unresolved cases | One each. Zero conclusive initial decisions and zero interventions |
 | Access and minimization | Refuse an unauthenticated read and omit excluded data | HTTP 403. The counter file and dashboard response contained none of the checked prompt, session or PR target markers |
 
 ## Multiple PRs in one conversation
@@ -30,6 +30,17 @@ The [installed hooks](hooks.json) also handled two simultaneous proposals with t
 
 ## Dashboard inspection
 
+Run `bun timeline/server.ts` and open **View example**. These checks exercise the [first-visit walkthrough](../../docs/dashboard.md) with fictional data.
+
+- With **All time** selected, the overview shows 182 new rules (2 for actions and replies and 180 for code and project data), 2 verified corrections after 4 interventions and 582 verified code fixes. The 30-day chart shows 246 of those fixes.
+- Select **1 pending**. One of two rules remains visible, the period totals stay the same and the filter can be cleared. **See a verified correction** opens the draft pull request example, including the successful retry and two other attempts with no confirmed correction.
+- Select **See how a rule was learned**. Look for feedback about pricing, the instruction for the agent, and a shipping fee change that passed a recheck. The session IDs and timestamps appear only when you expand **Technical details**.
+- On a narrow screen each instruction still identifies the agent as its recipient. On a wide screen the table uses the available width while feedback stays in a readable column.
+
+The impact replay also checks that active rule wording is limited to recorded rules, version changes preserve the original counts, and unavailable definitions leave the counts readable.
+
+### Earlier inspection
+
 For the visual check, run `bun timeline/server.ts` and open **View example**. In Chromium 159.0.8154.6 at 1366 and 375 pixels, choosing **7 days** showed the four PR opportunities. Expanding **ready-for-review** showed the draft proposal, interception and successful ready creation, plus two interceptions with no verified correction. The dashboard labeled delivery receipts unavailable. Choosing **30 days** and expanding **verify-latest-edit** showed a separate breach with no recorded intervention. The page fit both widths. In the original inspection, loading the AC 6.2 rows with the aged sample removed showed “Detail unavailable for 1 correction.” and dashes for both empty denominators.
 
 For the authenticated view, load the twelve-case coverage fixture in a disposable checkout and add a copy under a second rule dated 90 days earlier. Open the printed local link and expand both rules. At both widths, **All time** showed nine current examples and one unavailable detail per outcome for the current rule. For the older rule, four per outcome were unavailable. **7 days** excluded the older rule and retained all nine current examples.
@@ -38,4 +49,23 @@ The date range uses the day each obligation first applied. Timing a retry across
 
 ### Dashboard grouping
 
-The grouped replay combined two versions of one rule into five applicable opportunities, one initial pass and four initial violations. The other rule had one pending outcome, one uncertain outcome and one missing observation. Moving a version outside the reporting period left one version in the quarter and both in the all-time totals. The saved impact report reproduced byte for byte.
+The grouped replay combined two versions of one rule into five applicable opportunities, one initial pass and four initial violations. The other rule had six cases with no confirmed pass or failure. Moving a version outside the reporting period left one version in the quarter and both in the all-time totals.
+
+Each case has one recorded state. The first confirmed pass or violation wins. Until then, missing required evidence takes precedence over an inconclusive intermediate check. An inconclusive check takes precedence over an allowed proposal. An unrelated tool result leaves a pending case pending. An accepted proposal can become a confirmed pass when the agent performs the action and the result passes the check.
+
+| Stored state | Evidence |
+| --- | --- |
+| `pending` | The rule matched. No completed check or end of the case was recorded. |
+| `unevaluated` | The case ended without a completed check. |
+| `proposal` | The proposed action passed its check. Execution remains unverified. |
+| `missing` | A required observation was unavailable. |
+| `inconclusive` | The behavior check ran and could not establish a pass or violation. |
+| `uncertain` | Older records combine skipped and inconclusive checks. Their original status is preserved. |
+| `pass` | An action or reply passed its check. |
+| `violation` | A proposed action, completed action or reply violated the rule. |
+
+The replay exercises 11 observations from each of the eight states, then delivers each observation a second time. It checks all 88 transitions and all 88 redeliveries in SQLite. Separately, the grouped dashboard results must account for every case exactly once.
+
+Four additional runs read the authenticated dashboard after each event. A rule matches the initial request. Two unrelated commands return, one with a success status and one without. A second message arrives within the same turn. Each run retains a single pending case through that message. The final events establish one pass, one inconclusive check, one missing reply and one case that ended without the specified action. Only the first two runs reached the behavior check.
+
+To check the layout, compare the example, a checkout with only first passes, and a project with no recorded activity. Each should keep the three outcomes and both detail sections in the same order. A single result should show its count and bar without a filter button. An unavailable session history should show an unavailable total for learning and corrections while leaving code fixes readable.

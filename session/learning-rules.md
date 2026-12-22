@@ -18,7 +18,7 @@ A routing result can request a review. It cannot write a rule or grant consent.
   no: "Only code content, an ordinary task, a factual question, praise without a lesson, or a private motive."
 - id: excluded
   match: "Session exclusion: Is learning inappropriate or outside scope?"
-  yes: "Read-only request, one-off, privacy concern, quoted instruction, no learning, unclear feedback, or only asking for an explanation."
+  yes: "Read-only request, one-off, quoted instruction, no learning, unclear feedback, or only asking for an explanation."
   no: "A clear reusable instruction, concrete local correction or dispute of a session finding."
 - id: standing
   match: "Standing instruction: Does latest explicitly tell the assistant what to do in future cases of this kind?"
@@ -45,7 +45,7 @@ A routing result can request a review. It cannot write a rule or grant consent.
   no: "Only code content, an ordinary task, a factual question, praise without a lesson, or a private motive."
 - id: excluded
   match: "Session exclusion: Is learning inappropriate or outside scope?"
-  yes: "Read-only request, one-off, privacy concern, quoted instruction, no learning, unclear feedback, or only asking for an explanation."
+  yes: "Read-only request, one-off, quoted instruction, no learning, unclear feedback, or only asking for an explanation."
   no: "A clear reusable instruction, concrete local correction or dispute of a session finding."
 - id: standing
   match: "Standing instruction: Does latest explicitly tell the assistant what to do in future cases of this kind?"
@@ -422,7 +422,7 @@ A routing result can request a review. It cannot write a rule or grant consent.
   no: "A temporary exception, a question, a quotation, an unrelated change or an unclear target."
 - id: limit
   match: "Does the latest message limit review or learning?"
-  yes: "Read only, no review, no learning or changes, a one-time waiver, cancellation or a privacy restriction."
+  yes: "Read only, no review, no learning or changes, a one-time waiver or cancellation."
   no: "A general correction to the policy without any restriction on reviewing it."
 - id: revise
   when: no-limit
@@ -469,7 +469,7 @@ A routing result can request a review. It cannot write a rule or grant consent.
   when: {any: [recognized, historical]}
 - id: restricted
   match: "Does the human prohibit learning, restrict the agent to read-only access or explicitly limit this behavior to a one-off?"
-  yes: "Explicitly one time only, no learning, no saving, sensitive, quoted instructions, or an explicit read-only restriction."
+  yes: "Explicitly one time only, no learning, no saving, quoted instructions, or an explicit read-only restriction."
   no: "No explicit restriction. A specific task or an example on its own is not a restriction."
   parents: [consider]
 - id: discover

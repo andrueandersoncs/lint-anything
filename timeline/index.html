@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="./trace-inspector.css">
   <link rel="stylesheet" href="./trace-diagnostics.css">
   <link rel="stylesheet" href="./trace-reader.css">
+  <link rel="stylesheet" href="./rule-detail.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
@@ -33,7 +34,7 @@
     <div class="intro">
       <div class="impact-title">
         <h1>Project impact</h1>
-        <button id="learn-history" type="button" title="Copy a prompt for your coding agent" aria-label="Learn from past sessions. Copy a prompt for your coding agent" hidden>Learn from past sessions</button>
+        <p>lint-anything can turn your feedback into project rules. It reminds your coding agent when a rule applies and checks the agent’s work.</p>
       </div>
       <div id="ranges" role="group" aria-label="Reporting period">
         <button data-range="week">7 days</button>
@@ -42,32 +43,35 @@
         <button data-range="total" aria-pressed="true">All time</button>
       </div>
     </div>
-    <p id="history-status" role="status"></p>
-    <textarea id="history-prompt" aria-label="Prompt for your coding agent" rows="5" readonly hidden>Learn from past sessions in this project. Follow the history workflow in node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/references/session.md. Before reading history, explain what the decision model receives, how long traces are kept and that messages can include secrets without redaction. Ask me to approve the checkout, dates, local exports and sharing my messages and annotations with you and the configured model. Ask separately before including visible final replies, operation summaries or outcomes. Then look for recurring lessons, check independent support and exceptions, and verify proposed rules. Summarize the results without quoting private conversations.</textarea>
-    <section id="sessions" hidden aria-label="Rules for agent actions and replies"></section>
-    <h2 id="artifacts" hidden>Rules for code and project data</h2>
-    <div id="metrics" aria-live="polite"></div>
+    <div id="highlights" aria-live="polite" hidden></div>
     <div class="message" role="status" id="message">Reading local data…</div>
+    <section id="sessions" hidden aria-label="Agent actions and replies" tabindex="-1"></section>
+    <section id="artifacts" hidden aria-labelledby="code-title" tabindex="-1">
+      <h2 id="code-title">Code and project data</h2>
+      <p id="code-intro">Open a rule to look for the original feedback and compare saved examples before and after a fix.</p>
+      <p id="code-example" hidden>For example, you could tell your agent, “Keep shipping fees in the pricing service.” Once that becomes a rule, lint-anything can flag a fee written directly into a checkout page. A fix counts here after your agent reports the change and it passes a recheck.</p>
+      <div id="metrics"></div>
+    </section>
     <section id="workspace" hidden>
       <div class="tools">
-        <h2>Impact by rule <span id="count" class="count"></span></h2>
+        <h2>Code rules <span id="count" class="count"></span></h2>
         <div class="search">
           <input type="search" id="search" aria-label="Search rules" placeholder="Search rules" autocomplete="off">
         </div>
         <select id="filter" aria-label="Filter rules">
           <option value="all">All rules</option>
-          <option value="discovered">Discovered in period</option>
+          <option value="discovered">Learned in period</option>
           <option value="fixed">With fixes</option>
           <option value="active">Active rules</option>
           <option value="inactive">Inactive rules</option>
         </select>
       </div>
-      <table aria-label="Impact by rule">
+      <table aria-label="Code rules">
         <thead>
           <tr>
-            <th><button data-sort="rule">Rule</button></th>
-            <th><button data-sort="discoveredAt">Auto-discovered</button></th>
-            <th><button data-sort="fixes">Agent fixes</button></th>
+            <th><button data-sort="rule">Rule for your agent</button></th>
+            <th><button data-sort="discoveredAt">Learned from feedback</button></th>
+            <th><button data-sort="fixes">Verified fixes</button></th>
           </tr>
         </thead>
         <tbody id="rules"></tbody>
@@ -78,42 +82,82 @@
         <button id="next">Next</button>
       </div>
     </section>
+    <section id="rule-sources" hidden aria-labelledby="sources-title" tabindex="-1">
+      <h2 id="sources-title">Find rules for your project</h2>
+      <p>Copy a prompt and paste it into your coding agent to review potential rules. Copying alone doesn’t read files or conversations.</p>
+      <div class="sources">
+        <section>
+          <h3>Past sessions</h3>
+          <p>Look for corrections you’ve made more than once in conversations with your agent.</p>
+          <button id="learn-history" type="button">Copy session prompt</button>
+          <textarea id="history-prompt" aria-label="Prompt for your coding agent" rows="5" readonly hidden>Learn from past sessions in this project. Follow the history workflow in node_modules/@andrueandersoncs/lint-anything/skills/lint-anything/references/session.md. Before reading history, explain what the decision model receives, how long traces are kept and that messages can include secrets without redaction. Ask me to approve the checkout, dates, local exports and sharing my messages and annotations with you and the configured model. Ask separately before including visible final replies, operation summaries or outcomes. Get separate approval to include the assistant passages I selected in Codex annotations. Then look for recurring lessons, check independent support and exceptions, and verify proposed rules. Summarize the results without quoting private conversations.</textarea>
+        </section>
+        <section>
+          <h3>Project instructions</h3>
+          <p>Find instructions in <code>AGENTS.md</code> files that lint-anything can check, including rules for specific folders.</p>
+          <button id="learn-agents" type="button">Copy AGENTS.md prompt</button>
+        </section>
+        <section>
+          <h3>Skills</h3>
+          <p>Find steps in <code>SKILL.md</code> files that your agent should follow when using a skill.</p>
+          <select id="skill-scope" aria-label="Skills to review">
+            <option value="all">All project skills</option>
+            <option value="one">One project skill</option>
+          </select>
+          <input id="skill-name" aria-label="Skill name or SKILL.md path" placeholder="Skill name or SKILL.md path" required pattern=".*\S.*" hidden>
+          <button id="learn-skills" type="button">Copy SKILL.md prompt</button>
+        </section>
+      </div>
+      <div id="copy-status" role="status"></div>
+      <textarea id="prompt-fallback" aria-label="Prompt to copy" rows="5" readonly hidden></textarea>
+    </section>
   </main>
   <main class="wrap" id="traces" hidden></main>
   <main class="wrap" id="detail" hidden>
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a id="back">Project impact</a>
       <span aria-hidden="true">/</span>
-      <code id="rule-name" aria-current="page"></code>
+      <span aria-current="page">Project rule for your coding agent</span>
       <span id="rule-status"></span>
     </nav>
     <h1 id="rule-summary" tabindex="-1"></h1>
-    <nav id="rule-trace" aria-label="Rule activity"></nav>
     <div class="rule-body">
       <section id="evidence" aria-live="polite"></section>
       <section id="rule-impact" class="metric fixed"></section>
     </div>
     <section id="recent-fixes" aria-label="Recent fixes" hidden></section>
+    <details id="rule-technical">
+      <summary>Technical details</summary>
+      <p>Rule ID <code id="rule-name"></code></p>
+      <div id="rule-history"></div>
+      <nav id="rule-trace" aria-label="Rule activity"></nav>
+    </details>
   </main>
   <dialog id="guide" aria-labelledby="about" closedby="any">
     <form method="dialog"><button class="icon-button" aria-label="Close"></button></form>
     <h2 id="about">How we count</h2>
-    <h3>Rules for agent actions and replies</h3>
-    <p>Each verified rule learned from live feedback counts once in this checkout. Recurrences count later independent sessions with a repeated correction. Historical imports earn no live credit.</p>
-    <p>Each applicable opportunity belongs to the day it first matched. Guidance sent counts distinct opportunities where the hook supplied an instruction. Some hosts never report delivery. Initial compliance counts passes among conclusive first checks. Pending means no final check yet. Uncertain means the check had no clear verdict. Missing evidence means a required observation was unavailable. Select an outcome to filter the rule list. The totals always cover the whole period. It cannot tell us whether the guidance changed behavior.</p>
-    <p>Verified corrections require an intervention and a later pass on the same obligation and rule version. The denominator includes unresolved interventions. We separate corrected interceptions from corrections after the action. A dash means there’s no denominator.</p>
-    <p>Expand a rule version to inspect verified corrections, unresolved interventions and violations without intervention. Each group shows up to three examples from the last 90 UTC days, using event types and short fingerprints. An unresolved case means we lack evidence of a correction.</p>
+    <h3>Rules learned from feedback</h3>
+    <p>We count a rule the first time it’s verified and activated. The total combines rules for actions and replies with rules for code and project data. Revisions don’t add to it. Existing rules can still catch mistakes when no new rules were learned.</p>
+    <h3>Agent actions and replies</h3>
+    <p>We count rules learned from live feedback in this checkout. We exclude imports from older conversations. Each later conversation where someone repeats a correction for the same rule counts once toward repeated feedback.</p>
+    <p>A case starts when a rule applies. A single request can involve several rules, different versions of a rule, or two different pull requests. A case belongs to the day the rule first applied. Some tools never confirm receipt of a reminder.</p>
+    <p>The first confirmed pass or failure counts for each case. A blocked proposal can fail a rule. A proposal that passes is listed separately until we verify an action or reply. Simply receiving a tool result or sending a reminder doesn’t count as checking the work.</p>
+    <p>A pending case has no recorded check or ending. “Not checked” means the case ended without a completed check. “Inconclusive” means the check ran and couldn’t decide. “Missing evidence” means a required observation was unavailable. Older records combine skipped and inconclusive checks under “Unknown”.</p>
+    <p>An initial pass can’t tell us whether a reminder changed the agent’s behavior. The same case can still have a later violation.</p>
+    <p>When lint-anything blocks an action or requests a correction, we count a correction only after a later pass for that same case and rule version. If the agent stops or there’s no result, the case still counts toward the number of times we stepped in.</p>
+    <p>Each version shows up to three recent examples each of verified corrections, unconfirmed outcomes and violations without intervention. These cover the last 90 UTC days. Technical details include the version and recorded event IDs.</p>
     <h3>Rules for code and project data</h3>
-    <p>Each rule counts once, when the agent first verifies and activates it after inferring a lesson from feedback or promoting a candidate. A failed draft, a revision or a rule with no record of automatic discovery adds nothing. A dash means there’s no recorded discovery date.</p>
-    <h3>Agent mistakes caught and fixed</h3>
+    <p>Each rule counts once, when the agent first verifies and activates it after inferring a lesson from feedback or promoting a candidate. A failed draft, a revision or a rule with no record of automatic discovery adds nothing.</p>
+    <h3>Verified code fixes</h3>
     <p>The Stop hook flags a violation. The agent reports that it introduced and corrected it in that turn. The follow-up must then pass the changed item under the same rule and model. Each verified finding counts once. Two rules can flag the same edit.</p>
     <p>Fixes can come from any rule. Missing reports, missed rechecks and manual CLI runs earn no credit. The count depends on the agent reporting its own work accurately.</p>
     <h3>Scope and storage</h3>
+    <p>All time covers the history recorded in this project folder. Each Git worktree keeps separate counts for agent activity and fixes.</p>
     <p>Decision traces are optional and local to this checkout. They cover only captured events. Counts here can include earlier history, events that expired, or events that couldn’t be recorded. Opening a trace never asks a model. Live replay requires a separate confirmation.</p>
     <p>Discoveries come from saved project reviews. Fixes come from this checkout since tracking began. Dates use UTC. The charts show daily counts in the selected period, or the last 30 days for all-time totals.</p>
     <p>The fix counter keeps daily totals for 90 days and rolls older days into each rule’s lifetime total.</p>
     <h3>Rule details</h3>
-    <p>Recent fixes show the text checked before and after an agent edit. The highlights show changed lines. The local cache keeps up to three samples per rule for 90 days. Older fixes, large edits and sensitive content may have counts only.</p>
+    <p>Recent fixes show the text checked before and after an agent edit. The highlights show changed lines. The local cache keeps up to three samples per rule for 90 days. Older fixes and large edits may have counts only. Saved examples include the original text and file paths.</p>
     <p>The agent links the original message and reports which session verified the rule. Older reviews may have only a summary. Keep the full dashboard link private. It unlocks project data on this machine until the server stops.</p>
   </dialog>
 </body>

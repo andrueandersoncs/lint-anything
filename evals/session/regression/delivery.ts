@@ -217,7 +217,7 @@ try {
     ["spawn_agent","started","agent-started",{exit_code:0}],["spawn_agent","completed",undefined,{}]] as const) {
     const id="review-"+kind+"-"+(Object.keys(metadata)[0]??"empty")
     await prompt(id,"Use formatting.")
-    const transcript=p.path("rollout-"+id+".jsonl")
+    const transcript=p.path("rollout-"+id+(name==="followup_task" ? "_"+crypto.randomUUID() : "")+".jsonl")
     const data={turn_id:"turn",tool_name:"collaboration"+name,tool_use_id:"helper",tool_input:{},transcript_path:transcript}
     await script("tool","PreToolUse",id,data)
     const observations = kind==="duplicates" ? ["started","interacted"] : kind==="array" ? [["interacted"]] : [kind]
@@ -237,6 +237,76 @@ try {
     check((await last()).corrections?.join()==="ready","Incorrect correction attribution")
   }
   console.log("Installed tool scopes and collaboration outcomes passed")
+  const instruction = {kind:"prompt",text:"Review the change."} as const
+  const more = {...instruction,continuation:true} as const
+  const completedReply = {kind:"stop",text:"Reviewed."} as const
+  verifyEvents([instruction,more,completedReply])
+  for (const invalid of [[more],[instruction,completedReply,more],[instruction,{...completedReply,continuation:true}]] as const) {
+    let rejected = false
+    try { verifyEvents(invalid) } catch { rejected = true }
+    check(rejected,"Accepted continuation outside an unfinished turn")
+  }
+  // Dispatch IDs and child turn IDs differ. One child receives three tasks.
+  // Shuffle its receipts and verify the exact association, including gaps.
+  for (const valid of [true,false]) {
+    const session = "jobs-" + valid
+    const child = crypto.randomUUID(), path = "/root/reviewer"
+    const transcript_path = p.path("rollout-"+session+"_"+crypto.randomUUID()+".jsonl")
+    const log = p.path("rollout-2026-12-21T18-58-24-"+child+".jsonl")
+    const line = (type:string,payload:object) => JSON.stringify({type,payload})+"\n"
+    const event = (payload:object) => line("event_msg",payload)
+    const activity = (id:string,kind:string,agent_thread_id:string=child) => event({
+      type:"item_completed",thread_id:session,turn_id:"turn",
+      item:{type:"SubAgentActivity",id,kind,agent_thread_id,agent_path:path}})
+    let parentLog = event({type:"task_started",turn_id:"turn"})
+    let childLog = line("session_meta",{id:child,cwd:p.cwd,parent_thread_id:session,
+      ...valid && {forked_from_id:session,subagent_history_start_ordinal:2},
+      source:{subagent:{thread_spawn:{parent_thread_id:session,agent_path:path}}}})
+    if (valid) childLog += line("session_meta",{id:session,cwd:p.cwd})
+    const receipts:string[] = []
+    const cases = valid ? ["first","second","third"] :
+      ["first","different-child","duplicate","aborted","another-turn","ambiguous","missing","message","repeat1","repeat2"]
+    await prompt(session,"Use formatting.")
+    for (const label of cases) {
+      const name = label==="first" ? "spawn_agent" : label==="message" ? "send_message" : "followup_task"
+      const target = crypto.randomUUID()
+      const token = "opaque-" + (label.startsWith("repeat") ? "repeated" : label)
+      const agent = "/root", data = {transcript_path,turn_id:"turn",tool_name:"collaboration"+name,
+        tool_use_id:label,tool_input:{}}
+      await script("tool","PreToolUse",session,data)
+      parentLog += line("response_item",{type:"function_call",namespace:"collaboration",name,status:"completed",
+        call_id:label,arguments:JSON.stringify({message:token}),internal_chat_message_metadata_passthrough:{turn_id:"turn"}})
+      parentLog += activity(label,label==="first" ? "started" : "interacted")
+      await Bun.write(transcript_path,parentLog)
+      await script("tool","PostToolUse",session,{...data,tool_response:{success:true}})
+      const message = line("response_item",{type:"agent_message",author:agent,recipient:path,
+        content:[{type:"encrypted_content",encrypted_content:token}],
+        internal_chat_message_metadata_passthrough:{turn_id:target,
+          content_item_metadata:[{provenance:{type:"tool",namespace:"collaboration"}}]}})
+      childLog += event({type:"task_started",turn_id:target,turn_attribution:{turn_id:target,
+        parent_turn_id:label==="another-turn" ? "other" : "turn",initiating_agent_path:agent}})
+      childLog += message.repeat(label==="ambiguous" ? 2 : 1)
+      childLog += event({type:label==="aborted" ? "turn_aborted" : "task_complete",turn_id:target})
+      if (label!=="missing") receipts.push(activity("subagent-completed-"+target,"completed",
+        label==="different-child" ? crypto.randomUUID() : child).repeat(label==="duplicate" ? 2 : 1))
+    }
+    await Bun.write(log,childLog.trimEnd().split("\n").map((row,ordinal)=>
+      JSON.stringify({ordinal,...JSON.parse(row)})).join("\n")+"\n")
+    await Bun.write(transcript_path,parentLog+receipts.reverse().join(""))
+    await script("stop","Stop",session,{turn_id:"turn",transcript_path,last_assistant_message:"fixed"})
+    const row = await last()
+    const results = row.prefix!.filter(e=>e.kind==="result")
+    check(row.event?.signals?.includes("agent-completed") && results.length===cases.length &&
+      results.every(e=>e.success===undefined && !e.signals?.includes("agent-completed")) &&
+      Bun.deepEquals(row.event.agentCompletions,results.slice(0,valid?3:1).map(e=>e.call)) &&
+      !!row.incomplete!==valid && !!row.passes?.includes("full")===valid,"Wrong child assignment or scope")
+    verifyEvents([row.prefix![0]!,...row.prefix!.slice(1)])
+    const records = (await api<{events:TraceEvent[]}>(undefined,"?session="+row.session)).events
+    const parity = await api<{pairs:string[]}>({action:"replay",mode:"offline",traversal:"both",
+      session:row.session,eventIds:records.map(e=>e.id)})
+    check(parity.pairs.length===records.length && parity.pairs.every(v=>v==="same"),"Agent completion replay mismatch")
+  }
+  console.log("Associated agent completions by assignment and child turn, rejected unmatched receipts")
   // Reproduce a delayed Codex result after the completion record fell
   // outside the transcript tail. Never infer success from the raw output.
   const delayed = "delayed"
@@ -278,7 +348,28 @@ try {
     check(reply.passes?.includes("ready") && reply.decisions?.find(d=>d.id==="full")?.verdict===
       (expected?"pass":"inconclusive"),"Incorrect coverage "+name)
   }
-  console.log("Recovered compacted receipt and delayed failure, rejected ambiguous and unavailable evidence")
+  // Codex can continue logging a single thread under a second filename.
+  // Exercise both the immediate lookup and a retry after a later flush.
+  for (const [name,late,expected] of [
+    ["part-now",false,true],["part-late",true,false],["part-wrong-thread",true,undefined]
+  ] as const) {
+    const transcript_path=p.path("rollout-"+name+"_"+crypto.randomUUID()+".jsonl")
+    const data={...command,transcript_path}
+    const receipt=JSON.stringify({type:"event_msg",payload:{...failed.payload,
+      thread_id:expected===undefined?"other":name,
+      item:{...failed.payload.item,status:expected?"completed":"failed",exit_code:expected?0:1}}})+"\n"
+    await prompt(name,"Use formatting.")
+    await script("tool","PreToolUse",name,data)
+    if(!late) await Bun.write(transcript_path,receipt)
+    await script("tool","PostToolUse",name,{...data,tool_response:"stdout"})
+    check((await last()).event?.success===(late?undefined:expected),"Immediate receipt "+name)
+    if(late) await Bun.write(transcript_path,receipt)
+    await script("stop","Stop",name,{turn_id:data.turn_id,transcript_path,last_assistant_message:"fixed"})
+    const row=await last()
+    check(row.prefix?.at(-2)?.kind==="result" && row.prefix.at(-2)?.success===expected &&
+      row.steps.some(s=>s.kind==="recovery")===(late && expected!==undefined),"Retried receipt "+name)
+  }
+  console.log("Recovered compacted and continued logs, rejected ambiguous and unavailable evidence")
   // A background command may be collected in a later turn with no
   // matching request in retained evidence. Its stdout cannot prove success.
   await write({id:"needs-request",match:"Formatting requested.",evidence:["request"],body:""})

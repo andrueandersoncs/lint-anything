@@ -5,7 +5,8 @@ import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { hash } from "../../../session/rules.ts"
-import { skill } from "../../../timeline/hook-settings.ts"
+import { developmentRun, installedCommands, registrations, skill } from "../../../timeline/hook-settings.ts"
+import { codexHooks } from "../codex-hooks.ts"
 import { cacheReport } from "../../../timeline/trace-cache.ts"
 import { installedHooks } from "../../../timeline/trace-health.ts"
 import { readTraces, recording } from "../../../timeline/trace-store.ts"
@@ -19,6 +20,23 @@ const issues:string[]=await (await import("./work.ts")).outstanding()
   if (hooks.every(h=>h.development)) {
     console.log({available,source:"checkout",capturing:!!recording()})
   } else await checkPackage(available)
+  // Linked checkouts can report the primary checkout's source path. Use
+  // the actual command and event that Codex loaded for this directory.
+  try {
+    const loaded = await codexHooks("codex",process.cwd(),process.env)
+    const statuses = registrations("codex").map(([name,script],index)=>{
+      const expected = hooks[index]?.development ? new Set([developmentRun("codex",script)]) : installedCommands("codex",script)
+      const own = loaded.filter(h => h.eventName === name[0]!.toLowerCase()+name.slice(1) &&
+        h.command && expected.has(h.command))
+      const hook = own[0]
+      return !hook ? "missing" : own.length > 1 ? "duplicate" : !hook.enabled ? "disabled" : hook.trustStatus
+    })
+    console.log({codexHooks:Object.fromEntries([...new Set(statuses)].map(s=>[s,statuses.filter(x=>x===s).length]))})
+    if (statuses.some(s=>s!=="trusted" && s!=="managed"))
+      issues.push("Review the project hooks in Settings → Hooks in the desktop app or /hooks in the Codex CLI. Each event needs one enabled, trusted command.")
+  } catch {
+    issues.push("Unable to verify hook trust with the Codex CLI")
+  }
 }
 
 async function checkPackage(available:number) {

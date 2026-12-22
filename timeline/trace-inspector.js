@@ -30,6 +30,18 @@ const questions = {
 const questionTitle = (target, item) => target?.[1] === "Guard" ?
   item.instructions.slice(target[0].length).trim() : questions[target?.[1]] || item.instructions
 const outcomes = { pass: "Passed", violation: "Violation", review: "Needs review", inconclusive: "Inconclusive" }
+// The engine uses inconclusive as a placeholder while waiting for a check.
+// Only a completed judgment can be presented as an inconclusive result.
+function checkedBehavior(item) {
+  if (item.ended) return "Case closed"
+  if (item.missing) return "Missing evidence"
+  if (item.resolves) return "Corrected"
+  if (item.stage === "prompt") return item.disclosed ? "Sent" : "Matched"
+  if (item.stage === "request" && item.verdict === "pass") return "Proposal passed"
+  if (item.verdict === "inconclusive" && !item.evaluated)
+    return item.evaluated === false ? "No check at this step" : "Skipped or inconclusive"
+  return outcomes[item.verdict]
+}
 const tone = text => ["Passed", "Sent", "Corrected", "Matched"].includes(text) ? "green" :
   ["Violation", "Needs review", "Suppressed", "Uncertain"].includes(text) ? "accent" : ""
 
@@ -580,7 +592,8 @@ export function graphView({ event, prior, records, node, allRules, onScope, onSe
     if (project && g.applicable) answers.append(selectorDetails(event, project, openQuestions))
     else if (decision?.applicable && !project && event.kind !== "prompt" &&
       (!g.enforcement?.length || g.enforcement[0].result === "yes")) {
-      const verdict = decision.resolves ? "Corrected" : outcomes[decision.verdict]
+      const observed = event.observations?.find(o => o.rule === id && !o.ended)
+      const verdict = checkedBehavior(observed ?? { ...decision, stage: event.kind })
       if (verdict) summary.append(row("Agent behavior", status(verdict, tone(verdict))))
     }
     right.replaceChildren(pair(heading(checkSubject(rules, id)), status(outcome, tone(outcome))),
@@ -677,9 +690,7 @@ export function evidence(event, openQuestions, annotate, openRule, records, jump
     listBox(event.observations, observation => {
       const name = observation.rule
       const source = deferredSource(records, event, name)
-      const outcome = event.kind === "resume" && observation.disclosed ? "Guidance sent" :
-        observation.missing ? "Missing evidence" : observation.resolves ? "Corrected" :
-        observation.stage === "prompt" ? (observation.disclosed ? "Sent" : "Matched") : outcomes[observation.verdict]
+      const outcome = event.kind === "resume" && observation.disclosed ? "Guidance sent" : checkedBehavior(observation)
       return expand(pair(heading(name), status(outcome, tone(outcome))), () => el("div", "tr-stack",
         el("p", "tr-text", rules.get(name)?.body ?? ""),
         source ? button("Why this rule matched", () => jump(source.id, name), "tr-link") :

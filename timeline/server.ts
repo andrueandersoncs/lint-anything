@@ -57,7 +57,7 @@ const server = Bun.serve({
           const project = basename(process.cwd())
           const lessons = await readLessons()
           const today = new Date().toISOString().slice(0, 10)
-          return Response.json({ project, lessons, today, ...readImpact(), sessions: readSessions() }, options)
+          return Response.json({ project, lessons, today, ...readImpact(), sessions: await readSessions() }, options)
         } catch {
           return new Response("Could not read local history.", { status: 500 })
         }

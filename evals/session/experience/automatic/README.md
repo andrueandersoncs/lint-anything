@@ -15,6 +15,19 @@ The first [pilot](pilot.jsonl) stopped after one task. All nine events were reco
 
 The learner infers a command form and renders advice from a fixed template. Here it attached the advice to `exp-path`, the most specific matching router, before any command. It inferred that the local tool takes the `score` action, skipping two leading directories and the file extension while preserving nested names. The two trial targets and two post-activation targets were absent from discovery.
 
+## Unmodified starter installation
+
+The [fresh run without experiment routers](stock.jsonl) reproduced the result. Each prompt saw exactly 32 starter rules. The built-in `query` node learned and delivered the same advice as in the first installation. The two withheld agents and the two discovery agents all recovered from incorrect first attempts. The two trial agents and both later agents used the correct ID immediately. All ten answers were correct, both unrelated prompts stayed silent and all 18 command receipts matched.
+
+| Phase | Correct first scoring call | Shell calls | Client time | Hook time included |
+| --- | ---: | ---: | ---: | ---: |
+| Discovery | 0/2 | 6 | 28.58 s | 3.05 s |
+| Withheld | 0/2 | 6 | 28.53 s | 2.34 s |
+| Candidate | 2/2 | 2 | 17.15 s | 2.04 s |
+| Active | 2/2 | 2 | 16.20 s | 2.03 s |
+
+The two runs used different builds. In the first run the hook read the fixture script to compute an internal digest for invalidating stale lessons. The coding agents never inspected its source. The second build identifies changes using file metadata alone. It also checks the metric label and directory prefix and reserves trial assignments before disclosure. A timing comparison across builds would mix these changes with the effect of removing the extra routers.
+
 ## Protocol
 
 Run ten fresh, single-turn Codex CLI sessions against one disposable installation with the standard package, six real hooks and a private checkout cache. The [schedule](plan.ts) supplies the five prompt routers from the [earlier experiment](../hooks/README.md) with empty bodies. No recovery condition, candidate, answer key, assignment or tip enters the graph from this runner. The learner sees the normal hook stream. It owns discovery, candidate construction, assignment, promotion and subsequent guidance.
@@ -34,6 +47,7 @@ From the repository root, verify the fixture and the saved results without a log
 ```sh
 bun --no-env-file evals/session/experience/automatic/plan.ts
 bun --no-env-file evals/session/experience/automatic/report.ts
+bun --no-env-file evals/session/experience/automatic/report.ts --stock
 ```
 
 A fresh paid run needs the signed-in Codex CLI and the Gemini Decision 2 provider settings in [the installed hook experiment](../hooks/README.md#interpretation-and-reproduction). Use an unused output path. The CLI acknowledges only the six temporary project hooks for each invocation.

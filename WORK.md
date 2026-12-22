@@ -3,7 +3,7 @@
 **Open release work.** [Qualification, outstanding features and legacy cleanup](docs/release-readiness.md) are tracked separately from local regression results. Run `bun --no-env-file evals/session/release/readiness.ts` for the release holds. Start with the current six-client install and upgrade matrix, including human-submitted Codex prompts.
 
 - [x] Desktop refinement — [Verify receipts and CLI decisions](evals/session/release/verify.ts) for [three desktop apps](evals/session/release/README.md). Keep the earlier pilot and failed attempts separate.
-- [x] Learning from tool retries — [Exercise the installed hooks](evals/session/experience/loop.ts) through discovery, counterexamples, comparison, activation and withdrawal. [Check outcomes in fresh agents](evals/session/experience/automatic/README.md) for a failed command and a successful dry run.
+- [x] Learning from tool retries — [Exercise installed hooks](evals/session/experience/loop.ts) through recovery, independent support, ordinary graph expansion, timely verification, activation and controls. [Measure invitations and reuse](evals/session/experience/detection.ts), [test the evidence](evals/session/experience/verification.ts) and [verify delivery on all three native clients](evals/session/experience/native.ts). [Reproduce the rejected draft](evals/session/experience/draft.ts) and track [unscripted activation and transfer](docs/release-readiness.md) separately.
 
 Run `bun --no-env-file evals/session/regression/work.ts` for the open list. Resume at the first open item. Add follow-ups and cleanup here as soon as they surface.
 

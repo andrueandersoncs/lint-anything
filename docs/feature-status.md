@@ -4,7 +4,7 @@ These are the limits of the workflows in the current repository. The [release ch
 
 ## Can the agent learn without a correction?
 
-For [certain local queries](../README.md#learning-from-a-tool-retry) the hooks can discover a repeatable recovery, try generated advice in new sessions, measure the difference in tool calls and promote it locally. This requires complete observations and a matching returned value. A single failure, a marker or an agent’s judgment alone cannot activate guidance. The [installed study](../evals/session/experience/automatic/README.md) used Codex CLI and two synthetic patterns.
+[Recovery discovery](../README.md#learning-from-an-agent-recovery) can start without a correction. A change of approach can invite the working agent to propose a scoped practice. Two independent observations, scope checks and fresh replay can qualify it for activation as a normal rule. [Installed checks](../evals/session/experience/README.md) distinguish native delivery, model judgments and scripted verification. In [two trials of six unscripted Codex tasks each](../evals/session/experience/README.md#can-a-working-agent-complete-the-loop), five agents in each trial supported one proposal. Verification kept both inactive. The earlier comparison of tool calls tested a retired implementation. General improvements in task success or cost need independent trials.
 
 ## Can the agent fix a rule that flags valid code?
 

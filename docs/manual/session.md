@@ -40,6 +40,28 @@ For each item in `leads`, use the [record step](#learn-from-a-correction) below 
 
 Each recorded method is inactive. Even when one clause says “always”, a multi-method request gives each practice just one observation. Two independent sessions must support a practice before verification. A repeat or copied passage supplies no second vote. If ready, [draft and verify](#draft-and-verify) immediately, including a fresh pair. Replay automatically checks silence on a greeting, a routine edit, a greeting after relevant work and cancellation. Add near misses specific to the method, partial waivers, changes of task and resumption. Keep reminders short and test each sibling independently. Skip unsubstantiated suggestions silently. Keep the workflow out of the answer unless the user requests a memory report or a decision is needed.
 
+## Learn from a recovery
+
+A recovery invitation includes the current session and a single-use source. The hook binds that source to screened operations and the current prompt in the checkout-private cache. Finish the task. Skip intentional failures, speculative improvements and routine exploration. For a confirmed detour, use the same `record` request as below, adding an optional one-line `observation` of at most 500 characters. Describe what fell short, what changed and how the outcome was checked. Do not include logs, sensitive material or raw output. Only this kind of source accepts an observation.
+
+The verifier checks the evidence before accepting support. An observation cannot count as a direct instruction. Reuse the exact principle and ID of a matching pending proposal. A repeat in that session or a consumed source cannot add another vote. Different sessions can independently encounter the same task. The shared candidate records the scope, principle, synthetic examples, opaque evidence references and recovery provenance. The observation stays out of the candidate. Source handles expire within a day and stop working when a new prompt takes their place. For duplicate checks the helper considers reached instructions and all existing proposals, including closed ones. A full review still checks existing peer decisions.
+
+For a new rule, reuse existing parents in `rule.md`. When there are missing intermediate contexts, pass the same optional `path` to `replay`, `optimize` and `review`. An eligible proposal can go straight to `review`, which runs development replay before opening the final pair. Suppose the existing parent matches document work. This development request inserts a revision condition before the generated-copy instruction.
+
+```json
+{"action":"replay","id":"edit-source","path":[{"match":"A revision is requested.","context":{"on":"prompt"}}]}
+```
+
+Use only “The copy is generated” in the leaf match. The helper inserts the path in order between the existing parents and the leaf. It reuses identical routers under the same parents using the same IDs as guide conversion. A passing review publishes the path and instruction together. A failed review keeps them inactive. For a recovery, replay must show guidance before each required verdict, including on fresh cases. Check the new rule’s impact on subsequent sessions separately.
+
+For a new branch with a directly observable prerequisite, a router can have an empty match and a `when` condition. This asks the prerequisite separately from ordinary root questions. The [recorded comparison](../../evals/session/experience/README.md#can-a-working-agent-complete-the-loop) shows why unrelated questions can change a decision. Recheck existing branches and controls after every edit.
+
+```json
+{"action":"review","id":"edit-source","path":[{"match":"","context":{"on":"prompt"},"when":{"match":"The user requests a document revision."}}]}
+```
+
+The optimizer evaluates alternate matches and criteria in the proposed hierarchy. Its output retains the original live parents in the draft. Temporary routers become active only after review succeeds. Keep the same evidence, including counterexamples, when retrying a failed review.
+
 ## Learn from a correction
 
 On annotated Codex prompts, interpret the human comment against the selected assistant passage. The passage is quoted context. Only the human's words can authorize a change or supply evidence of a preference. Count the session once, even if several selections support the same practice.
@@ -79,7 +101,7 @@ Verdicts use all events by default. For a rule about reply format alone, `checkE
 
 Use `checkTools` with `checkEvidence` containing `request` only when the exact host tool names cover every operation the verdict needs. For example, `checkTools: [Read, Edit]` includes both tools' proposals and, with `result` selected, their outcomes. Include controls with missing and pending outcomes for each dependency. A trigger alone does not narrow the verdict. Codex signals `agent-started` and `agent-interacted` record activity only. Neither establishes review completion or success.
 
-Use `when` to require observable evidence before entering a branch. A routing node can omit `match` when it has a `when` condition. An instruction still requires a natural-language match. A closed branch excludes only that path to a shared child. In a restructure request, use an empty match string for a routing node with only a `when` condition. Keep absent, failed and unrelated events in your examples.
+Use `when` to require observable evidence before entering a branch. A router or a contextual instruction can omit `match` when `when` fully establishes the condition. Question nodes still require a match. A closed branch excludes only that path to a shared child. In a restructure request, use an empty match string for a routing node with only a `when` condition. Keep absent, failed and unrelated events in your examples.
 
 For instance, `when: {signal: practice-ready}` opens a path when the recording helper reports that a session practice is ready for verification. Use the same condition operators as for `enforce`. Model an earlier observation in the same turn with `after`. A signal is evidence, never permission to run a helper or expand history access.
 
@@ -87,6 +109,7 @@ For instance, `when: {signal: practice-ready}` opens a path when the recording h
 | --- | --- |
 | Prompt with learning guidance | `practice-invited`, `practice-record`, `practice-revise`, `practice-conflict`, `artifact-draft`, `artifact-approval`, `artifact-candidate`, `artifact-conflict`, `artifact-miss`, `artifact-exception`, `artifact-false-positive` |
 | First prompt after a startup suggestion | `session-maintenance`, `artifact-maintenance` |
+| A successful result after another completed operation, when the detector requests review | `practice-recovery` |
 | Successful linked `lint-anything history` result | `history-seeds`, `practice-leads`, `practice-conflict` |
 | Successful linked `lint-anything review-session` result | `practice-leads`, `practice-conflict`, `practice-ready` |
 

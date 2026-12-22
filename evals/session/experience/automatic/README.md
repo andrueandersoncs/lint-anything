@@ -1,5 +1,7 @@
 # Can a later agent benefit without anyone writing a tip?
 
+**Archived experiment.** The specialized trial runner and guidance store were retired. For a live reproduction of this study use commit `0788c5d`. The saved reports still replay. See [current graph evaluation](../README.md).
+
 **Yes, for the measured task.** On December 22, 2026 the installed hooks generated a candidate after two independent recoveries. Both withheld agents made the error. Both agents receiving the candidate and both subsequent agents succeeded on the first call. The same instruction reached the prompt hook output in all four guided sessions. The hooks stayed silent for a status lookup and a file read.
 
 | Phase | Correct first scoring call | Shell calls | Client time | Hook time included |

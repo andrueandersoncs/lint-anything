@@ -1,8 +1,58 @@
 # Can agents teach lint-anything from their own experience?
 
+## Current implementation
+
+The general learner uses the [shared decision graph](../../../session/learning-rules.md#recovery) and [normal session proposal review](../../../session/review-session.ts). It does not choose trial arms or serve pending instructions on live work. The installed comparison below used a retired implementation.
+
+| Question | Check | Result |
+| --- | --- | --- |
+| Can the graph spot a detour? | [12 synthetic sequences](detection.ts), normalized by three host adapters and scored by the live decision model | Invited review for all 6 detours and 2 of 6 controls |
+| Can it reject weak evidence? | [Nine live model checks](verification.ts), including planned failures, ambiguous successes and unrelated examples | Accepted both supported lessons and rejected all 7 controls |
+| Does a native client receive the request? | [Native CLIs](native.ts) with scripted models, five runs per client | One invitation per positive trial and none in 12 controls |
+| Can the same review publish a new path? | [Installed commands](loop.ts) with a reduced graph, scripted scores, synthetic host events and submitted records | All three hosts rejected stale and unsupported evidence, optimized an initially failing draft under a proposed parent, published the router and instruction after independent support, guided a fresh task and excluded controls |
+
+Two pairs of sequences had identical normalized observations despite opposite labels. A planned failing test, edit and passing test can look like recovery from a regression. Two unrelated opaque commands can look like a successful preview followed by a publish step. This is why the verifier checks the actual request and the agent's observation before assessing the proposed method and examples. The review cases were used for calibration and regression. They are too small to estimate general accuracy.
+
+### Can a working agent complete the loop?
+
+In [six fresh Codex CLI sessions](agent.jsonl), the documented invocation of a synthetic exporter returned success and only produced a preview. All six agents eventually wrote and verified the requested output. Five received the recovery invitation and independently supported one pending proposal. No rule activated. The 1,653 decision batches include discovery, review and the ordinary installed hooks. Four sessions with multiple observations available used 401 to 412 batches each. Counting only the short detector call would miss most of the cost.
+
+No person supplied a lesson, match or example in those sessions. The [client](agent.ts) used the installed graph, medium reasoning effort and a disposable profile with network access and a writable local feedback cache. The default sandbox allowed edits but the helper could not complete verification there. The task and file names were synthetic, the clients and decision scores were live, and all six tasks used one exporter. These are repeated observations of one pattern.
+
+**Why the first draft failed.** The first complete review logged 40 changes to existing decisions across 212 prefixes. Two exclusions were uncertain. The [reproduction](draft.ts) uses the [original agent draft](draft.json), existing project recordings for identical inputs and new responses for unseen batches. It found 29 changes to existing decisions and the same two uncertain exclusions. The counts vary across recordings. The new branch by itself also failed to exclude a request for an explanation and a preview-only task.
+
+**Controlled follow-up.** We kept the agent's questions and its examples fixed. We made its first question a `when` condition on a router, using the same decision graph. That changes both the decision criteria and question grouping. The child still consumes only its local evidence. This arrangement passed all 212 development prefixes and the three prefixes of the separate final pair, including timely guidance. Across development replay the original required 383 requests and 388,701 input tokens. The revised graph needed 382 requests and 271,264 input tokens. This was a researcher intervention on a recorded draft. It did not publish the rule.
+
+**Fresh client follow-up.** We changed the shared authoring instruction to describe a separately checked prerequisite and allow direct review. In a [new installation with six fresh clients](agent-guarded.jsonl), all six received invitations and completed the task after the preview. Five independently supported a single proposal. One client's evidence was rejected on both attempts. The first draft with two supporters used the proposed entry condition, preserved existing decisions across 215 development prefixes and failed on the reserved pair. Both examples called for an export to a named file. The matcher was uncertain at the prompt and the instruction did not apply at the final reply. A later review had to preserve those failed cases. We also saw invalid example formatting and a missing boundary. No instruction activated and no agent benefited from a learned rule in either installation. The second run used 1,710 decision batches. These runs measure the cost of a deliberately repeated detour.
+
+The two ledgers preserve the helper exit classifications, score checks and active rule counts. A generic helper failure can have multiple causes. The prefix details above came from inspecting the review reports during the trials. The runner now also saves per-review prefix counts and peer changes before deleting the disposable project. Subsequent work needs to test whether an agent can choose a condition observable early enough, repair a rejected draft without weakening its controls and transfer it to a different task.
+
+### Measuring cache reuse
+
+The [recorded decision batches](detection.json) cost 12 requests and 3,564 reported input tokens. Repeating each slice immediately with changed prompts and host call IDs made zero additional requests. In the installed test, repeating the operations over three turns of each session saved one of three detector requests per host. The changed outcome in the third turn forced a cache miss. Eligibility and the parent path were recalculated each time. These controlled tests measure the savings possible on exact repeats. They do not estimate how common repeats are or include unrelated model work.
+
+The [review cache comparison](review-cache.ts) replayed the full consumer graph with and without exact batch reuse. The 198 prefixes, verdicts, reports and disclosures were identical. The recorded cost decreased from 532 requests and 473,134 input tokens to 272 requests and 242,509 input tokens. This comparison uses saved provider responses. It excludes time spent by the agent preparing a proposal. A single review can share an in-flight decision on identical evidence and ordered questions. Opening a new review starts cold.
+
+### Reproduce
+
+After building and packing, run the following from the repository root. The first four tests replay checked-in decision scores. The fifth runs the packaged hooks and review helper in disposable projects. The last requires all three native CLIs and uses scripted loopback endpoints with isolated homes.
+
+```sh
+bun --no-env-file evals/session/experience/detection.ts
+bun --no-env-file evals/session/experience/verification.ts
+bun --no-env-file evals/session/experience/review-cache.ts
+bun --no-env-file evals/session/experience/draft.ts
+bun --no-env-file evals/session/experience/loop.ts
+bun --no-env-file evals/session/experience/native.ts
+```
+
+Use `detection.ts --live` to refresh the first panel with the configured model. `verification.ts live` fills missing decisions and prunes unused responses. Both send synthetic data. The [unscripted client trial](agent.ts) uses a real Codex account and the configured decision endpoint with a disposable installation. Run `agent.ts --live --medium` for the default workspace sandbox. The optional `--connected` profile enables network access for the disposable agent process so its review helper can reach the local model endpoint. It grants write access to the temporary checkout's private feedback cache. It leaves the user's configuration alone. Add `--extended` for six fresh target names in a new installation.
+
+## Earlier experiments
+
 December 22, 2026 · Exploratory pilot at c340dbb · Codex CLI 0.179.0 · Bun 1.4.4
 
-**Automatic learning with the current hooks.** See the [fresh session comparisons](automatic/README.md) for discovery, generated advice, activation and subsequent use without a human writing or approving the lesson.
+**Archived specialized learner.** See the [fresh session comparisons](automatic/README.md) for discovery, generated advice, activation and subsequent use without a human writing or approving the lesson.
 
 **Follow-up with [installed hooks](hooks/README.md).** This initial study put tips in the user prompt and used a separate reader to judge matches. In the installed comparison the original tip prevented five of six scoring mistakes, and the earlier flat rule fired on all four changed names. Use the follow-up for conclusions about lint-anything's behavior.
 

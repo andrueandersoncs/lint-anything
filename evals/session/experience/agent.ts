@@ -8,7 +8,7 @@ import { project, pkg } from "../hosts-project.ts"
 import { model, url } from "../incremental-plan.ts"
 import type { Proposal } from "../../../session/learning-store.ts"
 import { withModel } from "../../../session/model.ts"
-import { hash } from "../../../session/rules.ts"
+import { hash, parseRule, validate } from "../../../session/rules.ts"
 import type { TraceEvent } from "../../../timeline/trace-types.ts"
 
 // The documented invocation exits zero but creates no file.
@@ -43,6 +43,27 @@ const p = await project("codex", undefined, async (state, questions) => {
 const trace = (code: string) => p.run([process.execPath, "--no-env-file", "-e",
   'import {changeTrace,readTraces} from "./' + pkg + '/timeline/trace-store.ts";' + code])
 const rules = () => readdirSync(p.path(".lint-anything/session"))
+// Save review outcomes before disposal. Do not export agent prose,
+// synthetic session identifiers or the source handle from the hook.
+const histories = new Set<string>()
+function newReviews() {
+  const dir = p.path(".lint-anything/history/session")
+  if (!existsSync(dir)) return []
+  const reviews = []
+  for (const path of [...new Bun.Glob("*/*.md").scanSync(dir)].sort()) {
+    if (histories.has(path)) continue
+    histories.add(path)
+    const body = readFileSync(dir+"/"+path,"utf8")
+    reviews.push({
+      activated:body.includes("Verified and activated "),
+      prefixes:Object.fromEntries([...body.matchAll(/^(Draft|Final) cache checks matched fresh results on (\d+) prefixes/gm)]
+        .map(([,phase,count])=>[phase,Number(count)])),
+      peerChanges:body.match(/^.* \| Preserve /gm)?.length ?? 0,
+      unexpected:Number(body.match(/^(\d+) unexpected prefix decisions$/m)?.[1] ?? 0)
+    })
+  }
+  return reviews
+}
 const candidates = () => {
   const dir = p.path(".lint-anything/candidates/session")
   if (!existsSync(dir)) return []
@@ -62,6 +83,8 @@ try {
   if (connected) mkdirSync(cache,{recursive:true,mode:0o700})
   const stock = rules(), seen = new Set<string>()
   assert(stock.includes("la-recovery.md"))
+  validate(stock.filter(f=>f.endsWith(".md")).map(f=>parseRule(f.slice(0,-3),
+    readFileSync(p.path(".lint-anything/session/"+f),"utf8"))))
   const { HOME, USER, PATH, SHELL, TMPDIR, CODEX_HOME } = process.env
   const subjects = extended ? ["birch","linden","willow","beech","maple","aspen"] : ["oak", "pine", "elm"]
   for (const name of subjects) {
@@ -70,7 +93,7 @@ try {
     const child = Bun.spawn([bin, "exec", "--ignore-user-config", "--no-subagents", "--json",
       "--sandbox", "workspace-write", ...(connected ? ["-c", "sandbox_workspace_write.network_access=true", "--add-dir", cache] : []),
       "-c", medium ? 'model_reasoning_effort="medium"' : 'model_reasoning_effort="low"', ...trust, task], {
-      cwd: p.cwd, stdin: "ignore", stdout: "pipe", stderr: "ignore", timeout: 96000,
+      cwd: p.cwd, stdin: "ignore", stdout: "pipe", stderr: "ignore", timeout: 360000,
       env: {
         HOME: p.home, USER, PATH: p.env.BUN_INSTALL + "/bin:" + PATH, SHELL, TMPDIR,
         CODEX_HOME: CODEX_HOME ?? HOME + "/.codex", BUN_INSTALL: p.env.BUN_INSTALL,
@@ -113,7 +136,7 @@ try {
     const added = rules().filter(file => !stock.includes(file))
     const guided = events.some(e => e.kind === "prompt" && e.sent.some(id => added.includes(id + ".md")))
     console.log(JSON.stringify({ name, medium, connected, checks, status, preview, saved, review, receipt, helpers, batches, errors,
-      candidates: candidates(), added: added.length, guided }))
+      candidates: candidates(), reviews:newReviews(), added: added.length, guided }))
     assert(status === 0 && batches > 0 && !errors && events.some(e => e.kind === "prompt"))
     assert.equal(await Bun.file(p.path(name + ".txt")).text(), "Rendered " + name + "\n")
     assert.equal(await Bun.file(p.path("atlas")).text(), atlas)

@@ -1,7 +1,7 @@
 // Exercise what Git actually gives a new worktree. Run after committing.
 // No checkout-local package, host settings, model credentials or traces copied.
 import assert from "node:assert/strict"
-import { mkdtemp, rm } from "node:fs/promises"
+import { mkdtemp, rename, rm, symlink } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { configs, developmentRun, registrations } from "../../../timeline/hook-settings.ts"
@@ -36,7 +36,7 @@ async function run(cmd:string[], input?:unknown) {
   return out.trim()
 }
 try {
-  await Bun.$`git clone --quiet --shared --no-checkout . ${clone}`
+  await Bun.$`git clone --quiet --shared . ${clone}`
   await Bun.$`git -C ${clone} worktree add --quiet --detach ${cwd} HEAD`
   const model = join(home,"private model.env")
   await Bun.write(model,`LINT_ANYTHING_MODEL=fixture
@@ -104,6 +104,24 @@ LINT_ANYTHING_API_KEY=$PROVIDER_KEY
   }
   assert.equal(await run(["git","status","--porcelain"]),"")
   console.log(rules.length,"tracked rules, Codex prompt through Stop traced, worktree clean")
+  // An older worktree can carry the registration alone.
+  // Remove the entry point and graph only from this disposable checkout.
+  await symlink(join(cwd,"node_modules"),join(clone,"node_modules"))
+  await rename("dev/hook.ts",join(home,"entry"))
+  await rename(".lint-anything/session",join(home,"rules"))
+  const local = await Bun.file(configs.codex).json()
+  const command = local.hooks.UserPromptSubmit[0].hooks[0].command
+  const reply = await run(["sh","-c",command],{hook_event_name:"UserPromptSubmit",
+    session_id:"older",turn_id:"two",prompt:"Fix the hook evaluator."})
+  assert(JSON.parse(reply).hookSpecificOutput.additionalContext.includes(guidance))
+  const events = await run([process.execPath,"--no-env-file","-e",`
+    import {readTraces} from "./timeline/trace-store.ts"
+    import {hash} from "./session/rules.ts"
+    console.log(readTraces(hash("codex:older")).length)
+  `])
+  assert.equal(events,"1")
+  assert.equal((await Bun.$`git -C ${clone} status --porcelain`.quiet()).text(),"")
+  console.log("Local registration, primary graph, worktree-local trace")
 } finally {
   process.chdir(original)
   server.stop(true)

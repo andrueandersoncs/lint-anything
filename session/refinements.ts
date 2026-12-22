@@ -4,7 +4,7 @@ import { Schema } from "effect"
 import { compile, route } from "./detector.ts"
 import { Id, Summary, read, replace, safe } from "./learning-store.ts"
 import { withModel, type Ask } from "./model.ts"
-import { hash } from "./rules.ts"
+import { graphRoot, hash } from "./rules.ts"
 import type { Passage } from "./types.ts"
 
 const Target = Schema.Literals(["field","approval","direct","recovery","turn"])
@@ -70,7 +70,7 @@ async function decide(id:Slot, graph:ReturnType<typeof compile>, ask:Ask, human:
 }
 
 export async function allowField(field:Passage, ask:Ask, id:Exclude<Slot,"recovery"|"turn">="field") {
-  const file = await read(path(id))
+  const file = await read(path(id),graphRoot)
   if (file===undefined) return true
   const {graph} = verified(id,file)
   return await decide(id,graph,ask,field.text,field.annotations?.[0]?.assistantSelection) === false
@@ -79,7 +79,7 @@ export async function allowField(field:Passage, ask:Ask, id:Exclude<Slot,"recove
 // Evaluate the final request alongside the comments it may supersede.
 // A new veto requires a positive match. It can never grant an invitation.
 export async function vetoTurn(fields:Passage[], ask:Ask) {
-  const source = await read(path("turn"))
+  const source = await read(path("turn"),graphRoot)
   if (source===undefined) return false
   const {graph} = verified("turn",source)
   const comments = fields.filter(p=>p.kind==="comment")
@@ -92,7 +92,7 @@ export async function vetoTurn(fields:Passage[], ask:Ask) {
 // Recovery is opt-in per project. A quotation alone cannot nominate a
 // practice. A learned match still needs the whole-turn checks in learn().
 export async function nominate(fields:Passage[], ask:Ask) {
-  const source = await read(path("recovery"))
+  const source = await read(path("recovery"),graphRoot)
   if (source===undefined) return []
   const {graph} = verified("recovery",source)
   const selected = await Promise.all(fields.map(field=>decide("recovery",graph,ask,field.text)))

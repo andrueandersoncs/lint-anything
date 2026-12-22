@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" && bun dev/hook.ts claude stop",
+            "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" || exit 1; entry=dev/hook.ts; [ -f \"$entry\" ] || entry=\"$(git rev-parse --git-common-dir)/../dev/hook.ts\"; bun \"$entry\" claude stop",
             "timeout": 120
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" && bun dev/hook.ts claude prompt",
+            "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" || exit 1; entry=dev/hook.ts; [ -f \"$entry\" ] || entry=\"$(git rev-parse --git-common-dir)/../dev/hook.ts\"; bun \"$entry\" claude prompt",
             "timeout": 12
           }
         ]
@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" && bun dev/hook.ts claude prompt",
+            "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" || exit 1; entry=dev/hook.ts; [ -f \"$entry\" ] || entry=\"$(git rev-parse --git-common-dir)/../dev/hook.ts\"; bun \"$entry\" claude prompt",
             "timeout": 12
           }
         ]
@@ -38,7 +38,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" && bun dev/hook.ts claude tool",
+            "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" || exit 1; entry=dev/hook.ts; [ -f \"$entry\" ] || entry=\"$(git rev-parse --git-common-dir)/../dev/hook.ts\"; bun \"$entry\" claude tool",
             "timeout": 12
           }
         ]
@@ -49,7 +49,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" && bun dev/hook.ts claude tool",
+            "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" || exit 1; entry=dev/hook.ts; [ -f \"$entry\" ] || entry=\"$(git rev-parse --git-common-dir)/../dev/hook.ts\"; bun \"$entry\" claude tool",
             "timeout": 12
           }
         ]
@@ -60,7 +60,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" && bun dev/hook.ts claude tool",
+            "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" || exit 1; entry=dev/hook.ts; [ -f \"$entry\" ] || entry=\"$(git rev-parse --git-common-dir)/../dev/hook.ts\"; bun \"$entry\" claude tool",
             "timeout": 3
           }
         ]
@@ -71,7 +71,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" && bun dev/hook.ts claude tool",
+            "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" || exit 1; entry=dev/hook.ts; [ -f \"$entry\" ] || entry=\"$(git rev-parse --git-common-dir)/../dev/hook.ts\"; bun \"$entry\" claude tool",
             "timeout": 12
           }
         ]
@@ -82,7 +82,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" && bun dev/hook.ts claude tool",
+            "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" || exit 1; entry=dev/hook.ts; [ -f \"$entry\" ] || entry=\"$(git rev-parse --git-common-dir)/../dev/hook.ts\"; bun \"$entry\" claude tool",
             "timeout": 3
           }
         ]

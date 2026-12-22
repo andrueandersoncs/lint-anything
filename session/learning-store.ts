@@ -73,8 +73,8 @@ export function safe(value: unknown) {
 }
 
 // All paths are built from internal directory names and validated IDs.
-function checkPath(file: string) {
-  let path = ""
+function checkPath(file: string, root = "") {
+  let path = root
   for (const part of file.split("/")) {
     if (!part || part === ".." || part.includes("\\")) throw new Error("Invalid path")
     path = path ? path + "/" + part : part
@@ -83,11 +83,11 @@ function checkPath(file: string) {
   return lstatSync(file, { throwIfNoEntry: false })
 }
 
-export async function read(path: string) {
-  const stat = checkPath(path)
+export async function read(path: string, root = "") {
+  const stat = checkPath(path, root)
   if (!stat) return
   if (!stat.isFile() || stat.size > 4 * 1024 * 1024) throw new Error("Expected a small regular file")
-  return Bun.file(path).text()
+  return Bun.file(root ? root + "/" + path : path).text()
 }
 
 export async function exclusive(run: () => Promise<void>) {

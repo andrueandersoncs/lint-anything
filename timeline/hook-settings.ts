@@ -9,9 +9,12 @@ const paths = 'export PATH="${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bi
 export const run = (agent: string, script: string) => `${paths}; ${scriptCommand(script)} ${agent}`
 
 // This repository checks in its own source hooks. Consumer setup continues
-// to use the package entry points above.
+// to use the package entry points above. The same registration can be copied
+// into an older linked worktree that predates the source hook.
 export const developmentRun = (agent: string, script: string) =>
-  `${paths}; root=$(git rev-parse --show-toplevel) && cd "$root" && bun dev/hook.ts ${agent} ${script}`
+  `${paths}; root=$(git rev-parse --show-toplevel) && cd "$root" || exit 1; ` +
+  `entry=dev/hook.ts; [ -f "$entry" ] || entry="$(git rev-parse --git-common-dir)/../dev/hook.ts"; ` +
+  `bun "$entry" ${agent} ${script}`
 
 // Only setup needs the pre-agent form, for upgrading or removing a
 // registration. Other handlers can invoke the same file with custom options.

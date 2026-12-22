@@ -1,4 +1,5 @@
 import { lstatSync, readdirSync } from "node:fs"
+import { dirname } from "node:path"
 import { safeText } from "./privacy.ts"
 import { toolName } from "./operations.ts"
 import type { Policy } from "../src/policy.ts"
@@ -193,9 +194,17 @@ export function validate(rules: Rule[]) {
   return versions
 }
 
+// Only the development entry point opts into reading the graph next to
+// its source. Selectors, review writes and session state always use cwd.
+export let graphRoot = ""
+export function useDevelopmentGraph() {
+  graphRoot = dirname(import.meta.dir)
+}
+
 export async function loadRules(): Promise<Rule[]> {
-  const directory = ".lint-anything/session"
-  for (const path of [".lint-anything", directory]) {
+  const root = graphRoot ? graphRoot + "/.lint-anything" : ".lint-anything"
+  const directory = root + "/session"
+  for (const path of [root, directory]) {
     const stat = lstatSync(path, { throwIfNoEntry: false })
     if (!stat) return []
     if (!stat.isDirectory()) throw new Error("Invalid session rule directory")

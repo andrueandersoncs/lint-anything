@@ -3,21 +3,21 @@
     "Stop": [
       {
         "type": "command",
-        "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" && bun dev/hook.ts antigravity stop",
+        "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" || exit 1; entry=dev/hook.ts; [ -f \"$entry\" ] || entry=\"$(git rev-parse --git-common-dir)/../dev/hook.ts\"; bun \"$entry\" antigravity stop",
         "timeout": 120
       }
     ],
     "PreInvocation": [
       {
         "type": "command",
-        "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" && bun dev/hook.ts antigravity prompt",
+        "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" || exit 1; entry=dev/hook.ts; [ -f \"$entry\" ] || entry=\"$(git rev-parse --git-common-dir)/../dev/hook.ts\"; bun \"$entry\" antigravity prompt",
         "timeout": 12
       }
     ],
     "SessionStart": [
       {
         "type": "command",
-        "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" && bun dev/hook.ts antigravity prompt",
+        "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" || exit 1; entry=dev/hook.ts; [ -f \"$entry\" ] || entry=\"$(git rev-parse --git-common-dir)/../dev/hook.ts\"; bun \"$entry\" antigravity prompt",
         "timeout": 12
       }
     ],
@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" && bun dev/hook.ts antigravity tool",
+            "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" || exit 1; entry=dev/hook.ts; [ -f \"$entry\" ] || entry=\"$(git rev-parse --git-common-dir)/../dev/hook.ts\"; bun \"$entry\" antigravity tool",
             "timeout": 12
           }
         ]
@@ -39,7 +39,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" && bun dev/hook.ts antigravity tool",
+            "command": "export PATH=\"${PATH:-/usr/bin:/bin}:${BUN_INSTALL:-$HOME/.bun}/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims\"; root=$(git rev-parse --show-toplevel) && cd \"$root\" || exit 1; entry=dev/hook.ts; [ -f \"$entry\" ] || entry=\"$(git rev-parse --git-common-dir)/../dev/hook.ts\"; bun \"$entry\" antigravity tool",
             "timeout": 12
           }
         ]

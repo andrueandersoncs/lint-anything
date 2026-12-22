@@ -3,6 +3,7 @@
 // one source with a URL from another. Do not source a shell script.
 import { isAbsolute } from "node:path"
 import { parseEnv } from "node:util"
+import { useDevelopmentGraph } from "../session/rules.ts"
 
 const settings = ["LINT_ANYTHING_ENDPOINT","LINT_ANYTHING_MODEL","LINT_ANYTHING_API_KEY",
   "LINT_ANYTHING_SECONDARY_ENDPOINT","LINT_ANYTHING_SECONDARY_MODEL","LINT_ANYTHING_SECONDARY_API_KEY",
@@ -24,6 +25,7 @@ if (!settings.some(key => process.env[key] !== undefined)) {
   }
 }
 
+useDevelopmentGraph()
 // Keep the agent in argv[2], just like the installed commands.
 switch (Bun.argv[3]) {
   case "prompt": await import("../learning/prompt.ts"); break

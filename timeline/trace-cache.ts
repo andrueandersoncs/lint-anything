@@ -3,10 +3,55 @@
 import type { ModelTrace } from "../src/model-trace.ts"
 import type { TraceEvent } from "./trace-types.ts"
 
-type Origin = { ids: string[]; scores: (number|null)[]; requests: number; tokens: number|null; cost: number|null }
+export type MatchBatch = { ids: string[]; scores: (number|null)[]; promptBatch?: string }
+type Origin = MatchBatch & { requests: number; tokens: number|null; cost: number|null }
 type Location = { event: string; question: string; check?: string }
 
 export type CacheEvent = Pick<TraceEvent,"id" | "session" | "revision" | "model" | "kind" | "graph" | "steps" | "incremental" | "incomplete">
+
+// Accounting and offline replay must agree on when a recorded batch is
+// available. An inherited obligation is never evidence of a score hit.
+const matchId = (q: {instructions:string}) => /^Match \[([^\]]+)\]/.exec(q.instructions)?.[1] ?? ""
+export function matchBatches(event: CacheEvent, kind: "assessment" | "model") {
+  const nodes = new Map(event.graph?.map(n => [n.id,n]))
+  const sizes = new Map<string, number>()
+  for (const {promptBatch} of nodes.values()) if (promptBatch)
+    sizes.set(promptBatch, (sizes.get(promptBatch) ?? 0) + 1)
+  // Rebuilding a missing checkpoint can ask the same nodes more than
+  // once. Only the last evaluation produced this prompt's saved scores.
+  const latest = new Map<string, CacheEvent["steps"][number]>()
+  if (sizes.size) for (const step of event.steps) {
+    if (step.kind !== kind || !Array.isArray(step.questions) || !step.questions[0]) continue
+    const tag = nodes.get(matchId(step.questions[0]))?.promptBatch
+    if (tag) latest.set(tag, step)
+  }
+  const tracked = event.model && event.revision != null && event.incremental !== false
+  function complete({ ids, scores, promptBatch }: MatchBatch, source: "asked" | "reused") {
+    if (promptBatch && (!tracked || event.kind !== "prompt" || sizes.get(promptBatch) !== ids.length)) return false
+    return ids.length > 0 && ids.length === scores.length && ids.every((id,i) => {
+      const node = nodes.get(id)
+      return node?.source === source && node.promptBatch === promptBatch &&
+        scores[i] != null && node.score === scores[i]
+    })
+  }
+  function asked(step: CacheEvent["steps"][number]) {
+    if (!Array.isArray(step.questions) || !Array.isArray(step.scores)) return
+    const ids = step.questions.map(matchId)
+    if (!ids[0]) return
+    const promptBatch = nodes.get(ids[0])?.promptBatch
+    if (promptBatch && latest.get(promptBatch) !== step) return
+    const batch: MatchBatch = { ids, scores:step.scores, promptBatch }
+    if (complete(batch, "asked")) return batch
+  }
+  function carry(batch: MatchBatch) {
+    if (batch.promptBatch && event.kind !== "prompt") {
+      if (tracked && ["request","result","stop"].includes(event.kind)) return "pending"
+      return
+    }
+    if (complete(batch, "reused")) return "reused"
+  }
+  return { nodes, asked, carry }
+}
 
 export function cacheReport(events: Iterable<CacheEvent>) {
   let asked = 0, reused = 0, linked = 0, avoided = 0, tokens = 0, cost = 0
@@ -17,19 +62,21 @@ export function cacheReport(events: Iterable<CacheEvent>) {
   const first = new Map<string, Location>()
   const repeats: { original: Location; repeat: Location; tokens: number|null }[] = []
   for (const e of events) {
-    const nodes = new Map(e.graph?.map(n => [n.id,n]))
-    for (const n of nodes.values()) {
+    const batches = matchBatches(e, "model")
+    for (const n of batches.nodes.values()) {
       if (n.source === "asked") asked++
       if (n.source === "reused") reused++
     }
     const origins: Origin[] = []
     const last = prior.get(e.session)
-    // The engine replaces its snapshot every revision. Never bridge a
-    // retention gap or a missing part of an ordered group.
+    // Only contextual prompt groups can wait through a tool or Stop.
+    // Never bridge a retention gap or a missing part of an ordered group.
     if (last && e.revision === last.revision + 1 && e.model === last.model) {
       for (const group of last.origins) {
-        if (!group.ids.every((id,i) => nodes.get(id)?.source === "reused" && nodes.get(id)?.score === group.scores[i])) continue
+        const status = batches.carry(group)
+        if (!status) continue
         origins.push(group)
+        if (status === "pending") continue
         linked += group.ids.length
         avoided += group.requests
         if (group.tokens === null) unknownTokens += group.requests
@@ -71,13 +118,12 @@ export function cacheReport(events: Iterable<CacheEvent>) {
       if (ask.source !== "session" || ask.status !== "ok" || ask.providers.length !== 1 || !ask.questions.length) continue
       const p = ask.providers[0]!
       if (!p.requests.length || p.cached.length || p.duplicates.length || p.requests.some(r => !r.attempts.length)) continue
-      const ids = ask.questions.map(q => /^Match \[([^\]]+)\]/.exec(q.instructions)?.[1] ?? "")
-      if (!ids.every((id,i) => id && nodes.get(id)?.source === "asked" &&
-        ask.scores[i] != null && nodes.get(id)?.score === ask.scores[i])) continue
+      const group = batches.asked(step)
+      if (!group) continue
       const price = p.inputTokenPrice ?? (p.format === "gemini" && p.model === "gemini-decision-2" ? 1e-7 : undefined)
       const usage = p.requests.every(r => r.tokens != null && r.attempts.length === 1)
         ? p.requests.reduce((n,r) => n + r.tokens!,0) : null
-      origins.push({ids, scores:ask.scores, requests:p.requests.length, tokens:usage,
+      origins.push({...group, requests:p.requests.length, tokens:usage,
         cost:usage === null || price === undefined ? null : usage * price})
     }
     if (e.model && e.revision != null && origins.length)

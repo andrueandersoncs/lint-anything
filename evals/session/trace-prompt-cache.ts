@@ -1,0 +1,74 @@
+// Synthetic provider receipts exercise the journal and offline dashboard.
+// Counts here test attribution only. No provider, package install or disk cache.
+import assert from "node:assert/strict"
+import { assess } from "../../session/assessment.ts"
+import { advance, type State } from "../../session/state.ts"
+import type { Event } from "../../session/types.ts"
+import { withTrace } from "../../src/trace-scope.ts"
+import { cacheReport } from "../../timeline/trace-cache.ts"
+import { replayTrace } from "../../timeline/trace-replay.ts"
+import type { TraceEvent } from "../../timeline/trace-types.ts"
+import { node, prompt, stop } from "./contextual-fixture.ts"
+
+const model = "fixture", session = "prompt-cache"
+const rules = [node("draft","The user asks for a draft.","prompt",[],"Draft the guide."),
+  node("other","The user asks about pricing.","prompt")]
+const ask = prompt("Draft a guide.")
+const events: Event[] = [ask, { kind:"request", call:"read", tool:"Read" },
+  { kind:"result", call:"read", tool:"Read", success:true }, stop("Drafted."), ask]
+const records: TraceEvent[] = []
+const state: State = { events:[], seen:[], active:[] }
+const cache = { model, matches:new Map<string,number>() }
+for (const [i,event] of events.entries()) {
+  const id = "event-" + i, revision = i + 1
+  advance(state,{...event})
+  const row: TraceEvent = {
+    id, revision, model, session, rules, at:i, ms:0, host:"codex", kind:event.kind, event,
+    prefix:structuredClone(state.events), incremental:true, title:"", matched:[], sent:[], rulesTouched:[],
+    blocked:false, learning:false, guidance:0, requests:0, questions:0, tokens:0, unmetered:0, cost:null, steps:[]
+  }
+  const result = await withTrace((kind,fields) => {
+    if (kind === "fields") Object.assign(row,fields)
+  }, () => assess({ host:"codex",session,event }, {session,id,revision,state,prior:[]},
+    rules, async (input,questions) => {
+      const scores = questions.map(({instructions:q}) => /^(Match \[draft\]|Compliance)/.test(q) ? .99 : .01)
+      const batch = { state:input, questions, scores, at:i }
+      row.steps.push({ ...batch, kind:"assessment" }, { ...batch, kind:"model", status:"ok", source:"session",
+        providers:[{ cached:[], duplicates:[], requests:[{ tokens:100, attempts:[{}] }] }] })
+      return scores
+    }, model,cache))
+  row.decisions = result.decisions
+  row.sessionReply = result.reply
+  row.sent = result.observations.filter(o=>o.disclosed).map(o=>o.rule)
+  records.push(row)
+}
+
+const { linked, avoided, tokens } = cacheReport(records)
+assert.deepEqual([linked,avoided,tokens],[2,1,100])
+assert.equal(cacheReport(records.slice(0,-1)).avoided,0)
+const rebuild = structuredClone(records)
+rebuild[0]!.steps.unshift(...structuredClone(records[0]!.steps))
+assert.equal(cacheReport(rebuild).avoided,1)
+const paired = await replayTrace(records,{mode:"offline",traversal:"both"})
+assert("pairs" in paired)
+assert.deepEqual(paired.pairs,events.map(()=>"same"))
+assert(paired.events.every(e=>e.changed===false))
+assert.equal(paired.full.questions - paired.questions,2)
+assert.deepEqual(paired.events.at(-1)?.candidate?.sent,["draft"])
+
+// Scores cannot be reconstructed if a single member was freshly evaluated
+// without a recorded response, or if the last intact batch is untraceable.
+for (const alter of [
+  (rows:TraceEvent[]) => { rows.at(-1)!.revision!++ },
+  (rows:TraceEvent[]) => { rows[2]!.model = "different" },
+  (rows:TraceEvent[]) => { rows.at(-1)!.graph![0]!.score = .8 },
+  (rows:TraceEvent[]) => { rows.at(-1)!.graph![0]!.promptBatch = "different" },
+  (rows:TraceEvent[]) => { rows.at(-1)!.graph![0]!.source = "asked" }
+]) {
+  const variant = structuredClone(records)
+  alter(variant)
+  assert.equal(cacheReport(variant).avoided,0)
+  const full = await replayTrace(variant,{mode:"offline",traversal:"full"})
+  assert(full.events.at(-1)!.missing >= 2)
+}
+console.log("Prompt batch attribution and replay passed through request, result and Stop")

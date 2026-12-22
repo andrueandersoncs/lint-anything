@@ -48,21 +48,22 @@ function observesSignals(g?: Guard): boolean {
 export function usesSignals(rule: Rule) {
   return observesSignals(rule.when) || observesSignals(rule.enforce)
 }
-// Sessions have their own bounded checkout-private row. Persist one generation
-// of complete match batches only. Bump the format for a change to the request
+// Sessions have their own bounded checkout-private row. Persist only the
+// last contextual prompt and last event batches. Bump the format for a change to the request
 // encoding, packing, or interpretation of a score within the same release.
-const format = version + "/session-batches-3"
+const format = version + "/session-batches-4"
 const limit = 4096
 function snapshot(delivery: Delivery, key: string) {
   const { state, previous } = delivery
   // A cascade may have returned its first answer after an unanswered
   // escalation. It cannot attest to complete batches on both endpoints.
   if (!state.prompt || key.includes("+") || evidenceGaps(state.events).broken) return
-  const entries = previous?.format === format && previous.scores && typeof previous.scores === "object"
+  const model = hash(key)
+  const entries = previous?.format === format && previous.model === model && previous.scores && typeof previous.scores === "object"
     ? Object.entries(previous.scores) : []
   const valid = entries.length <= limit && entries.every(([id, score]) =>
-    /^[a-f0-9]{16}:\d{1,4}$/.test(id) && Number.isFinite(score) && score >= 0 && score <= 1)
-  return { model: hash(key), matches: new Map(valid ? entries : []) }
+    /^(?:p:)?[a-f0-9]{16}:\d{1,4}$/.test(id) && Number.isFinite(score) && score >= 0 && score <= 1)
+  return { model, matches: new Map(valid ? entries : []) }
 }
 
 // Use the first available context channel after an Antigravity tool event.
@@ -223,7 +224,7 @@ async function handle(hook: Hook, actions?: PromptActions, load?: ProjectLoader)
       const result = await assess(hook, { ...current, recovered }, graph, compatible, model, cache, undefined,
         project && (async leaves => { recordItems = await project.select(leaves).catch(failed) }))
       if (cache && cache.matches.size && cache.matches.size <= limit)
-        current.state.matches = { format, scores: Object.fromEntries(cache.matches) }
+        current.state.matches = { format, model, scores: Object.fromEntries(cache.matches) }
       return result
     }, project ? 116_000 : 5000, undefined, deadline).catch(() => project ? failed() : unavailable("assessment")) : undefined,
     offers, resumeTask

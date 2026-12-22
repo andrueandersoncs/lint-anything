@@ -37,8 +37,7 @@ const ask:Ask = async (state, questions) => questions.map(({instructions:q}) => 
   assert.equal(evidence.length,1)
   const text:string = evidence[0].text ?? ""
   assert(!state.includes("PRIVATE_MARKER"))
-  if (["implement","edit","scope","pending"].includes(id))
-    assert(!q.includes("parent path") && !q.includes("Guidance under consideration"))
+  assert(!q.includes("parent path") && !q.includes("Guidance under consideration"))
   assert.notEqual(id,"pending")
   if (["implement","edit"].includes(id)) {
     assert(!state.includes("version one"))
@@ -136,6 +135,42 @@ await matches(single,[start],ask,{incremental:cache})
 const reused = new Map<string,Match>()
 await matches(single,[start],async()=>assert.fail("Expected a hit"),{incremental:cache, graph:reused})
 assert.equal(reused.get("viewer")!.source,"reused")
+// A prompt match depends on the exact local request. A different instruction
+// can use the same score, but must deliver its own text. A closed gate must
+// suppress even a warm affirmative, and partial peer batches must be rebuilt.
+const local = [node("viewer","A viewer is requested.","prompt"),
+  node("draft","A draft is needed.","prompt",["viewer"],"Draft the guide.")]
+const localCache = {model:"fixture",matches:new Map<string,number>()}
+const inspect = async (rules:Rule[], expected:string[], want:string) => {
+  const asked:string[]=[]
+  const model:Ask = async (input,qs) => qs.map(q=>{
+    const id=q.instructions.split("[")[1]!.split("]")[0]!
+    const rule=rules.find(r=>r.id===id)!
+    assert.equal(q.instructions,`Match [${id}] Does this condition apply now? ${rule.match}`)
+    assert.deepEqual(JSON.parse(input.split("\n")[1]!),[start])
+    asked.push(id)
+    return rule.match==="Closed." || id==="extra" ? .01 : .99
+  })
+  const state=empty()
+  advance(state,start)
+  const row=await assess({host:"codex",session,event:start},
+    {session,state,revision:1,id:"local",prior:[]},rules,model,localCache.model,localCache)
+  assert.deepEqual(asked,expected)
+  assert.equal(row.reply.guidance?.endsWith(want) ?? false,!!want)
+}
+await inspect(local,["viewer","draft"],"Draft the guide.")
+await inspect([local[0]!,{...local[1]!,body:"Revise the draft."}],[],"Revise the draft.")
+// The provider sees the ID. Rename only the child to isolate that cache miss.
+await inspect([local[0]!,{...local[1]!,id:"outline"}],["outline"],"Draft the guide.")
+await inspect(local,["draft"],"Draft the guide.")
+await inspect([{...local[0]!,match:"Closed."},local[1]!],["viewer"],"")
+const withPeer=[...local,node("extra","Another condition.","prompt",["viewer"])]
+await inspect(withPeer,["viewer","draft","extra"],"Draft the guide.")
+localCache.matches.delete([...localCache.matches.keys()].find(k=>k.endsWith(":1"))!)
+await inspect(withPeer,["draft","extra"],"Draft the guide.")
+await inspect(local,["draft"],"Draft the guide.")
+localCache.model="another"
+await inspect(local,["viewer","draft"],"Draft the guide.")
 const changed = empty()
 for (const [i,e] of open.entries()) await run(changed,review,e,i)
 const without = review.map(r=>r.id==="approve" ? {...r,match:"Disabled"} : r)

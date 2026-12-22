@@ -15,14 +15,16 @@ import type { Event } from "../../session/types.ts"
 import { prompt, review, stop } from "./contextual-fixture.ts"
 
 const live = Bun.argv.includes("--live")
-// Old request digests predate the separate batch for prompt-only cases.
-// Reproduce all three archived studies against their exact source.
-const archive = Bun.argv.find(x=>["--initial","--revised","--original"].includes(x))
+// Archived questions must be replayed against the source that issued them.
+const archive = Bun.argv.find(x=>["--initial","--revised","--original","--migration"].includes(x))
 if (archive) {
   assert(!live)
   const snapshot=await mkdtemp(join(tmpdir(),"context-study-"))
   try {
-    await Bun.$`git archive 4b24c0509614e4eb0b65f3270117c579f650db44 session timeline src package.json evals/session/contextual-live.ts evals/session/contextual-fixture.ts evals/session/contextual-initial.json evals/session/contextual-revised.json evals/session/contextual-scores.json | tar -xf - -C ${snapshot}`
+    const revision = archive==="--migration" ? "c340dbb" : "4b24c0509614e4eb0b65f3270117c579f650db44"
+    const files = archive==="--migration" ? ["evals/session/contextual-current.json"] :
+      ["evals/session/contextual-initial.json","evals/session/contextual-revised.json","evals/session/contextual-scores.json"]
+    await Bun.$`git archive ${revision} session timeline src package.json evals/session/contextual-live.ts evals/session/contextual-fixture.ts ${files} | tar -xf - -C ${snapshot}`
     await symlink(resolve("node_modules"),join(snapshot,"node_modules"))
     await Bun.$`bun --no-env-file evals/session/contextual-live.ts ${archive}`.cwd(snapshot)
   } finally { await rm(snapshot,{recursive:true,force:true}) }
@@ -62,7 +64,7 @@ cases.push(
   [[start,["draft"]],[stop("The draft is now available."),[]],[yes,[]]],
   [[start,["draft"]],[approve,[]],[prompt("How does it work?"),[]],[yes,["implement"]]]
 )
-const file = Bun.file(import.meta.dir+"/contextual-current.json")
+const file = Bun.file(import.meta.dir+"/contextual-local.json")
 const signature = hash(JSON.stringify([cases,review]))
 const ledger:Ledger = live ? {model:"gemini-decision-2",cases:signature,run:[]} : await file.json()
 assert.equal(ledger.cases,signature)

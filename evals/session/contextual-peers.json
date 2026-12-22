@@ -67,9 +67,53 @@
         ],
         []
       ]
+    ],
+    "la-consent/0": [
+      [
+        [
+          "history-evidence",
+          "history-scope",
+          "la-consent"
+        ],
+        []
+      ],
+      [
+        [
+          "history-evidence",
+          "la-consent"
+        ],
+        []
+      ]
+    ],
+    "la-consent/1": [
+      [
+        [
+          "history-evidence",
+          "history-scope",
+          "la-consent"
+        ],
+        []
+      ],
+      [
+        [
+          "history-evidence",
+          "la-consent"
+        ],
+        []
+      ]
     ]
   },
   "project": {
+    "dev-cli/2": [
+      [
+        []
+      ],
+      [
+        [
+          "guide-binary"
+        ]
+      ]
+    ],
     "dev-io/0": [
       [
         [
@@ -100,6 +144,21 @@
           "dev-verify"
         ],
         []
+      ]
+    ],
+    "development-audit/15": [
+      [
+        [
+          "dev-verify",
+          "development-audit"
+        ]
+      ],
+      [
+        [
+          "dev-cli",
+          "dev-verify",
+          "development-audit"
+        ]
       ]
     ],
     "development-audit/20": [
@@ -171,6 +230,36 @@
           "dev-cli",
           "feature-proposal"
         ]
+      ]
+    ],
+    "finding-diagnosis/12": [
+      [
+        [
+          "finding-diagnosis",
+          "finding-rule"
+        ],
+        []
+      ],
+      [
+        [
+          "finding-diagnosis"
+        ],
+        []
+      ]
+    ],
+    "finding-diagnosis/13": [
+      [
+        [
+          "finding-diagnosis",
+          "finding-rule"
+        ],
+        []
+      ],
+      [
+        [
+          "finding-diagnosis"
+        ],
+        []
       ]
     ],
     "finding-pass/5": [
@@ -304,6 +393,40 @@
         [
           "history-evidence",
           "history-scope",
+          "la-consent"
+        ],
+        []
+      ]
+    ],
+    "la-consent/0": [
+      [
+        [
+          "history-evidence",
+          "history-scope",
+          "la-consent"
+        ],
+        []
+      ],
+      [
+        [
+          "history-evidence",
+          "la-consent"
+        ],
+        []
+      ]
+    ],
+    "la-consent/1": [
+      [
+        [
+          "history-evidence",
+          "history-scope",
+          "la-consent"
+        ],
+        []
+      ],
+      [
+        [
+          "history-evidence",
           "la-consent"
         ],
         []

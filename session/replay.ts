@@ -67,7 +67,10 @@ async function observe(ledger: Ledger, rules: Rule[], ask: Ask,
   if (copy && reuse) {
     const matches = new Map(parent ? reuse.snapshots.get(parent) : undefined)
     const missing = matches.size > 1 ? structuredClone(copy) : undefined
-    const partial = new Map([...matches].filter((_,i)=>i%2===0))
+    // Only evict entries that this observation can rebuild. A tool call
+    // carries the prior contextual prompt batch through without scoring it.
+    const prompt = state.events.at(-1)?.kind === "prompt"
+    const partial = new Map([...matches].filter(([id],i)=>i%2===0 || !prompt && id.startsWith("p:")))
     const unused = new Map(answers)
     const replay:Ask = async(input,questions) => {
       const batch = JSON.stringify([input,questions])

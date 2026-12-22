@@ -17,6 +17,7 @@ import {
 import type { ModelTrace } from "../src/model-trace.ts"
 import { defaultThreshold, reviewFloor, verdictOf, type Finding } from "../src/lint.ts"
 import { withTrace } from "../src/trace-scope.ts"
+import { matchBatches, type MatchBatch } from "./trace-cache.ts"
 import type { TraceEvent } from "./trace-types.ts"
 import { projectBatch, proposedGraph } from "./trace-experiment.js"
 export { compareLibrary } from "./trace-library.ts"
@@ -281,27 +282,30 @@ interface Comparison {
 // A score is valid only for the same model, evidence, question, criteria and
 // ordered peers. In particular, replay cannot invent an answer to an edited
 // match condition, or copy the answer from a later event.
-type Answers = Map<string, { scores: (number | null)[]; ids?: string[] }>
+type Answers = Map<string, { scores: (number | null)[]; match?: MatchBatch }>
 const key = (model: string, state: string, questions: readonly Question[]) =>
   JSON.stringify([model, state, questions.map(q => [q.instructions, q.criteria.true, q.criteria.false])])
 
 function answers(record: TraceEvent, model: string, previous: Answers) {
-  const batches: Answers = new Map()
+  const batches = matchBatches(record, "assessment")
+  const current: Answers = new Map(), pending: Answers = new Map()
   // Full traversal of an incremental trace may need the last intact batch,
-  // but only where the hook itself reused every member. Never let an earlier
-  // score survive an intervening gap, pruning or a changed batch.
-  const reused = new Set(record.graph?.filter(node => node.source === "reused").map(node => node.id))
-  for (const [k, batch] of previous)
-    if (batch.ids?.every(id => reused.has(id))) batches.set(k, batch)
+  // but only where the hook itself reused every member. Pending prompt
+  // answers stay invisible to the current event, even on a full traversal.
+  for (const [k, batch] of previous) {
+    if (!batch.match) continue
+    const status = batches.carry(batch.match)
+    if (status === "reused") current.set(k, batch)
+    if (status === "pending") pending.set(k, batch)
+  }
   for (const step of record.steps) {
     if (step.kind !== "assessment" || typeof step.state !== "string" ||
         !Array.isArray(step.questions) || !Array.isArray(step.scores) ||
         step.scores.length !== step.questions.length ||
         step.scores.some(p => p !== null && !(typeof p === "number" && p >= 0 && p <= 1))) continue
-    const ids = step.questions.map(q => q.instructions.match(/^Match \[([^\]]+)\]/)?.[1])
-    batches.set(key(model, step.state, step.questions), { scores: step.scores, ids: ids.every(Boolean) ? ids : undefined })
+    current.set(key(model, step.state, step.questions), { scores: step.scores, match: batches.asked(step) })
   }
-  return batches
+  return { current, next: pending.size ? new Map([...current, ...pending]) : current }
 }
 
 const elapsed = (start: number) => Math.round((performance.now() - start) * 100) / 100
@@ -313,6 +317,7 @@ async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, 
   const events: Comparison[] = []
   let state = blank()
   let previous: Answers = new Map()
+  let last: { model: string; revision?: number } | undefined
   let scores = new Map<string,number>()
   const reviews = new Map<string, number[]>()
   const observations = new WeakMap<Event, readonly string[]>()
@@ -465,7 +470,12 @@ async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, 
     }
 
     const model = online?.model ?? record.model ?? "recorded"
-    const current: Answers = online ? new Map() : answers(record, model, previous)
+    if (last && (last.model !== model || last.revision != null && record.revision !== last.revision + 1)) {
+      previous.clear()
+      scores.clear()
+    }
+    last = { model, revision: record.revision }
+    const offline = online ? undefined : answers(record, model, previous)
     const ask: Score = async (input, qs, project) => {
       const start = performance.now()
       questions += qs.length
@@ -493,7 +503,7 @@ async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, 
         }
       } else if (!online) {
         const item = project && projectBatch(record, project)
-        const saved = !project ? current.get(fingerprint) :
+        const saved = !project ? offline?.current.get(fingerprint) :
           item && fingerprint === key(model, item.state, item.questions) ? item : undefined
         if (saved) {
           batch.status = "recorded"
@@ -555,7 +565,7 @@ async function compare(records: TraceEvent[], plan: ReturnType<typeof prepare>, 
       "No usable recorded answers for one or more batches. Fresh scoring requires confirmation.")
     finish(candidate)
     scores = cache && cache.matches.size <= 4096 ? cache.matches : new Map()
-    previous = current
+    if (offline) previous = offline.next
   }
   return { events, questions, thresholds: plan.thresholds, traversal: plan.incremental ? "incremental" : "full",
     missing: events.reduce((n, row) => n + row.missing, 0) }

@@ -32,7 +32,7 @@ export interface State {
   active: Opportunity[]
   pendingGraph?: string
   startSignals?: string[]
-  matches?: { format: string; scores: Record<string, number> }
+  matches?: { format: string; model?: string; scores: Record<string, number> }
   canceled?: boolean
   stopped?: boolean
   continued?: boolean

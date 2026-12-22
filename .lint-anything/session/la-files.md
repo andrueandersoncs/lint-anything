@@ -1,6 +1,6 @@
 ---
 # Source d3040d6 skills/lint-anything/SKILL.md 44-52
-match: "The user explicitly requests a lint-anything rule that checks project files or code. Include creating, optimizing, activating or repairing a file rule. Exclude migrating written instructions to session rules. Exclude session-only rules, explaining a finding and just replaying examples."
+match: "The rule checks project files or code. Include creating, optimizing, activating or repairing a file rule. Exclude consolidation alone, session rules, explaining a finding and just replaying examples."
 parents: ["la-author"]
 context: {on: prompt}
 checkEvidence: ["stop"]

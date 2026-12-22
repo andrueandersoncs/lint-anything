@@ -50,7 +50,7 @@ try {
     ["codex-annotations"],
     ["cli"],
     ["trace-intents"],
-    ["trace-replay"],
+    ["trace-replay"], ["trace-prompt-cache"],
     ["trace-experiments"],
     ["contextual"], ["contextual-live"], ["contextual-project"], ["contextual-project","offline","consumer"],
     ["contextual-live","--initial"], ["contextual-live","--revised"], ["contextual-live","--original"]

@@ -1,6 +1,6 @@
 ---
 parents: [history-learning]
-match: The agent is to infer a standing practice from past sessions.
+match: The task includes learning a reusable practice or drafting a standing rule.
 context: {on: prompt}
 enforce: {event: stop}
 criteria:

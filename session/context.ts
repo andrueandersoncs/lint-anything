@@ -23,7 +23,7 @@ export type Context = { live?: boolean; model: string; previous?: Checkpoint; ne
 export function checkpointKey(model: string, versions: Map<string,string>, threshold: number | undefined, events: Event[]) {
   // Project selectors attach at Stop only. They cannot establish session
   // context, and their appearance must not restart the fold every turn.
-  return hash(JSON.stringify(["context-2", model, [...versions].filter(([id])=>!id.startsWith("@")), threshold, events]))
+  return hash(JSON.stringify(["context-3", model, [...versions].filter(([id])=>!id.startsWith("@")), threshold, events]))
 }
 
 export function localQuestion(rule: Rule): Question {

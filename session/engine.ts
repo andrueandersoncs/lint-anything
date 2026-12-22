@@ -16,6 +16,7 @@ const stateOf = (events: Event[]) =>
 
 export interface Match {
   id: string
+  promptBatch?: string // exact ordered local questions and evidence, for trace attribution
   score?: number
   applicable?: boolean
   source: "asked" | "reused" | "pruned" | "inherited" | "unavailable"
@@ -54,12 +55,14 @@ export interface Options {
   blocked?: Set<string>
 }
 
-function matchQuestion(rule: Rule, ancestors: Rule[]): Question {
-  const scope = ancestors.map(({ id, match, parents, when }) => ({ id, match, parents, satisfiedEntry: when }))
+function matchQuestion(rule: Rule, ancestors?: Set<Rule>): Question {
+  // Only legacy evidence windows ask the model to resolve uncertain paths.
+  // Frame.gate has already established the path of a contextual match.
+  const scope = ancestors ? [...ancestors].map(({ id, match, parents, when }) => ({ id, match, parents, satisfiedEntry: when })) : []
   return {
     instructions: `Match [${rule.id}] Does this condition apply now? ${rule.match}` +
       (scope.length ? ` Within at least one complete parent path from ${JSON.stringify(rule.parents)} through ${JSON.stringify(scope)}.` : "") +
-      (rule.body ? " Guidance under consideration: " + rule.body : ""),
+      (ancestors && rule.body ? " Guidance under consideration: " + rule.body : ""),
     criteria: {
       true: "Observable circumstances make this relevant now, without contradicting the human's current instructions.",
       false: "Unrelated, hypothetical, only quoted, superseded, explicitly waived, conflicting with the human, or based only on private intent."
@@ -67,8 +70,8 @@ function matchQuestion(rule: Rule, ancestors: Rule[]): Question {
   }
 }
 
-// A child is asked about complete paths, so it needs the evidence used by
-// every ancestor in its question. An unspecified dependency means all events.
+// Legacy windows include every ancestor's evidence. An unspecified
+// dependency means all events.
 const kinds: Kind[] = ["prompt", "request", "result", "stop"]
 function projection(rule: Rule, ancestors: Set<Rule>) {
   const needed = new Set<Kind>(["prompt"])
@@ -132,6 +135,11 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
   const unavailable = new Set<string>()
   const trimmed = new Set<string>()
   const next = new Map<string, number>()
+  // Keep just the last prompt's contextual scores across tool and Stop
+  // events. No obligation, branch eligibility or verdict comes from here.
+  if (incremental && events.at(-1)!.kind !== "prompt") {
+    for (const [key,score] of incremental.matches) if (key.startsWith("p:")) next.set(key,score)
+  }
   const states = new Map<string, string>()
   const routing = options.routing
   // A rejected path cannot hide a second path. Uncertain ancestors never prune.
@@ -140,7 +148,6 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
       frame?.ready(rule.id,matched) !== false && routing?.dependencies.get(rule.id)?.every(p => matched.has(p)) !== false)
     if (!level.length) throw Error("Cyclic or unresolved rule dependencies")
     const batches = new Map<string, Rule[]>()
-    const direct = new Set<string>()
     // Reuse the same expression evaluator for branch entry and later enforcement.
     // Only evaluate guards on reachable paths, with the complete ordered turn.
     const gates = new Map(level.flatMap(r => {
@@ -223,11 +230,10 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
       // Keep the project's current turn separate from cross-turn instructions.
       // A greeting must not inherit the last task's completed edit.
       const currentTurn = rule.matchWindow === "turn" || rule.id === projectRoot || rule.project && !parents.length
-      // A decision confined to the prompt can reuse the existing question
-      // format. Never expand an earlier-turn path into the new request.
+      // Keep the prompt criteria for self-contained requests. A brief
+      // answer to an earlier question uses the event criteria instead.
       const immediate = rule.context?.on === "prompt" && !rule.context.keep &&
         [...ancestors].every(a=>a.context?.on==="prompt" && !a.context.keep)
-      if (immediate) direct.add(rule.id)
       const key = immediate ? "case:direct" : rule.context ? "case:" + rule.context.on : routing ? routing.input(rule.id) : rule.id === projectRoot ? "project:" + evidence :
         rule.matchWindow ? "local:" + evidence : currentTurn ? "turn:" + evidence : rule.project ? "selector:" + evidence : evidence
       if (!states.has(key)) {
@@ -242,16 +248,19 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
       const state = states.get(key)!
       // A provider can answer the same question differently when its peers
       // change. Reuse only a complete ordered batch, including uncertainty.
-      // The version includes ordered transitive parent versions. Hits avoid
-      // constructing even the provider questions for unaffected branches.
-      const group = incremental && !key.endsWith("*") && !routing ? hash(JSON.stringify([
+      // An established path selects the prompt questions. Its words, the
+      // guidance and the verdict criteria are not inputs to these scores.
+      const question = (rule: Rule) => rule.context ? key === "case:direct" ? matchQuestion(rule) : localQuestion(rule)
+        : routing ? routing.question(rule.id) : matchQuestion(rule, scopes.get(rule.id))
+      const prompt = incremental && !routing && batch[0]!.context?.on === "prompt" ? batch.map(question) : undefined
+      const promptBatch = prompt && hash(JSON.stringify([incremental!.model, state, prompt]))
+      const group = promptBatch ? "p:" + promptBatch : incremental && !key.endsWith("*") && !routing ? hash(JSON.stringify([
         incremental.model, state, batch.map(rule => trimmed.has(rule.id)
           ? [rule.id, versions.get(rule.id), rule.parents, [...scopes.get(rule.id)!].map(a => [a.id, a.parents])]
           : [rule.id, versions.get(rule.id)])
       ])) : undefined
       const saved = group && incremental ? batch.map((_, i) => incremental.matches.get(group + ":" + i)) : undefined
-      const scores = saved?.every(p => p !== undefined) ? saved :
-        await ask(state, batch.map(rule => rule.context && !direct.has(rule.id) ? localQuestion(rule) : routing ? routing.question(rule.id) : matchQuestion(rule, [...scopes.get(rule.id)!])))
+      const scores = saved?.every(p => p !== undefined) ? saved : await ask(state, prompt ?? batch.map(question))
       // Never fill holes in one response with scores from another attempt.
       if (group && scores.length === batch.length && scores.every(p => p !== undefined && p >= 0 && p <= 1)) {
         scores.forEach((score, i) => next.set(group + ":" + i, score!))
@@ -263,6 +272,7 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
         matched.set(rule.id, yes(score, threshold) ? true : no(score, threshold) ? false : undefined)
         options.graph?.set(rule.id, {
           id: rule.id, score, source: scores === saved ? "reused" : "asked", condition: conditions.get(rule.id),
+          ...(promptBatch && {promptBatch}),
           reason: score === undefined ? "No answer" : no(score, threshold) ? "Excluded by score" :
             !yes(score, threshold) ? "Uncertain match" : !rule.criteria ? "Routing condition met" : undefined
         })
@@ -270,8 +280,7 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
     }))
     frame?.observe(level,matched,options.graph)
   }
-  // Replace the previous generation. Never accumulate pruned, superseded
-  // or incomplete batches across the lifetime of a session.
+  // Replace each generation at its next observation.
   if (options.incremental) {
     options.incremental.matches.clear()
     for (const [key, value] of next) options.incremental.matches.set(key, value)

@@ -1,5 +1,5 @@
 ---
-match: "The user asks for the path of the Markdown file defining a printed lint-anything rule. Exclude requests to edit or rename a file."
+match: "Locate the Markdown file for a specific rule in a lint-anything finding. Require a request for its file path. Exclude other tools, diagnosis alone and file changes."
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

@@ -18,6 +18,10 @@ const server = Bun.serve({
   async fetch(req) {
     assert.equal(req.headers.get("authorization"),authorization)
     const {questions} = await req.json() as { questions: Record<string,{instructions:string}> }
+    for (const {instructions} of Object.values(questions)) {
+      if (instructions.startsWith("Match [dev-verify]"))
+        assert.doesNotMatch(instructions,/parent path|Guidance under consideration/)
+    }
     return Response.json({answers:Object.fromEntries(Object.entries(questions).map(([id,q])=>[
       id,{noul:/^(Match \[dev-(change|verify)\]|Compatible|Compliance)/.test(q.instructions) ? .99 : .01}
     ]))})

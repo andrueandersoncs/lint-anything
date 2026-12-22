@@ -7,6 +7,31 @@ export type Ask = {
   onOversize?: () => void
 }
 
+// One review, one provider. Share only identical evidence and ordered
+// questions between the baseline and proposed graph. Never persist answers
+// across reviews or reuse partial scores, including failed requests.
+export function reviewEvidence(provider: Ask, reuse = true): Ask {
+  const cache = new Map<string, ReturnType<Ask>>()
+  const checked: Ask = async (state, questions) => {
+    const key = reuse ? JSON.stringify([state,questions]) : undefined
+    const saved = key && cache.get(key)
+    if (saved) return saved
+    const pending = provider(state, questions).then(scores => {
+      if (scores.length !== questions.length || scores.some(x => x === undefined || !Number.isFinite(x) || x < 0 || x > 1))
+        throw Error("Unavailable review evidence")
+      return scores
+    })
+    if (key) cache.set(key,pending)
+    try { return await pending }
+    catch (error) {
+      if (key) cache.delete(key)
+      throw error
+    }
+  }
+  checked.model = provider.model
+  return checked
+}
+
 // Check the complete provider request, including escaping and question text.
 // Splitting questions alone cannot help if the shared evidence is too large.
 export function fits(ask: Ask, state: string, questions: readonly Question[]) {

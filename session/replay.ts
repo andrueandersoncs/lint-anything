@@ -194,8 +194,24 @@ export async function replay(rules: Rule[], suites: Suites, ask: Ask, report: st
 export async function reviewDraft(before: Rule[], after: Rule[], suites: Suites, id: string, ask: Ask, report: string[], label: string) {
   const peers = before.some(r => r.criteria && r.id !== id)
   const baseline: Ledger = new Map()
-  if (peers) for (const cases of suites.values()) for (const trace of cases) {
-    for (const prefix of prefixes(trace)) await observe(baseline, before, ask, prefix)
+  if (peers) {
+    // Histories with a common prefix share state. Keep them together and
+    // traverse independent prompts concurrently. Replay the draft in its
+    // original order, including every peer and the cold/warm checks.
+    const groups = new Map<string,Trace[]>()
+    for (const cases of suites.values()) for (const trace of cases) {
+      const key = JSON.stringify(trace.events[0])
+      if (!groups.has(key)) groups.set(key, [])
+      groups.get(key)!.push(trace)
+    }
+    const queue = groups.values()
+    async function worker() {
+      for (let entry = queue.next(); !entry.done; entry = queue.next()) {
+        for (const trace of entry.value) for (const prefix of prefixes(trace))
+          await observe(baseline, before, ask, prefix)
+      }
+    }
+    await Promise.all(Array.from({length:Math.min(4, groups.size)}, worker))
   }
   return replay(after, suites, ask, report, label, peers ? { before: baseline, revising: id } : undefined)
 }

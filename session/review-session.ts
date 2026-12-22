@@ -6,7 +6,7 @@ import { Confirm, Refine, reviewLearning } from "./refinements.ts"
 import { Schema } from "effect"
 import { checkFeedbackScope } from "../learning/maintenance.ts"
 import { loadProjectRules } from "../learning/project-rules.ts"
-import { hasSavedMatches, replayMatches, reviewEvidence, savedMatches } from "../learning/project-review.ts"
+import { hasSavedMatches, replayMatches, savedMatches } from "../learning/project-review.ts"
 import { claim, peek, withCache } from "../timeline/private-cache.ts"
 import { sessionLearned } from "../timeline/sessions.ts"
 import { capture, eventFields, trace } from "../timeline/trace.ts"
@@ -19,7 +19,7 @@ import {
   ruleFile, safe, serializeProposal, Session, Suite, Summary, today, verifyTraces, withObjections,
   type Proposal, type Trace
 } from "./learning-store.ts"
-import { withModel } from "./model.ts"
+import { reviewEvidence, withModel } from "./model.ts"
 import { screened } from "./privacy.ts"
 import { optimize, replay, reviewDraft, timely, verifyFresh, type Suites } from "./replay.ts"
 import { Context, Consolidate, equivalent, organize, Refactor, Restructure, revise, type Change } from "./restructure.ts"
@@ -29,14 +29,14 @@ const Record = Schema.Struct({
   action: Schema.Literal("record"), id: Id, session: Session, source: Schema.String,
   principle: Summary, scope: Summary, examples: Suite, observation: Schema.optional(Summary)
 })
+const Path = Schema.optional(Schema.NonEmptyArray(Schema.Struct({
+  match: Schema.Union([Summary, Schema.Literal("")]), context: Context, when: Schema.optional(Schema.declare(isGuard))
+})))
 const Review = Schema.Struct({
-  action: Schema.Literals(["review", "replay"]), id: Id,
-  path: Schema.optional(Schema.NonEmptyArray(Schema.Struct({
-    match: Summary, context: Context, when: Schema.optional(Schema.declare(isGuard))
-  })))
+  action: Schema.Literals(["review", "replay"]), id: Id, path: Path
 })
 const Optimize = Schema.Struct({
-  action: Schema.Literal("optimize"), id: Id,
+  action: Schema.Literal("optimize"), id: Id, path: Path,
   matches: Schema.Array(Schema.NonEmptyString).check(Schema.isMaxLength(3)),
   guards: Schema.optional(Schema.Array(Schema.NullOr(Schema.declare(isGuard))).check(Schema.isMaxLength(3))),
   criteria: Schema.Array(Schema.Struct({ true: Schema.NonEmptyString, false: Schema.NonEmptyString }))
@@ -253,6 +253,7 @@ async function assess(request: Verification, report: string[], history: string) 
   const structural = action === "refactor" || action === "restructure" || action === "consolidate"
   const { updates, remove, aliases } = structural ? organize(before, request)
     : { updates: [parseRule(id, await snapshot(draft + "/rule.md") ?? "")], remove: [], aliases: new Map<string, string>() }
+  const draftParents = updates[0]?.parents
   if ("path" in request && request.path) {
     const leaf = updates[0]!
     if (original || !leaf.context) throw Error("Extend a path only for a new contextual instruction")
@@ -328,13 +329,14 @@ async function assess(request: Verification, report: string[], history: string) 
   }
   const reviews = new PendingReviews()
   await withModel(async (provider, key) => {
-    const evidence = reviewEvidence(provider)
-    evidence.model = provider.model
+    const evidence = reviewEvidence(provider, !key.includes("+"))
     const ask = key.includes("+") ? evidence : withCompatibility(evidence, hash(key), reviews)
     if (action === "optimize") {
       const selected = await optimize(before, after, updates[0]!, suites, ask, report, request)
       changes.clear()
-      changes.set(draft + "/rule.md", serialize(selected))
+      // The intermediate routers exist only in this review. Leave the
+      // draft anchored to the live graph so the same path can be replayed.
+      changes.set(draft + "/rule.md", serialize({ ...selected, parents: draftParents }))
       return
     }
     const paths = structural && action !== "refactor" ? [...new Set([...affected, ...dependencies])] : dependencies

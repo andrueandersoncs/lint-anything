@@ -72,7 +72,17 @@ async function run(plan:typeof base, saved?:Run) {
   const record:Run = saved ?? {archive:archiveId,signature,started:new Date().toISOString(),batches:[],observations:[]}
   if (record.signature!==signature) throw Error("Changed study input")
   const observations:object[] = []
-  const pending = [...record.batches]
+  // The archived reviewer asked repeated identical questions within
+  // a single review. The current reviewer shares those exact responses.
+  // Keep independent phases separate and reject conflicting recordings.
+  const pending:Batch[] = []
+  for (const batch of record.batches) {
+    const prior = (batch.stage === "development" || batch.stage === "verification") &&
+      pending.find(b=>b.stage===batch.stage && b.digest===batch.digest)
+    if (!prior) pending.push(batch)
+    else if (!Bun.deepEquals(prior,batch)) throw Error("Conflicting recorded review decisions")
+  }
+  const reused = record.batches.length-pending.length
   let stage = "start", failure = ""
   const ask:Ask = async (state,questions) => {
     const phase = stage
@@ -259,7 +269,7 @@ async function run(plan:typeof base, saved?:Run) {
     await Bun.write(file,JSON.stringify(data,null,2)+"\n")
   }
   console.log({ledger:plan===base?"rejected":"turn-scoped",archiveChanged:record.archive!==archiveId,
-    sameObservations:Bun.deepEquals(observations,baseline.observations),stage,rejected,batches:record.batches.length,
+    sameObservations:Bun.deepEquals(observations,baseline.observations),stage,rejected,batches:record.batches.length,reused,
     questions:record.batches.reduce((n,b)=>n+b.scores.length,0),
     requests:record.batches.reduce((n,b)=>n+b.requests,0),tokens:record.batches.reduce((n,b)=>n+b.tokens,0)})
 }

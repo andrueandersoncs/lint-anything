@@ -51,16 +51,6 @@ export function matchExamples(...sources: (string | undefined)[]) {
   return cases
 }
 
-export function reviewEvidence(ask: Ask): Ask {
-  const checked: Ask = async (state, questions) => {
-    const answers = await ask(state, questions)
-    if (answers.length !== questions.length || answers.includes(undefined)) throw new Error("Unavailable review evidence")
-    return answers
-  }
-  checked.model = ask.model
-  return checked
-}
-
 // A new sibling can change compatibility or a whole batch of questions,
 // even when the parent of a particular selector is unchanged.
 export async function savedMatches(graph: Rule[], snapshot: (file: string) => Promise<string | undefined>, draft?: string) {

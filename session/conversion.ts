@@ -5,7 +5,7 @@ import { Schema } from "effect"
 import { route } from "./detector.ts"
 import { book, discover, resolveSource, type Instruction, type Source } from "./instructions.ts"
 import { Id, proposalFile, examplesFile, fingerprint, read, replace, Suite, verifyTraces, type Trace } from "./learning-store.ts"
-import { type Ask } from "./model.ts"
+import { reviewEvidence, type Ask } from "./model.ts"
 import { optimize, quietReport, reviewDraft, timely, verifyFresh, type Suites } from "./replay.ts"
 import { conditionPath, hash, loadRules, parseRule, serialize, validate } from "./rules.ts"
 import type { Rule } from "./types.ts"
@@ -113,20 +113,6 @@ async function peers(before: Rule[]) {
   return suites
 }
 
-function memoize(provider: Ask): Ask {
-  const cache = new Map<string, (number|undefined)[]>()
-  return Object.assign(async (state: string, questions: Parameters<Ask>[1]) => {
-    const key = JSON.stringify([state,questions])
-    const saved = cache.get(key)
-    if (saved) return saved
-    const scores = await provider(state,questions)
-    if (scores.length !== questions.length || scores.some(x=>x===undefined || !Number.isFinite(x) || x<0 || x>1))
-      throw Error("Incomplete conversion decision")
-    cache.set(key,scores)
-    return scores
-  },{model:provider.model})
-}
-
 export async function convert(input: Conversion, ask: Ask) {
   if (input.consent!==true) throw Error("Select and authorize the sources first")
   if (input.action==="discover") return {items:await discover(input,ask)}
@@ -164,7 +150,7 @@ export async function convert(input: Conversion, ask: Ask) {
     throw Error("Include a near miss and an allowed exception")
   const suites = await peers(before)
   suites.set(leaf.id,examples)
-  ask = memoize(ask)
+  ask = reviewEvidence(ask)
   const report = quietReport()
   if (!await supported(source,additions,ask)) throw Error("Source did not establish the proposed practice")
   const selected = await optimize(before,graph,leaf,suites,ask,report,input.alternatives??{matches:[],criteria:[]})
@@ -207,7 +193,7 @@ async function transfer(before: Rule[], verified: (Artifact & {digest:string})[]
   }
   const graph=graphWith(before,additions)
   const report=quietReport()
-  const ledger=await reviewDraft(before,graph,suites,"@transfer",memoize(ask),report,"Transfer")
+  const ledger=await reviewDraft(before,graph,suites,"@transfer",reviewEvidence(ask),report,"Transfer")
   for (const rule of additions) if (rule.criteria) timely(ledger,rule.id,suites.get(rule.id)!)
   return {active:false,result:"replayed",report}
 }

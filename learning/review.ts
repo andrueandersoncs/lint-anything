@@ -10,10 +10,10 @@ import { decide, defaultThreshold, judge, select } from "../src/lint.ts"
 import { parsePolicy, type Policy } from "../src/policy.ts"
 import { PendingReviews, withCompatibility } from "../session/compatibility.ts"
 import { exclusive, read as readEvidence } from "../session/learning-store.ts"
-import { withModel } from "../session/model.ts"
+import { reviewEvidence, withModel } from "../session/model.ts"
 import { hash, loadRules, projectNodes, validate } from "../session/rules.ts"
 import { loadProjectRules } from "./project-rules.ts"
-import { hasSavedMatches, matchesFile, matchExamples, replayMatches, reviewEvidence, savedMatches } from "./project-review.ts"
+import { hasSavedMatches, matchesFile, matchExamples, replayMatches, savedMatches } from "./project-review.ts"
 import { checkFeedbackScope, corroborate } from "./maintenance.ts"
 import { candidateFile, inactive, readCandidate, saveCandidate, supportingFeedback } from "./catalog.ts"
 import { readCases, validateCases, targetLabel, targets, type ReplayCase } from "./examples.ts"
@@ -230,7 +230,7 @@ async function review() {
       if (checks.size) {
         report.push("Graph | Rule | Example | Expected | Observed", "---|---|---|---|---")
         await withModel((provider, key) => {
-          const evidence = reviewEvidence(provider)
+          const evidence = reviewEvidence(provider, !key.includes("+"))
           const ask = key.includes("+") ? evidence : withCompatibility(evidence, hash(key), new PendingReviews())
           return replayMatches(graph, checks, ask, report, "Draft")
         }, 120_000)

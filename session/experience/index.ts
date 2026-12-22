@@ -28,9 +28,9 @@ export async function eligible(text: string, ask: Ask) {
 function anchor(rules: Rule[], graph: Map<string, Match>) {
   // Include matched instructions later suppressed by a conflict. A child
   // pruned on a different path has no bearing on this candidate.
-  if (rules.some(r => r.criteria && (graph.get(r.id)?.score ?? 0) >= 0.8)) return
-  const active = rules.filter(r => graph.get(r.id)?.applicable)
-  if (active.some(r => r.criteria || r.context?.on !== "prompt")) return
+  if (rules.some((r) => r.criteria && (graph.get(r.id)?.score ?? 0) >= 0.8)) return
+  const active = rules.filter((r) => graph.get(r.id)?.applicable)
+  if (active.some((r) => r.criteria || r.context?.on !== "prompt")) return
   const ids = active.map((r) => r.id)
   if (active.some((r) => r.parents?.length && !r.parents.some((p) => ids.includes(p)))) return
   const leaves = ids.filter((id) => !active.some((r) => r.parents?.includes(id)))
@@ -155,19 +155,22 @@ async function outcome(hook: Hook, turn: Turn, events: Event[]): Promise<Result 
   if (!first || !last) return
   const verified = last.success && last.value === hash(answer)
   const changed = first.form.action === last.form.action && !Bun.deepEquals(first.form, last.form)
-  const reported =
-    !!first.asked &&
-    verified &&
-    changed &&
-    queries.length === 2 &&
-    (await reportedShortfall(hook, first.call, last.call))
+  const ambiguous =
+    !!first.asked && first.success && !first.value && verified && changed && queries.length === 2
+  const reported = ambiguous && (await reportedShortfall(hook, first.call, last.call))
   const route = await combineObservations("outcome", {
     "query-missed": queries.length === 2 && (!first.success || !!first.preview || reported) && !first.value,
     "form-changed": changed,
     "value-returned": verified
   })
-  const kind = !verified ? "miss" : queries.length === 1 ? "direct" : route.has("recovery") ? "recovery" : "other"
-  return { outcome: kind, calls, first: first.form, last: last.form }
+  // A withheld agent can establish the cost of a retry even if it
+  // never confirms why it retried. This cannot establish a recovery.
+  let outcome: Result["outcome"] = "other"
+  if (!verified) outcome = "miss"
+  else if (queries.length === 1) outcome = "direct"
+  else if (route.has("recovery")) outcome = "recovery"
+  else if (ambiguous && turn.arm === "control") outcome = "retry"
+  return { outcome, calls, first: first.form, last: last.form }
 }
 
 export async function finish(
@@ -186,7 +189,13 @@ export async function finish(
   if (!result) return
   return (db) => {
     const stage = record(db, turn, result)
-    trace("experience", { node: turn.node, arm: turn.arm, outcome: result.outcome, calls: result.calls, stage })
+    trace("experience", {
+      node: turn.node,
+      arm: turn.arm,
+      outcome: result.outcome,
+      calls: result.calls,
+      stage
+    })
     return undefined
   }
 }

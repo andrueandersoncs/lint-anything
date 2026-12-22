@@ -8,7 +8,7 @@ import { advice, applicable, type Goal, type Form } from "./query.ts"
 type Arm = "observe" | "control" | "trial" | "active" | "suspended"
 type Stage = "collecting" | "testing" | "active" | "suspended"
 export type Result = {
-  outcome: "direct" | "recovery" | "miss" | "other"
+  outcome: "direct" | "recovery" | "retry" | "miss" | "other"
   calls: number
   first?: Form
   last?: Form
@@ -30,7 +30,9 @@ export function enroll(db: Database, subject: Subject, task: Goal): Enrollment |
   const { samples, tip, stage, failed } = study
   if (study.pending || (tip && !applicable(tip, task)) || (failed && !applicable(failed, task))) return
   // No training sessions or targets in either evaluation arm.
-  if (samples.some((s) => s.session === subject.session || (stage !== "active" && s.target === subject.target)))
+  if (
+    samples.some((s) => s.session === subject.session || (stage !== "active" && s.target === subject.target))
+  )
     return
   const schedule = ["control", "trial", "trial", "control"] as const
   const arm =
@@ -70,16 +72,15 @@ function update(study: Study, sample: Sample): Stage {
   // remedy, or a failed guided attempt invalidates the candidate.
   if (!same(last, tip) || same(last, failed)) return "suspended"
   if (arm === "active") return outcome === "direct" ? "active" : "suspended"
-  if (
-    (arm === "trial" && outcome !== "direct") ||
-    (arm === "control" && !(outcome === "direct" || (outcome === "recovery" && same(first, failed))))
-  )
-    return "suspended"
+  const repeated = (outcome === "recovery" || outcome === "retry") && same(first, failed)
+  if (outcome !== "direct" && !(arm === "control" && repeated)) return "suspended"
   const controls = samples.filter((s) => s.arm === "control")
   const trials = samples.filter((s) => s.arm === "trial")
   const cost = (group: Sample[]) => group.reduce((n, s) => n + s.calls, 0)
   if (controls.length !== 2 || trials.length !== 2) return "testing"
-  return controls.some((s) => s.outcome === "recovery") && cost(trials) < cost(controls) ? "active" : "suspended"
+  return controls.some((s) => s.outcome === "recovery") && cost(trials) < cost(controls)
+    ? "active"
+    : "suspended"
 }
 
 export function record(db: Database, entry: Enrollment, result: Result) {
@@ -113,9 +114,10 @@ export function record(db: Database, entry: Enrollment, result: Result) {
 export function report(dismiss?: string) {
   const rows = withCache("create", (db) => {
     const entries = db
-      .query<{ id: string; expires: number; study: string }, []>(
-        "SELECT id,expires,study FROM experience ORDER BY rowid DESC"
-      )
+      .query<
+        { id: string; expires: number; study: string },
+        []
+      >("SELECT id,expires,study FROM experience ORDER BY rowid DESC")
       .all()
     return entries.map(({ id, expires, study: source }) => {
       const study: Study = JSON.parse(source)
@@ -132,6 +134,7 @@ export function report(dismiss?: string) {
             sessions: rows.length,
             direct: rows.filter((s) => s.outcome === "direct").length,
             recoveries: rows.filter((s) => s.outcome === "recovery").length,
+            unconfirmedRetries: rows.filter((s) => s.outcome === "retry").length,
             calls: rows.reduce((n, s) => n + s.calls, 0)
           }
         ]

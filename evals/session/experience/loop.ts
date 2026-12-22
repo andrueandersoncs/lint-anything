@@ -46,7 +46,7 @@ try {
   ) {
     const session_id = options.session ?? id
     const turn_id = id
-    const ambiguous = options.mode === "marker" || options.mode === "late"
+    const ambiguous = options.mode === "marker" || options.mode === "late" || options.mode === "silent"
     const transcript_path = ambiguous ? p.path("thread-" + session_id + ".jsonl") : undefined
     const invoke = (name: string, extra: object) =>
       p.run(["sh", "-c", hooks[name][0].hooks[0].command], {
@@ -66,7 +66,7 @@ try {
       const tool = { tool_name: "Bash", tool_use_id: id + ++n, tool_input: { command } }
       await invoke("PreToolUse", tool)
       const reply = await invoke("PostToolUse", { ...tool, tool_response: { exit_code: code, stdout } })
-      if (ambiguous) assert.equal(reply.includes("LESSON: surprise"), n === 1)
+      if (ambiguous) assert.equal(reply.includes("LESSON: surprise"), n === 1, id)
     }
     const answer = options.receipt ? "zero-45" : "503"
     const result = options.receipt ? "Verified receipt " + answer : "count " + answer
@@ -99,7 +99,9 @@ try {
       const retry = item({ type: "CommandExecution", id: id + "2" })
       await Bun.write(
         transcript_path,
-        row({ type: "task_started", turn_id }) + first + (options.mode === "late" ? retry + note : note + retry)
+        row({ type: "task_started", turn_id }) +
+          first +
+          (options.mode === "late" ? retry + note : options.mode === "silent" ? retry : note + retry)
       )
     }
     if (options.mode !== "interrupted")
@@ -133,12 +135,13 @@ try {
   await run("a", { session: "copy" })
   assert.equal((await run("b", { arm: "observe" }))?.stage, "testing")
   assert.equal((await run("c", { arm: "control" }))?.stage, "testing")
-  for (const id of ["d", "e"]) assert.equal((await run(id, { arm: "trial", mode: "direct" }))?.stage, "testing")
+  for (const id of ["d", "e"])
+    assert.equal((await run(id, { arm: "trial", mode: "direct" }))?.stage, "testing")
   assert.equal((await run("f", { arm: "control" }))?.stage, "active")
   assert.equal((await run("g", { arm: "active", mode: "direct" }))?.stage, "active")
   const [active] = await report()
   assert.equal(active.stage, "active")
-  assert.deepEqual(active.trial, { sessions: 2, direct: 2, recoveries: 0, calls: 2 })
+  assert.deepEqual(active.trial, { sessions: 2, direct: 2, recoveries: 0, unconfirmedRetries: 0, calls: 2 })
   assert.equal(active.control.recoveries, 2)
   assert.equal(active.active.direct, 1)
   assert.equal((await run("h", { arm: "active", mode: "opposite" }))?.stage, "suspended")
@@ -164,6 +167,23 @@ try {
   assert.equal((await report(pending.id))[0].stage, "suspended")
   await run("dismissed", { receipt: true, arm: "suspended" })
   console.log("Ordered surprise marker, interrupted trial, private reporting and dismissal verified.")
+  for (const confirmed of [false, true]) {
+    await Bun.write(script, "// missing report " + confirmed)
+    const suffix = confirmed ? "-confirmed" : "-silent"
+    assert(!(await run("silent" + suffix, { arm: "observe", receipt: true, mode: "silent" }))?.stage)
+    for (const id of ["oak", "pearl"])
+      await run(id + suffix, { arm: "observe", receipt: true, mode: "marker" })
+    await run("redwood" + suffix, { arm: "control", receipt: true, mode: confirmed ? "marker" : "silent" })
+    for (const id of ["dune", "stone"])
+      await run(id + suffix, { arm: "trial", receipt: true, mode: "direct" })
+    const last = await run("slate" + suffix, { arm: "control", receipt: true, mode: "silent" })
+    assert.equal(last?.outcome, "retry")
+    assert.equal(last?.stage, confirmed ? "active" : "suspended")
+    const [comparison] = await report()
+    assert.equal(comparison.control.recoveries, Number(confirmed))
+    assert.equal(comparison.control.unconfirmedRetries, 2 - Number(confirmed))
+  }
+  console.log("A silent control can establish cost but cannot supply evidence of a mistake.")
   await Bun.write(script, "// no advantage")
   await run("one", { arm: "observe" })
   await run("two", { arm: "observe" })

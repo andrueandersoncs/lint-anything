@@ -706,7 +706,7 @@ export function evidence(event, openQuestions, annotate, openRule, records, jump
     const arm = {observe:"Observing", control:"Advice withheld", trial:"Testing advice",
       active:"Active advice", suspended:"Advice suspended"}[step.arm]
     const outcome = {direct:"Value obtained on first attempt", recovery:"Value obtained after retry",
-      miss:"No matching value", other:"Unconfirmed recovery"}[step.outcome]
+      retry:"Value obtained after retry, reason unknown", miss:"No matching value", other:"Unconfirmed recovery"}[step.outcome]
     box.append(panel(heading("Learning from recoveries"),
       muted([step.node,arm,step.stage].filter(Boolean).join(" · ")),
       outcome ? el("p","tr-text",outcome+" · "+step.calls+" tool calls") : ""))

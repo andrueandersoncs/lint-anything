@@ -40,7 +40,7 @@ export type Conversion = {consent:true} & (
     alternatives?: { matches:string[]; criteria:NonNullable<Rule["criteria"]>[] } }
 )
 
-function hierarchy(source: Instruction, practice: Practice) {
+function hierarchy(source: Instruction, practice: Practice, before: Rule[]) {
   const body = practice.body ?? source.text.trim()
   const id = practice.id ?? ("proposal" in source.source ? source.source.proposal : "practice-"+hash(JSON.stringify([source.source,body])))
   const path: Condition[] = practice.path ? [...practice.path] : [
@@ -50,7 +50,7 @@ function hierarchy(source: Instruction, practice: Practice) {
   ]
   if (source.domain.startsWith("Project directory ") && source.domain !== "Project directory .")
     path.unshift({match:"The work concerns files under "+source.domain+"."})
-  const {rules, parents} = conditionPath(path)
+  const {rules, parents} = conditionPath(path, undefined, before)
   const {when,enforce,evidence,matchWindow,context,checkEvidence,checkTools} = practice
   const match = practice.match ?? "The current task calls for the following practice within "+source.domain.split("\n")[0]+
     ". Respect exceptions and later changes of intent. "+body
@@ -124,7 +124,7 @@ export async function convert(input: Conversion, ask: Ask) {
       const source = await resolveSource(practice.source)
       let rules: Rule[]
       try {
-        rules = hierarchy(source,practice)
+        rules = hierarchy(source,practice,before)
       } catch (error) {
         if (practice.body!==undefined || !(error instanceof Error)) throw error
         candidates.push({source:source.source,result:"review",reason:"Split or restate this passage as a valid rule"})
@@ -140,7 +140,7 @@ export async function convert(input: Conversion, ask: Ask) {
   if (input.action==="transfer") return transfer(before,input.verified,ask)
   if (input.action!=="verify") throw Error("Unknown conversion action")
   const source = await resolveSource(input.practice.source)
-  const additions = hierarchy(source,input.practice)
+  const additions = hierarchy(source,input.practice,before)
   const leaf = additions.at(-1)!
   const graph = graphWith(before,additions)
   const examples = [...(source.support??[]),...decode(input.examples)]
@@ -158,11 +158,8 @@ export async function convert(input: Conversion, ask: Ask) {
   if (!await supported(source,additions,ask)) throw Error("Source did not establish the selected rule")
   const after = graphWith(before,additions)
   const final = decode(input.final)
-  verifyFresh(suites,final)
+  verifyFresh(suites,final,[],true)
   if (!final.some(t=>t.expect.every(v=>v==="inapplicable"))) throw Error("Include a fresh unrelated task")
-  const seen = new Set([...suites.values()].flat().map(t=>fingerprint({events:[t.events[0]]},"freshness")))
-  if (final.some(t=>seen.has(fingerprint({events:[t.events[0]]},"freshness"))))
-    throw Error("Use independently worded final prompts")
   await consume(final)
   const ledger = await reviewDraft(before,after,new Map([[leaf.id,[...examples,...final]]]),leaf.id,ask,report,"Final")
   timely(ledger,leaf.id,[...examples,...final])

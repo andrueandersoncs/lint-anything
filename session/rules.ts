@@ -124,11 +124,21 @@ export function parseRule(id: string, source: string): Rule {
 
 // Converting an existing guide and reviewing a new session proposal share
 // the same router identities. The immediate parents distinguish two paths.
-export function conditionPath(path: readonly Pick<Rule,"match"|"when"|"evidence"|"matchWindow"|"context">[], parents?: string[]) {
+export function conditionPath(path: readonly Pick<Rule,"match"|"when"|"evidence"|"matchWindow"|"context">[],
+  parents?: string[], existing: readonly Rule[] = []) {
   const rules: Rule[] = []
   for (const {match,when,evidence,matchWindow,context} of path) {
-    const condition = {match,when,evidence,matchWindow,context,parents,body:""}
-    const key = "condition-"+hash(JSON.stringify(condition))
+    const condition = {match,when,evidence,matchWindow,context,parents:parents?.length ? parents : undefined,body:""}
+    const id = () => "condition-"+hash(JSON.stringify(condition))
+    // Empty and omitted roots mean the same thing. Prefer the canonical
+    // conversion ID, but keep a published empty-array path and its children.
+    let key = id()
+    if (!condition.parents && existing.length && !existing.some(rule => rule.id === key)) {
+      condition.parents = []
+      const legacy = id()
+      if (existing.some(rule => rule.id === legacy)) key = legacy
+      else condition.parents = undefined
+    }
     rules.push({...condition,id:key})
     parents = [key]
   }

@@ -104,9 +104,12 @@ async function observe(ledger: Ledger, rules: Rule[], ask: Ask,
 // part of a longer sequence. Compare the final decision's observable input,
 // so a new call label or an as-yet unseen denial cannot make a case fresh.
 export function verifyFresh(suites: Suites, holdout: readonly Trace[],
-  selectors: Iterable<readonly Pick<Trace, "events">[]> = []) {
+  selectors: Iterable<readonly Pick<Trace, "events">[]> = [], freshPrompts = false) {
   const reserved = new Set<string>()
+  const promptKey = (trace: Pick<Trace, "events">) => fingerprint({events:[trace.events[0]]}, "freshness")
+  const prompts = new Set<string>()
   for (const trace of holdout) {
+    if (freshPrompts) prompts.add(promptKey(trace))
     let key = ""
     for (const prefix of prefixes(trace)) key = fingerprint(prefix, "freshness")
     if (reserved.has(key)) throw new Error("Use a fresh final pair")
@@ -116,10 +119,18 @@ export function verifyFresh(suites: Suites, holdout: readonly Trace[],
     for (const prefix of prefixes(trace))
       if (reserved.has(fingerprint(prefix, "freshness"))) throw new Error("Use a fresh final pair")
   }
+  // A different reply to a development prompt cannot establish that the
+  // learned entry condition transfers to a new task.
+  if (freshPrompts) for (const traces of suites.values()) for (const trace of traces)
+    if (prompts.has(promptKey(trace)))
+      throw Error("Use independently worded final prompts")
   // A selector replay feeds the entire Stop sequence to the same graph,
   // including the proposed session rule, even for unrelated selectors.
-  for (const cases of selectors) for (const example of cases)
+  for (const cases of selectors) for (const example of cases) {
     if (reserved.has(fingerprint(example, "freshness"))) throw new Error("Use a fresh final pair outside the selector examples")
+    if (freshPrompts && prompts.has(promptKey(example)))
+      throw Error("Use independently worded final prompts outside the selector examples")
+  }
 }
 
 const silent = new WeakSet<string[]>()
@@ -133,7 +144,17 @@ function note(report: string[], line: string) {
   report.push(line)
   if (!silent.has(report)) console.log(line)
 }
-class Mismatch extends Error {}
+// Only a completed replay can justify changing a draft. Unavailable scores,
+// malformed evidence and cache disagreements must escape without a retry.
+function failures() {
+  return { applicability: 0, verdicts: 0, peers: 0, baseline: 0, timing: 0 }
+}
+
+export class Mismatch extends Error {
+  constructor(message: string, readonly counts: ReturnType<typeof failures>) { super(message) }
+}
+
+export class NoCandidate extends Error {}
 
 // A graph edit may change a peer question or the compatibility check even
 // when the edited rule's own examples still pass. Compare every old decision
@@ -142,7 +163,7 @@ export async function replay(rules: Rule[], suites: Suites, ask: Ask, report: st
   compare?: { before: Ledger; revising?: string; aliases?: Map<string, string> }, avoided?: Reuse["avoided"]) {
   const reuse:Reuse = {partial:0, snapshots:new Map(), avoided}
   const ledger: Ledger = new Map()
-  let failures = 0
+  const counts = failures()
   for (const [id, cases] of suites) {
     for (const trace of cases) {
       const observed = []
@@ -158,7 +179,7 @@ export async function replay(rules: Rule[], suites: Suites, ask: Ask, report: st
             const next = decisions.get(compare.aliases?.get(peer) ?? peer)
             if (!next || next.applicable !== prior.applicable || next.verdict !== prior.verdict ||
                 next.resolves !== prior.resolves) {
-              failures++
+              counts.peers++
               const outcome = (d?: Decision) => d?.resolves ? "verified correction" : d?.verdict ?? "removed"
               note(report, [label, peer, hash(key), "Preserve " + outcome(prior), outcome(next)].join(" | "))
             }
@@ -172,26 +193,40 @@ export async function replay(rules: Rule[], suites: Suites, ask: Ask, report: st
             if (compare.revising && disclosed) continue
             if (!sent.has(peer) && disclosed && [...compare.aliases?.values() ?? []].includes(peer)) continue
             note(report, [label, peer, hash(key), "Preserve disclosure at this prefix"].join(" | "))
-            failures++
+            counts.peers++
           }
         }
         const decision = decisions.get(id)
         const value = decision?.applicable === undefined ? "unknown" : decision.verdict
         observed.push(value)
-        if (value !== prefix.expected) failures++
+        if (value !== prefix.expected) {
+          if (compare && !compare.aliases && id !== compare.revising) {
+            // A stale peer example is still a failed check. Distinguish it
+            // from a regression before attempting to repair the new branch.
+            const prior = compare.before.get(key)?.decisions.get(id)
+            const previous = prior?.applicable === undefined ? "unknown" : prior.verdict
+            if (value === previous) {
+              counts.baseline++
+              note(report, [label + " baseline", id, hash(key), prefix.expected, previous].join(" | "))
+            } else counts.peers++
+          } else if (decision?.applicable !== (prefix.expected !== "inapplicable")) counts.applicability++
+          else counts.verdicts++
+        }
       }
       note(report, [label, id, fingerprint(trace), trace.expect.join(" → "), observed.join(" → ")].join(" | "))
     }
   }
   if (!silent.has(report)) note(report, label + " cache checks matched fresh results on " + ledger.size +
     " prefixes, including " + reuse.partial + " partial cache checks.")
-  if (failures) throw new Mismatch(`${failures} unexpected prefix decisions`)
+  const total = Object.values(counts).reduce((sum, n) => sum + n, 0)
+  if (total) throw new Mismatch(`${total} unexpected prefix decisions`, counts)
   return ledger
 }
 
 // An amendment is allowed to change the rule under review. Assess the peers
 // on the same evidence even if the original graph did not contain this rule.
-export async function reviewDraft(before: Rule[], after: Rule[], suites: Suites, id: string, ask: Ask, report: string[], label: string) {
+// An unchanged control exempts no rule from the peer comparison.
+export async function reviewDraft(before: Rule[], after: Rule[], suites: Suites, id: string | undefined, ask: Ask, report: string[], label: string) {
   const peers = before.some(r => r.criteria && r.id !== id)
   const baseline: Ledger = new Map()
   if (peers) {
@@ -225,7 +260,8 @@ export function timely(ledger: Ledger, id: string, traces: readonly Trace[]) {
       const row = ledger.get(prefix.key)!
       if (prefix.expected === "inapplicable") delivered = false
       if ((prefix.expected === "pass" || prefix.expected === "violation") && !delivered)
-        throw Error("No guidance before the required verdict")
+        throw new Mismatch("No guidance before the required verdict",
+          { ...failures(), timing: 1 })
       if (row.sent.has(id)) delivered = true
     }
   }
@@ -261,7 +297,7 @@ export async function optimize(before: Rule[], graph: Rule[], draft: Rule, suite
     matches: readonly string[]
     criteria: readonly NonNullable<Rule["criteria"]>[]
     guards?: readonly (Guard | null)[]
-  }) {
+  }, options: { timely?: boolean; separateMatch?: boolean } = {}) {
   const cases = suites.get(draft.id)!
   const choose = async (axis: "match" | "criteria", candidates: Rule[], suffix = "") => {
     const exact: { candidate: Rule; index: string }[] = []
@@ -284,7 +320,7 @@ export async function optimize(before: Rule[], graph: Rule[], draft: Rule, suite
           if (repeated) continue
           const matched = await matches(rules, events, ask)
           const decision = matched.get(draft.id)
-          const pruned = draft.parents?.length && draft.parents.every(id => matched.get(id) === false)
+          const pruned = decision !== true && candidate.parents?.length && candidate.parents.every(id => matched.get(id) === false)
           if (applicable && pruned) score.pruned++
           if (decision !== applicable) {
             score.errors++
@@ -322,9 +358,11 @@ export async function optimize(before: Rule[], graph: Rule[], draft: Rule, suite
     return exact
   }
   const conditions = [draft, ...alternatives.matches.map(match => ({ ...draft, match }))]
+  if (options.separateMatch && draft.context && draft.match && draft.match !== "_" && !draft.when)
+    conditions.push({ ...draft, match: "", when: { match: draft.match } })
   const match = await choose("match", conditions)
   const kinds = draft.evidence ?? ["prompt", "request", "result", "stop"]
-  if (!match.length && kinds.includes("prompt") && kinds.includes("stop") && stableReplyScope(cases)) {
+  if (!match.length && !draft.context && kinds.includes("prompt") && kinds.includes("stop") && stableReplyScope(cases)) {
     note(report, "Recheck applicability without replies. Keep the full sequence for enforcement.")
     const evidence = kinds.filter(kind => kind !== "stop")
     match.push(...await choose("match", conditions.map(rule => ({ ...rule, evidence })), " without replies"))
@@ -338,7 +376,7 @@ export async function optimize(before: Rule[], graph: Rule[], draft: Rule, suite
     if (Bun.deepEquals(enforce, draft.enforce)) continue
     verdict.push(...await choose("criteria", pairs.map(rule => ({ ...rule, enforce })), " guard " + (i + 1)))
   }
-  if (!match.length || !verdict.length) throw new Error("No exact development candidate for " +
+  if (!match.length || !verdict.length) throw new NoCandidate("No exact development candidate for " +
     [!match.length && "applicability", !verdict.length && "verdicts"].filter(Boolean).join(" and "))
   // Isolated winners may change the provider's peer batches. Try only
   // eligible combinations and require an exact end-to-end replay.
@@ -346,11 +384,12 @@ export async function optimize(before: Rule[], graph: Rule[], draft: Rule, suite
     const selected = { ...m.candidate, enforce: v.candidate.enforce, criteria: v.candidate.criteria }
     const rules = graph.map(rule => rule.id === draft.id ? selected : rule)
     try {
-      await reviewDraft(before, rules, suites, draft.id, ask, report, "Combined " + m.index + "/" + v.index)
+      const ledger = await reviewDraft(before, rules, suites, draft.id, ask, report, "Combined " + m.index + "/" + v.index)
+      if (options.timely) timely(ledger, draft.id, cases)
       return selected
     } catch (error) {
       if (!(error instanceof Mismatch)) throw error
     }
   }
-  throw new Error("No combination preserved all development decisions")
+  throw new NoCandidate("No combination preserved all development decisions")
 }

@@ -56,10 +56,20 @@ function newReviews() {
     const body = readFileSync(dir+"/"+path,"utf8")
     reviews.push({
       activated:body.includes("Verified and activated "),
+      refinement:body.includes("## Automatic refinement"),
+      failures:[...body.matchAll(/^Applicability (\d+), verdicts (\d+), peer decisions or disclosures (\d+), timing (\d+)\. Unchanged baseline failures (\d+)\./gm)]
+        .map(([,scope,verdicts,peers,timing,baseline]) => ({
+          scope:Number(scope), verdicts:Number(verdicts), peers:Number(peers), timing:Number(timing), baseline:Number(baseline)
+        })),
+      rejection:body.endsWith("Rejected. Previous version retained.\n") ? [
+        "No exact development candidate", "No combination preserved", "Missing replay evidence",
+        "Use a fresh final pair", "Invalid ", "Include an allowed exception", "unexpected prefix decisions",
+        "No guidance before", "Review unavailable", "Unchanged peer examples", "Use independently worded final prompts"
+      ].find(reason => body.trimEnd().split("\n").at(-3)?.includes(reason)) ?? "other" : undefined,
       prefixes:Object.fromEntries([...body.matchAll(/^(Draft|Final) cache checks matched fresh results on (\d+) prefixes/gm)]
         .map(([,phase,count])=>[phase,Number(count)])),
       peerChanges:body.match(/^.* \| Preserve /gm)?.length ?? 0,
-      unexpected:Number(body.match(/^(\d+) unexpected prefix decisions$/m)?.[1] ?? 0)
+      unexpected:Number(body.match(/^(?:(?:Draft|Final) — )?(\d+) unexpected prefix decisions$/m)?.[1] ?? 0)
     })
   }
   return reviews

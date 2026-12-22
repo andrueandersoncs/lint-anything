@@ -3,14 +3,43 @@
 import assert from "node:assert/strict"
 import { files } from "../../../package.json"
 import { withCompatibility } from "../../../session/compatibility.ts"
-import { reviewEvidence, type Ask } from "../../../session/model.ts"
-import { reviewDraft, quietReport, type Suites } from "../../../session/replay.ts"
-import { loadRules } from "../../../session/rules.ts"
+import { reviewEvidence, withModel, type Ask } from "../../../session/model.ts"
+import { Mismatch, reviewDraft, quietReport, type Suites } from "../../../session/replay.ts"
+import { hash, loadRules } from "../../../session/rules.ts"
 import { model } from "../incremental-plan.ts"
 import { recordedContext } from "../recorded-context.ts"
 
 const id = "la-recovery"
 const rules = (await loadRules()).filter(r => files.includes(".lint-anything/session/"+r.id+".md"))
+// Live control for a rejected proposal. No new instruction, guidance or
+// examples. Check the packaged graph twice with the same provider answers.
+if (Bun.argv.includes("--live")) {
+  const cases: Suites = new Map()
+  for (const rule of rules) if (rule.criteria)
+    cases.set(rule.id,await Bun.file(".lint-anything/examples/session/"+rule.id+".json").json())
+  const report = quietReport()
+  let calls = 0, total = 0, failed = false
+  await withModel(async (provider,key) => {
+    const count = (ask: Ask, increment: () => void): Ask => Object.assign(
+      async (...args: Parameters<Ask>) => { increment(); return ask(...args) }, ask)
+    const cached = reviewEvidence(count(provider, () => calls++), !key.includes("+"))
+    const evidence = count(cached, () => total++)
+    const ask = key.includes("+") ? evidence : withCompatibility(evidence,hash(key),new Map())
+    try {
+      await reviewDraft(rules,rules,cases,undefined,ask,report,"Control")
+    } catch (error) {
+      if (!(error instanceof Mismatch)) throw error
+      failed = true
+      console.log(error.counts)
+    }
+  },240_000)
+  const baseline = report.filter(line=>line.startsWith("Control baseline | "))
+  console.log(JSON.stringify({rules:rules.length,leaves:cases.size,calls,total,
+    failures:Object.fromEntries(Object.entries(Object.groupBy(baseline,line=>line.split(" | ")[1]!))
+      .map(([name,rows])=>[name,rows!.length]))}))
+  process.exit(failed ? 1 : 0)
+}
+
 const before = rules.filter(r => r.id !== id)
 assert(before.length < rules.length)
 const suites:Suites = new Map([[id,await Bun.file(".lint-anything/examples/session/"+id+".json").json()]])

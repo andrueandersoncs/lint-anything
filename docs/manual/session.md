@@ -42,6 +42,8 @@ Each recorded method is inactive. Even when one clause says “always”, a mult
 
 ## Learn from a recovery
 
+Recovery checks use completed operations after the most recent human instruction. A recognized agent dispatch starts a new sequence. It cannot establish success or pair an earlier failure with someone else's work. Independent, linked operations after the dispatch can still establish a recovery. The existing graph traversal retains earlier matching conditions, including tool events that carried no instruction.
+
 A recovery invitation includes the current session and a single-use source. The hook binds that source to linked operation summaries and the current prompt in the checkout-private cache. Finish the task. Skip intentional failures, speculative improvements and routine exploration. For a confirmed detour, use the same `record` request as below, adding an optional one-line `observation` of at most 500 characters. Describe what fell short, what changed and how the outcome was checked. Do not include logs, sensitive material or raw output. Only this kind of source accepts an observation.
 
 The verifier checks the evidence before accepting support. An observation cannot count as a direct instruction. Reuse the exact principle and ID of a matching pending proposal. A repeat in that session or a consumed source cannot add another vote. Different sessions can independently encounter the same task. The shared candidate records the scope, principle, synthetic examples, opaque evidence references and recovery provenance. The observation stays out of the candidate. Source handles expire within a day and stop working when a new prompt takes their place. For duplicate checks the helper considers reached instructions and all existing proposals, including closed ones. A full review still checks existing peer decisions.
@@ -57,10 +59,21 @@ Use only “The copy is generated” in the leaf match. The helper inserts the p
 For a new branch with a directly observable prerequisite, a router can have an empty match and a `when` condition. This asks the prerequisite separately from ordinary root questions. The [recorded comparison](../../evals/session/experience/README.md#can-a-working-agent-complete-the-loop) shows why unrelated questions can change a decision. Recheck existing branches and controls after every edit.
 
 ```json
-{"action":"review","id":"edit-source","path":[{"match":"","context":{"on":"prompt"},"when":{"match":"The user requests a document revision."}}]}
+{"action":"review","id":"edit-source","path":[{"match":"","context":{"on":"prompt"},"when":{"match":"The user requests a document revision."}}],"matches":["The copy was produced from a separate source."]}
 ```
 
-The optimizer evaluates alternate matches and criteria in the proposed hierarchy. Its output retains the original live parents in the draft. Temporary routers become active only after review succeeds. Keep the same evidence, including counterexamples, when retrying a failed review.
+### Automatic refinement during review
+
+For a new contextual instruction, prepare two independent mistake/pass pairs in the draft directory, one in `final.json` and another in `reserve.json`. For recoveries use a new opening prompt for each pair. A different reply to a prompt already used for development cannot demonstrate transfer. The `review` request accepts the same optional alternatives as [optimization](#draft-and-verify), up to three each for `matches`, `criteria` and enforcement `guards`. Write verdict criteria that the checked event can establish.
+
+If replay finds a mismatch, the review report distinguishes applicability, verdicts, timing, changes to other decisions or disclosures, and examples already failing on the unchanged graph. Failed examples remain blocking. The optimizer can test a local question separately as an entry condition on a new branch. It can also try the submitted alternatives. Existing parents remain untouched. A review makes at most one refinement attempt. An unavailable score, a scope rejection or a cache discrepancy stops the review.
+
+| First failure | Evidence for optimization | Unseen evidence for verification |
+| --- | --- | --- |
+| Development replay | Development suite, earlier attempts and peer examples | `final.json` |
+| Final replay | The same evidence plus the entire failed final set in `tried.json` | `reserve.json` |
+
+The selected draft still has to pass scope, graph, peer, replay and freshness checks. Missing or reused verification evidence leaves the graph unchanged. After a failed retry, supply a new final pair and retain the old attempts. A separate `replay` never activates a rule and a separate `optimize` edits only the draft. The automatic retry applies to new contextual instructions. Existing-rule edits and structural changes keep their own review requirements.
 
 ## Learn from a correction
 

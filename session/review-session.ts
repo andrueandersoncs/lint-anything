@@ -19,11 +19,12 @@ import {
   ruleFile, safe, serializeProposal, Session, Suite, Summary, today, verifyTraces, withObjections,
   type Proposal, type Trace
 } from "./learning-store.ts"
-import { reviewEvidence, withModel } from "./model.ts"
+import { reviewEvidence, withModel, type Ask } from "./model.ts"
 import { screened } from "./privacy.ts"
-import { optimize, replay, reviewDraft, timely, verifyFresh, type Suites } from "./replay.ts"
+import { Mismatch, NoCandidate, optimize, replay, reviewDraft, timely, verifyFresh, type Suites } from "./replay.ts"
 import { Context, Consolidate, equivalent, organize, Refactor, Restructure, revise, type Change } from "./restructure.ts"
 import { conditionPath, hash, isGuard, loadRules, parseRule, projectNodes, serialize } from "./rules.ts"
+import type { Rule } from "./types.ts"
 
 const Record = Schema.Struct({
   action: Schema.Literal("record"), id: Id, session: Session, source: Schema.String,
@@ -32,17 +33,20 @@ const Record = Schema.Struct({
 const Path = Schema.optional(Schema.NonEmptyArray(Schema.Struct({
   match: Schema.Union([Summary, Schema.Literal("")]), context: Context, when: Schema.optional(Schema.declare(isGuard))
 })))
-const Review = Schema.Struct({
-  action: Schema.Literals(["review", "replay"]), id: Id, path: Path
-})
-const Optimize = Schema.Struct({
-  action: Schema.Literal("optimize"), id: Id, path: Path,
+const Alternatives = {
   matches: Schema.Array(Schema.NonEmptyString).check(Schema.isMaxLength(3)),
   guards: Schema.optional(Schema.Array(Schema.NullOr(Schema.declare(isGuard))).check(Schema.isMaxLength(3))),
   criteria: Schema.Array(Schema.Struct({ true: Schema.NonEmptyString, false: Schema.NonEmptyString }))
     .check(Schema.isMaxLength(3))
+}
+const Review = Schema.Struct({
+  action: Schema.Literal("review"), id: Id, path: Path,
+  matches: Schema.optional(Alternatives.matches), guards: Alternatives.guards,
+  criteria: Schema.optional(Alternatives.criteria)
 })
-const Request = Schema.Union([Confirm, Refine, Extract, Record, Review, Optimize, Refactor, Restructure, Consolidate])
+const Replay = Schema.Struct({ action: Schema.Literal("replay"), id: Id, path: Path })
+const Optimize = Schema.Struct({ action: Schema.Literal("optimize"), id: Id, path: Path, ...Alternatives })
+const Request = Schema.Union([Confirm, Refine, Extract, Record, Review, Replay, Optimize, Refactor, Restructure, Consolidate])
 
 async function record(input: typeof Record.Type) {
   const { id, session, source, principle, scope, examples } = input
@@ -216,7 +220,64 @@ async function commit(originals: Files, changes: Files) {
   }
 }
 
-type Verification = typeof Review.Type | typeof Optimize.Type | Change
+type Verification = typeof Review.Type | typeof Replay.Type | typeof Optimize.Type | Change
+
+type PathSpec = NonNullable<typeof Review.Type["path"]>[number]
+type Retry = { leaf: Rule; path?: readonly PathSpec[]; reserve: boolean }
+
+// Reuse an identical live prefix and never rewrite it while refining a new branch.
+function extend(before: Rule[], leaf: Rule, path?: readonly PathSpec[]): Rule[] {
+  if (!path) return [leaf]
+  if (before.some(r => r.id === leaf.id) || !leaf.context)
+    throw Error("Extend a path only for a new contextual instruction")
+  safe(path)
+  const { rules, parents } = conditionPath(path, leaf.parents, before)
+  const updates: Rule[] = [{ ...leaf, parents }]
+  for (const rule of rules) {
+    const prior = before.find(r => r.id === rule.id)
+    if (!prior) updates.push(parseRule(rule.id, serialize(rule)))
+    else if (serialize(prior) !== serialize(rule)) throw Error("Conflicting rule ID " + rule.id)
+  }
+  return updates
+}
+
+async function refine(request: typeof Review.Type, failure: Mismatch, reserve: boolean,
+  before: Rule[], leaf: Rule, suites: Suites, ask: Ask, report: string[], recovered: boolean) {
+  const { applicability, peers, verdicts, baseline, timing } = failure.counts
+  const phase = reserve ? "Final" : "Draft"
+  report.push("", "## Automatic refinement", "", phase + " — " + failure.message,
+    `Applicability ${applicability}, verdicts ${verdicts}, peer decisions or disclosures ${peers}, timing ${timing}. Unchanged baseline failures ${baseline}.`, "")
+  trace("lifecycle", { family:"session", rule:leaf.id, action:"refining", phase, ...failure.counts })
+
+  if (baseline && !(applicability || verdicts || peers || timing))
+    throw Error("Unchanged peer examples failed before this draft. Review the baseline before retrying.")
+  const alternatives = { matches: request.matches ?? [], criteria: request.criteria ?? [], guards: request.guards }
+  const routing = applicability + peers + timing > 0
+  const path = request.path
+  const first = path && conditionPath(path, leaf.parents, before).rules.findIndex(r => !before.some(p => p.id === r.id))
+  const entry = first !== undefined ? path?.[first] : undefined
+  // A separate entry check asks the same local question outside its
+  // neighboring matches. Question nodes and defaults have distinct semantics.
+  const separate = routing && entry?.match && entry.match !== "_" && !entry.when && entry.context.on !== "question"
+  const select = async (branch?: readonly PathSpec[], separateMatch = false): Promise<Retry> => {
+    const updates = extend(before, leaf, branch)
+    const { after } = revise(before, updates)
+    const selected = await optimize(before, after, updates[0]!, suites, ask, report, alternatives,
+      { timely: recovered, separateMatch })
+    if (branch === path && serialize(selected) === serialize(updates[0]!))
+      throw new NoCandidate("A repeat score for an unchanged draft cannot repair a mismatch")
+    return { leaf: { ...selected, parents: leaf.parents }, path: branch, reserve }
+  }
+  if (!separate || alternatives.matches.length) {
+    try {
+      return await select(path, routing && !separate)
+    } catch (error) {
+      if (!(error instanceof NoCandidate) || !separate) throw error
+    }
+  }
+  report.push("Check the new entry separately, keeping its original question and parent path.")
+  return select(path!.map((node, i) => i === first ? { ...node, match: "", when: { match: node.match } } : node))
+}
 
 async function verify(request: Verification) {
   const { id, action } = request
@@ -224,7 +285,24 @@ async function verify(request: Verification) {
   const history = `.lint-anything/history/session/${id}/${at}.md`
   const report = [`# Session ${action} of ${id}`, ""]
   try {
-    await assess(request, report, history)
+    const before = await loadRules()
+    const originals: Files = new Map()
+    const activate = await withModel(async (provider, key) => {
+      const evidence = reviewEvidence(provider, !key.includes("+"))
+      const attempt = (retry?: Retry) => {
+        const reviews = new PendingReviews()
+        const ask = key.includes("+") ? evidence : withCompatibility(evidence, hash(key), reviews)
+        return assess(request, report, history, before, originals, ask, reviews, retry)
+      }
+      const initial = await attempt()
+      if ("publish" in initial) return initial.publish
+      // One retry, one immutable input snapshot and one exact evidence cache.
+      // The selected graph still goes through every ordinary activation gate.
+      const repaired = await attempt(initial)
+      if (!("publish" in repaired)) throw Error("Automatic refinement exhausted")
+      return repaired.publish
+    }, 120_000)
+    await activate()
   } catch (error) {
     const reason = error instanceof Error && error.name === "Error" && safeMessage(error.message) && screened(error.message, 255)
       ? error.message : "Review unavailable. Check the evidence, draft and model requests."
@@ -234,33 +312,21 @@ async function verify(request: Verification) {
   }
 }
 
-async function assess(request: Verification, report: string[], history: string) {
+async function assess(request: Verification, report: string[], history: string, before: Rule[], originals: Files,
+  ask: Ask, reviews: PendingReviews, retry?: Retry): Promise<Retry | { publish: () => Promise<void> }> {
   const { id, action } = request
   const draft = ".lint-anything/drafts/session/" + id
-  const before = await loadRules()
   const original = before.find(r => r.id === id)
-  const originals: Files = new Map()
   const changes: Files = new Map()
   async function snapshot(path: string) {
     if (!originals.has(path)) originals.set(path, await read(path))
     return originals.get(path)
   }
   const structural = action === "refactor" || action === "restructure" || action === "consolidate"
+  const leaf = structural ? undefined : retry?.leaf ?? parseRule(id, await snapshot(draft + "/rule.md") ?? "")
+  const path = retry ? retry.path : "path" in request ? request.path : undefined
   const { updates, remove, aliases } = structural ? organize(before, request)
-    : { updates: [parseRule(id, await snapshot(draft + "/rule.md") ?? "")], remove: [], aliases: new Map<string, string>() }
-  const draftParents = updates[0]?.parents
-  if ("path" in request && request.path) {
-    const leaf = updates[0]!
-    if (original || !leaf.context) throw Error("Extend a path only for a new contextual instruction")
-    safe(request.path)
-    const { rules, parents } = conditionPath(request.path, leaf.parents)
-    leaf.parents = parents
-    for (const rule of rules) {
-      const prior = before.find(r => r.id === rule.id)
-      if (!prior) updates.push(parseRule(rule.id, serialize(rule)))
-      else if (serialize(prior) !== serialize(rule)) throw Error("Conflicting rule ID " + rule.id)
-    }
-  }
+    : { updates: extend(before, leaf!, path), remove: [], aliases: new Map<string, string>() }
   // Only the referenced session conditions enter scope equivalence checks.
   const leaves = structural || (action === "review" && (original || hasSavedMatches()))
     ? projectNodes(await loadProjectRules()) : undefined
@@ -318,20 +384,26 @@ async function assess(request: Verification, report: string[], history: string) 
       const draft = recovered && leaf.parents?.length
         ? JSON.stringify({ path: practiceScopeOf(leaf, new Map(after.map(r => [r.id, r]))), rule: serialize(leaf) })
         : serialize(leaf)
-      await checkFeedbackScope(p.principle, p.evidence.map(e => p.principle + " " + e.scope), draft)
+      await checkFeedbackScope(p.principle, p.evidence.map(e => p.principle + " " + e.scope), draft, ask)
       changes.set(proposalFile(id), serializeProposal({ ...p, status: "promoted" }))
     }
   }
-  const reviews = new PendingReviews()
-  await withModel(async (provider, key) => {
-    const evidence = reviewEvidence(provider, !key.includes("+"))
-    const ask = key.includes("+") ? evidence : withCompatibility(evidence, hash(key), reviews)
+  async function verifyCases(cases: Suites, label: "Draft" | "Final") {
+    try {
+      const ledger = await reviewDraft(before, after, cases, id, ask, report, label)
+      if (recovered) timely(ledger, id, cases.get(id)!)
+    } catch (error) {
+      if (!(error instanceof Mismatch) || retry || action !== "review" || original || !leaf?.context) throw error
+      return refine(request, error, label === "Final", before, leaf, suites, ask, report, !!recovered)
+    }
+  }
+  async function evaluate() {
     if (action === "optimize") {
       const selected = await optimize(before, after, updates[0]!, suites, ask, report, request)
       changes.clear()
       // The intermediate routers exist only in this review. Leave the
       // draft anchored to the live graph so the same path can be replayed.
-      changes.set(draft + "/rule.md", serialize({ ...selected, parents: draftParents }))
+      changes.set(draft + "/rule.md", serialize({ ...selected, parents: leaf!.parents }))
       return
     }
     const paths = structural && action !== "refactor" ? [...new Set([...affected, ...dependencies])] : dependencies
@@ -352,14 +424,14 @@ async function assess(request: Verification, report: string[], history: string) 
       }
       await replay(after, suites, ask, report, "Draft", { before: baseline, aliases })
     } else {
-      const ledger = await reviewDraft(before, after, suites, id, ask, report, "Draft")
-      if (recovered) timely(ledger, id, suites.get(id)!)
+      const repair = await verifyCases(suites, "Draft")
+      if (repair) return repair
     }
     if (action !== "review" && action !== "consolidate") return
-    const path = draft + "/final.json"
+    const path = draft + (retry?.reserve ? "/reserve.json" : "/final.json")
     const holdout = suite(path, await snapshot(path))
     verifyTraces(holdout)
-    verifyFresh(suites, holdout, checks.values())
+    verifyFresh(suites, holdout, checks.values(), recovered)
     const dev = suites.get(id)!
     const all = combine([...dev, ...holdout])
     if (all.length !== dev.length + holdout.length) throw new Error("Use a fresh final pair")
@@ -373,31 +445,37 @@ async function assess(request: Verification, report: string[], history: string) 
       const baseline = await replay(before, final, ask, report, "Original final")
       await replay(after, final, ask, report, "Final", { before: baseline, aliases })
     } else {
-      const ledger = await reviewDraft(before, after, final, id, ask, report, "Final")
-      if (recovered) timely(ledger, id, final.get(id)!)
+      suites.set(id, all)
+      const repair = await verifyCases(final, "Final")
+      if (repair) return repair
     }
     changes.set(examplesFile(id), JSON.stringify(all, null, 2) + "\n")
-  }, 120_000)
-  if (action === "replay") {
-    trace("lifecycle", { family: "session", rule: id, action: "replay passed", activated: false })
-    return
   }
-  if (!Bun.deepEquals(before, await loadRules())) throw new Error("Active rules changed during replay")
-  if (leaves && !Bun.deepEquals(leaves, projectNodes(await loadProjectRules())))
-    throw new Error("Project routing changed during replay")
-  if (action === "optimize") report.push("", "## Selected draft", "", "~~~~", changes.get(draft + "/rule.md")!, "~~~~")
-  changes.set(history, [...report, "", action === "optimize" ? "Draft only. Final verification required." :
-    "Verified and activated " + id, ""].join("\n"))
-  await commit(originals, changes)
-  if (action !== "optimize") publishCompatibility(reviews)
-  if (action === "review" && !original && p && p.evidence.every(e => e.origin === "live")) {
-    sessionLearned(id, versions.get(id)!, p.evidence.map(e => e.session))
-    eventFields({ learned: [id], versions: { [id]: versions.get(id)! } })
+  const repair = await evaluate()
+  if (repair) return repair
+  async function publish() {
+    if (action === "replay") {
+      trace("lifecycle", { family: "session", rule: id, action: "replay passed", activated: false })
+      return
+    }
+    if (!Bun.deepEquals(before, await loadRules())) throw new Error("Active rules changed during replay")
+    if (leaves && !Bun.deepEquals(leaves, projectNodes(await loadProjectRules())))
+      throw new Error("Project routing changed during replay")
+    if (action === "optimize") report.push("", "## Selected draft", "", "~~~~", changes.get(draft + "/rule.md")!, "~~~~")
+    changes.set(history, [...report, "", action === "optimize" ? "Draft only. Final verification required." :
+      "Verified and activated " + id, ""].join("\n"))
+    await commit(originals, changes)
+    if (action !== "optimize") publishCompatibility(reviews)
+    if (action === "review" && !original && p && p.evidence.every(e => e.origin === "live")) {
+      sessionLearned(id, versions.get(id)!, p.evidence.map(e => e.session))
+      eventFields({ learned: [id], versions: { [id]: versions.get(id)! } })
+    }
+    for (const rule of updates) trace("lifecycle", { family: "session", rule: rule.id,
+      action: action === "optimize" ? "optimized" : "activated", history })
+    for (const rule of remove) trace("lifecycle", { family: "session", rule, action: "retired", history })
+    console.log(history)
   }
-  for (const rule of updates) trace("lifecycle", { family: "session", rule: rule.id,
-    action: action === "optimize" ? "optimized" : "activated", history })
-  for (const rule of remove) trace("lifecycle", { family: "session", rule, action: "retired", history })
-  console.log(history)
+  return { publish }
 }
 
 // A schema rejection precedes any claim on the source. Give the agent a

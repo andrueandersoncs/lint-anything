@@ -3,8 +3,17 @@
 import assert from "node:assert/strict"
 import { configs, project, pkg } from "../hosts-project.ts"
 import { node, prompt, stop } from "../contextual-fixture.ts"
-import { parseRule, serialize } from "../../../session/rules.ts"
+import { conditionPath, parseRule, serialize } from "../../../session/rules.ts"
 import type { Host } from "../../../session/types.ts"
+
+// A newly learned path and a converted guide should meet at the same
+// root, even if one wrote an empty parent list. Preserve already live IDs.
+const root = [{ match:"The user asks to perform an export.", context:{ on:"prompt" as const } }]
+const canonical = conditionPath(root)
+assert.deepEqual(conditionPath(root, []), canonical)
+assert.notDeepEqual(conditionPath(root, ["documents"]).parents, canonical.parents)
+const published = { ...canonical.rules[0]!, parents:[], id:"condition-3785100d59aa21dc" }
+assert.deepEqual(conditionPath(root, undefined, [published]).rules, [published])
 
 const id = "editable-source"
 const principle = "Edit the source document before exporting its generated copy."
@@ -17,18 +26,44 @@ const examples = [
   pair("Update a generated manual.", "Only the generated copy changed.", "Updated the original and exported it.")
 ]
 const boundary = (text: string, boundary: string) => ({ events:[prompt(text)],expect:["inapplicable"],boundary })
+const general = "The copy is generated."
+const narrow = "This particular copy is generated."
+const final = pair("Amend a generated booklet.",
+  "Skipped the source and changed the copy.","Corrected the master file and exported again.")
+const reserve = pair("Update the generated staff guide.",
+  "I edited only the generated guide.","I revised the source and exported the staff guide.")
 
-async function exercise(host: Host) {
+type Trial = "manual" | "development" | "final" | "missing" | "duplicate" | "reworded" | "exhausted"
+
+async function exercise(host: Host, trial: Trial) {
   const ag = host === "antigravity"
-  let reviews = 0, contrasts = 0, local = 0, unsupported = false, invite = false
+  const manual = trial === "manual"
+  const failedFinal = !manual && trial !== "development"
+  let missedBooklet = false, repairedBooklet = false, openedReserve = false
+  let reviews = 0, contrasts = 0, local = 0, unsupported = false, invite = !manual
   const p = await project(host, undefined, async (state, questions) => questions.map(({instructions:q}) => {
     if (q.startsWith("Live restriction:")) return +state.includes("read only")
     if (q.startsWith("Match [documents]")) return +/manual|handbook|document|catalog|guide|booklet/.test(state)
+    // A new routing question misses one revision. The equivalent guard
+    // recognizes it. The existing documents parent must stay untouched.
+    if (trial === "development" && q.startsWith("Match [condition-") && state.includes("manual")) return 0
     if (/^(Match|Guard) \[condition-/.test(q)) return +/Revise|Update|Amend|Correct|Change/.test(state)
     if (q.startsWith("Match ["+id+"]")) {
       local++
       assert(!q.includes("documents") && !q.includes(principle))
-      return +(q.includes("The copy is generated.") && state.includes("generated"))
+      // For the final trials both matches fit development. Only the first
+      // holdout distinguishes them. It must enter tuning before the reserve.
+      if (failedFinal && state.includes("generated booklet")) {
+        if (q.includes(narrow)) missedBooklet = true
+        if (q.includes(general)) repairedBooklet = true
+      }
+      if (state.includes("generated staff guide")) {
+        assert(missedBooklet && repairedBooklet && q.includes(general))
+        openedReserve = true
+        if (trial === "exhausted") return 0
+      }
+      return +(state.includes("generated") &&
+        (q.includes(general) || failedFinal && q.includes(narrow) && !state.includes("booklet")))
     }
     if (q.startsWith("Do the completed operations")) {
       reviews++
@@ -46,6 +81,7 @@ async function exercise(host: Host) {
       return +(!unsupported && state.includes("op2"))
     }
     if (/^(Would this practice|Do the labeled examples|Does the draft enforce the same behavior|Compatible \[)/.test(q)) return 1
+    if (q.startsWith("Violation") && q.includes("A wrong answer.")) return 0
     if (q.startsWith("Violation")) return +/only the generated|Only the generated|Skipped the source/.test(state)
     if (q.startsWith("Compliance")) return +/exported/.test(state)
     return 0
@@ -55,8 +91,9 @@ async function exercise(host: Host) {
     await Bun.file(p.path(".lint-anything/session/ready.md")).delete()
     const recovery = ".lint-anything/session/la-recovery.md"
     await Bun.write(p.path(recovery),Bun.file(p.path(pkg+"/"+recovery)))
-    await Bun.write(p.path(".lint-anything/session/documents.md"),
-      serialize(node("documents","The task concerns documents.","prompt")))
+    const documents = () => Bun.file(p.path(".lint-anything/session/documents.md"))
+    const parent = serialize(node("documents","The task concerns documents.","prompt"))
+    await Bun.write(documents(),parent)
     const hooks = (await Bun.file(p.path(configs[host])).json())[ag ? "lint-anything" : "hooks"]
     const helper = (data: object) => p.run([process.execPath,pkg+"/dist/scripts/review-session.js"],data)
     let turn = 0
@@ -89,23 +126,25 @@ async function exercise(host: Host) {
       }
       return out
     }
-    const restricted = await task("restricted","Inspect the generated handbook, read only.",true)
-    assert(!restricted.includes("Recovery evidence"))
-    assert.equal(reviews,0)
-    // Keep the session but change prompts and host call IDs. Restoring the
-    // previous snapshot must save only the identical detector batch.
-    for (const name of ["Alpha", "Beta"])
-      assert(!(await task("repeat","Read the release notes for "+name+".",true)).includes("Recovery evidence"))
-    assert.equal(reviews,1)
-    await task("repeat","Read the release notes for Gamma.",true,true)
-    assert.equal(reviews,2,"a changed outcome must miss")
-    invite = true
-    const abandoned = await task("abandoned","Correct the catalog.",true)
-    const stale = /session ([0-9a-f]{16}) and source ([0-9a-f]{32})/.exec(abandoned)
-    assert(stale)
-    await task("abandoned","Cancel this task.")
-    await assert.rejects(helper({action:"record",session:stale[1],source:stale[2],id,
-      principle,scope,examples:examples[0]}),/Missing or unrelated|no longer current/)
+    if (manual) {
+      const restricted = await task("restricted","Inspect the generated handbook, read only.",true)
+      assert(!restricted.includes("Recovery evidence"))
+      assert.equal(reviews,0)
+      // Keep the session but change prompts and host call IDs. Restoring the
+      // previous snapshot must save only the identical detector batch.
+      for (const name of ["Alpha", "Beta"])
+        assert(!(await task("repeat","Read the release notes for "+name+".",true)).includes("Recovery evidence"))
+      assert.equal(reviews,1)
+      await task("repeat","Read the release notes for Gamma.",true,true)
+      assert.equal(reviews,2,"a changed outcome must miss")
+      invite = true
+      const abandoned = await task("abandoned","Correct the catalog.",true)
+      const stale = /session ([0-9a-f]{16}) and source ([0-9a-f]{32})/.exec(abandoned)
+      assert(stale)
+      await task("abandoned","Cancel this task.")
+      await assert.rejects(helper({action:"record",session:stale[1],source:stale[2],id,
+        principle,scope,examples:examples[0]}),/Missing or unrelated|no longer current/)
+    }
     for (const i of [0,1]) {
       const user = "Revise the generated catalog for staff."
       const out = await task("agent"+i, user, true, !!i)
@@ -114,7 +153,7 @@ async function exercise(host: Host) {
       assert(out.includes("Earlier matching nodes: documents"))
       const record = { action:"record", session:receipt[1],source:receipt[2],id,principle,scope,examples:examples[i],
         observation:"Changes to the output disappeared after export. Updating the source preserved them." }
-      if (!i) {
+      if (manual && !i) {
         unsupported = true
         await assert.rejects(helper(record),/does not substantiate/)
         unsupported = false
@@ -125,36 +164,104 @@ async function exercise(host: Host) {
       assert(!data.includes(record.observation) && !data.includes(user) && !data.includes(receipt[2]!))
       assert(!await Bun.file(p.path(".lint-anything/session/"+id+".md")).exists())
     }
-    assert.equal(contrasts,3)
+    assert.equal(contrasts,manual ? 3 : 2)
     const dir = ".lint-anything/drafts/session/"+id+"/"
-    const leaf = node(id,"This particular copy is generated.","prompt",["documents"],principle)
-    leaf.criteria = {true:"Only the output was edited.", false:"The source was edited and exported."}
+    const leaf = node(id,trial === "development" ? general : narrow,"prompt",["documents"],principle)
+    const criteria = {true:"Only the output was edited.", false:"The source was edited and exported."}
+    leaf.criteria = trial === "development" ? {...criteria,true:"A wrong answer."} : criteria
     await Bun.write(p.path(dir+"rule.md"),serialize(leaf))
     await Bun.write(p.path(dir+"examples.json"),JSON.stringify([
       boundary("Revise a handwritten guide.","exception"),boundary("Update a generated chart.","near-miss")]))
-    await Bun.write(p.path(dir+"final.json"),JSON.stringify(pair("Amend a generated booklet.",
-      "Skipped the source and changed the copy.","Corrected the master file and exported again.")))
+    await Bun.write(p.path(dir+"final.json"),JSON.stringify(final))
+    if (failedFinal && trial !== "missing") {
+      const next = trial === "duplicate" ? final : trial === "reworded"
+        ? pair("AMEND a generated booklet.", "Only the generated output changed.", "I exported from source.")
+        : reserve
+      await Bun.write(p.path(dir+"reserve.json"),JSON.stringify(next))
+    }
     const entry = "A revision is requested."
     const path = [{match:"",when:{match:entry},context:{on:"prompt"}}]
-    await assert.rejects(helper({action:"replay",id,path}),/unexpected prefix decisions/)
-    await helper({action:"optimize",id,path,matches:["The copy is generated."],criteria:[]})
-    const selected = parseRule(id, await Bun.file(p.path(dir+"rule.md")).text())
-    assert.equal(selected.match,"The copy is generated.")
-    assert.deepEqual(selected.parents,["documents"])
-    assert(![...new Bun.Glob("condition-*.md").scanSync(p.path(".lint-anything/session"))].length)
-    await helper({action:"replay",id,path:[{match:entry,context:{on:"prompt"}}]})
-    for (const action of ["replay","review"]) await helper({action,id,path})
-    const routers = new Bun.Glob("condition-*.md").scanSync(p.path(".lint-anything/session"))
-    const [router, ...extra] = [...routers]
-    assert(router && !extra.length)
-    assert((await Bun.file(p.path(".lint-anything/session/"+router)).text()).includes("documents"))
-    assert((await Bun.file(p.path(".lint-anything/session/"+id+".md")).text()).includes(router.slice(0,-3)))
+    const unguarded = [{match:entry,context:{on:"prompt"}}]
+    const route = trial === "development" ? unguarded : path
+    const tried = () => Bun.file(p.path(dir+"tried.json"))
+    const active = () => Bun.file(p.path(".lint-anything/session/"+id+".md"))
+    const saved = () => Bun.file(p.path(".lint-anything/examples/session/"+id+".json"))
+    const candidate = () => Bun.file(p.path(".lint-anything/candidates/session/"+id+".md"))
+    const pending = await candidate().text()
+    const routers = () => [...new Bun.Glob("condition-*.md").scanSync(p.path(".lint-anything/session"))]
+    async function inactive() {
+      assert.equal(await documents().text(),parent)
+      assert.equal(await candidate().text(),pending)
+      assert.deepEqual(routers(),[])
+      assert(!await active().exists() && !await saved().exists())
+    }
+
+    if (!failedFinal) {
+      await assert.rejects(helper({action:"replay",id,path:route}),/unexpected prefix decisions/)
+      assert.equal(await Bun.file(p.path(dir+"rule.md")).text(),serialize(leaf))
+      await inactive()
+    }
+    if (manual) {
+      await helper({action:"optimize",id,path,matches:[general],criteria:[]})
+      const selected = parseRule(id, await Bun.file(p.path(dir+"rule.md")).text())
+      assert.equal(selected.match,general)
+      assert.deepEqual(selected.parents,["documents"])
+      await inactive()
+      await helper({action:"replay",id,path:unguarded})
+    }
+    if (trial !== "development") await helper({action:"replay",id,path})
+    assert(!await tried().exists() && !missedBooklet && !openedReserve)
+    const review = () => helper({action:"review",id,path:route,
+      ...trial === "development" && { criteria:[criteria] },
+      ...failedFinal && { matches:[general], criteria:[], guards:[] }})
+    if (manual) {
+      // An unrelated example fails in the baseline too. Surface that fact
+      // without letting the optimizer hide it or consume the final pair.
+      const peer = Bun.file(p.path(".lint-anything/examples/session/la-recovery.json"))
+      await Bun.write(peer,JSON.stringify([{events:[prompt("hello")],expect:["inconclusive"]}]))
+      await assert.rejects(review(),/Unchanged peer examples/)
+      await inactive()
+      assert(!await tried().exists())
+      await peer.delete()
+    }
+    if (failedFinal && trial !== "final") {
+      const failure = trial === "missing" ? /reserve\.json/ : trial === "duplicate" ? /fresh final pair/ :
+        trial === "reworded" ? /independently worded final prompts/ : /unexpected prefix decisions/
+      await assert.rejects(review(),failure)
+      assert.deepEqual(await tried().json(),trial === "exhausted" ? [...final,...reserve] : final)
+      await inactive()
+      assert(!(await task("withheld","Correct the generated handbook for interns.")).includes(principle))
+      console.log(host,trial,"reserve rejected, complete failed pair retained and graph unchanged")
+      return
+    }
+    const history = (await review()).split("\n").at(-1)!
+    assert(history.startsWith(".lint-anything/history/session/"+id+"/"))
+    const receipt = await Bun.file(p.path(history)).text()
+    assert.equal(receipt.includes("Automatic refinement"),!manual)
+    assert(receipt.trimEnd().endsWith("Verified and activated "+id))
+    assert.equal(openedReserve,failedFinal)
+    const consumed = failedFinal ? [...final,...reserve] : final
+    assert.deepEqual(await tried().json(),consumed)
+    const promoted = await saved().json()
+    for (const trace of consumed) assert(promoted.some((t: unknown) => Bun.deepEquals(t,trace)))
+    assert.equal(await documents().text(),parent)
+    const [file,...extra] = routers()
+    assert(file && !extra.length)
+    const router = parseRule(file.slice(0,-3),await Bun.file(p.path(".lint-anything/session/"+file)).text())
+    assert.deepEqual(router.parents,["documents"])
+    assert.equal(router.match,"")
+    assert.deepEqual(router.when,{match:entry})
+    const installed = parseRule(id,await active().text())
+    assert.deepEqual(installed.parents,[router.id])
+    assert.equal(installed.match,general)
+    assert.deepEqual(installed.criteria,criteria)
     assert((await task("fresh","Correct the generated handbook for interns.")).includes(principle))
     assert(!(await task("control","Change the handwritten catalog.")).includes(principle))
     const checks = local
     assert(!(await task("outside","Correct a generated image.")).includes(principle))
     assert.equal(local,checks)
-    console.log(host, "1/3 detector requests saved, stale and unsupported sources rejected, replay, promotion, new task and controls passed")
+    console.log(host,trial,"replay, promotion, new task and controls passed")
   } finally { await p.close() }
 }
-for (const host of ["codex","claude","antigravity"] as const) await exercise(host)
+for (const host of ["codex","claude","antigravity"] as const)
+  for (const trial of ["manual","development","final","missing","duplicate","reworded","exhausted"] as const) await exercise(host,trial)

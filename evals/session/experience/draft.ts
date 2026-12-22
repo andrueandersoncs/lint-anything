@@ -30,7 +30,7 @@ const before = (await loadRules()).filter(r=>files.includes(".lint-anything/sess
 const {id,rule,path,examples,boundaries,quiet,final} = await Bun.file(import.meta.dir+"/draft.json").json()
 const leaf = parseRule(id,rule)
 const {rules,parents} = conditionPath(path,leaf.parents)
-assert.deepEqual(parents,["condition-3785100d59aa21dc"])
+assert.deepEqual(parents,conditionPath(path).parents)
 const updates = [{...leaf,parents},...rules]
 const {after} = revise(before,updates)
 const support:Suites = new Map([[id,examples]])

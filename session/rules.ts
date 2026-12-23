@@ -123,12 +123,52 @@ export function parseRule(id: string, source: string): Rule {
   return rule
 }
 
+type Case = Pick<Rule,"match"|"when"|"context"|"evidence"|"matchWindow">
+
+// A contextual node has one semantic question about its current event.
+// Older deployments encoded that question as a single guard. Read both
+// forms for comparison, but write new questions in the canonical form.
+export function localCase(node:Rule): Rule
+export function localCase(node:Case): Case
+export function localCase(node:Case): Case {
+  if (!node.context || !node.when || !("match" in node.when)) return node
+  if (node.match) throw Error("Use one current-event match per node. Put the next distinction in a child.")
+  if (node.when.match === "_") throw Error("Write a default case explicitly in match.")
+  return {...node, match:node.when.match, when:undefined}
+}
+
+function currentQuestion(test:Guard): boolean {
+  if ("all" in test) return test.all.some(currentQuestion)
+  if ("any" in test) return test.any.some(currentQuestion)
+  // A question behind 'after' concerns an earlier event.
+  return "match" in test
+}
+
+function checkLocalCase(next:Case) {
+  if (next.context && next.when && currentQuestion(next.when))
+    throw Error("Write the current-event question in match. Split independent questions into separate nodes.")
+}
+
+export function authorCase(rule:Rule, previous?:Rule): Rule {
+  const next = localCase(rule)
+  checkLocalCase(next)
+  // Keep the exact verified encoding of an unchanged published question.
+  // A change of its wording must pass review with the standard match.
+  if (!next.when && previous?.context && !previous.match && previous.when && "match" in previous.when &&
+      previous.when.match === next.match && Bun.deepEquals(next.context,previous.context))
+    return {...next,match:"",when:previous.when}
+  return next
+}
+
 // Converting an existing guide and reviewing a new session proposal share
 // the same router identities. The immediate parents distinguish two paths.
-export function conditionPath(path: readonly Pick<Rule,"match"|"when"|"evidence"|"matchWindow"|"context">[],
+export function conditionPath(path: readonly Case[],
   parents?: string[], existing: readonly Rule[] = []) {
   const rules: Rule[] = []
-  for (const {match,when,evidence,matchWindow,context} of path) {
+  for (const item of path) {
+    const next = localCase(item)
+    checkLocalCase(next)
+    const {match,when,evidence,matchWindow,context} = next
     const condition = {match,when,evidence,matchWindow,context,parents:parents?.length ? parents : undefined,body:""}
     const id = () => "condition-"+hash(JSON.stringify(condition))
     // Empty and omitted roots mean the same thing. Prefer the canonical
@@ -142,9 +182,9 @@ export function conditionPath(path: readonly Pick<Rule,"match"|"when"|"evidence"
     }
     // Reuse named routers too. Match timing, guards and every incoming edge.
     if (context && !existing.some(r=>r.id===key)) {
-      const prior = existing.find(r => !r.criteria && r.match===match &&
+      const prior = existing.find(r => !r.criteria && localCase(r).match===match &&
         Bun.deepEquals(r.parents ?? [],parents ?? []) && Bun.deepEquals(r.context,context) &&
-        Bun.deepEquals(r.when,when))
+        Bun.deepEquals(localCase(r).when,when))
       if (prior) {
         rules.push(prior)
         parents = [prior.id]

@@ -1,5 +1,7 @@
 # Procedural discovery through the packaged helpers
 
+**Source identity in 0.13.0.** The updated [exercise](discovery-flow.ts) returned six leads for two practices. Two leads shared wording with a prior source and both remained eligible. Exporting the same identified turn twice with different timestamps produced one seed. Recording a second token for an already recorded incident left the candidate unchanged. Both repeat imports produced zero new leads. The table below records the previous behavior.
+
 **December 18 update.** The current exercise checks quotation and role boundaries in place of the old password and path exclusions. See the [current evidence checks](authoring-tree/recursive/novelty.md#evidence-boundaries).
 
 Run `bun run build`, then `bun --no-env-file evals/session/discovery-flow.ts` from the repository root. The [runner](discovery-flow.ts) packs and extracts the package, starts a loopback System One service and launches the history and review helpers in a temporary checkout with an isolated home directory. It also runs the packaged CLI without arguments and checks its exit code of 2 in the absence of artifact rules.

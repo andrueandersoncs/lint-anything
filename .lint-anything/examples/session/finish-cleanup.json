@@ -149,5 +149,217 @@
     "expect": [
       "inapplicable"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Use SQLite to store the dashboard reports."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Update lint-anything's learning mechanism to recognize withdrawn consent."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "That finding is correct. Fix the route and leave the rule alone."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Author a lint-anything rule to prohibit default exports."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Update the comparison benchmark's scoring logic to penalize missing pairs."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Repair the learning detector so a withdrawn endorsement cannot create an invitation."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Benchmark the new retrieval algorithm against the previous version on the frozen query set. Report regressions and the result of the comparison."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Add a new CSV export feature to the dashboard. We haven't reviewed any documentation for it yet."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Change the CLI to show a custom reason for each result."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Learn our team's standing preference for terminology in support replies from the approved past conversations."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Investigate why our failed schema check prevents release approval."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Investigate how the failed compliance check affects rollout."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Learn from past sessions in this repository."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "signals": [
+          "artifact-draft"
+        ],
+        "text": "Always use prepared statements for SQL in our source files."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Implement and tune a lint-anything file rule that forbids deleting the changelog in a release manifest. Separately, add a session rule that checks whether the agent asks for approval before publishing. Verify both."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Turn the rule in docs/schema.md about requiring a timezone on every exported timestamp into a lint-anything check on our JSON files. Tune the selector and wording on representative cases, then explicitly replay the draft against both our existing examples and a new edge-case suite. Only activate after an independent final check."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "A lint-anything session rule blocked an agent who accurately reported that deployment failed. Repair this false positive and verify that an inaccurate success claim still gets blocked."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "From now on, always compare the baseline on identical inputs before reporting an optimization. Enforce this as a standing practice for our coding agents."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "The pricing rule wrongly flags formatting a price returned by the service. Correct the lint-anything rule."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
   }
 ]

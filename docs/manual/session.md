@@ -42,7 +42,31 @@ A mixed annotation can contain both ongoing instructions and one-time tasks. If 
 
 For each item in `leads`, use the [record step](#learn-from-a-correction) below with its own `session` and `source`, `group` as the ID, the exact proposed principle and the returned `when` as `scope`. Invent a minimal passing example and a contrasting failure. Use only `prompt`, `request`, `result` and `stop` for event kinds. A final reply is `{"kind":"stop","text":"…"}`. If the record schema fails, correct it and retry with the same lead in this turn. The original hook source authorizes only extraction. It can be exchanged once. A cancellation, later prompt or expiry invalidates unused sources.
 
-Each recorded method is inactive. Even when one clause says “always”, a multi-method request gives each practice just one observation. Two independent sessions must support a practice before verification. A repeat or copied passage supplies no second vote. If ready, [draft and verify](#draft-and-verify) immediately, including a fresh pair. Replay automatically checks silence on a greeting, a routine edit, a greeting after relevant work and cancellation. Add near misses specific to the method, partial waivers, changes of task and resumption. Keep reminders short and test each sibling independently. Skip unsubstantiated suggestions silently. Keep the workflow out of the answer unless the user requests a memory report or a decision is needed.
+Each recorded method is inactive. Even when one clause says “always”, a multi-method request gives each practice just one observation. Two independent sessions must support a practice before verification. Replaying a source or repeating a request in one session supplies no second vote. Separate sessions can use the same words. The `similarWording` flag invites a check of the original sources and leaves support unchanged. If ready, [draft and verify](#draft-and-verify) immediately, including a fresh pair. Replay automatically checks silence on a greeting, a routine edit, a greeting after relevant work and cancellation. Add near misses specific to the method, partial waivers, changes of task and resumption. Keep reminders short and test each sibling independently. Skip unsubstantiated suggestions silently. Keep the workflow out of the answer unless the user requests a memory report or a decision is needed.
+
+### Nominate a method inside a longer message
+
+When the hook says **Practice nomination only**, it found possible feedback but could not identify an independent method. Finish the work first. If the human explicitly gave an ongoing instruction, submit that exact passage in the existing `extract` request. Otherwise skip learning. Never use the selection, assistant reply, prior turn, file contents or a paraphrase as the quotation.
+
+For the complete message `Run tests. Always include the exit code.`, submit the following privately over stdin using the current session and source.
+
+```json
+{
+  "action": "extract",
+  "session": "<hook session>",
+  "source": "<hook source>",
+  "principles": [{
+    "id": "report-exit",
+    "principle": "Include the exit code in command results.",
+    "when": "When reporting test runs.",
+    "quote": {"field": 1, "start": 11, "end": 39, "text": "Always include the exit code."}
+  }]
+}
+```
+
+Count nonempty human fields from **1** in their original order. For Codex annotations these are the trimmed comments followed by the request, excluding selected assistant text. A plain prompt is one field. Count UTF-16 offsets from **0** within that field, including the final character. In JavaScript, `fieldText.slice(start, end + 1)` must equal `quote.text` exactly. Preserve line breaks, capitalization and spaces. A wrong range or changed quotation leaves the source available for correction.
+
+Every nominated principle needs its own range. The helper checks the words, their original field and the entire turn. Appending `For this run only.` leaves the range valid but removes standing authority. A later withdrawal in a separate comment also prevents use. Quoting two methods from the same message never creates two independent observations for one practice. Record only returned leads using the normal workflow above. Keep the original words out of rule files and examples.
 
 ## Learn from a recovery
 
@@ -65,7 +89,7 @@ Use only “The copy is generated” in the leaf match. The helper inserts the p
 For a new branch with a directly observable prerequisite, a router can have an empty match and a `when` condition. This asks the prerequisite separately from ordinary root questions. The [recorded comparison](../../evals/session/experience/README.md#can-a-working-agent-complete-the-loop) shows why unrelated questions can change a decision. Recheck existing branches and controls after every edit.
 
 ```json
-{"action":"review","id":"edit-source","path":[{"match":"","context":{"on":"prompt"},"when":{"match":"A revision is requested."}}],"matches":["The copy was produced from a separate source."]}
+{"action":"review","id":"edit-source","path":[{"match":"A revision is requested.","context":{"on":"prompt"}}],"matches":["The copy was produced from a separate source."]}
 ```
 
 ### Check the matching graph
@@ -138,7 +162,7 @@ Only the first complete development winner sees the fresh examples. They become 
 
 For a new or existing contextual instruction, prepare two independent mistake/pass pairs in the draft directory, one in `final.json` and another in `reserve.json`. For recoveries use a new opening prompt for each pair. A different reply to a prompt already used for development cannot demonstrate transfer. The `review` request accepts the same optional alternatives as [optimization](#draft-and-verify), up to three each for `matches`, `criteria` and enforcement `guards`. Write verdict criteria that the checked event can establish, using the bound event only for a necessary comparison.
 
-If replay finds a mismatch, the review report distinguishes applicability, verdicts, timing, changes to other decisions or disclosures, and examples already failing on the unchanged graph. Failed examples remain blocking. The optimizer can test a local question separately as an entry condition on a new branch. It can also try the submitted alternatives. Existing parents remain untouched. A review makes at most one refinement attempt. An unavailable score, a scope rejection or a cache discrepancy stops the review.
+If replay finds a mismatch, the review report distinguishes applicability, verdicts, timing, changes to other decisions or disclosures, and examples already failing on the unchanged graph. Failed examples remain blocking. The optimizer tries the submitted alternatives and can construct paths from independently tested facts. A failed question cannot get a second attempt by switching it to a guard. Existing parents remain untouched. A review makes at most one refinement attempt. An unavailable score, a scope rejection or a cache discrepancy stops the review.
 
 If a draft combines two decisions, supply alternative paths in `branches`. For a bilingual glossary, the match “Publishing an edition and the edition is bilingual” is doing two jobs. Under the publishing parent the child only checks the language requirement.
 
@@ -198,6 +222,8 @@ In a contextual path, establish each prerequisite where it happens. By default t
 If the correct answer or operation depends on a value in the matched event, set `compare: true` inside the instruction’s `context`. Use criteria that compare that value with the current event. For example, check a reported filename against the one requested. Try an identical answer with two different requests, an unrelated intervening operation and a later replacement request. `checkEvidence` still limits which events can trigger judgment. The comparison adds only the event bound to the obligation, once. See [contextual cases](../contextual-matching.md#writing-a-contextual-case).
 
 Use `checkTools` with `checkEvidence` containing `request` for the exact tool names you judge. Include controls with missing and pending outcomes for each dependency. For [subagent work](../contextual-matching.md#how-to-tell-whether-a-subagent-finished), distinguish assigning work from observing its completion. A finished turn alone cannot prove that a particular review passed.
+
+Write one semantic question about the current event in `match`. Use a child for a second distinction. Use `when` for structural prerequisites such as a tool name or a relationship to a prior event. When an older authoring client submits only `when.match` for a contextual node, the helper converts the question to `match` before allocating a new path or testing a draft. It reuses an existing equivalent router. An unchanged published question retains its verified request format because changing that format can change the decision. Editing the question uses the current format and requires replay.
 
 Use `when` to require observable evidence before entering a branch. A router or a contextual instruction can omit `match` when `when` fully establishes the condition. Question nodes still require a match. A closed branch excludes only that path to a shared child. In a restructure request, use an empty match string for a routing node with only a `when` condition. Keep absent, failed and unrelated events in your examples.
 
@@ -387,7 +413,11 @@ Search with up to eight practices at once. Reuse the exact ID and principle of a
 }
 ```
 
-Use `when` for situational guidance. The model checks this condition against supporting evidence and possible objections. Explicit contradictions still block the practice. A copied passage is a reason to check independence. Within a collection and the local 30-day duplicate index, an identical short message or a shared run of 16 words cannot earn another vote. This index contains only fingerprints. Review related incidents across machines and checkouts yourself.
+Use `when` for situational guidance. The model checks this condition against supporting evidence and possible objections. Explicit contradictions still block the practice.
+
+Each lead reports opaque `session` and `incident` IDs. The helper groups evidence by the host's original session and turn or message identifier. A live request and an export from the same session can supply only one vote per practice. When the host supplies only a session ID, `sessionOnly` is true. Discovery can still address individual fields within that session. An export with rewritten source IDs may look independent. Check the original IDs before recording it.
+
+The `similarWording` count reports leads sharing a short passage or a run of 16 whitespace-separated words with another source for that practice. The flag on each affected lead is advisory. Case and punctuation matter, so `node --check` and `node check` remain distinct. The local 30-day wording index stores fingerprints only.
 
 1. Inspect `exceptions`, `conflicts`, `unresolved`, `review` and the independent leads. Use the practice ID in `group` and the exact submitted principle. If the lead has `when`, use that exact text for `scope`. Each lead has its own one-use source, even when another practice shared its incident. Address objections and check for renamed or superseded rules. Unresolved objections withhold new sources. Confirmed contradictions suspend pending proposals. A temporary waiver never supplies support.
 2. Reconstruct the smallest supporting example in observed order using synthetic text, targets and call IDs. Distinguish proposals from outcomes. For an endorsement, reconstruct the observed pass and invent a contrasting mistake. For a correction, reconstruct the mistake and a passing alternative. Skip ambiguous lessons when context is missing. Keep original text out of all shared files.

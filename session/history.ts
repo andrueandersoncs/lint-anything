@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url"
 import { Schema } from "effect"
 import { operation, status } from "./hosts.ts"
 import { corroborate, discoveryPass } from "./corroborate.ts"
+import { sourceIncident } from "./learning-store.ts"
 import { fits, withModel } from "./model.ts"
 import { codexAnnotations, codexEnvelope, codexFields, screened, turnLimitState } from "./privacy.ts"
 import { check } from "./detector.ts"
@@ -29,6 +30,9 @@ const Consent = Schema.Struct({
 
 export type Prompt = {
   at: number; session: string; incident: string; text: string; prior: Event[]
+  // Discovery selects a field. All fields in one original turn carry the
+  // same source for comparison with previously recorded evidence.
+  sourceIncident?: string
   annotations?: Event["annotations"]; passages?: Passage[]; turn?: string; partial?: boolean
 }
 type SplitTurn = { fields: Prompt[]; context: Event[] }
@@ -200,7 +204,7 @@ export async function extract(path: string, repo: string, from: number, until: n
         if (cwd != null && !checkRoot(cwd, row.payload.item.type === "CommandExecution")) continue
       }
     }
-    let text: unknown, fields: string[] | undefined
+    let text: unknown, fields: string[] | undefined, eventId: unknown, turnId: string | undefined
     let passages: Passage[] | undefined
     let splitComments = false
     if (row.type === "session_meta") {
@@ -221,6 +225,8 @@ export async function extract(path: string, repo: string, from: number, until: n
       // Do not attach earlier context across that uncertain boundary.
       if (modern && !completedUser) { prior.clear(); continue }
       priorTurn = currentTurn = turn ?? currentTurn
+      turnId = turn
+      eventId = completedUser ? row.payload.item.id : row.event_id
       text = completedUser ? userText(row.payload.item) : row.payload.message
       if (typeof text === "string" && /^\s*#{1,3}\s+(?:AGENTS\.md\b|Context from my IDE\b|Browser comments\b)/im.test(text)) text = undefined
       if (typeof text === "string" && text.includes("<response-annotations>")) {
@@ -282,6 +288,7 @@ export async function extract(path: string, repo: string, from: number, until: n
       }
       text = Array.isArray(content) && content.every(block => block.type === "text")
         ? content.map(block => block.text).join("\n") : content
+      eventId = row.uuid
     } else if (["PreInvocation", "PreToolUse", "PostToolUse"].includes(row.hookEventName)) {
       if (row.rootConversationId && row.rootConversationId !== row.conversationId) { prior.clear(); continue }
       identify("antigravity", row.conversationId, row.workspaceRoot)
@@ -299,6 +306,7 @@ export async function extract(path: string, repo: string, from: number, until: n
       }
       if (row.invocationNum !== 0) continue
       text = row.lastUserInput
+      eventId = Number.isInteger(row.initialNumSteps) ? "prompt:" + row.initialNumSteps : row.event_id
     } else continue
     ordered()
     // An attached request, answer or comment has no verified link to the
@@ -317,18 +325,29 @@ export async function extract(path: string, repo: string, from: number, until: n
       if (!byText.has(key)) byText.set(key, [])
       byText.get(key)!.push(passage)
     }
-    for (const field of fields ?? [text]) {
+    const event = typeof eventId === "string" && eventId.trim() ? eventId : undefined
+    const source = sourceIncident(session!, turnId, event)
+    // A turn can contain several messages. Without a native ID, recognize
+    // an exact export row only for discovery. The row, its timestamp and
+    // its words never establish independence from another observation.
+    // Keep changed content visible to objection checks, including steering
+    // messages with the same turn ID. Replays with only a new timestamp
+    // still resolve to one message when the host supplies an identifier.
+    const message = source === session ? hash(JSON.stringify([session, line]))
+      : hash(JSON.stringify([source, event, fields ?? text, passages]))
+    const positions = new Map<string, number>()
+    for (const [index, field] of (fields ?? [text]).entries()) {
       if (!eligible || !screened(field, 1000)) {
         excluded++
         continue
       }
-      // Preserve the original timestamp across exports and resumes. A copy
-      // with a new session ID cannot count as independent support.
+      // Identical comments in this message retain all their selections.
       const normalized = normalize(field)
-      const incident = hash(at + ":" + normalized)
+      if (!positions.has(normalized)) positions.set(normalized, index)
+      const incident = fields ? hash(JSON.stringify([message, positions.get(normalized)])) : message
       const local = splitComments ? byText.get(normalized) : passages
       const annotations = local?.flatMap(p => p.annotations ?? [])
-      messages.push({ at, incident, session: session!, text: field, prior: prior.events,
+      messages.push({ at, incident, sourceIncident: source, session: session!, text: field, prior: prior.events,
         ...(partial && { partial }), ...(local && { passages: local }), ...(annotations?.length && { annotations }) })
     }
     prior.events = eligible && !partial && screened(text, 400) ? [{ kind: "prompt", text }] : []
@@ -405,8 +424,8 @@ function traceHistory(result: Awaited<ReturnType<typeof recover>>) {
     trace("import", { action: "discovery", counts: result.counts, seeds: result.seeds.length })
     return
   }
-  const { assessed, uncertain, duplicates, copied } = result
-  trace("import", { action: "corroboration", assessed, uncertain, duplicates, copied, leads: result.leads.length })
+  const { assessed, uncertain, duplicates, similarWording } = result
+  trace("import", { action: "corroboration", assessed, uncertain, duplicates, similarWording, leads: result.leads.length })
   for (const rule of result.unresolved)
     trace("lifecycle", { family: "session", rule, action: "unresolved objection" })
   for (const rule of result.review ?? []) trace("lifecycle", { family: "session", rule, action: "needs review" })

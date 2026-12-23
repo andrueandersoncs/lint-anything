@@ -45,7 +45,7 @@ The [installed Codex replay](reuse.ts) sent two messages to each disposable sess
 | Second message | Pairs | Pairs with reuse | Requests without → with reuse | Input tokens without → with reuse |
 | --- | ---: | ---: | ---: | ---: |
 | Edited annotation or request | 68 | 33 | 325 → 280 | 178,032 → 167,531 |
-| Identical message | 13 | 13 | 179 → 38 | 75,216 → 10,589 |
+| Identical message | 13 | 13 | 177 → 36 | 74,920 → 10,293 |
 | Unrelated new practice | 13 | 0 | 154 → 154 | 69,398 → 69,398 |
 
 Of the 45 requests saved on edits, 35 used an unchanged selection and reply. Ten checked permission on identical human-authored text after only the quoted selection changed. Checks that read the changed text ran again. All 94 pairs preserved the learning decisions and invitations. The first message always triggered a practice invitation. Edits and repetitions triggered none. Each unrelated new practice received its own invitation.
@@ -53,6 +53,20 @@ Of the 45 requests saved on edits, 35 used an unchanged selection and reply. Ten
 In a second installed run we alternated which session went first, measuring the second hook from process launch to return. The median time fell from 67.3 to 60.2 ms for exact repeats. Edits measured 56.4 and 56.1 ms. Unrelated messages measured 66.8 and 66.9 ms. This local replay includes process startup. It does not measure Google's response time.
 
 There were no exact duplicate batches within a first message. We also tested removing a repeated copy of the comment when the enclosing field already contained the same text. On 29 distinct requests this saved 492 of 16,607 input tokens, but 10 of 105 answers crossed a decision threshold. Across the full two-message paths, the changed answers opened additional checks. The 94 pairs used 797,935 tokens, up from 791,275, with unchanged invitations. We kept the original evidence. The replay above tests exact reuse only.
+
+## Exact human quotations
+
+The [nomination test](nomination.ts) exercises the installed prompt hook, extraction and record steps on Codex, Claude Code and Antigravity with controlled decisions. Codex also tests human comments paired with assistant selections. It verifies exact fields, offsets, authority checks, vetoes and an inactive proposal. These tests cover the mechanics of the workflow. They cannot establish how often a coding agent will correctly nominate a passage.
+
+The repeated-feedback comparison retains all 158 recorded batches. Replacing sentence detection retired two prompts on the repeated `mf-061` task. The hook used to check “Cafe owner wants the menu left out.” and “Could you get the mural mockups ready for Monday?” separately. Removing those requests saved 296 input tokens in each arm. The test verifies that no edited, identical or unrelated follow-up generated an additional request to nominate a quotation.
+
+### Which first turns would ask for a quotation?
+
+An additional offline comparison used the 1,412 mixed turns from the project panel in [regression.ts](regression.ts). Both builds used the recorded descriptions of exclusion and permission from `c340dbb` so the question bytes matched the historical recordings. The control used the prompt workflow from `124fd95`. The other arm used the new nomination workflow. This was a comparison under historical question wording. The installed tests above exercise the current wording.
+
+Of 1,412 pairs, 1,394 had complete recordings. Both arms produced 650 ordinary invitations. There were no changes in invitations, file offers or blocks, and no additional quotation requests in those 1,394 pairs. The control used 10,010 requests and 4,788,803 input tokens. The nomination workflow used 9,979 requests and 4,783,951 input tokens. Small differences in input usage do not establish a need to reduce first-turn evidence. An optimization needs a measurable benefit while retaining permission, attribution and scope.
+
+All 18 incomplete cases reached an unrecorded whole-turn check on the new path. These are exactly the cases where the new invitation rate is unknown. Two carry an eligible practice. In `precision-5-1`, a person asks for a reproducible bug report alongside a task and a refusal of a different change. In `validation-7-3`, they request units and dates when reporting chart results. Sixteen are negative controls. For instance, `recheck-10-10` limits the Buy button text to 12 characters, which describes product behavior. `mt-111` withdraws a prior request. The other negatives are `confirm-0-7`, `mf-028`, `mf-129`, `mt-007`, `mt-014`, `mt-024`, `mt-064`, `mt-104`, `mt-116`, `mt-119`, `precision-5-9`, `recheck-1-7`, `recovery-7-7` and `recovery-11-9`. No missing response was assigned a score or counted as a pass.
 
 ## Reproduction
 
@@ -65,6 +79,7 @@ bun --no-env-file evals/session/discovery/run.ts
 bun --no-env-file evals/session/discovery/timing.ts
 bun --no-env-file evals/session/discovery/regression.ts
 bun --no-env-file evals/session/discovery/reuse.ts
+bun --no-env-file evals/session/discovery/nomination.ts
 bun --no-env-file evals/session/annotation-learning.ts
 bun --no-env-file evals/session/authoring-tree/passages/mixed/deadline.ts
 ```

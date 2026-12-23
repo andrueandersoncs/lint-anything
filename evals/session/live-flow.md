@@ -1,5 +1,7 @@
 # Learning two practices from a live request
 
+**Source identity in 0.13.0.** The updated [exercise](live-flow.ts) checks identical instructions from two separate conversations. Both practices qualified for verification. A third conversation shared a long passage and produced a review hint at record time. Repeating the practice within the original session yielded zero additional leads. The observations below describe the earlier implementation.
+
 **December 18 update.** The current exercise checks embedded role markers in place of the old password and private-path exclusions. See the [current evidence checks](authoring-tree/recursive/novelty.md#evidence-boundaries).
 
 **Both benchmark practices reached verification after two independent live requests.** The packaged Antigravity hook disclosed each instruction exactly when due across seven later prompts. Nine initial controls received no learning prompts.

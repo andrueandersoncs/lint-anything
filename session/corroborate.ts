@@ -181,8 +181,8 @@ export async function corroborate(input: unknown, signal: AbortSignal) {
     for (const [i, p] of prompts.entries()) if (p.turn && rows[i]!.get(id) === "support" &&
       (veto.has(p.turn) || turnRows.get(p.turn)!.get(id) !== "support")) rows[i]!.set(id, "uncertain")
   }
-  const leads: Lead[] = []
-  let uncertain = 0, duplicates = 0, copied = 0
+  const leads: (Lead & { similarWording: boolean })[] = []
+  let uncertain = 0, duplicates = 0
   for (const { id, principle } of checks) {
     const relations = rows.map(row => row.get(id) ?? "uncertain")
     for (const [i, relation] of relations.entries()) {
@@ -202,19 +202,21 @@ export async function corroborate(input: unknown, signal: AbortSignal) {
     if (relations[prompts.findIndex(p => p.incident === seed)] !== "support") { review.add(id); continue }
     const prior = await proposal(id)
     const seen = new Set(prior?.evidence.map(e => e.session))
+    const incidents = new Set(prior?.evidence.map(e => e.incident))
     const phrases = recordedPassages(id)
     for (const [i, p] of prompts.entries()) {
       if (relations[i] !== "support") continue
+      const incident = p.sourceIncident ?? p.session
+      if (seen.has(p.session) || incidents.has(incident)) { duplicates++; continue }
+      seen.add(p.session)
+      incidents.add(incident)
       const passage = bindings[i]!.get(id)!
       const words = passageKeys(passage.text)
-      const repeated = words.some(w => phrases.has(w))
+      const similarWording = words.some(w => phrases.has(w))
       words.forEach(w => phrases.add(w))
-      if (seen.has(p.session) || prior?.evidence.some(e => e.incident === p.incident)) { duplicates++; continue }
-      if (repeated) { copied++; review.add(id); continue }
-      seen.add(p.session)
       const context = p.turn ? turns.get(p.turn)! : p
       leads.push({ id, principle, when, origin: "history", action: "candidate", text: context.text,
-        prior: p.prior, annotations: context.annotations, passages: context.passages, passage, incident: p.incident, session: p.session })
+        prior: p.prior, annotations: context.annotations, passages: context.passages, passage, incident, session: p.session, similarWording })
     }
   }
   signal.throwIfAborted()
@@ -233,11 +235,13 @@ export async function corroborate(input: unknown, signal: AbortSignal) {
     }
   })
   signal.throwIfAborted()
-  return { assessed: prompts.length, uncertain, unresolved: [...unresolved], duplicates, copied, exceptions,
-    conflicts: [...conflicts], review: [...review], leads: leads.map(lead => {
+  return { assessed: prompts.length, uncertain, unresolved: [...unresolved], duplicates,
+    similarWording: leads.filter(l => l.similarWording).length, exceptions,
+    conflicts: [...conflicts], review: [...review], leads: leads.map(({similarWording, ...lead}) => {
       const source = leadToken(lead)
       if (!source) throw new Error("Private cache unavailable")
       return { group: lead.id, session: lead.session, source, when: lead.when,
+        incident: lead.incident, sessionOnly: lead.incident === lead.session, similarWording,
         untrustedExcerpt: lead.passage!.text, untrustedAnnotations: lead.passage!.annotations, untrustedPrior: lead.prior }
     }) }
 }

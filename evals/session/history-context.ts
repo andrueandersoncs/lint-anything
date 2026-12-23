@@ -7,6 +7,7 @@ import { join } from "node:path"
 import { version } from "../../package.json"
 import { hash } from "../../session/rules.ts"
 import { extract, type Counts } from "../../session/history.ts"
+import { sourceIncident } from "../../session/learning-store.ts"
 import type { Event } from "../../session/types.ts"
 
 const root = await realpath(await mkdtemp(join(tmpdir(), "history-context-")))
@@ -86,7 +87,7 @@ const claudeRows = [
   claude(2,"assistant",[{type:"thinking",thinking:"EXCLUDED_thinking"},{type:"tool_use",id:call,name:"Bash",input:{command}}]),
   claude(3,"user",[{type:"tool_result",tool_use_id:call,is_error:false,content:"EXCLUDED_output"}]),
   claude(4,"assistant",[{type:"text",text:reply}],"end_turn"),
-  claude(5,"user",correction)
+  {...claude(5,"user",correction),uuid:"EXCLUDED_source"}
 ]
 const codex = (minute: number, payload: object, type = "event_msg") => ({timestamp:stamp(minute), type, payload})
 const userTurn = (minute: number, thread_id: string, input: string | object[], extra: object = {}) => {
@@ -103,7 +104,7 @@ const codexRows = [
     status:"completed",exit_code:0,aggregated_output:"EXCLUDED_output"}}),
   codex(13,{type:"agent_message",phase:"commentary",message:"EXCLUDED_nonfinal"}),
   codex(14,{type:"agent_message",phase:"final_answer",message:reply}),
-  codex(15,{type:"user_message",message:"No, use review mode for future requests."}),
+  codex(15,{type:"user_message",turn_id:"EXCLUDED_turn",message:"No, use review mode for future requests."}),
   codex(60,{type:"user_message",message:"EXCLUDED_future_correction"})
 ]
 const annotations = (items: object[], text = "") => [
@@ -337,7 +338,7 @@ const agRows = [
   ag(21,"PreToolUse",{toolCall}),
   ag(22,"PostToolUse",{toolCall,result:"Command exited with code 0. EXCLUDED_output"}),
   ag(23,"PreInvocation",{invocationNum:1,lastUserInput:"EXCLUDED_duplicate"}),
-  ag(24,"PreInvocation",{invocationNum:0,lastUserInput:"No, make later requests ready to review."})
+  ag(24,"PreInvocation",{invocationNum:0,initialNumSteps:12,lastUserInput:"No, make later requests ready to review."})
 ]
 const changed = [
   ag(34,"PreInvocation",{invocationNum:0,lastUserInput:"Confirm which PR mode was used."}),
@@ -437,9 +438,12 @@ try {
   }
   const {counts,leads} = await bind() as {
     counts: Record<string, number>
-    leads: {group:string;session:string;source:string;untrustedPrior:Event[]}[]
+    leads: {group:string;session:string;source:string;incident:string;sessionOnly:boolean;untrustedPrior:Event[]}[]
   }
   const sessions = ["claude:claude","codex:codex","antigravity:ag"].map(hash)
+  const incidents = [sourceIncident(sessions[0]!,undefined,"EXCLUDED_source"),
+    sourceIncident(sessions[1]!,"EXCLUDED_turn"),sourceIncident(sessions[2]!,undefined,"prompt:12")]
+  if (leads.some((l,i) => l.sessionOnly || l.incident !== incidents[i])) throw Error("Missing native source identity")
   if (!Bun.deepEquals(leads.map(l => l.session),sessions) || new Set(leads.map(l => l.group)).size !== 1 ||
       counts.withActions !== 3 || counts.withPrior !== 3 || counts.duplicates !== 2 || counts.unavailable !== 1 ||
       requests.slice(from).some(s => s.includes('"latest":"After') && !s.includes('"prior":[]')))

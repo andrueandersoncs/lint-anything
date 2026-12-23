@@ -5,7 +5,7 @@ import { matches } from "./engine.ts"
 import { fingerprint, type Trace } from "./learning-store.ts"
 import { changedCases, checkPatterns, missingContrasts, PatternError, type Expectations } from "./patterns.ts"
 import type { Ask } from "./model.ts"
-import { hash, serialize, validate } from "./rules.ts"
+import { hash, localCase, serialize, validate } from "./rules.ts"
 import { advance, restoreIntervention, type State } from "./state.ts"
 import type { Decision, Guard, Rule, Verdict } from "./types.ts"
 
@@ -426,7 +426,7 @@ export async function optimize(before: Rule[], graph: Rule[], draft: Rule, suite
     matches: readonly string[]
     criteria: readonly NonNullable<Rule["criteria"]>[]
     guards?: readonly (Guard | null)[]
-  }, options: { timely?: boolean; separateMatch?: boolean } = {}) {
+  }, options: { timely?: boolean } = {}) {
   const cases = suites.get(draft.id)!
   // A relational criterion needs the binding established by the match
   // axis. Keep the first exact candidate's positions, never infer the
@@ -491,9 +491,8 @@ export async function optimize(before: Rule[], graph: Rule[], draft: Rule, suite
     }
     return exact
   }
-  const conditions = [draft, ...alternatives.matches.map(match => ({ ...draft, match }))]
-  if (options.separateMatch && draft.context && draft.match && draft.match !== "_" && !draft.when)
-    conditions.push({ ...draft, match: "", when: { match: draft.match } })
+  const local = localCase(draft)
+  const conditions = [draft, ...alternatives.matches.filter(match=>match!==local.match).map(match=>({...local,match}))]
   const match = await choose("match", conditions)
   const kinds = draft.evidence ?? ["prompt", "request", "result", "stop"]
   if (!match.length && !draft.context && kinds.includes("prompt") && kinds.includes("stop") && stableReplyScope(cases)) {

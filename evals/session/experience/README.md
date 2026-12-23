@@ -2,6 +2,14 @@
 
 ## Current implementation
 
+**[Does the rule name change Gemini’s answer?](question-dependence.md)** isolates individual questions, compares 10,660 paired decisions and measures both label-free experiments against the expanded graph.
+
+**[Why can an agent suggest a fix and still finish?](follow-through.ts)** The `execute-followup` instruction has two independent opportunities to miss a case. In a synthetic prompt with six annotations, changing one comment from “Stop proposing changes instead of doing them. Fix the inconsistency.” to “When you find a fix, apply it and run the experiment.” lowered the match score from 0.9142 to 0.7592. The latter falls short of 0.80, so the instruction never reaches the response check. Both explanation-only controls stayed inactive.
+
+For the second experiment we held the instruction active and used only the final reply as evidence. “I checked the parser. The two different ways of defining an alias are an architectural inconsistency worth addressing.” passed because the instruction checks for deferred verification. A broader proposal caught this and a second deferred change, passing all ten paired cases. It failed one of fifteen saved replies. “I ran it. The unauthorized read was denied.” fell from 0.8042 to 0.7552 on compliance, leaving the outcome inconclusive. The proposal remains inactive. These measurements isolate the two decisions. They cannot establish that a suggested change is authorized.
+
+Run `bun --no-env-file evals/session/experience/follow-through.ts --scores` to reproduce the recorded results. Add `--strict` to require every prompt and proposed verdict to meet its original expectation. That check currently fails on the two cases above. `--live` sends the synthetic cases to the configured provider.
+
 **[What the matcher asked, reused and delivered](graph-requests.md)** gives the current results for the development graph. It includes an offline replay of every saved session example, two controlled question-label experiments and separate measurements of uncertainty, requests and incorrect guidance.
 
 **[Restructuring the development graph](graph-restructure.md)** covers all 19 flagged nodes, the 12 negative cases, changes in guidance and the cost of the additional decisions. The [heuristic audit](heuristic-audit.md) demonstrates how punctuation, duplicate detection and example order affect what a learner sees.

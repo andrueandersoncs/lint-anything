@@ -7,6 +7,7 @@ import { runHook, unavailable, type PromptActions } from "../session/runtime.ts"
 import { safeText } from "../session/privacy.ts"
 import { trace } from "../timeline/trace.ts"
 import { discover } from "../session/learning.ts"
+import { sourceIncident } from "../session/learning-store.ts"
 
 const guidance = {
   "false-positive":
@@ -51,7 +52,7 @@ const prompt: PromptActions = {
       delivery.state.events.length === 1 ? undefined : hook.transcript
     const event = delivery.state.events.at(-1)!
     if (!event.text || event.incomplete) return {lesson:{restricted:true},withheld:"Learning restricted"}
-    const turn = await discover([...delivery.prior,event],ask,passages)
+    const turn = await discover([...delivery.prior,event],ask,passages,sourceIncident(delivery.session,hook.turn,hook.id))
     if (!turn) return {lesson:{restricted:true},withheld:"Learning restricted"}
 
     // The common graph decides which evidence to collect. Only the file
@@ -74,11 +75,12 @@ const prompt: PromptActions = {
     if (!turn.files || lesson?.restricted) return {lesson:{...lesson,restricted:true},withheld:"Learning restricted"}
     if (!branch) return {lesson}
     const {context,state,initial} = branch
+    const practiceOffered = !!lesson?.guidance && !lesson.nominationOnly
     const result = initial.action==="skip" ? initial :
-      await verifyFile(context,state,initial,turn.ask,!!lesson?.guidance).catch(()=>unavailable("artifact"))
+      await verifyFile(context,state,initial,turn.ask,practiceOffered).catch(()=>unavailable("artifact"))
     if (!result) return {lesson}
     trace("learning", {family:"artifact",action:result.action,rule:result.candidate,probabilities:result.probabilities})
-    if (result.action==="skip") return {lesson,observe:turn.observe && (!lesson?.guidance || lesson.observe === true)}
+    if (result.action==="skip") return {lesson,observe:turn.observe && (!practiceOffered || lesson?.observe === true)}
     return {lesson,artifact:{
       signal:"artifact-"+result.action,
       instruction:()=>instruction(result,session,context.prompt,transcript)

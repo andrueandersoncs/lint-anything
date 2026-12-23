@@ -6,6 +6,7 @@ import { join } from "node:path"
 import { isDeepStrictEqual } from "node:util"
 import { version } from "../../package.json"
 import type { Proposal } from "../../session/learning-store.ts"
+import { passageKeys } from "../../session/learning.ts"
 
 const root = await realpath(await mkdtemp(join(tmpdir(), "discovery-flow-")))
 const repository = join(root, "main"), branch = join(root, "linked")
@@ -115,7 +116,7 @@ async function run(script: string, input: object, expected = 0, cwd = repository
 async function transcript(id: string, rows: [number, string][], cwd = repository) {
   const file = join(root, id + "-" + rows[0]![0] + ".jsonl")
   await Bun.write(file, [{ type: "session_meta", payload: { id, cwd } }, ...rows.map(([minute, message]) =>
-    ({ timestamp: stamp(minute), type: "event_msg", payload: { type: "user_message", message } })
+    ({ timestamp: stamp(minute), type: "event_msg", payload: { type: "user_message", turn_id: "turn-"+minute, message } })
   )].map(row => JSON.stringify(row)).join("\n"))
   return file
 }
@@ -123,8 +124,8 @@ async function transcript(id: string, rows: [number, string][], cwd = repository
 type Prior = { kind: string; call?: string }[]
 type Scope = { collection: string; seeds: { incident: string; session: string; untrustedExcerpt: string; untrustedPrior?: Prior }[]
   counts: { assessed: number; duplicates: number; unavailable: number; excluded: number } }
-type Lead = { group: Id; session: string; source: string; when?: string; untrustedExcerpt: string; untrustedPrior?: Prior }
-type Search = { leads: Lead[]; copied: number; exceptions: { id: string; incident: string }[]; conflicts: string[]; review: string[] }
+type Lead = { group: Id; session: string; source: string; incident: string; similarWording: boolean; when?: string; untrustedExcerpt: string; untrustedPrior?: Prior }
+type Search = { leads: Lead[]; similarWording: number; exceptions: { id: string; incident: string }[]; conflicts: string[]; review: string[] }
 const discover = async (scope: object): Promise<Scope> => JSON.parse(await run("history", scope))
 const search = async (query: object): Promise<Search> => JSON.parse(await run("history", query))
 const review = (input: object, reject = false) => run("review-session", input, +reject)
@@ -140,6 +141,9 @@ const record = ({group, session, source, when}: Lead, label: string) => ({
 })
 
 try {
+  const command = "Always run node --check before publishing"
+  check(!Bun.deepEquals(passageKeys(command), passageKeys(command.replace("--", ""))), "Command flags lost in review")
+  check(!Bun.deepEquals(passageKeys("Run npm -D"), passageKeys("Run npm -d")), "Flag case lost in review")
   await mkdir(packed)
   await Bun.$`bun pm pack --ignore-scripts --quiet --filename ${archive}`.quiet()
   await Bun.$`tar -xzf ${archive} -C ${packed} --strip-components=1`.quiet()
@@ -194,9 +198,13 @@ try {
   check(principles.every(p => evidence.every(s => compared.has(s + p.principle))), "Skipped screened evidence")
   check(recovered.exceptions.length === 1 && recovered.exceptions[0]?.id === "ready" &&
     !recovered.conflicts.length, "Waiver promoted or treated as conflict")
-  check(recovered.copied === 2 && principles.every(p => recovered.review.includes(p.id)), "Repeated instructions credited")
-  check(recovered.leads.length === 4 && new Set(recovered.leads.map(l => l.source)).size === 4,
-    "Expected four independently bound sources")
+  check(recovered.similarWording === 2 && !recovered.review.length &&
+    recovered.leads.every(l => l.similarWording === (l.untrustedExcerpt === paste)), "Overlapping wording misattributed")
+  check(recovered.leads.length === 6 && new Set(recovered.leads.map(l => l.source)).size === 6,
+    "Expected six independently bound sources")
+  // Another search can issue tokens for the same source before either
+  // search has recorded it. Publication must still count it only once.
+  const pendingReplay = await search(query)
   const ambiguous = await discover({...scope, files:[first, files.at(-1), await transcript("doubt", [[10,uncertain]])]})
   const deferred = await search({...query, collection:ambiguous.collection})
   check(deferred.review.includes("base") && !deferred.conflicts.length && deferred.leads.length === 2 &&
@@ -217,8 +225,8 @@ try {
   const rejected = await narrowed(changed.collection)
   check(rejected.conflicts.includes("base") && !rejected.leads.length, "Narrow scope hid a strong conflict")
 
-  // Issue a second set of leads before either set has been recorded. The
-  // record helper must detect a copy even when search could not see it yet.
+  // Two distinct sessions used the same words. The original turn was also
+  // exported twice with a changed timestamp. Only its ID proves a repeat.
   // Explicitly approve operation summaries. Verify local call aliases survive
   // through both passes while original IDs and tool output stay private.
   const context = join(root, "overlap.jsonl"), call = "EXCLUDED_call"
@@ -229,9 +237,12 @@ try {
       call_id:call, arguments:JSON.stringify({cmd:"git status"})}},
     {timestamp:stamp(18), type:"event_msg", payload:{type:"item_completed",
       item:{type:"CommandExecution", id:call, status:"completed", exit_code:0, aggregated_output:"EXCLUDED_output"}}},
-    {timestamp:stamp(19), type:"event_msg", payload:{type:"user_message", message:joint}}
+    {timestamp:stamp(19), type:"event_msg", payload:{type:"user_message", turn_id:"turn-1", message:joint}}
   ].map(row => JSON.stringify(row)).join("\n"))
-  const pending = await discover({...scope, contextConsent:true, files:[context]})
+  const shiftedExport = join(root, "shifted.jsonl")
+  await Bun.write(shiftedExport, (await Bun.file(context).text()).replace(stamp(19),stamp(20)))
+  const pending = await discover({...scope, contextConsent:true, files:[context,shiftedExport]})
+  check(pending.counts.duplicates===2 && pending.seeds.length===1, "One source turn appeared twice")
   const parallel = await search({...query, collection:pending.collection,
     principles:principles.map(p => ({...p, seed:pending.seeds[0]!.incident}))})
   const linked = (prior?: Prior) => prior?.[1]?.call === "op1" && prior[2]?.call === "op1"
@@ -241,7 +252,7 @@ try {
   for (const {id} of principles) {
     const leads = id === "base" ? scoped.leads : recovered.leads.filter(l => l.group === id)
     const first = leads.find(l => l.session === seed.session)
-    const other = leads.find(l => l.session !== seed.session)
+    const other = leads.find(l => l.untrustedExcerpt === corroborating)
     check(first?.untrustedExcerpt === joint && other?.untrustedExcerpt === corroborating, "Invalid support " + id)
     const input = record(first!, "basket")
     if (id === "base") {
@@ -257,8 +268,15 @@ try {
     await review(input, true)
     const single = await candidate(id).text()
     check(id !== "base" || single.includes(when), "Lost scope on record")
-    const copied = await review(record(parallel.leads.find(l => l.group === id)!, "overlap"))
-    check(copied.includes("Already recorded") && await candidate(id).text() === single, "Stale source added support")
+    const replayed = pendingReplay.leads.find(l => l.group === id && l.session === seed.session)!
+    check((await review(record(replayed, "replay"))).includes("Already recorded") &&
+      await candidate(id).text() === single, "A second token for the same incident added support")
+    const identical = parallel.leads.find(l => l.group === id)!
+    check(identical.incident!==first!.incident && identical.session!==first!.session, "Unrelated sources merged")
+    const credited = await review(record(identical, "overlap"))
+    check(credited.includes("Similar wording") && credited.includes("Ready for verification"), "Identical independent source lost")
+    const partial = recovered.leads.find(l => l.group === id && l.untrustedExcerpt === paste)!
+    check((await review(record(partial, "paste"))).includes("Ready for verification"), "Shared introduction blocked support")
     check((await review(record(other!, "invoices"))).includes("Ready for verification"), "Independent support lost")
   }
   // The first search returned the waiver before a proposal existed. Once
@@ -266,7 +284,7 @@ try {
   const saved = async () => Bun.YAML.parse((await candidate("ready").text()).split("---\n")[1]!) as Proposal
   const { objections: _, ...original } = await saved()
   const base = await candidate("base").text()
-  check(original.evidence.length === 2 && new Set(original.evidence.map(e => e.session)).size === 2,
+  check(original.evidence.length === 4 && new Set(original.evidence.map(e => e.session)).size === 4,
     "Unexpected initial sources")
   const reimport = []
   for (let i = 0; i < 2; i++) {
@@ -280,8 +298,7 @@ try {
   }
   const snapshot = await candidate("ready").text()
 
-  // Re-import each previously credited excerpt alone, even the short one
-  // below the repeated-passage threshold. Give each a fresh time and thread.
+  // New source sessions can use identical wording, including short requests.
   const shifted = []
   for (const [i, text] of [joint, corroborating].entries()) {
     discoveryTarget = text
@@ -290,7 +307,8 @@ try {
     check(copy.incident !== seed.incident && copy.session !== seed.session, "Reused original provenance")
     const checked = await search({...query, collection:isolated.collection,
       principles:principles.map(p => ({...p, seed:copy.incident}))})
-    check(!checked.leads.length && await candidate("ready").text() === snapshot, "Copied source crossed imports")
+    check(checked.leads.length===2 && checked.similarWording===2 && await candidate("ready").text() === snapshot,
+      "Wording influenced support or issued records before review")
     shifted.push(checked.leads.length)
   }
   discoveryTarget = joint
@@ -347,7 +365,7 @@ try {
       [...recovered.leads, ...scoped.leads].some(l => s.includes(l.source))), "Private material escaped")
   await run("cli", {}, 2)
   console.log(JSON.stringify({version, bun:Bun.version, counts:result.counts, obligations:principles.length,
-    leads:recovered.leads.length, waivers:recovered.exceptions.length, copied:recovered.copied, reimport,
+    leads:recovered.leads.length, waivers:recovered.exceptions.length, similarWording:recovered.similarWording, reimport,
     shifted, deferred:deferred.review, scoped:{leads:scoped.leads.length, held:held.review, conflict:rejected.conflicts},
     suspended:conflict.conflicts, rejected:controls, activated:"ready", liveCredit:false}, null, 2))
 } finally {

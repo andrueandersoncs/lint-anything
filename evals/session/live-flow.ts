@@ -64,7 +64,7 @@ const server = Bun.serve({
     function decide(q: string) {
       if (q.startsWith("Could known instruction")) {
         const subject=data.known[Number(q.match(/instruction (\d+)/)?.[1])].principle
-        return [wider,refined,both,corrected].includes(human) && subject===method.principle
+        return human===joint || [wider,refined,both,corrected].includes(human) && subject===method.principle
       }
       if (q.startsWith("Does the human change HOW")) return human===refined
       if (q.startsWith("Is the human requesting the same core action")) return true
@@ -142,7 +142,7 @@ function prompt(prompt: string, session: string, host = "codex", cwd = project) 
 const cancel = (session: string, cwd = project) =>
   run("prompt", {hook_event_name: "Interrupt", session_id: session}, 0, cwd, "codex")
 type Source = {session: string; source: string}
-type Lead = Source & {group: string; when: string}
+type Lead = Source & {group: string; when: string; similarWording: boolean}
 type Result = {leads: Lead[]; review: string[]; exceptions: string[]; conflicts: string[]}
 const tokens = new Set<string>()
 async function seed(text: string, id: string, host = "codex", cwd = project) {
@@ -273,9 +273,6 @@ try {
     await review(input, true)
     const snapshot = await candidate(p.id).text()
     single.set(p.id, snapshot)
-    const repeated = record(stale.leads.find(l => l.group === p.id)!, "copy")
-    check((await review(repeated)).includes("Already recorded") && await candidate(p.id).text() === snapshot,
-      "Stale copy counted")
     await prepare(p)
     check((await review({action: "review", id: p.id}, true)).includes("Missing eligible feedback"),
       "One session reached replay")
@@ -298,19 +295,24 @@ try {
   check(!same.leads.length, "Same session counted twice")
   check(!await prompt(joint, "first"), "Repeated request in session produced another invitation")
 
-  const second = await extract(query(await seed(independent, "second", "claude")))
-  check(second.leads.length === 2, "Independent support lost")
+  const second = await extract(query(await seed(joint, "second", "claude")))
+  check(second.leads.length === 2 && second.leads.every(l => l.similarWording) && !second.review.length,
+    "Identical wording vetoed independent support or lost the review hint")
   for (const p of practices) {
     check(await candidate(p.id).text() === single.get(p.id), "Extraction modified support")
     const input = record(second.leads.find(l => l.group === p.id)!, "encoder")
     check((await review(input)).includes("Ready for verification"), "Independent support failed")
+    const repeated = record(stale.leads.find(l => l.group === p.id)!, "copy")
+    const overlap = await review(repeated)
+    check(overlap.includes("Similar wording") && overlap.includes("Ready for verification"),
+      "Overlap vetoed an independent source issued before the first record")
     const saved = await candidate(p.id).text()
     const proposal = Bun.YAML.parse(saved.split("---")[1]!) as {
       procedural: boolean; direct: boolean; evidence: {scope: string; session: string; origin: string; incident: string}[]
     }
     const ev = proposal.evidence
-    check(proposal.procedural && !proposal.direct && ev.length === 2 && ev[0]!.session === source.session &&
-      ev[1]!.session === input.session && ev[0]!.incident !== ev[1]!.incident &&
+    check(proposal.procedural && !proposal.direct && ev.length === 3 && ev[0]!.session === source.session &&
+      ev[1]!.session === input.session && new Set(ev.map(e => e.incident)).size === 3 &&
       ev.every(e => e.origin === "live" && e.scope === p.when), "Wrong support provenance")
     await Bun.write(candidate(p.id, pending), saved)
   }
@@ -351,7 +353,7 @@ try {
     const rows = impact.query<{rule: string; learned: number; sources: number}, []>(
       "SELECT rule, sum(kind='learned') AS learned, sum(kind='source') AS sources FROM impact GROUP BY rule"
     ).all()
-    check(rows.length === 2 && rows.every(r => r.learned === 1 && r.sources === 2), "Wrong live credit")
+    check(rows.length === 2 && rows.every(r => r.learned === 1 && r.sources === 3), "Wrong live credit")
   } finally { impact.close() }
 
   // Only tracked Markdown crosses the checkout boundary. All prompts use

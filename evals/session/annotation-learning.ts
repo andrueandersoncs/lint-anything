@@ -129,9 +129,9 @@ try {
       isolated.some(c=>c.human===request && !c.annotations?.length), "Missing isolated evidence for "+stage)
   }
   const file = p.path("archive.jsonl")
-  const archive = (message:string) => Bun.write(file,[
-    {type:"session_meta",payload:{id:"archived",cwd:p.cwd}},
-    {type:"event_msg",payload:{type:"user_message",message}}
+  const archive = (message:string, id="archived") => Bun.write(file,[
+    {type:"session_meta",payload:{id,cwd:p.cwd}},
+    {type:"event_msg",payload:{type:"user_message",turn_id:"lesson",message}}
   ].map(row=>JSON.stringify({timestamp:"2026-01-01T00:01:00Z",...row})).join("\n"))
   await archive(annotated(request,declinedPair,approvedPair))
   const consent = {consent:true,discovery:true,repository:p.cwd,from:"2026-01-01T00:00:00Z",
@@ -149,8 +149,17 @@ try {
   const [seed] = approved.seeds
   check(approved.counts.assessed===3 && approved.seeds.length===1 && seed.untrustedExcerpt===comment &&
     Bun.deepEquals(seed.untrustedAnnotations,[{comment,assistantSelection:selected}]),"Merged or missing historical pairs")
-  const copied = await searchFor(approved.collection,seed.incident,[rule])
-  check(!copied.leads.length && copied.copied===1,"Reimporting the live comment counted as independent support")
+  const independent = await searchFor(approved.collection,seed.incident,[rule])
+  check(independent.leads.length===1 && independent.leads[0].similarWording,
+    "An unrelated session with identical words lost support")
+  await archive(prompt,"synthetic")
+  const same = JSON.parse(await helper("history",{...consent,selectionConsent:true}))
+  const replayed = await searchFor(same.collection,same.seeds[0].incident,[rule])
+  check(!replayed.leads.length && replayed.duplicates===1,
+    "Reimporting the live comment counted as independent support")
+  const bound = await searchFor(same.collection,same.seeds[0].incident,[{...rule,id:"identity"}])
+  check(bound.leads[0]?.incident===extracted.leads[0].incident && !bound.leads[0].sessionOnly,
+    "Live and imported source IDs disagree")
   const historical = {id:"validation",principle:"Get an outside check of conclusions.",when}
   const search = await searchFor(approved.collection,seed.incident,[historical])
   check(search.leads.length===1 && search.leads[0].untrustedExcerpt===comment &&

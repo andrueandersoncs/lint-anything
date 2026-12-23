@@ -12,7 +12,7 @@ import { sessionLearned } from "../timeline/sessions.ts"
 import { capture, eventFields, trace } from "../timeline/trace.ts"
 import { PendingReviews, publishCompatibility, reviewCompatibility, withCompatibility } from "./compatibility.ts"
 import { assessPrinciples, overlaps, supportingPassage } from "./discovery.ts"
-import { checkCurrent, feedbackEvidence, leadScope, passageKeys, recordedPassages, rememberPassages, subjects, type Lead } from "./learning.ts"
+import { checkCurrent, feedbackEvidence, leadScope, rememberPassages, similarWording, subjects, type Lead } from "./learning.ts"
 import { Extract, extract, verifyObservation, verifyTurnLimits } from "./live-practices.ts"
 import {
   decodeSuite, examplesFile, exclusive, fingerprint, Id, proposal, proposalFile, publish, read, ready, replace,
@@ -26,7 +26,7 @@ import { audit } from "./pattern-audit.ts"
 import { checkPatterns, PatternError } from "./patterns.ts"
 import { combinations, repairComparison, repairControl, checkContrasts, expectations, Mismatch, NoCandidate, optimize, replay, reviewDraft, timely, verifyFresh, type Suites } from "./replay.ts"
 import { Context, Consolidate, equivalent, organize, Refactor, Repair, Restructure, revise, ScopeMismatch, type Change } from "./restructure.ts"
-import { conditionPath, hash, isGuard, loadRules, parseRule, projectNodes, serialize } from "./rules.ts"
+import { authorCase, conditionPath, localCase, hash, isGuard, loadRules, parseRule, projectNodes, serialize } from "./rules.ts"
 import type { Rule } from "./types.ts"
 
 const Record = Schema.Struct({
@@ -107,13 +107,9 @@ async function record(input: typeof Record.Type) {
       throw new Error("No single human passage supports this practice and scope")
     lead.passage = passage
   }
-  // A recovery is supported by an independent execution. Two agents may
-  // legitimately receive identical tasks. Only deduplicate human passages
-  // when those passages themselves are the supporting evidence.
-  const bound = lead.principle || lead.passages
-  const copies = bound ? recordedPassages(id) : undefined
-  if (old?.evidence.some(e => e.incident === lead.incident || ((bound || lead.operations) && e.session === session)) ||
-      copies && passageKeys(lead.passage?.text ?? lead.text).some(k => copies.has(k))) {
+  // Two leads can be issued before either source is recorded. Recheck the
+  // source at publication even when the wording or the export has changed.
+  if (old?.evidence.some(e => e.incident === lead.incident || e.session === session)) {
     await save()
     trace("lifecycle", { family: "session", rule: id, action: "duplicate", support: old?.evidence.length ?? 0 })
     return console.log("Already recorded")
@@ -156,12 +152,14 @@ async function record(input: typeof Record.Type) {
     objections: old?.objections,
     evidence: [...old?.evidence ?? [], { session, incident: lead.incident, origin: lead.origin, scope, examples, ...(lead.operations && {recovery:true}) }]
   }
-  await save(p)
   const passage = lead.passage ?? { kind: "request", text: lead.text }
+  const similar = old && !lead.operations && similarWording(id, passage.text)
+  await save(p)
   trace("lifecycle", { family:"session", rule:id, action:"recorded", status:p.status, ready:ready(p), support:p.evidence.length,
-    direct:p.direct, principle:p.principle, scope, evidence:session, incident:lead.incident,
+    direct:p.direct, principle:p.principle, scope, evidence:session, incident:lead.incident, similarWording:similar,
     passageKind: lead.operations ? "recovery" : passage.kind, passageNumber: passage.number, observation: lead.operations ? undefined : passage.text,
     selections: passage.annotations?.map(a => a.assistantSelection) })
+  if (similar) console.log("Similar wording in a separate session. Check the source IDs during review.")
   console.log(proposalFile(id), ready(p) ? "Ready for verification." : "Inactive. Needs independent support.")
 }
 
@@ -239,6 +237,7 @@ type Retry = { leaf: Rule; path?: readonly PathSpec[]; reserve: boolean }
 
 // Reuse an identical live prefix and never rewrite it while refining a new branch.
 function extend(before: Rule[], leaf: Rule, path?: readonly PathSpec[]): Rule[] {
+  leaf = authorCase(leaf,before.find(r=>r.id===leaf.id))
   if (!path) return [leaf]
   if (!leaf.context) throw Error("Extend a path only for a contextual instruction")
   safe(path)
@@ -265,19 +264,13 @@ async function refine(request: typeof Review.Type, failure: Mismatch | PatternEr
   if (baseline && !(applicability || verdicts || peers || timing))
     throw Error("Unchanged peer examples failed before this draft. Review the baseline before retrying.")
   const alternatives = { matches: request.matches ?? [], criteria: request.criteria ?? [], guards: request.guards }
-  const routing = applicability + peers + timing > 0
   const path = request.path
-  const first = path && conditionPath(path, leaf.parents, before).rules.findIndex(r => !before.some(p => p.id === r.id))
-  const entry = first !== undefined ? path?.[first] : undefined
-  // A separate entry check asks the same local question outside its
-  // neighboring matches. Question nodes and defaults have distinct semantics.
-  const separate = routing && entry?.match && entry.match !== "_" && !entry.when && entry.context.on !== "question"
-  const select = async (branch?: readonly PathSpec[], separateMatch = false, candidate = leaf,
+  const select = async (branch?: readonly PathSpec[], candidate = leaf,
     choices = alternatives): Promise<Retry> => {
     const updates = extend(before, candidate, branch)
     const { after } = revise(before, updates)
     const selected = await optimize(before, after, updates[0]!, suites, ask, report, choices,
-      { timely: recovered, separateMatch })
+      { timely: recovered })
     if (candidate === leaf && branch === path && serialize(selected) === serialize(updates[0]!))
       throw new NoCandidate("A repeat score for an unchanged draft cannot repair a mismatch")
     return { leaf: { ...selected, parents: candidate.parents }, path: branch, reserve }
@@ -285,10 +278,10 @@ async function refine(request: typeof Review.Type, failure: Mismatch | PatternEr
   // A proposed decomposition competes on the same examples as local edits.
   for (const [i,choice] of (request.branches ?? []).entries()) {
     safe(choice)
-    const candidate = { ...leaf, match:choice.match, parents:choice.parents ? [...choice.parents] : leaf.parents }
+    const candidate = { ...localCase(leaf), match:choice.match, parents:choice.parents ? [...choice.parents] : leaf.parents }
     report.push("Compare branch | " + (i + 1))
     try {
-      return await select(choice.path, false, candidate)
+      return await select(choice.path, candidate)
     } catch (error) {
       if (!(error instanceof NoCandidate)) throw error
     }
@@ -296,12 +289,15 @@ async function refine(request: typeof Review.Type, failure: Mismatch | PatternEr
   if (failure instanceof PatternError) {
     if (!path && failure.issues.some(issue=>issue.id===leaf.id)) {
       for (const factor of await factorPaths(before,leaf,suites,alternatives.matches,ask)) {
-        const candidate = {...leaf,match:factor.match}
+        const candidate = {...localCase(leaf),match:factor.match}
+        // A single unchanged question from the same path is already
+        // deployed. Reverting a draft to it discovers no new prerequisite.
+        if (!factor.path && before.some(r=>r.id===candidate.id && serialize(r)===serialize(candidate))) continue
         const proposed = revise(before,extend(before,candidate,factor.path)).after
         report.push("Test a shared prerequisite | "+JSON.stringify(factor))
         try {
           await equivalent(revise(before,[leaf]).after,proposed,[leaf],new Map(),ask)
-          return await select(factor.path,false,candidate,{...alternatives,matches:[]})
+          return await select(factor.path,candidate,{...alternatives,matches:[]})
         } catch (error) {
           if (!(error instanceof NoCandidate || error instanceof ScopeMismatch)) throw error
           report.push(error.message)
@@ -310,15 +306,7 @@ async function refine(request: typeof Review.Type, failure: Mismatch | PatternEr
     }
     if (!alternatives.matches.length) throw failure
   }
-  if (!separate || alternatives.matches.length) {
-    try {
-      return await select(path, routing && !separate)
-    } catch (error) {
-      if (!(error instanceof NoCandidate) || !separate) throw error
-    }
-  }
-  report.push("Check the new entry separately, keeping its original question and parent path.")
-  return select(path!.map((node, i) => i === first ? { ...node, match: "", when: { match: node.match } } : node))
+  return select(path)
 }
 
 async function verify(request: Verification) {

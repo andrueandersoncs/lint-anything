@@ -1,6 +1,7 @@
 import { check, route } from "./detector.ts"
 import { recognize, type Subject } from "./learning.ts"
 import { compare, type Ask } from "./model.ts"
+import { reviewQuotation, type Quote } from "./nomination.ts"
 import { annotationNotice, screened, usableContext } from "./privacy.ts"
 import type { Event, Passage } from "./types.ts"
 
@@ -129,14 +130,22 @@ export async function taskScope(human: string | undefined, when: string, ask: As
 // Called only after checking the whole exchange for support and objections.
 // Never assemble a vote from a method in one field and a task in another.
 export async function supportingPassage(
-  prompt: { text: string; annotations?: Event["annotations"]; prior?: Event[]; passages?: Passage[]; component?: {index:number; text:string} },
-  item: { principle: string; when?: string }, ask: Ask,
+  prompt: { text: string; annotations?: Event["annotations"]; prior?: Event[]; passages?: Passage[] },
+  item: { principle: string; when?: string; quote?: Quote }, ask: Ask,
   objection?: (kind: "exception" | "conflict") => void,
   resolveDirect = false
 ): Promise<Passage | undefined> {
   // A pre-upgrade annotated receipt has lost its original boundaries.
   if (!prompt.passages && prompt.annotations?.length) return
   const fields = prompt.passages ?? [{ kind: "request" as const, text: prompt.text }]
+  const nominated = item.quote && await reviewQuotation(fields,item.quote,ask)
+  if (item.quote) {
+    // The quote must establish this particular method and situation on
+    // its own. Keep the enclosing field intact for attribution and vetoes.
+    const words: Passage = {kind:"request",text:item.quote.text}
+    if (!nominated || !item.when || ((await taskScope(words.text,item.when,ask)) ?? 0) < .8 ||
+        !await directSupport(words,item.principle,ask,item.when)) return
+  }
   let match: Passage | undefined
   let veto: "exception" | "conflict" | undefined
   let ambiguous = false
@@ -153,14 +162,8 @@ export async function supportingPassage(
     if (item.when) {
       const scope = await taskScope(text, item.when, ask, annotations)
       if (scope === undefined || scope <= .2) continue
-      if (scope < .8) {
-        // An unrelated question can obscure the situation. Only the original
-        // nominated sentence may resolve uncertainty, never a different field.
-        const part = prompt.component
-        if (!part || fields[part.index] !== field || !text.includes(part.text) ||
-            ((await taskScope(part.text, item.when, ask)) ?? 0) < .8 ||
-            !await directSupport({...field,text:part.text}, item.principle, ask, item.when)) continue
-      }
+      // Only the verified range in this very field can resolve uncertainty.
+      if (scope < .8 && nominated !== field) continue
       if (direct?.confirmed.has("source")) {
         // The selected text did not establish support. Verify assignment
         // in the same human-only context that supplied the procedure.
@@ -177,5 +180,5 @@ export async function supportingPassage(
     match = field
   }
   if (veto) objection?.(veto)
-  if (!ambiguous && !veto) return match
+  if (!ambiguous && !veto && (!nominated || nominated === match)) return match
 }

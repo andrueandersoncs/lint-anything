@@ -54,6 +54,7 @@ async function send(session_id:string,turn_id:string,t:Case,invite:boolean) {
     {session_id,turn_id,hook_event_name:"UserPromptSubmit",prompt})
   if(error) throw error
   assert.equal(out.includes("Session practices:"),invite,t.id)
+  assert(!out.includes("Practice nomination only."),t.id)
   assert(!out.includes("Session learning:") && !out.includes("Session token "),t.id)
   return calls.sort((a,b)=>a.key.localeCompare(b.key))
 }
@@ -106,6 +107,11 @@ try {
     row.warmTokens+=b.end.reduce((n,c)=>n+c.tokens,0)
     totals.set(group,row)
   }
-  assert.equal(used.size,Object.keys(recorded).length)
+  // Preserve the original recordings. Only the two retired sentence probes
+  // for mf-061 (menu exclusion and mural request) should be unreachable.
+  assert.deepEqual(Object.keys(recorded).filter(key=>!used.has(key)).sort(),[
+    "88ca21bc166d182e73c307454e89ffb22f61a4ce36bdaccc603857ba124f4f5b",
+    "fdd494abd694ef527b02c8bf0bc121bff3ea9d725d3a951210cfc033060a4037"
+  ])
   console.table(Object.fromEntries(totals))
 } finally { await p.close() }

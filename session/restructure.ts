@@ -3,7 +3,7 @@ import { Id, ruleFile, Suite } from "./learning-store.ts"
 import { rootCondition } from "./maintenance.ts"
 import type { Ask } from "./model.ts"
 import type { repairControl } from "./replay.ts"
-import { isGuard, validate } from "./rules.ts"
+import { authorCase, isGuard, localCase, validate } from "./rules.ts"
 import type { Rule } from "./types.ts"
 
 export const Refactor = Schema.Struct({ action: Schema.Literal("refactor"), id: Id, children: Schema.NonEmptyArray(Id) })
@@ -69,8 +69,12 @@ export function organize(before: Rule[], change: Change) {
         throw Error("Keep the event and guard of an existing rule during repair")
       if (current && evidence && !Bun.deepEquals(current.evidence?.toSorted(), evidence.toSorted()))
         throw new Error("Keep existing evidence dependencies unchanged")
-      const node = current ?? { id, body: "", evidence: evidence && [...evidence] }
-      updates.push({ ...node, match, context:context ?? current?.context, when: when ?? current?.when, parents: parents.length ? [...parents] : undefined })
+      // A replacement match supersedes the old question even if it was
+      // encoded as a guard. Keep independent structural prerequisites.
+      const node:Rule = current ?? { id, match, body: "", evidence: evidence && [...evidence] }
+      const prior = match ? localCase(node) : node
+      updates.push({ ...prior, match, context:context ?? prior.context, when:when ?? prior.when,
+        parents:parents.length ? [...parents] : undefined })
     }
     if (change.action === "repair") {
       for (const [id,choices] of Object.entries(change.verdicts ?? {})) {
@@ -96,7 +100,7 @@ export function organize(before: Rule[], change: Change) {
   }
   const touched = [...updates.map(r => r.id), ...remove]
   if (new Set(touched).size !== touched.length) throw new Error("List each change once")
-  return { updates, remove, aliases }
+  return { updates: updates.map(rule=>authorCase(rule,old.get(rule.id))), remove, aliases }
 }
 
 export function revise(before: Rule[], updates: Rule[], remove: string[] = [], leaves: Rule[] = []) {

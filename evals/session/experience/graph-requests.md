@@ -1,5 +1,7 @@
 # What did the matcher ask, reuse and deliver?
 
+**[Controlled tests of question labels](question-dependence.md)** extend this study with direct single-question calls, matched batches, 19 new negative cases and a second label-free graph. The figures below describe the original 601 examples.
+
 A user asks to fix the Codex hook that forwards selected text with a comment. Should the coding agent receive an instruction about running a TypeScript file? The previous graph could not settle the question. It asked two parents about syntax and execution. One rejected the prompt. The other was uncertain. **The child received no model score at all.** The graph recorded its status as unknown so an absent answer could never count as a rejection, a pass or a violation.
 
 The contextual matcher checks the event kind and available paths locally. A confirmed path is sufficient for a shared child. If every path is closed, the child is inapplicable. When no path is open and at least one is unresolved, the child waits. A branch can retain an earlier event as a witness. The local default waits for all explicit alternatives to be ruled out. Older rules that specify evidence windows can instead ask about a whole uncertain path. All 111 development nodes here use contextual traversal.

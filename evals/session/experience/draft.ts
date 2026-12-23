@@ -58,9 +58,11 @@ console.log("Reproduced", changed.length, "peer changes and", unknown.length, "u
 
 // Controlled follow-up. Reuse the agent's exact first question as an
 // observable entry condition. The second question then sees only that case.
-const guarded = conditionPath(path.map((p:typeof rules[number]) => ({
-  context:p.context, match:"", when:{match:p.match}
-})),leaf.parents)
+// Preserve the recorded guard ID and encoding. New paths now always
+// compile to a match, even if submitted by an older authoring client.
+assert.equal(rules.length,1)
+const historical = {...rules[0]!,id:"condition-dad6c7329c886c61",match:"",when:{match:rules[0]!.match}}
+const guarded = {rules:[historical],parents:[historical.id]}
 const alternative = revise(before,[{...leaf,parents:guarded.parents}, ...guarded.rules]).after
 const result = await reviewDraft(before,alternative,suites,id,review(revised),quietReport(),"Guarded")
 timely(result,id,suites.get(id)!)

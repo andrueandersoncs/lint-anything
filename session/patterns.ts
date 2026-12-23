@@ -3,7 +3,7 @@
 import { route } from "./detector.ts"
 import { no } from "./enforcement.ts"
 import type { Ask } from "./model.ts"
-import { validate } from "./rules.ts"
+import { localCase, validate } from "./rules.ts"
 import type { Guard, Rule } from "./types.ts"
 
 export class PatternError extends Error {
@@ -87,8 +87,8 @@ export function inspect(rules: Rule[], selected: Rule[]) {
     for (const subject of terms(rule)) {
       const value = key(subject)
       const inherited = terms(rule,true).includes(subject) && known.get(value)
-      const duplicate = peers.find(p=>key(p.match) === key(rule.match) &&
-        Bun.deepEquals(p.when,rule.when) && !!p.context?.later === !!rule.context!.later &&
+      const duplicate = peers.find(p=>key(localCase(p).match) === key(localCase(rule).match) &&
+        Bun.deepEquals(localCase(p).when,localCase(rule).when) && !!p.context?.later === !!rule.context!.later &&
         p.context?.close === rule.context?.close)
       if (inherited) issues.push({id:rule.id, problem:"repeats an ancestor", related:inherited})
       else if (duplicate) issues.push({id:rule.id, problem:"duplicates a sibling condition", related:duplicate.id})

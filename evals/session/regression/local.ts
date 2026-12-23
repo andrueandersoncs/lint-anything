@@ -38,9 +38,13 @@ try {
   // whose recorded requests name the previous Markdown and its peers.
   const current = [
     ["discovery/reuse"],
-    ["entry-cache"], ["experience/question-labels"], ["experience/graph-batches"],
+    ["discovery/nomination"],
+    ["experience/follow-through"], ["entry-cache"], ["experience/question-labels"],
+    ["experience/question-isolation"], ["experience/graph-batches"], ["experience/graph-batches","--facts"],
     ["incremental-hooks-limits", "production"],
     ["live-flow"],
+    ["discovery-flow"],
+    ["learning"],
     ["history-context"],
     ["annotation-learning"],
     ["evidence/installed"],
@@ -101,6 +105,10 @@ try {
   // Historical annotation panels predate the field-level persistence
   // question and used the older wording when checking quoted endorsements.
   await Bun.$`git archive c808df4 session/discovery.ts session/live-practices.ts | tar -xf - -C ${root}`
+  // Component studies recorded sentence probes. Reproduce them only in
+  // their original prompt workflow, after exercising agent nominations.
+  // Historical imports also need the source checks used by that recorder.
+  await Bun.$`git archive 124fd95dd84d18faf1e51f7345cef4a304acb130 session/learning.ts learning/prompt.ts session/history.ts session/corroborate.ts | tar -xf - -C ${root}`
   // Recorded answers identify the exact questions, including their criteria.
   // The archived compatibility questions included the v2 cache key and
   // the recorded hooks selected up to 4,000 characters of guidance.
@@ -138,7 +146,6 @@ try {
     ["discovery/components"],
     ["history-worktrees"],
     ["codex-history-live"],
-    ["learning"],
     ["release/verify"],
     ["regression/delivery-gemini"],
     ["regression/scopes"],

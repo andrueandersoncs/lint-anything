@@ -395,9 +395,12 @@ try {
   const approved = await h.run("history", scope)
   if (approved.exportOpens !== files.length) throw new Error("Export probe missed selected files")
   const initial = await bind(h,approved.out)
-  const expectedSources = ["first","second"].map(s => hash("codex:" + s))
+  // Even the same message at the same instant belongs to independent
+  // sessions when the host identifies different origins.
+  const expectedSources = ["first","duplicate","second"].map(s => hash("codex:" + s))
   if (!Bun.deepEquals(initial.leads.map((l:{session:string}) => l.session), expectedSources) ||
-      initial.counts.duplicates !== 2 || initial.counts.assessed !== 3)
+      initial.counts.duplicates !== 1 || initial.counts.assessed !== 4 ||
+      initial.leads.some((l:{sessionOnly:boolean})=>!l.sessionOnly))
     throw new Error(JSON.stringify(initial.counts))
   for (const [i, lead] of initial.leads.entries()) await h.review(record(lead.session,lead.source,"import"+i))
   const support = await h.file(candidate).text()

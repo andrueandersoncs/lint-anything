@@ -7,7 +7,7 @@ import { yes, no } from "./enforcement.ts"
 import { matches, type Match } from "./engine.ts"
 import type { Ask } from "./model.ts"
 import { combinations, expectations, prefixes, type Defect, type Suites } from "./replay.ts"
-import { validate } from "./rules.ts"
+import { localCase, validate } from "./rules.ts"
 import type { Rule } from "./types.ts"
 
 type Route = {id:string; match:string; parents:string[]}
@@ -96,13 +96,14 @@ export function* proposedRoutes(plans: Placement[], rules: Rule[]) {
 // differ on at least one fact. Thus every member of a minimal cover has a
 // counterexample that would slip through if that level were dropped.
 export async function factorPaths(before:Rule[], leaf:Rule, suites:Suites, alternatives:readonly string[], ask:Ask) {
+  leaf = localCase(leaf)
   const context = leaf.context
   if (!context || context.on==="question" || context.keep || context.later || context.close || leaf.when) return []
   const original = before.find(r=>r.id===leaf.id)
-  const routers = before.filter(r=>!r.criteria && !r.when && r.match && r.match!=="_" &&
+  const routers = before.map(r=>localCase(r)).filter(r=>!r.criteria && !r.when && r.match && r.match!=="_" &&
     Bun.deepEquals(r.context,{on:context.on}) && Bun.deepEquals(r.parents ?? [],leaf.parents ?? []))
   const terms = new Map(routers.map(r=>[r.match,r]))
-  for (const match of [...alternatives, original?.match]) if (match && match!=="_" && match!==leaf.match && !terms.has(match))
+  for (const match of [...alternatives, original && localCase(original).match]) if (match && match!=="_" && match!==leaf.match && !terms.has(match))
     terms.set(match,{...leaf,match})
   if (!terms.size) return []
   const rejected = new Map<string,Set<string>>()

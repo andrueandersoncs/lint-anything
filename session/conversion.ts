@@ -8,7 +8,7 @@ import { Id, proposalFile, examplesFile, fingerprint, read, replace, decodeSuite
 import { reviewEvidence, type Ask } from "./model.ts"
 import { checkPatterns } from "./patterns.ts"
 import { checkContrasts, expectations, optimize, quietReport, reviewDraft, timely, verifyFresh, type Suites } from "./replay.ts"
-import { conditionPath, hash, loadRules, parseRule, serialize, validate } from "./rules.ts"
+import { authorCase, conditionPath, hash, loadRules, parseRule, serialize, validate } from "./rules.ts"
 import type { Rule } from "./types.ts"
 
 type Condition = Pick<Rule,"match"|"when"|"evidence"|"matchWindow"|"context">
@@ -61,7 +61,7 @@ function hierarchy(source: Instruction, practice: Practice, before: Rule[]) {
     false:"The action or response demonstrably observes this instruction or an explicit exception. "+body
   }
   const leaf = {id,parents,match,when,enforce,evidence,matchWindow,context,checkEvidence,checkTools,body,criteria}
-  return [...rules,leaf].map(r=>parseRule(r.id,serialize(r)))
+  return [...rules,authorCase(leaf)].map(r=>parseRule(r.id,serialize(r)))
 }
 
 async function supported(source: Instruction, rules: Rule[], ask: Ask) {

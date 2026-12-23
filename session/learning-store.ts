@@ -12,6 +12,14 @@ import type { Event } from "./types.ts"
 
 export const Id = Schema.String.check(Schema.isPattern(/^[a-z0-9][a-z0-9_-]{0,79}$/))
 export const Session = Schema.String.check(Schema.isPattern(/^[0-9a-f]{16}$/))
+// Live and exported evidence share the same host-scoped session key. Some
+// older hosts expose no stable message ID. Their proven source is the session.
+export function sourceIncident(session: string, turn?: string, event?: string) {
+  if (turn) return hash(JSON.stringify([session, "turn", turn]))
+  if (event) return hash(JSON.stringify([session, "event", event]))
+  return session
+}
+
 export const Summary = Schema.NonEmptyString.check(Schema.isMaxLength(500), Schema.isPattern(/^[^\r\n]+$/))
 const EventData = Schema.Struct({
   kind: Schema.Literals(["prompt", "request", "result", "stop"]),

@@ -193,9 +193,12 @@ A routing result can request a review. It cannot write a rule or grant consent.
   when: {any: [single, unconfirmed-turn-limit]}
 - id: clarify-actor
   when: {all: [single, no-keep, mixed-check, multiple, no-revision, maybe-developer, unconfirmed-software]}
+- id: nomination-correction
+  parents: [practice-review]
+  when: {all: [mixed, feedback, possible-repeated]}
 - id: component-review
   parents: [practice-review]
-  when: {all: [possible-practice, unconfirmed-restriction, no-revision, {any: [{all: [mixed, no-turn-limit]}, {all: [single, possible-standing]}]}]}
+  when: {all: [no-restriction, no-revision, {any: [single, no-turn-limit]}, {any: [{all: [possible-standing, possible-practice]}, nomination-correction]}]}
 ```
 
 ## mixed
@@ -747,6 +750,12 @@ A routing result can request a review. It cannot write a rule or grant consent.
 - id: resume
   when: {all: [related, writable, no-limited]}
 ```
+
+The coding agent may nominate a verbatim range within one human field.
+Only a locally verified range can enter this graph. The first check sees
+the human quotation. The scope checks see the original fields in order
+including any later withdrawal. A match still requires independent
+verification of the proposed method, situation and authority in extraction.
 
 ## component
 

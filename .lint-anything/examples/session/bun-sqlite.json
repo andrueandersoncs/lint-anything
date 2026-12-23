@@ -260,5 +260,38 @@
     "expect": [
       "inapplicable"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Use SQLite to store the dashboard reports."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Which SQLite client fits our dashboard?"
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain what SQLite does."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
   }
 ]

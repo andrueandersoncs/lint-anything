@@ -1,6 +1,6 @@
 ---
 parents: [feature-work]
-match: The feature still needs guide approval. Include requests phrased as suggestions or questions. Exclude explicit approval or continuation of an approved design.
+match: The new feature still needs approval.
 context: {on: prompt}
 checkEvidence: [request]
 enforce: {event: request}

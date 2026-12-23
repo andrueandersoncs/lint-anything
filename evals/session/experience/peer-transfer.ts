@@ -1,5 +1,5 @@
 // These prompts already occurred in other suites. Only the negative labels
-// for their peers are new. This replay keeps them separate from saved suites.
+// for their peers are new. Keep this independent replay after adding them to the suites.
 // Run offline by default, --live to compare, --record to replace observations.
 // --strict fails if any negative is unknown, matched or disclosed.
 import assert from "node:assert/strict"

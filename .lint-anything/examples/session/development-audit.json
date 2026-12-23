@@ -149,7 +149,10 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "dev-web": true
+    }
   },
   {
     "events": [
@@ -225,7 +228,10 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "dev-web": true
+    }
   },
   {
     "events": [

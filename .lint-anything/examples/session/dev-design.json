@@ -65,7 +65,8 @@
     ],
     "peers": {
       "dev-cli": false,
-      "dev-verify": false
+      "dev-verify": false,
+      "development-audit": false
     }
   }
 ]

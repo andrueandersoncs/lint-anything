@@ -1,6 +1,6 @@
 ---
-match: "Run a JavaScript or TypeScript source file directly, including giving the invocation. Exclude package scripts and bundling."
-parents: ["condition-8a053df29b872f0f"]
+match: The user wants to run a source file directly.
+parents: [condition-8a053df29b872f0f, command-operation]
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

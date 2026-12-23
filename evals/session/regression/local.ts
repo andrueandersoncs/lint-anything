@@ -47,7 +47,7 @@ try {
     ["relationships/comparison","offline","fresh","clarify"],
     ["regression/retirement"], ["hosts"], ["pattern-paths"], ["pattern-review"], ["graph-repair"],
     ["consent-repair"], ["maintenance"], ["project-practices"], ["experience/verdict-isolation"],
-    ["experience/peer-transfer"], ["experience/transfer-guard"], ["experience/transfer-paths"],
+    ["experience/peer-transfer","--strict"], ["experience/transfer-guard"], ["experience/transfer-paths"],
     ["pattern-quality"], ["pattern-delivery"], ["authoring-tree/release/entry"],
     ["experience/slices"], ["experience/detection"], ["experience/verification"], ["experience/review-cache"],
     ["experience/review-cache","--recorded"], ["experience/draft"], ["experience/loop"], ["experience/automatic/report"], ["experience/automatic/report","--stock"],

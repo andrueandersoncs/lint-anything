@@ -1,6 +1,6 @@
 ---
-match: "The user wants to know how to execute a named package binary with a one-off command."
-parents: ["condition-8a053df29b872f0f"]
+match: The user identifies a package's binary executable.
+parents: [condition-8a053df29b872f0f]
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

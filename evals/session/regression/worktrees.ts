@@ -23,12 +23,12 @@ const server = Bun.serve({
     for (const {instructions} of Object.values(questions)) {
       // Reaching the shared child already settles its applicability.
       assert(!instructions.startsWith("Match [dev-integration]"))
-      if (instructions.startsWith("Match [dev-verify]"))
+      if (instructions.startsWith("Match [dev-verify-fix]"))
         assert.doesNotMatch(instructions,/parent path|Guidance under consideration/)
     }
     const positive = state.includes("extract conventions")
       ? /^(Match \[la-learn\]|Guard \[la-guides\]|Compatible|Compliance)/
-      : /^(Match \[dev-(change|verify)\]|Compatible|Compliance)/
+      : /^(Match \[dev-(change|verify-fix)\]|Compatible|Compliance)/
     return Response.json({answers:Object.fromEntries(Object.entries(questions).map(([id,q])=>[
       id,{noul:positive.test(q.instructions) ? .99 : .01}
     ]))})

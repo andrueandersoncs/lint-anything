@@ -1,7 +1,7 @@
 ---
 # Source d3040d6 AGENTS.md 33,38-39
-match: "Choosing how to load environment variables, access files or execute shell commands from JS or TS. Include asking how to do it without editing files."
-parents: ["dev-runtime"]
+parents: [dev-environment, dev-file-access, dev-shell-api]
+when: {event: prompt}
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

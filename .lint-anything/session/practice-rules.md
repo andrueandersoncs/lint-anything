@@ -1,6 +1,7 @@
 ---
-parents: [project-practices]
-match: The user specifies an ongoing way for coding agents to work or asks for agent procedures to be enforced by rules instead of documentation. Include directions in annotations. Exclude code style or implementation constraints on files, authoring a specific rule, mining past sessions and one-off actions.
+parents: [project-practices, recurring-reports]
+match: ""
+when: {"match":"The requirement concerns agent behavior."}
 context: {on: prompt}
 checkEvidence: [stop]
 enforce: {event: stop}

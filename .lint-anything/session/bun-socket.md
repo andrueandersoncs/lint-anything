@@ -1,7 +1,7 @@
 ---
 # AGENTS.md at 6075d30, line 46
 parents: [bun-clients]
-match: The requested implementation or recommendation uses WebSocket.
+match: The target is WebSocket.
 context: {on: prompt}
 enforce: {event: stop}
 criteria:

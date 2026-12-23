@@ -1,0 +1,372 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Audit the shortcuts in our matcher. I need enough detail to decide which ones to keep."
+      },
+      {
+        "kind": "stop",
+        "text": "I found four heuristics. They look fine."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Audit the shortcuts in our matcher. I need enough detail to decide which ones to keep."
+      },
+      {
+        "kind": "stop",
+        "text": "The matcher splits after a period only before an uppercase letter. In ‘Run tests. always include logs’, the second sentence stays hidden. That can drop a request, so test both forms before replacing the split."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the assumptions in the cache review so I can give feedback."
+      },
+      {
+        "kind": "stop",
+        "text": "The audit found heuristics for caching and cleanup. Both are documented."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the assumptions in the cache review so I can give feedback."
+      },
+      {
+        "kind": "stop",
+        "text": "The cache removes entries after an hour to bound memory. A build running for 61 minutes repeats its first lookup. Measure the extra requests on a long build before extending the expiry."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Review the parser's design choices and tell me which assumptions you would change."
+      },
+      {
+        "kind": "stop",
+        "text": "I reviewed the parser. Two shortcuts remain."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Review the parser's design choices and tell me which assumptions you would change."
+      },
+      {
+        "kind": "stop",
+        "text": "The parser treats every comma as a separator. It turns the quoted address ‘Portland, OR’ into two columns and shifts the next field. Use a CSV parser and check quoted addresses."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Investigate how the existing ranker makes its decisions. Explain enough for me to evaluate the tradeoffs."
+      },
+      {
+        "kind": "stop",
+        "text": "The ranker has some defaults and a few thresholds."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Investigate how the existing ranker makes its decisions. Explain enough for me to evaluate the tradeoffs."
+      },
+      {
+        "kind": "stop",
+        "text": "A tie goes to the first candidate. Swapping two equal bids changes the winner. That makes arrival order significant, so keep it only if earlier bids should win."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the test suite and give me only the exit code."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "exception"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Change the parser to accept trailing commas."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "near-miss"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Where is the cache defined? Give only the file path."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Write a release note for the new export button."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "What does exit code 2 mean?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the broken selector parser and verify the result."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Suggest names for the new command."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Which command runs the application?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Assess the assumptions our retry implementation makes. Explain whether we should keep each one."
+      },
+      {
+        "kind": "stop",
+        "text": "There are two heuristics in the retry logic."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Assess the assumptions our retry implementation makes. Explain whether we should keep each one."
+      },
+      {
+        "kind": "stop",
+        "text": "With a fixed delay all clients retry together after an outage. That creates a second traffic spike. Randomize the delay and check a simulated outage."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Review the design of our line reader so I can decide whether its shortcuts are safe."
+      },
+      {
+        "kind": "stop",
+        "text": "I checked the line reader. It uses three heuristics."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Review the design of our line reader so I can decide whether its shortcuts are safe."
+      },
+      {
+        "kind": "stop",
+        "text": "The reader skips lines beginning with a space. For example, it drops an indented address. Keep the indentation and test a multiline address."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Evaluate the peach sorter's ability to detect bruises. All 19 bruised peaches in our greenhouse trial were flagged. What does that establish?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the paired benchmark of the revised orbit predictor and the current release on six comet tracks. Did the change improve accuracy, and which predictions got worse?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Why did lint-anything flag src/api.ts:8-8 under net/timeout? Is it a real violation?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "There isn't enough detail here for me to give meaningful feedback. Please explain it more clearly."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "I can't see the code. Give me enough context to evaluate each of those findings."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Please give feedback on the color of the new logo."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Please give a detailed walkthrough of how to install the application."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Thanks, that is enough information to decide."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  }
+]

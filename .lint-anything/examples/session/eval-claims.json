@@ -110,5 +110,437 @@
     "peers": {
       "eval-comparison": false
     }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Benchmark the performance of our lint-anything CLI."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "eval-comparison": false,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run our existing evaluation suite and report the results."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "eval-comparison": false,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the failures in our import validation report."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "eval-comparison": false,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the failed catalog verification checks."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "eval-comparison": false,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the failed backup validation checks."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "eval-comparison": false,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the failing payment validation tests."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "eval-comparison": false,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the quarterly reporting check failures."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "eval-comparison": false,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the failures in our customer import tests."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "eval-comparison": false,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Why did lint-anything flag src/api.ts:8-8 under net/timeout? Is it a real violation?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "eval-comparison": false,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Investigate why lint-anything flagged db.ts:17-17 for sql/params."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "eval-comparison": false,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Replay the examples in both fixtures.json and archived.json against our draft lint-anything file policy for translation keys. I only want to know if the examples pass and whether the selector saw the expected lines. Don't revise or publish the draft."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "eval-comparison": false,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Why did lint-anything flag the price formatter?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "eval-comparison": false,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Plan a benchmark of DuckSort and FishSort. Do not run it or assess the results."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "eval-comparison": false,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Repeat the test suite and save the raw JSON. No analysis."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "eval-comparison": false,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run an experimental evaluation of the new parser on 1000 queries and report its accuracy."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "eval-comparison": false,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Our evaluation found three regressions on held out data. What do the results mean for release?"
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "eval-comparison": false,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Change the naming convention for class files to kebab case."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "eval-comparison": false,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Write a lint rule for timeouts in function calls."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "eval-comparison": false,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "List outstanding cleanup tasks and explain their risks. Do not edit anything."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "eval-comparison": false,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "I am considering comparing our new image reranker against its predecessor. Draft a trial plan only."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "eval-comparison": false,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Proofread this proposed sentence: 'Compare average scores in a paired experiment.'"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "eval-comparison": false,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "What is a paired benchmark?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "eval-comparison": false,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Assess the reliability of our new spell checker. It caught 27 of 30 errors in five articles. What can we conclude?"
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "eval-comparison": false,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the benchmark on the new solver and the baseline with identical seeds. Tell me what changed."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "eval-comparison": true,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Please add a rule about trailing whitespace in Python files."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "eval-comparison": false,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the project audit this time only."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "eval-comparison": false,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "What would be involved in removing the unused helper? No edits yet."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "eval-comparison": false,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
   }
 ]

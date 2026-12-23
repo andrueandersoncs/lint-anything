@@ -260,5 +260,31 @@
     "expect": [
       "inapplicable"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Build a Redis client for the event queue."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "dev-verify": true,
+      "dev-integration": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "What API should I use for Redis caching?"
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
   }
 ]

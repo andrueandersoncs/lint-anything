@@ -1,7 +1,7 @@
 ---
 # Source d3040d6 AGENTS.md 35-37,45-117
-match: "Choosing how to implement an HTTP server or web UI. Include a request for just the recommended API, even in a read-only discussion."
 parents: ["dev-runtime"]
+match: The work concerns web application development.
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

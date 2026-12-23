@@ -1,5 +1,5 @@
 ---
 parents: [feature-question]
-match: The user declines, cancels or asks for changes first.
+match: The user withholds consent to proceed.
 context: {on: prompt}
 ---

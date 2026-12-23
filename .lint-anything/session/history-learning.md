@@ -1,5 +1,5 @@
 ---
 parents: [history-source]
-match: The user requests extracting a reusable practice.
+match: The user wants to learn reusable practices.
 context: {on: prompt}
 ---

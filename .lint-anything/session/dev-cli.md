@@ -1,7 +1,7 @@
 ---
 # Source d3040d6 AGENTS.md 17-25
-match: "The work targets command line options, output or evaluation tooling."
-parents: ["dev-change"]
+parents: [dev-terminal, dev-options, dev-benchmark-cli, dev-scoring]
+when: {event: prompt}
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

@@ -1,6 +1,6 @@
 ---
-parents: [evaluation]
-match: The user asks to benchmark a change against a baseline or compare outcomes between alternatives using trials. Exclude a single version, conceptual tradeoffs and requests only for a summary of one result.
+parents: [evaluation, evaluation-findings]
+match: The user wants a comparison between alternatives.
 context: {on: prompt}
 enforce: {event: stop}
 criteria:

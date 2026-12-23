@@ -1,17 +1,18 @@
 // Exercise the local Codex prompt hook with synthetic prompts and the project's
 // own rules. Only run explicitly, with a configured decision model.
 import assert from "node:assert/strict"
-import { cp, mkdir, mkdtemp, realpath, rm, symlink } from "node:fs/promises"
-import { tmpdir } from "node:os"
-import { join, resolve } from "node:path"
+import { cp, unlink } from "node:fs/promises"
+import { join } from "node:path"
 import { hash, loadRules } from "../../session/rules.ts"
+import { pkg, project } from "./hosts-project.ts"
 
 if (!Bun.argv.includes("--live")) throw Error("Pass --live to send the synthetic prompts and rules to the configured provider.")
-const pkg = "node_modules/@andrueandersoncs/lint-anything"
 const rules = await loadRules()
 assert(rules.length && rules.every(r=>r.context))
-const home = await realpath(await mkdtemp(join(tmpdir(),"context-live-")))
-const cwd = join(home,"checkout")
+// Install the archive built by bun pm pack. The development checkout does
+// not install itself as a dependency. Only this isolated checkout records.
+const fixture = await project("codex")
+const {home,cwd} = fixture
 const env:Record<string,string> = { PATH:process.env.PATH!, HOME:home }
 for (const k of Object.keys(process.env)) {
   if (k.startsWith("LINT_ANYTHING_") || k==="GEMINI_API_KEY") env[k]=process.env[k]!
@@ -32,10 +33,7 @@ const yes=(question:string)=>"<send_user_message_question_reply>"+
   JSON.stringify([{question,answer:"Yes.",questionItemId:"one"}])+"</send_user_message_question_reply>"
 
 try {
-  await mkdir(cwd)
-  await invoke(["git","init","-q"])
-  await mkdir(join(cwd,"node_modules/@andrueandersoncs"),{recursive:true})
-  await symlink(resolve(pkg),join(cwd,pkg))
+  await unlink(fixture.path(".lint-anything/session/ready.md"))
   for (const folder of ["session","learning"]) {
     await cp(".lint-anything/"+folder,join(cwd,".lint-anything",folder),{recursive:true})
   }
@@ -50,11 +48,16 @@ try {
     graph:unknown[], sent:string[], requests:number, incomplete?:boolean, modelErrors?:unknown[], skipped?:string
   }[]
   console.log(events.map(({sent,requests})=>({sent,requests})))
-  assert.deepEqual(events.map(e=>e.sent),[["feature-proposal"],["dev-integration","feature-delivery"],[]])
+  assert.deepEqual(events.map(e=>e.sent.toSorted()),[
+    ["execute-followup","feature-proposal"],
+    ["dev-integration","dev-verify","execute-followup","feature-delivery"],
+    []
+  ])
   assert(events.every(e=>e.graph?.length===rules.length&&!e.incomplete&&!e.modelErrors?.length&&!e.skipped))
   assert.deepEqual(outputs.map(o=>o.includes("draft the public guide")),[true,false,false])
   assert.deepEqual(outputs.map(o=>o.includes("Turn the approved examples")),[false,true,false])
   assert.deepEqual(outputs.map(o=>o.includes("recursive context matching")),[false,true,false])
+  assert.deepEqual(outputs.map(o=>o.includes("Verify implementation changes")),[false,true,false])
 } finally {
-  await rm(home,{recursive:true,force:true})
+  await fixture.close()
 }

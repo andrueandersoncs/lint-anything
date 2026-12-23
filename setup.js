@@ -39,7 +39,7 @@ function configure(settings, agent, remove) {
 
 // Previous unedited starters, by rule ID and SHA-256 of the complete file.
 // 613e3e2 (0.13.0) used evidence windows. c340dbb, 1abc311, acf00a5,
-// 00e6547, e1b0a3e, 8f47008 and c808df4 used contextual matches.
+// 00e6547, e1b0a3e, 8f47008, c808df4 and 7b9ca4e used contextual matches.
 // Refresh contextual matches with their instructions. Keep legacy headers
 // intact so each child still uses the same evidence window as its parent.
 // la-session includes legacy headers already refreshed by 00e6547 or 8f47008.
@@ -55,7 +55,9 @@ const previous = {
   "guide-two": ["PtxhpGa3+aWH1LbxN9QBSLl7vZfOF2P7K/UEbOM+XLg=", "oY6k7DOR+l8mYuNK8zop7242ZLSTjaghEGu3oR2hIEc=", "xD4V1G0FQvhKDpgrt53NdxPib4SkABXz7iexdRZtlmM="],
   "guide-zero": ["+4XL0jQUNB0rlixWgd2ven0qFizDAqXr2/JFCHaFSmI=", "EsIwsGrQ6qTXKIfh3nYcNq0/u7nfw86f5Ob/wRRL3Hw="],
   "history-evidence": ["veTYAKgMoSCJJdiJgC/mC0qlJU20SkrRthHRvp883qc=", "igohbuu46CWP7OpYj3BuL7rC/yCjzpSfYtdukUTmQks=", "bCcAEDtlznh30i0tJNkqDxbQ0YS/UEoy2r7fseoBbF8=", "8aDdhsg066bTDl5bbNADCdJYd72b23vFPxEZIWq9lk0="],
-  "history-learning": ["Pzz3cBOGKN6rv5As+b08w6baYg09vCb3C8BB3ODMGnc=", "eBPNNMxlkFfjbZsfP17yb6RNVS8u0HKLqfq8mK/0VK0="],
+  "history-source": ["GncPtNr8vCFEk6qDdFipARm0/+y6Fg/6+d9FzusXB68="],
+  "history-permission": ["mA4e9XEiV3Of2tTOSx6VD65cOfF6oYq4017M6x7GJH4="],
+  "history-learning": ["IvD2lg2pjfdF5w4urMEm1amqG/31H7flMQWTimV0Q7o=", "Pzz3cBOGKN6rv5As+b08w6baYg09vCb3C8BB3ODMGnc=", "eBPNNMxlkFfjbZsfP17yb6RNVS8u0HKLqfq8mK/0VK0="],
   "history-order": ["/3+EFz+eN9mQQYNpUQQzbOgLCrYysohV3F1buUZE/qw=", "4gAHMLVoK4tZ9EiaGTyQ42rQ7B1nM0pRnJk1Ieog/iQ=", "iPwDwuFWxwiwSo4ipyCIkWTV8Vylh1tKWsvksf82JMQ=", "t6RUFKPM5J3+ixFkuej3X/A+Y0/qKw2N2lvquEeSm34=", "KXEm9MnGQF0w1hP+ykbmth0I4pUrUWu+PWFkiXLDo/A="],
   "history-scope": ["W7cg24vtovnkoK7KZRe/QhmGiCodmMupxhOLlqvoaBw=", "5Pi368eb5sD3+on1fN6/QEiGhkLIsZb0oBIccUNfj4A=", "AfyERLqK5hMqDS+ZLAzZF4OL9UmbIculCTfMMgK3PSw=", "BRDo1mQk7vIhBppCmJgtqmAjWUMOV3lD7mjdO5ovjpA="],
   "la-author": ["Ob5A8sh/5q4D4XgYibGkbH6S9VeeXciNIuYMLauCpMQ=", "iXc22p+ne8edmC8VleZ8uaWSInBCeS1bpOKXb7Zplao="],
@@ -89,7 +91,7 @@ const previousExamples = {
   "history-order": ["mnc/FOse5FPmK8/UOh4xIOAlVMrGcGic3AezeW06T2g="],
   "history-scope": ["/Jxfy/TJ9mcoRzlEWDCjLRdvZ/SAznRdjjphXfFfPu0="],
   "la-confirm": ["2HvYRE8JRNTvKIoE7VAZ1jOr0BBtpnTXmg+sY6Ny3xk="],
-  "la-consent": ["uSyu5qKXAHo0tNz4+7/8ej3qiEN+asUu/2a6fTagmlU=", "IPiZxsf+KH+wmMzpdbAYVuXMug6nHAjXo1Su1JvhT0Q="],
+  "la-consent": ["/i/b+8wyhFpkVANpKbD3kEPKssDAXnDMzqImIvx5CbM=", "uSyu5qKXAHo0tNz4+7/8ej3qiEN+asUu/2a6fTagmlU=", "IPiZxsf+KH+wmMzpdbAYVuXMug6nHAjXo1Su1JvhT0Q="],
   "la-dashboard": ["C6kagYAhePk/qfVr68bC8Az35/2FTu5U+etZNUbY494="],
   "la-files": ["EypjBtQCVwKVBNUFGLRuPyu59V88GAuG/oG3LdMZsRY="],
   "la-guides": ["orz6YR7CtXJz5moX2uRHARb+GXJ1d90MNRlsiv72EIg=", "/5uR+SyIFKHJIWDciYbxwtvSzWN6jrnQneYW4MEtrJQ="],

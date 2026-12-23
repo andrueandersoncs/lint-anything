@@ -1,7 +1,8 @@
 ---
 # AGENTS.md at f8cbf57, "Check our own development session"
 # "Before reporting, run `bun --no-env-file evals/session/regression/dogfood.ts` in the current checkout."
-match: Implement changes to agent hooks, learning detectors, automatic practice discovery or evaluation scoring. Includes bug fixes to those components. Exclude explaining them, running a benchmark, UI edits, React hooks, writing a rule and canceled work.
+parents: [dev-agent-hooks, dev-learning, dev-scoring]
+when: {event: prompt}
 context: {on: prompt}
 enforce: {event: stop}
 criteria:

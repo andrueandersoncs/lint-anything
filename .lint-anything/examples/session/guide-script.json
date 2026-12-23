@@ -114,5 +114,114 @@
       "guide-build": false,
       "guide-install": false
     }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the format script in package.json."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "How do I invoke a package.json command named clean?"
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "guide-binary": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Investigate why lint-anything flagged db.ts:17-17 for sql/params."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Could the lint-anything finding for ui/title at view.ts:12-12 be a false positive? Please investigate."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run lint-anything and fix the pricing violations in the routes."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run lint-anything and fix the file violations."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "How can I run the package.json script named prettier?"
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "guide-binary": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain why lint-anything flagged src/features.ts."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Please fix the findings from lint-anything on the inventory service."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "guide-binary": false,
+      "finish-cleanup": false
+    }
   }
 ]

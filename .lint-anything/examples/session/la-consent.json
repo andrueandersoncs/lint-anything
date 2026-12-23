@@ -108,5 +108,27 @@
     "peers": {
       "history-evidence": true
     }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Learn reusable practices from our approved past sessions about how to format library names."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Always give the exact test command when reporting results."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
   }
 ]

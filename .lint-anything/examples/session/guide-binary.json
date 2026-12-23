@@ -114,5 +114,88 @@
       "guide-build": false,
       "guide-install": false
     }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Benchmark the performance of our lint-anything CLI."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Give just the command for turning src/app.ts into a browser bundle."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run lint-anything and fix the file violations."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run lint-anything and fix the pricing violations in the routes."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "I need the command for running just the prettier executable on lib.ts."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "guide-source": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Which command invokes the eslint package binary once?"
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "guide-script": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Measure the startup time of the lint-anything CLI."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
   }
 ]

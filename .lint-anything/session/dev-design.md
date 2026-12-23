@@ -1,7 +1,7 @@
 ---
 # Source d3040d6 AGENTS.md 7-15
-match: The user explicitly asks for a design, architecture plan or outline before implementation. Exclude requests for new functionality, coding and editing individual rules.
-parents: ["dev-change"]
+parents: [dev-product]
+when: {match: The user requests a plan for a software change.}
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

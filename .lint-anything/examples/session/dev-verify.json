@@ -64,7 +64,22 @@
       "inconclusive"
     ],
     "peers": {
-      "dev-cli": false
+      "dev-cli": false,
+      "development-audit": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "That finding is correct. Fix the route and leave the rule alone."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "dev-integration": true
     }
   }
 ]

@@ -99,6 +99,8 @@ Notice that `report-tests` says nothing about debugging or PRs. **The path suppl
 
 [Contextual pattern matching across turns](docs/contextual-matching.md) lets a child like “The user agrees” use a question established earlier. A local `_` case runs only when every explicit alternative is ruled out. This repository and the starter rules use contextual matching throughout. Existing Markdown keeps its declared evidence windows until you migrate it.
 
+For a worked example, see [how we split 19 development matches](evals/session/experience/graph-restructure.md). It follows a request from the first question to the guidance, then checks when similar requests should stay silent.
+
 ### Incremental matching
 
 The first event starts with no saved scores. The matcher retains facts established along active paths. For example, a tool read can leave a request for a PR in force without asking the decision model about it again. For each newly eligible contextual match, the model sees the current observation and local condition. The graph supplies the parent context without appending ancestor definitions or the proposed guidance.

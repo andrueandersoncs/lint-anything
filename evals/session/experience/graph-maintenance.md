@@ -6,6 +6,8 @@ A user asking what permission is needed to read prior sessions might never ask t
 
 **The unit of review is the whole graph.** [The usage guide](../../../docs/manual/session.md#repair-a-graph-with-failing-examples) explains how to repair a broken baseline. [The verdict study](verdict-isolation.md) isolates the wording, evidence and question-order effects behind each failed development verdict.
 
+[The follow-up investigation](graph-restructure.md) covers the 19 flagged development nodes and the 12 newly labeled negatives. [The heuristic audit](heuristic-audit.md) tests the effects of punctuation and evidence ordering. The figures below describe the earlier revision.
+
 ## How the graph changed
 
 | Situation | Why the previous route failed | What the hook does now |
@@ -40,7 +42,7 @@ Both unchanged-package controls passed. The second control includes 17 additiona
 
 The development checkout has additional project-specific instructions. The final live replay covered **845 labels, 489 traces, 466 distinct prefixes, 52 instructions and 77 nodes**. There were no wrong saved labels, missing suites or missing sibling contrasts. This includes the eleven [verdict failures](verdict-isolation.md) and three previously uncertain negatives. Repairing the selector parser now rules out the command-line development instruction. Asking how to execute `data.ts` directly rules out both the package executable and the bundling instructions. The expectations stayed fixed.
 
-The separate audit still exits unsuccessfully on **23 structural findings on 19 development nodes**. Seventeen findings concern lists of competing cases and six concern combined distinctions. A finding about wording is a request for evidence. It does not establish that the user received incorrect guidance.
+The separate audit at `7b9ca4e` exited unsuccessfully on **23 structural findings on 19 development nodes**. Seventeen findings concern lists of competing cases and six concern combined distinctions. A finding about wording is a request for evidence. It does not establish that the user received incorrect guidance.
 
 | Where to investigate | Why | Distinction to test |
 | --- | --- | --- |
@@ -120,7 +122,7 @@ Removing “local” admitted both remote services. Separating the tool's origin
 
 ## Repeat the checks
 
-Run from the repository root. These commands use installed fixtures or recorded decisions. The last command deliberately requires all twelve previously ungraded negatives and currently fails on ten.
+Run from the repository root. These commands use installed fixtures or recorded decisions. The last command requires all twelve previously ungraded negatives. It failed on ten at `7b9ca4e` and passes with the restructured graph.
 
 ```sh
 bun --no-env-file evals/session/graph-repair.ts

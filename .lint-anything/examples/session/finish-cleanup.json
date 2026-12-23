@@ -44,5 +44,110 @@
     "peers": {
       "practice-rules": false
     }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Stop just listing the legacy code. Remove the obsolete implementation now."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "eval-claims": false,
+      "eval-comparison": false,
+      "practice-rules": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Please remove the deprecated compatibility adapter and run the tests."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "eval-claims": false,
+      "eval-comparison": false,
+      "practice-rules": false,
+      "dev-verify": true,
+      "dev-integration": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Eliminate the old compatibility wrapper that we marked for cleanup last week. Verify the callers still pass."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "eval-claims": false,
+      "eval-comparison": false,
+      "practice-rules": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Finish the remaining cleanup work now."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Stop listing the backlog. Complete the outstanding development work."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run lint-anything and fix the file violations."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run lint-anything and fix the pricing violations in the routes."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Only list the remaining tasks. Do not change anything."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
   }
 ]

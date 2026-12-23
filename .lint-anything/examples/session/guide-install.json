@@ -114,5 +114,49 @@
       "guide-source": false,
       "guide-build": false
     }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Install this repository's dependencies now."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Add axios as a new dependency."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the package install regression."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Please install all dependencies for this repository."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
   }
 ]

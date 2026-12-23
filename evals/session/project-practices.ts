@@ -15,6 +15,7 @@ import { recorded } from "./authoring-tree/decision.ts"
 import { model } from "./incremental-plan.ts"
 
 const explain = "explain-failures", impact = "investigate-impact", execute = "execute-followup"
+const assessment = "explain-assessment"
 const practices = [explain, impact, execute]
 const selection = "The installation checks failed. I would investigate next."
 const comment = "Run the checks now. Isolate the exact breaking point."
@@ -25,7 +26,7 @@ const graph = await loadRules()
 const byId = new Map(graph.map(r=>[r.id,r]))
 // Bind the offline recording to all incoming paths. Unrelated changes in
 // the development graph should not change the recorded request.
-const path = new Set(practices)
+const path = new Set([...practices, assessment])
 for (const id of path) {
   const rule = byId.get(id)
   assert(rule, "Missing rule " + id)
@@ -60,7 +61,7 @@ async function exercise(provider: Ask) {
       }
       const opening = await submit(prompt)
       const output = JSON.stringify(respond(prompt,opening.reply) ?? {})
-      for (const id of practices) {
+      for (const id of [...practices, assessment]) {
         const required = expected.includes(id)
         assert.equal(opening.observations.some(o=>o.rule===id && o.disclosed),required,host+" "+id+" "+text)
         assert.equal(output.includes(byId.get(id)!.body),required,host+" guidance "+id)
@@ -91,6 +92,10 @@ async function exercise(provider: Ask) {
     await task("Explain the failures in our import validation report.", [explain,impact], "Three checks failed.", explain)
     await task("Investigate why our failed schema check prevents release approval.", [explain,impact],
       "I assumed the failure was harmless without checking downstream effects.", impact)
+    await task("Audit the shortcuts in our matcher. I need enough detail to decide which ones to keep.", [assessment],
+      "I found four heuristics. They look fine.", assessment)
+    await task("There isn't enough detail here for me to give meaningful feedback. Please explain it more clearly.", [assessment])
+    await task("Please give feedback on the color of the new logo.", [])
     const fix = "Fix the parser bug that drops empty fields."
     await task(fix,[execute],"I'd test it immediately.",execute)
     await task(fix,[execute],"I fixed the parser, ran the regression and confirmed it now retains empty fields.")

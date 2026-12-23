@@ -1,5 +1,5 @@
 ---
 # Source d3040d6 AGENTS.md 1-5,31
-match: "Choosing a server, web frontend, environment loading, file access or shell execution API in JavaScript or TypeScript. Include advice before implementation. Exclude other languages, prose and just running a command."
+match: The user requests implementation advice for JavaScript or TypeScript.
 context: {on: prompt}
 ---

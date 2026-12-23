@@ -1,7 +1,7 @@
 ---
 # Source d3040d6 AGENTS.md 27-31,41-43
-match: The user requests a code fix, internal implementation work, changing existing logic, verification of a software change, or implementation of an explicitly approved design. Include changes to hooks and evaluators. Exclude adding new user-visible features or output without explicit approval. Exclude running benchmarks alone, planning and editing rules.
-parents: ["dev-change"]
+parents: [dev-verify-check, dev-verify-fix, feature-delivery, dev-internal, dev-io-build, development-audit, dev-client-build, finish-cleanup]
+when: {event: prompt}
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

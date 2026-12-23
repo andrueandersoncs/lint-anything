@@ -1,7 +1,7 @@
 ---
 # AGENTS.md at 6075d30, line 45
-parents: [bun-clients]
-match: The requested implementation or recommendation uses PostgreSQL (Postgres).
+parents: [bun-clients, bun-integration]
+match: The target is PostgreSQL.
 context: {on: prompt}
 enforce: {event: stop}
 criteria:

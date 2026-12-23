@@ -114,5 +114,41 @@
       "guide-source": false,
       "guide-install": false
     }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Show how to launch scripts/render.js straight from a terminal in this repo."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Bundle src/catalog.ts for distribution."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Bundle client.ts for the browser. Give the command."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "guide-binary": false
+    }
   }
 ]

@@ -41,16 +41,16 @@ export async function propose(read: () => TraceEvent[], replay: typeof replayTra
     const version = versions.get(rule.id)!
     const examples = [...sessions.values()].filter(rows =>
       rows.some(e => e.versions?.[rule.id] === version))
-    // Freeze the proposal before checking later sessions. Every completed
-    // occurrence of this revision must agree, including negative examples.
+    // The shortest chronological prefix with both an applicable and an
+    // inapplicable example establishes the contrast. Reserve at least one
+    // later session for verification. Every occurrence must still agree.
     if (examples.length < 3) continue
     const edit: Rule = { ...rule, evidence:["prompt"] }
     const proposal: Proposal = {rule:rule.id, version, saved:0, events:0, examples:[]}
-    let positive = false, negative = false
+    let positive = false, negative = false, verified = false
     const seen = new Set<string>()
     for (const rows of examples) {
       if (signal?.aborted) throw Error("Canceled")
-      if (proposal.examples.length === 2 && !(positive && negative)) break
       const prompt = hash(JSON.stringify(rows.filter(e => e.kind === "prompt").map(e => e.event)))
       if (seen.has(prompt)) break
       seen.add(prompt)
@@ -94,13 +94,14 @@ export async function propose(read: () => TraceEvent[], replay: typeof replayTra
         return true
       })
       if (!same || !saved) break
+      if (positive && negative) verified = true
       positive ||= judged
       negative ||= !applied
       proposal.examples.push(rows[0]!.id)
       proposal.events += rows.length
       proposal.saved += saved
     }
-    if (proposal.examples.length === examples.length && positive && negative) proposals.push(proposal)
+    if (proposal.examples.length === examples.length && verified) proposals.push(proposal)
   }
   return proposals.sort((a,b) => b.saved - a.saved)
 }

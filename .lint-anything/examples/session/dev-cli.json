@@ -52,5 +52,38 @@
     "expect": [
       "inapplicable"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the Codex prompt hook so it forwards the selected text with each annotation."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Update lint-anything's learning mechanism to recognize withdrawn consent."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Patch the tool result hook so a failed shell command stays marked as failed."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
   }
 ]

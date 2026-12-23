@@ -157,6 +157,21 @@ try {
   await stop("heldout","Undecided",true)
   check(!(await proposals()).length,"An earlier verdict masked an uncertain follow-up")
   await api({action:"clear"})
+  // Keep the same verification session last. Discovery may need more
+  // than two sessions to encounter the first contrasting example.
+  const cases = [["Format findings.","fixed"],["Format the summary.","fixed"],
+    ["Discuss formatting.","ok"],["Format the report.","BAD"]] as const
+  for (const order of [[0,1,2],[0,2,1]]) {
+    for (const i of order) {
+      const [prompt,reply] = cases[i]!
+      await sample("order-"+order.join("")+"-"+i,prompt,reply)
+    }
+    if (order[1]===1) check(!(await proposals()).length,"Used the first negative as its own verification")
+    await sample("verify-"+order.join(""),...cases[3])
+    const results = await proposals()
+    check(results.length===1 && results[0]?.saved===4,"Lost a valid contrast after repeated positives")
+    await api({action:"clear"})
+  }
   await sample("one-new","Format findings.","fixed")
   await sample("two-new","Discuss formatting.","ok")
   await sample("heldout-new","Format the report.","BAD")

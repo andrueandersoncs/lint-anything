@@ -54,19 +54,31 @@ const events:Event[] = [
   {...request,call:"retry"},{...result,call:"retry",success:true,signals:["practice-recovery"]},
   {...request,call:"unknown"},{...result,call:"unknown"},done
 ]
-for (const event of events) {
-  active.push(event)
-  inputs.length = 0
-  const evaluated = new Set<string>()
-  const decisions = await evaluate(rules,active,force,{evaluated})
-  for (const id of evaluated) {
-    assert.equal(decisions.find(d=>d.id===id)?.verdict,"pass",id)
-    reached.add(id)
-  }
-  const {call,...evidence} = event
-  for (const {id,items} of inputs) {
-    const compare = instructions.find(r=>r.id===id)!.context!.compare
-    assert.deepEqual(items,compare ? [active[0],evidence] : [evidence],id)
+// Matching every explicit branch closes its local default. Exercise
+// both choices without teaching the mock any rule names or wordings.
+const alternatives = new Set(rules.filter(r=>r.match==="_").flatMap(fallback=>
+  rules.filter(r=>r.match!=="_" && r.context?.on===fallback.context!.on &&
+    r.parents?.includes(fallback.parents![0]!)).map(r=>r.id)))
+const defaults: Ask = async (s,qs) => (await force(s,qs)).map((score,i)=>{
+  const id = /^(?:Match|Guard) \[([^\]]+)\]/.exec(qs[i]!.instructions)?.[1]
+  return id && alternatives.has(id) ? 0 : score
+})
+for (const strategy of [force,defaults]) {
+  active.length = 1
+  for (const event of events) {
+    active.push(event)
+    inputs.length = 0
+    const evaluated = new Set<string>()
+    const decisions = await evaluate(rules,active,strategy,{evaluated})
+    for (const id of evaluated) {
+      assert.equal(decisions.find(d=>d.id===id)?.verdict,"pass",id)
+      reached.add(id)
+    }
+    const {call,...evidence} = event
+    for (const {id,items} of inputs) {
+      const compare = instructions.find(r=>r.id===id)!.context!.compare
+      assert.deepEqual(items,compare ? [active[0],evidence] : [evidence],id)
+    }
   }
 }
 assert.deepEqual([...reached].sort(),instructions.map(r=>r.id).sort())

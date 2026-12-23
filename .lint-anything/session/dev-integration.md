@@ -1,5 +1,5 @@
 ---
-parents: [dev-design, dev-verify, feature-delivery]
+parents: [dev-design, dev-verify]
 context: {on: prompt}
 when: {event: prompt}
 checkEvidence: [stop]

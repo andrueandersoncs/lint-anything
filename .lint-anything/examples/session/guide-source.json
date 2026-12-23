@@ -114,5 +114,41 @@
       "guide-build": false,
       "guide-install": false
     }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "How do I invoke the existing CLI?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "guide-binary": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run src/reindex.ts directly for me."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "I need a terminal command to run packages/worker.ts."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
   }
 ]

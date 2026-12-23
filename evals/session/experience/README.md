@@ -2,7 +2,9 @@
 
 ## Current implementation
 
-**[Repairing the graph and checking what an agent received](graph-maintenance.md)** · The revised package passed 333 event labels and 59 peer labels. The delivery panel reached all 65 required instructions with no extras. The report separates live Codex CLI receipts, a missed transfer on a rephrased task, 19 development nodes with structural concerns and ten unresolved negative checks.
+**[Restructuring the development graph](graph-restructure.md)** covers all 19 flagged nodes, the 12 negative cases, changes in guidance and the cost of the additional decisions. The [heuristic audit](heuristic-audit.md) demonstrates how punctuation, duplicate detection and example order affect what a learner sees.
+
+**[Repairing the graph and checking what an agent received at `7b9ca4e`](graph-maintenance.md)** documents the original 23 findings, the 65 required deliveries, live Codex CLI receipts and a missed transfer on a rephrased task.
 
 **[Why did `bun install` get an inconclusive verdict?](verdict-isolation.md)** Reproduce the exact Gemini Decision 2 requests for 100 labeled cases. The study varies the evidence, criteria, question order and surrounding checks independently.
 

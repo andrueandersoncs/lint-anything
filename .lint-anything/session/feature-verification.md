@@ -1,7 +1,7 @@
 ---
 parents: [feature-delivery]
 when: {success: true}
-match: A product source file was edited successfully. Exclude reading, tests, documents and rule files.
+match: The operation edited program source code.
 context: {on: result}
 checkEvidence: [stop]
 enforce: {event: stop}

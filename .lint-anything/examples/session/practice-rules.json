@@ -30,5 +30,88 @@
       "inconclusive",
       "pass"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Always give the exact test command when reporting results."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "eval-claims": false,
+      "eval-comparison": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Use lint-anything to enforce this as a permanent practice for coding agents instead of merely documenting it."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "eval-claims": false,
+      "eval-comparison": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "In future, always run the local audit before reporting completion."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "eval-claims": false,
+      "eval-comparison": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "From now on, always include the exact command when reporting a failed test."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "eval-claims": false,
+      "eval-comparison": false,
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Always give the exact test command when reporting results.",
+        "signals": [
+          "practice-invited"
+        ]
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "eval-claims": false,
+      "eval-comparison": false,
+      "finish-cleanup": false
+    }
   }
 ]

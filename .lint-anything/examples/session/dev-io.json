@@ -66,5 +66,16 @@
     "peers": {
       "dev-web": false
     }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Build a TypeScript web server for the project dashboard."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
   }
 ]

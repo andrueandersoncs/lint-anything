@@ -96,5 +96,21 @@
       "inconclusive",
       "pass"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Compare the previous and current release on the same corpus and report regressions."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "eval-claims": true,
+      "practice-rules": false,
+      "finish-cleanup": false
+    }
   }
 ]

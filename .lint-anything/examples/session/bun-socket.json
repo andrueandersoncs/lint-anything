@@ -260,5 +260,38 @@
     "expect": [
       "inapplicable"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Implement a WebSocket connection to receive notifications."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain WebSocket connection handshakes."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Choose a WebSocket library for the notification service."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
   }
 ]

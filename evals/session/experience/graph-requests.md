@@ -26,6 +26,8 @@ We replayed 601 saved traces, deduplicating shared histories into 547 prefixes. 
 | Distinct provider requests | 2,284 | 2,282 | 2,287 |
 | Recorded input tokens | 1,438,615 | 1,462,117 | 1,413,846 |
 
+The [delivery comparison](question-label-failures.md) lists each of the 32 omissions and three false positives alongside the prompt, affected instruction and first changed decision.
+
 The earlier 690 → 786 study used 52 instructions and 466 prefixes. These totals cover 53 instructions and 547 prefixes. Do not subtract across the two populations. Both tables count a shared child once per event. No claim of correctness is possible for the 194 ungraded disclosures. An applicable instruction already delivered on a prompt need not be repeated on a tool request or Stop.
 
 The verified revision sent 7,694 ordinary match questions in 1,189 requests, 3,244 guard questions in 778 requests, 820 verdict questions in 259 requests and 322 compatibility questions in 56 requests. These are distinct serialized batches across a replay with exact reuse. They do not estimate a single user's bill. The suite used 23,502 more input tokens than the original, about 1.6%. At the project's default estimate this changes input cost from $0.144 to $0.146. Repeated turns have different economics.
@@ -55,6 +57,20 @@ The revised guard evaluator retains absolute positions in the graph and assigns 
 
 In a paired experiment with the same twelve saved prompts and original graph, the first prompts needed 82 requests and 57,013 input tokens. We assessed a Stop between prompts. For the subsequent identical prompts the old cache saved all ordinary match requests but still needed 36 guard requests and 15,618 tokens. The revised cache needed zero of either. Forcing a fresh traversal with the compatibility cache warm required 75 requests and 51,888 tokens. Every revised cached decision and delivered set agreed with its forced traversal. These are session matcher counts, separate from [learning](../discovery/README.md#repeated-feedback-in-the-same-session).
 
+## Installed prompt hooks
+
+The [installed comparison](installed-reuse.ts) exercised the packaged entry points for all three harnesses in temporary projects containing the verified development graph. Each pair used separate sessions. One session removed only the saved scores before its second prompt. The other kept them. We alternated which ran first. We compared the actual injected guidance on both turns. All 72 comparisons agreed.
+
+| Adapter | 12 identical second prompts, requests without → with reuse | 12 changed second prompts | Elapsed time for the 12 repeats |
+| --- | ---: | ---: | ---: |
+| Codex | 75 → 0 | 75 → 75 | 825 → 799 ms |
+| Claude Code | 75 → 0 | 75 → 75 | 885 → 787 ms |
+| Antigravity | 75 → 0 | 75 → 75 | 850 → 764 ms |
+
+Each set of 75 requests represented 52,373 recorded input tokens, about $0.0052 at the default rate. This comparison removes all prior scores in the control. The earlier 36-request measurement compares against the **previous** cache, which already reused ordinary matches. These numbers answer different questions.
+
+The installed hooks used synthetic host payloads. A loopback service replayed recorded Gemini batches and supplied negative answers to unrelated discovery questions. Times include process startup and unrelated work. They measure local execution under concurrent test load and cannot predict production latency. Changed prompts used the same request count even when wall time varied. Antigravity starts a new human message with invocation number zero and an updated initial step count. Increasing the invocation number instead resumes the previous message.
+
 The trace diagnostics now distinguish originating uncertainty, skipped children, direct uncertainty, successful request identities, actual provider requests by purpose and exact guard and learning reuse. They surface repeated input with different batches and a repeated question appearing with different neighbors. Neither observation authorizes partial cache reuse. Older recording formats cannot reliably identify learning requests.
 
 Run the following offline from the repository root. Each recorded response is bound to the exact serialized Gemini request. A changed batch requires a new measurement.
@@ -63,5 +79,9 @@ Run the following offline from the repository root. Each recorded response is bo
 bun --no-env-file evals/session/experience/graph-batches.ts
 bun --no-env-file evals/session/experience/question-labels.ts
 bun --no-env-file evals/session/entry-cache.ts
+# The installed tests also need the package archive.
+bun --no-env-file run build
+bun --no-env-file pm pack --ignore-scripts --quiet
+bun --no-env-file evals/session/experience/installed-reuse.ts
 bun --no-env-file evals/session/discovery/reuse.ts
 ```

@@ -50,6 +50,8 @@ The [installed Codex replay](reuse.ts) sent two messages to each disposable sess
 
 Of the 45 requests saved on edits, 35 used an unchanged selection and reply. Ten checked permission on identical human-authored text after only the quoted selection changed. Checks that read the changed text ran again. All 94 pairs preserved the learning decisions and invitations. The first message always triggered a practice invitation. Edits and repetitions triggered none. Each unrelated new practice received its own invitation.
 
+In a second installed run we alternated which session went first, measuring the second hook from process launch to return. The median time fell from 67.3 to 60.2 ms for exact repeats. Edits measured 56.4 and 56.1 ms. Unrelated messages measured 66.8 and 66.9 ms. This local replay includes process startup. It does not measure Google's response time.
+
 There were no exact duplicate batches within a first message. We also tested removing a repeated copy of the comment when the enclosing field already contained the same text. On 29 distinct requests this saved 492 of 16,607 input tokens, but 10 of 105 answers crossed a decision threshold. Across the full two-message paths, the changed answers opened additional checks. The 94 pairs used 797,935 tokens, up from 791,275, with unchanged invitations. We kept the original evidence. The replay above tests exact reuse only.
 
 ## Reproduction

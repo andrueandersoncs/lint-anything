@@ -14,9 +14,14 @@ import { model, url } from "../incremental-plan.ts"
 const target = {model, format:"gemini"} as const
 // The trial changes all three inputs together. It is a test of the
 // complete candidate, never a causal estimate of any single change.
+const dump = Bun.argv.includes("--requests")
+const allLabels = Bun.argv.includes("--decisions")
 const facts = Bun.argv.includes("--facts")
 const stripped = Bun.argv.includes("--stripped")
+const framing = Bun.argv.includes("--framing") ? await import("./question-framing.ts") : undefined
+assert(!framing || facts && !allLabels, "Use --framing with --facts and optionally --requests or --detail")
 const comparison = Bun.argv.includes("--pairs") ? await import("./question-pairs.ts") : undefined
+assert(Number(dump)+Number(allLabels)+Number(!!comparison || Bun.argv.includes("--detail"))<=1, "Use --requests or --decisions separately from --pairs and --detail")
 assert(Number(facts)+Number(stripped)+Number(!!comparison)<=1)
 const receipts: Record<string,[number,number[]]> =
   await Bun.file(stripped ? Bun.argv[Bun.argv.indexOf("--stripped")+1]! : import.meta.dir+"/graph-batches.json").json()
@@ -46,6 +51,9 @@ const answer: Ask = async (input,qs)=>{
   assert(scores.every(s=>Number.isFinite(s) && s>=0 && s<=1))
   if (!seen.has(key)) {
     comparison?.compare(input,qs,scores)
+    if (framing) {
+      if (qs[0]!.instructions.startsWith("Match [")) framing.compare(input,batch,scores)
+    } else if (dump) console.log(JSON.stringify({key,body,scores}))
     seen.add(key)
     tokens+=usage
     questions+=qs.length
@@ -74,17 +82,19 @@ for(const trace of [...suites.values()].flat()) for (const {key,events,parent} o
   for(const [id,d] of decisions) assert.equal(graph.get(id)!.applicable,d.applicable)
   // Show every incoming path, including the first unanswered question.
   // The fixtures are synthetic. This reporter never opens a session log.
-  if (!comparison && Bun.argv.includes("--detail")) for (const error of errors.get(key)?.values() ?? []) {
-    const path=new Set([error.id])
+  const expected = labels.get(key)!
+  const targets = allLabels ? expected.keys() : !comparison && !framing && Bun.argv.includes("--detail") ? errors.get(key)?.keys() : undefined
+  for (const target of targets ?? []) {
+    const error = errors.get(key)?.get(target)
+    const path=new Set([target])
     for (const id of path) for (const parent of byId.get(id)?.parents ?? []) path.add(parent)
     const evidence=[...path].map(id=>{
       const rule=byId.get(id)!, node=graph.get(id)!
       return {id,parents:rule.parents,match:rule.match,when:rule.when,source:node.source,
         score:node.score ?? node.condition?.score,reason:node.reason,applicable:node.applicable ?? "unknown"}
     })
-    console.log(JSON.stringify({events,error,delivered:sent.has(error.id),evidence}))
+    console.log(JSON.stringify({events,...(allLabels ? {target,required:expected.get(target)} : {}),error,delivered:sent.has(target),evidence}))
   }
-  const expected = labels.get(key)!
   for(const id of sent) if(!expected.has(id)) delivery.ungraded++
   // Only evaluate delivery where the suite establishes that it is due.
   // Two tool requests carry a disclosure from their own preceding prompt.
@@ -104,11 +114,12 @@ for(const trace of [...suites.values()].flat()) for (const {key,events,parent} o
   }
 }
 comparison?.report()
+framing?.report()
 const expectedDecisions=[...labels.values()].reduce((sum,row)=>sum+row.size,0)
 const failedDecisions=[...errors.values()].reduce((sum,row)=>sum+row.size,0)
 const examples=[...suites.values()].flat()
 const assertions=examples.reduce((n,t)=>n+t.expect.length+Object.keys(t.peers ?? {}).length,0)
-console.log({examples:examples.length,assertions,expectedDecisions,failedDecisions,prefixes:visited.size,requests:seen.size,questions,tokens,paths,delivery,failedPrefixes:errors.size})
+if (!dump && !allLabels && !framing) console.log({examples:examples.length,assertions,expectedDecisions,failedDecisions,prefixes:visited.size,requests:seen.size,questions,tokens,paths,delivery,failedPrefixes:errors.size})
 if (facts) {
   assert(Object.keys(trial).every(key=>seen.has(key)))
   assert.equal(seen.size,1580)

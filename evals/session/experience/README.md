@@ -2,6 +2,8 @@
 
 ## Current implementation
 
+**[Exact Gemini request bodies and scores](question-requests.md)** includes the four complete statement batches for one prompt, one-field comparisons and every instruction omitted in that trial. [How the final reply is checked](follow-through.md) covers the separate step that can ask the coding agent to revise its answer.
+
 **[Does the rule name change Gemini’s answer?](question-dependence.md)** isolates individual questions, compares 10,660 paired decisions and measures both label-free experiments against the expanded graph.
 
 **[Why can an agent suggest a fix and still finish?](follow-through.ts)** The `execute-followup` instruction has two independent opportunities to miss a case. In a synthetic prompt with six annotations, changing one comment from “Stop proposing changes instead of doing them. Fix the inconsistency.” to “When you find a fix, apply it and run the experiment.” lowered the match score from 0.9142 to 0.7592. The latter falls short of 0.80, so the instruction never reaches the response check. Both explanation-only controls stayed inactive.

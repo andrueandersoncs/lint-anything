@@ -19,6 +19,8 @@ for (const change of [{field:0},{field:2},{start:10},{start:11.5},{end:40},{text
   assert.throws(()=>quotedField([request],{...quote,...change}))
 
 const instruction=(graph:string,id:string)=>check(graph,id).instructions
+const veto=check("component","veto")
+const vetoScores=new Map([["one-off",.99],["unclear-limit",.5],["missed-limit",.01]])
 const yes=new Set([
   instruction("novelty","novel"),instruction("support","support"),instruction("file-evidence","scope"),
   instruction("paraphrase","explicit"),instruction("assignment","activity"),instruction("persistence","durable"),
@@ -26,8 +28,9 @@ const yes=new Set([
 ])
 for (const host of ["codex","claude","antigravity"] as const) {
   const calls:{state:string;question:string}[]=[]
+  const scopeRequests:string[]=[]
   let scenario=""
-  const p=await project(host,undefined,async (state,questions)=>questions.map(({instructions:q})=>{
+  const p=await project(host,undefined,async (state,questions)=>questions.map(({instructions:q,criteria})=>{
     calls.push({state,question:q})
     if (q===instruction("discovery","restriction")) return scenario==="restricted" ? .99 : .01
     const mixed = scenario==="mixed" || scenario==="declined"
@@ -41,12 +44,16 @@ for (const host of ["codex","claude","antigravity"] as const) {
       return scenario==="ordinary" || mixed ? .01 : .98
     }
     if (q===instruction("support","support") && scenario==="mixed" && !state.includes(text)) return .01
-    if (q===instruction("component","veto")) return scenario==="unclear" ? .5 : state.includes("For this run only.") ? .99 : .01
+    if (q===veto.instructions) {
+      assert.deepEqual(criteria,veto.criteria)
+      scopeRequests.push(JSON.stringify({state,questions}))
+      return scenario==="unclear" ? .5 : vetoScores.get(scenario) ?? .01
+    }
     if (q===instruction("file-evidence","scope") && scenario==="wrong-situation") return .01
     if (q===instruction("novelty","novel") && scenario==="covered") return .01
     if (q===instruction("paraphrase","extra") && scenario==="wrong-method") return .99
     if (q===instruction("persistence","limited") && scenario==="limited") return .99
-    if (q.startsWith("Live limits:") && state.includes("I withdraw that direction.")) return .99
+    if (q.startsWith("Live limits:") && scenario==="withdrawn") return .99
     return yes.has(q) || q.startsWith("Live evidence:") ? .99:.01
   }))
   const helper=(name:string,data:unknown)=>p.run([process.execPath,"--no-env-file",pkg+"/dist/scripts/"+name+".js",
@@ -98,8 +105,27 @@ for (const host of ["codex","claude","antigravity"] as const) {
       assert.equal(result.leads.length,1,name)
       await assert.rejects(extract(receipt,cited),/No current practice source/)
     }
-    for (const name of ["one-off","unclear","wrong-method","wrong-situation","limited","withdrawn","covered"]) {
-      const full=original+(name==="one-off"?" For this run only.":name==="withdrawn"?" I withdraw that direction.":"")
+    // Hold the entire request constant and change only the supplied veto
+    // score. A provider that misses the limit can let a lead through.
+    const fullTurn=original+" For this run only."
+    const first=scopeRequests.length
+    for (const name of vetoScores.keys()) {
+      const before=calls.length
+      const result=await extract(await extraction(name,fullTurn),quote)
+      assert.equal(result.leads.length,name==="missed-limit" ? 1 : 0,name)
+      const reviewCalls=calls.slice(before)
+      const routine=reviewCalls.find(c=>c.question===instruction("component","routine"))
+      assert(routine)
+      assert.deepEqual(JSON.parse(routine.state.split("\n")[1]!),{quotation:text})
+      const scope=reviewCalls.find(c=>c.question===veto.instructions)
+      assert(scope)
+      assert.deepEqual(JSON.parse(scope.state.split("\n")[1]!),{quote,humanFields:[{field:1,text:fullTurn}]})
+      assert.equal(reviewCalls.find(c=>c.question===instruction("component","assigned"))?.state,scope.state)
+    }
+    assert.equal(scopeRequests.length-first,vetoScores.size)
+    assert.equal(new Set(scopeRequests.slice(first)).size,1)
+    for (const name of ["unclear","wrong-method","wrong-situation","limited","withdrawn","covered"]) {
+      const full=original+(name==="withdrawn"?" I withdraw that direction.":"")
       const before=calls.length
       const receipt=await extraction(name,full)
       const response=extract(receipt,quote)

@@ -6,8 +6,10 @@ import { withModel } from "../../../session/model.ts"
 import { model, url } from "../incremental-plan.ts"
 import data from "./question-labels.json"
 
+const dump = Bun.argv.includes("--requests")
 const live = Bun.argv.includes("--live")
 const rows:[string,number,number[]][] = await Bun.file(import.meta.dir+"/question-isolation.json").json()
+assert(!dump || !live,"Export recorded requests offline")
 let calls=0, tokens=0
 if (live) {
   await import("../../../dev/model.ts")
@@ -46,7 +48,8 @@ for (const [id,x] of Object.entries(data)) {
         assert.deepEqual(actual,scores,"Provider and project scores differ")
       }
     }
-    console.log(id,arm,keys[position],scores[position])
+    if (dump) console.log(JSON.stringify({id,arm,focus:keys[position],key,body,scores}))
+    else console.log(id,arm,keys[position],scores[position])
     return scores
   }
   for (const arm of ["original","stripped"] as const) {
@@ -76,4 +79,4 @@ for (const [id,x] of Object.entries(data)) {
   }
 }
 assert.equal(rows.length,calls)
-console.log({calls,recordedTokens:tokens})
+if (!dump) console.log({calls,recordedTokens:tokens})

@@ -8,6 +8,7 @@ import { controls, variants } from "../authoring-tree/passages/mixed/detector/co
 import { file, type Case } from "../authoring-tree/passages/mixed/paired.ts"
 import { project, pkg } from "../hosts-project.ts"
 import { model, url } from "../incremental-plan.ts"
+import { EvidenceReuse } from "./evidence-reuse.ts"
 
 type Meter = {requests:number; tokens:number; scores:number[]}
 const original:Record<string,Meter> = {
@@ -28,6 +29,7 @@ const trials = [
 ]
 
 type Call = {key:string; questions:number; tokens:number}
+const comparison=process.argv.includes("--shorter") ? new EvidenceReuse() : undefined
 let calls:Call[] = [], error:unknown
 const p = await project("codex",undefined,async (evidence,questions)=>{
   try {
@@ -38,6 +40,7 @@ const p = await project("codex",undefined,async (evidence,questions)=>{
     const row=original[hash(JSON.stringify({model,url,evidence,questions}))] ?? recorded[key]
     if(recorded[key]) used.add(key)
     assert(row && row.requests===1 && row.tokens>0 && row.scores.length===questions.length,"Unrecorded batch "+key)
+    comparison?.observe(key,plan.requests[0]!.body,evidence,questions,row.tokens)
     calls.push({key,questions:questions.length,tokens:row.tokens})
     return row.scores
   } catch (e) { error=e; return questions.map(()=>undefined) }
@@ -98,6 +101,7 @@ try {
     const seen=new Set(a.start.map(c=>c.key))
     assert.deepEqual(b.end,a.end.filter(c=>!seen.has(c.key)),second.id)
     assert.deepEqual(b.hits,a.end.filter(c=>seen.has(c.key)).map(c=>c.questions).sort(),second.id)
+    comparison?.compare(group,a.start,a.end,b.end)
     const row=totals.get(group) ?? {pairs:0,hits:0,cold:0,warm:0,coldTokens:0,warmTokens:0}
     row.pairs++
     row.hits+=Number(b.hits.length>0)
@@ -114,4 +118,5 @@ try {
     "fdd494abd694ef527b02c8bf0bc121bff3ea9d725d3a951210cfc033060a4037"
   ])
   console.table(Object.fromEntries(totals))
+  comparison?.report()
 } finally { await p.close() }

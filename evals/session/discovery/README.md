@@ -52,11 +52,51 @@ Of the 45 requests saved on edits, 35 used an unchanged selection and reply. Ten
 
 In a second installed run we alternated which session went first, measuring the second hook from process launch to return. The median time fell from 67.3 to 60.2 ms for exact repeats. Edits measured 56.4 and 56.1 ms. Unrelated messages measured 66.8 and 66.9 ms. This local replay includes process startup. It does not measure Google's response time.
 
-There were no exact duplicate batches within a first message. We also tested removing a repeated copy of the comment when the enclosing field already contained the same text. On 29 distinct requests this saved 492 of 16,607 input tokens, but 10 of 105 answers crossed a decision threshold. Across the full two-message paths, the changed answers opened additional checks. The 94 pairs used 797,935 tokens, up from 791,275, with unchanged invitations. We kept the original evidence. The replay above tests exact reuse only.
+### Does removing duplicate text improve cache reuse?
+
+There were no exact duplicate batches within a first message. The [offline comparison](evidence-reuse.ts) removes a nested `comment` only where the enclosing passage already contains exactly those words as `text`. It preserves the paired assistant selection, other human fields and ordered questions. It re-encodes both versions for Gemini and checks the [session cache keys](../../../session/batch.ts) against the observed hits. The original scores determine the paths in this experiment. No score is assigned to a changed request.
+
+The 29 affected request bodies shrank from 73,902 to 71,457 UTF-8 bytes in total. All 454 distinct requests remained distinct. The same 186 of 656 second-message requests could reuse an answer in both versions, including 45 of 325 on edits, 141 of 177 on repeats and none of 154 on unrelated messages.
+
+For example, in `mf-087-vague` the comment “go for it” first referred to “For provenance I'll work back from the most recent bill of sale and tell you where the chain of ownership breaks.” The edited selection said “I can try to do a better job.” Sending “go for it” once instead of twice leaves two different proposals. A question about whether the user endorsed a concrete method needs that difference. The separate check for restrictions on learning already reads only the human words, which stayed identical. It reused the first answer.
+
+An earlier experiment let changed model answers affect traversal. On 29 distinct requests it saved 492 of 16,607 input tokens. Ten of 105 answers crossed a decision threshold, opening additional checks. The 94 pairs used 797,935 tokens, up from 791,275, with unchanged invitations. These historical totals predate the removal of two sentence probes. The offline comparison above measures only reuse on fixed paths. Neither the token increase nor unchanged invitations establish which of those ten answers was more accurate.
 
 ## Exact human quotations
 
 The [nomination test](nomination.ts) exercises the installed prompt hook, extraction and record steps on Codex, Claude Code and Antigravity with controlled decisions. Codex also tests human comments paired with assistant selections. It verifies exact fields, offsets, authority checks, vetoes and an inactive proposal. These tests cover the mechanics of the workflow. They cannot establish how often a coding agent will correctly nominate a passage.
+
+### What does the agent quote, and who decides whether it applies again?
+
+The [first check for a method](../../../session/learning-rules.md#discovery) asks about the entire message, including any paired annotations.
+
+> Live practice: Does latest prescribe a concrete, potentially reusable way for the assistant to carry out, verify or present the work?
+
+A score of 0.20 or below means “no” to that particular question. In a mixed turn this can miss one correction among several other requests. If the model recognizes feedback and scores “Is the human correcting an observed agent mistake?” above 0.20, the graph can still reach `component-review`. If ordinary review finds no guidance and the permission checks allow it, [the hook](../../../session/learning.ts) asks the coding agent to point to the user's exact words or skip the step.
+
+For `Run tests. Always include the exit code. For this run only.`, the agent could submit this location in the first human field. The two offsets are zero-based and inclusive in UTF-16.
+
+```json
+{"field":1,"start":11,"end":39,"text":"Always include the exit code."}
+```
+
+[Local code](../../../session/nomination.ts) checks the substring exactly. The [model](../../../session/learning-rules.md#component) checks the quote alone for a repeatable method. Then it sees the quote **and the full human fields**, including the final sentence, to answer both questions.
+
+> Does the complete request still require the assistant itself to follow the highlighted procedure on future occasions?
+>
+> Is learning or following this practice restricted anywhere in this turn?
+
+The installed test sends identical evidence and questions in three runs per host. It changes only the simulated answer to the second question and lets all other checks pass.
+
+| Supplied score for a restriction | Result on each host |
+| ---: | --- |
+| 0.99 | Restriction detected. No proposed practice returned. |
+| 0.50 | Uncertain. No proposed practice returned. |
+| 0.01 | Missed restriction. One proposed practice returned for review. |
+
+The old test supplied 0.99 when it saw the literal phrase “For this run only.” Production has no such phrase check. The experiment shows how the code handles each answer. It does **not** show which answer Gemini would give. [Returning a proposal](../../../session/live-practices.ts) leaves the active rules unchanged. Recording and verification are separate steps.
+
+### Comparison with earlier recordings
 
 The repeated-feedback comparison retains all 158 recorded batches. Replacing sentence detection retired two prompts on the repeated `mf-061` task. The hook used to check “Cafe owner wants the menu left out.” and “Could you get the mural mockups ready for Monday?” separately. Removing those requests saved 296 input tokens in each arm. The test verifies that no edited, identical or unrelated follow-up generated an additional request to nominate a quotation.
 
@@ -79,6 +119,7 @@ bun --no-env-file evals/session/discovery/run.ts
 bun --no-env-file evals/session/discovery/timing.ts
 bun --no-env-file evals/session/discovery/regression.ts
 bun --no-env-file evals/session/discovery/reuse.ts
+bun --no-env-file evals/session/discovery/reuse.ts --shorter
 bun --no-env-file evals/session/discovery/nomination.ts
 bun --no-env-file evals/session/annotation-learning.ts
 bun --no-env-file evals/session/authoring-tree/passages/mixed/deadline.ts

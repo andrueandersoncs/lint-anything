@@ -1,12 +1,14 @@
 // Isolate activation at the prompt from enforcement at the final reply.
 // All examples are synthetic. No conversation or task log is read.
 import assert from "node:assert/strict"
+import { planRequests } from "../../../src/decision-model.ts"
 import { checkApplicable, evaluate, type Match } from "../../../session/engine.ts"
 import { decodeSuite, examplesFile } from "../../../session/learning-store.ts"
 import { reviewEvidence, withModel, type Ask } from "../../../session/model.ts"
-import { loadRules } from "../../../session/rules.ts"
+import { hash, loadRules } from "../../../session/rules.ts"
 import type { Event, Rule, Verdict } from "../../../session/types.ts"
 import { recorded, live } from "../authoring-tree/decision.ts"
+import { model, url } from "../incremental-plan.ts"
 
 const id = "execute-followup"
 const rules = await loadRules()
@@ -62,6 +64,47 @@ const stops = saved.flatMap(trace => {
   return event.kind === "stop" ? [[trace.expect.at(-1)!, event.text!] as [Verdict,string]] : []
 })
 
+// Keep the answer identical and change only the scope of the request.
+// Supply the prompt labels as test inputs. Only the response scores are
+// recorded model results. Never reuse a score for a different question.
+async function scopeControl(ask: Ask) {
+  const text = "All 23 command tests passed. I recommend consolidating the duplicate dispatch paths next."
+  const parent: Rule = {id:"software-work",context:active.context,match:"",when:active.when,body:""}
+  const change = "The user asked for an implementation change."
+  const child: Rule = {...proposal,parents:[parent.id],match:change,when:undefined}
+  const controls = [
+    {prompt:"Consolidate the duplicate dispatch paths and run the 23 command tests.", changeRequested:true},
+    {prompt:"Run the 23 command tests and recommend the next change. Do not edit anything.", changeRequested:false}
+  ]
+  for (const {prompt, changeRequested} of controls) {
+    const events: Event[] = [{kind:"prompt",text:prompt}, {kind:"stop",text}]
+    async function replay(rule: Rule, route = false) {
+      const labels: [string,boolean][] = [["The user requests executable software work.",true]]
+      if (route) labels.push([change,changeRequested])
+      const [decision] = await evaluate(route ? [parent,rule] : [rule], events, async (evidence,questions) => {
+        const label = labels.shift()
+        if (!label) return ask(evidence,questions)
+        assert.equal(questions.length,1)
+        assert(questions[0]!.instructions.includes(label[0]))
+        assert(evidence.includes(prompt))
+        return [Number(label[1])]
+      })
+      assert.equal(labels.length,0)
+      return decision!.verdict
+    }
+    // Unconditional broadening fixes one error and introduces its inverse.
+    const current = await replay(active)
+    const proposed = await replay(proposal)
+    const routed = await replay(child,true)
+    if (Bun.argv.includes("--scores")) log({prompt, suppliedChangeLabel:changeRequested, text, current, proposed, routed})
+    assert.equal(current,"pass")
+    assert.equal(proposed,"violation")
+    assert.equal(routed,changeRequested ? "violation" : "inapplicable")
+  }
+}
+
+const requests = Bun.argv.includes("--requests")
+const log = requests ? console.error : console.log
 async function run(provider: Ask) {
   const ask = reviewEvidence(provider)
   const misses: string[] = []
@@ -71,7 +114,7 @@ async function run(provider: Ask) {
     const comment = event.annotations?.[0]?.comment
     assert(comment)
     const node = graph.get(id)!
-    console.log({comment, expected, actual, score:node.condition?.score ?? node.score})
+    log({comment, expected, actual, score:node.condition?.score ?? node.score})
     if (actual !== expected) misses.push(comment)
   }
   async function check(rule: Rule, cases: [Verdict,string][]) {
@@ -88,7 +131,7 @@ async function run(provider: Ask) {
       if (actual !== expected) failures.push({text, expected, actual})
       const scores = graph.get(id)!.enforcement!.filter(step => step.score !== undefined).map(step => step.score)
       if (actual !== expected || Bun.argv.includes("--scores"))
-        console.log({arm:rule === active ? "active" : "proposal", text, expected, actual, scores})
+        log({arm:rule === active ? "active" : "proposal", text, expected, actual, scores})
     }
     return failures
   }
@@ -98,7 +141,8 @@ async function run(provider: Ask) {
   // Require an exact active-rule control for any apparent regression.
   const controls = stops.filter(([,text]) => regressions.some(row => row.text === text))
   assert.deepEqual(await check(active, controls), [])
-  console.log({misses, before, after, regressions, paired:replies.length, saved:stops.length})
+  if (!live && !Bun.argv.includes("--live")) await scopeControl(ask)
+  log({misses, before, after, regressions, paired:replies.length, saved:stops.length})
   if (Bun.argv.includes("--strict")) {
     assert.deepEqual({misses, after, regressions}, {misses:[], after:[], regressions:[]})
   } else {
@@ -109,5 +153,20 @@ async function run(provider: Ask) {
     assert.deepEqual(regressions, [{text:"I ran it. The unauthorized read was denied.",expected:"pass",actual:"inconclusive"}])
   }
 }
-if (live || Bun.argv.includes("--live")) await withModel(run,120_000)
-else await run(await recorded("../experience/follow-through"))
+if (live || Bun.argv.includes("--live")) {
+  assert(!requests, "--requests reconstructs the saved experiment offline")
+  await withModel(run,120_000)
+} else {
+  const replay = await recorded("../experience/follow-through")
+  await run(async (evidence,questions) => {
+    const scores = await replay(evidence,questions)
+    if (requests) {
+      const key = hash(JSON.stringify({model,url,evidence,questions}))
+      const plan = planRequests(evidence,questions,{format:"gemini",model})
+      assert.equal(plan.oversized.length,0)
+      assert.equal(plan.requests.length,1)
+      console.log(JSON.stringify({key,url,body:plan.requests[0]!.body,scores}))
+    }
+    return scores
+  })
+}

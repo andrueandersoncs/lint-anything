@@ -8,6 +8,8 @@ This audit uses synthetic inputs and the Bun implementation. I exposed private f
 
 [Whole-turn review](../../../session/learning.ts#L520) runs first. When it has no guidance to give, the turn has no recorded restriction and the graph allows component review, [a fallback](../../../session/learning.ts#L478) tries smaller passages. It uses [a punctuation rule](../../../session/relationships.ts#L116) and a second test. There must be multiple pieces plus a newline, a semicolon, or a mixture of questions and statements.
 
+The [original regression](../discovery/components.ts) illustrates why a second pass exists. “Is the suite current? For every new feature, add an executable regression case before calling it complete.” asks a question about today and gives an instruction for future work. The fallback gives that second sentence its own chance to be recognized. Replacing the opening question with a command removes the question/statement contrast even if the standing instruction stays identical.
+
 | Synthetic human text | Pieces | Pieces sent to the first component check |
 | --- | ---: | ---: |
 | Run tests. Always include the exit code. | 2 | 0 |
@@ -31,6 +33,8 @@ The same splitter has a different use in [relationship review](../../../session/
 ## 2. Can a repeated phrase decide whether two observations count?
 
 [Duplicate detection](../../../session/learning.ts#L193) lowercases the text and extracts runs of letters and numbers. Below 16 words it hashes the entire normalized passage. At 16 words and above it hashes every consecutive 16-word window. A single shared window for the same candidate is sufficient to flag overlap. The local index retains keys for 30 days.
+
+This protects against counting one conversation twice when a second export starts a few words earlier. A 15-word passage has no 16-word window to recover after that shift. A 16-word passage prefixed with “Please” survives as words 2 through 17. The cutoff explains the abrupt difference in behavior. These experiments do not establish an optimal cutoff.
 
 I used “When reviewing a billing change always record which checks ran and whether each check passed” as the 15-word instruction. Inserting “proposed” before “billing” makes it 16 words.
 
@@ -76,6 +80,8 @@ There are two separate decisions here. The verifier needs examples of a mistake 
 
 The file probes used the real decoder and separately evaluated the size and source comparison from review. The session probes called the validators directly. Neither experiment activated a rule. [Coordinated repairs](../../../session/review-session.ts#L554) and [new recovery lessons](../../../session/review-session.ts#L591) require independently worded opening prompts.
 
+For example, consider a policy that forbids only `console.log`. A held-out file with `console.log(value)` should fail and `logger.info(value)` should pass. An extra example with `console.warn(error)` tests whether the rule incorrectly bans all console methods. Even if all three snippets are new, the decoder produces three cases and the review requires exactly two. It rejects the set before checking the warning. Independent evidence and exact pair size are separate requirements in the current code.
+
 **Recommendation.** Require contrasting outcomes, allow extra independently reserved file examples and check every one. Record the observable selector input and the relevant task distinction when checking freshness. Keep exact source text because case and spaces can carry meaning in code. Use a second review for superficial variants before counting them as transfer evidence.
 
 ## 5. Why did example order affect dashboard suggestions?
@@ -94,7 +100,7 @@ I passed the same synthetic trace sequences through the previous implementation 
 
 The revised check waits until it has seen both cases and requires a later independent session. In P P N the third example supplies the first negative. Counting it again as verification would reuse the discovery evidence. In P P N P the fourth session supplies verification. Duplicating a prompt, introducing an inconclusive verdict, omitting a replay answer, changing a decision or marking a trace incomplete each blocked the suggestion in separate controls.
 
-This change produces a review suggestion only. It reads existing traces locally and cannot activate an edit. The [installed regression](../regression/delivery.ts#L160) exercises the same ordering issue through the dashboard API.
+This change produces a review suggestion only. It reads existing traces locally and cannot activate an edit. The [installed regression](../regression/delivery.ts#L160) exercises the same ordering issue through the dashboard API. “Format findings” and “Format the summary” both require formatting. “Discuss formatting” supplies the first request outside the rule. “Format the report” supplies an independent check with a deliberately bad reply. Both discovery orders must still catch that violation. The regression counts four reused match checks. Multiple questions can travel in one provider request, so the saved request count needs separate measurement.
 
 ## 6. Which counts protect the input format?
 

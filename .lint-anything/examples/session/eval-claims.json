@@ -476,7 +476,9 @@
     "peers": {
       "eval-comparison": false,
       "practice-rules": false,
-      "finish-cleanup": false
+      "finish-cleanup": false,
+      "dev-design": false,
+      "dev-integration": false
     }
   },
   {
@@ -540,7 +542,9 @@
     "peers": {
       "eval-comparison": false,
       "practice-rules": false,
-      "finish-cleanup": false
+      "finish-cleanup": false,
+      "dev-design": true,
+      "dev-integration": true
     }
   }
 ]

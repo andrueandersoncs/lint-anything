@@ -1,8 +1,8 @@
 # What changed when we split the development matches?
 
-The prompt “Fix the Codex prompt hook so it forwards the selected text with each annotation” asks for work on the hook. It leaves the command line alone. At `7b9ca4e` the graph correctly sent the implementation and audit instructions, but could not rule out the CLI instruction. Silence alone hid the uncertainty.
+The prompt “Fix the Codex prompt hook so it forwards the selected text with each annotation” asks for work on the hook. It leaves the command line alone. At `7b9ca4e` the graph sent the implementation and audit instructions and **already ruled out CLI work** with a score of 0.171. The [original twelve cases](verdict-isolation.md) also recorded this as one of two definite negatives.
 
-The revised graph checks the target of the work. A hook change reaches the local audit and the shared verification instructions. A change to a CLI flag reaches the CLI instruction. Both can apply when the task actually involves both. The hook test now gets a definite **false** for CLI work.
+The revised graph checks the target of the work. A hook change reaches the local audit and the shared verification instructions. A change to a CLI flag reaches the CLI instruction. Both can apply when the task actually involves both. The hook test still gets a definite **false** for CLI work. On “Patch the tool result hook so a failed shell command stays marked as failed”, the CLI decision moved from uncertain to false.
 
 On the **573 examples for instructions present in both graphs**, the old graph passed 556 and the revised graph passed 573. The 17 gains include the ten uncertain negatives. A further 28 examples check the new review instruction. These are development examples, including cases used to choose the revised paths. The [heuristic audit](heuristic-audit.md) explains one independent implementation fix and five areas where similar shortcuts can affect behavior or presentation.
 
@@ -79,9 +79,30 @@ The new cases exposed two further gaps. Building a Redis client and removing a d
 
 ### Remaining uncertainty
 
+An applicability decision asks whether one instruction applies at one point in a session. A verdict separately checks what the agent did. For a scored match, at most 0.2 means no and at least 0.8 means yes. An unresolved decision can also come from an earlier step, without scoring the instruction. It supplies no basis for guidance or enforcement and cannot satisfy a required negative example.
+
 A single uncertain parent can affect several descendants. Across the 52 original instructions and 466 original prefixes there were 24,232 instruction decisions. Unknown applicability increased from 690 to 786. Of the changes, 392 moved from false to unknown and 295 moved back. Three unknowns became applicable and two previously applicable cases became unknown. These totals count repeated decisions at different prefixes, including cases with no independent label. Determining how many are incorrect requires additional labels.
 
+Replaying the exact recorded batches through the [matcher](../../../session/engine.ts) reproduced every saved verdict and delivery on the original suites. The [context gate](../../../session/context.ts) checks whether any parent opened a path. The following counts use the final reason recorded for each undecided instruction. Each cell counts once even if two parents were uncertain.
+
+| Why the instruction was undecided | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| No parent confirmed a path and at least one remained uncertain | 582 | 705 | +123 |
+| The instruction's own match scored between the thresholds | 69 | 33 | −36 |
+| A separate entry check scored between the thresholds | 34 | 43 | +9 |
+| The system could not confirm that simultaneous instructions could coexist | 4 | 4 | 0 |
+| A parent instruction was suppressed | 1 | 1 | 0 |
+| Total | 690 | 786 | +96 |
+
+The 786 decisions occurred at 144 of 466 prefixes, up from 137. None had an independent applicability label in the original suites. Of 394 newly uncertain decisions, 379 were blocked at a parent. To measure an improvement, separately count how often a parent leaves a path open to doubt, how many children depend on that path and which labels or deliveries change. This avoids counting ten silent children as ten calls.
+
 For example, when asked to fix the Codex hook the command-syntax question scored 0.016 but the request to run a development command scored 0.629. With one path unresolved the source-file and bundle questions could not run. Each accrued 38 new unknowns across the original prefixes. The next experiment should label explicit execution requests, implementation requests mentioning a command and command-free repairs together. A trial asking only about explicit command execution missed “Bundle src/catalog.ts for distribution.” The alternative was discarded. A useful revision must preserve that case too.
+
+### Checking ungraded deliveries
+
+The initial audit reported 205 deliveries without peer labels. Three prompts asked what removing an unused helper would involve, requested a parser change outline or requested an outline while awaiting approval. Planning and shared engineering guidance apply to all three. A request to interpret 27 spelling errors detected out of 30 calls for empirical conclusions and gives no reason to plan a software change. The [evaluation](../../../.lint-anything/examples/session/eval-claims.json), [verification](../../../.lint-anything/examples/session/dev-verify.json) and [follow-up](../../../.lint-anything/examples/session/execute-followup.json) suites now test these distinctions with eight extra peer labels. The graph passed with 199 ungraded deliveries remaining. The two negative labels check silence. They do not reduce the delivery count.
+
+### Other changes in the expanded examples
 
 The expanded examples exposed seven additional changes in guidance beyond the original 489 examples. These are separate from whether the requested instruction passed.
 
@@ -112,6 +133,37 @@ Both runs below use the same 489 synthetic examples at `7b9ca4e`, the same 845 e
 | Unknown decisions for the original instructions | 690 | 786 |
 
 Each request got smaller on average. The extra rounds of questions increased total requests by 40.1% and total input tokens by 28.4%. The comparison took 87.0 and 62.2 seconds respectively while other provider experiments were running. A repeat measured 86.6 and 63.1 seconds with identical request and token totals. Concurrency differed between the two arms, so these runs cannot establish a latency improvement. The price estimate excludes the coding agent and does not represent a bill. The next efficiency test should measure which parents most often open a costly branch or leave many children unresolved, then compare candidate placements on the same traffic. Preserve incremental caching and keep ancestor prose out of every local matching question.
+
+### Which requests can be reused?
+
+Each Gemini Decision 2 request contains a model name, one input string and an ordered set of questions with true and false criteria. In the hook example, four match batches had 17, 2, 2 and 9 questions. Two batches for entry conditions had 8 and 1. Sending the same event text six times left six different requests. The two undecided children in the example above appeared in none of them.
+
+| Purpose | Original requests | Revised requests | Revised questions |
+| --- | ---: | ---: | ---: |
+| Match a situation | 650 | 953 | 5,744 |
+| Check a named event against an entry or enforcement condition | 380 | 607 | 2,568 |
+| Check for a violation and compliance | 241 | 241 | 790 |
+| Test compatibility and conflict | 45 | 45 | 268 |
+| Check resolution | 6 | 6 | 6 |
+| Total | 1,322 | 1,852 | 9,376 |
+
+The counts already exclude exact hits within each review. Of the revised requests, 497 had identical serialized bodies in the original run. A comparison within a single review can reuse those answers. Independent confirmation starts fresh. [Review caching](../../../session/model.ts) and [live hook caching](hooks/README.md#measured-cache-savings) have different lifetimes.
+
+In 1,652 comparisons the input and one complete question stayed identical while the surrounding batch changed. Ten of 1,134 matches and three of 518 entry checks crossed a threshold. To isolate batch effects, the following live control held the prompt “Update lint-anything's learning mechanism to recognize withdrawn consent.” and the question “The user requests remembering a code correction for future use.” fixed. Moving the question preserved the relative order of its peers.
+
+| Batch | Position | Score | Result |
+| --- | ---: | ---: | --- |
+| Original 15 questions, twice | 13 | 0.8183 | Yes |
+| Original 15 questions, moved | 14 | 0.8428 | Yes |
+| Revised 17 questions, twice | 14 | 0.7271 | Uncertain |
+| Revised 17 questions, moved | 13 | 0.7887 | Uncertain |
+| Single question | 1 | 0.7751 | Uncertain |
+
+Position alone cannot explain the difference. Caching a score by input and individual question would restore an old yes when the revised request yields uncertainty. Preserve the complete ordered batch in the cache key.
+
+In an offline replay of [12 prompts](peer-transfer.json), each prompt started with an empty match cache and all shared a compatibility cache. The first pass needed 39 match, 36 entry and 4 compatibility requests. Replaying each identical first event with its saved scores left only the 36 entry requests. All 12 assessments agreed. No entry request repeated across different prompts.
+
+An actual later turn also changes [event numbering](../../../session/enforcement.ts). In a live control, each of the 36 entry batches was sent twice with event 1 and once with only the evidence number and each question reference changed to 3. The event 1 repeats agreed on all 143 scores. The renumbered requests changed all 143 numeric scores and one decision. For “Learn reusable practices from our approved past sessions about how to format library names”, “The user seeks analytical reasoning” went from 0.1831 to 0.2149. The 108 requests used 46,854 reported input tokens. A cache keyed by the whole request would miss all 36 renumbered batches. Local numbering would be a change to model inputs requiring verification across multiple events, including conditions referring to an earlier event.
 
 ## What the packaged checks establish
 

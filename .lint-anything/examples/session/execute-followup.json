@@ -161,7 +161,11 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "dev-design": true,
+      "dev-integration": true
+    }
   },
   {
     "events": [

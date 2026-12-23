@@ -1,6 +1,6 @@
 ---
 # Source d3040d6 AGENTS.md 17-25
-match: "Changing or testing CLI behavior, reporting or command options, or building or modifying an evaluator, benchmark or scorer. Exclude internal learning changes alone."
+match: "The work targets command line options, output or evaluation tooling."
 parents: ["dev-change"]
 context: {on: prompt}
 checkEvidence: ["stop"]

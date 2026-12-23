@@ -52,5 +52,21 @@
     "expect": [
       "inapplicable"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Confirm my lint-anything fixes with the Stop check token."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "la-replay": false,
+      "la-files": false,
+      "rule-maintenance": false
+    }
   }
 ]

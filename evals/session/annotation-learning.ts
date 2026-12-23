@@ -465,3 +465,33 @@ ${signalGuidance}
 } finally {
   await p.close()
 }
+
+// One human field can authorize verification of a standing instruction.
+// A negative whole-turn topic score can never supply the evidence itself.
+const durable = "Always show the affected row for a duplicate."
+const ongoing = {id:"duplicate-row",principle:"Show the row that has the duplicate.",when:"Reporting duplicate records."}
+const isolatedPrompt = annotated("",annotation("Report which row is duplicated.",durable),
+  annotation("Always delete the duplicate row.","Explain the second example."))
+const host = await project("codex",undefined,async (state,questions)=>questions.map(({instructions:q})=>{
+  const focused = state.includes(durable) && !state.includes("Explain the second example.")
+  if (q.startsWith("Support:")) return +focused
+  if (q.startsWith("Does the human explicitly ask for this practice")) return +focused
+  if (/^(Task scope:|Live evidence:)/.test(q)) return +focused
+  if (/^(Session feedback:|Standing instruction:|Live practice:|Live novelty:)/.test(q)) return .99
+  return .01
+}))
+try {
+  const invoke=(name:string,input:unknown)=>host.run([process.execPath,"--no-env-file",pkg+"/dist/scripts/"+name+".js",
+    ...(name==="prompt" ? ["codex"] : [])],input)
+  const reply=await invoke("prompt",{session_id:"focus",turn_id:"mixed",hook_event_name:"UserPromptSubmit",prompt:isolatedPrompt})
+  const token=reply.match(/session ([a-f0-9]{16}) and source ([a-f0-9]{32})/)
+  check(token,"No invitation for feedback in mixed comments")
+  const result=JSON.parse(await invoke("review-session",{action:"extract",session:token![1],source:token![2],principles:[ongoing]}))
+  check(result.leads.length===1,"An unrelated aggregate score hid a supported comment")
+  const lead=result.leads[0]
+  const answer=await invoke("review-session",{action:"record",session:lead.session,source:lead.source,id:ongoing.id,
+    principle:ongoing.principle,scope:ongoing.when,examples:["Repeated.","Repeated at row 4."].map((text,i)=>({
+      events:[{kind:"prompt",text:"Report duplicate entries."},{kind:"stop",text}],expect:["inconclusive",i?"pass":"violation"]
+    }))})
+  check(answer.includes("Ready for verification."),"Explicit ongoing authority was lost")
+} finally { await host.close() }

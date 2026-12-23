@@ -1,7 +1,9 @@
 ---
 # Source d3040d6 skills/lint-anything/SKILL.md 16
-match: "The user asks to learn from past sessions or asks about the permissions required before doing so. Exclude previously approved sessions and cancelled requests."
-parents: ["la-learn"]
+# Both a permission question and a request without prior consent need the same explanation.
+parents: [history-unapproved, history-permission]
+match: ""
+when: {event: prompt}
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

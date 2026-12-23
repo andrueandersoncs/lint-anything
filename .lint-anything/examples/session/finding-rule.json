@@ -384,5 +384,23 @@
     "expect": [
       "inapplicable"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "The rule name in a lint-anything finding is api/logs. Where can I open its definition?"
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "finding-diagnosis": false,
+      "la-confirm": false,
+      "la-replay": false,
+      "la-files": false,
+      "rule-maintenance": false
+    }
   }
 ]

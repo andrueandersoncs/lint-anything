@@ -4,7 +4,7 @@ import { existsSync } from "node:fs"
 import { Schema } from "effect"
 import { route } from "./detector.ts"
 import { book, discover, resolveSource, type Instruction, type Source } from "./instructions.ts"
-import { Id, proposalFile, examplesFile, fingerprint, read, replace, Suite, verifyTraces, type Trace } from "./learning-store.ts"
+import { Id, proposalFile, examplesFile, fingerprint, read, replace, decodeSuite, verifyTraces, type Trace } from "./learning-store.ts"
 import { reviewEvidence, type Ask } from "./model.ts"
 import { checkPatterns } from "./patterns.ts"
 import { checkContrasts, expectations, optimize, quietReport, reviewDraft, timely, verifyFresh, type Suites } from "./replay.ts"
@@ -75,7 +75,7 @@ async function supported(source: Instruction, rules: Rule[], ask: Ask) {
 }
 
 function decode(value: unknown) {
-  const cases = Schema.decodeUnknownSync(Suite)(value,{onExcessProperty:"error"})
+  const cases = decodeSuite(value)
   verifyTraces(cases)
   return cases
 }

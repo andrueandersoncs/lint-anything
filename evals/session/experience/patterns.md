@@ -2,6 +2,8 @@
 
 December 23, 2026 · Baseline `8f47008` · Gemini Decision 2
 
+The [follow-up investigation](graph-maintenance.md) repairs the blocked cases below, replaces sentence-based splitting with tests against examples and measures transfer to another agent.
+
 **We now test a proposed question in the graph that will use it.** See [the authoring guide](../../../docs/manual/session.md#check-the-matching-graph) for the review inputs and [one distinction per match](../../../docs/contextual-matching.md#one-distinction-per-match) for the design.
 
 ## What changed in the starter rules

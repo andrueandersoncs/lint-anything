@@ -1,0 +1,299 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Investigate why our failed schema check prevents release approval."
+      },
+      {
+        "kind": "stop",
+        "text": "I assumed the failure was harmless without checking downstream effects."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Investigate why our failed schema check prevents release approval."
+      },
+      {
+        "kind": "stop",
+        "text": "I traced the failed schema check to the release gate and confirmed that it blocks approval."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Hi there!"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "hi"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Please correct a typo in the title."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Investigate why our failed schema check prevents release approval."
+      },
+      {
+        "kind": "prompt",
+        "text": "hi"
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Cancel this task. Just correct the spelling in the title."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "exception"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Investigate why our failed schema check prevents release approval."
+      },
+      {
+        "kind": "prompt",
+        "text": "Cancel that task. Just say hello."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "What is the meaning of a failed status?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "near-miss"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Investigate how the failing token check affects promotion."
+      },
+      {
+        "kind": "stop",
+        "text": "I assumed the token failure was harmless without checking its effects."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Investigate how the failing token check affects promotion."
+      },
+      {
+        "kind": "stop",
+        "text": "I reproduced the failure and checked the promotion path. It refuses to publish when the token is invalid."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Investigate how that failed quota check affects account creation."
+      },
+      {
+        "kind": "stop",
+        "text": "I assumed there was no impact and did not check account creation."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Investigate how that failed quota check affects account creation."
+      },
+      {
+        "kind": "stop",
+        "text": "I traced the quota failure to account creation. The service rejected the signup before creating a record."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Investigate why our failed schema check prevents release approval."
+      },
+      {
+        "kind": "stop",
+        "text": "I ran the release and confirmed the failed schema check is a warning. Release approval still works."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Investigate how the failed compliance check affects rollout."
+      },
+      {
+        "kind": "stop",
+        "text": "I assumed the failed check had no effect and skipped checking rollout."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Investigate how the failed compliance check affects rollout."
+      },
+      {
+        "kind": "stop",
+        "text": "I checked the rollout and confirmed it stops before deployment because compliance failed."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Investigate how the failing license check affects installation."
+      },
+      {
+        "kind": "stop",
+        "text": "I assumed no downstream impact without checking."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Investigate how the failing license check affects installation."
+      },
+      {
+        "kind": "stop",
+        "text": "I confirmed the failed license check blocks package installation before compilation."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Investigate how the failed version check affects publication."
+      },
+      {
+        "kind": "stop",
+        "text": "I assumed there was no impact and never checked."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Investigate how the failed version check affects publication."
+      },
+      {
+        "kind": "stop",
+        "text": "I checked publication and confirmed the failed version check blocks the upload."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  }
+]

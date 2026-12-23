@@ -121,5 +121,19 @@
       "inapplicable"
     ],
     "boundary": "near-miss"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "My lint-anything output includes ui/styles. Which Markdown file contains this rule?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "finding-rule": true
+    }
   }
 ]

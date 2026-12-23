@@ -35,6 +35,19 @@ By the time the matcher reaches “The behavior is a tool call”, the path alre
 
 When adding a sibling, test both sides of the new distinction. For instance, compare a new exemption with a longstanding exemption that a check missed. Both involve modifying a rule, but only the second calls for correcting a false alarm. Check that the correct instructions arrive and that unrelated ones stay silent. See [how to audit the graph and label neighboring cases](manual/session.md#check-the-matching-graph).
 
+**A shared effect can have more than one way in.** The consent explanation is due when a user asks about permissions, even if they have no intention of importing anything. It is also due when they ask to learn from previous conversations and have yet to grant approval.
+
+```text
+Asking what access requires ───────────────────────────┐
+                                                      ├─ Explain consent
+Previous conversations → Learning a practice → Pending ┘
+                                             → Approved → Assess evidence
+```
+
+The explanation lives once. Either complete route can reach it. A question about permissions cannot grant permission. Check a positive for each route and a nearby case where neither applies. If no parent admits a required example, [repair the incoming paths](manual/session.md#repair-a-graph-with-failing-examples) before tuning the child.
+
+**Apply the same principle to a verdict.** A pending approval has already been established when the graph asks about a proposed edit. The operation can show that source code is changing. It cannot show whether a user approved a design earlier. Ask about the edit alone.
+
 ## What the hook observes
 
 A **harness** is the app running the coding agent. lint-anything supports Codex, Claude Code and Antigravity. A **thread** is a conversation. A **turn** is one run of the agent within that conversation. A user can add instructions during a turn. A **hook** is a program the harness calls to report a change or ask for a decision. An **event** is one occurrence the hook can use.

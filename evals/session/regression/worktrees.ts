@@ -27,7 +27,7 @@ const server = Bun.serve({
         assert.doesNotMatch(instructions,/parent path|Guidance under consideration/)
     }
     const positive = state.includes("extract conventions")
-      ? /^(Match \[la-(learn|guides)\]|Compatible|Compliance)/
+      ? /^(Match \[la-learn\]|Guard \[la-guides\]|Compatible|Compliance)/
       : /^(Match \[dev-(change|verify)\]|Compatible|Compliance)/
     return Response.json({answers:Object.fromEntries(Object.entries(questions).map(([id,q])=>[
       id,{noul:positive.test(q.instructions) ? .99 : .01}

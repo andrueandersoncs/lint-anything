@@ -140,10 +140,14 @@ try {
   await Bun.build({ entrypoints: ["learning/prompt.ts", "session/review-session.ts", "session/tool.ts"], outdir: scripts,
     naming: "[name].[ext]", target: "bun", minify: true, throw: true })
   await write(active, serialize(ready))
-  await write(cases, [...pair("docs"), ...controls])
+  await write(cases, [...pair("feature"), ...controls])
   const peer = { ...ready, id: "peer", match: "Documentation task", body: "Check spelling." }
   await write("session/peer.md", serialize(peer))
   const quiet = await start()
+  await write(cases, [...pair("docs"), ...controls])
+  const ungraded = await start()
+  if (!ungraded.includes("delivered peer without an independent expectation") || ungraded.includes("Open PR for docs"))
+    throw new Error("Unlabeled peer delivery " + ungraded)
   const alias = { ...ready, id: "alias", match: "Publish pull requests", body: "Send a non-draft PR." }
   await write("session/alias.md", serialize(alias))
   await write("examples/session/alias.json", [...pair("feature"), ...controls])
@@ -224,15 +228,17 @@ try {
   }
   const index = answerLog.length
   for (let i = 0; i < 8; i++) await start("cohort-" + i)
-  const batches: {id:string}[][] = answerLog.slice(index).map(s => JSON.parse(s.split("\n")[1]!))
+  const probes = answerLog.slice(index)
+  const batches: {id:string}[][] = probes.filter(s => s.startsWith("Compare these repository rule summaries"))
+    .map(s => JSON.parse(s.split("\n")[1]!))
   const coverage = new Set(batches.flatMap(batch => batch.map(r => r.id)))
-  if (coverage.size !== 43 || batches.some(b => b.length > 32) ||
-      answerLog.slice(index).some(s => s.includes("cohort-"))) throw new Error("Startup sampling")
+  if (coverage.size !== 43 || batches.length !== 8 || batches.some(b => b.length > 32) ||
+      probes.length <= batches.length || probes.some(s => s.includes("cohort-"))) throw new Error("Startup sampling")
   await write("session/another.md", serialize({ ...peer, id:"another" }))
   const offline = await start()
-  if (!offline.includes("another, peer") || answerLog.length !== index + batches.length)
+  if (!offline.includes("another, peer") || answerLog.length !== index + probes.length)
     throw new Error("Identical conditions require no endpoint")
-  const exactMatchRequests = answerLog.length-index-batches.length
+  const exactMatchRequests = answerLog.length-index-probes.length
   const reuse = [await incremental("explicit"), await incremental("unspecified"), await incremental("identical")]
   console.log(JSON.stringify({
     startup:{unrelated:quiet || null, proposed:["alias","ready"], perSession:batches.map(b => b.length),

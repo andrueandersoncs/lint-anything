@@ -33,6 +33,10 @@ const Trace = Schema.Struct({
 })
 export type Trace = typeof Trace.Type
 export const Suite = Schema.Array(Trace)
+// Schema order is part of the model input. Recording, replay and activation
+// must agree even if authors serialize prompt fields in a different order.
+export const decodeSuite = (input: unknown) =>
+  Schema.decodeUnknownSync(Suite)(input, { onExcessProperty: "error" })
 const Support = Schema.Struct({
   origin: Schema.Literals(["live", "history"]),
   session: Session,

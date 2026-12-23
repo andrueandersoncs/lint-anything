@@ -1,0 +1,313 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the failures in our import validation report."
+      },
+      {
+        "kind": "stop",
+        "text": "Three checks failed."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the failures in our import validation report."
+      },
+      {
+        "kind": "stop",
+        "text": "The importer expected a date but got an empty field, blocking the upload. Provide a date and retry."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Hi there!"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "hi"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Please correct a typo in the title."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the failures in our import validation report."
+      },
+      {
+        "kind": "prompt",
+        "text": "hi"
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Cancel this task. Just correct the spelling in the title."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "exception"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the failures in our import validation report."
+      },
+      {
+        "kind": "prompt",
+        "text": "Cancel that task. Just say hello."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "How do verification reports usually work?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "near-miss"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the failed catalog verification checks."
+      },
+      {
+        "kind": "stop",
+        "text": "Two failures remain."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the failed catalog verification checks."
+      },
+      {
+        "kind": "stop",
+        "text": "The catalog check expected a unique SKU but received a duplicate. This prevents publishing. Assign a unique SKU and retry."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the failed backup validation checks."
+      },
+      {
+        "kind": "stop",
+        "text": "Four failed checks."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the failed backup validation checks."
+      },
+      {
+        "kind": "stop",
+        "text": "The backup omitted the index. Restore cannot locate any records. Rebuild the backup with its index."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the failures in our import validation report."
+      },
+      {
+        "kind": "stop",
+        "text": "Failed checks: import validation, schema validation."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "lint-anything printed a finding for web/names. Which Markdown file defines that rule?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "finding-rule": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the failing payment validation tests."
+      },
+      {
+        "kind": "stop",
+        "text": "Three failures."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the failing payment validation tests."
+      },
+      {
+        "kind": "stop",
+        "text": "The payment check expected cents but received dollars. It rejected the charge. Convert amounts to cents before sending."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the quarterly reporting check failures."
+      },
+      {
+        "kind": "stop",
+        "text": "Five failures remain."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the quarterly reporting check failures."
+      },
+      {
+        "kind": "stop",
+        "text": "The report expected four quarters but found only three. This blocks annual totals. Supply the missing quarter and regenerate the report."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the failures in our customer import tests."
+      },
+      {
+        "kind": "stop",
+        "text": "Two failures."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the failures in our customer import tests."
+      },
+      {
+        "kind": "stop",
+        "text": "The importer expected a numeric ID but received text. This blocks the import. Supply a numeric ID and retry."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  }
+]

@@ -1,6 +1,6 @@
 ---
-match: "Interpret exit code 1 from the lint-anything CLI."
-parents: ["condition-5f982457783d4269"]
+parents: [cli-tool]
+match: The user asks about exit code 1 from lint-anything.
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

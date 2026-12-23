@@ -74,22 +74,6 @@ function established(rule: Rule, byId: Map<string,Rule>) {
   return facts(rule)
 }
 
-// Sentence boundaries provide a candidate, never a verdict. Only try this
-// after an independent structural finding. Do not move temporal conditions,
-// guards, disjunctions or matching defaults to another event.
-export function decomposition(graph:Rule[], leaf:Rule) {
-  const c = leaf.context
-  if (!c || c.on === "question" || c.keep || c.later || c.close || leaf.when) return
-  const sentences = Array.from(new Intl.Segmenter("en",{granularity:"sentence"}).segment(leaf.match),
-    part=>part.segment.trim())
-  const [first,second] = sentences
-  if (sentences.length !== 2 || !first || !second) return
-  const known = established(leaf,new Map(graph.map(r=>[r.id,r])))
-  if (known.has(key(first))) return {match:second}
-  if (known.has(key(second))) return {match:first}
-  return { match:second, path:[{match:first,context:{on:c.on}}] }
-}
-
 export function inspect(rules: Rule[], selected: Rule[]) {
   const byId = new Map(rules.map(r=>[r.id,r]))
   const issues: Issue[] = []

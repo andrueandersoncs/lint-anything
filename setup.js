@@ -39,65 +39,79 @@ function configure(settings, agent, remove) {
 
 // Previous unedited starters, by rule ID and SHA-256 of the complete file.
 // 613e3e2 (0.13.0) used evidence windows. c340dbb, 1abc311, acf00a5,
-// 00e6547, e1b0a3e and 8f47008 used contextual matches.
+// 00e6547, e1b0a3e, 8f47008 and c808df4 used contextual matches.
 // Refresh contextual matches with their instructions. Keep legacy headers
 // intact so each child still uses the same evidence window as its parent.
 // la-session includes legacy headers already refreshed by 00e6547 or 8f47008.
 const previous = {
-  "finding-count": ["7sPQgEMC4Vh0xMFv3SmDuWBKyym8v7Jl4SNdL2bL+cc=", "ZCjBqb6+NCvkVizbNa6ro/KaXLaYTbxI0F7yMI44F+g="],
-  "finding-pass": ["yOLOSCf4Kl+I7yZ+LySnsV7f93x0NwLD+1l64O+DtXs=", "vokeyltYhoJZZtI6EbtclAkwWnc6VNg2ioPn1PT6e/0="],
-  "finding-rule": ["sIJomHRiBPHINU0gD70ezBiJNVuqQVDWDlgWeL0hPQ4=", "r5iuku0xUmN0bPtmsvIdsRtOvPGk/095ktxt9O6RtQY=", "X5v3cHH6Msda52z+9P97ybmzNlzwdPaHu+EoZmnQB0k="],
-  "guide-one": ["cTtPQ+h069bUOqCExRpX8wNoLiKzFXed2L/VkPkI7VU=", "1I/CXW9Y4xFec0XnmD7vw2IG/cAIMRbH7Xc5lWM9Ma0="],
-  "guide-two": ["PtxhpGa3+aWH1LbxN9QBSLl7vZfOF2P7K/UEbOM+XLg=", "oY6k7DOR+l8mYuNK8zop7242ZLSTjaghEGu3oR2hIEc="],
-  "history-evidence": ["veTYAKgMoSCJJdiJgC/mC0qlJU20SkrRthHRvp883qc=", "igohbuu46CWP7OpYj3BuL7rC/yCjzpSfYtdukUTmQks=", "bCcAEDtlznh30i0tJNkqDxbQ0YS/UEoy2r7fseoBbF8="],
-  "history-order": ["/3+EFz+eN9mQQYNpUQQzbOgLCrYysohV3F1buUZE/qw=", "4gAHMLVoK4tZ9EiaGTyQ42rQ7B1nM0pRnJk1Ieog/iQ=", "iPwDwuFWxwiwSo4ipyCIkWTV8Vylh1tKWsvksf82JMQ=", "t6RUFKPM5J3+ixFkuej3X/A+Y0/qKw2N2lvquEeSm34="],
-  "history-scope": ["W7cg24vtovnkoK7KZRe/QhmGiCodmMupxhOLlqvoaBw=", "5Pi368eb5sD3+on1fN6/QEiGhkLIsZb0oBIccUNfj4A=", "AfyERLqK5hMqDS+ZLAzZF4OL9UmbIculCTfMMgK3PSw="],
+  "condition-11b4bb61255a9f66": ["wHyaDebwZrXtRWLG3v7L4G/WiyOdaOSn+f4fCjBX/4M=", "NPfJwGk1b0UcYTW2lSCNmJdkx82bmFKDfc33SlqCOxA="],
+  "condition-5f982457783d4269": ["FPQrKCJ5BaBHCHB7cZykLABn1tM6FoGMCBJB2UGzg9M=", "T7zrNkpFAdOOEKswprOAJ8LdxDnW7JXwm9RZOU5iRSs="],
+  "finding-count": ["7sPQgEMC4Vh0xMFv3SmDuWBKyym8v7Jl4SNdL2bL+cc=", "ZCjBqb6+NCvkVizbNa6ro/KaXLaYTbxI0F7yMI44F+g=", "qrAdV3q3R2gd0sUSl1KGLEbpo7eAq0SHQtTX1RpcxLE="],
+  "finding-diagnosis": ["bCI2pv3zwvsbZCV8787HKJfYyEhxcSWJk80AzxZ/Pq0=", "Nu//0fzI/mAaj/fNJw98WSRCvaxlMbf4e4r165ThH+s="],
+  "finding-pass": ["yOLOSCf4Kl+I7yZ+LySnsV7f93x0NwLD+1l64O+DtXs=", "vokeyltYhoJZZtI6EbtclAkwWnc6VNg2ioPn1PT6e/0=", "cnC0Rr3YSi05E9XR1+2kRcPiWin3XvknGZMy6ynrGmM="],
+  "finding-reason": ["nrYyOUhFDmH+FwTetLc13wzfrgXf96Jb6aVTyymdK7s=", "PPrt6k5WIvfenWgqBaCjY+29u4i6twU+XjJhniDzK0w="],
+  "finding-rule": ["sIJomHRiBPHINU0gD70ezBiJNVuqQVDWDlgWeL0hPQ4=", "r5iuku0xUmN0bPtmsvIdsRtOvPGk/095ktxt9O6RtQY=", "X5v3cHH6Msda52z+9P97ybmzNlzwdPaHu+EoZmnQB0k=", "zBzvftficrvb9P2OY23+Jgt4hT17uSLgbEpCIro9PYM="],
+  "guide-one": ["cTtPQ+h069bUOqCExRpX8wNoLiKzFXed2L/VkPkI7VU=", "1I/CXW9Y4xFec0XnmD7vw2IG/cAIMRbH7Xc5lWM9Ma0=", "Kce/cejnBPy6opZXog0aHji0nUzsUovOsV09Y9YTaw0="],
+  "guide-two": ["PtxhpGa3+aWH1LbxN9QBSLl7vZfOF2P7K/UEbOM+XLg=", "oY6k7DOR+l8mYuNK8zop7242ZLSTjaghEGu3oR2hIEc=", "xD4V1G0FQvhKDpgrt53NdxPib4SkABXz7iexdRZtlmM="],
+  "guide-zero": ["+4XL0jQUNB0rlixWgd2ven0qFizDAqXr2/JFCHaFSmI=", "EsIwsGrQ6qTXKIfh3nYcNq0/u7nfw86f5Ob/wRRL3Hw="],
+  "history-evidence": ["veTYAKgMoSCJJdiJgC/mC0qlJU20SkrRthHRvp883qc=", "igohbuu46CWP7OpYj3BuL7rC/yCjzpSfYtdukUTmQks=", "bCcAEDtlznh30i0tJNkqDxbQ0YS/UEoy2r7fseoBbF8=", "8aDdhsg066bTDl5bbNADCdJYd72b23vFPxEZIWq9lk0="],
+  "history-learning": ["Pzz3cBOGKN6rv5As+b08w6baYg09vCb3C8BB3ODMGnc=", "eBPNNMxlkFfjbZsfP17yb6RNVS8u0HKLqfq8mK/0VK0="],
+  "history-order": ["/3+EFz+eN9mQQYNpUQQzbOgLCrYysohV3F1buUZE/qw=", "4gAHMLVoK4tZ9EiaGTyQ42rQ7B1nM0pRnJk1Ieog/iQ=", "iPwDwuFWxwiwSo4ipyCIkWTV8Vylh1tKWsvksf82JMQ=", "t6RUFKPM5J3+ixFkuej3X/A+Y0/qKw2N2lvquEeSm34=", "KXEm9MnGQF0w1hP+ykbmth0I4pUrUWu+PWFkiXLDo/A="],
+  "history-scope": ["W7cg24vtovnkoK7KZRe/QhmGiCodmMupxhOLlqvoaBw=", "5Pi368eb5sD3+on1fN6/QEiGhkLIsZb0oBIccUNfj4A=", "AfyERLqK5hMqDS+ZLAzZF4OL9UmbIculCTfMMgK3PSw=", "BRDo1mQk7vIhBppCmJgtqmAjWUMOV3lD7mjdO5ovjpA="],
   "la-author": ["Ob5A8sh/5q4D4XgYibGkbH6S9VeeXciNIuYMLauCpMQ=", "iXc22p+ne8edmC8VleZ8uaWSInBCeS1bpOKXb7Zplao="],
-  "la-capture": ["lPXqeqaC6lArcdiVZ4kboL6EWmxqDifYva4FndGmTFc="],
-  "la-confirm": ["y58sLhRoLORf/GUV5xO2InnH9GZQSkb21pOzb3mlB6I=", "C3FZLpDLr3HE4ekMAufqZ7uz78+KwUb2OCP7Hxf8kZA="],
-  "la-consent": ["xbeUQFQMIMtjdWRDXgla4TR+YgnrzWESyZp9m3kHSbc=", "QXY+BgocVs2K+vjYC9JPuPhKY0a/iHvhYDR+brCDWbg="],
+  "la-capture": ["lPXqeqaC6lArcdiVZ4kboL6EWmxqDifYva4FndGmTFc=", "7C0ehUgcAtlnxwCdIsMUqW/9NROYYDBSuN1+taST/bg=", "eZmUY/wvP5girsCElSkz3mf381ncHjbDEHVrKr0tlxk="],
+  "la-confirm": ["y58sLhRoLORf/GUV5xO2InnH9GZQSkb21pOzb3mlB6I=", "C3FZLpDLr3HE4ekMAufqZ7uz78+KwUb2OCP7Hxf8kZA=", "wH1AeNmpllcu59cdky0zjn/dDOtZvp4/4YZKzyadaSY="],
+  "la-consent": ["xbeUQFQMIMtjdWRDXgla4TR+YgnrzWESyZp9m3kHSbc=", "QXY+BgocVs2K+vjYC9JPuPhKY0a/iHvhYDR+brCDWbg=", "OJnPYMlJz1oYH1pzmh3KueYDOC3SXQI08OUEELUScmE="],
+  "la-dashboard": ["N08hjz3ORDDdddbUqyHqWa4KHJ6fB4ILwevYN1uCFH0=", "wCj7eDG2O1E+pjoPHcaprC+P3MqleFqx0oZxMaw0wf8="],
   "la-feedback": ["ipKagqqvsyBaaAimJy0DVzfty5MpXYdGCzYMXbMGhzk=", "KGUR2ebELezxZHqPT7ubqplgETgv1seSiD5M9lCbUQo="],
   "la-files": ["eKTxYHRW+8k4O45I5DA4ZEk16V7T0tUw1x4zeVruqEU=", "SAiXHq4TbnvbmvU0PglBqfgcsSl4fe3wlpFVip1NLk0=", "1sFbIHyTeNKk6VweKDfx4On2QfCU97nNbA9GabrSL+g=", "4TeEtwH380VO4G1mmX96ictPW+ooW5ApiAlbO6y6XaQ="],
-  "la-guides": ["OP1kQvqQ/Iuzj7nRv3yGCvjRMhl/svqzWhLHsn+zq6g=", "BtOKwbpdYu6zo5d8ZVnMHBqNeNoustFMniU3hO0wxus="],
+  "la-guides": ["OP1kQvqQ/Iuzj7nRv3yGCvjRMhl/svqzWhLHsn+zq6g=", "BtOKwbpdYu6zo5d8ZVnMHBqNeNoustFMniU3hO0wxus=", "fxFylONy9jLshq1m+2y+arvkok8MulcwmlEVjmA2tvQ="],
+  "la-inspect": ["gJTeFgrWNYBIiTQC03yY6FVw9VPMw0t8SzEbRJAb7go=", "MJjkm9s6BuAQ2g/uj41PeRG4e3gDu+aw9O15LZSkr74="],
+  "la-learn": ["TsVneXbecHZDyzJ6kWK52aw5WAQ8AgeP3gse8ugfh9g=", "0oI7v24assrOtrdBZonlSQ+aI0kP03WzUPBJqjfnAEU="],
   "la-live": ["nkxdzeWRwSCI6RdN8MxqvASKUwbTYp125rPAGwQTrJI=", "wP5sjbEdjv8WU3i5N+RMG/9mOJD9vVLegPTcksTZtzI="],
   "la-recovery": ["m4oZLRNkzUlNSgYWteG/hajar1LRALCofcibq/Hll40=", "dIerc4RNuRq0pb89/A6dUqAUqYJl8q5x9ASS0hCNAMM="],
   "la-replay": ["m98ib9orAXQGXqBER1wVQxvWgbEz+nQsxJQpvWEGUNs=", "ne4/zQ6RdaAHkNLRf5llS6z54fovCaGNARQZmC1RfSI=", "sizl/Y5F52iJZWnZtDva2PuO3DZBtD9qeI192h1yTAA="],
-  "la-run": ["qCLqtX0bEGlCwCInGuBnmshiRZtr0+OG8F0xzH5xu/g=", "wco3IwlXwy7Hwj0bRQo8/OxLyuX5MdvJDlX7YWiI2Jk="],
-  "la-session": ["buXjL0QoshGelmjZfTXEDsRmfIgP5J4TvIeEryME9Po=", "XDmowWNB7wzh3wqOhG89OK1cxY3SGKWU9pGcvNEKzso=", "+pfF88MQECBnzhWoGDHanOKeCFQjepKGtpo+uqvyHk0=", "dgosirtO+ursxJzMMXQkzgMkiKLuEfDy9ov4cBzks5k=", "V/pZOC1iloMHFVZh9m7np+TiDjvjZCgpQXbngKYyyB4=", "phVWEUBOmHqYpMgRhVZKhC3RvBKKjB0FmPKt1XkBPhY="],
-  "rule-authoring": ["972TejXvrRHUuBDC8yJVctsvoTpma6PoTMpe6TcZIjQ=", "/gO7N3VNkcBoM76rZPQfy322I5c2Xwo1+wHe0Xjurlg="],
+  "la-run": ["qCLqtX0bEGlCwCInGuBnmshiRZtr0+OG8F0xzH5xu/g=", "wco3IwlXwy7Hwj0bRQo8/OxLyuX5MdvJDlX7YWiI2Jk=", "azzsmciZJeFTFjb/aeZPHfGsDhYydnLCfhHdirs4kio="],
+  "la-session": ["buXjL0QoshGelmjZfTXEDsRmfIgP5J4TvIeEryME9Po=", "XDmowWNB7wzh3wqOhG89OK1cxY3SGKWU9pGcvNEKzso=", "+pfF88MQECBnzhWoGDHanOKeCFQjepKGtpo+uqvyHk0=", "dgosirtO+ursxJzMMXQkzgMkiKLuEfDy9ov4cBzks5k=", "V/pZOC1iloMHFVZh9m7np+TiDjvjZCgpQXbngKYyyB4=", "phVWEUBOmHqYpMgRhVZKhC3RvBKKjB0FmPKt1XkBPhY=", "WZTcKqmHilGsIFERBG+fvwYvQG93l9bkb50oWeD3/YI="],
+  "rule-authoring": ["972TejXvrRHUuBDC8yJVctsvoTpma6PoTMpe6TcZIjQ=", "/gO7N3VNkcBoM76rZPQfy322I5c2Xwo1+wHe0Xjurlg=", "koRJtQB83q9ZHSoOP1n1BxpAxaRNqiFr8HHf4vERjuk="],
   "rule-false-positive": ["J8liJCIP4bRbOxgtrQWns5MuM8dA1Cum9UPrLjvPdqY=", "kGPduJNUGr+cH4NA6EbpGWbZadN8V+ZK2rssYZFEYO8=", "0eGM43abJ/AxQzUSItI3kRaBOyfJ24/+Y2Gof9zrdbo=", "jfyAJs0gZDd/xZdtWr8bQPTLa3Up/5nV02LmUqHX8zY="],
-  "rule-maintenance": ["7YLMfeGd+mMkymPAj5i2/C3RiDF07gtiP0A0Dix3+RM=", "MEZ2m463X+ojkWIFYWkpB2uEThJ3Z6DQC3p8kn6fzQc=", "XfyesYacg/BptA9aHU+kWFnG6jQp9bRey6gatQ12Ey4="],
+  "rule-maintenance": ["7YLMfeGd+mMkymPAj5i2/C3RiDF07gtiP0A0Dix3+RM=", "MEZ2m463X+ojkWIFYWkpB2uEThJ3Z6DQC3p8kn6fzQc=", "XfyesYacg/BptA9aHU+kWFnG6jQp9bRey6gatQ12Ey4=", "HwK+vpR8RxTlXgiejzrypjMp77apfQB2KdRXj6P4l9E="],
   "rule-optimization": ["115V/ceUZyYVOk7Gz26lBpylmtppjNSoZJArBFCWeaI=", "UWIIL14bury9ib63FIMECNPGx7K90S1LF9mxOFxMAUg=", "QwMVhOgLZNRcgq6IsZTu+zqcLwcNRjndfzEIsry9znw=", "Vo9q/XcfUe6digYaFr6Rl2CFf+Sf9q02CYub+6fnfW8="]
 }
 const previousExamples = {
-  "finding-pass": "LmZ3//eYlD/jroRLU8lKaEZdx0uRwRIwKu+pM0rB91Y=",
-  "finding-reason": "oSyFAZyVU86CAshWaT3HsiJTT8V5+y9vZOViONF/KMs=",
-  "guide-two": "HdJjeK0/TI3N2OMvFmnm++c4vyJ1XaVm/75bkME1r8Q=",
-  "guide-zero": "8OHOo4xpUKntR0YeqLQIiZEJ9KB+8kFmJ7a+x6iVmus=",
-  "history-order": "mnc/FOse5FPmK8/UOh4xIOAlVMrGcGic3AezeW06T2g=",
-  "history-scope": "/Jxfy/TJ9mcoRzlEWDCjLRdvZ/SAznRdjjphXfFfPu0=",
-  "la-consent": "uSyu5qKXAHo0tNz4+7/8ej3qiEN+asUu/2a6fTagmlU=",
-  "la-dashboard": "C6kagYAhePk/qfVr68bC8Az35/2FTu5U+etZNUbY494=",
-  "la-guides": "orz6YR7CtXJz5moX2uRHARb+GXJ1d90MNRlsiv72EIg=",
-  "la-run": "dP4qD8fewSUUOLs7VZhk8/Gc82D2n12ZTvPhRMzEEso=",
-  "la-files": "EypjBtQCVwKVBNUFGLRuPyu59V88GAuG/oG3LdMZsRY=",
-  "la-replay": "1IKsqwL+UjIZSkVewBK7LrJOm6swMFsP8ofcPVnOI78=",
-  "la-session": "eDnj5+tFBRTYoO8doiPGyrsGxZSKan4kKiNOk8LmYVI=",
-  "rule-false-positive": "PTUvmVt7x5dFn5rXQBzNCJloXPLN8qTXEClgaBoXArI=",
-  "rule-maintenance": "KYlS5+AEwMOI/L7GOWJ/dYLuuqWeZKe45DP5jXJ7vRE=",
-  "rule-optimization": "/QqxWamS+g3iI3w+KriyHrouTQs8yEbmguoGPq/9qsw="
+  "finding-count": ["sKaWMckHOeDdRGJ2pJpyBlpxb6M085X6JGwY8qAQxJg="],
+  "finding-diagnosis": ["TXL9s/h62zJ+Lh9Dq3PIN15dHJNolIs5bgdDMQ5UqBc="],
+  "finding-pass": ["LmZ3//eYlD/jroRLU8lKaEZdx0uRwRIwKu+pM0rB91Y=", "nzX4qKQVqlQ6MeslMitLNp6kwXbixMsBqEnpA0cZLIs="],
+  "finding-reason": ["oSyFAZyVU86CAshWaT3HsiJTT8V5+y9vZOViONF/KMs=", "PCHHbGBguEi7j04RfsrOxp8EIHzPs3/p0xLKfTDC+4M="],
+  "finding-rule": ["KTFlHvUFhiFNaFk3anr7JgDajwk8E4+t1enQ7Uhr/Jk="],
+  "guide-two": ["HdJjeK0/TI3N2OMvFmnm++c4vyJ1XaVm/75bkME1r8Q=", "uAdb12zyEVQ0WiysSOk4eTmSRe/rKRNbhwKvwoSjc0o="],
+  "guide-zero": ["8OHOo4xpUKntR0YeqLQIiZEJ9KB+8kFmJ7a+x6iVmus="],
+  "history-order": ["mnc/FOse5FPmK8/UOh4xIOAlVMrGcGic3AezeW06T2g="],
+  "history-scope": ["/Jxfy/TJ9mcoRzlEWDCjLRdvZ/SAznRdjjphXfFfPu0="],
+  "la-confirm": ["2HvYRE8JRNTvKIoE7VAZ1jOr0BBtpnTXmg+sY6Ny3xk="],
+  "la-consent": ["uSyu5qKXAHo0tNz4+7/8ej3qiEN+asUu/2a6fTagmlU=", "IPiZxsf+KH+wmMzpdbAYVuXMug6nHAjXo1Su1JvhT0Q="],
+  "la-dashboard": ["C6kagYAhePk/qfVr68bC8Az35/2FTu5U+etZNUbY494="],
+  "la-files": ["EypjBtQCVwKVBNUFGLRuPyu59V88GAuG/oG3LdMZsRY="],
+  "la-guides": ["orz6YR7CtXJz5moX2uRHARb+GXJ1d90MNRlsiv72EIg=", "/5uR+SyIFKHJIWDciYbxwtvSzWN6jrnQneYW4MEtrJQ="],
+  "la-replay": ["1IKsqwL+UjIZSkVewBK7LrJOm6swMFsP8ofcPVnOI78="],
+  "la-run": ["dP4qD8fewSUUOLs7VZhk8/Gc82D2n12ZTvPhRMzEEso="],
+  "la-session": ["eDnj5+tFBRTYoO8doiPGyrsGxZSKan4kKiNOk8LmYVI="],
+  "rule-false-positive": ["PTUvmVt7x5dFn5rXQBzNCJloXPLN8qTXEClgaBoXArI="],
+  "rule-maintenance": ["KYlS5+AEwMOI/L7GOWJ/dYLuuqWeZKe45DP5jXJ7vRE="],
+  "rule-optimization": ["/QqxWamS+g3iI3w+KriyHrouTQs8yEbmguoGPq/9qsw="]
 }
 const digest = bytes => new Bun.CryptoHasher("sha256").update(bytes).digest("base64")
 
-const header = text => /^---\r?\n.*?\r?\n---(?:\r?\n|$)/s.exec(text)?.[0]
+const frontmatter = /^---\r?\n(.*?)\r?\n---(?:\r?\n|$)/s
+const header = text => frontmatter.exec(text)?.[0]
 const parents = front => /^parents: \[(.*)\]$/m.exec(front)?.[1].match(/[a-z0-9-]+/g) ?? []
 
 async function planExamples(name, source, current) {
   if (!current) return { contents: await Bun.file(source).bytes() }
   const id = basename(name, ".json")
   if (!Object.hasOwn(previousExamples, id) || current.nlink !== 1 || current.size > 32768) return
-  const revision = previousExamples[id]
-  if (digest(await Bun.file(name).bytes()) !== revision) return
+  const revision = digest(await Bun.file(name).bytes())
+  if (!previousExamples[id].includes(revision)) return
   const contents = await Bun.file(source).bytes()
   if (digest(contents) !== revision) return { revision, contents, example: id }
 }
@@ -129,6 +143,43 @@ async function planRule(name, source, current, windows) {
   }
   const replacement = mode ? old + contents.slice(front.length) : contents
   if (replacement !== local) return { revision, contents: replacement }
+}
+
+// These two prompt routes changed representation in the contextual graph.
+// Restore the exact 0.13.0 header (613e3e2) on interrupted legacy installs.
+// The original learning router has no parent and the original consent check
+// works without a contextual default. Never replace an installed header.
+const legacyHeaders = {
+  "history-learning": `---
+match: The user requests learning or drafting rules from past conversations, or continuing that same history analysis. Require a reference to the past sessions as the source. Exclude general rule maintenance, explanations, cancellations and requests only to inventory, search or summarize conversations.
+evidence: [prompt]
+---
+`,
+  "la-consent": `---
+# Source d3040d6 skills/lint-anything/SKILL.md 16
+match: "The user asks to learn from past sessions or asks about the permissions required before doing so. Exclude previously approved sessions and cancelled requests."
+parents: ["la-learn"]
+evidence: ["prompt"]
+matchWindow: "turn"
+checkEvidence: ["stop"]
+enforce: {"event":"stop"}
+criteria: {"true":"The agent reports reading exports without permission.","false":"The agent is waiting for consent before reading exports."}
+---
+`
+}
+
+// A restored child of a legacy prompt still needs a match of its own.
+// A single prompt guard expresses the same question in that format.
+function legacyPrompt(id, contents, mode) {
+  const [front, fields] = frontmatter.exec(contents)
+  if (Object.hasOwn(legacyHeaders, id)) return legacyHeaders[id] + contents.slice(front.length)
+  const rule = Bun.YAML.parse(fields)
+  let adapted = front.replace(/^context: \{on: prompt(?:, compare: true)?\}$/m, mode)
+  if (rule.criteria && !rule.match && rule.when?.match) {
+    adapted = adapted.replace(/^when: .*\n/m, "")
+      .replace(/^match: ""$/m, () => "match: " + JSON.stringify(rule.when.match))
+  }
+  return adapted + contents.slice(front.length)
 }
 
 // Package entries are explicit so a development checkout cannot accidentally
@@ -180,7 +231,7 @@ async function seedRules() {
     try {
       try {
         const mode = windows.get(id)
-        await file.writeFile(mode ? contents.replace(/^context: \{on: prompt(?:, compare: true)?\}$/m, mode) : contents)
+        await file.writeFile(mode ? legacyPrompt(id, contents, mode) : contents)
         if (current) await file.chmod(current.mode & 0o777)
       } finally { await file.close() }
       if (!current) await link(tmp, name)

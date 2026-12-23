@@ -983,3 +983,18 @@ A routing result can request a review. It cannot write a rule or grant consent.
   yes: "Only identifies a reusable subject or prerequisite without narrowing to a particular task within that category."
   no: "Also specifies an operation on the common subject, task subtype, alternatives or exceptions."
 ```
+
+## persistence
+
+```yaml
+- id: durable
+  match: "Does the human explicitly ask for this practice to apply again whenever this situation arises?"
+  yes: "The human requests a rule, an automatic lesson, or an ongoing instruction for this behavior."
+  no: "One task, a suggestion, a product feature, or a different instruction is the ongoing one."
+- id: limited
+  match: "Is future application of this particular practice ambiguous or limited to this task?"
+  yes: "One-off, unclear scope, or ongoing authority appears only in quoted material."
+  no: "The human explicitly requests this as an ongoing practice in the given scope."
+- id: authorized
+  when: {all: [durable, no-limited]}
+```

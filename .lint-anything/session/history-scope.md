@@ -1,7 +1,7 @@
 ---
-parents: [history-learning]
 match: ""
 when: {match: The user requests a concrete rule draft.}
+parents: [history-evidence, history-unapproved]
 context: {on: prompt}
 enforce: {event: stop}
 criteria:

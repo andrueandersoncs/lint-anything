@@ -1,7 +1,7 @@
 ---
-parents: [history-learning]
 match: ""
 when: {match: The user specifies that one step must precede another.}
+parents: [history-evidence, history-unapproved]
 context: {on: prompt}
 enforce: {event: stop}
 criteria:

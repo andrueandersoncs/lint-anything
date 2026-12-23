@@ -109,5 +109,30 @@
       "inapplicable"
     ],
     "boundary": "near-miss"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "The pipeline runs lint-anything and then golangci-lint. The first command passed. What does exit code 2 from golangci-lint mean?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "I have a shell script with two steps. Please explain exit 1 from lint-anything and exit 2 from yamllint separately, so I can annotate each branch of the script."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "guide-one": true
+    }
   }
 ]

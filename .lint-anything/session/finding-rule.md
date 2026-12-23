@@ -1,5 +1,7 @@
 ---
-match: "Locate the Markdown file for a specific rule in a lint-anything finding. Require a request for its file path. Exclude other tools, diagnosis alone and file changes."
+parents: [la-author]
+match: ""
+when: {match: The user asks where to find a rule file.}
 context: {on: prompt, compare: true}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

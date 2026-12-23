@@ -1,7 +1,8 @@
 ---
 # Source d3040d6 skills/lint-anything/SKILL.md 8,67,71
-match: "The user asks to run lint-anything or change source code to fix its reported file violations. Require a full project scan or a request to fix a genuine file violation. Exclude isolated replay, draft rules, check tokens, false alarms and reporting credit."
 parents: ["la-inspect"]
+match: ""
+when: {match: The user asks to run a project lint scan.}
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

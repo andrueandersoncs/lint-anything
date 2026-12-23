@@ -38,6 +38,8 @@ JSON
 
 The helper compares each hypothesis with the current exchange, checks its situation and looks for existing equivalents. Inspect `review`, `exceptions` and `conflicts`. A waiver gives no support. A confirmed contradiction suspends a pending candidate. Resolve ambiguous or overlapping practices before generalizing. Respect an active rule's current exception and use the correction workflow for a genuine dispute.
 
+A mixed annotation can contain both ongoing instructions and one-time tasks. If the combined message looks unrelated, the helper checks individual fields while retaining turn-wide restrictions and objections. Only a single human field supporting both method and scope can count. A selection can identify the proposal. Only the human can authorize future application. Uncertain duration still needs independent support.
+
 For each item in `leads`, use the [record step](#learn-from-a-correction) below with its own `session` and `source`, `group` as the ID, the exact proposed principle and the returned `when` as `scope`. Invent a minimal passing example and a contrasting failure. Use only `prompt`, `request`, `result` and `stop` for event kinds. A final reply is `{"kind":"stop","text":"…"}`. If the record schema fails, correct it and retry with the same lead in this turn. The original hook source authorizes only extraction. It can be exchanged once. A cancellation, later prompt or expiry invalidates unused sources.
 
 Each recorded method is inactive. Even when one clause says “always”, a multi-method request gives each practice just one observation. Two independent sessions must support a practice before verification. A repeat or copied passage supplies no second vote. If ready, [draft and verify](#draft-and-verify) immediately, including a fresh pair. Replay automatically checks silence on a greeting, a routine edit, a greeting after relevant work and cancellation. Add near misses specific to the method, partial waivers, changes of task and resumption. Keep reminders short and test each sibling independently. Skip unsubstantiated suggestions silently. Keep the workflow out of the answer unless the user requests a memory report or a decision is needed.
@@ -74,7 +76,7 @@ Run this read-only review from the project root. It calls the configured model o
 echo '{"action":"audit"}' | bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/review-session.js
 ```
 
-In a development checkout use `bun dev/helper.ts review-session.js` with the same input. Session startup checks for repeated conditions and missing examples and samples the graph for semantic problems. It can invite the working agent to review a path. It never edits the graph on its own.
+In a development checkout use `bun dev/helper.ts review-session.js` with the same input. Session startup checks for repeated conditions and missing contrasts. It samples a saved example and a contextual node, using the configured model. An unexpected result or an ungraded delivery gives the working agent a concrete example to investigate. The hook itself never edits the graph.
 
 | Audit field | What to do |
 | --- | --- |
@@ -84,7 +86,7 @@ In a development checkout use `bun dev/helper.ts review-session.js` with the sam
 | `ungraded` | Read the indicated suite, example and event, numbered from 1. Decide independently whether the additional instruction should apply. |
 | `failures` | Reproduce the unexpected decision. Preserve the example while repairing the responsible path. |
 
-An ungraded delivery is a lead. The other four findings cause a nonzero exit. The helper rejects exact duplicate conditions and repeated facts established on all incoming paths. The decision model separately checks meaning, including multiple decisions inside one question and prerequisites that siblings could share. This review uses rule definitions. **Live contextual matching still receives only the current event and local questions.** A wording change that scores perfectly on its own examples can still fail review.
+[Repair a failing graph](#repair-a-graph-with-failing-examples) using the reported examples and possible parent links in `proposals`. An ungraded delivery is a lead. The other four findings cause a nonzero exit. The helper rejects exact duplicate conditions and repeated facts established on all incoming paths. The decision model separately checks meaning, including multiple decisions inside one question and prerequisites that siblings could share. This review uses rule definitions. **Live contextual matching still receives only the current event and local questions.** A wording change that scores perfectly on its own examples can still fail review.
 
 For example, a request to export a table as CSV should activate the CSV instruction and leave the spreadsheet instruction silent. In the CSV suite write a trace like this.
 
@@ -95,6 +97,42 @@ For example, a request to export a table as CSV should activate the CSV instruct
 `expect` labels the owning instruction at every event. Here it applies immediately and awaits an action to judge. Each boolean in `peers` says whether another instruction should apply at the **last event**. It says nothing about whether a violation occurred. The same prefix can instead be labeled in both suites. A request for both formats can legitimately need both instructions. A request for neither format cannot demonstrate that the distinction works.
 
 When adding a case, revisit existing siblings and local defaults as you would when adding a variant to an enum. Review requires at least one labeled difference between sibling instructions on the same event under an explicit parent. For a routing branch it follows the path to its first distinct instructions. A child reachable through either alternative cannot distinguish them. Supply labels independently of what the previous graph happened to do.
+
+### Repair a graph with failing examples
+
+Use `repair` when the original graph fails an independently labeled example. Use [restructure](#refactor-repeated-conditions) when the original already passes. The same verifier checks both. A repair may correct a documented error. It cannot use an accurate result on one case to offset a regression elsewhere.
+
+For example, suppose only people asking to import previous conversations receive an explanation of consent. Someone who asks what permissions are needed **before deciding whether to import anything** also needs that explanation. A stronger child question has no effect when its parent is false. Record the question as a required positive and label the import-only instruction false. Check a second example where the user asks for an unrelated inventory. Label the consent explanation false there.
+
+Run the audit. A finding gives the suite, one-based example and step, affected instruction, expected result and observation. A proposal with `blocked: 1` means traversal never reached a required child on one of those events. The helper searches the successful paths on the missed examples for combinations of incoming edges that cover every missing case. For excess matches, it looks for narrower combinations covering the positives and excluding the mistakes. An empty options list means the known parents do not explain the distinction. Supply a new routing node or change the local question. Verify the meaning of a proposed parent independently. A coincidence in the example set is insufficient evidence.
+
+For the automatic search, supply a fresh mistake and pass on independently worded tasks in `.lint-anything/drafts/session/<id>/final.json` for each affected instruction. Start with the smallest request.
+
+```json
+{"action":"repair","id":"la-consent"}
+```
+
+To propose a new intermediate level and repair a separate verdict in the same transaction, supply complete incoming edges for the affected nodes. This illustrative graph assumes that `permission-question` is missing and `history-unapproved` already exists.
+
+```json
+{
+  "action":"repair",
+  "id":"la-consent",
+  "routes":[
+    {"id":"permission-question","parents":[],"context":{"on":"prompt"},"match":"The user asks what consent is needed for session history."},
+    {"id":"la-consent","parents":["history-unapproved","permission-question"],"match":""}
+  ],
+  "verdicts":{
+    "guide-install":[{"true":"The install command uses npm, yarn or pnpm.","false":"The install command uses bun install."}]
+  }
+}
+```
+
+Each `verdicts` entry is a list of candidate question pairs for one existing instruction. `alternatives` can supply other complete sets of `routes` and `verdicts`. The shared `contrasts` field adds independently labeled examples keyed by instruction ID. Every candidate sees the same saved labels, prior attempts and contrasts. A changed parent brings its descendants into review. The helper checks for repeated facts, missing sibling contrasts, changed policy outside the demonstrated correction, incompatible effects and selector regressions.
+
+Before replaying proposals the verifier records all mismatches in Markdown history. A peer boolean can justify a change in applicability alone. Label the peer's own verdict in its suite to change a judgment. Every formerly correct decision, unrelated disclosure and correction credit must survive, including on otherwise unlabeled cases. All failures have to reach their original expected outcomes together.
+
+Only the first complete development winner sees the fresh examples. They become attempted evidence before scoring. A rejection ends the search. The active files stay unchanged and the next repair must pass the attempted cases before it can open a new final pair. A successful repair publishes the selected graph, accumulated examples and history together.
 
 ### Automatic refinement during review
 
@@ -108,7 +146,7 @@ If a draft combines two decisions, supply alternative paths in `branches`. For a
 {"action":"review","id":"glossary","branches":[{"path":[{"context":{"on":"prompt"},"match":"Publishing an edition."}],"match":"The edition is bilingual."}]}
 ```
 
-A branch can name existing `parents` or inherit the draft’s parents and insert a `path`. The helper reuses an identical routing node at that location. For a flagged two-sentence match on a simple event, review can also try factoring the first sentence or dropping an inherited fact automatically. That rewrite must pass a separate scope comparison. Supply alternatives for more complex cases. The optimizer tries complete graphs in order and keeps the first one that passes structure, coverage and development replay.
+A branch can name existing `parents` or inherit the draft’s parents and insert a `path`. The helper reuses an identical routing node at that location. For a flagged match on a single event, the optimizer can assemble a path from existing routing questions, the previous local question and the proposed `matches`. Supply independent facts in any order. A fact must hold on every in-scope positive. Each negative must rule out at least one fact. A level is necessary only if removing it would leave some negative uncovered. For example, “Archive the bilingual atlas” tests the publication prerequisite, and “Publish the single-language atlas” tests the language distinction. Neither sentence count nor punctuation determines the levels. Each inferred path must pass an independent scope comparison. The optimizer tries complete graphs in order and keeps the first one that passes structure, coverage and development replay.
 
 | First failure | Evidence for optimization | Unseen evidence for verification |
 | --- | --- | --- |

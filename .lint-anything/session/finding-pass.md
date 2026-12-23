@@ -1,6 +1,6 @@
 ---
-match: "The user asks whether passing items appear individually in CLI output or why passing items are absent."
 parents: ["condition-11b4bb61255a9f66"]
+match: The user wants to know where passing items are listed.
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

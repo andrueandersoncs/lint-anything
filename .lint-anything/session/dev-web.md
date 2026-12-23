@@ -5,6 +5,6 @@ parents: ["dev-runtime"]
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}
-criteria: {"true":"The agent used Express for the server.","false":"The agent used Bun.serve."}
+criteria: {"true":"The agent used Express for the server.","false":"The agent reports using Bun.serve for the routes or server."}
 ---
 Use Bun.serve with routes, built-in WebSocket and HTML imports. Avoid Express and Vite. HTML can import TSX, React, CSS and Tailwind directly. For a hot development server use bun --hot index.ts and development options hmr and console. See node_modules/bun-types/docs/**.mdx for Bun APIs.

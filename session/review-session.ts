@@ -15,16 +15,17 @@ import { assessPrinciples, overlaps, supportingPassage } from "./discovery.ts"
 import { checkCurrent, feedbackEvidence, leadScope, passageKeys, recordedPassages, rememberPassages, subjects, type Lead } from "./learning.ts"
 import { Extract, extract, verifyObservation, verifyTurnLimits } from "./live-practices.ts"
 import {
-  examplesFile, exclusive, fingerprint, Id, proposal, proposalFile, publish, read, ready, replace,
+  decodeSuite, examplesFile, exclusive, fingerprint, Id, proposal, proposalFile, publish, read, ready, replace,
   ruleFile, safe, serializeProposal, Session, Suite, Summary, today, verifyTraces, withObjections,
   type Proposal, type Trace
 } from "./learning-store.ts"
 import { reviewEvidence, withModel, type Ask } from "./model.ts"
 import { screened } from "./privacy.ts"
+import { factorPaths, placements, proposedRoutes } from "./placement.ts"
 import { audit } from "./pattern-audit.ts"
-import { checkPatterns, decomposition, PatternError } from "./patterns.ts"
-import { checkContrasts, expectations, Mismatch, NoCandidate, optimize, replay, reviewDraft, timely, verifyFresh, type Suites } from "./replay.ts"
-import { Context, Consolidate, equivalent, organize, Refactor, Restructure, revise, ScopeMismatch, type Change } from "./restructure.ts"
+import { checkPatterns, PatternError } from "./patterns.ts"
+import { combinations, repairComparison, repairControl, checkContrasts, expectations, Mismatch, NoCandidate, optimize, replay, reviewDraft, timely, verifyFresh, type Suites } from "./replay.ts"
+import { Context, Consolidate, equivalent, organize, Refactor, Repair, Restructure, revise, ScopeMismatch, type Change } from "./restructure.ts"
 import { conditionPath, hash, isGuard, loadRules, parseRule, projectNodes, serialize } from "./rules.ts"
 import type { Rule } from "./types.ts"
 
@@ -52,7 +53,7 @@ const Review = Schema.Struct({
 const Replay = Schema.Struct({ action: Schema.Literal("replay"), id: Id, path: Path })
 const Optimize = Schema.Struct({ action: Schema.Literal("optimize"), id: Id, path: Path, ...Alternatives })
 const Audit = Schema.Struct({ action:Schema.Literal("audit") })
-const Request = Schema.Union([Audit, Confirm, Refine, Extract, Record, Review, Replay, Optimize, Refactor, Restructure, Consolidate])
+const Request = Schema.Union([Audit, Confirm, Refine, Extract, Record, Review, Replay, Optimize, Refactor, Repair, Restructure, Consolidate])
 
 async function record(input: typeof Record.Type) {
   const { id, session, source, principle, scope, examples } = input
@@ -169,7 +170,7 @@ function suite(path: string, data: string | undefined, required = true) {
   if (!data) throw new Error("Missing replay evidence in " + path)
   let cases: typeof Suite.Type
   try {
-    cases = Schema.decodeUnknownSync(Suite)(JSON.parse(data), { onExcessProperty: "error" })
+    cases = decodeSuite(JSON.parse(data))
   } catch {
     throw new Error("Invalid " + path.split("/").at(-1) +
       ". Use an array of events/expect traces. Omit boundary except for exception or near-miss. A final reply has kind stop.")
@@ -229,6 +230,8 @@ async function commit(originals: Files, changes: Files) {
   }
 }
 
+const attemptFile = (id: string) => ".lint-anything/drafts/session/"+id+"/tried.json"
+type Control = {suites: Suites; control: Awaited<ReturnType<typeof repairControl>>}
 type Verification = typeof Review.Type | typeof Replay.Type | typeof Optimize.Type | Change
 
 type PathSpec = NonNullable<typeof Review.Type["path"]>[number]
@@ -269,10 +272,11 @@ async function refine(request: typeof Review.Type, failure: Mismatch | PatternEr
   // A separate entry check asks the same local question outside its
   // neighboring matches. Question nodes and defaults have distinct semantics.
   const separate = routing && entry?.match && entry.match !== "_" && !entry.when && entry.context.on !== "question"
-  const select = async (branch?: readonly PathSpec[], separateMatch = false, candidate = leaf): Promise<Retry> => {
+  const select = async (branch?: readonly PathSpec[], separateMatch = false, candidate = leaf,
+    choices = alternatives): Promise<Retry> => {
     const updates = extend(before, candidate, branch)
     const { after } = revise(before, updates)
-    const selected = await optimize(before, after, updates[0]!, suites, ask, report, alternatives,
+    const selected = await optimize(before, after, updates[0]!, suites, ask, report, choices,
       { timely: recovered, separateMatch })
     if (candidate === leaf && branch === path && serialize(selected) === serialize(updates[0]!))
       throw new NoCandidate("A repeat score for an unchanged draft cannot repair a mismatch")
@@ -291,16 +295,13 @@ async function refine(request: typeof Review.Type, failure: Mismatch | PatternEr
   }
   if (failure instanceof PatternError) {
     if (!path && failure.issues.some(issue=>issue.id===leaf.id)) {
-      const split = decomposition(before,leaf)
-      if (split) {
-        const candidate = {...leaf,match:split.match}
-        const proposed = revise(before,extend(before,candidate,split.path)).after
-        report.push("Test a shorter path or a shared prerequisite from the draft.")
+      for (const factor of await factorPaths(before,leaf,suites,alternatives.matches,ask)) {
+        const candidate = {...leaf,match:factor.match}
+        const proposed = revise(before,extend(before,candidate,factor.path)).after
+        report.push("Test a shared prerequisite | "+JSON.stringify(factor))
         try {
-          // The draft may itself be an intentional scope change. Isolate
-          // only the automatic rewrite for this equivalence question.
           await equivalent(revise(before,[leaf]).after,proposed,[leaf],new Map(),ask)
-          return await select(split.path,false,candidate)
+          return await select(factor.path,false,candidate,{...alternatives,matches:[]})
         } catch (error) {
           if (!(error instanceof NoCandidate || error instanceof ScopeMismatch)) throw error
           report.push(error.message)
@@ -335,6 +336,48 @@ async function verify(request: Verification) {
         const ask = key.includes("+") ? evidence : withCompatibility(evidence, hash(key), reviews)
         return assess(request, report, history, before, originals, ask, reviews, retry)
       }
+      if (request.action === "repair") {
+        // Freeze examples and past attempts once, including unsuccessful
+        // confirmation sets. Never let a candidate supply its own labels.
+        const suites: Suites = new Map()
+        for (const rule of before) if (rule.criteria) {
+          const path = examplesFile(rule.id), attempts = attemptFile(rule.id)
+          for (const file of [path,attempts]) originals.set(file,await read(file))
+          const added = request.contrasts?.[rule.id] ?? []
+          verifyTraces(added,false)
+          const cases = combine([...suite(path,originals.get(path),false),...suite(attempts,originals.get(attempts),false),...added])
+          if (cases.length) suites.set(rule.id,cases)
+        }
+        for (const id of Object.keys(request.contrasts ?? {}))
+          if (!suites.has(id)) throw Error("Supply contrasts for existing instructions only")
+        const ask = key.includes("+") ? evidence : withCompatibility(evidence,hash(key),new PendingReviews())
+        const control = await repairControl(before,suites,ask,report)
+        if (!control.failures.size) throw Error("No labeled failure. Use restructure to preserve a passing graph.")
+        const plans = await placements(before,suites,control.failures,ask)
+        report.push("Placement alternatives | "+JSON.stringify(plans))
+        for (const choice of [request,...request.alternatives ?? []]) {
+          const entries = Object.entries(choice.verdicts ?? {})
+          const routes = choice.routes ? [choice.routes] : proposedRoutes(plans,before)
+          function* candidates() {
+            if (!choice.routes && entries.length) yield undefined
+            yield* routes
+          }
+          for (const path of candidates()) for (const pairs of combinations(entries.map(([,values])=>values))) {
+            const verdicts = Object.fromEntries(entries.map(([id],i)=>[id,[pairs[i]!]] as const))
+            const candidate = {...request, routes:path, verdicts}
+            const reviews = new PendingReviews()
+            const evaluate = key.includes("+") ? evidence : withCompatibility(evidence,hash(key),reviews)
+            try {
+              const result = await assess(candidate,report,history,before,originals,evaluate,reviews,undefined,{suites,control})
+              if ("publish" in result) return result.publish
+            } catch (error) {
+              if (!(error instanceof PatternError || error instanceof Mismatch || error instanceof ScopeMismatch)) throw error
+              report.push(error.message)
+            }
+          }
+        }
+        throw Error("No coordinated repair passed. Inspect failed examples and missing paths in "+history)
+      }
       if (request.action === "restructure" && request.alternatives?.length) {
         // All alternatives start from the same graph and preserved examples.
         for (const choice of [request,...request.alternatives]) {
@@ -358,7 +401,7 @@ async function verify(request: Verification) {
       const repaired = await attempt(initial)
       if (!("publish" in repaired)) throw Error("Automatic refinement exhausted")
       return repaired.publish
-    }, 120_000)
+    }, request.action === "repair" ? 600_000 : 120_000)
     await activate()
   } catch (error) {
     const reason = error instanceof Error && error.name === "Error" && safeMessage(error.message) && screened(error.message, 255)
@@ -370,7 +413,7 @@ async function verify(request: Verification) {
 }
 
 async function assess(request: Verification, report: string[], history: string, before: Rule[], originals: Files,
-  ask: Ask, reviews: PendingReviews, retry?: Retry): Promise<Retry | { publish: () => Promise<void> }> {
+  ask: Ask, reviews: PendingReviews, retry?: Retry, repair?: Control): Promise<Retry | { publish: () => Promise<void> }> {
   const { id, action } = request
   const draft = ".lint-anything/drafts/session/" + id
   const original = before.find(r => r.id === id)
@@ -379,7 +422,7 @@ async function assess(request: Verification, report: string[], history: string, 
     if (!originals.has(path)) originals.set(path, await read(path))
     return originals.get(path)
   }
-  const structural = action === "refactor" || action === "restructure" || action === "consolidate"
+  const structural = action === "repair" || action === "refactor" || action === "restructure" || action === "consolidate"
   const leaf = structural ? undefined : retry?.leaf ?? parseRule(id, await snapshot(draft + "/rule.md") ?? "")
   if (leaf && original?.context && !leaf.context) throw Error("Keep contextual matching when revising an instruction")
   const path = retry ? retry.path : "path" in request ? request.path : undefined
@@ -390,7 +433,10 @@ async function assess(request: Verification, report: string[], history: string, 
     ? projectNodes(await loadProjectRules()) : undefined
   const { after, affected, versions, dependencies, parents } = revise(before, updates, remove, leaves)
   const checks = await savedMatches(leaves ?? [], snapshot)
-  if (structural && !affected.length && !dependencies.length) throw new Error("No affected obligations")
+  if (structural && !affected.length && !dependencies.length) {
+    if (repair) throw new PatternError("Unchanged repair candidate")
+    throw new Error("No affected obligations")
+  }
   for (const rule of updates) {
     if ((structural || rule.id !== id) && !before.some(r => r.id === rule.id) && await proposal(rule.id))
       throw new Error("Choose a routing ID without a proposal")
@@ -406,8 +452,8 @@ async function assess(request: Verification, report: string[], history: string, 
     report.push(path, "", "~~~~", previous ?? "(new)", "~~~~", "→", "~~~~", value ?? "(retired)", "~~~~", "")
   }
   report.push("Graph | Rule | Example | Expected | Observed", "---|---|---|---|---")
-  const suites: Suites = new Map()
-  for (const rule of before.filter(r => r.criteria)) {
+  const suites: Suites = repair?.suites ?? new Map()
+  if (!repair) for (const rule of before.filter(r => r.criteria)) {
     const path = examplesFile(rule.id)
     const saved = suite(path, await snapshot(path), false)
     if (saved.length) suites.set(rule.id, saved)
@@ -422,10 +468,12 @@ async function assess(request: Verification, report: string[], history: string, 
     suites.set(key,combined)
     changes.set(examplesFile(key),JSON.stringify(combined,null,2)+"\n")
   }
-  if (action === "restructure") for (const rule of affected)
+  if (action === "restructure" || action === "repair") for (const rule of affected) {
+    verifyTraces(suites.get(rule.id) ?? [])
     if (!suites.get(rule.id)?.some(t => t.expect.includes("inapplicable")))
       throw new Error("Add a contrasting out-of-scope example for " + rule.id)
-  const attempts = draft + "/tried.json"
+  }
+  const attempts = attemptFile(id)
   const tried = !structural || aliases.size ? suite(attempts, await snapshot(attempts), false) : []
   if (aliases.size) suites.set(id, combine([...suites.get(id)!, ...tried]))
   if (!structural) await snapshot(proposalFile(id))
@@ -448,7 +496,7 @@ async function assess(request: Verification, report: string[], history: string, 
     if (!original && p && action === "review") {
       for (const e of p.evidence) verifyTraces(e.examples)
       const leaf = updates[0]!
-      const draft = recovered && leaf.parents?.length
+      const draft = leaf.parents?.length
         ? JSON.stringify({ path: practiceScopeOf(leaf, new Map(after.map(r => [r.id, r]))), rule: serialize(leaf) })
         : serialize(leaf)
       await checkFeedbackScope(p.principle, p.evidence.map(e => p.principle + " " + e.scope), draft, ask)
@@ -482,7 +530,7 @@ async function assess(request: Verification, report: string[], history: string, 
     }
     const retained = structural ? affected : affected.filter(r => r.id !== id)
     const paths = action === "refactor" ? dependencies : [...new Set([...retained, ...dependencies])]
-    if (paths.length) await equivalent(before, after, paths, aliases, ask)
+    if (paths.length) await equivalent(before, after, paths, aliases, ask, repair?.control.failures)
     if (action !== "replay") await reviewCompatibility(after, ask, versions)
     if (leaves && checks.size) {
       const dependent = new Set(leaves.filter(leaf =>
@@ -490,6 +538,39 @@ async function assess(request: Verification, report: string[], history: string, 
       const baseline = new Map([...checks].filter(([name]) => dependent.has(name)))
       await replayMatches([...before, ...leaves], baseline, ask, report, "Before")
       await replayMatches([...after, ...leaves], checks, ask, report, "Draft")
+    }
+    if (action === "repair" && repair) {
+      const compare = repairComparison(repair.control,affected)
+      await replay(after,suites,ask,report,"Draft",compare)
+      // Only the first complete development winner sees confirmation data.
+      // Consumption is recorded even on rejection. A final mismatch is
+      // terminal and must never select another candidate against this set.
+      const fresh: Suites = new Map()
+      const consumed: Files = new Map()
+      for (const {id} of affected) {
+        const path = ".lint-anything/drafts/session/"+id+"/final.json"
+        const holdout = suite(path,await snapshot(path))
+        verifyTraces(holdout)
+        verifyFresh(suites,holdout,checks.values(),true)
+        fresh.set(id,holdout)
+        const attempts = attemptFile(id)
+        consumed.set(attempts,JSON.stringify([...suite(attempts,originals.get(attempts),false),...holdout],null,2)+"\n")
+      }
+      const combined: Suites = new Map(suites)
+      for (const [id,traces] of fresh) combined.set(id,combine([...suites.get(id)!,...traces]))
+      expectations(combined,after)
+      await commit(originals,consumed)
+      for (const [path,value] of consumed) originals.set(path,value)
+      try {
+        const control = await repairControl(before,fresh,ask,report)
+        await replay(after,fresh,ask,report,"Final",repairComparison(control,affected))
+      } catch (error) {
+        if (!(error instanceof PatternError || error instanceof Mismatch || error instanceof ScopeMismatch)) throw error
+        throw Error("Fresh graph verification failed. Retain the attempts and supply new final examples.")
+      }
+      for (const id of new Set([...fresh.keys(),...Object.keys(request.contrasts ?? {})]))
+        changes.set(examplesFile(id),JSON.stringify(combined.get(id),null,2)+"\n")
+      return
     }
     if (structural) {
       const baseline = await replay(before, suites, ask, report, "Before")
@@ -528,8 +609,8 @@ async function assess(request: Verification, report: string[], history: string, 
     }
     changes.set(examplesFile(id), JSON.stringify(all, null, 2) + "\n")
   }
-  const repair = await evaluate()
-  if (repair) return repair
+  const next = await evaluate()
+  if (next) return next
   async function publish() {
     if (action === "replay") {
       trace("lifecycle", { family: "session", rule: id, action: "replay passed", activated: false })
@@ -564,7 +645,7 @@ async function readRequest() {
   } catch {
     if (input?.action === "record")
       throw new Error("Invalid record. Check id, session, source, principle, scope and examples. Use prompt, request, result or stop (final reply) and one expect label per event. Retry with the same lead in this turn.")
-    throw new Error("Check the action and fields. Use audit alone, extract with session, source and principles, replay or review with id, or optimize with id, matches and criteria. This request consumed no source.")
+    throw new Error("Check the action and fields. Use audit alone, repair with an id, extract with session, source and principles, replay or review with id, or optimize with id, matches and criteria. This request consumed no source.")
   }
 }
 

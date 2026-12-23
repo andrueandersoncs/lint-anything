@@ -1,7 +1,8 @@
 ---
 # Source d3040d6 skills/lint-anything/SKILL.md 65,69
-match: "The agent is asked to confirm fixes with a Stop check token or to report fixes to lint-anything."
 parents: ["la-inspect"]
+match: ""
+when: {match: The user requests confirming fixes with a check token.}
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

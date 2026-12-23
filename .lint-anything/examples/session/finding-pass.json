@@ -162,5 +162,19 @@
       "inapplicable"
     ],
     "boundary": "near-miss"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "My lint-anything CLI exited 0 with one review. Did every item pass?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "guide-zero": true
+    }
   }
 ]

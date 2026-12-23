@@ -1,6 +1,6 @@
 ---
 parents: [history-learning]
-match: The task includes learning a reusable practice or drafting a standing rule.
+match: The prompt explicitly mentions prior approval for analyzing the selected conversations.
 context: {on: prompt}
 enforce: {event: stop}
 criteria:

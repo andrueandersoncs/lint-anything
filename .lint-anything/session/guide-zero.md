@@ -1,6 +1,6 @@
 ---
-match: "The user explicitly asks about lint-anything exiting with status 0. Exclude questions about specific findings without an exit status."
-parents: ["condition-5f982457783d4269"]
+parents: [cli-tool]
+match: The user asks about exit code 0 from lint-anything.
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

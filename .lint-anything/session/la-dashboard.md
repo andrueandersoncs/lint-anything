@@ -1,7 +1,8 @@
 ---
 # Source d3040d6 skills/lint-anything/SKILL.md 18-20
-match: "The user requests opening or using the lint-anything dashboard, impact timeline, decision traces or replay of a recorded conversation. Require dashboard, timeline, impact, trace or conversation context. Exclude replaying file examples with a draft rule."
 parents: ["la-inspect"]
+match: ""
+when: {match: The user asks to use the dashboard.}
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

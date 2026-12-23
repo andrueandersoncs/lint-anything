@@ -1,7 +1,6 @@
 ---
 # Source d3040d6 skills/lint-anything/SKILL.md 28-32
-match: The user asks to remember a current code correction. Exclude fixing a rule itself, past sessions, written guides and imports.
-parents: ["la-learn"]
+match: The user requests remembering a code correction for future use.
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

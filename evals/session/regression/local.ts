@@ -45,7 +45,10 @@ try {
     ["relationships/comparison","offline","clarify"],
     ["relationships/comparison","offline","blind","clarify"],
     ["relationships/comparison","offline","fresh","clarify"],
-    ["regression/retirement"], ["hosts"], ["pattern-paths"], ["pattern-review"], ["pattern-quality"], ["pattern-delivery"], ["authoring-tree/release/entry"],
+    ["regression/retirement"], ["hosts"], ["pattern-paths"], ["pattern-review"], ["graph-repair"],
+    ["consent-repair"], ["maintenance"], ["project-practices"], ["experience/verdict-isolation"],
+    ["experience/peer-transfer"], ["experience/transfer-guard"], ["experience/transfer-paths"],
+    ["pattern-quality"], ["pattern-delivery"], ["authoring-tree/release/entry"],
     ["experience/slices"], ["experience/detection"], ["experience/verification"], ["experience/review-cache"],
     ["experience/review-cache","--recorded"], ["experience/draft"], ["experience/loop"], ["experience/automatic/report"], ["experience/automatic/report","--stock"],
     ["experience/automatic/report","--preview"],
@@ -81,11 +84,16 @@ try {
   // panel predates both the recovery instruction and its example traces.
   const manifest = Bun.file(join(root,"package.json"))
   const historical = await manifest.json()
-  historical.files = historical.files.filter((path:string) => !path.includes("/la-recovery.") && !path.includes("/la-test."))
+  const { files: originalFiles } = JSON.parse((await Bun.$`git show ${original + ":package.json"}`.quiet()).text())
+  historical.files = [...historical.files.filter((path:string)=>!path.startsWith(".lint-anything/")),
+    ...originalFiles.filter((path:string)=>path.startsWith(".lint-anything/"))]
   await Bun.write(manifest, JSON.stringify(historical))
   // These historical conversions recorded the pre-pattern review protocol.
   // Restore the original examples and authoring code only for these panels.
   await Bun.$`git archive 8f47008 session/conversion.ts session/replay.ts session/review-session.ts session/maintenance.ts .lint-anything/examples/session | tar -xf - -C ${root}`
+  // Historical annotation panels predate the field-level persistence
+  // question and used the older wording when checking quoted endorsements.
+  await Bun.$`git archive c808df4 session/discovery.ts session/live-practices.ts | tar -xf - -C ${root}`
   // Recorded answers identify the exact questions, including their criteria.
   // The archived compatibility questions included the v2 cache key and
   // the recorded hooks selected up to 4,000 characters of guidance.

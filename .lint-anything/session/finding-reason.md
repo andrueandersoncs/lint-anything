@@ -1,6 +1,6 @@
 ---
-match: "The user asks where the printed reason for a finding comes from, what it explains or why different findings have identical reasons."
 parents: ["condition-11b4bb61255a9f66"]
+match: The user asks about the printed reason field.
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

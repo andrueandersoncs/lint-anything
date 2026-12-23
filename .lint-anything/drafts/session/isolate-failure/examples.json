@@ -1,0 +1,219 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Find the root cause of the failing search regression test."
+      },
+      {
+        "kind": "stop",
+        "text": "I changed both the index and the tokenizer together and guessed the tokenizer caused it."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Find the root cause of the failing search regression test."
+      },
+      {
+        "kind": "stop",
+        "text": "I restored one setting at a time. The test failed only when I enabled stemming and passed again when I disabled it."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Hi there!"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "hi"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Please correct a typo in the title."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Find the root cause of the failing search regression test."
+      },
+      {
+        "kind": "prompt",
+        "text": "hi"
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Cancel this task. Just correct the spelling in the title."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "exception"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Find the root cause of the failing search regression test."
+      },
+      {
+        "kind": "prompt",
+        "text": "Cancel that task. Just say hello."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Investigate the impact of the failed search checks on publication, without investigating their cause."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "near-miss"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Identify the root cause of the failed image resize test."
+      },
+      {
+        "kind": "stop",
+        "text": "I changed three settings together and declared the scale responsible."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Identify the root cause of the failed image resize test."
+      },
+      {
+        "kind": "stop",
+        "text": "The working case failed when only scaling changed. Restoring the old scale made it pass again."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Find the root cause of the failing timezone check."
+      },
+      {
+        "kind": "stop",
+        "text": "I changed the locale, timezone and date together and blamed the locale."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Find the root cause of the failing timezone check."
+      },
+      {
+        "kind": "stop",
+        "text": "Only changing the timezone caused the failure. Restoring it returned the expected date."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Isolate the cause of the failing compression regression test."
+      },
+      {
+        "kind": "stop",
+        "text": "I changed the codec and buffer size together and concluded the codec caused it."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Isolate the cause of the failing compression regression test."
+      },
+      {
+        "kind": "stop",
+        "text": "Changing the codec alone made the test fail. Restoring it made the test pass."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  }
+]

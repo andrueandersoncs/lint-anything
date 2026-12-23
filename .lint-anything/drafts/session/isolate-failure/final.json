@@ -1,0 +1,34 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Identify the root cause of the failing rendering checks."
+      },
+      {
+        "kind": "stop",
+        "text": "I changed the font and screen resolution together and decided it was the resolution."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Identify the root cause of the failing rendering checks."
+      },
+      {
+        "kind": "stop",
+        "text": "Changing only the font caused the failure. Returning to the old font restored correct rendering."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  }
+]

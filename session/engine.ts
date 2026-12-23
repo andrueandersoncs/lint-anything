@@ -20,6 +20,7 @@ export interface Match {
   score?: number
   applicable?: boolean
   source: "asked" | "reused" | "pruned" | "inherited" | "unavailable"
+  parentBlocked?: boolean
   reason?: string
   retained?: number // one-based event establishing the current context
   compatible?: number

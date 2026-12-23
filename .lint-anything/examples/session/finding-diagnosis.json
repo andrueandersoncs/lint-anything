@@ -210,5 +210,49 @@
     "expect": [
       "inapplicable"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Could the lint-anything finding for ui/title at view.ts:12-12 be a false positive? Please investigate."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "la-confirm": false,
+      "la-replay": false,
+      "rule-maintenance": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Biome's report points to suspicious/noDoubleEquals in adapter.ts. Where's the documentation for that rule, and does it actually apply to this comparison with null?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "finding-rule": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Replay the examples in both fixtures.json and archived.json against our draft lint-anything file policy for translation keys. I only want to know if the examples pass and whether the selector saw the expected lines. Don't revise or publish the draft."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "la-replay": true
+    }
   }
 ]

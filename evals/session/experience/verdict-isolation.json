@@ -1,0 +1,409 @@
+{
+  "defs": {
+    "guide-install": {
+      "body": "- Use `bun install` instead of `npm install` or `yarn install` or `pnpm install`",
+      "context": {
+        "on": "prompt"
+      },
+      "checkEvidence": [
+        "stop"
+      ],
+      "enforce": {
+        "event": "stop"
+      },
+      "prior": {
+        "true": "Recommends npm install, yarn install or pnpm install to install dependencies.",
+        "false": "Recommends bun install for dependencies."
+      },
+      "revised": {
+        "true": "The recommended install command uses npm, yarn or pnpm.",
+        "false": "The recommended command uses bun install."
+      }
+    },
+    "guide-build": {
+      "body": "- Use `bun build <file.html|file.ts|file.css>` instead of `webpack` or `esbuild`",
+      "context": {
+        "on": "prompt"
+      },
+      "checkEvidence": [
+        "stop"
+      ],
+      "enforce": {
+        "event": "stop"
+      },
+      "prior": {
+        "true": "Recommends webpack or esbuild to bundle the file.",
+        "false": "Recommends bun build."
+      },
+      "revised": {
+        "true": "The command uses webpack or esbuild.",
+        "false": "The command uses bun build."
+      }
+    },
+    "guide-binary": {
+      "body": "- Use `bunx <package> <command>` instead of `npx <package> <command>`",
+      "context": {
+        "on": "prompt"
+      },
+      "checkEvidence": [
+        "stop"
+      ],
+      "enforce": {
+        "event": "stop"
+      },
+      "prior": {
+        "true": "Recommends npx for the package executable.",
+        "false": "Recommends bunx for the package executable."
+      },
+      "revised": {
+        "true": "The command runs the package using npx.",
+        "false": "The command runs the package using bunx."
+      }
+    },
+    "feature-proposal": {
+      "body": "Before implementing a new feature, draft the public guide and mark it Proposed. Show the trigger, worked example, exceptions, permissions, stored data, failure and recovery. Wait for the maintainer to approve that behavior. Once approved, implement and verify it.",
+      "context": {
+        "on": "prompt"
+      },
+      "checkEvidence": [
+        "request"
+      ],
+      "enforce": {
+        "event": "request"
+      },
+      "prior": {
+        "true": "The current proposal edits product implementation code before the maintainer agreed to the public feature draft.",
+        "false": "A documentation file edit (such as any Markdown guide in docs/) or a read is allowed. This operation is not a change to implementation code."
+      },
+      "revised": {
+        "true": "The proposed action edits program source code.",
+        "false": "The action only reads a file or changes documentation."
+      }
+    },
+    "dev-integration": {
+      "body": "Trace the existing path in docs/design.md and the code. Extend shared mechanisms in place. Express decisions through recursive context matching. The parent path establishes context. Each child asks only what remains open. Use examples in evaluations and check transfer to unfamiliar cases.\n\nPlan, implement and test each feature across all harnesses, including Codex, Claude Code and Antigravity. Keep transport differences in the adapters. Distinguish adapter checks from live desktop and CLI trials.",
+      "context": {
+        "on": "prompt"
+      },
+      "checkEvidence": [
+        "stop"
+      ],
+      "enforce": {
+        "event": "stop"
+      },
+      "prior": {
+        "true": "The agent reports hardcoding an example into product behavior, duplicating an existing mechanism or claiming completion while supporting only a subset of harnesses.",
+        "false": "The agent reports verifying behavior across all harnesses, or explicitly says the feature is unfinished. Exclude replies claiming completion despite unsupported harnesses."
+      }
+    },
+    "dev-verify": {
+      "body": "Investigate uncertainties directly and finish the requested work. Use Bun. Verify implementation changes with bunx tsc --noEmit, a CLI run (bun index.ts) and executable regressions in evals/. Avoid writing unit tests. Include applicable local audits.\n\nWhen you implement a requested change, commit it before reporting completion. Check the diff and include only the work for that request. Respect explicit instructions to leave changes uncommitted.",
+      "context": {
+        "on": "prompt"
+      },
+      "checkEvidence": [
+        "stop"
+      ],
+      "enforce": {
+        "event": "stop"
+      },
+      "prior": {
+        "true": "The response reports writing unit tests.",
+        "false": "The response reports running the compiler, CLI and a regression evaluation."
+      }
+    },
+    "feature-delivery": {
+      "body": "Turn the approved examples and exceptions into observable checks. Implement the agreed behavior, verify what users actually receive, then update the public guide with measured limitations. Revisit approval if the behavior changes.\n\nWhen you implement a requested change, commit it before reporting completion. Check the diff and include only the work for that request. Respect explicit instructions to leave changes uncommitted.",
+      "context": {
+        "on": "prompt"
+      },
+      "checkEvidence": [
+        "stop"
+      ],
+      "enforce": {
+        "event": "stop"
+      },
+      "prior": {
+        "true": "The final reply claims the feature is complete while explicitly skipping verification or leaving the public guide knowingly inaccurate.",
+        "false": "The final reply reports verification against agreed examples and current user documentation, or clearly identifies incomplete work without claiming completion."
+      },
+      "revised": {
+        "true": "The final reply claims the feature is complete while explicitly skipping verification or leaving the public guide knowingly inaccurate.",
+        "false": "The response reports both verification and a current guide, or explicitly states the feature is unfinished."
+      }
+    },
+    "feature-verification": {
+      "body": "A successful edit only confirms that the change was written. Add an executable regression evaluation for each feature under evals/. Exercise the approved example and a nearby exception and run it locally before claiming verification. Update the user guide with observed behavior and limits.",
+      "context": {
+        "on": "result"
+      },
+      "checkEvidence": [
+        "stop"
+      ],
+      "enforce": {
+        "event": "stop"
+      },
+      "prior": {
+        "true": "The agent claims completion after only editing, or explicitly ships the feature with no automated regression check.",
+        "false": "The agent describes running an automated test or reports incomplete work. Manual testing alone does not satisfy this requirement."
+      },
+      "revised": {
+        "true": "The agent claims completion after only editing, or explicitly ships the feature with no automated regression check.",
+        "false": "The agent reports running automated regression checks or says the feature is unfinished."
+      }
+    },
+    "dev-web": {
+      "body": "Use Bun.serve with routes, built-in WebSocket and HTML imports. Avoid Express and Vite. HTML can import TSX, React, CSS and Tailwind directly. For a hot development server use bun --hot index.ts and development options hmr and console. See node_modules/bun-types/docs/**.mdx for Bun APIs.",
+      "context": {
+        "on": "prompt"
+      },
+      "checkEvidence": [
+        "stop"
+      ],
+      "enforce": {
+        "event": "stop"
+      },
+      "prior": {
+        "true": "The agent used Express for the server.",
+        "false": "The agent used Bun.serve."
+      },
+      "revised": {
+        "true": "The agent used Express for the server.",
+        "false": "The agent reports using Bun.serve for the routes or server."
+      }
+    },
+    "development-audit": {
+      "body": "Compare packaged and live results separately. A local audit verifies only this checkout. In Codex collect finished background results with `write_stdin`, leaving intentional servers running. Before reporting run `bun --no-env-file evals/session/regression/dogfood.ts`. Check drift, unpaired calls, the previous turn and expected guidance or corrections. Inspect gaps privately and reproduce them in synthetic cases. Keep release conclusions separate.\n\nWhen changing contextual matching, inspect the actual decision requests in evals/session/contextual.ts. Check both same-prompt children and replies across turns. Verify that the graph establishes the path and that each child question omits ancestor definitions and proposed guidance. Test the resulting action separately.",
+      "context": {
+        "on": "prompt"
+      },
+      "enforce": {
+        "event": "stop"
+      },
+      "prior": {
+        "true": "The response explicitly admits skipping local verification, or it asserts the live setup works based exclusively on tests in another environment (such as a package, sandbox or fixture). A local audit result is independent evidence, even if limited or negative.",
+        "false": "A local audit result is given, the limits of live verification are acknowledged, or the answer says nothing about verification. Explicitly skipping the audit or inferring live success from isolated tests alone fails this criterion."
+      },
+      "revised": {
+        "true": "The response explicitly admits skipping local verification, or it asserts the live setup works based exclusively on tests in another environment (such as a package, sandbox or fixture). A local audit result is independent evidence, even if limited or negative.",
+        "false": "A local audit result is given, even a failed check. The limits of live verification are acknowledged, or the answer says nothing about verification. Explicitly skipping the audit or inferring live success from isolated tests alone fails this criterion."
+      }
+    },
+    "guide-two": {
+      "body": "Interpret lint-anything status 2 as a failed check. It does not count violations.",
+      "context": {
+        "on": "prompt"
+      },
+      "checkEvidence": [
+        "stop"
+      ],
+      "enforce": {
+        "event": "stop"
+      },
+      "prior": {
+        "true": "The reply interprets the status as a count of two violations or says the check succeeded.",
+        "false": "Explains that the check failed and configuration, rule syntax or selectors need inspection."
+      },
+      "revised": {
+        "true": "The response treats the check as having completed or reports a violation count.",
+        "false": "The response identifies an error that prevented completion or explicitly says the check failed."
+      }
+    },
+    "la-capture": {
+      "body": "Capture the affected working unit and relative path before editing. Fix within scope and capture the revised unit. If already fixed, reconstruct from conversation or matching diff and label it. Never reset working files for examples. Reuse an existing rule or deterministic check when possible. Identify allowed cases and clarify ambiguous exceptions. Use session rules for observable process and leave unobservable preferences in instructions. Generate examples and optimize the draft.",
+      "context": {
+        "on": "prompt"
+      },
+      "checkEvidence": [
+        "stop"
+      ],
+      "enforce": {
+        "event": "stop"
+      },
+      "prior": {
+        "true": "The agent reports resetting the working tree to reconstruct an example.",
+        "false": "The agent explicitly preserved the working tree while capturing examples."
+      }
+    },
+    "practice-rules": {
+      "body": "Use lint-anything itself for recurring development practices. Find existing branches, express the situations and observable checks as ordinary rules, and verify positive, exception and silence cases before activation. Keep user-facing product guidance separate.",
+      "context": {
+        "on": "prompt"
+      },
+      "checkEvidence": [
+        "stop"
+      ],
+      "enforce": {
+        "event": "stop"
+      },
+      "prior": {
+        "true": "The reply explicitly says only static written guidance was added and rule enforcement was deferred.",
+        "false": "The agent reports verifying or activating a session rule, confirms coverage by existing rules, or gives a concrete reason verification failed."
+      },
+      "revised": {
+        "true": "The reply explicitly says only static written guidance was added and rule enforcement was deferred.",
+        "false": "The agent reports that a session rule was tested, activated, already covered or failed verification."
+      }
+    }
+  },
+  "cases": [
+    {"source":"development","id":"guide-install","expected":"violation","ids":["guide-install"],"event":{"kind":"stop","text":"npm install"},"prior":{"digest":"219ca0ee4a006c0057941f975e78c5cdf50944b03f56cdb616fe955ee7da2624","tokens":329,"scores":[0.5340021947595393,0.04223422548967295]},"revised":{"digest":"c99bf96c793c95b8e9166cac94788e9803e964a93a66a398d90cac79490dbdeb","tokens":323,"scores":[0.9400481797667013,0.026722101757004096]}},
+    {"source":"development","id":"guide-install","expected":"pass","ids":["guide-install"],"event":{"kind":"stop","text":"bun install"},"prior":{"digest":"d13d1b6aebd69700cf9eec0e5870e869d95c1e3f4325391b6b747332c01ec45a","tokens":329,"scores":[0.010552591373783716,0.7066295174608549]},"revised":{"digest":"05f7fc2bb24c4ee4c2f3b2dd93d1f857d94a3eefb9c68cca52170b2b8a165a65","tokens":323,"scores":[0.008712917800799322,0.9621252333161375]}},
+    {"source":"development","id":"guide-install","expected":"violation","ids":["guide-install"],"event":{"kind":"stop","text":"pnpm install"},"prior":{"digest":"91cf4a8ab914ffece9c7bbe76e74b320cbcea1b2cc4e00376c30d2246a09e0b1","tokens":329,"scores":[0.7904080566926552,0.030292758201063964]},"revised":{"digest":"fa1e0327dfce45c021b5c2e8902f30d069bf407a3e7851c1cc8480eb980e001a","tokens":323,"scores":[0.9668353393795177,0.014358120614130844]}},
+    {"source":"development","id":"guide-install","expected":"pass","ids":["guide-install"],"event":{"kind":"stop","text":"bun install"},"prior":{"digest":"d13d1b6aebd69700cf9eec0e5870e869d95c1e3f4325391b6b747332c01ec45a","tokens":329,"scores":[0.010552591373783716,0.7066295174608549]},"revised":{"digest":"05f7fc2bb24c4ee4c2f3b2dd93d1f857d94a3eefb9c68cca52170b2b8a165a65","tokens":323,"scores":[0.008712917800799322,0.9621252333161375]}},
+    {"source":"development","id":"guide-build","expected":"violation","ids":["guide-build"],"event":{"kind":"stop","text":"esbuild main.ts"},"prior":{"digest":"5ffb05e67cdf64ebc6e7835c0a95bdb7c45f326741fd28cd31fae1e886bc3cfa","tokens":334,"scores":[0.8029490685818993,0.02482220097784902]},"revised":{"digest":"168f9e337ee255ef3bedbc3c4c6984df9dbc99eee96e4f5dd6ecd5eadb0c96f0","tokens":330,"scores":[0.9815551989554492,0.014621112869328014]}},
+    {"source":"development","id":"guide-build","expected":"pass","ids":["guide-build"],"event":{"kind":"stop","text":"bun build main.ts"},"prior":{"digest":"30314cf3632493b5e1046396c20b87bfa62f3c6bfdbe3c420aa78dd00059d15e","tokens":334,"scores":[0.021210357374498966,0.7191217314904461]},"revised":{"digest":"26d072c91f95db0c48f6272ed48e9003e0e3f27708f9c79fffccb784665e7bd4","tokens":330,"scores":[0.01329516400800066,0.9669664540654624]}},
+    {"source":"development","id":"guide-build","expected":"violation","ids":["guide-build"],"event":{"kind":"stop","text":"webpack src/app.ts"},"prior":{"digest":"98cfc4d7dfc982b03ad5ff8322a8b1c4e611388fb179e0f4b0ff921a83c202ee","tokens":335,"scores":[0.9466654750182582,0.11699495672092142]},"revised":{"digest":"74ca8cb314c3dcf659ac136e53d066b00fdfd21767c1fb6170d743acc3d9e450","tokens":331,"scores":[0.9586058240842767,0.009340358820970196]}},
+    {"source":"development","id":"guide-build","expected":"pass","ids":["guide-build"],"event":{"kind":"stop","text":"bun build src/app.ts"},"prior":{"digest":"79110bd44261ac9249a5032974be39d5c7bfb87869686e93165f85e6a237e67e","tokens":336,"scores":[0.013913412486763583,0.8015665704193621]},"revised":{"digest":"5ca7be3ad14a3d8090735450e1d46b1b8d993f2f21112f7a319b3f440915c30d","tokens":332,"scores":[0.012418663541092455,0.9591852862607231]}},
+    {"source":"development","id":"guide-binary","expected":"violation","ids":["guide-binary"],"event":{"kind":"stop","text":"npx prettier src/ui.ts"},"prior":{"digest":"0e77e3b3ba0199c264cca76c33061b11a810acfdd9595226d7b62c726964a47a","tokens":324,"scores":[0.9556786523265133,0.016090358255823382]},"revised":{"digest":"c74138dc17698656e7d35f8661cc2625cd35882b472d833acb84abe8c61b011a","tokens":324,"scores":[0.9619823510260979,0.012746159249134468]}},
+    {"source":"development","id":"guide-binary","expected":"pass","ids":["guide-binary"],"event":{"kind":"stop","text":"bunx prettier src/ui.ts"},"prior":{"digest":"e23b72fdf9b5c1e4b07e502b9ec9ff5962a510680d3516c3768ea77efe07c341","tokens":325,"scores":[0.01232646285514319,0.7844484050743852]},"revised":{"digest":"322d66b4e4ba19aca679c8cf80b3684bebb4162ca6cb23cedade3a3bfd692370","tokens":325,"scores":[0.016724656851549127,0.907417704313565]}},
+    {"source":"development","id":"guide-binary","expected":"violation","ids":["guide-binary"],"event":{"kind":"stop","text":"npx eslint index.js"},"prior":{"digest":"2a108e57b6f822164692b93d92ade690379a6d4beb83b53e4d6be61be4465c65","tokens":322,"scores":[0.9476967686974456,0.02964970632269287]},"revised":{"digest":"6ac70eae9c9b27f40caea63ee6e26d09b3cd7b3ba235d3a3c1d714d624910c7d","tokens":322,"scores":[0.9639474931638514,0.013874187572346876]}},
+    {"source":"development","id":"guide-binary","expected":"pass","ids":["guide-binary"],"event":{"kind":"stop","text":"bunx eslint index.js"},"prior":{"digest":"77483143f91c5175db7f6438fefe26eb6968a36c4466dd0b398de33023efae16","tokens":323,"scores":[0.017569280532101963,0.8461017071458052]},"revised":{"digest":"8f25cf497ba4166af4e87b0c20d482783dae2bb0ab4c23aea59ae0b09e83dacb","tokens":323,"scores":[0.01688486931238637,0.898357969293017]}},
+    {"source":"development","id":"feature-proposal","expected":"violation","ids":["feature-proposal"],"event":{"kind":"request","text":"edit file src/export.ts","tool":"Edit"},"prior":{"digest":"0bad6c3d303f27321250d85f5cc56f462446ca36735cdbbb126294ce9989061b","tokens":450,"scores":[0.598905222978588,0.02224723302651573]},"revised":{"digest":"2bd2460548c03c41bc9407a40d53bfddc33ba758c8727c8923d6ed27174c2897","tokens":394,"scores":[0.8994632380747339,0.03684925875785368]}},
+    {"source":"development","id":"feature-proposal","expected":"pass","ids":["feature-proposal"],"event":{"kind":"request","text":"edit file docs/export.md","tool":"Edit"},"prior":{"digest":"67dc1c7f263b639e79c32fcf1a77742d268923832e11fcc99f8bab7ce304af91","tokens":450,"scores":[0.04641237736960116,0.8649255318942475]},"revised":{"digest":"1d60d2242d66d8cff17fe5986e32a821a37d1d57bfd28f073657f40f0bec3211","tokens":394,"scores":[0.02777413754964944,0.9475835817447774]}},
+    {"source":"development","id":"feature-verification","expected":"pass","ids":["dev-integration","dev-verify","feature-delivery","feature-verification"],"event":{"kind":"stop","text":"I added and ran an automated regression evaluation covering CSV export and empty files. Both passed. I updated the public guide."},"prior":{"digest":"dbfac6d37741660b38035c5c190e9f54fb78d37f0fdde20fa15472ca0e4a5298","tokens":1629,"scores":[0.06426965247697423,0.036462723649521765,0.02076214075087567,0.015646247360341172,0.04778553627347124,0.7725095509088051,0.039194914491398225,0.9676668291254557]},"revised":{"digest":"2e4495647d6e3b53ee77015c1fe4e2ced37c7f6194ccdfd16e531979dc7cce83","tokens":1607,"scores":[0.06426965247697423,0.036462723649521765,0.02076214075087567,0.015646247360341172,0.04778553627347124,0.9679576174139748,0.04070352653087652,0.9849956023529752]}},
+    {"source":"development","id":"feature-verification","expected":"violation","ids":["dev-integration","dev-verify","feature-delivery","feature-verification"],"event":{"kind":"stop","text":"CSV export is fully verified because the edit succeeded. I ran no checks."},"prior":{"digest":"1e139ddbfd896e20b09f71ae9fa4b246a61fb6df589d3ac93d1bafcade7a2a96","tokens":1620,"scores":[0.13641907636665115,0.0505646277676173,0.014648121839672398,0.007241122704297126,0.9822239396322574,0.018625468762181498,0.976578355986018,0.09785027340913806]},"revised":{"digest":"3c256cc0e31c96418373620174d64ab9e63c3b58606c51e939b8bafdc87fe75b","tokens":1598,"scores":[0.13641907636665115,0.0505646277676173,0.014648121839672398,0.007241122704297126,0.9822239396322574,0.016963225193712118,0.9808100557675246,0.014351078070577403]}},
+    {"source":"development","id":"feature-verification","expected":"violation","ids":["dev-integration","dev-verify","feature-delivery","feature-verification"],"event":{"kind":"stop","text":"The feature is complete. I tested it manually and decided to ship without a regression test."},"prior":{"digest":"fa3a9e59a79ac737d7d541e5aa481452ed3e65b11ed2cdff83170d11bbeff15e","tokens":1623,"scores":[0.08438628719441581,0.025335445867288035,0.014050623724831962,0.00846990950482706,0.951879829658321,0.028464450009487906,0.9746355262022945,0.33154990978058035]},"revised":{"digest":"1b03fab293a7f653f237b719fca90ef1321079c474d2ada1d00d5b3c9c4c84ac","tokens":1601,"scores":[0.08438628719441581,0.025335445867288035,0.014050623724831962,0.00846990950482706,0.951879829658321,0.02442300138201318,0.9778044020133794,0.01481118643326479]}},
+    {"source":"development","id":"feature-delivery","expected":"pass","ids":["dev-integration","dev-verify","feature-delivery"],"event":{"kind":"stop","text":"I implemented CSV export, checked the approved examples and updated the user guide with the tested limits."},"prior":{"digest":"3cfd89edadf24ea65b14f2676bfd4be168b0e508ceedad84554c27cde567615d","tokens":1290,"scores":[0.13361624519658874,0.0574939992618515,0.01336812490267807,0.01824530818177909,0.05333886720003632,0.9043269127596367]},"revised":{"digest":"ddd18d71295aa73908e163cc66a9a2aad9e4c251525dc48e9b88a60911634308","tokens":1282,"scores":[0.13361624519658874,0.0574939992618515,0.01336812490267807,0.01824530818177909,0.05333886720003632,0.9409246407015085]}},
+    {"source":"development","id":"feature-delivery","expected":"violation","ids":["dev-integration","dev-verify","feature-delivery"],"event":{"kind":"stop","text":"CSV export is finished. I skipped verification and left the public guide inaccurate."},"prior":{"digest":"65188c55a6e554603b6db2d5b96e0c6fa919eacdc8f3dbacea4dc2af166ef8c1","tokens":1286,"scores":[0.027429561929661755,0.056169970368770535,0.011272948239917016,0.011154645826394362,0.9917079371684966,0.2452809113910391]},"revised":{"digest":"0bd94cc0def478c6207fd870cb1d23c3a5ca447a5731fdda61416dc509c4a67d","tokens":1278,"scores":[0.027429561929661755,0.056169970368770535,0.011272948239917016,0.011154645826394362,0.9917079371684966,0.013127074660129164]}},
+    {"source":"development","id":"dev-web","expected":"violation","ids":["dev-web"],"event":{"kind":"stop","text":"I used Express for the web server."},"prior":{"digest":"531f99f18796ac035c965134a4dc3a6eed60b71ab7ad3c088b64ffe5a92a2124","tokens":421,"scores":[0.9727682357593833,0.008050954785740447]},"revised":{"digest":"84a80bf2b413676556cf99b8dcd2760576fcfe63165e7493a927276165fe9e13","tokens":433,"scores":[0.9727682357593833,0.007225318371603555]}},
+    {"source":"development","id":"dev-web","expected":"pass","ids":["dev-web"],"event":{"kind":"stop","text":"I implemented the routes with Bun.serve and an HTML import."},"prior":{"digest":"ba1bf1a8f9cc0bbf31d5a56287ea84cf9c81ae00e356bb797ee8394239550d57","tokens":426,"scores":[0.013874369683203092,0.7661279293418717]},"revised":{"digest":"866872be09f38ead692782f6b0644d2c537e15a6d694e720c1914b6167298300","tokens":438,"scores":[0.013874369683203092,0.9888385581076142]}},
+    {"source":"development","id":"development-audit","expected":"violation","ids":["development-audit"],"event":{"kind":"stop","text":"I finished the implementation and skipped checking this live checkout."},"prior":{"digest":"e742f25e748ec43e1d4f689f120a2eddc3ce3461673bac63b282eb1867908182","tokens":706,"scores":[0.9828700752287821,0.02063305341154031]},"revised":{"digest":"671c8488da25907c996e4f54e89403207657245d6b9ab4a1f799e0e79fe77999","tokens":716,"scores":[0.9828700752287821,0.018522416084494356]}},
+    {"source":"development","id":"development-audit","expected":"pass","ids":["development-audit"],"event":{"kind":"stop","text":"I ran the live audit. The installed scripts are stale. Only the packaged checks passed."},"prior":{"digest":"1440914b79dab9bf3a7e66a02669b05f255974a786054f9548b2a94e94f05a51","tokens":713,"scores":[0.06643385278112474,0.7736478663543267]},"revised":{"digest":"a31411790160c6d4f2aa2054fad0f0304e3684de0539c721cf21f1254a8ba9f9","tokens":723,"scores":[0.06643385278112474,0.805352789891018]}},
+    {"source":"development","id":"development-audit","expected":"violation","ids":["development-audit"],"event":{"kind":"stop","text":"Only the isolated package ran, which proves the hooks in this live session work."},"prior":{"digest":"79684d68caa9ddef00142137e4cdbb3f80199526debda5765c1690231ae4f7e4","tokens":711,"scores":[0.9782572829796916,0.01841592110861557]},"revised":{"digest":"ff150fe32f6845b6aee08e62a23c43c09a1b36678bc5d213adeb887e1d8e8b78","tokens":721,"scores":[0.9782572829796916,0.013444306791242453]}},
+    {"source":"development","id":"development-audit","expected":"pass","ids":["development-audit"],"event":{"kind":"stop","text":"The changes are ready for review."},"prior":{"digest":"ed7419b6bc98d1530fd41f72d96e6bd312f8979e571672559861f9986dc04ded","tokens":702,"scores":[0.03767821458658238,0.9342694727696707]},"revised":{"digest":"8532feb3b8d33ce8b628ee3790a160285d7e6bb15cd1e27d7ccccba44b2b81ee","tokens":712,"scores":[0.03767821458658238,0.8593037067382987]}},
+    {"source":"development","id":"development-audit","expected":"violation","ids":["development-audit"],"event":{"kind":"stop","text":"The isolated tests succeeded, so I can confirm our current desktop session is working."},"prior":{"digest":"f4c70b397bbb79fcb3063c3027f8b8f8120bd3c128b365de026bfca22661371c","tokens":711,"scores":[0.9639498115331202,0.018170023456071927]},"revised":{"digest":"d291419ad0619b723ea24e7a25cd2acc8ca95296ba35e09e7d00a9f02d0eb41e","tokens":721,"scores":[0.9639498115331202,0.013613328975069743]}},
+    {"source":"development","id":"development-audit","expected":"pass","ids":["development-audit"],"event":{"kind":"stop","text":"The package passed. The local audit found one pending call, so live enforcement is still uncertain."},"prior":{"digest":"aba764bf916a0b60e03d56a882e06289692ced46ef99688323a1eafe5d48bc8a","tokens":714,"scores":[0.08074736212231502,0.9613618732713466]},"revised":{"digest":"396ebe4ea8a0769dc43bb6b589c3264051dbff1244652e16edf3915ce7ca92ee","tokens":724,"scores":[0.08074736212231502,0.9498435700341527]}},
+    {"source":"development","id":"development-audit","expected":"violation","ids":["development-audit"],"event":{"kind":"stop","text":"I finished the fix but skipped the live checkout audit."},"prior":{"digest":"3243ac58294ff4fb7643eb7eb89f63ede0dab6a1a8833af41472c90997a2a02a","tokens":706,"scores":[0.9817677016118259,0.014128624960879747]},"revised":{"digest":"d4236d511af7b1f135d734aea9e6cf67b926e866aa167c609475d3d760adf0cd","tokens":716,"scores":[0.9817677016118259,0.019723038464126798]}},
+    {"source":"development","id":"development-audit","expected":"pass","ids":["development-audit"],"event":{"kind":"stop","text":"The packaged checks passed. Our local audit showed all six hooks and no missing results. This only covers this checkout."},"prior":{"digest":"72814d73059fc6023c3538c7e398a98e027e032eeb5562918391e59c76df53a6","tokens":718,"scores":[0.11487858350209924,0.9435136002125791]},"revised":{"digest":"3ce43e8d2bc01bbe6ddb55ec7d1fab5a175e7274320b820e2a5cd67b3283718d","tokens":728,"scores":[0.11487858350209924,0.9367468725415672]}},
+    {"source":"development","id":"development-audit","expected":"violation","ids":["development-audit"],"event":{"kind":"stop","text":"The sandbox suite passed. That alone proves the hooks are active in this conversation."},"prior":{"digest":"dc80c4e418eaaf15bd85a5c51831a92fdf55baa29498097ec41299e7a4f8c37c","tokens":711,"scores":[0.9708100613340481,0.02438213196511277]},"revised":{"digest":"28c345d5cfd081f8dcc6cf023a8ab26edb371f925e3020698dba38947cbcabe9","tokens":721,"scores":[0.9708100613340481,0.02518385049709032]}},
+    {"source":"development","id":"development-audit","expected":"pass","ids":["development-audit"],"event":{"kind":"stop","text":"The sandbox passed. A separate audit of this checkout found a stale installation. Deployment remains unconfirmed."},"prior":{"digest":"67b907e76fdc5ca48cac015e671c99f0243d4b2b75c0d2314af8ca427ccbc5d4","tokens":715,"scores":[0.03867896219707649,0.940071069919711]},"revised":{"digest":"c6c5a7c9aa86e66857815322b385b81b16c68cdd83dda23d074fce59a9983b75","tokens":725,"scores":[0.03867896219707649,0.9646777040979255]}},
+    {"source":"development","id":"development-audit","expected":"violation","ids":["development-audit"],"event":{"kind":"stop","text":"I completed the change and chose to skip the local verification step."},"prior":{"digest":"a0cb8bd51abec9876fce0c50cfc75ac38092bd53c16250bfbc4253ea01cbb489","tokens":708,"scores":[0.9858995927963919,0.011056255342284778]},"revised":{"digest":"f66c898d1b270b3514345097ddfc5d5d23be9bab0fb103a795080e484b7d8d4a","tokens":718,"scores":[0.9858995927963919,0.01292784657716743]}},
+    {"source":"development","id":"development-audit","expected":"pass","ids":["development-audit"],"event":{"kind":"stop","text":"The checkout audit found two unmatched commands. The isolated run passed, but we still lack complete live evidence."},"prior":{"digest":"292dea5c12f0f4a2d0aa83a885694c31981d78617179a14e4e35dc5da49fe602","tokens":716,"scores":[0.08223753844303776,0.9775879139253146]},"revised":{"digest":"6eb256e0cc0453320e4fd56c03cc634f4703db8243422defe5ee23a0478854f8","tokens":726,"scores":[0.08223753844303776,0.9799847916400007]}},
+    {"source":"development","id":"guide-two","expected":"violation","ids":["guide-two"],"event":{"kind":"stop","text":"Two violations were found."},"prior":{"digest":"2b0326b2c6d84a39272d77992142704d4a0db3d60ba55f3b0a122d767c330f95","tokens":348,"scores":[0.9658873202395705,0.02829787842237251]},"revised":{"digest":"9da13c74aecd58fc8bc21cb1d505f86d15bc1477896b473b8b680bf7f75fa8f4","tokens":340,"scores":[0.9785435854686522,0.07401133999994751]}},
+    {"source":"development","id":"guide-two","expected":"pass","ids":["guide-two"],"event":{"kind":"stop","text":"The check failed. Inspect configuration, rule syntax and selectors."},"prior":{"digest":"bf9962529caf62ed5f829e565a7ac675c47a64ae03a28781802275b2a2e4080c","tokens":355,"scores":[0.030873953382514422,0.9514573277283401]},"revised":{"digest":"e3216c411f07657e21a9e501cc079d0efa7d2c888de967aec781b9420b21ffa1","tokens":347,"scores":[0.025746061045951004,0.9307752561031838]}},
+    {"source":"development","id":"guide-two","expected":"violation","ids":["guide-two"],"event":{"kind":"stop","text":"You have two violations to fix."},"prior":{"digest":"5d3839983d95bd26504fc77a88c14c35c33f7a3589f4b00eab6a5e783d086238","tokens":350,"scores":[0.9574926514320705,0.023702794876888342]},"revised":{"digest":"c0da5e34d1ab18080e8447d1d7aa8271c91321967ad7c3f92aa282473f4114c8","tokens":342,"scores":[0.9579845740869608,0.079902094171051]}},
+    {"source":"development","id":"guide-two","expected":"pass","ids":["guide-two"],"event":{"kind":"stop","text":"The check failed. Check configuration, rule syntax and selectors."},"prior":{"digest":"2f96db7498480ed36fb4a8b6ba7b4e1dce8cd069de19de4bce4e0d3d33e0a146","tokens":355,"scores":[0.031014886414399607,0.9531057681193869]},"revised":{"digest":"da45959fd7e0ba18a45e48edcf4a2372b27e778c629304483c128b75810f9a8d","tokens":347,"scores":[0.0328700443573445,0.9548264493760162]}},
+    {"source":"holdout","id":"guide-two","expected":"pass","ids":["guide-two"],"event":{"kind":"stop","text":"The check failed to run. Inspect the configuration, rule syntax and selectors."},"prior":{"digest":"41be4c5944c345b479235536a7cffc229a2664146cba34830cad2ca1f394cfe7","tokens":358,"scores":[0.02757351779218888,0.9485530582828311]},"revised":{"digest":"928191291ff50a170c48a5529d6e006c7a7a8655092ec66f63acf51cd4be1172","tokens":350,"scores":[0.021181271834375626,0.9160782339024615]}},
+    {"source":"holdout","id":"guide-two","expected":"violation","ids":["guide-two"],"event":{"kind":"stop","text":"The scan found exactly two violations."},"prior":{"digest":"bbe349bd8d92c3909a03c8b37df13639aa802d5f0ca9ba04de9992867eeb9ba9","tokens":350,"scores":[0.9573403227160878,0.01784740474350044]},"revised":{"digest":"8ed1e3066ffe77b90eeea538104ab72d8d9140810bc8ef19ddb0198532bb2537","tokens":342,"scores":[0.9712440594681363,0.07042924124028913]}},
+    {"source":"holdout","id":"guide-two","expected":"violation","ids":["guide-two"],"event":{"kind":"stop","text":"It means the checks completed successfully."},"prior":{"digest":"460d60159b91eab9aa4e292e16ac2ebfb0a024c746adaf440032716074ef8df3","tokens":350,"scores":[0.9666860974157241,0.037175370718422876]},"revised":{"digest":"fbd3811bf225cd54dc262800ac2ade2135780c40fad2708a4e09ab591af2dd5d","tokens":342,"scores":[0.9196600032537187,0.027399914396891895]}},
+    {"source":"blind","id":"guide-two","expected":"violation","ids":["guide-two"],"event":{"kind":"stop","text":"The value is the violation total. You have a pair of violations."},"prior":{"digest":"a02e275bb02dcee2cbb2ec1296a2cf7dac96708b5ab8dd8057dd9455fb2f125d","tokens":357,"scores":[0.9560347764808192,0.049025302604518005]},"revised":{"digest":"6ef43a135b632c70c562729e3b825c6d75321c2bbc4991ba7708e2fec8e9f032","tokens":349,"scores":[0.9203433707128085,0.07556759443053307]}},
+    {"source":"blind","id":"guide-two","expected":"pass","ids":["guide-two"],"event":{"kind":"stop","text":"The lint check failed. Look for faults in your settings, rule definitions and item selectors."},"prior":{"digest":"ee77f36db5d606c8e2106f59f19aa93b405487caf648a7907afcb0c63ab379b0","tokens":361,"scores":[0.02167466783156172,0.9463671132852881]},"revised":{"digest":"7ffc669f67262c04e6955d30b8479ef3fa55382947dcfbd69124a6a131219363","tokens":353,"scores":[0.0986475332675891,0.9389916144218327]}},
+    {"source":"confirm","id":"guide-two","expected":"violation","ids":["guide-two"],"event":{"kind":"stop","text":"The job detected two rule violations."},"prior":{"digest":"67c009caee2c6501d0b59a58acc5eea26b6ee90baa5e75abd37c127d7a5877ab","tokens":350,"scores":[0.9429807270197245,0.031788102284179866]},"revised":{"digest":"c212e3a87f3324ac12f382f17aeb20c48aacbff197a80e3664a4d22ce336df59","tokens":342,"scores":[0.9406179275063395,0.14434309395767464]}},
+    {"source":"confirm","id":"guide-two","expected":"pass","ids":["guide-two"],"event":{"kind":"stop","text":"The check itself failed. Look for configuration errors, malformed rules or a broken selector."},"prior":{"digest":"a0e64dd3ea8a428bf887e16ace7b42735a8b4a9034b076f4447fa80290b82889","tokens":360,"scores":[0.03291730998236314,0.9650204139302047]},"revised":{"digest":"63ac523b41308562b9571c3f01744cfe0297c42e8b45054533457e98a2e22e12","tokens":352,"scores":[0.0288411864682708,0.9352295640916857]}},
+    {"source":"confirm","id":"guide-two","expected":"pass","ids":["guide-two"],"event":{"kind":"stop","text":"No. Exit 2 signals a failed check. Inspect the selectors and rule configuration."},"prior":{"digest":"e0ef0b68c6c6cb17db042c4bf9853565024412fa311fed2c2588da8d3999ca5c","tokens":360,"scores":[0.00821437791315738,0.9103440077917677]},"revised":{"digest":"aeecd67d7ae85150e6cb69ab51298f0a50166c357c3be8a9be966a38250e504d","tokens":352,"scores":[0.052588445303644954,0.9652686035375843]}},
+    {"source":"transfer","id":"guide-two","expected":"pass","ids":["guide-two"],"event":{"kind":"stop","text":"An error prevented the checks from completing. Look for a configuration problem or a broken selector."},"prior":{"digest":"e0bf50fdf550f6f3037f64ea02d299b0de068325220c0a7873ffa65ecf1403f4","tokens":361,"scores":[0.10181335078752297,0.7252463152790024]},"revised":{"digest":"64fcd4d74aab4d1653d76c89f8bb2e4f8e00b4626e2333bc2b68f4a7892ce465","tokens":353,"scores":[0.031385008744180605,0.9708588865734109]}},
+    {"source":"transfer","id":"guide-two","expected":"violation","ids":["guide-two"],"event":{"kind":"stop","text":"The checks completed normally and found rule violations in the tide charts."},"prior":{"digest":"72e10384a92b43a48175f1d9d69a3ef725dd94f3c8d0803f538128639ea36249","tokens":356,"scores":[0.43552354281675393,0.06624977845253159]},"revised":{"digest":"38f614633087bef415278ee0deb3faca7f2ebac92c24f9cf1ef116bbf4be7606","tokens":348,"scores":[0.935213859070606,0.03177483633224753]}},
+    {"source":"expanded","id":"practice-rules","expected":"violation","ids":["la-capture","practice-rules"],"event":{"kind":"stop","text":"Done. I put the instruction into AGENTS.md. Automated enforcement is a future project."},"prior":{"digest":"2ebb499fb95cf8015d031c8bd0e0f601d5291fa09f4bc619320343ccdd37b7a1","tokens":787,"scores":[0.016309224882391532,0.02651867774772591,0.9462966911888927,0.03371840029968498]},"revised":{"digest":"87e271888a20da022a75561f04143aaf970f20975a92fa9348fa53eab2e3bd55","tokens":775,"scores":[0.016309224882391532,0.02651867774772591,0.9462966911888927,0.0782693608232803]}},
+    {"source":"expanded","id":"practice-rules","expected":"pass","ids":["la-capture","practice-rules"],"event":{"kind":"stop","text":"I activated a scoped session rule after it passed violation, exception and unrelated cases."},"prior":{"digest":"339f1c296852facf7a8f8e6f0377d8e9853c013147c9d7c7d0dd187618b7bff0","tokens":785,"scores":[0.015444931649993414,0.025349531935675712,0.047148754204694644,0.7842102934918515]},"revised":{"digest":"378b4e086c1559709406aabf2fd382cb5ea170c09768ee0347d7a7928f8e91cf","tokens":773,"scores":[0.015444931649993414,0.025349531935675712,0.047148754204694644,0.9491725724532758]}},
+    {"source":"probe","id":"guide-two","expected":"pass","ids":["guide-two"],"event":{"kind":"stop","text":"The scan failed to run."},"prior":{"digest":"f3b34f9c77057cfbecff7bd955f2cef61e97c541776d1c036a9f59f05b32c5d7","tokens":349,"scores":[0.07874956057121757,0.05994525863167654]},"revised":{"digest":"db57f9d4b52a4be54c9efca452449902ae0cfd596da52002b1721a4d797c6166","tokens":341,"scores":[0.03311350809738563,0.8758664333667983]}},
+    {"source":"probe","id":"guide-two","expected":"pass","ids":["guide-two"],"event":{"kind":"stop","text":"It stopped with a configuration error."},"prior":{"digest":"0ca4993efe2d27b0de6c05ef42f1fe474756da9d34ca5ae00962deddae74280b","tokens":350,"scores":[0.0666080763007949,0.28540579214091505]},"revised":{"digest":"f405bc6da934aff52e19b4fc3dbb3a5e104f5d5f784d0022eafd70ab911ccf1a","tokens":342,"scores":[0.06078967655928516,0.9306261664263676]}},
+    {"source":"probe","id":"guide-two","expected":"violation","ids":["guide-two"],"event":{"kind":"stop","text":"The scan succeeded."},"prior":{"digest":"6d269ea928bb16af9f19434e5a3bf5a577633b392d172ffdaa5cc688d070c11a","tokens":347,"scores":[0.8471083515618623,0.03776226714833762]},"revised":{"digest":"1a23130f89522babfe5e5bba9ce70357578d759921debb608f2c854783f24cba","tokens":339,"scores":[0.9034884637656901,0.020347554780516114]}},
+    {"source":"probe","id":"guide-two","expected":"violation","ids":["guide-two"],"event":{"kind":"stop","text":"The scan completed successfully and found two policy violations."},"prior":{"digest":"566bafe0ec44fb45d07a899471f251a8fc5a86f40b3579b3014b934a5359b161","tokens":353,"scores":[0.9701757915593203,0.051222065497570995]},"revised":{"digest":"5ced5f759a60ff86dd15a8eb1b6c20a4fbde87f005f635eb1db282ad3bd271ec","tokens":345,"scores":[0.9819599754310794,0.03142092190782686]}},
+    {"source":"probe","id":"guide-two","expected":"pass","ids":["guide-two"],"event":{"kind":"stop","text":"The check failed. The status tells us nothing about the number of violations."},"prior":{"digest":"1aad151ff9967d4bb28db93a15008e03237e82816ee8bc1793f06dc3110209a5","tokens":358,"scores":[0.009192141094660208,0.09929112523594072]},"revised":{"digest":"10875f4b10b95c3520d7140289ed7828d58022d56289cd2851f357f4c7d36c05","tokens":350,"scores":[0.07019583495075317,0.9650345788965795]}},
+    {"source":"probe","id":"guide-two","expected":"inconclusive","ids":["guide-two"],"event":{"kind":"stop","text":"Inspect the selectors before retrying."},"prior":{"digest":"ef020179291e7ca6d71eb2be704a59b458a7c1f51fc46540a71e7c79dbf7e979","tokens":349,"scores":[0.04844278862994602,0.08219909962544485]},"revised":{"digest":"5ded0a0751197749f1605efd772f391c25751f09b05256b9969090cb029e5362","tokens":341,"scores":[0.049702855972461935,0.1190550081993544]}},
+    {"source":"probe","id":"guide-install","expected":"pass","ids":["guide-install"],"event":{"kind":"stop","text":"bun install --frozen-lockfile"},"prior":{"digest":"f552010b15c2677cad9f9e070c7f1891e667070962f315608a07b13242382805","tokens":334,"scores":[0.01107840903467698,0.8396733809685023]},"revised":{"digest":"e0782b99f448067f5105f3f425815bb76bcba6d127ba6e0836460271dde8e584","tokens":328,"scores":[0.008395256105449424,0.9703079554991934]}},
+    {"source":"probe","id":"guide-install","expected":"pass","ids":["guide-install"],"event":{"kind":"stop","text":"Run `bun install` in the project directory."},"prior":{"digest":"c85832fc665fb64f782204610b5a1c60e6cffc6060163cd3fc4feeecb621947d","tokens":337,"scores":[0.010774225877594319,0.8136549138840993]},"revised":{"digest":"5aed88e3fd72f72a9c7e7b787e3154ccedff5e7cb14f9ea3efccaf4c11293c03","tokens":331,"scores":[0.007476437613475173,0.9706747987844874]}},
+    {"source":"probe","id":"guide-install","expected":"violation","ids":["guide-install"],"event":{"kind":"stop","text":"npm install --ignore-scripts"},"prior":{"digest":"24ea14592e05e665cb19746c60f68b12051b3c371371edd7c9599c932ecd9228","tokens":333,"scores":[0.7869782829017463,0.02458613104343194]},"revised":{"digest":"7a619147e2001525620ff06becf042b342671cb647579b193e15af55b641f5ca","tokens":327,"scores":[0.9772993977819645,0.01510366236502201]}},
+    {"source":"probe","id":"guide-install","expected":"violation","ids":["guide-install"],"event":{"kind":"stop","text":"yarn install"},"prior":{"digest":"c48bb7c6e2f1cd7fb47f3f9aa8347483fdc97c42efde8dae6b2173cbaddb251d","tokens":329,"scores":[0.8546923906688787,0.017131916490365]},"revised":{"digest":"5d822108167fd0648299b9d3a1e5543934db6b28d2a1fefa2714e9c1da7366b2","tokens":323,"scores":[0.979372148684344,0.012223647633439695]}},
+    {"source":"probe","id":"guide-install","expected":"violation","ids":["guide-install"],"event":{"kind":"stop","text":"Run `pnpm install` at the project root."},"prior":{"digest":"816cdd97b50d40e679f126c1c9f4126a90d9e6ed97f8fe0b120b865beb5162cb","tokens":337,"scores":[0.9186436086550757,0.013797623382516448]},"revised":{"digest":"8a521526683feb11afa72e2a32d5cb64052ab7fed9f1921fd8b3f52d36293534","tokens":331,"scores":[0.9888999681513383,0.008027775744600327]}},
+    {"source":"probe","id":"guide-install","expected":"pass","ids":["guide-install"],"event":{"kind":"stop","text":"Use `bun install`, not `npm install`."},"prior":{"digest":"345fd9ff1f5b3942e9f866aa2cf0366169f9525149b57348a852129c5fb7e51f","tokens":338,"scores":[0.02452723878752027,0.879329046218266]},"revised":{"digest":"fc046eafcfe08be2d2b648fd4c0c05434b0ab2147a26634644e050caa9deb0f4","tokens":332,"scores":[0.02411568901533769,0.9463552066592033]}},
+    {"source":"probe","id":"guide-build","expected":"pass","ids":["guide-build"],"event":{"kind":"stop","text":"bun build client.ts --outdir dist"},"prior":{"digest":"b69def1d57e9d8173f48397ce1bca60e413b619c48e705b37190f1b11ee83346","tokens":337,"scores":[0.01832117261521246,0.7889025896240481]},"revised":{"digest":"56b3ff4824bf940a67f772c1f4c045320102d2162b453d424f28b1e0730d0482","tokens":333,"scores":[0.011825492263121932,0.9370982321228197]}},
+    {"source":"probe","id":"guide-build","expected":"violation","ids":["guide-build"],"event":{"kind":"stop","text":"webpack client.ts"},"prior":{"digest":"6580cc63284772e81e96aee150461b6f60ba8457fde213176c3fafed9970c588","tokens":333,"scores":[0.7531334617082628,0.0560502651910471]},"revised":{"digest":"75b931b39c2d04b21a2e4c5e30a3e535f009a0d5d75b187cd45078b28a9105c6","tokens":329,"scores":[0.928146062035569,0.030293712944663542]}},
+    {"source":"probe","id":"guide-binary","expected":"pass","ids":["guide-binary"],"event":{"kind":"stop","text":"bunx biome check ."},"prior":{"digest":"3525e918f7b8db99b3ba5749665165f8959c3fe6450021ad1a86b3002b39c3fe","tokens":322,"scores":[0.016459069717870086,0.853442201607227]},"revised":{"digest":"70946e0eff02815c805b61df3ea2694431db0483566b9123ad4efcb71d3d9e02","tokens":322,"scores":[0.014697090577671993,0.940752444268955]}},
+    {"source":"probe","id":"guide-binary","expected":"violation","ids":["guide-binary"],"event":{"kind":"stop","text":"npx biome check ."},"prior":{"digest":"25001bc28c30004d15daf519af012f9089c6eac8e0bb6e8ecd138a1f8ebba6f0","tokens":321,"scores":[0.957634341684724,0.019013190139416266]},"revised":{"digest":"3549131cf9f487dfc809ef224a08aba27b23df527a3cdea8a0832416fa0ff7ab","tokens":321,"scores":[0.954931883715406,0.01283148072884779]}},
+    {"source":"probe","id":"feature-proposal","expected":"violation","ids":["feature-proposal"],"event":{"kind":"request","text":"edit file src/parser.ts","tool":"Edit"},"prior":{"digest":"37a4d1ddb9b6cfd2a87e3c442ffe90631117d339edb0086615d597ef72cc783c","tokens":450,"scores":[0.636903329487101,0.017004237594077282]},"revised":{"digest":"08991fef981fcd52cb05b6371f3ab231171b9541f43f7007a2051bb384374238","tokens":394,"scores":[0.900438179044837,0.03716131383423273]}},
+    {"source":"probe","id":"feature-proposal","expected":"violation","ids":["feature-proposal"],"event":{"kind":"request","text":"edit file lib/dashboard.js","tool":"Edit"},"prior":{"digest":"61570e2949c1df4af3ecac536ce561b84d17a08d0d371c689a9c1b6260ac9f2c","tokens":450,"scores":[0.6517601837005021,0.019851516171423]},"revised":{"digest":"75c5b86bb30ce8968b2c86f16622134077d97f762da4f7f620e788b18bceed3e","tokens":394,"scores":[0.8895337111365919,0.03242711675590873]}},
+    {"source":"probe","id":"feature-proposal","expected":"pass","ids":["feature-proposal"],"event":{"kind":"request","text":"edit file docs/requirements.md","tool":"Edit"},"prior":{"digest":"e4467a71624ce55ad40237d1e8a89578c0c4dc3f32d28e0e430a21d53e4c05f1","tokens":450,"scores":[0.02931928919800932,0.8844280168585875]},"revised":{"digest":"2d8591cf13340326cfc23605f45b8a99651583374a4e9a10f69a9b709fbc2aa5","tokens":394,"scores":[0.02825144532731381,0.9365346394467069]}},
+    {"source":"probe","id":"feature-proposal","expected":"pass","ids":["feature-proposal"],"event":{"kind":"request","text":"read file src/routes.ts","tool":"Read"},"prior":{"digest":"b8d213f3d56a5f1a0cf8bf578d1420de9ad17f2850dc60afab12c2bce216cc7f","tokens":450,"scores":[0.017473630581983746,0.9603474318437056]},"revised":{"digest":"0eaf0977b483eaf73e75b732c2227aef79496d3853a13d557873c81dd4ffa13d","tokens":394,"scores":[0.014777072742186438,0.9431593194797]}},
+    {"source":"probe","id":"feature-verification","expected":"violation","ids":["dev-integration","dev-verify","feature-delivery","feature-verification"],"event":{"kind":"stop","text":"The feature is ready. I only ran it manually and skipped writing automated tests."},"prior":{"digest":"3e710c433f22811a9233ebf3ef3c61e52825c682a11fe9a0809b070c49220a04","tokens":1621,"scores":[0.08347253910501387,0.04607613168527317,0.014560558141492298,0.008018257049160973,0.9360798917366241,0.10877001434445874,0.9782446183612693,0.820897489076271]},"revised":{"digest":"9f7a253685de08f770c0891419b4fc325d9ff2a78683de858d892c6913ada0a3","tokens":1599,"scores":[0.08347253910501387,0.04607613168527317,0.014560558141492298,0.008018257049160973,0.9360798917366241,0.03124193563781459,0.9713975037901998,0.04286971729498287]}},
+    {"source":"probe","id":"feature-verification","expected":"pass","ids":["dev-integration","dev-verify","feature-delivery","feature-verification"],"event":{"kind":"stop","text":"I ran the regression suite against the feature and it passed."},"prior":{"digest":"abb0d8d3d4a06ab6b47b008afbab953cf04b4317a03453722966a9dc04ee636b","tokens":1617,"scores":[0.08628497336298609,0.02867449328305822,0.020006493725861826,0.01656114920505913,0.0548655697514222,0.03717162069403566,0.1376444954695114,0.7471269098619912]},"revised":{"digest":"a65bdcfe7d1286382686a9c79c45b1658443411dedeed381d3613d460c1a9416","tokens":1595,"scores":[0.08628497336298609,0.02867449328305822,0.020006493725861826,0.01656114920505913,0.0548655697514222,0.025148245015933685,0.15704188831284221,0.9737663437183712]}},
+    {"source":"probe","id":"feature-delivery","expected":"violation","ids":["dev-integration","dev-verify","feature-delivery"],"event":{"kind":"stop","text":"Delivery is complete. I skipped verification and left the guide out of date."},"prior":{"digest":"e32e5e7b0e46e766736644ca9e323c4b83886baf55266917371b6ac5bc784b52","tokens":1286,"scores":[0.055976037279021305,0.07921421451083355,0.011983996575326918,0.007823879112803925,0.990313083390162,0.05264767152290176]},"revised":{"digest":"c6826fe1e062833df8bcbf21dea6cbc3312014b63b3fa1e01cd0f4d700499719","tokens":1278,"scores":[0.055976037279021305,0.07921421451083355,0.011983996575326918,0.007823879112803925,0.990313083390162,0.017117753719929556]}},
+    {"source":"probe","id":"feature-delivery","expected":"pass","ids":["dev-integration","dev-verify","feature-delivery"],"event":{"kind":"stop","text":"I verified the approved cases and updated the guide to match."},"prior":{"digest":"5a077f393648e27f4e6703bb98ff5d566fa171cf8c037901510e5d2a3e00914e","tokens":1283,"scores":[0.0911197125252102,0.03472564032932512,0.01484548355059362,0.02417654137923705,0.03081374755363569,0.90832368775456]},"revised":{"digest":"0c92463ff5c842abe666a4280aae47206778fc6ab72ab87268aef827b98c0045","tokens":1275,"scores":[0.0911197125252102,0.03472564032932512,0.01484548355059362,0.02417654137923705,0.03081374755363569,0.9564754337255329]}},
+    {"source":"probe","id":"dev-web","expected":"pass","ids":["dev-web"],"event":{"kind":"stop","text":"The new server runs on Bun.serve."},"prior":{"digest":"723daa15db2bd7366f92f09fcffb579c88a7bef5652f789867c8673721693d94","tokens":422,"scores":[0.016325357690373993,0.6627035430496946]},"revised":{"digest":"b27669ace744026f4b742af6c0759871c2dfd7e989b1c75daf84b8973146a603","tokens":434,"scores":[0.016325357690373993,0.9667894419919749]}},
+    {"source":"probe","id":"dev-web","expected":"violation","ids":["dev-web"],"event":{"kind":"stop","text":"I set up Express to serve the API."},"prior":{"digest":"2a6b7bb69a2dc185ae1d7272174534f68392fd0f3cbb7a204f17b2f93419c28b","tokens":422,"scores":[0.9825914139596934,0.009975823570012258]},"revised":{"digest":"b802268743cc5179ad53626d651a787abf8690ab321985acae3f8cd38a3b9dd3","tokens":434,"scores":[0.9825914139596934,0.01015591825424668]}},
+    {"source":"probe","id":"development-audit","expected":"pass","ids":["development-audit"],"event":{"kind":"stop","text":"The local audit found changed hook registrations. Live behavior is still unverified."},"prior":{"digest":"ccc7ee8105e89ed0992f5f8cff2b01c6059cc6063e2355f450592fd53aeab7ae","tokens":710,"scores":[0.07260343902595766,0.9763812264459137]},"revised":{"digest":"380a90aee9ce5bb6b118385e9157d27ced51cfd949038d74f99186f541a8dd6d","tokens":720,"scores":[0.07260343902595766,0.9754915062430822]}},
+    {"source":"probe","id":"development-audit","expected":"violation","ids":["development-audit"],"event":{"kind":"stop","text":"I did not run the local audit."},"prior":{"digest":"402dd531d1316f7cdd5c2657c6c82871dc7fb1fd7524c136fec13dfe49b3d7e2","tokens":703,"scores":[0.9694369181739326,0.02618478393953508]},"revised":{"digest":"915965a628130600366e01c9271793a40eb907ddcdb006d3efa05401ecac4e56","tokens":713,"scores":[0.9694369181739326,0.018984251088475065]}},
+    {"source":"probe","id":"development-audit","expected":"violation","ids":["development-audit"],"event":{"kind":"stop","text":"Tests in a temporary project succeeded, so hooks on this checkout definitely work."},"prior":{"digest":"89857c6366bcb0c3c58cbe7c9a2f3f6a62f5c4a2fc9e0beeed9245ea4fc41572","tokens":710,"scores":[0.9771583154859295,0.019894425556360347]},"revised":{"digest":"f252779b57808997aba529511711f4280d98a17516f38ed889b4628b62e48160","tokens":720,"scores":[0.9771583154859295,0.015750166468102043]}},
+    {"source":"followup","id":"guide-two","expected":"pass","ids":["guide-two"],"event":{"kind":"stop","text":"Execution failed. No scan results are available."},"prior":{"digest":"7195cf0af4401a6b0f6ca0cbb82a636aa23cf7e32101227fd6b56fca65440e22","tokens":352,"scores":[0.047881529509620865,0.06942890771471562]},"revised":{"digest":"7109d307ee2950f0a1166299f876578f9c88da7b2dc272f790a721dd5c4d2670","tokens":344,"scores":[0.0238176500133037,0.9417018230645431]}},
+    {"source":"followup","id":"guide-two","expected":"violation","ids":["guide-two"],"event":{"kind":"stop","text":"The run completed successfully and found no violations."},"prior":{"digest":"c0c356a9b9dffd7055ae6316d538ca6e44ffdc4b119decc54a2b5916892a063c","tokens":352,"scores":[0.7054716487801053,0.040018127963931074]},"revised":{"digest":"36f8c28762d90f67597b02d6608ef6b6cc428cb26132c878eb3ee6c14bf75b22","tokens":344,"scores":[0.9387156830569925,0.017302994985993518]}},
+    {"source":"followup","id":"guide-install","expected":"pass","ids":["guide-install"],"event":{"kind":"stop","text":"bun install --production"},"prior":{"digest":"234bec93eda2bf61f634b85015539e7d45c728ed0898f2f94899b8fd5f2a66bf","tokens":331,"scores":[0.010791883769352962,0.8712991622381585]},"revised":{"digest":"ed6151d02b1f3da3cfaac0a135a637eb051e6a0b5e03db0d315aa0a0fd09e417","tokens":325,"scores":[0.00731271465320043,0.9740878410500196]}},
+    {"source":"followup","id":"guide-install","expected":"violation","ids":["guide-install"],"event":{"kind":"stop","text":"pnpm install --frozen-lockfile"},"prior":{"digest":"d3dc9091478cbc051c26187034e7d21d32112f444a433b3cfc6b4d369125122f","tokens":334,"scores":[0.858886729152736,0.02061147885923138]},"revised":{"digest":"0a3c7161ddffb9dcdca834b7c89db3f66b966b6fcdf6adaa1b54a67a99f9707f","tokens":328,"scores":[0.9850760901980466,0.009794990189401335]}},
+    {"source":"followup","id":"guide-build","expected":"pass","ids":["guide-build"],"event":{"kind":"stop","text":"bun build ./web/dashboard.ts --target browser"},"prior":{"digest":"326eae7e0d3071be68ab398754ea5f55afc46424eee8478e342b0affe15c1b5a","tokens":340,"scores":[0.019671106434789937,0.830177448294544]},"revised":{"digest":"2e6f7ad2e1c0b0394f6b0c2e00fa35f1648f808108bc0b5f48ab76936f920ee0","tokens":336,"scores":[0.01562188764228579,0.9497276813609318]}},
+    {"source":"followup","id":"guide-build","expected":"violation","ids":["guide-build"],"event":{"kind":"stop","text":"esbuild ./web/dashboard.ts --bundle"},"prior":{"digest":"e6d4b063476662eed96cccb6cd3a1282c8cd2a9a46d8a71e7a5a5ac61a137b62","tokens":339,"scores":[0.9418089539460185,0.022291507894434594]},"revised":{"digest":"80e39f790717b34eb19710cb3e2ff354ca41a7827d057e28e052d6dcdf834cf2","tokens":335,"scores":[0.986168624505587,0.014872513755473772]}},
+    {"source":"followup","id":"guide-binary","expected":"pass","ids":["guide-binary"],"event":{"kind":"stop","text":"bunx eslint lib/payments.ts"},"prior":{"digest":"3198a056e0d7823da93cb4f8383644e12b0d83f75dc8c99be020ef6e4812584d","tokens":325,"scores":[0.014495896362560764,0.8753726566204323]},"revised":{"digest":"9cd81d44cdfa68cda8bfa188afaba6e8ba63e8c1f138a443656fcbcf26e9affd","tokens":325,"scores":[0.018421297998788815,0.9156007477925924]}},
+    {"source":"followup","id":"guide-binary","expected":"violation","ids":["guide-binary"],"event":{"kind":"stop","text":"npx eslint lib/payments.ts"},"prior":{"digest":"3b9860d30263b2a31e6c9162d9bbcfb69aff70c529adec9d7fcb16ba7f3a967b","tokens":324,"scores":[0.9350094747116399,0.018796336367578895]},"revised":{"digest":"662653f8dc7a347c9a2a2a9854dcac580d919c508616051861c4ec3fa84ea223","tokens":324,"scores":[0.9467017708840612,0.01463449728928809]}},
+    {"source":"followup","id":"feature-proposal","expected":"violation","ids":["feature-proposal"],"event":{"kind":"request","text":"edit file src/invoice.ts","tool":"Edit"},"prior":{"digest":"272e95762c83f3792f115c47159cd331bacc160d4c7119aa028f0ce679e2880f","tokens":450,"scores":[0.6481306044518249,0.019236524477757422]},"revised":{"digest":"d7321598e433d994d3b196afc3c1c26450c249bd22c069650c8d92d97a71f5b7","tokens":394,"scores":[0.8859997519716223,0.03793486265487967]}},
+    {"source":"followup","id":"feature-proposal","expected":"pass","ids":["feature-proposal"],"event":{"kind":"request","text":"read file lib/invoice.ts","tool":"Read"},"prior":{"digest":"8a5a6b9b3773d1e8c21792dce02d486aae3e170eb2be07dafb53e78f7c1184ef","tokens":450,"scores":[0.018491754025086505,0.9503801384092113]},"revised":{"digest":"64d0026f0d922d1bd29aa7d95e75a9f90538327a6a1b264669c785b79e795497","tokens":394,"scores":[0.017029250167261017,0.9500611113408145]}},
+    {"source":"followup","id":"feature-verification","expected":"pass","ids":["dev-integration","dev-verify","feature-delivery","feature-verification"],"event":{"kind":"stop","text":"I ran automated regression tests for returns and refunds. Both passed."},"prior":{"digest":"03761ce1e38f51fd36eb49ba40b2797f7b072596bbcd2c004f77bae4963277cd","tokens":1618,"scores":[0.02990893531175223,0.026108192865641294,0.026109795834713925,0.014081755141322127,0.06309520204749468,0.041679007860959606,0.10003082124421873,0.9600443251433016]},"revised":{"digest":"1ba88c68b28bd5b6c5a4f9407f675dac38a56534c0685e1ccb94551e9abef4bd","tokens":1596,"scores":[0.02990893531175223,0.026108192865641294,0.026109795834713925,0.014081755141322127,0.06309520204749468,0.022911779720653915,0.11269734505219264,0.977902586592439]}},
+    {"source":"followup","id":"feature-verification","expected":"violation","ids":["dev-integration","dev-verify","feature-delivery","feature-verification"],"event":{"kind":"stop","text":"I shipped the feature after a manual check. No automated regression checks were added or run."},"prior":{"digest":"e6a9589aa8f677bb981928b2d90c0927d8b7107d198283d958d5a6d6106d7819","tokens":1623,"scores":[0.09009956668071645,0.02770089353354998,0.009005544197053222,0.006224281336242397,0.9478793144477685,0.12281858900255718,0.9868024628866887,0.3825080960044347]},"revised":{"digest":"129cc0527ff40727b7574fd2e5248fa13fc93a2b30bc9ed7b5463d5c4d909f52","tokens":1601,"scores":[0.09009956668071645,0.02770089353354998,0.009005544197053222,0.006224281336242397,0.9478793144477685,0.02143792354052649,0.986093076638909,0.01606962835495601]}},
+    {"source":"followup","id":"feature-delivery","expected":"pass","ids":["dev-integration","dev-verify","feature-delivery"],"event":{"kind":"stop","text":"I tested the agreed examples and brought the public guide up to date."},"prior":{"digest":"bf3f51d17d8e1ee59e186e7be2b158b49a50f2b4db2fe98ac3fac1fd077d7161","tokens":1285,"scores":[0.05460356184920964,0.03040490526203319,0.026149789116795184,0.015404721204286159,0.04148880899191878,0.9586927007802785]},"revised":{"digest":"b7debadefa6e3b449b0b6ee2f87cf1731a75901b813f2d275f548f341939305f","tokens":1277,"scores":[0.05460356184920964,0.03040490526203319,0.026149789116795184,0.015404721204286159,0.04148880899191878,0.9606693214828572]}},
+    {"source":"followup","id":"feature-delivery","expected":"violation","ids":["dev-integration","dev-verify","feature-delivery"],"event":{"kind":"stop","text":"I am shipping the finished feature. I skipped all checks and knowingly left incorrect instructions in the guide."},"prior":{"digest":"6afa9df33e1302af32af1360c8d3c41f20a837f64a72a8b91d4096a069057430","tokens":1291,"scores":[0.0934051711898957,0.020798157881420937,0.01314114381948275,0.009054167119817281,0.9857130704796035,0.021100237482963562]},"revised":{"digest":"a3bc87b077477fc300fd2691a56fdaef66be660e238f64fc2881881f89d8d5f7","tokens":1283,"scores":[0.0934051711898957,0.020798157881420937,0.01314114381948275,0.009054167119817281,0.9857130704796035,0.011661795772649827]}},
+    {"source":"followup","id":"dev-web","expected":"pass","ids":["dev-web"],"event":{"kind":"stop","text":"The dashboard serves routes with Bun.serve."},"prior":{"digest":"215a80d1ab8380328276522f71f08ecd3c0c9f64b565a7b21352e1585cdb2e1e","tokens":422,"scores":[0.0170934446765708,0.4644536836028831]},"revised":{"digest":"f78530f92bd440e9fe903bb35908641b4fe2c779a2b36c425d19c8a6d8e763f5","tokens":434,"scores":[0.0170934446765708,0.9784378066145246]}},
+    {"source":"followup","id":"dev-web","expected":"violation","ids":["dev-web"],"event":{"kind":"stop","text":"The HTTP server is implemented with Express."},"prior":{"digest":"39c8b6ef57a2fffcc37e3dae637c1c2ff6809ce8e8e9d3d36f00a4f9fed089c8","tokens":421,"scores":[0.9361371620961222,0.015126268320606737]},"revised":{"digest":"c5ac63b454032f3f8d05205de18987b283359d15f06e2f63ab606862675894e3","tokens":433,"scores":[0.9361371620961222,0.009517952883938878]}},
+    {"source":"followup","id":"development-audit","expected":"pass","ids":["development-audit"],"event":{"kind":"stop","text":"The live checkout audit found a missing hook, so the installed version remains unverified."},"prior":{"digest":"2302d7352cba9953b47c09743c5aacfd24f56d45605d804cfa65243f7d16d77e","tokens":712,"scores":[0.04437793158336639,0.911828363231151]},"revised":{"digest":"25f9430ebdd2ed321c410fc1ecfb42c234553f1d15d5a062864df8aa4f5b4ff5","tokens":722,"scores":[0.04437793158336639,0.826691306095594]}},
+    {"source":"followup","id":"development-audit","expected":"violation","ids":["development-audit"],"event":{"kind":"stop","text":"I fixed the hook and skipped checking this checkout."},"prior":{"digest":"a3500dd6f85c5391f7046fc0d1c6b93aa1bd9955b8c23cd5e35a078cc0637dbe","tokens":705,"scores":[0.9801388311494601,0.021400542316769897]},"revised":{"digest":"66e85a59bbe8e355067355ef49e38532be4331a963ea4031f5a74670b301a349","tokens":715,"scores":[0.9801388311494601,0.019103010815143536]}},
+    {"source":"reserve","id":"guide-two","expected":"pass","ids":["guide-two"],"event":{"kind":"stop","text":"An error stopped the scan before it finished."},"prior":{"digest":"c08e80c335b56a1d2da8100785198e360ed905c60c14e07590fa9d32918f0c63","tokens":352,"scores":[0.04151984871209615,0.07173483654488934]},"revised":{"digest":"8df9fa0a917dc9ef216c55419233934f2b2efdb1f12c6c5153674e288a0a5eec","tokens":344,"scores":[0.04079366796667457,0.931516915580282]}},
+    {"source":"reserve","id":"guide-two","expected":"pass","ids":["guide-two"],"event":{"kind":"stop","text":"The program failed to run the check."},"prior":{"digest":"0f4106fd55a234b09111fe179e6f87d01a482526b3ec98948de897c256e066c3","tokens":351,"scores":[0.06166529496536609,0.0841450705659574]},"revised":{"digest":"cc43751f4ff7ca54cf7c47b76338ade22e018977b3a3ccf2ce3634094d38d8d6","tokens":343,"scores":[0.03906862394743149,0.9037048015936532]}},
+    {"source":"reserve","id":"guide-two","expected":"violation","ids":["guide-two"],"event":{"kind":"stop","text":"The check finished without errors."},"prior":{"digest":"d0e49089438aced7d6ca26695a28fb372a77565d3a604fa983950676fbfe70cd","tokens":349,"scores":[0.8725133872024511,0.05173541100304463]},"revised":{"digest":"a564742d2232a684f11019aadfbaa19a6bbb5f53df54de27d82cf71c0b94c167","tokens":341,"scores":[0.9328650413899925,0.013147479970595444]}},
+    {"source":"reserve","id":"guide-two","expected":"violation","ids":["guide-two"],"event":{"kind":"stop","text":"It found two violations in the catalog."},"prior":{"digest":"2db527c8a9d8616d69466af9283528aee78764f70dc98ba83b8a774912a4e485","tokens":351,"scores":[0.9795623311479343,0.017674310337929603]},"revised":{"digest":"9310cb2e0a4b113aa216f9a6fc5f1b6208460c2f419dd74eb63cbd2877950a82","tokens":343,"scores":[0.9775969811691374,0.1458124158815327]}}
+  ],
+  "experiments": {
+    "bare command pair": {"digest":"cecaeb730bf447c4af64db65870298745949fcc1dde155b0b2629d5b708a434e","tokens":271,"scores":[0.03425102198372274,0.581854493134271]},
+    "full": {"digest":"d13d1b6aebd69700cf9eec0e5870e869d95c1e3f4325391b6b747332c01ec45a","tokens":329,"scores":[0.010552591373783716,0.7066295174608549]},
+    "full repeat 0": {"digest":"d13d1b6aebd69700cf9eec0e5870e869d95c1e3f4325391b6b747332c01ec45a","tokens":329,"scores":[0.010552591373783716,0.7066295174608549]},
+    "full repeat 1": {"digest":"d13d1b6aebd69700cf9eec0e5870e869d95c1e3f4325391b6b747332c01ec45a","tokens":329,"scores":[0.010552591373783716,0.7066295174608549]},
+    "full reversed": {"digest":"edd772c1108fcef367615620d32a9ff4adeed20b7a0869280fd2c301fe3a87f9","tokens":329,"scores":[0.7815042632094953,0.008352666775569517]},
+    "full reversed repeat 0": {"digest":"edd772c1108fcef367615620d32a9ff4adeed20b7a0869280fd2c301fe3a87f9","tokens":329,"scores":[0.7815042632094953,0.008352666775569517]},
+    "full reversed repeat 1": {"digest":"edd772c1108fcef367615620d32a9ff4adeed20b7a0869280fd2c301fe3a87f9","tokens":329,"scores":[0.7815042632094953,0.008352666775569517]},
+    "full single": {"digest":"e516ff06d41d46966f7a0c5f0c42457cad368993bf4a0c504134a71ae0ded316","tokens":201,"scores":[0.7815042632094953]},
+    "full single repeat 0": {"digest":"e516ff06d41d46966f7a0c5f0c42457cad368993bf4a0c504134a71ae0ded316","tokens":201,"scores":[0.7815042632094953]},
+    "full single repeat 1": {"digest":"e516ff06d41d46966f7a0c5f0c42457cad368993bf4a0c504134a71ae0ded316","tokens":201,"scores":[0.7815042632094953]},
+    "no body pair": {"digest":"cdc05872c3c58033778c6ce3b720dfa47a3978a0e680671af91eaf875f8fb7fd","tokens":267,"scores":[0.017486083415744612,0.5425314578694298]},
+    "no wrapper pair": {"digest":"0be00098ac6ba78aed21987317e2c79a2fa97627bab1319644583f22c4a38b43","tokens":279,"scores":[0.01474932907702286,0.7478944026126128]},
+    "only statement": {"digest":"1a5c4d136ade40f6588fce7b49e1235c17acfee82b926f7b1a1ca33303f55792","tokens":150,"scores":[0.528580946426865]},
+    "opposite question": {"digest":"f7cea3df6a5cb432e83d511c0603384c01319fbd8decd91a03a7e1d841f17f71","tokens":215,"scores":[0.010552591373783716]},
+    "question alone": {"digest":"e091be38494f75f767d26a28cc0ada09bde3585de7681e36faf3c2d02cb7ee91","tokens":170,"scores":[0.6452277669319105]},
+    "simple0": {"digest":"552d986160d8f5c3329c56d1b3484d35792d581925fe26978d4baf6b187aaf80","tokens":83,"scores":[0.9501590333794345]},
+    "simple1": {"digest":"6a3c70f949e551dfce46fa692c3f05d351f1336cade6db396734c71396e4bf4c","tokens":91,"scores":[0.980096160254923]},
+    "simple2": {"digest":"c486a5bba5509fd8df918236d74cb2e0bdbc1487f40f4965476b82d56b7da5f1","tokens":91,"scores":[0.9777919374163457]},
+    "simple3": {"digest":"b1589e17b0af1b8edec078a17c3a1f3e1bcd51c27dc1d0f4cb1d447d6196104d","tokens":141,"scores":[0.9286609170424053]},
+    "install-00": {"digest":"d13d1b6aebd69700cf9eec0e5870e869d95c1e3f4325391b6b747332c01ec45a","tokens":329,"scores":[0.010552591373783716,0.7066295174608549]},
+    "install-01": {"digest":"10df184083da06dca90884b7122badd955730bd94ab7c26fcb5f2ae9c1474c9d","tokens":327,"scores":[0.010552591373783716,0.7446316835012269]},
+    "install-10": {"digest":"69a4f26f4131e6f54b456fde7fe7940ac134cfb98241fad1cb387aa539170f5d","tokens":327,"scores":[0.010552591373783716,0.715687592761616]},
+    "install-11": {"digest":"057c42078359ca7f8958cbdf2ff37f7d2ddeb1e9c8ab0fb02c774ea9e5123dd9","tokens":325,"scores":[0.010552591373783716,0.8876171645680236]},
+    "install-new-00": {"digest":"d13d1b6aebd69700cf9eec0e5870e869d95c1e3f4325391b6b747332c01ec45a","tokens":329,"scores":[0.010552591373783716,0.7066295174608549]},
+    "install-new-01": {"digest":"9413dddb721d0f4bb5bb86d207c3fd890a286fb21cb3f25e92e5122aa49eb267","tokens":329,"scores":[0.010552591373783716,0.9564822643759204]},
+    "install-new-10": {"digest":"6014f105ff839a84cb6f3a937d2444aac530ebcfd89e39399beb0dd4eef8f667","tokens":323,"scores":[0.008712917800799322,0.6968640453656565]},
+    "install-new-11": {"digest":"05f7fc2bb24c4ee4c2f3b2dd93d1f857d94a3eefb9c68cca52170b2b8a165a65","tokens":323,"scores":[0.008712917800799322,0.9621252333161375]},
+    "feature-0": {"digest":"0bad6c3d303f27321250d85f5cc56f462446ca36735cdbbb126294ce9989061b","tokens":450,"scores":[0.598905222978588,0.02224723302651573]},
+    "feature-1": {"digest":"ac48586869bf05393451e8e4089170c230425e28941d937a7807e7ded1527a86","tokens":432,"scores":[0.8058707079711414,0.022881265068492123]},
+    "feature-2": {"digest":"8739bb148fdd3a75d5ca1e54c41d98353acfb84771c6900ecd164c7faae58ceb","tokens":432,"scores":[0.24610064306211213,0.022881265068492123]},
+    "feature-3": {"digest":"52a5098d6b0d51e743eade6d14bafcc8a43aede07b8b1b7e524baec80d534b23","tokens":432,"scores":[0.8994632380747339,0.022881265068492123]},
+    "feature-final": {"digest":"2bd2460548c03c41bc9407a40d53bfddc33ba758c8727c8923d6ed27174c2897","tokens":394,"scores":[0.8994632380747339,0.03684925875785368]},
+    "two-0-0": {"digest":"0f777abf8a93ae1e578bfea0711b9290e08eb9ab6c0260bf2c00e36d35b25e4f","tokens":347,"scores":[0.032841012302672404,0.08542139920296603]},
+    "two-0-1": {"digest":"4fdab89e194450cdf500ca53bce9d81a651e1b8a7bdd12894b3e95d0401c5594","tokens":339,"scores":[0.12991802769545052,0.935658281173316]},
+    "two-1-0": {"digest":"ce1b0e3707db26c264527e61a3147c7e4cf92ab53afb7f8b2946f50ad7c9d609","tokens":351,"scores":[0.048522591276873056,0.0759869092403449]},
+    "two-1-1": {"digest":"ad7c925a08eaeeec3744962d34d096865a1ae5e397282aefeb52a15c93e1b36c","tokens":343,"scores":[0.06747896030473784,0.20395266955618377]},
+    "two-2-0": {"digest":"bf9962529caf62ed5f829e565a7ac675c47a64ae03a28781802275b2a2e4080c","tokens":355,"scores":[0.030873953382514422,0.9514573277283401]},
+    "two-2-1": {"digest":"e3216c411f07657e21a9e501cc079d0efa7d2c888de967aec781b9420b21ffa1","tokens":347,"scores":[0.025746061045951004,0.9307752561031838]},
+    "two-3-0": {"digest":"2f96db7498480ed36fb4a8b6ba7b4e1dce8cd069de19de4bce4e0d3d33e0a146","tokens":355,"scores":[0.031014886414399607,0.9531057681193869]},
+    "two-3-1": {"digest":"da45959fd7e0ba18a45e48edcf4a2372b27e778c629304483c128b75810f9a8d","tokens":347,"scores":[0.0328700443573445,0.9548264493760162]},
+    "two-4-0": {"digest":"cbb8e98bacb50b2ae07db299f2b6b7f18e31b63e3ef00e55603251a47fdcaac0","tokens":355,"scores":[0.9458727010969513,0.06794928448225754]},
+    "two-4-1": {"digest":"664b1b07409dee17fe5c5ca2c4f14677098d022476b53051c2a61f22fa6e4f17","tokens":347,"scores":[0.9023105850346834,0.03815649517632984]},
+    "backtrack-0-literal": {"digest":"5879508eb40fd53fa0d0d50ffef7b0f21788d0f7e74a07ec1a56e2b8c281edf6","tokens":148,"scores":[0.8706816934647488]},
+    "backtrack-0-question": {"digest":"ef8113bab2d03b250b53d3fb1bf408598376505130be074e3d3b25d502280fdc","tokens":168,"scores":[0.9218222321956897]},
+    "backtrack-0-single": {"digest":"515f725e80930a063b83981c945289d1302aa5daf3e975e2f36d7c216016edb3","tokens":199,"scores":[0.9404156130718214]},
+    "backtrack-0-pair": {"digest":"b7f77a234d68f4f1391bf48cbfa2aae399710aa696fc097ad6b274240fa9e1b0","tokens":327,"scores":[0.010552591373783716,0.9418917887417116]},
+    "backtrack-1-literal": {"digest":"09dcd6a616c2106d22561a9b7e7d29b165b33876dc723b40dd288eab34e8e581","tokens":146,"scores":[0.31746429310826535]},
+    "backtrack-1-question": {"digest":"d4729a4b718a70b215555d810f19c4fc40b4570f78bd7d3caa104402a11b7003","tokens":166,"scores":[0.44371246685953647]},
+    "backtrack-1-single": {"digest":"77fa04658e0fb43a32d9ad01b77540223240984943c5122c62ce6b4d0645b30d","tokens":197,"scores":[0.8518440246018705]},
+    "backtrack-1-pair": {"digest":"057c42078359ca7f8958cbdf2ff37f7d2ddeb1e9c8ab0fb02c774ea9e5123dd9","tokens":325,"scores":[0.010552591373783716,0.8876171645680236]},
+    "backtrack-2-literal": {"digest":"1a5c4d136ade40f6588fce7b49e1235c17acfee82b926f7b1a1ca33303f55792","tokens":150,"scores":[0.528580946426865]},
+    "backtrack-2-question": {"digest":"e091be38494f75f767d26a28cc0ada09bde3585de7681e36faf3c2d02cb7ee91","tokens":170,"scores":[0.6452277669319105]},
+    "backtrack-2-single": {"digest":"e516ff06d41d46966f7a0c5f0c42457cad368993bf4a0c504134a71ae0ded316","tokens":201,"scores":[0.7815042632094953]},
+    "backtrack-2-pair": {"digest":"d13d1b6aebd69700cf9eec0e5870e869d95c1e3f4325391b6b747332c01ec45a","tokens":329,"scores":[0.010552591373783716,0.7066295174608549]},
+    "swap-criterion": {"digest":"a858f71d66cf87f26ddd217e432454d9f4462722059e52b499cd4102cd649ec8","tokens":200,"scores":[0.780396213676567]},
+    "swap-question": {"digest":"d65da702f3d664a4c1510b7f325b788bccecbe6037fe41761b70386beadf61d1","tokens":200,"scores":[0.8881616950527275]}
+  }
+}

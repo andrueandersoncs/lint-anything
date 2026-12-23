@@ -7,6 +7,8 @@ import { withTrace } from "../../../src/trace-scope.ts"
 import { withCompatibility } from "../../../session/compatibility.ts"
 import { reviewEvidence, withModel, type Ask } from "../../../session/model.ts"
 import { Mismatch, reviewDraft, quietReport, type Suites } from "../../../session/replay.ts"
+import { decodeSuite } from "../../../session/learning-store.ts"
+import { savedSuites } from "../../../session/pattern-audit.ts"
 import { hash, loadRules } from "../../../session/rules.ts"
 import { model } from "../incremental-plan.ts"
 import { recordedContext } from "../recorded-context.ts"
@@ -16,13 +18,15 @@ const rules = (await loadRules()).filter(r => files.includes(".lint-anything/ses
 // Live control for a rejected proposal. No new instruction, guidance or
 // examples. Check the packaged graph twice with the same provider answers.
 if (Bun.argv.includes("--live") || Bun.argv[2] === "--recorded") {
-  const cases: Suites = new Map()
+  let cases: Suites = new Map()
   const name = ["holdout", "confirm", "blind", "transfer"].find(panel=>Bun.argv.includes("--"+panel))
   if (name) {
     const panel = await Bun.file(import.meta.dir+"/verdict-"+name+".json").json()
-    for (const id of Object.keys(panel)) cases.set(id,panel[id])
-  } else for (const rule of rules) if (rule.criteria)
-    cases.set(rule.id,await Bun.file(".lint-anything/examples/session/"+rule.id+".json").json())
+    for (const id of Object.keys(panel)) cases.set(id,decodeSuite(panel[id]))
+  } else {
+    cases = await savedSuites(rules)
+    for (const rule of rules) if (rule.criteria) assert(cases.get(rule.id)?.length, "Missing suite for "+rule.id)
+  }
   const report = quietReport()
   if (Bun.argv[2] === "--recorded") {
     // Every score is keyed by the exact model, endpoint, evidence and

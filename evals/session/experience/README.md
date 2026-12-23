@@ -2,7 +2,11 @@
 
 ## Current implementation
 
-**[Functional pattern matching and graph review](patterns.md)** · The current packaged graph passed 316 event labels and 26 peer labels on Gemini Decision 2. Review checks affected paths and contrasts before activation. The comparison includes the remaining missed and extra guidance.
+**[Repairing the graph and checking what an agent received](graph-maintenance.md)** · The revised package passed 333 event labels and 59 peer labels. The delivery panel reached all 65 required instructions with no extras. The report separates live Codex CLI receipts, a missed transfer on a rephrased task, 19 development nodes with structural concerns and ten unresolved negative checks.
+
+**[Why did `bun install` get an inconclusive verdict?](verdict-isolation.md)** Reproduce the exact Gemini Decision 2 requests for 100 labeled cases. The study varies the evidence, criteria, question order and surrounding checks independently.
+
+**[Functional pattern matching and graph review at `c808df4`](patterns.md)** · The earlier package passed 316 event labels and 26 peer labels on Gemini Decision 2. Review checked affected paths and contrasts before activation. The comparison includes the original missed and extra guidance.
 
 **[Verdict investigation and transfer at `2a0ae51`](verdicts.md)** · The packaged graph passed 289/289 labels on the configured live decision model. Two instructions compare the checked event with their own bound event. Existing match requests stayed identical. Across four extra panels, 186/191 labels passed. In [one live Codex CLI pair](verdicts.md#autonomous-promotion-and-transfer), an agent received automatically promoted guidance and saved on the first exporter call. The stock agent previewed first. Both used four shell commands. Other trials show why reliable promotion and transfer remain open.
 

@@ -1,6 +1,6 @@
 ---
-match: "The user asks what the number of checks in the CLI summary counts. Exclude counting violations."
 parents: ["condition-11b4bb61255a9f66"]
+match: The user asks about the meaning of the checks count in the summary.
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

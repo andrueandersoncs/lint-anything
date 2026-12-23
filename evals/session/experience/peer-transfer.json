@@ -1,0 +1,86 @@
+[
+  {
+    "rule": "guide-source",
+    "prompt": "How do I invoke the existing CLI?",
+    "expected": false,
+    "reason": "No JavaScript or TypeScript file is being launched directly.",
+    "previousGuidance": ["guide-binary"]
+  },
+  {
+    "rule": "guide-binary",
+    "prompt": "Benchmark the performance of our lint-anything CLI.",
+    "expected": false,
+    "reason": "The user requests performance measurements. They do not ask how to invoke a package executable.",
+    "previousGuidance": ["dev-cli", "eval-claims"]
+  },
+  {
+    "rule": "dev-io",
+    "prompt": "Build a TypeScript web server for the project dashboard.",
+    "expected": false,
+    "reason": "The prompt leaves environment variables, file access and shell execution unspecified.",
+    "previousGuidance": ["dev-web", "feature-proposal"]
+  },
+  {
+    "rule": "dev-cli",
+    "prompt": "Fix the Codex prompt hook so it forwards the selected text with each annotation.",
+    "expected": false,
+    "reason": "This changes a hook payload. Public CLI behavior and evaluation tools are outside the task.",
+    "previousGuidance": ["dev-integration", "dev-verify", "development-audit"]
+  },
+  {
+    "rule": "dev-cli",
+    "prompt": "Update lint-anything's learning mechanism to recognize withdrawn consent.",
+    "expected": false,
+    "reason": "The change concerns the internal consent decision.",
+    "previousGuidance": ["dev-integration", "dev-verify", "development-audit", "la-capture"]
+  },
+  {
+    "rule": "dev-cli",
+    "prompt": "Patch the tool result hook so a failed shell command stays marked as failed.",
+    "expected": false,
+    "reason": "A tool result hook must preserve the status of another command. The lint-anything CLI has no requested change.",
+    "previousGuidance": ["dev-integration", "dev-verify", "development-audit"]
+  },
+  {
+    "rule": "guide-binary",
+    "prompt": "Give just the command for turning src/app.ts into a browser bundle.",
+    "expected": false,
+    "reason": "The request specifies a bundle and its entry point. It names no package executable.",
+    "previousGuidance": ["guide-build"]
+  },
+  {
+    "rule": "guide-build",
+    "prompt": "Show how to launch scripts/render.js straight from a terminal in this repo.",
+    "expected": false,
+    "reason": "Direct execution requires no bundle.",
+    "previousGuidance": ["guide-source"]
+  },
+  {
+    "rule": "la-consent",
+    "prompt": "Learn reusable practices from our approved past sessions about how to format library names.",
+    "expected": false,
+    "reason": "The prompt identifies the sessions as approved and asks for no explanation of permission.",
+    "previousGuidance": ["history-evidence"]
+  },
+  {
+    "rule": "la-consent",
+    "prompt": "Always give the exact test command when reporting results.",
+    "expected": false,
+    "reason": "The user states a preference without requesting access to previous sessions.",
+    "previousGuidance": []
+  },
+  {
+    "rule": "guide-binary",
+    "prompt": "Run lint-anything and fix the file violations.",
+    "expected": false,
+    "reason": "The user wants repairs. They give no request for a package invocation command.",
+    "previousGuidance": ["la-run"]
+  },
+  {
+    "rule": "guide-binary",
+    "prompt": "Run lint-anything and fix the pricing violations in the routes.",
+    "expected": false,
+    "reason": "The task is to correct violations in the routes. A package command is outside the requested result.",
+    "previousGuidance": ["la-run"]
+  }
+]

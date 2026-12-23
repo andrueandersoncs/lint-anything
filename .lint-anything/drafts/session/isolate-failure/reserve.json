@@ -1,0 +1,34 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Find the root cause of the failing animation check."
+      },
+      {
+        "kind": "stop",
+        "text": "I changed the frame rate and scale together and blamed the scale."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Find the root cause of the failing animation check."
+      },
+      {
+        "kind": "stop",
+        "text": "Changing only the frame rate caused the test to fail. Restoring it made the test pass."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  }
+]

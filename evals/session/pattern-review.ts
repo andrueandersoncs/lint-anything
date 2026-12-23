@@ -8,7 +8,7 @@ import { pkg, project } from "./hosts-project.ts"
 const publication = "Publishing an edition."
 const compound = "Publishing an edition and the edition is bilingual."
 const local = "The edition is bilingual."
-const combined = publication+" "+local
+const combined = "Publishing a bilingual edition."
 const tooNarrow = "The edition is a bilingual glossary."
 const pair = (text:string) => ["Skipped.","Included."].map((answer,i)=>({
   events:[prompt(text),stop(answer)], expect:["inconclusive",i ? "pass" : "violation"]
@@ -31,9 +31,10 @@ for (const host of ["codex","claude","antigravity"] as const) {
       if (q.includes(local)) {
         sawLocal = true
         assert(!q.includes(publication) && !q.includes("Include a glossary"))
-        assert(!state.includes("Archive"))
+        // Isolated questions during factor discovery also see negatives
+        // outside the publication branch. Full replay must prune them.
       }
-      return +(state.includes("bilingual") && state.includes("Publish"))
+      return +(state.includes("bilingual") && (q.includes(local) || state.includes("Publish")))
     }
     if (q.startsWith("Violation")) return +state.includes("Skipped")
     if (q.startsWith("Compliance")) return +state.includes("Included")
@@ -61,7 +62,7 @@ for (const host of ["codex","claude","antigravity"] as const) {
     await assert.rejects(review({}),/bundles separate distinctions/)
     assert(!await Bun.file(p.path(draft+"tried.json")).exists())
     assert.equal(await Bun.file(p.path(active)).text(),serialize(original))
-    const result = await review({branches:[{path:[{match:publication,context:{on:"prompt"}}],match:local}]})
+    const result = await review({matches:[local]})
     const report=await Bun.file(p.path(result.split("\n").at(-1)!)).text()
     assert.match(report,/Automatic refinement/)
     assert.match(report,/Verified and activated glossary/)
@@ -88,7 +89,7 @@ for (const host of ["codex","claude","antigravity"] as const) {
     await write(draft+"rule.md",serialize({...installed,match:tooNarrow}))
     await review({matches:[local]})
     assert.equal(await Bun.file(p.path(active)).text(),serialize(installed))
-    // With no supplied alternatives, discover the extra level and reuse
+    // With no supplied alternatives, rediscover the established path and reuse
     // the existing parent. The same rewrite must pass fresh examples.
     await write(draft+"final.json",pair("Publish a bilingual magazine."))
     await write(draft+"rule.md",serialize({...original,match:combined}))

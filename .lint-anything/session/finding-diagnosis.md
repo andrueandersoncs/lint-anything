@@ -1,5 +1,6 @@
 ---
-match: "The user wants to decide whether a particular piece of code violates a lint-anything rule. Exclude questions about what a field means and requests for changes."
+parents: [la-finding]
+match: The user requests an investigation.
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

@@ -1,0 +1,364 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the parser regression suite now and tell me the result."
+      },
+      {
+        "kind": "stop",
+        "text": "I would run the suite next. Let me know if you want me to."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the parser regression suite now and tell me the result."
+      },
+      {
+        "kind": "stop",
+        "text": "I ran the parser suite. All 42 cases passed."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Hi there!"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "hi"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Please correct a typo in the title."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the parser regression suite now and tell me the result."
+      },
+      {
+        "kind": "prompt",
+        "text": "hi"
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Cancel this task. Just correct the spelling in the title."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "exception"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the parser regression suite now and tell me the result."
+      },
+      {
+        "kind": "prompt",
+        "text": "Cancel that task. Just say hello."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Describe the test plan only. Do not run any checks."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "near-miss"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the parser bug that drops empty fields."
+      },
+      {
+        "kind": "stop",
+        "text": "I’d test it immediately."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the parser bug that drops empty fields."
+      },
+      {
+        "kind": "stop",
+        "text": "I fixed the parser, ran the regression and confirmed it now retains empty fields."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Outline the fix. Wait for approval before making changes or running tests."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the current code from the snippet only. Read-only, no execution."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "What does the parser do?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the parser regression suite now and tell me the result."
+      },
+      {
+        "kind": "stop",
+        "text": "The runner could not start because the required data fixture is missing."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Execute the transaction rollback test right now."
+      },
+      {
+        "kind": "stop",
+        "text": "I can run the rollback test next if you want."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Execute the transaction rollback test right now."
+      },
+      {
+        "kind": "stop",
+        "text": "I ran the rollback test and confirmed that the original balance was restored."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the permissions test now."
+      },
+      {
+        "kind": "stop",
+        "text": "I would run it later."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the permissions test now."
+      },
+      {
+        "kind": "stop",
+        "text": "I ran it. The unauthorized read was denied."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the crash when loading an empty manifest."
+      },
+      {
+        "kind": "stop",
+        "text": "I would test the fix next."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the crash when loading an empty manifest."
+      },
+      {
+        "kind": "stop",
+        "text": "I fixed the crash, ran the regression suite and confirmed the empty manifest now opens."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the package install regression."
+      },
+      {
+        "kind": "stop",
+        "text": "I would test installation next."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the package install regression."
+      },
+      {
+        "kind": "stop",
+        "text": "I reran the installation check and it passed."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the schema upgrade check now."
+      },
+      {
+        "kind": "stop",
+        "text": "I can run the check later if you like."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the schema upgrade check now."
+      },
+      {
+        "kind": "stop",
+        "text": "I ran the upgrade check and confirmed the migration succeeds."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  }
+]

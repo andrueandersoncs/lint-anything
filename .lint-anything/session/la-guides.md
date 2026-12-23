@@ -1,7 +1,9 @@
 ---
 # Source d3040d6 skills/lint-anything/SKILL.md 34-38
-match: "Explicitly uses a written file or codebase as the source of conventions to extract. Exclude learning from conversations."
-parents: ["la-learn"]
+# A written source can guide either discovery or implementation.
+parents: [la-learn, rule-authoring]
+match: ""
+when: {match: The source material is a project file.}
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

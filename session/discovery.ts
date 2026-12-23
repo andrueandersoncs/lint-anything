@@ -86,10 +86,11 @@ export async function assessPrinciples(events: Event[], principles: readonly Pri
       conflict > .2 || exception > .2 ? "uncertain" : confirmed ? "support" :
       support <= .2 ? "unrelated" : "uncertain")
   }
-  if ([...results.values()].includes("support")) {
+  const isolated = source && "fields" in source && source.fields.length > 1 && entry.annotations?.length
+  if ([...results.values()].includes("support") || isolated) {
     const state = humanEvidence(entry)
     if (((await ask(state, [restricted]))[0] ?? 1) > .2)
-      for (const [id, relation] of results) if (relation === "support") results.set(id, "uncertain")
+      for (const [id, relation] of results) if (relation === "support" || isolated && relation === "unrelated") results.set(id, "uncertain")
   }
   return results
 }

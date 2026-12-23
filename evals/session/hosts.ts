@@ -124,6 +124,15 @@ async function installation(host: Host, revision?: string) {
       await Bun.write(session, withBody(current, previous))
       await p.install()
       assert.equal(await Bun.file(session).text(), current)
+      // Restoring either side of a changed route must preserve the old
+      // prompt graph, even after the new routers have already been seeded.
+      for (const id of ["history-learning", "la-consent"]) {
+        const path = p.path(".lint-anything/session/"+id+".md")
+        const existing = await Bun.file(path).text()
+        await unlink(path)
+        await p.install()
+        assert.equal(await Bun.file(path).text(), existing)
+      }
     }
     const edited=Bun.file(p.path(custom))
     const local=(await edited.text())+"\nLocal revision.\n"
@@ -144,7 +153,8 @@ async function installation(host: Host, revision?: string) {
     await p.install()
     if (await lstat(link).catch(()=>false) || !await Bun.file(missing).exists() || !Bun.deepEquals(await config.json(), JSON.parse(first))) throw Error("interrupted setup")
     const restored = parseRule("la-session", await Bun.file(session).text())
-    validate(graph.map(rule => rule.id === restored.id ? restored : rule))
+    const dashboard = parseRule("la-dashboard", await Bun.file(missing).text())
+    validate(graph.map(rule => rule.id === restored.id ? restored : rule.id === dashboard.id ? dashboard : rule))
     const settings = await config.json()
     const events = settings[ag ? "lint-anything" : "hooks"]
     const commands = new Map<string, string>()
@@ -235,5 +245,5 @@ async function guidanceLimit(host: Host) {
 for (const [host, prior] of [["codex","1abc311"],["claude","613e3e2"],["antigravity","c340dbb"]] as const) {
   await guidanceLimit(host)
   await installation(host)
-  for (const revision of [prior, "acf00a5", "00e6547", "e1b0a3e", "8f47008"]) await installation(host, revision)
+  for (const revision of [prior, "acf00a5", "00e6547", "e1b0a3e", "8f47008", "c808df4"]) await installation(host, revision)
 }

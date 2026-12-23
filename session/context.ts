@@ -134,7 +134,7 @@ export class Frame {
       }
       return !!fact || this.obligations.has(p) || matched.get(p) === true
     })
-    if (parents.length && !via.length) return skip("No established parent",parents.some(p => matched.get(p) === undefined))
+    if (parents.length && !via.length) return { ...skip("No established parent",parents.some(p => matched.get(p) === undefined)), parentBlocked:true }
     if (this.waiting.has(id) && rule.match === "_") return skip("Ambiguous reply",true)
     // Only a live witness can be closed. In a DAG the named ancestor
     // may belong to a different path than the one supporting this match.

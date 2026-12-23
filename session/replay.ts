@@ -7,7 +7,7 @@ import { changedCases, checkPatterns, missingContrasts, PatternError, type Expec
 import type { Ask } from "./model.ts"
 import { hash, serialize, validate } from "./rules.ts"
 import { advance, restoreIntervention, type State } from "./state.ts"
-import type { Decision, Guard, Rule } from "./types.ts"
+import type { Decision, Guard, Rule, Verdict } from "./types.ts"
 
 export type Suites = Map<string, readonly Trace[]>
 type Ledger = Map<string, { decisions: Map<string, Decision>; active: State["active"]; context?: State["context"]; sent: Set<string> }>
@@ -38,6 +38,7 @@ export function* prefixes(trace: Trace) {
 export function expectations(suites: Suites, rules?: Rule[]) {
   const available = rules && new Set(rules.filter(r=>r.criteria).map(r=>r.id))
   const result: Expectations = new Map()
+  const verdicts = new Map<string,Verdict>()
   for (const [id,traces] of suites) for (const t of traces) for (const {key,events,expected} of prefixes(t)) {
     const labels = result.get(key) ?? new Map<string,boolean>()
     function add(name: string, value: boolean) {
@@ -45,6 +46,10 @@ export function expectations(suites: Suites, rules?: Rule[]) {
         throw Error("Conflicting applicability labels for "+name+" at "+hash(key))
       labels.set(name,value)
     }
+    const pair = JSON.stringify([key,id])
+    if (verdicts.has(pair) && verdicts.get(pair) !== expected)
+      throw Error("Conflicting verdict labels for "+id+" at "+hash(key))
+    verdicts.set(pair,expected)
     add(id,expected !== "inapplicable")
     if (events.length === t.events.length) for (const [name,value] of Object.entries(t.peers ?? {})) {
       if (name===id) throw Error("Use expect for the instruction under review")
@@ -187,11 +192,49 @@ export class Mismatch extends Error {
 
 export class NoCandidate extends Error {}
 
+// Only a failing, independently labeled (prefix, instruction) authorizes
+// a correction. Unlabeled decisions of the very same rule stay frozen.
+export type Defect = {
+  id: string; suite: string; example: number; step: number
+  expected: Verdict | boolean; observed: Verdict | boolean | "unknown"
+}
+type Defects = Map<string,Map<string,Defect>>
+
+export function defects(suites: Suites, baseline: Ledger) {
+  const result: Defects = new Map()
+  const labels = expectations(suites)
+  for (const [suite,cases] of suites) for (const [index,trace] of cases.entries()) {
+    for (const {key,expected,events} of prefixes(trace)) {
+      const row = baseline.get(key)!
+      const differences = result.get(key) ?? new Map<string,Defect>()
+      const actual = row.decisions.get(suite)
+      const observed = actual?.applicable === undefined ? "unknown" : actual.verdict
+      const position = {suite, example:index+1, step:events.length}
+      if (observed !== expected) differences.set(suite,{...position,id:suite,expected,observed})
+      if (events.length === trace.events.length) for (const id of Object.keys(trace.peers ?? {})) {
+        const applies = labels.get(key)!.get(id)!
+        const prior = row.decisions.get(id)?.applicable
+        if (!differences.has(id) && applies !== prior)
+          differences.set(id,{...position,id,expected:applies,observed:prior ?? "unknown"})
+      }
+      if (differences.size) result.set(key,differences)
+    }
+  }
+  return result
+}
+
+function corrected(defect: Defect | undefined, next?: Decision) {
+  if (!defect || next?.applicable === undefined) return false
+  if (typeof defect.expected === "boolean")
+    return next.applicable === defect.expected && next.verdict === (defect.expected ? "inconclusive" : "inapplicable")
+  return next.applicable === (defect.expected !== "inapplicable") && next.verdict === defect.expected
+}
+
 // A graph edit may change a peer question or the compatibility check even
 // when the edited rule's own examples still pass. Compare every old decision
 // at every prefix, including on traces labeled only for another rule.
 export async function replay(rules: Rule[], suites: Suites, ask: Ask, report: string[], label: string,
-  compare?: { before: Ledger; revising?: string; aliases?: Map<string, string> }, avoided?: Reuse["avoided"],
+  compare?: { before: Ledger; revising?: string; aliases?: Map<string, string>; repairs?: Defects; targets?: Set<string> }, avoided?: Reuse["avoided"],
   onPrefix?: (key:string, sent:Set<string>, id:string, trace:Trace, step:number)=>void) {
   const reuse:Reuse = {partial:0, snapshots:new Map(), avoided}
   const ledger: Ledger = new Map()
@@ -210,6 +253,7 @@ export async function replay(rules: Rule[], suites: Suites, ask: Ask, report: st
           if (first) for (const [peer, prior] of old.decisions) {
             if (peer === compare.revising) continue
             const next = decisions.get(compare.aliases?.get(peer) ?? peer)
+            if (next && next.resolves === prior.resolves && corrected(compare.repairs?.get(key)?.get(peer),next)) continue
             if (!next || next.applicable !== prior.applicable || next.verdict !== prior.verdict ||
                 next.resolves !== prior.resolves) {
               counts.peers++
@@ -217,9 +261,21 @@ export async function replay(rules: Rule[], suites: Suites, ask: Ask, report: st
               note(report, [label, peer, hash(key), "Preserve " + outcome(prior), outcome(next)].join(" | "))
             }
           }
+          // A required prompt omitted on both sides is invisible to the
+          // disclosure delta. An applicable repair must actually reach
+          // the agent, even when other instructions fill the hook.
+          if (first && compare.targets && prefix.events.at(-1)?.kind === "prompt")
+            for (const peer of compare.targets) if (decisions.get(peer)?.applicable &&
+                !sent.has(peer) && !active.some(op=>op.id===peer && op.disclosed)) {
+              counts.timing++
+              note(report,[label,peer,hash(key),"No guidance on the applicable prompt"].join(" | "))
+            }
           const expected = new Set([...old.sent].map(peer => compare.aliases?.get(peer) ?? peer))
           for (const peer of new Set([...expected, ...sent])) {
             if (peer === compare.revising || expected.has(peer) === sent.has(peer)) continue
+            const prior = old.decisions.get(peer), next = decisions.get(peer)
+            if (prior?.applicable !== next?.applicable && next?.applicable === sent.has(peer) &&
+                corrected(compare.repairs?.get(key)?.get(peer),next)) continue
             // Consolidation may remove a second copy of an already
             // disclosed instruction. A revision may free space for peers.
             const disclosed = active.some(op => op.id === peer && op.disclosed)
@@ -269,27 +325,50 @@ export async function replay(rules: Rule[], suites: Suites, ask: Ask, report: st
 export async function reviewDraft(before: Rule[], after: Rule[], suites: Suites, id: string | undefined, ask: Ask,
   report: string[], label: string, onPrefix?: Parameters<typeof replay>[7]) {
   const peers = before.some(r => r.criteria && r.id !== id)
+  const baseline = peers && await baselineFor(before,suites,ask)
+  return replay(after, suites, ask, report, label, baseline ? { before: baseline, revising: id } : undefined, undefined, onPrefix)
+}
+
+export async function baselineFor(before: Rule[], suites: Suites, ask: Ask) {
   const baseline: Ledger = new Map()
-  if (peers) {
-    // Histories with a common prefix share state. Keep them together and
-    // traverse independent prompts concurrently. Replay the draft in its
-    // original order, including every peer and the cold/warm checks.
-    const groups = new Map<string,Trace[]>()
-    for (const cases of suites.values()) for (const trace of cases) {
-      const key = JSON.stringify(trace.events[0])
-      if (!groups.has(key)) groups.set(key, [])
-      groups.get(key)!.push(trace)
-    }
-    const queue = groups.values()
-    async function worker() {
-      for (let entry = queue.next(); !entry.done; entry = queue.next()) {
-        for (const trace of entry.value) for (const prefix of prefixes(trace))
-          await observe(baseline, before, ask, prefix)
-      }
-    }
-    await Promise.all(Array.from({length:Math.min(4, groups.size)}, worker))
+  // Histories with a common prefix share state. Keep them together and
+  // traverse independent prompts concurrently. Replay the draft in its
+  // original order, including every peer and the cold/warm checks.
+  const groups = new Map<string,Trace[]>()
+  for (const cases of suites.values()) for (const trace of cases) {
+    const key = JSON.stringify(trace.events[0])
+    if (!groups.has(key)) groups.set(key, [])
+    groups.get(key)!.push(trace)
   }
-  return replay(after, suites, ask, report, label, peers ? { before: baseline, revising: id } : undefined, undefined, onPrefix)
+  const queue = groups.values()
+  async function worker() {
+    for (let entry = queue.next(); !entry.done; entry = queue.next()) {
+      for (const trace of entry.value) for (const prefix of prefixes(trace))
+        await observe(baseline, before, ask, prefix)
+    }
+  }
+  await Promise.all(Array.from({length:Math.min(4, groups.size)}, worker))
+  return baseline
+}
+
+// Unlike ordinary refactoring, a repair starts from an imperfect graph.
+// Freeze every decision before selecting any candidate, including ungraded
+// peers. Every error is still a hard failure on the proposed graph.
+export async function repairControl(before: Rule[], suites: Suites, ask: Ask, report: string[]) {
+  expectations(suites,before)
+  const ledger = await baselineFor(before,suites,ask)
+  const failures = defects(suites,ledger)
+  for (const [key,rows] of failures) for (const defect of rows.values())
+    note(report,["Before",defect.id,hash(key),defect.expected,defect.observed,
+      defect.suite+" example "+defect.example+" step "+defect.step].join(" | "))
+  return {before:ledger, failures}
+}
+
+export function repairComparison(control: Awaited<ReturnType<typeof repairControl>>, affected: Rule[]) {
+  const ids = new Set(affected.map(r=>r.id))
+  for (const rows of control.failures.values()) for (const id of rows.keys())
+    if (!ids.has(id)) throw new PatternError("Include failing instruction in coordinated repair: "+id)
+  return {before:control.before, repairs:control.failures, targets:ids}
 }
 
 // A correct verdict alone can reward a rule that first speaks after the
@@ -331,6 +410,13 @@ function stableReplyScope(cases: readonly Trace[]) {
     }
   }
   return passed && violated
+}
+
+// Search complete combinations lazily. Only graph replay can choose a
+// winner because each question can influence the scores of its neighbors.
+export function* combinations<T>(axes: readonly (readonly T[])[], index=0): Generator<T[]> {
+  if (index === axes.length) { yield []; return }
+  for (const value of axes[index]!) for (const rest of combinations(axes,index+1)) yield [value,...rest]
 }
 
 // Optimize each axis with the other fixed. Include the original first so
@@ -428,7 +514,8 @@ export async function optimize(before: Rule[], graph: Rule[], draft: Rule, suite
     [!match.length && "applicability", !verdict.length && "verdicts"].filter(Boolean).join(" and "))
   // Isolated winners may change the provider's peer batches. Try only
   // eligible combinations and require an exact end-to-end replay.
-  for (const m of match) for (const v of verdict) {
+  for (const choice of combinations([match,verdict])) {
+    const m = choice[0]!, v = choice[1]!
     const selected = { ...m.candidate, enforce: v.candidate.enforce, criteria: v.candidate.criteria }
     const rules = graph.map(rule => rule.id === draft.id ? selected : rule)
     try {

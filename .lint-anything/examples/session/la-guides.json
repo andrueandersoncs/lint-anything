@@ -76,5 +76,51 @@
       "inapplicable"
     ],
     "boundary": "near-miss"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Learn this codebase from AGENTS.md and show only a shortlist of lint-anything rules."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "la-files": false,
+      "la-session": false,
+      "rule-false-positive": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Turn the rule in docs/schema.md about requiring a timezone on every exported timestamp into a lint-anything check on our JSON files. Tune the selector and wording on representative cases, then explicitly replay the draft against both our existing examples and a new edge-case suite. Only activate after an independent final check."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "la-files": true,
+      "la-replay": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Implement two lint-anything checks from the release section of CONTRIBUTING.md. Add a file policy for a changelog entry in each package manifest, and a separate session rule that catches an agent claiming release readiness before the release notes are reviewed. Verify both with new examples before enabling either."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "la-files": true,
+      "la-session": true
+    }
   }
 ]

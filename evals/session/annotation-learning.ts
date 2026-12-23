@@ -2,6 +2,7 @@
 // the provenance that reaches each real packaged hook and learning helper.
 import { guidance, pkg, project } from "./hosts-project.ts"
 import type { Ask } from "../../session/model.ts"
+import { batchKey } from "../../session/batch.ts"
 import type { TraceEvent } from "../../timeline/trace-types.ts"
 
 const selected = "Always get an independent assessment before issuing an evaluation report.\n" +
@@ -286,6 +287,7 @@ ${signalGuidance}
     "unclear-limit","wider-limit","local-limit"]
   const scenarios = new Set([...recoveries,"repeat","known","dispute","file","feature","product-check","unknown-actor",
     "third-party","negative-method",...Object.keys(byField),...failures])
+  const previous = new Map<string,typeof calls[number]>()
   for (const name of scenarios) {
     const invite = recoveries.includes(name)
     const suppress = failures.includes(name)
@@ -382,7 +384,23 @@ ${signalGuidance}
       offers.length===1 && offers[0]!.session===(invite || dispute) && offers[0]!.artifact===artifact &&
       Bun.deepEquals(offers[0]!.signals,signals) && /Source token [a-f0-9]{32}/.test(output)===artifact,
       "Unexpected learning signals for "+name)
-    const followUp = (prefix:string) => calls.slice(start).find(c=>c.questions.some(q=>q.startsWith(prefix)))
+    // A repeat can reuse an earlier answer only for the very same provider
+    // input. Check the actual earlier evidence for every reused batch.
+    if (name==="weak") for (const step of event.steps) {
+      if (step.kind!=="model") continue
+      const questions = step.questions as Parameters<Ask>[1]
+      const state = step.state as string
+      previous.set(batchKey(event.model!,state,questions),{state, questions:questions.map(q=>q.instructions)})
+    }
+    const reused = event.steps.filter(s=>s.kind==="reuse" && s.family==="learning").map(step=>{
+      const prior = previous.get(step.batch as string)
+      check(name==="repeat" && prior && prior.questions.length===step.count,"Unverified learning reuse for "+name)
+      return prior
+    })
+    const current = calls.slice(start)
+    if (name==="repeat") check(reused.length>0 && !current.some(c=>c.questions.some(q=>q.startsWith("Does the human forbid learning or saving"))),
+      "Repeated permission evidence was sent again")
+    const followUp = (prefix:string) => [...current,...reused].find(c=>c.questions.some(q=>q.startsWith(prefix)))
     const limit = followUp("Does the human forbid learning or saving")
     check(broken ? !limit : limit && !limit.state.includes(pair.text) &&
       Bun.deepEquals(JSON.parse(limit.state.split("\n")[1]!).humanFields,[pair.annotation,body]),

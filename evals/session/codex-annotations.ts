@@ -53,7 +53,7 @@ const answers = (...values:unknown[]) => [
 ].join("\n")
 const check = (ok: unknown, detail: string) => { if (!ok) throw Error(detail) }
 
-async function send(turn_id: string, prompt: string, expected?: string, expectGuidance = false) {
+async function send(turn_id: string, prompt: string, expected?: string, expectGuidance = false, reused: string[] = []) {
   const start = bodies.length
   const input = {hook_event_name:"UserPromptSubmit",session_id:session,turn_id,prompt,
     transcript_path:turn_id === "ordinary" ? undefined : transcript}
@@ -75,9 +75,9 @@ async function send(turn_id: string, prompt: string, expected?: string, expectGu
     const mixed = ["active","next","answers"].includes(turn_id)
     const pairs = calls.filter(s=>s.startsWith("Evaluate this one exchange")).map(s=>JSON.parse(s.split("\n")[1]!))
     const comments = mixed && prompt.includes("<response-annotations>") ? expected.split("\n").slice(0,-1) : []
-    check(Bun.deepEquals(pairs.map(p=>p.humanReply).sort(),comments.sort()) &&
+    check(Bun.deepEquals([...pairs.map(p=>p.humanReply),...reused].sort(),comments.sort()) &&
       pairs.every(p=>p.assistantProposal==="I can prepare the proposed change."),"Mixed endorsement contexts "+turn_id)
-    check(calls.length===(mixed ? 5 : 3)+comments.length && match && feedback && artifact,"Missing decision " + turn_id)
+    check(calls.length===(mixed ? 5 : 3)+comments.length-reused.length && match && feedback && artifact,"Missing decision " + turn_id)
     if (mixed) {
       const permission = calls.find(s=>s.startsWith("These human fields belong to one turn"))
       const method = calls.find(s=>s.startsWith("The following human fields belong to one turn"))
@@ -128,8 +128,10 @@ try {
   const first = await send("active",wrap([comment],request),human,true)
   const duplicate = await send("active",wrap([comment],request).replace("EXCLUDED_source","EXCLUDED_new_metadata"))
   check(Bun.deepEquals(first,duplicate),"Redelivery changed state")
+  // The unchanged exchange should hit the cache. The new comment and all
+  // decisions involving the whole human message must be scored afresh.
   const resumed = await send("next",wrap([comment,"Preserve the base."],request),
-    comment+"\nPreserve the base.\n"+request)
+    comment+"\nPreserve the base.\n"+request,false,[comment])
   check(resumed.state.events.length===3 && resumed.state.active.length===1 &&
     resumed.state.active[0]?.key===first.state.active[0]?.key && resumed.state.active[0]?.disclosed,
     "Lost continuous obligation")

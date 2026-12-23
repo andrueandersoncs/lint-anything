@@ -1,3 +1,4 @@
+import { traversal } from "./traversal.ts"
 // Read the existing journal only. A reused graph node is one score. To
 // estimate avoided work we need the entire originating provider request.
 import type { ModelTrace } from "../src/model-trace.ts"
@@ -7,11 +8,11 @@ export type MatchBatch = { ids: string[]; scores: (number|null)[]; promptBatch?:
 type Origin = MatchBatch & { requests: number; tokens: number|null; cost: number|null }
 type Location = { event: string; question: string; check?: string }
 
-export type CacheEvent = Pick<TraceEvent,"id" | "session" | "revision" | "model" | "kind" | "graph" | "steps" | "incremental" | "incomplete">
+export type CacheEvent = Pick<TraceEvent,"id" | "session" | "revision" | "model" | "kind" | "graph" | "steps" | "incremental" | "incomplete" | "rules">
 
 // Accounting and offline replay must agree on when a recorded batch is
 // available. An inherited obligation is never evidence of a score hit.
-const matchId = (q: {instructions:string}) => /^Match \[([^\]]+)\]/.exec(q.instructions)?.[1] ?? ""
+const matchId = (q: {instructions:string; label?:string}) => /^Match \[([^\]]+)\]/.exec(q.label ?? q.instructions)?.[1] ?? ""
 export function matchBatches(event: CacheEvent, kind: "assessment" | "model") {
   const nodes = new Map(event.graph?.map(n => [n.id,n]))
   const sizes = new Map<string, number>()
@@ -57,12 +58,22 @@ export function cacheReport(events: Iterable<CacheEvent>) {
   let asked = 0, reused = 0, linked = 0, avoided = 0, tokens = 0, cost = 0
   let unknownTokens = 0, unpriced = 0, cached = 0, duplicates = 0, requests = 0
   let reviewHits = 0, reviews = 0
+  const paths = {parents:0,blocked:0,direct:0,entry:0,other:0}
+  const reuse = {learning:0,guard:0}
+  const calls = {match:0, guard:0, learning:0, other:0}
+  const inputs = new Set<string>()
+  const predicates = new Map<string,string>()
+  let sameInput = 0, changedPeers = 0, embeddedLabels = 0
   const incompleteMatches: string[] = []
   const prior = new Map<string, { revision: number; model: string; origins: Origin[] }>()
   const first = new Map<string, Location>()
   const repeats: { original: Location; repeat: Location; tokens: number|null }[] = []
   for (const e of events) {
     const batches = matchBatches(e, "model")
+    if (e.rules) {
+      const counts = traversal(e.rules,batches.nodes)
+      for (const key of Object.keys(paths) as (keyof typeof paths)[]) paths[key] += counts[key]
+    }
     for (const n of batches.nodes.values()) {
       if (n.source === "asked") asked++
       if (n.source === "reused") reused++
@@ -87,6 +98,7 @@ export function cacheReport(events: Iterable<CacheEvent>) {
     }
     let batch = 0
     for (const step of e.steps) {
+      if (step.kind === "reuse" && (step.family === "learning" || step.family === "guard")) reuse[step.family]++
       if (step.kind === "compatibility") {
         reviews++
         if (step.reused) reviewHits++
@@ -99,6 +111,13 @@ export function cacheReport(events: Iterable<CacheEvent>) {
         duplicates += p.duplicates.length
         requests += p.requests.length
         for (const r of p.requests) {
+          const firstQuestion = ask.questions[r.indices?.[0] ?? 0]
+          const label = firstQuestion?.label ?? firstQuestion?.instructions ?? ""
+          if (ask.source !== "session") calls.other++
+          else if (label.startsWith("Match [")) calls.match++
+          else if (label.startsWith("Guard [")) calls.guard++
+          else if (label === "Learning") calls.learning++
+          else calls.other++
           // Repeated successful inputs are review candidates. They may
           // represent deliberate independent verification. Exclude retries.
           if (!p.key || !r.digest || r.attempts.length !== 1 || !r.indices.length ||
@@ -106,13 +125,31 @@ export function cacheReport(events: Iterable<CacheEvent>) {
           const key = p.key + "/" + r.digest
           const index = r.indices[0]!
           const check = ask.source === "session" ?
-            /^(Match|Compatible|Conflict|Guard|Violation|Compliance|Resolved) \[/.exec(ask.questions[index]?.instructions ?? "")?.[1] : undefined
+            /^(Match|Compatible|Conflict|Guard|Violation|Compliance|Resolved) \[/.exec(ask.questions[index]?.label ?? ask.questions[index]?.instructions ?? "")?.[1] : undefined
           const here = {event:e.id, question:batch + "." + (index + 1), check}
           const original = first.get(key)
           if (original) {
             repeats.push({ original, repeat:here, tokens:r.tokens })
             if (check === "Match" && e.incremental === false && e.incomplete) incompleteMatches.push(e.id)
-          } else first.set(key,here)
+          } else {
+            first.set(key,here)
+            // Diagnostics only. Neither a common input nor a single common
+            // predicate is sufficient evidence to reuse a provider response.
+            if ((check==="Match" || check==="Guard") && !r.media?.length) {
+              const input = p.key + "/" + Bun.SHA256.hash(ask.state,"hex")
+              if (inputs.has(input)) sameInput++
+              inputs.add(input)
+              if (r.indices.some(i=>/^(Match|Guard) \[/.test(ask.questions[i]!.instructions))) embeddedLabels++
+              const items = new Set(r.indices.map(i=>{
+                const q=ask.questions[i]!
+                return input + "/" + Bun.SHA256.hash(JSON.stringify([q.instructions,q.criteria]),"hex")
+              }))
+              for (const item of items) {
+                if (predicates.has(item)) changedPeers++
+                predicates.set(item,key)
+              }
+            }
+          }
         }
       }
       if (ask.source !== "session" || ask.status !== "ok" || ask.providers.length !== 1 || !ask.questions.length) continue
@@ -130,5 +167,5 @@ export function cacheReport(events: Iterable<CacheEvent>) {
       prior.set(e.session, { revision:e.revision, model:e.model, origins })
     else if (e.revision != null || e.kind === "cancel" || e.kind === "prompt") prior.delete(e.session)
   }
-  return { asked, reused, linked, avoided, tokens, cost, unknownTokens, unpriced, cached, duplicates, reviewHits, reviews, requests, repeats, incompleteMatches }
+  return { paths, calls, reuse, sameInput, changedPeers, embeddedLabels, asked, reused, linked, avoided, tokens, cost, unknownTokens, unpriced, cached, duplicates, reviewHits, reviews, requests, repeats, incompleteMatches }
 }

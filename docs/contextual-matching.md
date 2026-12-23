@@ -10,6 +10,10 @@ Now suppose the agent had asked, “Should I revise the guide first?” The same
 
 **A child assumes what its ancestors established and never repeats it.** This is [functional pattern matching](design.md#functional-pattern-matching). The path makes a case more specific even when the match text gets shorter. The principle applies within a single prompt as well as across turns.
 
+**Match the evidence a reader can point to.** “The user asks for the syntax of a command” can be checked against the prompt. “The user wants the syntax of a command” asks the model to infer a private intention. “Fix the command parser” mentions a command but makes no request for its syntax. A stated preference is observable too. “The user says they prefer concise replies” tests a statement, while “The user prefers concise replies” attributes a belief. Apply the same standard to `match` and to text in a `when` condition.
+
+The [structural review](../session/patterns.ts) checks this distinction semantically during authoring, optimization and graph audits. A match that attributes a private state, or whose wording leaves that question unresolved, needs a revision. The check runs on the proposed text alongside the other pattern questions. It adds no question to ordinary event matching.
+
 Consider a request to create a lint-anything rule that checks an agent's tool calls. Each line below shows the entire match text for one possible node. Indentation represents parent links. This is an example of how to divide the decisions.
 
 ```text

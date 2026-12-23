@@ -47,7 +47,7 @@ export interface ProviderTrace extends Answers {
 export interface ModelTrace extends Answers {
   source: string
   state: string
-  questions: (Pick<Question, "instructions" | "criteria"> & { mediaCount?: number })[]
+  questions: (Pick<Question, "instructions" | "criteria" | "label"> & { mediaCount?: number })[]
   providers: ProviderTrace[]
   cascade?: { low: number; high: number; combine: "mean" | "custom" }
   started: number
@@ -79,7 +79,8 @@ export function observe(ask: Ask, cascade?: ModelTrace["cascade"]) {
       const start = performance.now()
       const record: ModelTrace = {
         source, state, started: Date.now(), ms: 0, status: "ok", cascade,
-        questions: questions.map(({ instructions, criteria, media }) => ({
+        questions: questions.map(({ instructions, criteria, media, label }) => ({
+          ...label && {label},
           instructions, criteria: { true: criteria.true, false: criteria.false },
           ...(media?.length ? { mediaCount: media.length } : {})
         })),

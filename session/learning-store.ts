@@ -3,6 +3,7 @@
 import { lstatSync, mkdirSync, renameSync, rmSync } from "node:fs"
 import type { Database } from "bun:sqlite"
 import { Schema } from "effect"
+import { coversOutcomes } from "../src/example-coverage.ts"
 import { withCache } from "../timeline/private-cache.ts"
 import { safeText } from "./privacy.ts"
 import { hash } from "./rules.ts"
@@ -261,6 +262,6 @@ export function verifyTraces(traces: readonly Trace[], requirePair = true) {
     verifyEvents(events)
     if (events.length !== expect.length) throw new Error("Start with a prompt and label each of at most 24 event prefixes")
   }
-  if (requirePair && !["pass", "violation"].every(label => traces.some(t => t.expect.at(-1) === label)))
+  if (requirePair && !coversOutcomes(traces.map(t => t.expect.at(-1))))
     throw new Error("Include a mistake and a passing alternative")
 }

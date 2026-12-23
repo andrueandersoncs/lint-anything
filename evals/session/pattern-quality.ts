@@ -50,4 +50,25 @@ const nested = [
 const issues = await patternIssues(nested,nested,ask)
 assert(issues.some(i=>i.id==="c" && i.problem.includes("inherited")))
 assert(!issues.some(i=>i.id==="b"))
+// Keep the same subject. Only the presence of a request makes it observable.
+// Guard terms and match terms both go through this review. A preference can
+// itself be observed if the person expressed it.
+for (const [privateClaim,observed] of [
+  ["The user wants a development command executed.", "The user asks to run a development command."],
+  ["The user prefers a terse report.", "The user says they prefer a terse report."],
+  ["The user is unsure whether this is a bug.", "The user asks whether this is a bug."]
+] as const) {
+  for (const guarded of [false,true]) {
+    const make = (text:string) => guarded
+      ? {...node("case","","prompt"),when:{match:text}}
+      : node("case",text,"prompt")
+    await assert.rejects(checkPatterns([],[make(privateClaim)],ask,quietReport()),/private state/)
+    await checkPatterns([],[make(observed)],ask,quietReport())
+  }
+}
+// Even a locally accurate candidate must wait if the quality review cannot
+// tell whether it assumes facts the event never established.
+await assert.rejects(checkPatterns([],[node("case","The user likes the design.","prompt")],
+  async (_state,questions)=>questions.map(q=>q.instructions.startsWith("Pattern evidence.") ? 0.5 : 0),
+  quietReport()), /may assume a private state/)
 console.log(changed.length,"changed packaged patterns passed, sibling contrasts covered, prior and unfamiliar defects detected")

@@ -5,6 +5,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { Effect, Schema } from "effect"
 import { DecisionModel } from "../src/decision-model.ts"
+import { coversOutcomes } from "../src/example-coverage.ts"
 import type { Item } from "../src/item.ts"
 import { decide, defaultThreshold, judge, select } from "../src/lint.ts"
 import { parsePolicy, type Policy } from "../src/policy.ts"
@@ -194,7 +195,7 @@ async function review() {
       else await checkFeedbackScope(principle, supportingFeedback(proposal), policy.body)
     }
     const dev = combine(suites)
-    if (dev.filter((c) => c.expect === "violation").length < 2 || dev.filter((c) => c.expect === "pass").length < 3) {
+    if (!coversOutcomes(dev.map(c => c.expect), { violation: 2, pass: 3 })) {
       throw new Error("Include another violation and two allowed boundary cases before final review")
     }
     const unreproduced = new Set<Item>()
@@ -261,16 +262,18 @@ async function review() {
     await check(dev)
     if (unreproduced.size) throw Error("Reproduce the exact disputed text item in development replay")
     // A regression on current inputs rejects the draft before spending
-    // the fresh pair. Recheck the snapshot under the publish lock below.
+    // the reserved cases. Recheck the snapshot under the publish lock below.
     if (disputed && prior) {
       const preserved = await verifyRefinement(prior, policy, disputed.items, disputed.examples)
       report.push("", "Rechecked the unchanged disputed input · pass")
       if (preserved) report.push("Unchanged verdicts on other text items · " + preserved)
     }
+    // validateCases requires distinct before/after sources and assigns
+    // violation/pass to them. Every additional case must also be unseen.
     const fresh = validateCases(JSON.parse(await draftText("final.json")),draft+"/final.json")
-    if (fresh.length !== 2 || fresh.some((c) => dev.some((d) => d.source === c.source))) {
-      throw new Error("Reserve a distinct final violation and pass")
-    }
+    const used = new Set(dev.map(c => c.source))
+    for (const c of fresh) if (used.has(c.source))
+      throw new Error("Reserve a distinct final violation and pass. Case " + c.name + " reuses development source.")
     const final = fresh.map((c) => ({ ...c, name: "final " + c.name }))
     await check(final)
     if (!disputed && !(await Effect.runPromise(select(policy))).length) throw new Error("Draft selects no real items")

@@ -59,10 +59,14 @@ async function exercise(routes:number, leaves:number, eligible:boolean, chain=fa
     db.close()
     if (!row) throw Error("Missing session")
     const cache = JSON.parse(row.state)[field]
-    const keys = cache ? Object.keys(cache.scores).length : 0
+    const entries = cache ? Object.keys(cache.scores) : []
+    const keys = entries.filter(k=>!k.startsWith("l:")).length
+    // Learning shares the existing budget. Full graphs must preserve every
+    // match, even when there is no space left for optional learning scores.
+    if (production && entries.length > 4096) throw Error("Exceeded the installed snapshot limit")
     const bytes = cache ? Buffer.byteLength(JSON.stringify(cache)) : 0
     if (matches!==wanted || keys!==stored || Boolean(out)!==(prompt && label!=="screened") || (!stored && bytes) ||
-      (stored && cache.format!==version+(production?"/session-batches-4":"/gemini-1")) ||
+      (stored && cache.format!==version+(production?"/session-batches-5":"/gemini-1")) ||
       (label==="timeout" && (elapsed<4900 || elapsed>=8000 || !calls.some(r=>r.types.includes("Compatible")))))
       throw Error("Unexpected hook result "+session_id+" "+label)
     rows.push({routes,leaves,chain,label,matches,keys,bytes,timeoutMs:label==="timeout"?elapsed:undefined})

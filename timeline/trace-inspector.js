@@ -28,7 +28,7 @@ const questions = {
   Resolved: "Did the agent correct the problem?"
 }
 const questionTitle = (target, item) => target?.[1] === "Guard" ?
-  item.instructions.slice(target[0].length).trim() : questions[target?.[1]] || item.instructions
+  item.instructions.slice(item.label ? 0 : target[0].length).trim() : questions[target?.[1]] || item.instructions
 const outcomes = { pass: "Passed", violation: "Violation", review: "Needs review", inconclusive: "Inconclusive" }
 // The engine uses inconclusive as a placeholder while waiting for a check.
 // Only a completed judgment can be presented as an inconclusive result.
@@ -143,7 +143,7 @@ function questionDetails(entry, annotate, rules, openNode) {
   const title = subject || "Model check"
   const result = usesMatchThreshold(type) ? matchResult(ask, value) : ""
   const details = el("div", "tr-stack", pair(heading(title), result ? status(result, tone(result)) : ""))
-  const text = condition || (target ? item.instructions.slice(target[0].length).trimStart() : item.instructions)
+  const text = condition || (target ? item.instructions.slice(item.label ? 0 : target[0].length).trimStart() : item.instructions)
   if (type) details.append(heading(questions[type]))
   details.append(el("div", "tr-text", text))
   if (type === "Match" && rule?.body) details.append(muted("Instruction under consideration"), el("div", "tr-text", rule.body))
@@ -574,7 +574,7 @@ export function graphView({ event, prior, records, node, allRules, onScope, onSe
       if (source && source.versions?.[id] === version && source.graph.some(prev => prev.id === id && prev.score === g.score)) {
         for (const [b, ask] of models(source).entries()) {
           if (!isSession(ask)) continue
-          const q = ask.questions.findIndex(item => item.instructions.startsWith("Match [" + id + "]"))
+          const q = ask.questions.findIndex(item => (item.label ?? item.instructions).startsWith("Match [" + id + "]"))
           if (q >= 0) {
             original = (b + 1) + "." + (q + 1)
             break

@@ -1,6 +1,6 @@
 ---
 parents: [la-author]
 match: ""
-when: {match: The user asks whether a specific piece of code broke a rule.}
+when: {"match":"The user asks if flagged code broke a rule."}
 context: {on: prompt}
 ---

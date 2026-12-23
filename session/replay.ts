@@ -106,7 +106,7 @@ async function observe(ledger: Ledger, rules: Rule[], ask: Ask,
     // Only evict entries that this observation can rebuild. A tool call
     // carries the prior contextual prompt batch through without scoring it.
     const prompt = state.events.at(-1)?.kind === "prompt"
-    const partial = new Map([...matches].filter(([id],i)=>i%2===0 || !prompt && id.startsWith("p:")))
+    const partial = new Map([...matches].filter(([id],i)=>i%2===0 || !prompt && (id.startsWith("p:") || id.startsWith("g:"))))
     const unused = new Map(answers)
     const replay:Ask = async(input,questions) => {
       const batch = JSON.stringify([input,questions])

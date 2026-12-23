@@ -12,7 +12,7 @@ The final standalone audit covered **601 examples, 547 distinct prefixes and 1,0
 
 Think of the event as the value being matched. A path narrows the case one observable fact at a time. **Assume what the path established without repeating it.** The model sees the current observation and the local question. It gets no transcript of the previous matches. The parent controls whether the question can run. A match can enable children, deliver guidance or do both.
 
-Consider a user requesting the command to run a source file. The entry asks “The user wants the syntax of a command.” The next question is “The user wants to run a source file directly.” That same child also accepts a request to execute the command. The agent gets the instruction to use Bun once. When the user wants a browser bundle, the bundle branch handles it instead.
+Consider a user requesting the command to run a source file. The [current entry](graph-requests.md) asks “The user asks which command to use.” The child checks “The user asks to run a source file directly.” That same child also accepts a request to execute the command. The agent gets the instruction to use Bun once. When the user wants a browser bundle, the bundle branch handles it instead.
 
 The same separation applies when checking the agent's answer. The install route establishes which operation is due. “The recommended command uses bun install.” tests the visible answer. Pending approval is established before a proposed edit arrives. “The proposed action edits program source code.” checks the edit. Neither verdict needs to recover an earlier conversation from an isolated operation. See the [controlled question experiments](verdict-isolation.md).
 

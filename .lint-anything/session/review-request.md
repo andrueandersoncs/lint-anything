@@ -1,5 +1,5 @@
 ---
 match: ""
 context: {"on":"prompt"}
-when: {"match":"The user seeks analytical reasoning."}
+when: {"match":"The user asks for analytical reasoning."}
 ---

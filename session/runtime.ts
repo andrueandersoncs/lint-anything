@@ -14,6 +14,7 @@ import type { Lesson } from "./learning.ts"
 import { inspectOperations, observationSource, listens } from "./recovery.ts"
 import { suggest } from "./maintenance.ts"
 import { withModel, type Ask } from "./model.ts"
+import { cachedBatch } from "./batch.ts"
 import { hash, loadRules } from "./rules.ts"
 import { clean, commit, endCases, receive, rememberStart, resume, type Delivery } from "./state.ts"
 import type { Decision, Hook, Host, Reply, Rule } from "./types.ts"
@@ -46,7 +47,7 @@ export function usesSignals(rule: Rule) {
 // Sessions have their own bounded checkout-private row. Persist only the
 // last contextual prompt, detector and event batches. Bump the format for a change to the request
 // encoding, packing, or interpretation of a score within the same release.
-const format = version + "/session-batches-4"
+const format = version + "/session-batches-5"
 const limit = 4096
 function snapshot(delivery: Delivery, key: string) {
   const { state, previous } = delivery
@@ -57,7 +58,7 @@ function snapshot(delivery: Delivery, key: string) {
   const entries = previous?.format === format && previous.model === model && previous.scores && typeof previous.scores === "object"
     ? Object.entries(previous.scores) : []
   const valid = entries.length <= limit && entries.every(([id, score]) =>
-    /^(?:[pr]:)?[a-f0-9]{16}:\d{1,4}$/.test(id) && Number.isFinite(score) && score >= 0 && score <= 1)
+    /^(?:[prgl]:)?[a-f0-9]{16}:\d{1,4}$/.test(id) && Number.isFinite(score) && score >= 0 && score <= 1)
   return { model, matches: new Map(valid ? entries : []) }
 }
 
@@ -174,15 +175,28 @@ async function handle(hook: Hook, actions?: PromptActions, load?: ProjectLoader)
   // issue an evidence handle or a signal for either kind of lesson.
   const unavailableTurn: Discovery = { lesson:{restricted:true}, withheld:"Learning restricted" }
   const offers = (async () => {
+    let learning: ReturnType<typeof snapshot>
     const found: Discovery = !prompt || event?.replyTo && !hook.passages?.length ? {} : !rules || !actions ? unavailableTurn :
-      await withModel(ask => actions.discover(hook,current,rules,ask,priorBlocks),5000,undefined,deadline).catch(() => {
+      await withModel(async (ask,key) => {
+        // Always run discovery. Only a complete batch with identical evidence
+        // can be reused. Current restrictions, sources and offers are rebuilt.
+        const provider: Ask = tracing() ? Object.assign(async (state:string, qs:Parameters<Ask>[1]) =>
+          ask(state,qs.map(q=>({...q,label:q.label ?? "Learning"}))),ask) : ask
+        const previous = snapshot(current,key)
+        if (!previous) return actions.discover(hook,current,rules,provider,priorBlocks)
+        const matches = new Map<string,number>()
+        const query = cachedBatch(provider,previous.model,previous.matches,matches,"l:")
+        const result = await actions.discover(hook,current,rules,query,priorBlocks)
+        learning = { model:previous.model, matches }
+        return result
+      },5000,undefined,deadline).catch(() => {
         unavailable("learning")
         return unavailableTurn
       })
     const { lesson, artifact } = found
     const signals = [...(lesson?.restricted ? [] : event?.signals ?? []),
       ...(lesson?.signal ? [lesson.signal] : []), ...(artifact ? [artifact.signal] : [])]
-    return { ...found, signals }
+    return { ...found, signals, learning }
   })()
   // Only branches that depend on hook observations must wait for detection.
   // No instructions, evidence handles or generated tokens go into matching.
@@ -195,7 +209,7 @@ async function handle(hook: Hook, actions?: PromptActions, load?: ProjectLoader)
   const resumeTask = prompt && event?.text && !event.incomplete && hook.session && actions
     ? resumeReview(event.text,hook.session,deadline)
         .catch(()=>unavailable("pending refinement")) : undefined
-  const [session, {lesson, artifact, withheld, signals, observe}, resumeTaskOffer] = await Promise.all([
+  const [session, {lesson, artifact, withheld, signals, observe, learning}, resumeTaskOffer] = await Promise.all([
     graph.length && (standalone || start?.text) ? withModel(async (ask, key) => {
       const cache = snapshot(current, key)
       const model = hash(key)
@@ -228,12 +242,18 @@ async function handle(hook: Hook, actions?: PromptActions, load?: ProjectLoader)
         ? new Map<string,import("./engine.ts").Match>() : undefined
       const result = await assess(hook, { ...current, recovered, learningGraph }, graph, compatible, model, cache, undefined,
         project && (async leaves => { recordItems = await project.select(leaves).catch(failed) }))
-      if (cache && cache.matches.size && cache.matches.size <= limit)
-        current.state.matches = { format, model, scores: Object.fromEntries(cache.matches) }
-      return { ...result, model, graph:learningGraph }
+      return { ...result, model, graph:learningGraph, cache }
     }, project ? 116_000 : 5000, undefined, deadline).catch(() => project ? failed() : unavailable("assessment")) : undefined,
     offers, resumeTask
   ])
+  // Discovery and assessment can run concurrently. Merge only after both
+  // finish so one traversal cannot overwrite the other's new scores.
+  const cache = graph.length ? session?.cache : learning
+  if (cache && learning && cache !== learning && learning.model === cache.model &&
+      cache.matches.size + learning.matches.size <= limit)
+    for (const [id,score] of learning.matches) cache.matches.set(id,score)
+  if (cache && cache.matches.size && cache.matches.size <= limit)
+    current.state.matches = { format, model:cache.model, scores:Object.fromEntries(cache.matches) }
   if (prompt && lesson?.invitation) current.state.invitation = lesson.invitation
   if (prompt && observe && rules && session?.graph && !lesson?.restricted && !resumeTaskOffer &&
       process.env.LINT_ANYTHING_EXPERIENCE !== "off" && rules.some(r=>listens(r.when))) {

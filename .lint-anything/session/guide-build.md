@@ -1,6 +1,5 @@
 ---
-match: The user requests a source bundle.
-parents: [condition-8a053df29b872f0f, command-operation]
+match: The user asks to bundle source code.
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

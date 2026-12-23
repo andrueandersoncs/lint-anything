@@ -21,8 +21,13 @@ for (const [name,line] of cases) {
   const id="guide-"+name
   if (!old) throw Error("Missing historical instruction "+id)
   const rule=graph.find(r=>r.id===id)
-  if (!rule?.body || !rule.criteria || !rule.parents?.length ||
-    !await Bun.file(".lint-anything/examples/session/"+id+".json").exists())
+  // Both an inherited case and a root with a local condition can emit
+  // guidance. No unconditional or default root may replace a command.
+  const rootMatch = rule?.context?.on==="prompt" && rule.match.trim() && rule.match!=="_"
+  const examples = await Bun.file(".lint-anything/examples/session/"+id+".json").json()
+  const expected = new Set(examples.flatMap((e:{expect:string[]})=>e.expect))
+  if (!rule?.body || !rule.criteria || (!rule.parents?.length && !rootMatch) ||
+      !["pass","violation","inapplicable"].every(outcome=>expected.has(outcome)))
     throw Error("Missing verified replacement "+id)
 }
 console.log("Verified public exports and",cases.length,"retired instructions")

@@ -42,7 +42,7 @@ export async function suggest(rules: Rule[], session: string) {
     (finding ? "Pattern audit found that "+finding+". " : "") +
     "Review shared conditions or equivalent obligations among " + ids.slice(0, 16).join(", ") +
     ". Run {\"action\":\"audit\"} to find missing distinctions and ungraded deliveries. Assume parent facts without repeating them. Give each child one new fact. " +
-    "Match one observable fact about the event. A node can guide, recurse or both. Any complete incoming path can reach a shared child. " +
+    "Match what the event shows, such as what the user asked for. Avoid guessing a private intention. A node can guide, recurse or both. Any complete incoming path can reach a shared child. " +
     "For bundled operations, test the common prerequisite and sibling distinctions. Look for legitimate cases every current parent blocks. " +
     "Author a contrasting pair and independent expect and peers labels before trying changes. Use repair for a failing graph. " +
     "Supply fresh final.json pairs per affected instruction. Omit routes to search existing parents, or propose new intermediate routers, routes and verdicts together. " +

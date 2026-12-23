@@ -2,6 +2,8 @@
 
 ## Current implementation
 
+**[What the matcher asked, reused and delivered](graph-requests.md)** gives the current results for the development graph. It includes an offline replay of every saved session example, two controlled question-label experiments and separate measurements of uncertainty, requests and incorrect guidance.
+
 **[Restructuring the development graph](graph-restructure.md)** covers all 19 flagged nodes, the 12 negative cases, changes in guidance and the cost of the additional decisions. The [heuristic audit](heuristic-audit.md) demonstrates how punctuation, duplicate detection and example order affect what a learner sees.
 
 **[Repairing the graph and checking what an agent received at `7b9ca4e`](graph-maintenance.md)** documents the original 23 findings, the 65 required deliveries, live Codex CLI receipts and a missed transfer on a rephrased task.

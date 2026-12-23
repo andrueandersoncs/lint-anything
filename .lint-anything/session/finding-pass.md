@@ -1,6 +1,6 @@
 ---
 parents: ["condition-11b4bb61255a9f66"]
-match: The user wants to know where passing items are listed.
+match: The user asks where passing items are listed.
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

@@ -1,6 +1,6 @@
 ---
 parents: [evaluation, evaluation-findings]
-match: The user wants a comparison between alternatives.
+match: The user asks for a comparison between alternatives.
 context: {on: prompt}
 enforce: {event: stop}
 criteria:

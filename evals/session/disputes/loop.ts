@@ -85,22 +85,38 @@ try{
   await write(draft+"examples.json",JSON.stringify({...dev,after:{line:1,source:"invented"}}))
   await rejected(refinement,"exact unchanged file")
   await write(draft+"examples.json",JSON.stringify(dev))
+  // A reserved example cannot reuse a development source under a new name.
+  const reused={name:"renamed",path,line:1,source:dev.after.source,expect:"pass"}
+  await write(draft+"final.json",JSON.stringify({...final,cases:[reused]}))
+  await rejected(refinement,"renamed reuses development source")
+  // The mandatory pair passes. The third case alone rejects this revision.
+  const reserve=pair("forbidden reserve","approved reserve")
+  const alias={name:"alias boundary",path,line:1,source:"blocked alias boundary",expect:"violation"}
+  await write(draft+"final.json",JSON.stringify({...reserve,cases:[alias]}))
+  await rejected(refinement,"incorrect verdict")
   await write(draft+"final.json",JSON.stringify(pair("blocked alias","fresh pass")))
   await rejected(refinement,"incorrect verdict")
   expect((await lookup()).refinement===refinement,"lost failed evidence")
-  // The consumed final pair becomes development evidence on the next draft.
+  // All consumed final cases become development evidence on the next draft.
+  dev.cases.push({name:"reserve forbidden",path,...reserve.before,expect:"violation"},
+    {name:"reserve approved",path,...reserve.after,expect:"pass"},alias)
   dev.cases.push({name:"alias",path,line:1,source:"blocked alias",expect:"violation"},
     {name:"approved alias",path,line:1,source:"fresh pass",expect:"pass"})
   const corrected=revised.replace("Revised.","Revised including aliases.")
   await write(draft+"policy.md",corrected)
   await write(draft+"examples.json",JSON.stringify(dev))
   const replay=await p.run(script("replay",draft+"policy.md",draft+"examples.json",examples))
-  expect(replay.includes("Caught 3/3")&&replay.includes("Passed 4/4"),"development replay")
-  await write(draft+"final.json",JSON.stringify(final))
+  expect(replay.includes("Caught 5/5")&&replay.includes("Passed 5/5"),"development replay")
+  const extras=[{name:"alternate",path,line:1,source:"approved alternate",expect:"pass"},
+    {name:"restricted",path,line:1,source:"blocked alias alternate",expect:"violation"}]
+  await write(draft+"final.json",JSON.stringify({...final,cases:extras}))
   const resultFile=(await review(refinement)).split("\n").at(-1)!
-  expect((await Bun.file(p.path(resultFile)).text()).includes("Verified and activated"),"no receipt")
+  const report=await Bun.file(p.path(resultFile)).text()
+  expect(report.includes("Verified and activated") && extras.every(c=>report.includes("final "+c.name)),"missing final verdicts")
   expect(await Bun.file(p.path(active)).text()===corrected,"old policy")
   expect((await Bun.file(p.path(examples)).text()).includes("forbidden previous"),"lost prior suite")
+  const saved=await p.run(script("replay",active,examples))
+  expect(saved.includes("Caught 7/7")&&saved.includes("Passed 7/7"),"lost final examples")
   const db=new Database(p.path(".lint-anything/cache/impact.sqlite"),{readonly:true})
   try{expect(db.query<any,[]>("SELECT count(*) n FROM dispute_reviews").get()?.n===0,"queue not consumed")}finally{db.close()}
   expect(!await stop("clean"),"repeated false positive")

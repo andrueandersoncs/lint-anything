@@ -261,6 +261,23 @@ function cacheSection(events, jump, request) {
         muted("One request can score many conditions. We count the original requests for each complete group reused, using their recorded input tokens and rates. Retries or missing usage can leave estimates incomplete."),
         muted("Gemini Decision 2 defaults to $0.10 per million input tokens. Estimates exclude coding agents and account billing."))))
     }
+    const {paths,calls,reuse} = report
+    body.append(heading("Unresolved instructions"),values([
+      ["Distinct uncertain ancestors per event, summed",format(paths.parents)],
+      ["Instructions waiting on parents",format(paths.blocked)],
+      ["Uncertain match on the instruction itself",format(paths.direct)],
+      ["Uncertain entry check",format(paths.entry)],
+      ["Other unresolved instructions",format(paths.other)]
+    ]), muted("A single uncertain parent can leave several children unasked. These counts measure uncertainty. Identifying a wrong delivery requires a separate expectation."))
+    body.append(heading("Provider requests"),values([
+      ["Matching",format(calls.match)],["Entry and enforcement checks",format(calls.guard)],
+      ["Learning",format(calls.learning)],["Other or unclassified",format(calls.other)]
+    ]),heading("Batch identity"),values([
+      ["Learning batches reused",format(reuse.learning)],["Entry batches reused",format(reuse.guard)],
+      ["Requests with a rule label in the question",format(report.embeddedLabels)],
+      ["Different batches with identical input",format(report.sameInput)],
+      ["Questions repeated with different neighbors or order",format(report.changedPeers)]
+    ]),muted("The last three counts compare distinct successful matching and guard requests to the same provider. Repeated input alone cannot establish a safe cache hit. Older recordings lack learning attribution."))
     body.append(heading("Other reuse in recorded model checks"), values([
       ["Compatibility reviews reused", report.reviews ? format(report.reviewHits) + " of " + format(report.reviews) : "No reviews"],
       ["Answers from the project cache", format(report.cached)],

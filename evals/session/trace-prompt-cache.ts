@@ -96,3 +96,29 @@ assert.notEqual(first,await verdict(["short"],"Different response"))
 assert.notEqual(first,await verdict(["short"],"Drafted.","Explain the guide."))
 assert(!first.includes("agentCompletions") && !first.includes("short"))
 console.log("Contextual verdict unchanged across different operations and completion IDs")
+
+// Count requests, cache hits and partial overlap independently. Neither
+// the same input nor one matching predicate makes a different batch free.
+function receipt(digest:string,words:string[],label?:string) {
+  return {
+    kind:"model",at:0,source:"session",status:"ok",state:"same evidence",
+    questions:words.map(instructions=>({instructions,label,criteria:{true:"yes",false:"no"}})),
+    providers:[{key:"test-provider",cached:[],duplicates:[],requests:[{
+      digest,indices:words.map((_,i)=>i),scores:words.map(()=>.93),attempts:[{}],tokens:12
+    }]}]
+  }
+}
+const metrics=cacheReport([{id:"sample",kind:"prompt",session:"one",steps:[
+  receipt("one",["Match [draft] Draft","Match [guide] Guide"]),
+  receipt("two",["Match [guide] Guide","Match [draft] Draft"]),
+  receipt("one",["Match [draft] Draft","Match [guide] Guide"]),
+  receipt("three",["Does event 1 meet this condition?"],"Guard [gate]"),
+  receipt("four",["Is this direct feedback?"],"Learning"),
+  {kind:"reuse",at:0,family:"guard"},{kind:"reuse",at:0,family:"learning"}
+]}])
+assert.deepEqual(metrics.calls,{match:3,guard:1,learning:1,other:0})
+assert.deepEqual(metrics.reuse,{guard:1,learning:1})
+assert.equal(metrics.repeats.length,1)
+assert.equal(metrics.embeddedLabels,2)
+assert.equal(metrics.sameInput,2)
+assert.equal(metrics.changedPeers,2)

@@ -1,4 +1,4 @@
 ---
-match: The user wants the syntax of a command.
+match: The user asks which command to use.
 context: {on: prompt}
 ---

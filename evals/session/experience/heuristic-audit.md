@@ -28,7 +28,17 @@ Here ↵ denotes an actual line break. A period requires whitespace followed by 
 
 The same splitter has a different use in [relationship review](../../../session/relationships.ts#L93). When an ordinary message may expand an existing practice while asking for another step, exactly one relevant fragment classified as an expansion can trigger a scope review. A fragment cannot independently grant support. Splitting the wrong way can leave that review unresolved.
 
-**Recommendation.** Have the existing learner nominate exact spans from the original human field when its ordinary review leaves a possible practice unresolved. Preserve whole-turn vetoes, original attribution and a single receipt. Test identical instructions across punctuation, capitalization, languages, code quotes and later withdrawals. Measure missed instructions, mistaken invitations and extra provider requests before replacing the fallback. Adding another punctuation exception would leave the same dependency on writing style.
+### What could nominate a passage?
+
+Gemini Decision 2 returns scores for the questions we give it. It cannot write a new quotation or choose arbitrary offsets in its answer. The current component code makes the list of possible quotations first. Only those pieces get the extra questions about a standing instruction, who assigned it and whether the full message permits learning.
+
+These alternatives are design choices awaiting agreement. The cache change preserves the existing nomination and permission logic.
+
+| Source of candidates | Worked example | Cost or risk | Mitigation |
+| --- | --- | --- | --- |
+| Only the human fields already separated by the host | A selected paragraph, the user's comment and their final request keep their actual boundaries. Only the latter two are human instructions. | A one-off task and standing preference may be buried together in one field. | Preserve the original field and allow an explicit selection if a user later identifies the missed passage. |
+| A coding agent returns a candidate quotation with a field index and source offsets | For “Run tests. Always include the exit code.”, the half-open range [11, 40) selects “Always include the exit code.” | Adds work and a proposed quotation could omit a restriction. | Require the source slice to equal the quotation. Use the existing component review on the quote and all human fields. Recheck whole-turn vetoes, attribution and permission. Reject a candidate if the full message ends “for this run only.” |
+| Test all possible spans | The 40-character example alone has 820 nonempty contiguous spans. | Quadratic growth creates substantial cost and many incomplete phrases. | Use only as an experimental comparison on short synthetic inputs. Measure missed instructions, false invitations and provider calls before choosing a production policy. |
 
 ## 2. Can a repeated phrase decide whether two observations count?
 
@@ -50,7 +60,16 @@ I also kept the same introduction, “When reviewing a change to this project fi
 
 [Live extraction](../../../session/live-practices.ts#L153) can route a match to review. [History import](../../../session/corroborate.ts#L204) counts the overlap as copied and withholds that vote. [Recording](../../../session/review-session.ts#L110) can return “Already recorded”. Other checks still compare session, incident, meaning and scope. A miss here alone cannot authorize promotion. Two independent agent recoveries can legitimately begin with the same request.
 
-**Recommendation.** Keep identity checks for the same source and incident. Treat partial textual overlap as a reason to compare the specific supporting spans and their origin. Preserve command punctuation. Withhold ambiguous votes pending review. Test shifted exports, shared boilerplate, paraphrases and commands differing by a flag before changing the threshold. A different number alone cannot resolve these examples.
+### What should count as an independent observation?
+
+Suppose two engineers both write “Always check the exit code.” The text alone cannot distinguish separate incidents from one conversation exported twice. The overlap policy predates this experiment. The following choices have different failure modes. None was activated by the caching work.
+
+| Policy | Example outcome | Risk | Mitigation |
+| --- | --- | --- | --- |
+| Count each observation | Two exports count twice. | Re-importing a conversation can supply extra support. | Show the source of every vote so the count can be audited. |
+| Group only by known incident identity | Two exports with the same original session and turn count once. Independent incidents can use identical words. | Re-export may assign fresh IDs. | Preserve original identifiers and expose missing provenance explicitly. |
+| Group identical verbatim quotations | Repeated text counts once even across different sessions. Command punctuation survives. | Independent people often repeat a project convention. “Please” defeats exact equality. | Present the source records and allow a reviewer to separate independent incidents. |
+| Use overlap as a review suggestion | A common introduction with “run the regression suite” and “report the call count” shows both endings side by side. | This costs review time and cannot by itself establish copying. | Keep the count unchanged by similarity alone. Show full quotations with incident identity and record the review outcome. |
 
 ## 3. Which sentence boundaries are useful for presenting evidence?
 
@@ -73,20 +92,24 @@ There are two separate decisions here. The verifier needs examples of a mistake 
 
 | Gate | Probe and observed outcome | Why it matters |
 | --- | --- | --- |
-| [File examples](../../../learning/examples.ts#L32) and [final review](../../../learning/review.ts#L269) | The decoder labels `before` a violation and `after` a pass. A fresh pair passed the size and identity test. Adding a third valid boundary example failed the exact-size requirement. | The two revisions establish both sides of the check. The exact-size restriction additionally excludes useful independent cases. |
+| [File examples](../../../learning/examples.ts#L32) and [final review](../../../learning/review.ts#L269) | The decoder labels `before` a violation and `after` a pass. At `8cd8f66` adding a third valid boundary example failed the exact-size requirement. | The two revisions already establish both outcomes. Current review also verifies each additional case. |
 | File source identity | Moving identical text to another path failed the reuse check. Adding a trailing space to previously used text passed that check. | Text equality misses cosmetic changes and ignores whether path changes affect the selector. A later selector or verdict check can still reject the candidate. |
 | [Session examples](../../../session/learning-store.ts#L259) | One mistake failed validation. A mistake and a pass succeeded. Adding another pass also succeeded. | Session verification requires both outcomes and permits extra cases. |
 | [Session freshness](../../../session/replay.ts#L142) | Reusing “Test the parser.” and “Nothing ran.” failed, including after case and spacing changes. Changing just the answer passed ordinary freshness and failed the stricter new-prompt check. Adding “Please” to the prompt passed both. | A new response can test a verdict on the same task. It provides weak evidence that a different task will enter the same path. |
 
 The file probes used the real decoder and separately evaluated the size and source comparison from review. The session probes called the validators directly. Neither experiment activated a rule. [Coordinated repairs](../../../session/review-session.ts#L554) and [new recovery lessons](../../../session/review-session.ts#L591) require independently worded opening prompts.
 
-For example, consider a policy that forbids only `console.log`. A held-out file with `console.log(value)` should fail and `logger.info(value)` should pass. An extra example with `console.warn(error)` tests whether the rule incorrectly bans all console methods. Even if all three snippets are new, the decoder produces three cases and the review requires exactly two. It rejects the set before checking the warning. Independent evidence and exact pair size are separate requirements in the current code.
+For example, consider a policy that forbids only `console.log`. A held-out file with `console.log(value)` should fail and `logger.info(value)` should pass. An extra example with `console.warn(error)` tests whether the rule incorrectly bans all console methods. The old review rejected the set before checking the warning. The [worked example](../../../docs/manual/learning.md#a-worked-final-suite) shows the current behavior.
 
-**Recommendation.** Require contrasting outcomes, allow extra independently reserved file examples and check every one. Record the observable selector input and the relevant task distinction when checking freshness. Keep exact source text because case and spaces can carry meaning in code. Use a second review for superficial variants before counting them as transfer evidence.
+**Packaged regression.** The [dispute loop](../disputes/loop.ts) uses a scripted local scorer in a disposable project. A reserved third case reused a development source under a new name and failed the freshness check. In a separate attempt the required pair succeeded but a third case exposed an unrecognized prohibited alias. Review rejected the change and retained the active policy. After the correction a fresh suite with two violations and two passes succeeded. Replaying the combined saved cases caught all seven violations and passed all seven allowed examples. These checks exercise the publication gate and preservation of cases independently of model quality.
 
-## 5. Why did example order affect dashboard suggestions?
+**Remaining question.** The file reviewer still compares exact source text. A source can differ in whitespace while presenting the selector with the same item. Conversely, identical source in two different paths can exercise different selector behavior. A broader definition of fresh evidence requires deciding which distinctions matter for the policy.
 
-The [dashboard](../../../timeline/trace-refinement.ts#L41) checks whether a rule could reuse a prompt decision on later events. Previously, the first two sessions had to supply both sides. If the first two requests needed the rule, the third session was never considered, even when it supplied the missing contrast.
+## 5. Why did example order affect a replay suggestion?
+
+The [diagnostics view](../../../timeline/trace-diagnostics.js) requests refinements from the [local trace API](../../../timeline/trace-api.ts). The [replay code](../../../timeline/trace-refinement.ts) tests a specific edit in memory. Could the matcher decide whether this instruction applies using only the user prompt, then reuse the result during tool activity? Each eligible session must replay completely with identical decisions and deliveries. The change must save work. The view displays the result.
+
+For example, suppose a formatting instruction applies when asked to format a report. “Format the findings” with a correctly formatted answer and “Format the summary” with a badly formatted answer are both applicable. A prompt asking to discuss formatting without editing is inapplicable. Those three cases provide the contrast. A fourth independent session is still needed to verify the suggested edit. If an attempted shortcut lets a prohibited response through, offline replay rejects the edit.
 
 I passed the same synthetic trace sequences through the previous implementation at `7b9ca4e` and the revised function. The replay stand-in reused one question per session while preserving every outcome. **P** means the rule applied and received a definite verdict. **N** means it did not apply.
 
@@ -100,7 +123,7 @@ I passed the same synthetic trace sequences through the previous implementation 
 
 The revised check waits until it has seen both cases and requires a later independent session. In P P N the third example supplies the first negative. Counting it again as verification would reuse the discovery evidence. In P P N P the fourth session supplies verification. Duplicating a prompt, introducing an inconclusive verdict, omitting a replay answer, changing a decision or marking a trace incomplete each blocked the suggestion in separate controls.
 
-This change produces a review suggestion only. It reads existing traces locally and cannot activate an edit. The [installed regression](../regression/delivery.ts#L160) exercises the same ordering issue through the dashboard API. “Format findings” and “Format the summary” both require formatting. “Discuss formatting” supplies the first request outside the rule. “Format the report” supplies an independent check with a deliberately bad reply. Both discovery orders must still catch that violation. The regression counts four reused match checks. Multiple questions can travel in one provider request, so the saved request count needs separate measurement.
+The replay function reads existing traces locally, makes no provider calls and cannot activate an edit. The [installed regression](../regression/delivery.ts#L160) exercises the same ordering issue through the dashboard API. “Format findings” and “Format the summary” both require formatting. “Discuss formatting” supplies the first request outside the rule. “Format the report” supplies an independent check with a deliberately bad reply. Both discovery orders must still catch that violation. The regression counts four reused match checks. Multiple questions can travel in one provider request, so the saved request count needs separate measurement.
 
 ## 6. Which counts protect the input format?
 

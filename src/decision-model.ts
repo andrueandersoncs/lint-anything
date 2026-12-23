@@ -14,6 +14,8 @@ import { answered, batch, observe, provider, trackAttempt, type ModelTrace, type
  * same media share one.
  */
 export interface Question {
+  /** Local trace attribution only. Omitted by all wire encoders. */
+  readonly label?: string
   readonly instructions: string
   readonly criteria: { readonly true: string; readonly false: string }
   readonly media?: ReadonlyArray<string>

@@ -977,6 +977,10 @@ A routing result can request a review. It cannot write a rule or grant consent.
   match: "Pattern alternatives. Does this text list other situations to exclude?"
   yes: "Enumerates separate cases, including multiple exclusions. Those distinctions belong in the graph."
   no: "A single observation or the absence of a specific fact."
+- id: private-state
+  match: "Pattern evidence. Does the subject assign a private desire, need, thought or intention to someone?"
+  yes: "Reports what a person wants, hopes, believes, intends or needs without describing an expression of it. Even an actionable desire states an inner state."
+  no: "Defines a task, describes observable behavior or a condition, or refers to a person's expression such as a stated requirement, request, question or explicit agreement."
 - id: prerequisite
   parents: [shared]
   match: "Pattern parent. Is this node itself already just the common category?"

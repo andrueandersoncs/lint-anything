@@ -6,11 +6,11 @@ export const labels = {
 }
 export const hosts = { codex: "Codex", claude: "Claude Code", antigravity: "Antigravity", helper: "Helper" }
 export const subjects = { session: "Agent actions and replies", artifact: "Code and project data" }
-// Only session matching and verification use these tagged instructions.
+// New matches have local labels. Older traces include the ID in the instructions.
 // Check against the definitions at the time of this event, including replay edits.
 export const isSession = ask => ["session", "replay"].includes(ask.source)
 export const checkTarget = (ask, item) => isSession(ask) &&
-  /^(Match|Compatible|Conflict|Guard|Violation|Compliance|Resolved) \[([^\]]+)\]/.exec(item.instructions)
+  /^(Match|Compatible|Conflict|Guard|Violation|Compliance|Resolved) \[([^\]]+)\]/.exec(item.label ?? item.instructions)
 export function checkSubject(rules, id) {
   const rule = rules.get(id)
   if (rule?.project) return "Project rule “" + rule.project + "”"

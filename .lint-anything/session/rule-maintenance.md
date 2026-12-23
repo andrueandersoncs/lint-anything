@@ -1,6 +1,6 @@
 ---
 parents: [la-author]
-match: The user wants to consolidate overlapping rules.
+match: The user asks to consolidate overlapping rules.
 context: {on: prompt}
 enforce: {event: stop}
 criteria:

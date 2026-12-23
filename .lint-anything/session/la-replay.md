@@ -1,7 +1,7 @@
 ---
 # Source d3040d6 skills/lint-anything/SKILL.md 54-63
 parents: [la-test]
-match: The user wants file examples checked.
+match: The request explicitly concerns file examples.
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

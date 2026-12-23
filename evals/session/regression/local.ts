@@ -37,6 +37,9 @@ try {
   // Verify the actual migrated graph and package before replaying studies
   // whose recorded requests name the previous Markdown and its peers.
   const current = [
+    ["discovery/reuse"],
+    ["entry-cache"], ["experience/question-labels"], ["experience/graph-batches"],
+    ["incremental-hooks-limits", "production"],
     ["live-flow"],
     ["history-context"],
     ["annotation-learning"],
@@ -80,6 +83,10 @@ try {
   await rm(join(root,".lint-anything/session"), { recursive:true })
   const original = "4b24c0509614e4eb0b65f3270117c579f650db44"
   await Bun.$`git archive ${original} .lint-anything/session | tar -xf - -C ${root}`
+  // The frozen studies bind their responses to session-wide event
+  // numbers. Replay them with the original request construction and
+  // cache lifecycle. The current package has already run above.
+  await Bun.$`git archive 8cd8f66 session/enforcement.ts session/engine.ts session/context.ts session/runtime.ts session/model.ts | tar -xf - -C ${root}`
   // Keep the package manifest and the historical graph in sync. This
   // panel predates both the recovery instruction and its example traces.
   const manifest = Bun.file(join(root,"package.json"))
@@ -215,7 +222,6 @@ try {
     ["authoring-tree/passages/mixed/latency","offline","direct"],
     ["authoring-tree/passages/mixed/latency","offline","diagnose"],
     ["authoring-tree/passages/mixed/latency","offline","interrupted"],
-    ["incremental-hooks-limits", "production"],
     ["live-practice-transfer", "replay"],
   ]
   for (const [file, ...args] of checks) await run("evals/session/" + file + ".ts", ...args)

@@ -1,3 +1,4 @@
+import { content } from "./batch.ts"
 import { Effect, Result } from "effect"
 import { DecisionModel, planSessionRequests, requestPlanner, type Model, type Question } from "../src/decision-model.ts"
 
@@ -13,7 +14,7 @@ export type Ask = {
 export function reviewEvidence(provider: Ask, reuse = true): Ask {
   const cache = new Map<string, ReturnType<Ask>>()
   const checked: Ask = async (state, questions) => {
-    const key = reuse ? JSON.stringify([state,questions]) : undefined
+    const key = reuse ? JSON.stringify([state,content(questions)]) : undefined
     const saved = key && cache.get(key)
     if (saved) return saved
     const pending = provider(state, questions).then(scores => {

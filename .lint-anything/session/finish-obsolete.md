@@ -1,4 +1,4 @@
 ---
-match: The user requests removal of obsolete code.
+match: The user requests deletion of obsolete code.
 context: {on: prompt}
 ---

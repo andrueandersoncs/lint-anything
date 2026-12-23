@@ -1,5 +1,5 @@
 ---
 parents: [dev-product]
-match: The user wants engineering work performed on the software.
+match: The user requests engineering work on the software.
 context: {on: prompt}
 ---

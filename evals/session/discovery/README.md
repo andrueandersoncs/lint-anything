@@ -30,6 +30,28 @@ No prompt gained or lost an invitation or skipped a permission check. The table 
 
 With the project refinements, five misses remain. Three stopped at novelty checks and two at endorsement checks. The model accepted a withdrawn reporting preference on `validation-0-8`. It offered both paths on `precision-5-3`, which asks for a conversion factor in a code comment. The original protocol counts the file offer as unwanted even though a file check is plausible. The new mixed-lesson cases explicitly test when both invitations are justified.
 
+## What an annotation costs
+
+An observed Codex turn with three annotated selections and a separate reply used 20 provider requests. Learning accounted for 14 requests and 7,634 of 13,258 input tokens. The count describes this turn only. The selected words are context. The human fields are the three comments and the reply.
+
+The [learner](../../../session/learning.ts) classifies the human turn once. [Routing conditions](../../../session/learning-rules.md) choose which additional checks apply. In this example the 59 questions covered a learning restriction (1), session feedback (9), restrictions (3), routing (22), checks on four human fields (8), endorsement of selected text (6), method questions (8) and repeatability (2). The checks run in batches. Several need the whole turn to distinguish an endorsed quotation from a correction or an exception. The route reached feedback review but produced no actionable instruction. A trace of a comment is not a saved or enforced rule.
+
+The [component fallback](../experience/heuristic-audit.md#what-could-nominate-a-passage) has a separate job. When practice review found neither guidance nor a restriction and the component branch is open, it can nominate an individual part of a human field. Each candidate is judged against the original turn. A positive answer still passes veto, attribution, permission and offer checks. The experiment below changes only reuse of complete, identical decisions.
+
+## Repeated feedback in the same session
+
+The [installed Codex replay](reuse.ts) sent two messages to each disposable session and repeated the pair in a second session. Both kept the first invitation and its source. In the control session we removed only the saved scores before the second message. Each hook started in a fresh process. The test uses recorded Gemini Decision 2 scores and input token counts, including [158 additional batches](reuse.json). The figures below count the second message only.
+
+| Second message | Pairs | Pairs with reuse | Requests without → with reuse | Input tokens without → with reuse |
+| --- | ---: | ---: | ---: | ---: |
+| Edited annotation or request | 68 | 33 | 325 → 280 | 178,032 → 167,531 |
+| Identical message | 13 | 13 | 179 → 38 | 75,216 → 10,589 |
+| Unrelated new practice | 13 | 0 | 154 → 154 | 69,398 → 69,398 |
+
+Of the 45 requests saved on edits, 35 used an unchanged selection and reply. Ten checked permission on identical human-authored text after only the quoted selection changed. Checks that read the changed text ran again. All 94 pairs preserved the learning decisions and invitations. The first message always triggered a practice invitation. Edits and repetitions triggered none. Each unrelated new practice received its own invitation.
+
+There were no exact duplicate batches within a first message. We also tested removing a repeated copy of the comment when the enclosing field already contained the same text. On 29 distinct requests this saved 492 of 16,607 input tokens, but 10 of 105 answers crossed a decision threshold. Across the full two-message paths, the changed answers opened additional checks. The 94 pairs used 797,935 tokens, up from 791,275, with unchanged invitations. We kept the original evidence. The replay above tests exact reuse only.
+
 ## Reproduction
 
 From the repository root with dependencies installed, run these local checks.
@@ -40,6 +62,7 @@ bun --no-env-file pm pack --ignore-scripts --quiet
 bun --no-env-file evals/session/discovery/run.ts
 bun --no-env-file evals/session/discovery/timing.ts
 bun --no-env-file evals/session/discovery/regression.ts
+bun --no-env-file evals/session/discovery/reuse.ts
 bun --no-env-file evals/session/annotation-learning.ts
 bun --no-env-file evals/session/authoring-tree/passages/mixed/deadline.ts
 ```

@@ -47,9 +47,9 @@ When the prompt hook leads you to infer a new rule from ordinary feedback, inclu
 
 For a new rule, include the current hook’s `session` in `review.js` so the dashboard can identify which session verified it. For a direct review include the matching `source` as well. For a promotion the candidate already has that reference. Replace example tokens with the actual values from the hook and omit unavailable fields. Never infer tokens from unrelated turns.
 
-1. Write `policy.md`, development `examples.json` and a **separate** unseen mistake/fix pair in `final.json`. Both JSON files use the replay format. The helper requires at least two violations and three passes across development suites. Include the captured revisions and supporting evidence. For approval, create a contrasting violation against the approved pass. Put the full boundary in the Markdown body as well as the criteria. Use the bundled thin-routes example for guidance.
+1. Write `policy.md`, development `examples.json` and a **separate** unseen mistake/fix pair in `final.json`. Both JSON files use the replay format and allow extra named `cases`. The helper requires at least two violations and three passes across development suites. Include the captured revisions and supporting evidence. For approval, create a contrasting violation against the approved pass. Put the full boundary in the Markdown body as well as the criteria. Use the bundled thin-routes example for guidance.
 2. Run `replay.js` on the draft with development examples and **every existing suite** being refined or consolidated. For consolidation, verify that the combined selector reaches all of their examples. Preserve each original rule and example file throughout development. Keep a safe backup for the post-save scan. For labeled rules, apply the additional scoring gate in the tuning guide first. When isolated file replay is infeasible use the scoring workflow and document the same evidence, before/after verdicts and outcome in Markdown. Never activate unverifiable changes.
-3. Run the helper below once on the chosen draft. Use the existing name when refining. List other rules to retire in `merge` only for consolidation. For promotion add `"candidate":"shared-dates"` using the actual candidate rule ID. Add `"guide":"AGENTS.md"` only when citing a supporting file. Summarize the correction in your own words. The helper automatically includes earlier saved suites, records the original and draft rules and per-case verdicts under `.lint-anything/history/<name>/`, checks the final pair only after development passes, and activates only on success. If development fails before the helper runs, record the failed attempt, wording/selector changes, prior and draft verdicts and retained rules in that directory yourself.
+3. Run the helper below once on the chosen draft. Use the existing name when refining. List other rules to retire in `merge` only for consolidation. For promotion add `"candidate":"shared-dates"` using the actual candidate rule ID. Add `"guide":"AGENTS.md"` only when citing a supporting file. Summarize the correction in your own words. The helper automatically includes earlier saved suites, records the original and draft rules and per-case verdicts under `.lint-anything/history/<name>/`, checks the full final suite only after development passes, and activates only on success. If development fails before the helper runs, record the failed attempt, wording/selector changes, prior and draft verdicts and retained rules in that directory yourself.
 
 ```sh
 bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/review.js <<'JSON'
@@ -57,4 +57,23 @@ bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/review.js <<'JSON'
 JSON
 ```
 
-4. On failure leave the draft outside the rules, the prior rules and examples intact, and the requested application fix in place. Never shop for a passing final pair. A used pair becomes development data. On success run `bunx lint-anything`, inspect real findings and [restore the prior rule and examples](../../.lint-anything/session/la-files.md) on scan failure or a confirmed false alarm. Restore retired files and pending status too, and append the rollback and reason to the review record. Report the outcome, evidence counts and history path briefly.
+4. On failure leave the draft outside the rules, the prior rules and examples intact, and the requested application fix in place. Move every scored final case into development before revising the draft. Reserve a new unseen suite for verification. On success run `bunx lint-anything`, inspect real findings and [restore the prior rule and examples](../../.lint-anything/session/la-files.md) on scan failure or a confirmed false alarm. Restore retired files and pending status too, and append the rollback and reason to the review record. Report the outcome, evidence counts and history path briefly.
+
+### A worked final suite
+
+Suppose a project forbids `console.log` but permits `console.warn`. After development, this `final.json` checks a mistake, its correction and a permitted call that resembles the mistake.
+
+```json
+{
+  "path": "src/payment.ts",
+  "before": {"line": 1, "source": "console.log(receipt)"},
+  "after": {"line": 1, "source": "logger.info(receipt)"},
+  "cases": [
+    {"name": "allowed warning", "path": "src/retry.ts", "line": 1, "source": "console.warn(error)", "expect": "pass"}
+  ]
+}
+```
+
+* If all three lines reach the selector and the draft produces violation, pass and pass, the suite succeeds. The helper saves the extra example with the others on activation.
+* If the draft bans every console method, the first two expectations can succeed while the warning fails. The helper records the failing case and leaves the active rule unchanged. Missing the warning line also fails verification.
+* If a development example already contained the exact source `console.warn(error)`, the helper rejects the final suite before scoring it. Changing the name or path alone cannot make that example fresh.

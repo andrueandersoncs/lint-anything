@@ -1,4 +1,4 @@
 ---
-match: The user needs a programming API.
+match: The user asks for a programming API.
 context: {on: prompt}
 ---

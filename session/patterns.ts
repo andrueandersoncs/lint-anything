@@ -1,6 +1,7 @@
 // Authoring checks see the graph. Live matches still see only the current
 // event and the local question. Never put examples or guidance in this view.
 import { route } from "./detector.ts"
+import { no } from "./enforcement.ts"
 import type { Ask } from "./model.ts"
 import { validate } from "./rules.ts"
 import type { Guard, Rule } from "./types.ts"
@@ -109,6 +110,11 @@ export async function patternIssues(rules: Rule[], selected: Rule[], ask: Ask) {
       if (path.length) facts.push("nested")
       if (peers.length) facts.push("neighbors")
       const result = await route("pattern",ask,{turn:state},facts)
+      // Admission requires evidence that the event can answer the question.
+      // An uncertain audit must not authorize a guess about a person's mind.
+      if (!no(result.score("private-state"))) issues.push({id:rule.id,problem:
+        (result.has("private-state") ? "asserts a private state" : "may assume a private state") +
+        ". Describe what was asked, stated or observed"})
       for (const [id,problem] of [
         ["exceptions","lists competing cases. Move the distinctions into the graph"],
         ["compound","bundles separate distinctions. Split the path"],

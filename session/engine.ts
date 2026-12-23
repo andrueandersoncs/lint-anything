@@ -1,3 +1,4 @@
+import { batchKey, cachedBatch, scoreBatch } from "./batch.ts"
 import type { Question } from "../src/decision-model.ts"
 import { Frame, checkpointKey, localEvidence, localInput, localQuestion, type Context } from "./context.ts"
 import { compatible } from "./compatibility.ts"
@@ -144,10 +145,12 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
   // its own generation. Re-evaluate guards and edges even on a score hit.
   if (incremental) for (const [key,score] of incremental.matches) {
     if (options.routing ? !key.startsWith("r:") :
-        key.startsWith("r:") || key.startsWith("p:") && events.at(-1)!.kind !== "prompt") next.set(key,score)
+        key.startsWith("r:") || (key.startsWith("p:") || key.startsWith("g:") || key.startsWith("l:")) && events.at(-1)!.kind !== "prompt") next.set(key,score)
   }
   const states = new Map<string, string>()
   const routing = options.routing
+  const entry = incremental && !routing && events.at(-1)!.kind === "prompt"
+    ? cachedBatch(ask,incremental.model,incremental.matches,next,"g:") : ask
   // A rejected path cannot hide a second path. Uncertain ancestors never prune.
   while (matched.size < rules.length) {
     const level = rules.filter(rule => !matched.has(rule.id) && rule.parents?.every(p => matched.has(p)) !== false &&
@@ -163,7 +166,7 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
     const guarded = level.filter(r => r.when && !gates.has(r.id) && (r.context || !r.parents?.length ||
       r.parents.some(id => !unavailable.has(id) && matched.get(id) !== false)))
     const conditions = await guardChecks(guarded.map(r => ({ ...r, enforce: r.when })),
-      routing ? [{kind:"prompt", signals:routing.observations(matched)}] : events, ask, options.thresholds?.match)
+      routing ? [{kind:"prompt", signals:routing.observations(matched)}] : events, entry, options.thresholds?.match)
     for (const original of level) {
       const gate = gates.get(original.id)
       if (gate) {
@@ -260,26 +263,22 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
       const question = (rule: Rule) => rule.context ? key === "case:direct" ? matchQuestion(rule) : localQuestion(rule)
         : routing ? routing.question(rule.id) : matchQuestion(rule, scopes.get(rule.id))
       const prompt = incremental && !routing && batch[0]!.context?.on === "prompt" ? batch.map(question) : undefined
-      const promptBatch = prompt && hash(JSON.stringify([incremental!.model, state, prompt]))
+      const promptBatch = prompt && batchKey(incremental!.model,state,prompt)
       const routed = incremental && routing ? batch.map(question) : undefined
-      const group = routed ? "r:" + hash(JSON.stringify([incremental!.model, state, routed])) : promptBatch ? "p:" + promptBatch : incremental && !key.endsWith("*") && !routing ? hash(JSON.stringify([
+      const group = routed ? "r:" + batchKey(incremental!.model,state,routed) : promptBatch ? "p:" + promptBatch : incremental && !key.endsWith("*") && !routing ? hash(JSON.stringify([
         incremental.model, state, batch.map(rule => trimmed.has(rule.id)
           ? [rule.id, versions.get(rule.id), rule.parents, [...scopes.get(rule.id)!].map(a => [a.id, a.parents])]
           : [rule.id, versions.get(rule.id)])
       ])) : undefined
-      const saved = group && incremental ? batch.map((_, i) => incremental.matches.get(group + ":" + i)) : undefined
-      const scores = saved?.every(p => p !== undefined) ? saved : await ask(state, routed ?? prompt ?? batch.map(question))
-      // Never fill holes in one response with scores from another attempt.
-      if (group && scores.length === batch.length && scores.every(p => p !== undefined && p >= 0 && p <= 1)) {
-        scores.forEach((score, i) => next.set(group + ":" + i, score!))
-      }
+      const {scores,reused} = await scoreBatch(ask,state,routed ?? prompt ?? batch.map(question),
+        incremental?.matches,next,group)
       batch.forEach((rule, i) => {
         const score = scores[i]
         const threshold = options.thresholds?.match
         if (rule.criteria && score !== undefined && yes(score, threshold)) options.priorities?.set(rule.id, score)
         matched.set(rule.id, yes(score, threshold) ? true : no(score, threshold) ? false : undefined)
         options.graph?.set(rule.id, {
-          id: rule.id, score, source: scores === saved ? "reused" : "asked", condition: conditions.get(rule.id),
+          id: rule.id, score, source: reused ? "reused" : "asked", condition: conditions.get(rule.id),
           ...(promptBatch && {promptBatch}),
           reason: score === undefined ? "No answer" : no(score, threshold) ? "Excluded by score" :
             !yes(score, threshold) ? "Uncertain match" : !rule.criteria ? "Routing condition met" : undefined

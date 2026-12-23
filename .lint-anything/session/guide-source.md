@@ -1,5 +1,5 @@
 ---
-match: The user wants to run a source file directly.
+match: The user asks to run a source file directly.
 parents: [condition-8a053df29b872f0f, command-operation]
 context: {on: prompt}
 checkEvidence: ["stop"]

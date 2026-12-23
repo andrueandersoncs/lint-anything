@@ -62,7 +62,7 @@ export function cacheReport(events: Iterable<CacheEvent>) {
   const reuse = {learning:0,guard:0}
   const calls = {match:0, guard:0, learning:0, other:0}
   const inputs = new Set<string>()
-  const predicates = new Map<string,string>()
+  const predicates = new Set<string>()
   let sameInput = 0, changedPeers = 0, embeddedLabels = 0
   const incompleteMatches: string[] = []
   const prior = new Map<string, { revision: number; model: string; origins: Origin[] }>()
@@ -136,17 +136,20 @@ export function cacheReport(events: Iterable<CacheEvent>) {
             // Diagnostics only. Neither a common input nor a single common
             // predicate is sufficient evidence to reuse a provider response.
             if ((check==="Match" || check==="Guard") && !r.media?.length) {
+              if (r.indices.some(i=>/^(Match|Guard) \[/.test(ask.questions[i]?.instructions ?? ""))) embeddedLabels++
+              // Historical receipts can retain a digest without raw input.
+              // Never infer that two redacted inputs were identical.
+              if (typeof ask.state!=="string" || !r.indices.every(i=>ask.questions[i]?.criteria)) continue
               const input = p.key + "/" + Bun.SHA256.hash(ask.state,"hex")
               if (inputs.has(input)) sameInput++
               inputs.add(input)
-              if (r.indices.some(i=>/^(Match|Guard) \[/.test(ask.questions[i]!.instructions))) embeddedLabels++
               const items = new Set(r.indices.map(i=>{
                 const q=ask.questions[i]!
                 return input + "/" + Bun.SHA256.hash(JSON.stringify([q.instructions,q.criteria]),"hex")
               }))
               for (const item of items) {
                 if (predicates.has(item)) changedPeers++
-                predicates.set(item,key)
+                predicates.add(item)
               }
             }
           }

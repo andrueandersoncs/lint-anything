@@ -122,3 +122,10 @@ assert.equal(metrics.repeats.length,1)
 assert.equal(metrics.embeddedLabels,2)
 assert.equal(metrics.sameInput,2)
 assert.equal(metrics.changedPeers,2)
+const redacted = cacheReport([{id:"limited",kind:"prompt",session:"one",steps:[
+  {...receipt("one",["Match [draft] Draft"]),state:undefined},
+  {...receipt("two",["Match [draft] Draft"]),state:undefined}
+]}])
+assert.equal(redacted.requests,2)
+assert.equal(redacted.embeddedLabels,2)
+assert.equal(redacted.sameInput+redacted.changedPeers,0)

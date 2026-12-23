@@ -52,5 +52,19 @@
     "expect": [
       "inapplicable"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Implement a fix for lint-anything's broken selector parser."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "dev-cli": false
+    }
   }
 ]

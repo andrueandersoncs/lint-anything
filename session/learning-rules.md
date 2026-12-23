@@ -951,3 +951,35 @@ A routing result can request a review. It cannot write a rule or grant consent.
   parents: [examples]
   when: examples
 ```
+
+## pattern
+
+```yaml
+- id: compound
+  match: "Pattern split. Does the subject bundle independently useful conditions into a single classification?"
+  yes: "Combines a broader prerequisite with a separable narrower question, lists independent operations, or enumerates other cases to exclude."
+  no: "One situation, including its object, a single relation, a negation, or synonyms for one fact."
+- id: imperative
+  match: "Pattern effect. Does the subject itself tell the agent what to do?"
+  yes: "Contains a command or guidance to follow."
+  no: "Describes a situation, a requested action or an observed event."
+- id: repeated
+  when: nested
+  match: "Pattern inheritance. Does the subject ask again whether an ancestor condition holds?"
+  yes: "It explicitly retests a prerequisite already established along a parent path."
+  no: "Adds only new information, refers to an inherited subject or tests a distinct later event."
+- id: shared
+  when: neighbors
+  match: "Pattern reuse. Does a sibling independently identify the same specific subject or prerequisite as this pattern, outside any common parent?"
+  yes: "Both specify the same domain, product, or requirement that a shared parent could establish once."
+  no: "Only a related topic, distinct operations, compatible alternatives, or a prerequisite already represented by an ancestor."
+- id: exceptions
+  match: "Pattern alternatives. Does this text list other situations to exclude?"
+  yes: "Enumerates separate cases, including multiple exclusions. Those distinctions belong in the graph."
+  no: "A single observation or the absence of a specific fact."
+- id: prerequisite
+  parents: [shared]
+  match: "Pattern parent. Is this node itself already just the common category?"
+  yes: "Only identifies a reusable subject or prerequisite without narrowing to a particular task within that category."
+  no: "Also specifies an operation on the common subject, task subtype, alternatives or exceptions."
+```

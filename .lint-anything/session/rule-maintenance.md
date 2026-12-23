@@ -1,6 +1,6 @@
 ---
-parents: [rule-authoring]
-match: The user requests restructuring or consolidating overlapping lint-anything rules, including completing or rolling back an attempted merge.
+parents: [la-author]
+match: The user wants to consolidate overlapping rules.
 context: {on: prompt}
 enforce: {event: stop}
 criteria:

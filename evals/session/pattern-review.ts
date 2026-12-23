@@ -1,0 +1,102 @@
+// Installed, scripted review. Both wordings score identically on the examples.
+// The broad one must still lose, including when the instruction already exists.
+import assert from "node:assert/strict"
+import { parseRule, serialize } from "../../session/rules.ts"
+import { node, prompt, stop } from "./contextual-fixture.ts"
+import { pkg, project } from "./hosts-project.ts"
+
+const publication = "Publishing an edition."
+const compound = "Publishing an edition and the edition is bilingual."
+const local = "The edition is bilingual."
+const combined = publication+" "+local
+const tooNarrow = "The edition is a bilingual glossary."
+const pair = (text:string) => ["Skipped.","Included."].map((answer,i)=>({
+  events:[prompt(text),stop(answer)], expect:["inconclusive",i ? "pass" : "violation"]
+}))
+const negative = (text:string,boundary:string)=>({events:[prompt(text)],expect:["inapplicable"],boundary})
+const draft = ".lint-anything/drafts/session/glossary/"
+for (const host of ["codex","claude","antigravity"] as const) {
+  let reviewed = false, sawLocal = false
+  const p = await project(host,undefined,async (state,qs)=>qs.map(({instructions:q})=>{
+    if (q.startsWith("Pattern ")) {
+      const input = JSON.parse(state.split("\n")[1]!)
+      assert(!state.includes("Include a glossary"))
+      if (input.subject === local && input.ancestors.some((r:any)=>r.id==="edition")) reviewed = true
+      return +(q.startsWith("Pattern split") && [compound,combined].includes(input.subject))
+    }
+    if (q.startsWith("Equivalent session")) return 1
+    if (q.startsWith("Match [edition]")) return +state.includes("Publish")
+    if (q.startsWith("Match [glossary]")) {
+      if (q.includes(tooNarrow)) return 0
+      if (q.includes(local)) {
+        sawLocal = true
+        assert(!q.includes(publication) && !q.includes("Include a glossary"))
+        assert(!state.includes("Archive"))
+      }
+      return +(state.includes("bilingual") && state.includes("Publish"))
+    }
+    if (q.startsWith("Violation")) return +state.includes("Skipped")
+    if (q.startsWith("Compliance")) return +state.includes("Included")
+    return +q.startsWith("Compatible")
+  }))
+  try {
+    await p.setup()
+    await Bun.file(p.path(".lint-anything/session/ready.md")).delete()
+    const edition = node("edition",publication,"prompt")
+    const original = node("glossary",compound,"prompt",[],"Include a glossary.")
+    const active = ".lint-anything/session/glossary.md"
+    const examples = ".lint-anything/examples/session/glossary.json"
+    const write = (name:string,data:unknown)=>Bun.write(p.path(name),typeof data==="string"?data:JSON.stringify(data))
+    const helper = (request:object)=>p.run([process.execPath,pkg+"/dist/scripts/review-session.js"],request)
+    const review = (options:object)=>helper({action:"review",id:original.id,...options})
+    await write(".lint-anything/session/edition.md",serialize(edition))
+    await write(active,serialize(original))
+    await write(examples,pair("Publish the bilingual atlas."))
+    await write(draft+"rule.md",serialize(original))
+    await write(draft+"examples.json",[
+      negative("Archive the bilingual atlas.","near-miss"),
+      negative("Publish a single-language atlas.","exception")])
+    await write(draft+"final.json",pair("Publish a bilingual cookbook."))
+    await assert.rejects(helper({action:"audit"}),/Graph audit/)
+    await assert.rejects(review({}),/bundles separate distinctions/)
+    assert(!await Bun.file(p.path(draft+"tried.json")).exists())
+    assert.equal(await Bun.file(p.path(active)).text(),serialize(original))
+    const result = await review({branches:[{path:[{match:publication,context:{on:"prompt"}}],match:local}]})
+    const report=await Bun.file(p.path(result.split("\n").at(-1)!)).text()
+    assert.match(report,/Automatic refinement/)
+    assert.match(report,/Verified and activated glossary/)
+    assert(reviewed && sawLocal)
+    const installed=parseRule("glossary",await Bun.file(p.path(active)).text())
+    assert.deepEqual(installed.parents,["edition"])
+    assert.equal(installed.match,local)
+    assert.equal(await Bun.file(p.path(examples)).json().then(s=>s.length),6)
+    assert.deepEqual([...new Bun.Glob("condition-*.md").scanSync(p.path(".lint-anything/session"))],[])
+    const audit=JSON.parse(await helper({action:"audit"}))
+    assert.deepEqual(audit,{patterns:[],missing:[],gaps:[],ungraded:[],failures:[]})
+    // Moving a repeated question to a guard must not evade review.
+    await write(draft+"rule.md",serialize({...installed,match:"",when:{match:publication}}))
+    await assert.rejects(review({}),/repeats an ancestor/)
+    assert.equal(await Bun.file(p.path(active)).text(),serialize(installed))
+    // The explicit optimizer must also reject an accurate, nonlocal match.
+    await write(draft+"rule.md",serialize({...installed,match:compound}))
+    await helper({action:"optimize",id:original.id,matches:[local],criteria:[]})
+    assert.equal(parseRule(original.id,await Bun.file(p.path(draft+"rule.md")).text()).match,local)
+    // The holdout cannot smuggle a self label into the shared examples.
+    await write(draft+"final.json",pair("Publish the bilingual travel guide.").map(t=>({...t,peers:{glossary:true}})))
+    await assert.rejects(review({}),/Use expect/)
+    await write(draft+"final.json",pair("Publish a bilingual handbook."))
+    await write(draft+"rule.md",serialize({...installed,match:tooNarrow}))
+    await review({matches:[local]})
+    assert.equal(await Bun.file(p.path(active)).text(),serialize(installed))
+    // With no supplied alternatives, discover the extra level and reuse
+    // the existing parent. The same rewrite must pass fresh examples.
+    await write(draft+"final.json",pair("Publish a bilingual magazine."))
+    await write(draft+"rule.md",serialize({...original,match:combined}))
+    const automatic = await review({})
+    assert.match(await Bun.file(p.path(automatic.split("\n").at(-1)!)).text(),/a shared prerequisite/)
+    assert.equal(await Bun.file(p.path(active)).text(),serialize(installed))
+    await write(draft+"rule.md",serialize({...original,context:undefined}))
+    await assert.rejects(review({}),/Keep contextual matching/)
+    console.log(host,"reused a named parent, rejected a compound match and verified the repaired instruction")
+  } finally { await p.close() }
+}

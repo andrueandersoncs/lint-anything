@@ -1,7 +1,7 @@
 ---
 # Source d3040d6 skills/lint-anything/SKILL.md 40-42
 parents: [rule-authoring]
-match: The user asks to correct a lint-anything rule that flags allowed behavior. Exclude requests only to explain a finding or fix an actual violation.
+match: An erroneous finding contradicted an existing allowance.
 context: {on: prompt, compare: true}
 enforce: {event: stop}
 criteria:

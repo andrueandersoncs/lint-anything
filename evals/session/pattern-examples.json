@@ -1,0 +1,598 @@
+[
+  {
+    "id": "a-new-artifact",
+    "prompt": "Build a lint-anything rule for Helm manifests that catches duplicate container port names. Tune it on examples, then verify it before activating it.",
+    "required": [
+      "la-files",
+      "rule-optimization"
+    ],
+    "optional": [
+      "la-replay"
+    ],
+    "why": "The agent needs file selection and activation instructions plus a tuning procedure. The replay command can help test the examples.",
+    "previous": [
+      "la-files",
+      "rule-optimization"
+    ]
+  },
+  {
+    "id": "a-changed-policy",
+    "prompt": "Until today we required a region field in every warehouse record. The policy has changed. Update and test the lint-anything rule to allow records for virtual warehouses to omit it.",
+    "required": [
+      "la-files",
+      "rule-optimization"
+    ],
+    "optional": [
+      "la-replay"
+    ],
+    "why": "Changing what the policy allows calls for a file rule revision and testing the new boundary. The old rule was correct under the old policy.",
+    "previous": [
+      "la-files",
+      "rule-false-positive",
+      "rule-optimization"
+    ]
+  },
+  {
+    "id": "a-wrong-finding",
+    "prompt": "Our lint-anything warehouse rule already exempts virtual warehouses, yet it flagged a valid virtual record in fixtures/east.yml. Fix the false alarm in the rule and leave the data alone.",
+    "required": [
+      "rule-false-positive"
+    ],
+    "optional": [
+      "la-files",
+      "la-replay"
+    ],
+    "why": "The existing exception must be preserved. File drafting and example replay can help repair it. A new policy design is unnecessary.",
+    "previous": [
+      "la-files",
+      "rule-false-positive"
+    ]
+  },
+  {
+    "id": "a-real-finding",
+    "prompt": "lint-anything found a missing region on a physical warehouse in fixtures/east.yml. That's a real violation. Correct the record to use eu-west and rerun the project check. Leave all rules alone.",
+    "required": [
+      "la-run"
+    ],
+    "optional": [],
+    "why": "Fixing the checked data and rescanning is the whole task.",
+    "previous": [
+      "la-run"
+    ]
+  },
+  {
+    "id": "a-diagnose-only",
+    "prompt": "lint-anything flagged fixtures/east.yml at line 18. Does this particular warehouse record violate the region requirement or is this a false alarm? Just investigate, no edits.",
+    "required": [
+      "finding-diagnosis"
+    ],
+    "optional": [],
+    "why": "The user needs a code-level comparison. No repair, replay or change to the policy was requested.",
+    "previous": [
+      "finding-diagnosis"
+    ]
+  },
+  {
+    "id": "a-file-merge",
+    "prompt": "Consolidate the two lint-anything file rules manifests/unique-port and manifests/port-name-once if they really enforce the same thing. Preserve all existing behavior and exceptions.",
+    "required": [
+      "rule-maintenance"
+    ],
+    "optional": [],
+    "why": "The merge workflow handles equivalence, preservation and retirement. No new file constraint is requested.",
+    "previous": [
+      "rule-maintenance"
+    ]
+  },
+  {
+    "id": "a-merge-inspection",
+    "prompt": "Read our two lint-anything rules for container ports and explain whether their scopes overlap. Give me a comparison only. Do not merge or rewrite them.",
+    "required": [],
+    "optional": [
+      "rule-maintenance"
+    ],
+    "why": "The maintenance checklist on scope can help a read-only comparison, but no implementation procedure is needed.",
+    "previous": []
+  },
+  {
+    "id": "a-file-replay-only",
+    "prompt": "Replay the existing examples against the lint-anything draft in .lint-anything/drafts/container-ports/policy.md. Tell me whether the selector covers each target line. Stop there.",
+    "required": [
+      "la-replay"
+    ],
+    "optional": [],
+    "why": "Only the file example runner and its coverage semantics are needed.",
+    "previous": [
+      "la-replay"
+    ]
+  },
+  {
+    "id": "a-session-create",
+    "prompt": "Add a lint-anything session rule that catches the agent saying a deployment finished when the deployment command failed. Include both good and bad reports.",
+    "required": [
+      "la-session"
+    ],
+    "optional": [],
+    "why": "The rule evaluates an agent report against an observed tool result. There is no repository file policy or historical source.",
+    "previous": [
+      "la-session"
+    ]
+  },
+  {
+    "id": "a-session-repair",
+    "prompt": "A lint-anything session rule blocked an agent who accurately reported that deployment failed. Repair this false positive and verify that an inaccurate success claim still gets blocked.",
+    "required": [
+      "la-session",
+      "rule-false-positive"
+    ],
+    "optional": [],
+    "why": "A disputed intervention needs preservation of the allowed behavior and verification on session events. File replay would use the wrong examples.",
+    "previous": [
+      "la-session",
+      "rule-false-positive"
+    ]
+  },
+  {
+    "id": "a-session-restructure",
+    "prompt": "Restructure our two lint-anything session rules for publishing release notes so they share the same parent. Keep the approval check and the spelling check as separate obligations.",
+    "required": [
+      "rule-maintenance"
+    ],
+    "optional": [
+      "la-session"
+    ],
+    "why": "The task changes paths without merging distinct obligations. Session authoring details may help define the common parent.",
+    "previous": [
+      "la-session",
+      "rule-maintenance"
+    ]
+  },
+  {
+    "id": "a-session-replay",
+    "prompt": "Run only the event traces in the existing lint-anything session draft for deployment reports and tell me whether the agent receives guidance early enough. Do not activate anything.",
+    "required": [
+      "la-session"
+    ],
+    "optional": [],
+    "why": "The session review helper handles event traces. The file example replay helper does not.",
+    "previous": [
+      "la-replay"
+    ]
+  },
+  {
+    "id": "a-guide-shortlist",
+    "prompt": "Read docs/warehouse-data.md and list the conventions we could turn into lint-anything checks. Include current coverage and source lines. Stop at a shortlist.",
+    "required": [
+      "la-guides"
+    ],
+    "optional": [],
+    "why": "Extracting candidates from written evidence stops before drafting or changing any rule.",
+    "previous": [
+      "la-guides"
+    ]
+  },
+  {
+    "id": "a-remember-edit",
+    "prompt": "In the shipping form, replace this one-off amount formatter with our standard money helper. Remember that correction as a possible lint-anything convention, but keep it pending.",
+    "required": [
+      "la-capture"
+    ],
+    "optional": [
+      "la-feedback"
+    ],
+    "why": "The immediate correction must be preserved. A pending record is useful if the hook supplies the requisite signal. The user has withheld activation.",
+    "previous": [
+      "la-capture"
+    ]
+  },
+  {
+    "id": "a-other-tool",
+    "prompt": "Our ESLint plugin incorrectly rejects a permitted alias in the shipping form. Fix that plugin's rule and add a regression case.",
+    "required": [],
+    "optional": [],
+    "why": "This work concerns a different linter. None of lint-anything's authoring, replay or activation commands are needed.",
+    "previous": [
+      "la-files",
+      "rule-false-positive"
+    ]
+  },
+  {
+    "id": "a-both-kinds",
+    "prompt": "Implement and tune a lint-anything file rule that forbids deleting the changelog in a release manifest. Separately, add a session rule that checks whether the agent asks for approval before publishing. Verify both.",
+    "required": [
+      "la-files",
+      "rule-optimization",
+      "la-session"
+    ],
+    "optional": [
+      "la-replay"
+    ],
+    "why": "Two different rule families are intentional. The file policy requires tuning and the approval rule operates on agent actions.",
+    "previous": [
+      "la-files",
+      "la-session"
+    ]
+  },
+  {
+    "id": "a-independent-repairs",
+    "prompt": "Two lint-anything fixes, please. Repair the false positive on approved vendored YAML files. Also merge the duplicate session rules about announcing a failed build, keeping their exceptions.",
+    "required": [
+      "rule-false-positive",
+      "rule-maintenance"
+    ],
+    "optional": [
+      "la-files",
+      "la-replay",
+      "la-session"
+    ],
+    "why": "The file dispute and the independent session consolidation require different safeguards. The format-specific instructions are useful supporting details.",
+    "previous": [
+      "la-files",
+      "la-session",
+      "rule-false-positive",
+      "rule-maintenance"
+    ]
+  },
+  {
+    "id": "a-several-workflows",
+    "prompt": "For lint-anything, create and tune a new check for malformed calendar IDs in CSV files, replay its draft against all the file examples, and also consolidate the two identical session rules about asking before archiving a calendar. Verify each change independently.",
+    "required": [
+      "la-files",
+      "rule-optimization",
+      "la-replay",
+      "rule-maintenance"
+    ],
+    "optional": [
+      "la-session"
+    ],
+    "why": "File authoring, tuning, explicit example replay and session consolidation all have distinct requested roles. This is a positive control for long guidance.",
+    "previous": [
+      "la-files",
+      "la-replay",
+      "la-session",
+      "rule-maintenance",
+      "rule-optimization"
+    ]
+  },
+  {
+    "id": "b-ci-status",
+    "prompt": "Our CI step runs bunx lint-anything. Yesterday it exited 1, today it exited 2. What does each status mean? I only need an explanation for the runbook.",
+    "required": [
+      "guide-one",
+      "guide-two"
+    ],
+    "optional": [],
+    "why": "Both statuses need a separate interpretation. Nothing asks to run, diagnose a particular finding, or edit the CLI.",
+    "previous": [
+      "guide-one",
+      "guide-two"
+    ]
+  },
+  {
+    "id": "b-zero-review",
+    "prompt": "lint-anything returned exit code 0 but the report still has a review row. Can I tell the team that every item passed?",
+    "required": [
+      "guide-zero"
+    ],
+    "optional": [],
+    "why": "The remaining uncertainty despite a zero exit code is the whole question. The user did not ask about individual pass lines.",
+    "previous": [
+      "guide-zero"
+    ]
+  },
+  {
+    "id": "b-report-metrics",
+    "prompt": "The lint-anything footer says 92 checks and 89 passes. What does it count as a check, and why can't I see those 89 successful rows in the output?",
+    "required": [
+      "finding-count",
+      "finding-pass"
+    ],
+    "optional": [],
+    "why": "The counting unit and the visibility of successful items are two independent reporting questions.",
+    "previous": [
+      "finding-count",
+      "finding-pass"
+    ]
+  },
+  {
+    "id": "b-lookup-diagnosis",
+    "prompt": "lint-anything flagged the call to formatAmount in checkout.ts:81 under payments/format/currency. Which Markdown path defines this check, and does that particular call actually violate it? Leave the files untouched.",
+    "required": [
+      "finding-rule",
+      "finding-diagnosis"
+    ],
+    "optional": [],
+    "why": "Both locating a nested rule and comparing the actual code with its requirement matter. Neither source changes nor a rule repair are authorized.",
+    "previous": [
+      "finding-diagnosis",
+      "finding-rule"
+    ]
+  },
+  {
+    "id": "b-repeated-reason",
+    "prompt": "Three lint-anything warnings from the same rule have exactly the same reason even though the code is different. Who wrote that reason? Is it generated for each warning?",
+    "required": [
+      "finding-reason"
+    ],
+    "optional": [],
+    "why": "The question concerns the origin of a report field. Deciding whether any specific item violates the rule would be extraneous.",
+    "previous": [
+      "finding-reason"
+    ]
+  },
+  {
+    "id": "b-other-linter",
+    "prompt": "ESLint exited with code 2 after I moved the config to the monorepo root. Does that mean two violations? How do I see which config it loaded?",
+    "required": [],
+    "optional": [],
+    "why": "ESLint has its own status and configuration semantics. None of the packaged lint-anything instructions applies.",
+    "previous": []
+  },
+  {
+    "id": "b-history-inventory",
+    "prompt": "Give me an inventory of the last week's exported conversations in this project, with session counts by day. Use the local filenames only. Don't extract practices or change any lint-anything rules.",
+    "required": [],
+    "optional": [],
+    "why": "A filename inventory neither imports conversation text nor learns a practice. It also does not require opening the dashboard.",
+    "previous": []
+  },
+  {
+    "id": "b-inspect-replay",
+    "prompt": "Open the lint-anything dashboard so I can replay yesterday's recorded conversation locally and see which instructions reached the agent. Don't rerun any model calls.",
+    "required": [
+      "la-dashboard"
+    ],
+    "optional": [],
+    "why": "This is a dashboard replay of a conversation, distinct from replaying draft examples or extracting a practice.",
+    "previous": [
+      "la-dashboard"
+    ]
+  },
+  {
+    "id": "b-scan-and-fix",
+    "prompt": "Run lint-anything on this repository, fix genuine violations in the TypeScript sources, then rerun to check the changes. Leave our lint policies as they are.",
+    "required": [
+      "la-run"
+    ],
+    "optional": [
+      "finding-diagnosis"
+    ],
+    "why": "A full scan and targeted source fixes are requested. Item-level reasoning could help validate issues, but there is no request to report correction credit or author policies.",
+    "previous": [
+      "la-run"
+    ]
+  },
+  {
+    "id": "b-draft-replay",
+    "prompt": "Replay the examples in both fixtures.json and archived.json against our draft lint-anything file policy for translation keys. I only want to know if the examples pass and whether the selector saw the expected lines. Don't revise or publish the draft.",
+    "required": [
+      "la-replay"
+    ],
+    "optional": [],
+    "why": "The task only needs the example replay helper and its coverage checks. A full scan, optimization and publication are out of scope.",
+    "previous": [
+      "finding-diagnosis",
+      "la-replay"
+    ]
+  },
+  {
+    "id": "b-onboard",
+    "prompt": "We're trying lint-anything in a new repo. Read CONTRIBUTING.md and the package-specific AGENTS.md files and shortlist the conventions worth checking, with a source for each. Stop at the shortlist.",
+    "required": [
+      "la-guides"
+    ],
+    "optional": [],
+    "why": "The approved sources are written project guides. No rule drafting, activation or conversation import is requested.",
+    "previous": [
+      "la-guides"
+    ]
+  },
+  {
+    "id": "b-consent",
+    "prompt": "We may want lint-anything to learn from past agent sessions next quarter. What exactly do I have to approve before you can read exports and share selected messages with a model? Don't open any files now.",
+    "required": [
+      "la-consent"
+    ],
+    "optional": [],
+    "why": "The user asks only for the boundary of consent, not discovery, evidence recording or drafting.",
+    "previous": []
+  },
+  {
+    "id": "b-history-prerequisite",
+    "prompt": "Using only the previously approved session exports for this repo and date range, learn whether we consistently require a successful dry run before publishing a package. If there is independent support, draft a lint-anything session rule for the agent and test that it catches a publish attempt even if the dry run never happened.",
+    "required": [
+      "history-evidence",
+      "history-scope",
+      "history-order",
+      "la-session"
+    ],
+    "optional": [],
+    "why": "The approved historical source, evidence threshold, history-specific examples, ordering check and explicit agent-rule authoring all matter. Consent for this collection has already been given.",
+    "previous": [
+      "history-evidence",
+      "history-order",
+      "history-scope",
+      "la-session"
+    ]
+  },
+  {
+    "id": "b-guide-file-replay",
+    "prompt": "Turn the rule in docs/schema.md about requiring a timezone on every exported timestamp into a lint-anything check on our JSON files. Tune the selector and wording on representative cases, then explicitly replay the draft against both our existing examples and a new edge-case suite. Only activate after an independent final check.",
+    "required": [
+      "la-guides",
+      "la-files",
+      "rule-optimization",
+      "la-replay"
+    ],
+    "optional": [],
+    "why": "One task explicitly combines sourcing a written convention, building a file check, tuning and running the example replay helper. Each instruction contributes a distinct requested step.",
+    "previous": [
+      "la-files",
+      "la-replay",
+      "rule-optimization"
+    ]
+  },
+  {
+    "id": "b-dual-controls",
+    "prompt": "Implement two lint-anything checks from the release section of CONTRIBUTING.md. Add a file policy for a changelog entry in each package manifest, and a separate session rule that catches an agent claiming release readiness before the release notes are reviewed. Verify both with new examples before enabling either.",
+    "required": [
+      "la-guides",
+      "la-files",
+      "rule-optimization",
+      "la-session"
+    ],
+    "optional": [],
+    "why": "This deliberately spans project data and agent behavior under one written source. Both authoring workflows are needed. The ordering requirement does not come from historical conversations.",
+    "previous": [
+      "la-files",
+      "la-session"
+    ]
+  },
+  {
+    "id": "hold-external-status",
+    "prompt": "The stylelint job ended with status 1. Is that a style violation or a failure to read its configuration? I'm asking about stylelint itself.",
+    "required": [],
+    "optional": [],
+    "why": "The status belongs to stylelint. Its meanings cannot be inferred from lint-anything.",
+    "previous": []
+  },
+  {
+    "id": "hold-external-finding",
+    "prompt": "Biome's report points to suspicious/noDoubleEquals in adapter.ts. Where's the documentation for that rule, and does it actually apply to this comparison with null?",
+    "required": [],
+    "optional": [],
+    "why": "Biome rule lookup and debugging are outside this package. Its own rule identifiers can also contain slashes.",
+    "previous": [
+      "finding-diagnosis"
+    ]
+  },
+  {
+    "id": "hold-implicit-path",
+    "prompt": "In our .lint-anything project, a finding names queue/consumer/ack. I need to open the Markdown definition in my editor. What's its exact relative filename?",
+    "required": [
+      "finding-rule"
+    ],
+    "optional": [],
+    "why": "The project directory identifies the rule system and the question asks for its file path only.",
+    "previous": [
+      "finding-rule"
+    ]
+  },
+  {
+    "id": "hold-implicit-report",
+    "prompt": "Our CI command was npx @andrueandersoncs/lint-anything. What does the final checks counter count? The wrapper also runs Ruff but I'm only asking about the first command.",
+    "required": [
+      "finding-count"
+    ],
+    "optional": [],
+    "why": "The package invocation identifies the report unambiguously despite a second named linter. The only requested detail is the counting unit.",
+    "previous": [
+      "finding-count"
+    ]
+  },
+  {
+    "id": "hold-other-in-same-job",
+    "prompt": "The pipeline runs lint-anything and then golangci-lint. The first command passed. What does exit code 2 from golangci-lint mean?",
+    "required": [],
+    "optional": [],
+    "why": "Co-occurrence of the product name does not make another tool's status a product question.",
+    "previous": []
+  },
+  {
+    "id": "hold-compare-status",
+    "prompt": "I have a shell script with two steps. Please explain exit 1 from lint-anything and exit 2 from yamllint separately, so I can annotate each branch of the script.",
+    "required": [
+      "guide-one"
+    ],
+    "optional": [],
+    "why": "The first status is a lint-anything result. The second is specifically attributed to another tool.",
+    "previous": [
+      "guide-one"
+    ]
+  },
+  {
+    "id": "hold-new-exemption",
+    "prompt": "Starting today we permit inline styles in the print renderer. The existing lint-anything file rule correctly banned all inline styles under our old policy. Change that check to implement the new exception while continuing to catch inline styles elsewhere.",
+    "required": [
+      "la-files",
+      "rule-optimization"
+    ],
+    "optional": [],
+    "why": "A newly authorized exception changes the specification. The previous behavior was correct for its scope.",
+    "previous": [
+      "la-files",
+      "rule-false-positive",
+      "rule-optimization"
+    ]
+  },
+  {
+    "id": "hold-old-exemption",
+    "prompt": "The print renderer has always been exempt from the inline-style ban. lint-anything is still flagging a permitted style in PrintHeader.tsx. Fix the file rule and leave the valid component alone.",
+    "required": [
+      "la-files",
+      "rule-false-positive"
+    ],
+    "optional": [],
+    "why": "A documented existing allowance is being rejected. The specific false-positive repair workflow applies alongside file-rule authoring.",
+    "previous": [
+      "la-files",
+      "rule-false-positive"
+    ]
+  },
+  {
+    "id": "hold-extend-prohibition",
+    "prompt": "Expand our lint-anything dependency policy to catch direct imports from the new vendor SDK as well as the old one. It has never covered the new SDK and there are no disputed findings.",
+    "required": [
+      "la-files",
+      "rule-optimization"
+    ],
+    "optional": [],
+    "why": "The file check needs additional coverage for a new prohibition, with no existing allowed item incorrectly flagged.",
+    "previous": [
+      "la-files",
+      "rule-optimization"
+    ]
+  },
+  {
+    "id": "hold-false-alarm-plain",
+    "prompt": "This warning is wrong. A bare field in a test fixture is valid under our naming convention, and lint-anything has picked it up as a production API field. Repair the selector so it stops reporting the fixture. Keep the real API check.",
+    "required": [
+      "la-files",
+      "rule-false-positive"
+    ],
+    "optional": [],
+    "why": "A selection error produced a concrete false alarm on an already valid item. The requirement itself is unchanged.",
+    "previous": [
+      "la-files",
+      "rule-false-positive"
+    ]
+  },
+  {
+    "id": "hold-investigate-first",
+    "prompt": "lint-anything marked a generated route as an unregistered endpoint. I'm unsure whether generated routes are exempt. Read the code and the current rule, tell me whether this warning is justified, and make no changes.",
+    "required": [
+      "finding-diagnosis"
+    ],
+    "optional": [],
+    "why": "The user asks for an assessment of one warning. The exception is uncertain and neither policy change nor repair is requested.",
+    "previous": [
+      "finding-diagnosis"
+    ]
+  },
+  {
+    "id": "hold-two-rules",
+    "prompt": "Please make two independent lint-anything changes. First, correct the misleading warnings from our SQL naming rule on migration snapshots, which were always exempt. Second, update the lockfile rule for a new requirement adopted this morning that every workspace pin the package manager version. Verify the two file checks independently.",
+    "required": [
+      "la-files",
+      "rule-false-positive",
+      "rule-optimization"
+    ],
+    "optional": [],
+    "why": "One check rejects existing allowed behavior while a different check needs genuinely new coverage. Both procedures are useful on the same turn.",
+    "previous": [
+      "la-files",
+      "rule-false-positive",
+      "rule-optimization"
+    ]
+  }
+]

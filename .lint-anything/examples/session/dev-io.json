@@ -52,5 +52,19 @@
     "expect": [
       "inapplicable"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Implement loading an environment variable and reading a config file in TypeScript."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "dev-web": false
+    }
   }
 ]

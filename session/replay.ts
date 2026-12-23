@@ -3,6 +3,7 @@ import { assess, type Review } from "./assessment.ts"
 import type { Context } from "./context.ts"
 import { matches } from "./engine.ts"
 import { fingerprint, type Trace } from "./learning-store.ts"
+import { changedCases, checkPatterns, missingContrasts, PatternError, type Expectations } from "./patterns.ts"
 import type { Ask } from "./model.ts"
 import { hash, serialize, validate } from "./rules.ts"
 import { advance, restoreIntervention, type State } from "./state.ts"
@@ -30,6 +31,35 @@ export function* prefixes(trace: Trace) {
     // for a subsequent result if the original proposal was never denied.
     if (event.kind === "request") restoreIntervention(state, !!step.denied)
   }
+}
+
+// Labels must come from the author or a saved suite. Inferring them from
+// the previous graph would turn existing mistakes into expected outcomes.
+export function expectations(suites: Suites, rules?: Rule[]) {
+  const available = rules && new Set(rules.filter(r=>r.criteria).map(r=>r.id))
+  const result: Expectations = new Map()
+  for (const [id,traces] of suites) for (const t of traces) for (const {key,events,expected} of prefixes(t)) {
+    const labels = result.get(key) ?? new Map<string,boolean>()
+    function add(name: string, value: boolean) {
+      if (labels.has(name) && labels.get(name)!==value)
+        throw Error("Conflicting applicability labels for "+name+" at "+hash(key))
+      labels.set(name,value)
+    }
+    add(id,expected !== "inapplicable")
+    if (events.length === t.events.length) for (const [name,value] of Object.entries(t.peers ?? {})) {
+      if (name===id) throw Error("Use expect for the instruction under review")
+      if (available && !available.has(name)) throw Error("Unknown or retired peer instruction " + name)
+      add(name,value)
+    }
+    result.set(key,labels)
+  }
+  return result
+}
+
+export function checkContrasts(before: Rule[], rules: Rule[], suites: Suites, report: string[], id?: string) {
+  const gaps = missingContrasts(rules,changedCases(before,rules,id),expectations(suites))
+  for (const gap of gaps) note(report,["Missing contrast",gap.id,gap.related].join(" | "))
+  if (gaps.length) throw new PatternError("Add a shared example where only one instruction applies. Label "+gaps[0]!.id+" and "+gaps[0]!.related+" using expect and peers.")
 }
 
 // Branches with a shared prefix must inherit its pending interventions and
@@ -161,7 +191,8 @@ export class NoCandidate extends Error {}
 // when the edited rule's own examples still pass. Compare every old decision
 // at every prefix, including on traces labeled only for another rule.
 export async function replay(rules: Rule[], suites: Suites, ask: Ask, report: string[], label: string,
-  compare?: { before: Ledger; revising?: string; aliases?: Map<string, string> }, avoided?: Reuse["avoided"]) {
+  compare?: { before: Ledger; revising?: string; aliases?: Map<string, string> }, avoided?: Reuse["avoided"],
+  onPrefix?: (key:string, sent:Set<string>, id:string, trace:Trace, step:number)=>void) {
   const reuse:Reuse = {partial:0, snapshots:new Map(), avoided}
   const ledger: Ledger = new Map()
   const counts = failures()
@@ -172,6 +203,7 @@ export async function replay(rules: Rule[], suites: Suites, ask: Ask, report: st
         const { key } = prefix
         const first = !ledger.has(key)
         const { decisions, active, sent } = await observe(ledger, rules, ask, prefix, "graph", reuse)
+        if (first) onPrefix?.(key,sent,id,trace,observed.length+1)
         if (compare) {
           const old = compare.before.get(key)
           if (!old) throw new Error("Missing baseline prefix")
@@ -195,6 +227,13 @@ export async function replay(rules: Rule[], suites: Suites, ask: Ask, report: st
             if (!sent.has(peer) && disclosed && [...compare.aliases?.values() ?? []].includes(peer)) continue
             note(report, [label, peer, hash(key), "Preserve disclosure at this prefix"].join(" | "))
             counts.peers++
+          }
+        }
+        if (prefix.events.length === trace.events.length) for (const [peer,applies] of Object.entries(trace.peers ?? {})) {
+          const target = compare?.aliases?.get(peer) ?? peer
+          if (decisions.get(target)?.applicable !== applies) {
+            counts.peers++
+            note(report,[label,peer,hash(key),"Expected applicability "+applies,String(decisions.get(target)?.applicable)].join(" | "))
           }
         }
         const decision = decisions.get(id)
@@ -227,7 +266,8 @@ export async function replay(rules: Rule[], suites: Suites, ask: Ask, report: st
 // An amendment is allowed to change the rule under review. Assess the peers
 // on the same evidence even if the original graph did not contain this rule.
 // An unchanged control exempts no rule from the peer comparison.
-export async function reviewDraft(before: Rule[], after: Rule[], suites: Suites, id: string | undefined, ask: Ask, report: string[], label: string) {
+export async function reviewDraft(before: Rule[], after: Rule[], suites: Suites, id: string | undefined, ask: Ask,
+  report: string[], label: string, onPrefix?: Parameters<typeof replay>[7]) {
   const peers = before.some(r => r.criteria && r.id !== id)
   const baseline: Ledger = new Map()
   if (peers) {
@@ -249,7 +289,7 @@ export async function reviewDraft(before: Rule[], after: Rule[], suites: Suites,
     }
     await Promise.all(Array.from({length:Math.min(4, groups.size)}, worker))
   }
-  return replay(after, suites, ask, report, label, peers ? { before: baseline, revising: id } : undefined)
+  return replay(after, suites, ask, report, label, peers ? { before: baseline, revising: id } : undefined, undefined, onPrefix)
 }
 
 // A correct verdict alone can reward a rule that first speaks after the
@@ -392,12 +432,14 @@ export async function optimize(before: Rule[], graph: Rule[], draft: Rule, suite
     const selected = { ...m.candidate, enforce: v.candidate.enforce, criteria: v.candidate.criteria }
     const rules = graph.map(rule => rule.id === draft.id ? selected : rule)
     try {
+      await checkPatterns(before,rules,ask,report,draft.id)
+      checkContrasts(before,rules,suites,report,draft.id)
       const ledger = await reviewDraft(before, rules, suites, draft.id, ask, report, "Combined " + m.index + "/" + v.index)
       if (options.timely) timely(ledger, draft.id, cases)
       return selected
     } catch (error) {
-      if (!(error instanceof Mismatch)) throw error
+      if (!(error instanceof Mismatch || error instanceof PatternError)) throw error
     }
   }
-  throw new NoCandidate("No combination preserved all development decisions")
+  throw new NoCandidate("No combination passed graph structure, coverage and development replay")
 }

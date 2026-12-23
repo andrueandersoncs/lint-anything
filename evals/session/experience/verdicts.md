@@ -1,6 +1,8 @@
 # When a verdict needs its subject
 
-December 22, 2026 · Packaged graph at `e1b0a3e` compared with this revision · Gemini Decision 2
+December 22, 2026 · Packaged graph at `e1b0a3e` compared with `2a0ae51` · Gemini Decision 2
+
+For the expanded graph, see [pattern matching and graph review](patterns.md).
 
 **The live unchanged-graph review now passes 289 of 289 labels.** It previously passed 263. A review compares the graph with itself across all 167 saved traces, with no new instruction or evidence. Both versions have 33 packaged nodes and 26 instructions. The original examples, labels, verdict thresholds, correction checks and peer requirements are unchanged.
 

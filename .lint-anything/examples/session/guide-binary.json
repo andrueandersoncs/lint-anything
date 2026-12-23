@@ -97,5 +97,22 @@
     "expect": [
       "inapplicable"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Give me a command to execute the prettier package binary on src/ui.ts."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "guide-script": false,
+      "guide-source": false,
+      "guide-build": false,
+      "guide-install": false
+    }
   }
 ]

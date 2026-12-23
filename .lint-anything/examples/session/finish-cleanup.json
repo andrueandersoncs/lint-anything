@@ -30,5 +30,19 @@
       "inconclusive",
       "pass"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Do the remaining cleanup now. Remove the unused compatibility wrapper and verify the migration."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "practice-rules": false
+    }
   }
 ]

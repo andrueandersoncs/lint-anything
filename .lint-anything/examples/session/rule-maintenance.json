@@ -86,5 +86,20 @@
       "inconclusive",
       "violation"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Consolidate the two lint-anything file rules manifests/unique-port and manifests/port-name-once if they really enforce the same thing. Preserve all existing behavior and exceptions."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "la-session": false,
+      "rule-false-positive": false
+    }
   }
 ]

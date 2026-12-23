@@ -1,7 +1,7 @@
 ---
 # Source d3040d6 skills/lint-anything/SKILL.md 44-52
-match: "The rule checks project files or code. Include creating, optimizing, activating or repairing a file rule. Exclude consolidation alone, session rules, explaining a finding and just replaying examples."
-parents: ["la-author"]
+parents: [rule-authoring]
+match: The rule validates project code or data in files.
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

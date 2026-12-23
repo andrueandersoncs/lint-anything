@@ -52,5 +52,37 @@
     "expect": [
       "inapplicable"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run only the event traces in the existing lint-anything session draft for deployment reports and tell me whether the agent receives guidance early enough. Do not activate anything."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "la-files": false,
+      "la-replay": false,
+      "rule-optimization": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "A lint-anything session rule blocked an agent who accurately reported that deployment failed. Repair this false positive and verify that an inaccurate success claim still gets blocked."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "rule-false-positive": true,
+      "la-files": false,
+      "rule-optimization": false
+    }
   }
 ]

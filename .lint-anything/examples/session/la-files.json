@@ -52,5 +52,52 @@
     "expect": [
       "inapplicable"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Our ESLint plugin incorrectly rejects a permitted alias in the shipping form. Fix that plugin's rule and add a regression case."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "rule-false-positive": false,
+      "rule-optimization": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Implement and tune a lint-anything file rule that forbids deleting the changelog in a release manifest. Separately, add a session rule that checks whether the agent asks for approval before publishing. Verify both."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "la-session": true,
+      "rule-optimization": true,
+      "rule-false-positive": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Build a lint-anything rule for Helm manifests that catches duplicate container port names. Tune it on examples, then verify it before activating it."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "rule-optimization": true,
+      "la-session": false,
+      "rule-false-positive": false
+    }
   }
 ]

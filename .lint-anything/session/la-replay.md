@@ -1,7 +1,7 @@
 ---
 # Source d3040d6 skills/lint-anything/SKILL.md 54-63
-match: The user explicitly requests replaying examples against a draft rule or help with the replay helper. Exclude general authoring and replay of a conversation.
-parents: ["la-author"]
+parents: [la-test]
+match: The user wants file examples checked.
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

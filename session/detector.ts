@@ -19,7 +19,7 @@ const inputs = new Set([
   "active","annotated","mixed","prior","product","ordinary","strong","weak","recognized","undecided",
   "several","method","pending","unlinked","confirmed","indirect","standing","proposed","undisputed",
   "independent","bound","uncontested","unchanged","unmatched","uncorrected","objection","initial",
-  "proposal",
+  "proposal","nested","neighbors",
   "standalone","nonlocal","distinct","observable","candidate","inactive","unobservable","practice-offered","single"
 ])
 export function compile(definitions: Definition[], allowedInputs: ReadonlySet<string> = inputs) {

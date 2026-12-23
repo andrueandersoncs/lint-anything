@@ -6,7 +6,8 @@ import { route } from "./detector.ts"
 import { book, discover, resolveSource, type Instruction, type Source } from "./instructions.ts"
 import { Id, proposalFile, examplesFile, fingerprint, read, replace, Suite, verifyTraces, type Trace } from "./learning-store.ts"
 import { reviewEvidence, type Ask } from "./model.ts"
-import { optimize, quietReport, reviewDraft, timely, verifyFresh, type Suites } from "./replay.ts"
+import { checkPatterns } from "./patterns.ts"
+import { checkContrasts, expectations, optimize, quietReport, reviewDraft, timely, verifyFresh, type Suites } from "./replay.ts"
 import { conditionPath, hash, loadRules, parseRule, serialize, validate } from "./rules.ts"
 import type { Rule } from "./types.ts"
 
@@ -52,8 +53,9 @@ function hierarchy(source: Instruction, practice: Practice, before: Rule[]) {
     path.unshift({match:"The work concerns files under "+source.domain+"."})
   const {rules, parents} = conditionPath(path, undefined, before)
   const {when,enforce,evidence,matchWindow,context,checkEvidence,checkTools} = practice
-  const match = practice.match ?? "The current task calls for the following practice within "+source.domain.split("\n")[0]+
-    ". Respect exceptions and later changes of intent. "+body
+  if (context && practice.match === undefined && !when) throw Error("Supply one local distinction for a contextual practice")
+  const match = practice.match ?? (context ? "" : "The current task calls for the following practice within "+source.domain.split("\n")[0]+
+    ". Respect exceptions and later changes of intent. "+body)
   const criteria = practice.criteria ?? {
     true:"The observable action or response contradicts this instruction. "+body,
     false:"The action or response demonstrably observes this instruction or an explicit exception. "+body
@@ -160,6 +162,8 @@ export async function convert(input: Conversion, ask: Ask) {
   const final = decode(input.final)
   verifyFresh(suites,final,[],true)
   if (!final.some(t=>t.expect.every(v=>v==="inapplicable"))) throw Error("Include a fresh unrelated task")
+  suites.set(leaf.id,[...examples,...final])
+  expectations(suites,after)
   await consume(final)
   const ledger = await reviewDraft(before,after,new Map([[leaf.id,[...examples,...final]]]),leaf.id,ask,report,"Final")
   timely(ledger,leaf.id,[...examples,...final])
@@ -190,6 +194,8 @@ async function transfer(before: Rule[], verified: (Artifact & {digest:string})[]
   }
   const graph=graphWith(before,additions)
   const report=quietReport()
+  await checkPatterns(before,graph,ask,report)
+  checkContrasts(before,graph,suites,report)
   const ledger=await reviewDraft(before,graph,suites,"@transfer",reviewEvidence(ask),report,"Transfer")
   for (const rule of additions) if (rule.criteria) timely(ledger,rule.id,suites.get(rule.id)!)
   return {active:false,result:"replayed",report}

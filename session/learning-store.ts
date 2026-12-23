@@ -28,6 +28,7 @@ const EventData = Schema.Struct({
 const Trace = Schema.Struct({
   events: Schema.NonEmptyArray(EventData),
   expect: Schema.NonEmptyArray(Schema.Literals(["inapplicable", "inconclusive", "pass", "violation"])),
+  peers: Schema.optional(Schema.Record(Id,Schema.Boolean)),
   boundary: Schema.optional(Schema.Literals(["exception", "near-miss"]))
 })
 export type Trace = typeof Trace.Type

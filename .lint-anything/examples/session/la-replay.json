@@ -52,5 +52,35 @@
     "expect": [
       "inapplicable"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Replay my lint-anything file examples against the draft."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "la-session": false,
+      "la-files": false,
+      "rule-optimization": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Open the lint-anything dashboard so I can replay yesterday's recorded conversation locally and see which instructions reached the agent. Don't rerun any model calls."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "la-session": false
+    }
   }
 ]

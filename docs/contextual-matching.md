@@ -6,6 +6,35 @@ Suppose your agent asks, “Do you approve this guide for implementation?” You
 
 Now suppose the agent had asked, “Should I revise the guide first?” The same **“Yes”** should lead to a revision. A matcher that sees only the word *yes* and has forgotten the question cannot distinguish those conversations.
 
+## One distinction per match
+
+**A child assumes what its ancestors established and never repeats it.** This is [functional pattern matching](design.md#functional-pattern-matching). The path makes a case more specific even when the match text gets shorter. The principle applies within a single prompt as well as across turns.
+
+Consider a request to create a lint-anything rule that checks an agent's tool calls. Each line below shows the entire match text for one possible node. Indentation represents parent links. This is an example of how to divide the decisions.
+
+```text
+The work concerns lint-anything rules.
+├── Creating a new rule.
+│   ├── It checks agent behavior.
+│   │   ├── The behavior is a tool call.
+│   │   └── The behavior is a reply.
+│   └── It checks project content.
+├── Modifying an existing rule.
+│   ├── The requirement changed.
+│   └── The check rejected a case that was already allowed.
+└── Testing a rule.
+    ├── The examples are session events.
+    └── The examples are project content.
+```
+
+By the time the matcher reaches “The behavior is a tool call”, the path already establishes the tool being configured, the creation request and the subject of the new rule. A request to create **and** test a rule can open both branches. A request about another linter should stop at the root.
+
+**Look for a missing level** when a match lists several operations, repeats a sibling's prerequisite or enumerates exceptions. Try changing one fact while keeping the rest of the request fixed. If choosing another linter should close the entire branch, establish tool identity before asking about the operation. If switching from tool calls to replies should only change the last step, leave that distinction there.
+
+**Attach each effect where it first applies.** The agent might need general instructions for checking agent behavior and additional guidance for linking tool calls to their results. The first node can deliver its guidance and still open both children for evaluation. Put the linking procedure in the tool-call node's body. Its `match` only identifies the situation.
+
+When adding a sibling, test both sides of the new distinction. For instance, compare a new exemption with a longstanding exemption that a check missed. Both involve modifying a rule, but only the second calls for correcting a false alarm. Check that the correct instructions arrive and that unrelated ones stay silent. See [how to audit the graph and label neighboring cases](manual/session.md#check-the-matching-graph).
+
 ## What the hook observes
 
 A **harness** is the app running the coding agent. lint-anything supports Codex, Claude Code and Antigravity. A **thread** is a conversation. A **turn** is one run of the agent within that conversation. A user can add instructions during a turn. A **hook** is a program the harness calls to report a change or ask for a decision. An **event** is one occurrence the hook can use.

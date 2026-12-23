@@ -1,6 +1,7 @@
 ---
 parents: [history-learning]
-match: The work includes drafting or revising a reusable rule from historical examples.
+match: ""
+when: {match: The user requests a concrete rule draft.}
 context: {on: prompt}
 enforce: {event: stop}
 criteria:

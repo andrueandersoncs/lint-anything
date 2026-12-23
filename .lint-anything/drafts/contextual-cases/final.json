@@ -1,0 +1,11 @@
+{
+  "path": "docs/manual/catalog.md",
+  "before": {
+    "line": 3,
+    "source": "## Publishing a catalog\nParent match: The request concerns publishing a catalog.\nChild match: The request concerns publishing a catalog in a new language.\n"
+  },
+  "after": {
+    "line": 3,
+    "source": "## Publishing a catalog\nParent match: The request concerns publishing a catalog.\nChild match: The language is new.\n"
+  }
+}

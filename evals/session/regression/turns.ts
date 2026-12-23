@@ -39,8 +39,16 @@ const instructions = rules.filter(r=>r.criteria)
 // its scheduled event, including a branch entered by an earlier result.
 const reached = new Set<string>()
 const active: Event[] = [{...start,signals:["artifact-draft","practice-invited"]}]
-const force: Ask = async (s,qs) => (await judge(s,qs)).map((score,i) =>
-  qs[i]!.instructions.startsWith("Match [") ? 1 : score)
+const force: Ask = async (s,qs) => (await judge(s,qs)).map((score,i) => {
+  const q = qs[i]!.instructions
+  if (q.startsWith("Guard [")) {
+    // A local question can be the entry guard itself. Its evidence must
+    // still contain just the prompt, even when judging a later reply.
+    assert.deepEqual(JSON.parse(s.split("\n").at(-1)!),[{number:1,event:active[0]}])
+    return 1
+  }
+  return q.startsWith("Match [") ? 1 : score
+})
 const events:Event[] = [
   request,{...result,success:true},
   {...request,call:"retry"},{...result,call:"retry",success:true,signals:["practice-recovery"]},

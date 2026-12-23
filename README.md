@@ -12,6 +12,8 @@ Open the [impact dashboard](#project-impact) to see how many rules your agents l
 >
 > **[Institutional memory and session linting](docs/design.md)** is the single source of truth for the project's design and direction. It links decisions to the [original conversation and annotations](docs/design-session.md) and separates them from the [proposed implementation and acceptance criteria](docs/design.md#phased-implementation-plan). The instructions below cover what's available today.
 >
+> **Writing or learning a session rule?** Start with [one distinction per match](docs/contextual-matching.md#one-distinction-per-match). Each child assumes the facts established by its path without repeating them.
+>
 > **[Development work and cleanup](WORK.md)** tracks open items and links to local verification.
 
 ## Install the agent hooks
@@ -81,7 +83,7 @@ A filename gives a stable ID of up to 80 lowercase letters, digits, underscores 
 
 ### Pattern matching for functional programmers
 
-Think of the session so far as the value in a `match` expression. Each `match` field describes a pattern in natural language. The decision model judges how well the evidence fits that pattern. A rule's Markdown body plays the role of the case body, supplying guidance to the agent. **Overlapping cases can all match.** The first match never ends the search.
+Think of the session so far as the value in a `match` expression. Each `match` field describes a pattern in natural language. The decision model judges how well the evidence fits that pattern. A match can open more specific cases, supply guidance through the Markdown body, or do both. **Overlapping cases can all match.**
 
 Suppose you ask “Fix the checkout bug and open a PR.” Both top-level cases below can match immediately. The third can become relevant later.
 
@@ -89,11 +91,11 @@ Suppose you ask “Fix the checkout bug and open a PR.” Both top-level cases b
 | --- | --- | --- |
 | `debugging.md` | The agent is investigating a bug. | None. This condition groups more specific cases. |
 | `ready-pr.md` | You requested a new PR without asking for a draft. | Open pull requests ready for review. |
-| `report-tests.md` | A test run finished during debugging or PR work. | Report which tests passed or failed. |
+| `report-tests.md` | A test run finished. | Report which tests passed or failed. |
 
-Nesting works through `parents`. Give `report-tests.md` the field `parents: [debugging, ready-pr]`. Either parent path is enough, and the child must still match its own condition. If both paths qualify, the hook evaluates the child once. The PR rule gives its own instruction **and** leads to a more specific case. A condition like `debugging` needs only a `match`, with no body or `criteria`.
+Nesting works through `parents`. Give `report-tests.md` the field `parents: [debugging, ready-pr]`. Either parent path is enough, and the child must still match its own condition. If both paths qualify, the hook evaluates the child once. The PR rule gives its own instruction **and** leads to a more specific case. A condition like `debugging` can open a path without a body or `criteria`.
 
-Shared children make the hierarchy a directed acyclic graph. The review helper rejects cycles and missing parents. A contextual child needs at least one established parent. Write only the next distinction in its match. The hook keeps track of which path applies. See the [functional programming parallels in the design](docs/design.md#semantic-pattern-matching).
+Notice that `report-tests` says nothing about debugging or PRs. **The path supplies that context.** The child asks only whether a test run finished. Shared children make the hierarchy a directed acyclic graph. The review helper rejects cycles and missing parents. See [how to recognize a missing level](docs/contextual-matching.md#one-distinction-per-match) and the [design principle](docs/design.md#functional-pattern-matching).
 
 [Contextual pattern matching across turns](docs/contextual-matching.md) lets a child like “The user agrees” use a question established earlier. A local `_` case runs only when every explicit alternative is ruled out. This repository and the starter rules use contextual matching throughout. Existing Markdown keeps its declared evidence windows until you migrate it.
 
@@ -213,7 +215,7 @@ When an agent learns from past conversations in this repository, a [shared condi
 - [Scope](.lint-anything/session/history-scope.md) asks the author to try unrelated tasks, waivers and changes of intent.
 - [Timing](.lint-anything/session/history-order.md) checks the case where an agent skips a required step. To require tests before a completion claim, assess the claim even if tests never ran.
 
-A second [condition](.lint-anything/session/rule-authoring.md) routes work on the rules themselves.
+The [tool check](.lint-anything/session/la-author.md) opens separate paths for [authoring](.lint-anything/session/rule-authoring.md), [testing](.lint-anything/session/la-test.md) and maintenance. Use the [graph audit](docs/manual/session.md#check-the-matching-graph) when introducing a case or investigating unexpected guidance.
 
 - [Optimization](.lint-anything/session/rule-optimization.md) covers tuning a project check, keeping a fresh test pair and checking what the selector reached.
 - [False positives](.lint-anything/session/rule-false-positive.md) protects allowed behavior and requires a nearby real violation to stay detectable.

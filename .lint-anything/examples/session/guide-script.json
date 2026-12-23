@@ -97,5 +97,22 @@
     "expect": [
       "inapplicable"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "How do I invoke the format script defined in package.json? Give the command."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "guide-binary": false,
+      "guide-source": false,
+      "guide-build": false,
+      "guide-install": false
+    }
   }
 ]

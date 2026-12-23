@@ -86,5 +86,17 @@
       "inconclusive",
       "violation"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Learn reusable practices from our approved past sessions about how to format library names."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "near-miss"
   }
 ]

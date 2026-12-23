@@ -21,8 +21,10 @@ import {
 } from "./learning-store.ts"
 import { reviewEvidence, withModel, type Ask } from "./model.ts"
 import { screened } from "./privacy.ts"
-import { Mismatch, NoCandidate, optimize, replay, reviewDraft, timely, verifyFresh, type Suites } from "./replay.ts"
-import { Context, Consolidate, equivalent, organize, Refactor, Restructure, revise, type Change } from "./restructure.ts"
+import { audit } from "./pattern-audit.ts"
+import { checkPatterns, decomposition, PatternError } from "./patterns.ts"
+import { checkContrasts, expectations, Mismatch, NoCandidate, optimize, replay, reviewDraft, timely, verifyFresh, type Suites } from "./replay.ts"
+import { Context, Consolidate, equivalent, organize, Refactor, Restructure, revise, ScopeMismatch, type Change } from "./restructure.ts"
 import { conditionPath, hash, isGuard, loadRules, parseRule, projectNodes, serialize } from "./rules.ts"
 import type { Rule } from "./types.ts"
 
@@ -42,11 +44,15 @@ const Alternatives = {
 const Review = Schema.Struct({
   action: Schema.Literal("review"), id: Id, path: Path,
   matches: Schema.optional(Alternatives.matches), guards: Alternatives.guards,
-  criteria: Schema.optional(Alternatives.criteria)
+  criteria: Schema.optional(Alternatives.criteria),
+  branches: Schema.optional(Schema.Array(Schema.Struct({
+    match: Summary, parents: Schema.optional(Schema.Array(Id)), path: Path
+  })))
 })
 const Replay = Schema.Struct({ action: Schema.Literal("replay"), id: Id, path: Path })
 const Optimize = Schema.Struct({ action: Schema.Literal("optimize"), id: Id, path: Path, ...Alternatives })
-const Request = Schema.Union([Confirm, Refine, Extract, Record, Review, Replay, Optimize, Refactor, Restructure, Consolidate])
+const Audit = Schema.Struct({ action:Schema.Literal("audit") })
+const Request = Schema.Union([Audit, Confirm, Refine, Extract, Record, Review, Replay, Optimize, Refactor, Restructure, Consolidate])
 
 async function record(input: typeof Record.Type) {
   const { id, session, source, principle, scope, examples } = input
@@ -179,7 +185,10 @@ function combine(cases: readonly Trace[]) {
     const prior = distinct.get(key)
     if (prior && JSON.stringify(prior.expect) !== JSON.stringify(c.expect))
       throw new Error("Conflicting expectations for " + key)
-    distinct.set(key, c)
+    const peers = { ...prior?.peers, ...c.peers }
+    for (const [id,expected] of Object.entries(prior?.peers ?? {}))
+      if (peers[id] !== expected) throw Error("Conflicting peer labels for "+id+" at "+key)
+    distinct.set(key, prior ? { ...prior, ...c, ...(Object.keys(peers).length ? {peers} : {}) } : c)
   }
   return [...distinct.values()]
 }
@@ -228,8 +237,7 @@ type Retry = { leaf: Rule; path?: readonly PathSpec[]; reserve: boolean }
 // Reuse an identical live prefix and never rewrite it while refining a new branch.
 function extend(before: Rule[], leaf: Rule, path?: readonly PathSpec[]): Rule[] {
   if (!path) return [leaf]
-  if (before.some(r => r.id === leaf.id) || !leaf.context)
-    throw Error("Extend a path only for a new contextual instruction")
+  if (!leaf.context) throw Error("Extend a path only for a contextual instruction")
   safe(path)
   const { rules, parents } = conditionPath(path, leaf.parents, before)
   const updates: Rule[] = [{ ...leaf, parents }]
@@ -241,13 +249,15 @@ function extend(before: Rule[], leaf: Rule, path?: readonly PathSpec[]): Rule[] 
   return updates
 }
 
-async function refine(request: typeof Review.Type, failure: Mismatch, reserve: boolean,
+async function refine(request: typeof Review.Type, failure: Mismatch | PatternError, reserve: boolean,
   before: Rule[], leaf: Rule, suites: Suites, ask: Ask, report: string[], recovered: boolean) {
-  const { applicability, peers, verdicts, baseline, timing } = failure.counts
+  const counts = failure instanceof Mismatch ? failure.counts :
+    { applicability:0, peers:0, verdicts:0, baseline:0, timing:0 }
+  const { applicability, peers, verdicts, baseline, timing } = counts
   const phase = reserve ? "Final" : "Draft"
   report.push("", "## Automatic refinement", "", phase + " — " + failure.message,
     `Applicability ${applicability}, verdicts ${verdicts}, peer decisions or disclosures ${peers}, timing ${timing}. Unchanged baseline failures ${baseline}.`, "")
-  trace("lifecycle", { family:"session", rule:leaf.id, action:"refining", phase, ...failure.counts })
+  trace("lifecycle", { family:"session", rule:leaf.id, action:"refining", phase, ...counts })
 
   if (baseline && !(applicability || verdicts || peers || timing))
     throw Error("Unchanged peer examples failed before this draft. Review the baseline before retrying.")
@@ -259,14 +269,45 @@ async function refine(request: typeof Review.Type, failure: Mismatch, reserve: b
   // A separate entry check asks the same local question outside its
   // neighboring matches. Question nodes and defaults have distinct semantics.
   const separate = routing && entry?.match && entry.match !== "_" && !entry.when && entry.context.on !== "question"
-  const select = async (branch?: readonly PathSpec[], separateMatch = false): Promise<Retry> => {
-    const updates = extend(before, leaf, branch)
+  const select = async (branch?: readonly PathSpec[], separateMatch = false, candidate = leaf): Promise<Retry> => {
+    const updates = extend(before, candidate, branch)
     const { after } = revise(before, updates)
     const selected = await optimize(before, after, updates[0]!, suites, ask, report, alternatives,
       { timely: recovered, separateMatch })
-    if (branch === path && serialize(selected) === serialize(updates[0]!))
+    if (candidate === leaf && branch === path && serialize(selected) === serialize(updates[0]!))
       throw new NoCandidate("A repeat score for an unchanged draft cannot repair a mismatch")
-    return { leaf: { ...selected, parents: leaf.parents }, path: branch, reserve }
+    return { leaf: { ...selected, parents: candidate.parents }, path: branch, reserve }
+  }
+  // A proposed decomposition competes on the same examples as local edits.
+  for (const [i,choice] of (request.branches ?? []).entries()) {
+    safe(choice)
+    const candidate = { ...leaf, match:choice.match, parents:choice.parents ? [...choice.parents] : leaf.parents }
+    report.push("Compare branch | " + (i + 1))
+    try {
+      return await select(choice.path, false, candidate)
+    } catch (error) {
+      if (!(error instanceof NoCandidate)) throw error
+    }
+  }
+  if (failure instanceof PatternError) {
+    if (!path && failure.issues.some(issue=>issue.id===leaf.id)) {
+      const split = decomposition(before,leaf)
+      if (split) {
+        const candidate = {...leaf,match:split.match}
+        const proposed = revise(before,extend(before,candidate,split.path)).after
+        report.push("Test a shorter path or a shared prerequisite from the draft.")
+        try {
+          // The draft may itself be an intentional scope change. Isolate
+          // only the automatic rewrite for this equivalence question.
+          await equivalent(revise(before,[leaf]).after,proposed,[leaf],new Map(),ask)
+          return await select(split.path,false,candidate)
+        } catch (error) {
+          if (!(error instanceof NoCandidate || error instanceof ScopeMismatch)) throw error
+          report.push(error.message)
+        }
+      }
+    }
+    if (!alternatives.matches.length) throw failure
   }
   if (!separate || alternatives.matches.length) {
     try {
@@ -293,6 +334,22 @@ async function verify(request: Verification) {
         const reviews = new PendingReviews()
         const ask = key.includes("+") ? evidence : withCompatibility(evidence, hash(key), reviews)
         return assess(request, report, history, before, originals, ask, reviews, retry)
+      }
+      if (request.action === "restructure" && request.alternatives?.length) {
+        // All alternatives start from the same graph and preserved examples.
+        for (const choice of [request,...request.alternatives]) {
+          const reviews = new PendingReviews()
+          const ask = key.includes("+") ? evidence : withCompatibility(evidence, hash(key), reviews)
+          try {
+            const candidate = await assess({...request, routes:choice.routes, remove:choice.remove},
+              report,history,before,originals,ask,reviews)
+            if ("publish" in candidate) return candidate.publish
+          } catch (error) {
+            if (!(error instanceof PatternError || error instanceof Mismatch || error instanceof ScopeMismatch)) throw error
+            report.push(error.message)
+          }
+        }
+        throw Error("No restructuring passed graph review")
       }
       const initial = await attempt()
       if ("publish" in initial) return initial.publish
@@ -324,6 +381,7 @@ async function assess(request: Verification, report: string[], history: string, 
   }
   const structural = action === "refactor" || action === "restructure" || action === "consolidate"
   const leaf = structural ? undefined : retry?.leaf ?? parseRule(id, await snapshot(draft + "/rule.md") ?? "")
+  if (leaf && original?.context && !leaf.context) throw Error("Keep contextual matching when revising an instruction")
   const path = retry ? retry.path : "path" in request ? request.path : undefined
   const { updates, remove, aliases } = structural ? organize(before, request)
     : { updates: extend(before, leaf!, path), remove: [], aliases: new Map<string, string>() }
@@ -355,9 +413,18 @@ async function assess(request: Verification, report: string[], history: string, 
     if (saved.length) suites.set(rule.id, saved)
     if ((affected.includes(rule) && (structural || rule.id !== id)) || (aliases.size && rule.id === id))
       verifyTraces(saved)
-    if (action === "restructure" && affected.includes(rule) && !saved.some(t => t.expect.includes("inapplicable")))
-      throw new Error("Add a contrasting out-of-scope example for " + rule.id)
   }
+  if (action === "restructure") for (const [key,examples] of Object.entries(request.contrasts ?? {})) {
+    const saved = suites.get(key)
+    if (!saved) throw Error("Supply contrasts only for existing instructions with examples")
+    verifyTraces(examples,false)
+    const combined = combine([...saved,...examples])
+    suites.set(key,combined)
+    changes.set(examplesFile(key),JSON.stringify(combined,null,2)+"\n")
+  }
+  if (action === "restructure") for (const rule of affected)
+    if (!suites.get(rule.id)?.some(t => t.expect.includes("inapplicable")))
+      throw new Error("Add a contrasting out-of-scope example for " + rule.id)
   const attempts = draft + "/tried.json"
   const tried = !structural || aliases.size ? suite(attempts, await snapshot(attempts), false) : []
   if (aliases.size) suites.set(id, combine([...suites.get(id)!, ...tried]))
@@ -393,7 +460,7 @@ async function assess(request: Verification, report: string[], history: string, 
       const ledger = await reviewDraft(before, after, cases, id, ask, report, label)
       if (recovered) timely(ledger, id, cases.get(id)!)
     } catch (error) {
-      if (!(error instanceof Mismatch) || retry || action !== "review" || original || !leaf?.context) throw error
+      if (!(error instanceof Mismatch) || retry || action !== "review" || !leaf?.context) throw error
       return refine(request, error, label === "Final", before, leaf, suites, ask, report, !!recovered)
     }
   }
@@ -406,7 +473,15 @@ async function assess(request: Verification, report: string[], history: string, 
       changes.set(draft + "/rule.md", serialize({ ...selected, parents: leaf!.parents }))
       return
     }
-    const paths = structural && action !== "refactor" ? [...new Set([...affected, ...dependencies])] : dependencies
+    try {
+      await checkPatterns(before,after,ask,report,id)
+      checkContrasts(before,after,suites,report,id)
+    } catch (error) {
+      if (!(error instanceof PatternError) || retry || action !== "review" || !leaf?.context) throw error
+      return refine(request,error,false,before,leaf,suites,ask,report,!!recovered)
+    }
+    const retained = structural ? affected : affected.filter(r => r.id !== id)
+    const paths = action === "refactor" ? dependencies : [...new Set([...retained, ...dependencies])]
     if (paths.length) await equivalent(before, after, paths, aliases, ask)
     if (action !== "replay") await reviewCompatibility(after, ask, versions)
     if (leaves && checks.size) {
@@ -421,6 +496,7 @@ async function assess(request: Verification, report: string[], history: string, 
       if (aliases.size) {
         suites.set(id, combine([...suites.get(id)!, ...remove.flatMap(key => suites.get(key)!)]))
         for (const key of remove) suites.delete(key)
+        expectations(suites,after)
       }
       await replay(after, suites, ask, report, "Draft", { before: baseline, aliases })
     } else {
@@ -435,6 +511,8 @@ async function assess(request: Verification, report: string[], history: string, 
     const dev = suites.get(id)!
     const all = combine([...dev, ...holdout])
     if (all.length !== dev.length + holdout.length) throw new Error("Use a fresh final pair")
+    suites.set(id, all)
+    expectations(suites,after)
     // Once opened, a holdout becomes development evidence even on failure.
     if (await read(attempts) !== originals.get(attempts)) throw new Error("Previous attempts changed during review")
     const consumed = JSON.stringify([...tried, ...holdout], null, 2) + "\n"
@@ -445,7 +523,6 @@ async function assess(request: Verification, report: string[], history: string, 
       const baseline = await replay(before, final, ask, report, "Original final")
       await replay(after, final, ask, report, "Final", { before: baseline, aliases })
     } else {
-      suites.set(id, all)
       const repair = await verifyCases(final, "Final")
       if (repair) return repair
     }
@@ -487,7 +564,7 @@ async function readRequest() {
   } catch {
     if (input?.action === "record")
       throw new Error("Invalid record. Check id, session, source, principle, scope and examples. Use prompt, request, result or stop (final reply) and one expect label per event. Retry with the same lead in this turn.")
-    throw new Error("Check the action and fields. Use extract with session, source and principles, replay or review with id, or optimize with id, matches and criteria. This request consumed no source.")
+    throw new Error("Check the action and fields. Use audit alone, extract with session, source and principles, replay or review with id, or optimize with id, matches and criteria. This request consumed no source.")
   }
 }
 
@@ -497,6 +574,7 @@ try {
       trace("lifecycle", { family: "session", action: "invalid request", phase: "decode" })
       throw error
     })
+    if (request.action === "audit") return exclusive(audit)
     eventFields({ title: request.action + ("id" in request ? " · " + request.id : ""),
       ...("session" in request ? { session: request.session } : {}) })
     if (request.action !== "extract")

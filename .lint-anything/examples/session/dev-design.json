@@ -52,5 +52,20 @@
     "expect": [
       "inapplicable"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Plan a change to lint-anything's matching architecture."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "dev-cli": false,
+      "dev-verify": false
+    }
   }
 ]

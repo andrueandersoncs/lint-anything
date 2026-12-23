@@ -96,5 +96,19 @@
       "inconclusive",
       "violation"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Evaluate our formatter's reliability with the synthetic configuration corpus. Tell me what we can conclude about release readiness."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "eval-comparison": false
+    }
   }
 ]

@@ -97,5 +97,22 @@
     "expect": [
       "inapplicable"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Give the shell command to execute data.ts directly."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "guide-script": false,
+      "guide-binary": false,
+      "guide-build": false,
+      "guide-install": false
+    }
   }
 ]

@@ -30,7 +30,7 @@ if (Bun.argv.includes("--live") || Bun.argv[2] === "--recorded") {
     const { recorded } = await import("../authoring-tree/decision.ts")
     const ask = withCompatibility(reviewEvidence(await recorded("../experience/verdict-recording")),model,new Map())
     const ledger = await reviewDraft(rules,rules,cases,undefined,ask,report,"Control").catch(error => {
-      for (const line of report) if (line.startsWith("Control baseline | ")) console.error(line)
+      for (const line of report) if (line.startsWith("Control baseline | ") || line.includes("Expected applicability")) console.error(line)
       throw error
     })
     console.log(name ?? "Packaged", "recorded replay passed on", ledger.size, "prefixes")
@@ -66,6 +66,7 @@ if (Bun.argv.includes("--live") || Bun.argv[2] === "--recorded") {
   const baseline = report.filter(line=>line.startsWith("Control baseline | "))
   console.log(JSON.stringify({rules:rules.length,leaves:cases.size,calls,total,
     examples:examples.length, labels:examples.reduce((n,t)=>n+t.expect.length,0),
+    peerLabels:examples.reduce((n,t)=>n+Object.keys(t.peers ?? {}).length,0),
     models:[...new Set(providers.map(p=>p.model))],requests:requests.length,tokens,ms,
     median:times[Math.ceil(times.length/2)-1],p95:times[Math.ceil(times.length*.95)-1],
     cached:total-calls,providerHits:providers.reduce((n,p)=>n+p.cached.length,0),

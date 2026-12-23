@@ -2,7 +2,9 @@
 
 ## Current implementation
 
-**[Verdict investigation and transfer](verdicts.md)** · The packaged graph passed 289/289 labels on the configured live decision model. Two instructions compare the checked event with their own bound event. Existing match requests stayed identical. Across four extra panels, 186/191 labels passed. In [one live Codex CLI pair](verdicts.md#autonomous-promotion-and-transfer), an agent received automatically promoted guidance and saved on the first exporter call. The stock agent previewed first. Both used four shell commands. Other trials show why reliable promotion and transfer remain open.
+**[Functional pattern matching and graph review](patterns.md)** · The current packaged graph passed 316 event labels and 26 peer labels on Gemini Decision 2. Review checks affected paths and contrasts before activation. The comparison includes the remaining missed and extra guidance.
+
+**[Verdict investigation and transfer at `2a0ae51`](verdicts.md)** · The packaged graph passed 289/289 labels on the configured live decision model. Two instructions compare the checked event with their own bound event. Existing match requests stayed identical. Across four extra panels, 186/191 labels passed. In [one live Codex CLI pair](verdicts.md#autonomous-promotion-and-transfer), an agent received automatically promoted guidance and saved on the first exporter call. The stock agent previewed first. Both used four shell commands. Other trials show why reliable promotion and transfer remain open.
 
 The general learner uses the [shared decision graph](../../../session/learning-rules.md#recovery) and [normal session proposal review](../../../session/review-session.ts). It does not choose trial arms or serve pending instructions on live work. The earlier [installed comparison](#did-a-future-agent-avoid-the-detour) used a retired implementation.
 

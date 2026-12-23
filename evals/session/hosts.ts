@@ -6,9 +6,12 @@ import { configs, guidance, pkg, project } from "./hosts-project.ts"
 import { node } from "./contextual-fixture.ts"
 import { dirname } from "node:path"
 import { header } from "../../session/assessment.ts"
-import { serialize } from "../../session/rules.ts"
+import { parseRule, serialize, validate } from "../../session/rules.ts"
 import type { Host } from "../../session/types.ts"
 import { previousRun, run } from "../../timeline/hook-settings.ts"
+
+const withBody = (original: string, update: string) =>
+  original.slice(0,original.indexOf("\n---\n")+5) + update.slice(update.indexOf("\n---\n")+5)
 
 async function installation(host: Host, revision?: string) {
   const upgrade = !!revision
@@ -48,26 +51,29 @@ async function installation(host: Host, revision?: string) {
     const mode = upgrade ? 0o600 : 0o640
     await chmod(p.path(configs[host]), mode)
     const {files}: {files:string[]} = await Bun.file(p.path(pkg+"/package.json")).json()
-    const rules = files.filter(name=>name.startsWith(".lint-anything/session/"))
+    const seeds = files.filter(name=>name.startsWith(".lint-anything/"))
     const prior = new Map<string,string>()
     const custom = ".lint-anything/session/la-feedback.md"
     const editedRules = new Set<string>()
     const legacyWindows = revision === "613e3e2"
     if (revision) {
-      const released = (await Bun.$`git ls-tree -r --name-only ${revision} .lint-anything/session`.quiet()).text().split("\n")
-      const previousRules = rules.filter(name => released.includes(name))
+      const released = (await Bun.$`git ls-tree -r --name-only ${revision} .lint-anything/session .lint-anything/examples/session`.quiet()).text().split("\n")
+      const previousRules = seeds.filter(name => released.includes(name))
       await Bun.$`git archive ${revision} -- ${previousRules} | tar -xf - -C ${p.cwd}`.quiet()
       if (ag) {
         editedRules.add(custom)
         await Bun.write(p.path(custom),await Bun.file(p.path(custom)).text()+"\nCustom guidance.\n")
-        for (const id of ["history-evidence","finding-rule","history-order","la-recovery"]) {
+        for (const id of ["history-evidence","finding-rule","history-order","la-recovery","la-author"]) {
           const name = `.lint-anything/session/${id}.md`
           if (!previousRules.includes(name)) continue
           editedRules.add(name)
           const original = await Bun.file(p.path(name)).text()
           const edited = original.replace(/^match: .+$/m,"match: Apply only to this repository.")
-          await Bun.write(p.path(name),edited === original ? original+"\nCustom guidance.\n" : edited)
+          await Bun.write(p.path(name),edited === original ? original.replace(/^---\n/, "---\n# Local revision.\n") : edited)
         }
+        const examples = ".lint-anything/examples/session/la-replay.json"
+        editedRules.add(examples)
+        await Bun.write(p.path(examples), JSON.stringify(await Bun.file(p.path(examples)).json()))
       }
       for(const name of previousRules) prior.set(name,await Bun.file(p.path(name)).text())
       await mkdir(dirname(link),{recursive:true})
@@ -85,13 +91,39 @@ async function installation(host: Host, revision?: string) {
       {guide,quote,practice:quote}))
     if (citation.guide !== guide || citation.line !== 3 || citation.end !== 3)
       throw Error("Project reference citation lost")
-    for(const name of files.filter(s=>s.startsWith(".lint-anything/"))) {
+    const graph = []
+    for(const name of seeds) {
       const packaged = await Bun.file(name).text()
       if (packaged !== await Bun.file(p.path(pkg+"/"+name)).text()) throw Error("Stale package guidance "+name)
       const old = prior.get(name)
-      const expected = old && editedRules.has(name) ? old : old && legacyWindows ?
-        old.slice(0,old.indexOf("\n---\n")+5)+packaged.slice(packaged.indexOf("\n---\n")+5) : packaged
-      if (await Bun.file(p.path(name)).text() !== expected) throw Error("Incorrect guidance after setup "+name+" from "+(revision ?? "fresh install"))
+      const installed = await Bun.file(p.path(name)).text()
+      if (name.endsWith(".md")) {
+        const id = name.split("/").pop()!.slice(0, -3)
+        const rule = parseRule(id, installed)
+        graph.push(rule)
+        if (legacyWindows && !old && rule.evidence) {
+          // A new intermediate node must fit the existing branch's window.
+          const {context, ...next} = parseRule(id, packaged)
+          const {evidence, matchWindow, ...rest} = rule
+          assert.deepEqual(evidence, ["prompt"])
+          assert.deepEqual(rest, next)
+          continue
+        }
+      }
+      let expected = packaged
+      if (old && legacyWindows) expected = name.endsWith(".md") ? withBody(old, packaged) : old
+      if (old && editedRules.has(name)) expected = old
+      if (installed !== expected) throw Error("Incorrect guidance after setup "+name+" from "+(revision ?? "fresh install"))
+    }
+    validate(graph)
+    const session = p.path(".lint-anything/session/la-session.md")
+    if (legacyWindows) {
+      // An earlier setup refreshed the body but retained the 0.13.0 header.
+      const current = await Bun.file(session).text()
+      const previous = (await Bun.$`git show 8f47008:.lint-anything/session/la-session.md`.quiet()).text()
+      await Bun.write(session, withBody(current, previous))
+      await p.install()
+      assert.equal(await Bun.file(session).text(), current)
     }
     const edited=Bun.file(p.path(custom))
     const local=(await edited.text())+"\nLocal revision.\n"
@@ -108,8 +140,11 @@ async function installation(host: Host, revision?: string) {
     await Bun.write(config, JSON.stringify(installed))
     const missing = p.path(".lint-anything/session/la-dashboard.md")
     await unlink(missing)
+    await unlink(session)
     await p.install()
     if (await lstat(link).catch(()=>false) || !await Bun.file(missing).exists() || !Bun.deepEquals(await config.json(), JSON.parse(first))) throw Error("interrupted setup")
+    const restored = parseRule("la-session", await Bun.file(session).text())
+    validate(graph.map(rule => rule.id === restored.id ? restored : rule))
     const settings = await config.json()
     const events = settings[ag ? "lint-anything" : "hooks"]
     const commands = new Map<string, string>()
@@ -200,5 +235,5 @@ async function guidanceLimit(host: Host) {
 for (const [host, prior] of [["codex","1abc311"],["claude","613e3e2"],["antigravity","c340dbb"]] as const) {
   await guidanceLimit(host)
   await installation(host)
-  for (const revision of [prior, "acf00a5", "00e6547", "e1b0a3e"]) await installation(host, revision)
+  for (const revision of [prior, "acf00a5", "00e6547", "e1b0a3e", "8f47008"]) await installation(host, revision)
 }

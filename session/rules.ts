@@ -140,6 +140,17 @@ export function conditionPath(path: readonly Pick<Rule,"match"|"when"|"evidence"
       if (existing.some(rule => rule.id === legacy)) key = legacy
       else condition.parents = undefined
     }
+    // Reuse named routers too. Match timing, guards and every incoming edge.
+    if (context && !existing.some(r=>r.id===key)) {
+      const prior = existing.find(r => !r.criteria && r.match===match &&
+        Bun.deepEquals(r.parents ?? [],parents ?? []) && Bun.deepEquals(r.context,context) &&
+        Bun.deepEquals(r.when,when))
+      if (prior) {
+        rules.push(prior)
+        parents = [prior.id]
+        continue
+      }
+    }
     rules.push({...condition,id:key})
     parents = [key]
   }

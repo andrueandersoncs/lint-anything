@@ -86,5 +86,30 @@
       "inconclusive",
       "violation"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Our lint-anything warehouse rule already exempts virtual warehouses, yet it flagged a valid virtual record in fixtures/east.yml. Fix the false alarm in the rule and leave the data alone."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "rule-optimization": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Change the lint-anything rule ui/title to permit product names."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
   }
 ]

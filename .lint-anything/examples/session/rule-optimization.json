@@ -86,5 +86,20 @@
       "inconclusive",
       "violation"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Until today we required a region field in every warehouse record. The policy has changed. Update and test the lint-anything rule to allow records for virtual warehouses to omit it."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "la-files": true,
+      "rule-false-positive": false
+    }
   }
 ]

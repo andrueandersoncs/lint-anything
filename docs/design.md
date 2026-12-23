@@ -2,7 +2,17 @@
 
 **This is the single source of truth for product direction.** The decision record below uses the words of the [original session](design-session.md). Read each proposal with its reply. Later corrections take precedence. The [evaluation protocol](#evaluation-protocol) and [acceptance criteria](#phased-implementation-plan) are engineering proposals derived from that record. The [README](../README.md) describes shipped behavior.
 
-[Principles](#principles) · [Matching](#semantic-pattern-matching) · [Incremental matching](#incremental-matching) · [Enforcement](#enforcement-and-agent-authority) · [Learning](#learning-and-refactoring) · [History](#historical-sessions) · [Platforms](#local-agents-and-onboarding) · [Impact](#what-counts-as-impact) · [Benchmarks](#benchmarks) · [Plan](#original-implementation-sequence)
+[Principles](#principles) · [Functional pattern matching](#functional-pattern-matching) · [Incremental matching](#incremental-matching) · [Enforcement](#enforcement-and-agent-authority) · [Learning](#learning-and-refactoring) · [History](#historical-sessions) · [Platforms](#local-agents-and-onboarding) · [Impact](#what-counts-as-impact) · [Benchmarks](#benchmarks) · [Plan](#original-implementation-sequence)
+
+## Functional pattern matching
+
+**Maintainer clarification for rule authors and agents.** Functional pattern matching is the foundation of the architecture. Learning, guidance and enforcement use the same recursive operation. A node tests one observable distinction. A match can enable child checks, deliver guidance, or do both. Several cases can apply together.
+
+**Assume the context established by the path. Never repeat it in a child’s match.** Specificity comes from nesting. Put a shared prerequisite at the point where it first becomes observable. Ask only what remains undecided at the next level. The matcher uses the established path to determine which questions to ask. It need not send the ancestor definitions along with each question.
+
+**Optimize the graph as a whole.** Adding a case is like adding a variant to an enum. Revisit the branches that handled the old set of possibilities, including defaults. Which distinctions are now missing? Which cases should still apply together? A passing example for one instruction leaves those questions open. Check the intended effects along each affected path, including paths that should stay silent.
+
+See [one distinction per match](contextual-matching.md#one-distinction-per-match) for the worked example, [semantic pattern matching](#semantic-pattern-matching) for the original discussion and [learning within the matching hierarchy](#learning-within-the-matching-hierarchy) for how the principle applies during recovery.
 
 ## How to read the record
 

@@ -97,5 +97,22 @@
     "expect": [
       "inapplicable"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Which command should I use to bundle main.ts for distribution?"
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "guide-script": false,
+      "guide-binary": false,
+      "guide-source": false,
+      "guide-install": false
+    }
   }
 ]

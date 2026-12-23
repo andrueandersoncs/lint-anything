@@ -1,5 +1,5 @@
 import { Schema } from "effect"
-import { Id, ruleFile } from "./learning-store.ts"
+import { Id, ruleFile, Suite } from "./learning-store.ts"
 import { rootCondition } from "./maintenance.ts"
 import type { Ask } from "./model.ts"
 import { isGuard, validate } from "./rules.ts"
@@ -11,8 +11,7 @@ export const Context = Schema.Struct({
   keep: Schema.optional(Schema.Boolean), later: Schema.optional(Schema.Boolean), close: Schema.optional(Id),
   compare: Schema.optional(Schema.Boolean)
 })
-export const Restructure = Schema.Struct({
-  action: Schema.Literal("restructure"), id: Id,
+const Branches = {
   routes: Schema.NonEmptyArray(Schema.Struct({
     id: Id, match: Schema.String, parents: Schema.Array(Id),
     when: Schema.optional(Schema.declare(isGuard)),
@@ -20,6 +19,11 @@ export const Restructure = Schema.Struct({
     evidence: Schema.optional(Schema.NonEmptyArray(Schema.Literals(["prompt", "request", "result", "stop"])))
   })),
   remove: Schema.optional(Schema.Array(Id))
+}
+export const Restructure = Schema.Struct({
+  action: Schema.Literal("restructure"), id: Id, ...Branches,
+  alternatives: Schema.optional(Schema.Array(Schema.Struct(Branches))),
+  contrasts: Schema.optional(Schema.Record(Id,Suite))
 })
 export const Consolidate = Schema.Struct({
   action: Schema.Literal("consolidate"), id: Id, retire: Schema.NonEmptyArray(Id)
@@ -85,6 +89,8 @@ export function revise(before: Rule[], updates: Rule[], remove: string[] = [], l
   return { after, affected, versions, dependencies, parents }
 }
 
+export class ScopeMismatch extends Error {}
+
 // A finite regression suite cannot prove that two scopes mean the same
 // thing. Require separate model agreement before general graph rewrites.
 export async function equivalent(before: Rule[], after: Rule[], affected: Rule[], aliases: Map<string, string>, ask: Ask) {
@@ -108,6 +114,7 @@ export async function equivalent(before: Rule[], after: Rule[], affected: Rule[]
         instructions: "Changed session scope? Could one path exclude a valid situation or add a new restriction?",
         criteria: { true: "A path gains or loses coverage, or changes timing.", false: "Both cover precisely the same situations." }
       }])
-    if ((same ?? 0) < .8 || (loss ?? 1) > .2) throw new Error("Unverified scope equivalence for " + id)
+    if (same === undefined || loss === undefined) throw Error("Incomplete scope assessment")
+    if (same < .8 || loss > .2) throw new ScopeMismatch("Unverified scope equivalence for " + id)
   }
 }

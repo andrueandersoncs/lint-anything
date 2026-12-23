@@ -1,0 +1,41 @@
+{
+  "path": "docs/tutorial.md",
+  "before": {
+    "line": 4,
+    "source": "# Nested matching\n\nParent match: The agent is submitting a grant application.\nChild match: The agent is submitting a grant application and the deadline has passed.\n"
+  },
+  "after": {
+    "line": 4,
+    "source": "# Nested matching\n\nParent match: The agent is submitting a grant application.\nChild match: The deadline has passed.\n"
+  },
+  "cases": [
+    {
+      "name": "shared prerequisite repeated",
+      "path": "docs/operations.md",
+      "line": 4,
+      "source": "## Two routes\n\nParent cases: The agent is loading a backup. The agent is creating a backup.\nShared child match: The agent is loading or creating a backup and a checksum is missing.\n",
+      "expect": "violation"
+    },
+    {
+      "name": "the explanation can name the parent",
+      "path": "docs/review.md",
+      "line": 4,
+      "source": "# Releasing\n\nParent match: Preparing a release.\nChild match: The notes are incomplete.\nThis child runs during release preparation.\n",
+      "expect": "pass"
+    },
+    {
+      "name": "independent top level condition",
+      "path": "docs/standalone.md",
+      "line": 3,
+      "source": "## Root condition\n\nMatch: A developer is changing a deployment target.\n",
+      "expect": "pass"
+    },
+    {
+      "name": "answer inherits the prior question",
+      "path": "docs/approval.md",
+      "line": 4,
+      "source": "# Approving an invoice\n\nParent match: The agent asks for approval of the invoice.\nChild match: The customer agrees.\n",
+      "expect": "pass"
+    }
+  ]
+}

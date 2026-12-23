@@ -86,5 +86,45 @@
       "inconclusive",
       "violation"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Learn reusable practices from our approved past sessions about how to format library names."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "near-miss"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Draft a reusable rule from the approved conversations about writing release notes."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "boundary": "near-miss"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Using only the previously approved session exports for this repo and date range, learn whether we consistently require a successful dry run before publishing a package. If there is independent support, draft a lint-anything session rule for the agent and test that it catches a publish attempt even if the dry run never happened."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "history-evidence": true,
+      "history-scope": true,
+      "la-session": true
+    }
   }
 ]

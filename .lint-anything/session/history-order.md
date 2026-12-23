@@ -1,6 +1,7 @@
 ---
 parents: [history-learning]
-match: The practice being learned requires completing one step before another action or claim.
+match: ""
+when: {match: The user specifies that one step must precede another.}
 context: {on: prompt}
 enforce: {event: stop}
 criteria:

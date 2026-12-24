@@ -1,6 +1,6 @@
 # Contextual pattern matching across turns
 
-**The source build uses contextual matching for every session rule in this repository and in new installations.** Upgrade every hook that reads this checkout before adding `context`. Version 0.13.0 rejects unfamiliar fields and can skip the session graph. Existing rules continue to use [their configured evidence](../README.md#incremental-matching).
+**Version 0.14.0 uses contextual matching for every starter session rule.** [Upgrade every hook](../README.md#upgrading-from-0130) that reads this checkout before adding `context`. Version 0.13.0 rejects unfamiliar fields and can skip the session graph. A connected path must use the same matching mode throughout. Separate rules without `context` continue to use [their configured evidence](../README.md#incremental-matching).
 
 Suppose your agent asks, “Do you approve this guide for implementation?” You reply, “Yes.” The useful question for the next case is simply **“Does the user agree?”** The path to that case has already established what you are answering.
 

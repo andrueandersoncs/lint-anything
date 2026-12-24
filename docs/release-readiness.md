@@ -1,6 +1,14 @@
-# Production readiness · December 21, 2026
+# Production readiness · December 24, 2026
 
 **Hold broad release claims.** The [desktop study](../evals/session/release/README.md) exercises automatic repair of a specific class of disputed findings. The [local suite](../evals/session/regression/README.md) also preserves failed experiments. Reproducing a failure never counts as resolving it.
+
+## 0.14.0 package review
+
+This release covers [incremental matching](contextual-matching.md), [guidance review](manual/session.md#grade-additional-guidance) and the [upgrade from 0.13.0](../README.md#upgrading-from-0130). Its scope is the public Bun package and its documented hooks. The three holds below still apply to broader claims about live clients and learning outcomes.
+
+- **Installation.** We installed the public 0.13.0 tarball in separate projects, ran setup for each agent and upgraded to the 0.14.0 candidate. All three upgrades reproduced the 51 shipped rules, 26 example suites and the exact question order of the clean package. The [setup tests](../evals/session/hosts.ts) also exercise interrupted setup, local edits, repeated installation and removal. An edited 0.13.0 rule can parse on its own after removing `matchWindow` and still be incompatible with its parent. Setup now rejects that combination before writing rules or installing hooks.
+- **Prompt delivery.** [Strict replay](../evals/session/graph-accuracy.md) checks recorded Gemini responses on the development graph, transfer cases and the shipped subset. Review previously allowed a revision that passed on Codex and failed on Antigravity. The [review tests](../evals/session/maintenance.ts) cover host-specific failures. A positive match alone cannot establish that a prompt received the instruction.
+- **Transport.** The [CLI checks](../evals/session/hosts-live.ts) ran in isolated repositories and linked worktrees using Codex CLI 0.180.0-alpha.5.1, Claude Code 2.1.347 and Antigravity 1.6.2. Each client received the local policy, reported the edit and command outcomes, intercepted a simulated draft PR and recorded one verified correction. The local fixtures supplied both models' responses and the PR command. These runs provide no new desktop or unscripted learning results.
 
 ## Pending verification and implementation
 

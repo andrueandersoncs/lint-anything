@@ -1,6 +1,6 @@
 {
   "name": "@andrueandersoncs/lint-anything",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Check anything against plain-English rules, judged by the decision model of your choice: any System One, OpenAI Decisions, or Gemini Decisions endpoint, or Workers AI",
   "license": "MIT",
   "author": "Andrue Anderson",

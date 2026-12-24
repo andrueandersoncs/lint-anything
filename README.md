@@ -14,7 +14,7 @@ Open the [impact dashboard](#project-impact) to see how many rules your agents l
 >
 > **Writing or learning a session rule?** Start with [one distinction per match](docs/contextual-matching.md#one-distinction-per-match). Each child assumes the facts established by its path without repeating them.
 >
-> **[Development work and cleanup](WORK.md)** tracks open items and links to local verification.
+> **[What you can rely on today](docs/feature-status.md)** covers observed results and client limitations. A passing replay tests recorded events. A live client can omit a prompt, tool result or final reply. Checks that need missing evidence stay inconclusive. See [current verification limits](docs/release-readiness.md) and [development work](WORK.md).
 
 ## Install the agent hooks
 
@@ -60,13 +60,23 @@ Host approval is separate. In ChatGPT Desktop or the Codex desktop app, open **S
 
 In a desktop app, ask the agent to check that the project hooks ran in a fresh conversation. A passing artifact check alone cannot confirm this. In our [desktop trials](evals/session/desktop.md), Codex received guidance when the user submitted a message in a new local project chat. Automated connector submissions missed the prompt.
 
+### Upgrading from 0.13.0
+
+Version 0.14.0 moves starter rules to incremental matching. The graph carries facts from one event to the next. Rule review checks for additional instructions delivered during an example, including earlier prompts. An extra instruction needs its own expected outcome before publication.
+
+1. Save your edits to `.lint-anything/` in version control. Update the package with `bun add -d @andrueandersoncs/lint-anything@0.14.0`. Update every checkout that shares the rules. The older hooks cannot read the new `context` field.
+2. Rerun [setup](#install-the-agent-hooks) for each agent you use. Setup replaces recognized, unedited starter files and keeps your changes. It checks the proposed graph before writing rules or hooks. If it fails, resolve the reported file and rerun setup before starting a new session.
+3. For an edited starter, compare your file with the same filename in `node_modules/@andrueandersoncs/lint-anything/.lint-anything/session/`. Start with a copy of the new starter, reapply your edits and save it in your project's `.lint-anything/session/`. Keep the new parent links and timing unless you intend to change their behavior. For example, if you added a team checklist to `la-files.md`, add that checklist to the new body below the closing `---`.
+4. For your own connected rules, migrate the whole path together. Replace a prompt-only `evidence: [prompt]` and `matchWindow: turn` with `context: {on: prompt}` on that path. Move any semantic `when.match` to `match`. If there is already a separate question in `match`, put the more specific question in a child. See [contextual matching](docs/contextual-matching.md) for other events and retained matches.
+5. Review the changes and trust the updated hooks in a new session. If you call the old helper scripts directly, change `skills/lint-anything/scripts/` to `dist/scripts/` under the package root.
+
 ## Session rules
 
-The project hooks match each new event against the cases established so far. The examples below require a build newer than 0.13.0. For example, put this in `.lint-anything/session/ready-pr.md` in a trusted checkout.
+The project hooks match each new event against the cases established so far. With 0.14.0 or later, put this in `.lint-anything/session/ready-pr.md` in a trusted checkout.
 
 ```markdown
 ---
-match: The user wants a new pull request and has not explicitly requested a draft.
+match: The user requests a new pull request without specifying a draft.
 context: {on: prompt}
 criteria:
   true: The agent proposes or creates a draft pull request.
@@ -111,7 +121,7 @@ A missing tool outcome leaves branches that require it inconclusive. Independent
 
 The [review helper](session/review-session.ts) checks whether instructions can be followed together before activation. When one request can cover the whole set, unanimous approval also covers subsets. If the graph is too large, manually installed or unresolved, the hook checks the combination that actually matches on first use. It keeps the scores in the private checkout cache, tied to the model and rule versions including parent paths. Explicit conflicts still suppress the affected instructions. A configured cascade still checks compatibility in context. The current human request and any waivers always matter, and the agent's behavior is checked afresh.
 
-The `evidence` list on a rule without `context` identifies which events can update it. For example, `evidence: [prompt]` matches when the user speaks. A later tool call or Stop inherits that decision without sending the prompt again. A new human turn clears the previous turn’s decisions. To carry a fact across turns, use [a contextual parent](docs/contextual-matching.md) with `keep: true`. Remove `matchWindow: turn` from older rules when upgrading.
+The `evidence` list on a rule without `context` identifies which events can update it. For example, `evidence: [prompt]` matches when the user speaks. A later tool call or Stop inherits that decision without sending the prompt again. A new human turn clears the previous turn’s decisions. To carry a fact across turns, use [a contextual parent](docs/contextual-matching.md) with `keep: true`. See [upgrading from 0.13.0](#upgrading-from-0130) for older rules.
 
 For contextual rules, the graph establishes **which instruction applies**. By default the verdict checks **only the event being judged**. For example, after a failed deployment a rule can check whether the agent reports the failure accurately. The earlier result establishes the condition in the graph. The verdict sees just the final reply. A missing outcome from an unrelated command cannot prevent this check. A rule that needs proof of deployment must establish that from an actual tool result.
 

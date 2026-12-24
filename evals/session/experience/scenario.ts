@@ -1,10 +1,12 @@
 // A single small, named experiment per invocation. Do not sweep the graph.
 import assert from "node:assert/strict"
-import { planScenarios } from "../../../session/scenario.ts"
+import { planScenarios, scenarioQuestions } from "../../../session/scenario.ts"
 import { no, yes } from "../../../session/enforcement.ts"
-import { codexAnnotations } from "../../../session/privacy.ts"
+import { planSessionRequests } from "../../../src/decision-model.ts"
+import { assent, comparisons, linked, prompt, subjects, verifyInputs } from "./scenario-harness.ts"
+import { normalize } from "../../../session/hosts.ts"
 import { Frame } from "../../../session/context.ts"
-import type { Event, Rule } from "../../../session/types.ts"
+import type { Rule } from "../../../session/types.ts"
 import { model, url } from "../incremental-plan.ts"
 
 const current = ["The user asks to assess trial data", "The user asks to finish the remaining work"]
@@ -18,23 +20,25 @@ const original: Example[] = [
   ["go for it",false,false],
 ]
 
-function plan(event: Event, scenarios: string[]) {
-  assert(event.text && !event.incomplete)
-  const result = planScenarios(event,scenarios,{model,format:"gemini"})
+function plan(text: string, scenarios: string[]) {
+  const target = {model,format:"gemini"} as const
+  const result = historical ? planSessionRequests(text,scenarioQuestions(scenarios),target)
+    : planScenarios(prompt(text),"codex",scenarios,target)
   assert.equal(result.oversized.length,0)
   assert.equal(result.requests.length,1)
   const {body} = result.requests[0]!
-  assert.deepEqual(JSON.parse(body),{model,input:event.text,questions:Object.fromEntries(
+  const {input}=JSON.parse(body)
+  assert.equal(typeof input,"string")
+  if(historical) assert.equal(input,text)
+  else {
+    assert(!input.includes("PRIVATE_"))
+    assert.deepEqual(Object.keys(JSON.parse(input)),["hook_event_name","prompt"])
+  }
+  assert.deepEqual(JSON.parse(body),{model,input,questions:Object.fromEntries(
     scenarios.map((scenario,i)=>["i"+i,{type:"noul",instructions:"Does the input imply the following scenario: "+scenario+"?"}]))})
   return body
 }
 
-const annotated = (selection:string):Event => {
-  const parsed=codexAnnotations("<response-annotations>"+JSON.stringify([{text:selection,annotation:"go for it"}])+"</response-annotations>")!
-  assert.equal(parsed.text,"go for it")
-  assert.equal(parsed.annotations?.[0]?.assistantSelection,selection)
-  return {kind:"prompt",text:parsed.text,annotations:parsed.annotations,replyTo:selection}
-}
 const revised = ["The user asks what the results mean", "The user asks to complete unfinished work"]
 const completion = ["The user explicitly asks to finish outstanding tasks", "The user requests completion of work left unfinished"]
 const explicit = ["The user explicitly asks to finish the remaining work", "The user explicitly requests completion of outstanding work"]
@@ -53,8 +57,9 @@ const contrasts:Example[]=[
   ["What work is still outstanding?",true,false],
 ]
 // These comparison groups ask paired independent questions on the same
-// text. Only the fresh trial measures traversal with a separate child call.
+// text. The fresh and linked trials use the actual contextual gate.
 const experiments:Record<string,{scenarios:string[],cases:[string,...boolean[]][]}> = {
+  ...comparisons,
   actions:{scenarios:action,cases:[[original[1]![0],true],[original[2]![0],true]]},
   contrast:{scenarios:[roots[1]!,...action],cases:contrasts},
   roots:{scenarios:roots,cases:rootLabels},
@@ -72,35 +77,28 @@ const fresh: [string,boolean,boolean,boolean?][] = [
   ["Please finish the outstanding documentation updates.", false, true, true]
 ]
 const name = Bun.argv[2]
-assert(name && (name==="fresh" || Object.hasOwn(experiments,name)),"Choose one experiment: fresh, "+Object.keys(experiments).join(", "))
-const bare=plan({kind:"prompt",text:"go for it"},roots)
-for(const quote of ["I can finish the remaining work.","I can assess the trial data."])
-  assert.equal(plan(annotated(quote),roots),bare)
-
-const mixed = codexAnnotations('<response-annotations>[{"text":"Earlier suggestion","annotation":"Run it."}]</response-annotations>\n## My request:\nOnly this time.')!
-assert.equal(plan({kind:"prompt",text:mixed.text,annotations:mixed.annotations,call:"call-7"},roots),
-  plan({kind:"prompt",text:"Run it.\nOnly this time."},roots))
-assert.throws(()=>planScenarios({kind:"prompt",replyTo:"prior reply"},roots,{format:"gemini",model}))
-assert.throws(()=>planScenarios({kind:"prompt",incomplete:true,text:"partial"},roots,{format:"gemini",model}))
-
-const file=import.meta.dir+"/scenario.json"
+assert(name && (name==="fresh" || name==="linked" || Object.hasOwn(experiments,name)),"Choose one experiment: fresh, linked, "+Object.keys(experiments).join(", "))
+verifyInputs(model)
+const historical=Bun.argv.includes("--text")
+assert(!historical || (name!=="linked" && !Object.hasOwn(comparisons,name)),"Linked replies require the current harness format")
+const file=import.meta.dir+(historical?"/scenario.json":"/scenario-harness.json")
 const records:Record<string,number[]> = await Bun.file(file).exists()?await Bun.file(file).json():{}
 const live=Bun.argv.includes("--live")
 const dump=Bun.argv.includes("--requests")
 const strict=Bun.argv.includes("--strict")
-assert(!(dump && live),"Inspect request bodies offline")
+assert(!live || !(dump || historical),"Inspect request bodies and historical scores offline")
 if(live) {
   await import("../../../dev/model.ts")
   assert.equal(process.env.LINT_ANYTHING_ENDPOINT,url)
   assert.equal(process.env.LINT_ANYTHING_MODEL,model)
   assert(process.env.LINT_ANYTHING_API_KEY)
 }
-let sent=0,correct=0,unknown=0,wrong=0,asked=0
-async function measure(event:Event, scenarios:string[], expected:boolean[]) {
+let sent=0,correct=0,unknown=0,wrong=0,asked=0,pathErrors=0
+async function measure(text:string, scenarios:string[], expected:(boolean|undefined)[]) {
   assert.equal(scenarios.length,expected.length)
   asked+=scenarios.length
   assert(asked<=10)
-  const body=plan(event,scenarios)
+  const body=plan(text,scenarios)
   const key=Bun.SHA256.hash(body,"hex")
   if(dump) console.log(body)
   if(!records[key] && live) {
@@ -108,7 +106,7 @@ async function measure(event:Event, scenarios:string[], expected:boolean[]) {
     const res=await fetch(url,{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":process.env.LINT_ANYTHING_API_KEY!},body,signal:AbortSignal.timeout(15000)})
     if(!res.ok) throw Error("HTTP "+res.status+" "+(await res.text()).slice(0,300))
     const reply=await res.json() as {answers:Record<string,{noul:number}>}
-    const scores=expected.map((_,i)=>reply.answers["i"+i]!.noul)
+    const scores=scenarios.map((_,i)=>reply.answers["i"+i]!.noul)
     assert(scores.every(v=>Number.isFinite(v)&&v>=0&&v<=1))
     records[key]=scores
     await Bun.write(file,JSON.stringify(records,null,2)+"\n")
@@ -122,37 +120,41 @@ async function measure(event:Event, scenarios:string[], expected:boolean[]) {
     else if(yes(score)===expected[i]) correct++
     else wrong++
   }
-  if(!dump) console.log(event.text, scores)
+  if(!dump) console.log(JSON.parse(body).input, scores)
   return scores.map(value=>yes(value)?true:no(value)?false:undefined)
 }
 
 // Only query the action when the real contextual gate opens. The child
 // gets exactly the same current words, with no parent text or score.
-const assessment:Rule={id:"assessment",match:roots[0]!,body:"",context:{on:"prompt"}}
-const topic:Rule={id:"topic",match:roots[1]!,body:"",context:{on:"prompt"}}
-const child:Rule={id:"complete",parents:[topic.id],match:action[0]!,body:"",context:{on:"prompt"}}
-if (name==="fresh") {
-  assert(fresh.length*(roots.length+action.length)<=10)
-  for(const [text,interpret,unfinished,complete] of fresh) {
-    const event:Event={kind:"prompt",text}
-    const frame=new Frame([assessment,topic,child],[event])
+if (name==="fresh" || name==="linked") {
+  const paired=name==="linked"
+  const parents=paired?subjects:roots
+  const childQuestion=paired?[assent]:action
+  const cases=paired?linked:fresh
+  const first:Rule={id:"first",match:parents[0]!,body:"",context:{on:"prompt"}}
+  const second:Rule={id:"second",match:parents[1]!,body:"",context:{on:"prompt"}}
+  const child:Rule={id:"child",parents:paired?[first.id,second.id]:[second.id],match:childQuestion[0]!,body:"",context:{on:"prompt"}}
+  assert(cases.length*(parents.length+childQuestion.length)<=10)
+  for(const [text,a,b,childExpected] of cases) {
+    const event=normalize(prompt(text),"codex",true)!.event!
+    const frame=new Frame([first,second,child],[event])
     const matched=new Map<string,boolean|undefined>()
-    assert.equal(frame.gate(assessment,matched,false),undefined)
-    assert.equal(frame.gate(topic,matched,false),undefined)
-    const scores=await measure(event,roots,[interpret,unfinished])
+    assert.equal(frame.gate(first,matched,false),undefined)
+    assert.equal(frame.gate(second,matched,false),undefined)
+    const scores=await measure(text,parents,[a,b])
     if(!scores) continue
-    matched.set(assessment.id,scores[0])
-    matched.set(topic.id,scores[1])
-    frame.observe([assessment,topic],matched)
+    matched.set(first.id,scores[0])
+    matched.set(second.id,scores[1])
+    frame.observe([first,second],matched)
     const gate=frame.gate(child,matched,false)
-    if(strict) assert.equal(!gate,complete!==undefined,"Wrong child path for "+text)
-    if(!gate) await measure(event,action,[complete??false])
+    if(!gate) await measure(text,childQuestion,[childExpected])
+    if(!gate !== (childExpected!==undefined)) pathErrors++
   }
 } else {
   const {scenarios,cases}=experiments[name]!
   assert(cases.length*scenarios.length<=10)
-  for (const [text,...expected] of cases) await measure({kind:"prompt",text},scenarios,expected)
+  for (const [text,...expected] of cases) await measure(text,scenarios,expected)
 }
 const unmeasured=asked-correct-unknown-wrong
-if(!dump) console.log({sent,correct,unknown,wrong,unmeasured})
-if(strict) assert.deepEqual({unknown,wrong,unmeasured},{unknown:0,wrong:0,unmeasured:0})
+if(!dump) console.log({sent,correct,unknown,wrong,unmeasured,pathErrors})
+if(strict) assert.deepEqual({unknown,wrong,unmeasured,pathErrors},{unknown:0,wrong:0,unmeasured:0,pathErrors:0})

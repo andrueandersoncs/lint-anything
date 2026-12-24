@@ -92,29 +92,39 @@ export function codexFields(value: string): string[] | undefined {
     if (sections.length !== 2 || !/^# Files mentioned by the user:[ \t]*\r?\n\s*\S/.test(sections[0]!)) return
     return [sections[1]!.trim()]
   }
+  const answers = questionReplies(body)?.map(p=>p.answer.trim())
+  if (!answers) return
+  return answers.map(answer => /^(?:y(?:es)?|no?|ok(?:ay)?|sure|approved?|go ahead|proceed|agreed?|do it)[.!\s]*$/i.test(answer) ? "" : answer)
+}
+
+// Preserve the question paired with each reply without retaining host IDs.
+// Callers that expose question text also screen it before use.
+export function questionReplies(value: string) {
+  const body = value.trim()
   const wrapped = /^<send_user_message_question_reply>([\s\S]+)<\/send_user_message_question_reply>$/.exec(body)
   if (!wrapped) return
   let items: unknown
   try { items = JSON.parse(wrapped[1]!) } catch { return }
   if (!Array.isArray(items) || !items.length) return
-  const answers: string[] = []
+  const pairs: {question:string;answer:string}[] = []
   for (const item of items) {
     if (typeof item?.questionItemId !== "string" || !item.questionItemId.trim() ||
         typeof item.question !== "string" || typeof item.answer !== "string" ||
         Object.keys(item).length !== 3) return
-    answers.push(item.answer.trim())
+    pairs.push({question:item.question,answer:item.answer})
   }
   // Check the envelope boundaries before dropping any field.
+  const answers = pairs.map(p=>p.answer.trim())
   if (!safeText(answers.join("")) || !safeText(answers.join("\n"))) return
-  return answers.map(answer => /^(?:y(?:es)?|no?|ok(?:ay)?|sure|approved?|go ahead|proceed|agreed?|do it)[.!\s]*$/i.test(answer) ? "" : answer)
+  return pairs
 }
 
 // Only a single paired reply supplies an unambiguous link. Keep the
 // question out of human passages, ordinary match requests and imports.
 export function pairedReply(value: string) {
-  const body = value.trim()
-  if (!body.startsWith("<send_user_message_question_reply>") || codexFields(body)?.length !== 1) return
-  const [{question, answer}] = JSON.parse(body.slice(body.indexOf(">") + 1, body.lastIndexOf("<")))
+  const pairs = questionReplies(value)
+  if (pairs?.length !== 1) return
+  const {question, answer} = pairs[0]!
   if (screened(question) && screened(answer)) return { text:answer.trim(), replyTo:question.trim() }
 }
 

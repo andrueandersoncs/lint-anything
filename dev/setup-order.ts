@@ -3,12 +3,13 @@
 import { lstat, readdir } from "node:fs/promises"
 import { basename, dirname, join } from "node:path"
 import { assignPositions, orderFile, placeUpdates, questionOrder } from "../session/question-order.ts"
-import { parseRule } from "../session/rules.ts"
+import { parseRule, validate } from "../session/rules.ts"
 import type { Rule } from "../session/types.ts"
 
 export { orderFile }
 
-export async function starterOrder(additions: {name:string, contents:string | Uint8Array}[], source?:string) {
+export async function starterOrder(additions: {name:string, contents:string | Uint8Array}[], source?:string,
+  unchanged = new Set<string>()) {
   const updates = additions.filter(item => item.name.endsWith(".md")).map(({name,contents}) =>
     parseRule(basename(name,".md"), String(contents)))
   const replacing = new Set(updates.map(rule => rule.id))
@@ -25,17 +26,22 @@ export async function starterOrder(additions: {name:string, contents:string | Ui
     const text = await Bun.file(path).text()
     try {
       before.push(parseRule(id,text))
-    } catch {
+    } catch (error) {
       // Only a known, unedited starter may be replaced despite retired syntax.
-      if (!replacing.has(id)) throw Error("Review the local rule " + path)
+      if (!replacing.has(id)) throw Error(`${path}: ${error instanceof Error ? error.message : "Invalid rule"}`)
     }
   }
-  if (!before.length && source===undefined) {
+  // The hook loads a single graph. An edited child can parse by itself
+  // but be incompatible with its upgraded parent.
+  const kept = before.filter(rule => !replacing.has(rule.id))
+  const next = [...kept, ...updates]
+  validate(next)
+  if (source===undefined && kept.every(rule => unchanged.has(rule.id))) {
     const shipped = await Bun.file(join(import.meta.dir,"starter-order.json")).text()
-    assignPositions(updates,shipped)
-    return questionOrder(updates)
+    assignPositions(next,shipped)
+    return questionOrder(next)
   }
   assignPositions(before, source)
   placeUpdates(before, updates)
-  return questionOrder([...before.filter(rule => !replacing.has(rule.id)), ...updates])
+  return questionOrder(next)
 }

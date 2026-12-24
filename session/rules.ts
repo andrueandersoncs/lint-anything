@@ -190,15 +190,15 @@ export function validate(rules: Rule[]) {
   const versions = new Map<string, string>()
   function visit(rule: Rule) {
     if (versions.has(rule.id)) return
-    if (visiting.has(rule.id)) throw new Error("Cyclic session rule")
+    if (visiting.has(rule.id)) throw new Error("Cyclic session rule at " + rule.id)
     check(rule)
     visiting.add(rule.id)
     for (const id of rule.parents ?? []) {
       const parent = byId.get(id)
-      if (!parent) throw new Error("Unknown session parent")
+      if (!parent) throw new Error(`Unknown session parent ${id} in ${rule.id}`)
       visit(parent)
       if (!rule.project && !!parent.context !== !!rule.context)
-        throw Error("Use contextual cases on the entire parent path")
+        throw Error(`Use contextual cases on the entire parent path (${id}.md → ${rule.id}.md)`)
       if (rule.criteria && !rule.context && !rule.match && (parent.criteria || !parent.match || parent.project ||
           !Bun.deepEquals(parent.evidence?.toSorted(),rule.evidence?.toSorted())))
         throw Error("An inherited effect requires the same evidence as its router")

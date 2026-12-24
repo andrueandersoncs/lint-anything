@@ -81,6 +81,19 @@ async function installation(host: Host, revision?: string) {
       await mkdir(dirname(link),{recursive:true})
       await symlink("../../"+pkg+"/skills/lint-anything",link)
     }
+    // A locally edited starter can include a retired semantic guard. Setup
+    // must fail before changing any files. Simulate the owner's migration.
+    for (const name of editedRules) {
+      const old = prior.get(name)!
+      if (!/^when: \{match:/m.test(old)) continue
+      assert.throws(()=>parseRule("edited",old),/Move a semantic question to match/)
+      await assert.rejects(p.install(),/Move a semantic question to match/)
+      assert.deepEqual(await config.json(),initial)
+      for (const [path,contents] of prior) assert.equal(await Bun.file(p.path(path)).text(),contents)
+      const migrated = old.replace(/^when: .*\n/m,"")
+      await Bun.write(p.path(name),migrated)
+      prior.set(name,migrated)
+    }
     await p.install()
     for(const name of ["AGENTS.md",pkg+"/AGENTS.md",pkg+"/skills"]) {
       if(await lstat(p.path(name)).catch(()=>false)) throw Error("Static instructions in fixture "+name)
@@ -98,17 +111,8 @@ async function installation(host: Host, revision?: string) {
       const packaged = await Bun.file(name).text()
       if (packaged !== await Bun.file(p.path(pkg+"/"+name)).text()) throw Error("Stale package guidance "+name)
       const old = prior.get(name)
-      let installed = await Bun.file(p.path(name)).text()
-      // Custom edits are the owner's to migrate. Setup must preserve them
-      // byte-for-byte, even when a prior revision used a retired field.
-      if (old && editedRules.has(name)) {
-        assert.equal(installed,old)
-        if (/^when: \{match:/m.test(old)) {
-          assert.throws(()=>parseRule("edited",old),/Move a semantic question to match/)
-          installed = old.replace(/^when: .*\n/m,"")
-          await Bun.write(p.path(name),installed)
-        }
-      }
+      const installed = await Bun.file(p.path(name)).text()
+      if (old && editedRules.has(name)) assert.equal(installed,old)
       if (name.endsWith(".md")) {
         const id = name.split("/").pop()!.slice(0, -3)
         const rule = parseRule(id, installed)
@@ -250,6 +254,39 @@ async function guidanceLimit(host: Host) {
   } finally { await p.close() }
 }
 
+async function releasedUpgrade(host: Host) {
+  const p = await project(host)
+  try {
+    await unlink(p.path(".lint-anything/session/ready.md"))
+    const manifest = (await Bun.$`git show 613e3e2:package.json`.quiet()).json()
+    const seeds = manifest.files.filter((name:string)=>name.startsWith(".lint-anything/"))
+    await Bun.$`git archive 613e3e2 -- ${seeds} | tar -xf - -C ${p.cwd}`.quiet()
+    const edited = ".lint-anything/session/la-files.md"
+    const original = await Bun.file(p.path(edited)).text()
+    const note = "\nKeep the team's custom review checklist.\n"
+    const previous = await Promise.all(seeds.map((path:string)=>Bun.file(p.path(path)).text()))
+    for (const [text,reason] of [
+      [original+note,/la-files\.md.*Unknown session rule field/],
+      [original.replace(/^matchWindow: .*\n/m,"")+note,/entire parent path.*la-files\.md/]
+    ] as const) {
+      await Bun.write(p.path(edited),text)
+      await assert.rejects(p.install(),reason)
+      for (const [i,name] of seeds.entries())
+        assert.equal(await Bun.file(p.path(name)).text(),name===edited ? text : previous[i])
+      for (const path of [configs[host], orderFile, ".lint-anything/session/rule-content.md", ".gitignore"])
+        assert.equal(await Bun.file(p.path(path)).exists(),false,path)
+    }
+    // A project with only stock 0.13.0 starters has no saved order.
+    await Bun.write(p.path(edited),original)
+    await p.install()
+    assert.equal(await Bun.file(p.path(orderFile)).text(),questionOrder(await packagedRules()))
+    const merged = await Bun.file(p.path(edited)).text()+note
+    await Bun.write(p.path(edited),merged)
+    await p.install()
+    assert.equal(await Bun.file(p.path(edited)).text(),merged)
+  } finally { await p.close() }
+}
+
 // The usual fixture includes a local instruction. Also check an empty
 // rules directory, where setup must preserve the exact tested batches.
 const empty = await project("codex")
@@ -265,6 +302,7 @@ try {
 // Exercise released files, intermediate graph formats and the last graph
 // before setup persisted question order.
 for (const [host, prior] of [["codex","1abc311"],["claude","613e3e2"],["antigravity","c340dbb"]] as const) {
+  await releasedUpgrade(host)
   await guidanceLimit(host)
   await installation(host)
   for (const revision of [prior, "acf00a5", "00e6547", "e1b0a3e", "8f47008", "c808df4", "334f433", "24d657e", "63a4009", "269df0f"]) await installation(host, revision)

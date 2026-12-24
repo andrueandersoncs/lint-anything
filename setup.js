@@ -127,7 +127,8 @@ async function planRule(name, source, current) {
   if (!current) return { contents }
   const bytes = await Bun.file(name).slice(0,32768).bytes()
   const local = new TextDecoder().decode(bytes)
-  if (local === contents || !Object.hasOwn(previous,id) || current.nlink !== 1 || bytes.length !== current.size) return
+  if (local === contents && bytes.length === current.size) return { unchanged: id }
+  if (!Object.hasOwn(previous,id) || current.nlink !== 1 || bytes.length !== current.size) return
   const revision = digest(bytes)
   if (!previous[id].includes(revision)) {
     if (local.includes(legacySkill + "/") || local.includes("references/"))
@@ -149,6 +150,7 @@ async function seedRules() {
     if (!item) await mkdir(dir)
   }
   const additions = []
+  const unchanged = new Set()
   for (const name of paths) {
     const source = packageRoot + "/" + name
     if (!(await existing(source))?.isFile()) throw Error("missing packaged rule or example " + name)
@@ -156,7 +158,8 @@ async function seedRules() {
     if (current && !current.isFile()) throw Error("expected a file at " + name)
     const plan = name.endsWith(".md") ? await planRule(name, source, current)
       : await planExamples(name, source, current)
-    if (plan) additions.push({name, current, ...plan})
+    if (plan?.unchanged) unchanged.add(plan.unchanged)
+    else if (plan) additions.push({name, current, ...plan})
   }
   const { orderFile, starterOrder } = await import("./dist/scripts/setup-order.js")
   const current = await existing(orderFile)
@@ -164,13 +167,11 @@ async function seedRules() {
   const bytes = current && await Bun.file(orderFile).bytes()
   const source = bytes && new TextDecoder().decode(bytes)
   try {
-    const contents = await starterOrder(additions, source)
+    const contents = await starterOrder(additions, source, unchanged)
     if (!source || JSON.stringify(JSON.parse(source)) !== JSON.stringify(JSON.parse(contents)))
       additions.push({name:orderFile, current, contents, revision:bytes && digest(bytes)})
   } catch (error) {
-    // A customized file can still use a retired schema. Keep its contents
-    // and the existing order intact while upgrading the other starter files.
-    console.warn(`Skipped updating ${orderFile}. ${error.message}. Run setup again after resolving it.`)
+    throw Error(`${error.message}. No rules or hooks were changed. Review .lint-anything/session/ and ${orderFile}. For edited starters, merge your changes into the corresponding files in ${packageRoot}/.lint-anything/session/ in a working copy, save the result in your project and rerun setup. See "Upgrading from 0.13.0" in the package README.`)
   }
   // Publish new seeds exclusively. Recheck an old seed after staging its
   // replacement so a concurrent edit or a newly introduced link wins.
@@ -186,7 +187,7 @@ async function seedRules() {
       else {
         const now = await existing(name)
         if (!now?.isFile() || now.nlink !== 1 || now.ino !== current.ino ||
-            digest(await Bun.file(name).bytes()) !== revision) continue
+            digest(await Bun.file(name).bytes()) !== revision) throw Error(`${name} changed during setup. Review your changes and rerun setup.`)
         await rename(tmp, name)
       }
     } finally {

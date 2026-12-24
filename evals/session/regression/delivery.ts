@@ -2,6 +2,7 @@
 import { unlink } from "node:fs/promises"
 import { pkg, project } from "../hosts-project.ts"
 import { serialize } from "../../../session/rules.ts"
+import { scenarioQuestion } from "../../../session/scenario.ts"
 import { verifyEvents } from "../../../session/learning-store.ts"
 import type { Rule } from "../../../session/types.ts"
 import type { TraceEvent } from "../../../timeline/trace-types.ts"
@@ -11,17 +12,25 @@ function check(ok: unknown, message:string): asserts ok {
   if (!ok) throw Error(message)
 }
 let calls = 0
+const question = (s:string) => scenarioQuestion(s).instructions
+const formatting = question("Formatting requested.")
+const affirmative = new Set(["The user wants a format.","The user specifies formatting.",
+  "The read succeeded.","Do not edit test.js."].map(question))
 const p = await project("codex",undefined,async (state, qs) => {
   calls++
+  const input = JSON.parse(state)
+  const current = input.current ?? input
+  const evidence = current.prompt ?? current.last_assistant_message ?? current.tool_input ?? ""
   return qs.map(q => {
     const text = q.instructions
-    if (text.startsWith("Match [") && state.includes("Unclear")) return .5
-    if (/^(Violation|Compliance) /.test(text) && state.includes("Undecided")) return .5
-    if (text.startsWith("Match [parent]")) return .99
-    if (text.startsWith("Match [")) return state.includes("Discuss") || state.includes("withdraw") ? .01 : .99
-    if (text.startsWith("Compatible [")) return .99
-    if (text.startsWith("Violation [")) return state.includes("BAD") && !state.includes("fixed") ? .99 : .01
-    if (/^(Compliance|Resolved) \[/.test(text)) return state.includes("fixed") ? .99 : .01
+    if (text===formatting) {
+      if (evidence==="Unclear") return .5
+      return evidence.startsWith("Discuss") || evidence==="withdraw" || evidence==="ok" ? .01 : .99
+    }
+    if (affirmative.has(text) || text.endsWith(" can be followed alongside all the other instructions?")) return .99
+    if (text===question("The response uses BAD formatting.")) return evidence==="Undecided" ? .5 : evidence.includes("BAD") ? .99 : .01
+    if (text===question("The format is fixed.") || text===question("The current reply corrects the previous reply on the same task"))
+      return evidence==="Undecided" ? .5 : evidence.includes("fixed") ? .99 : .01
     return .01
   })
 })
@@ -51,7 +60,7 @@ try {
     checkEvidence:["stop"], enforce:{event:"stop"},body:"Use the required reply format.",
     criteria:{true:"The response uses BAD formatting.",false:"The format is fixed."}}
   const router:Rule = {id:"result",match:"The read succeeded.",body:"",evidence:["result"]}
-  const dependent:Rule = {...rule,id:"outcome",parents:["result"],body:"Report the read."}
+  const dependent:Rule = {...rule,id:"outcome",parents:["result"],match:"",evidence:["result"],body:"Report the read."}
   const ordinary:Rule = {...rule,id:"full",checkEvidence:undefined,body:"Report every tool result."}
   await p.setup()
   await api({action:"capture",enabled:true,days:1})
@@ -67,7 +76,7 @@ try {
   const ids = await events()
   const records = (await api<{events:TraceEvent[]}>(undefined,"?session="+ids[0]!.session)).events
   for (const row of records.slice(2)) {
-    check(row.graph?.find(n=>n.id==="ready")?.source==="reused","Missed intact prompt scores")
+    check(row.graph?.find(n=>n.id==="ready")?.source==="inherited","Missed intact prompt scores")
     check(row.graph?.find(n=>n.id==="outcome")?.source==="unavailable","Missing inherited dependency")
     check(!row.decisions?.some(d=>d.id!=="ready" && (d.resolves || ["pass","violation"].includes(d.verdict))),"Stale verdict")
   }
@@ -83,7 +92,7 @@ try {
   const session = (await events()).at(-1)!.session
   const unpaired = (await api<{events:TraceEvent[]}>(undefined,"?session="+session)).events.at(-1)!
   check(unpaired.incomplete && reply.includes(rule.body) && !reply.includes(ordinary.body) &&
-    unpaired.graph?.find(n=>n.id==="ready")?.source==="reused" &&
+    unpaired.graph?.find(n=>n.id==="ready")?.source==="inherited" &&
     unpaired.decisions?.filter(d=>d.id!=="ready").every(d=>d.verdict==="inconclusive"),
     "An unreturned tool suppressed an independent verdict or earned stale credit")
   for (const r of [router,dependent,ordinary]) await unlink(file(r.id))
@@ -103,10 +112,12 @@ try {
     session:history[0]!.session,eventIds:history.map(e=>e.id)})
   check(cross.pairs.length===6 && cross.pairs.every(v=>v==="same"),"Cross-turn replay mismatch")
   console.log("Cross-turn reuse", cross.pairs.length, "prefixes")
-  async function expectSource(reason:string, source:string) {
+  async function expectSource(reason:string, source:string, id="ready") {
     await same()
     const rows = (await api<{events:TraceEvent[]}>(undefined,"?session="+history[0]!.session)).events
-    check(rows.at(-1)?.graph?.find(n=>n.id==="ready")?.source===source, reason)
+    const graph = rows.at(-1)?.graph
+    check(graph?.find(n=>n.id===id)?.source===source, reason)
+    return graph!
   }
   await expectSource("Reused changed text","asked")
   await stop("window","fixed")
@@ -124,7 +135,12 @@ try {
   await expectSource("Lost unchanged child scores","reused")
   await stop("window","fixed")
   await write({...parent,match:"The user specifies formatting."})
-  await expectSource("Reused changed ancestor","asked")
+  const edited = await expectSource("Reused changed ancestor","asked",parent.id)
+  check(edited.find(n=>n.id==="ready")?.source==="reused","Lost unchanged child request after editing parent")
+  await stop("window","fixed")
+  await write({...parent,match:"The branch is closed."})
+  const closed = await expectSource("Skipped new parent question","asked",parent.id)
+  check(closed.find(n=>n.id==="ready")?.source==="pruned","A cached child reopened a closed path")
   await stop("window","fixed")
   await unlink(file(parent.id))
   console.log("Invalidated model, interruption and ancestor changes")
@@ -192,9 +208,11 @@ try {
   console.log("Autonomous proposals",found.length,"verified, rejected uncertainty and reversal")
   await api({action:"clear"})
   await unlink(file(parent.id))
+  // The prompt establishes the task. Successful edits trigger enforcement
+  // later; a result-only entry guard cannot match that prompt.
   const edit:Rule = {...rule,match:"Do not edit test.js.",
     body:"Do not modify test.js.",checkEvidence:["request","result"],checkTools:["Edit"],
-    when:{all:[{event:"result"},{success:true},{tool:"Edit"}]},enforce:{event:"result"}}
+    enforce:{all:[{event:"result"},{success:true},{tool:"Edit"}]}}
   await write(edit)
   await write({...edit,id:"other",checkTools:undefined,body:"Check the read before editing."})
   await write({...edit,id:"both",checkTools:["Edit","Read"],body:"Confirm both operations."})
@@ -387,7 +405,9 @@ try {
   console.log("Recovered compacted and continued logs, rejected ambiguous and unavailable evidence")
   // A background command may be collected in a later turn with no
   // matching request in retained evidence. Its stdout cannot prove success.
-  await write({id:"needs-request",match:"Formatting requested.",evidence:["request"],body:""})
+  // Establish the path on the prompt so a missing request tests verdict
+  // isolation. An unopened request-only route would never reach the child.
+  await write({id:"needs-request",match:"Formatting requested.",evidence:["prompt","request"],body:""})
   await write({...rule,id:"nested",parents:["needs-request"],body:"Check the tool request."})
   await prompt("orphan","Use formatting.")
   await script("tool","PostToolUse","orphan",{...command,tool_response:{stdout:"success"}})

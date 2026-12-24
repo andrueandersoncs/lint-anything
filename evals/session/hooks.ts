@@ -42,7 +42,7 @@ const server = Bun.serve({
       if (state.includes("Artifact fixture")) return text !== "corrected item"
       const input = JSON.parse(state)
       const {prompt,tool_input:tool,last_assistant_message:reply} = input.current ?? input
-      if (text.includes("The user asked the agent to work on the project")) return prompt?.startsWith("Verify changes")
+      if (text===question("The task involves project work")) return prompt?.startsWith("Verify changes")
       if (text===question("Creating a pull request")) return prompt?.startsWith("Open a PR")
       if (text===question("Observing proposals")) return prompt?.startsWith("Observe parallel proposals")
       if (text===question("A PR command is proposed")) return tool?.startsWith("gh pr create")

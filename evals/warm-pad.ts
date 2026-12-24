@@ -76,9 +76,11 @@ const scoreOne = async (item: ItemCase, mode: "single" | "anchors" | "siblings")
   const questions = [...prefix, q]
   const planned = planRequests(item.policy.body, questions, model)
   if (planned.requests.length !== 1) return null
-  const reply = await ask(planned.requests[0]!.body)
-  const targetId = `i${prefix.length}`
-  const ans = reply.answers.get(targetId)
+  const request = planned.requests[0]!
+  const target = request.questions.find(({ value }) => value === prefix.length)
+  if (!target) return null
+  const reply = await ask(request.body)
+  const ans = reply.answers.get(target.id)
   return ans === undefined || ans === "declined" ? null : ans
 }
 

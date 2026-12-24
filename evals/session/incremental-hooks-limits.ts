@@ -47,14 +47,18 @@ async function exercise(routes:number, leaves:number, eligible:boolean, chain=fa
     const privateDir = home+"/.cache/lint-anything/feedback"
     const file = new Bun.Glob("*.sqlite").scanSync(privateDir).next().value
     const obsolete = label==="after interrupt"
+    const overflow = label==="inherited after overflow"
     // A warm approval no longer asks the provider. Evict it only in this
     // disposable database to force an actual stalled review on the next event.
     const evict = production && total === 1012 && label === "read"
-    const db = new Database(privateDir+"/"+file,{readonly:!obsolete && !evict})
+    const db = new Database(privateDir+"/"+file,{readonly:!obsolete && !evict && !overflow})
     const row = db.query<{state:string},[string]>("SELECT state FROM live WHERE id=?").get(hash("codex:"+session_id))
-    // Simulate an upgrade with identical prompts, graph, provider and questions.
+    // Force a replay of the same graph with an obsolete score format.
+    // A current checkpoint inherits the match without reading those scores.
     if (obsolete) db.run("UPDATE live SET state=json_set(state,?,'previous') WHERE id=?",
       ["$."+field+".format",hash("codex:"+session_id)])
+    if (obsolete || overflow) db.run("UPDATE live SET state=json_set(state,'$.context.key','previous') WHERE id=?",
+      [hash("codex:"+session_id)])
     if (evict) db.run("DELETE FROM compatibility")
     db.close()
     if (!row) throw Error("Missing session")
@@ -66,12 +70,17 @@ async function exercise(routes:number, leaves:number, eligible:boolean, chain=fa
     if (production && entries.length > 4096) throw Error("Exceeded the installed snapshot limit")
     const bytes = cache ? Buffer.byteLength(JSON.stringify(cache)) : 0
     if (matches!==wanted || keys!==stored || Boolean(out)!==(prompt && label!=="screened") || (!stored && bytes) ||
-      (stored && cache.format!==version+(production?"/session-batches-5":"/gemini-1")) ||
+      (stored && cache.format!==version+(production?"/session-batches-6":"/gemini-1")) ||
       (label==="timeout" && (elapsed<4900 || elapsed>=8000 || !calls.some(r=>r.types.includes("Compatible")))))
-      throw Error("Unexpected hook result "+session_id+" "+label)
+      throw Error("Unexpected hook result "+session_id+" "+label+" "+JSON.stringify({
+        matches,wanted,keys,stored,output:Boolean(out),bytes,format:cache?.format,elapsed
+      }))
     rows.push({routes,leaves,chain,label,matches,keys,bytes,timeoutMs:label==="timeout"?elapsed:undefined})
   }
   await step("UserPromptSubmit","prompt",total,eligible?total:0)
+  // The traversal can still inherit the two positive matches even when
+  // the full score batch exceeded storage. Then force the cold fallback.
+  if (production && !eligible) await step("PreToolUse","inherited after overflow",0,0)
   await step("PreToolUse","read",eligible?0:total,eligible?total:0)
   if (total===1012 && eligible) {
     env.STALL_COMPATIBILITY="yes"

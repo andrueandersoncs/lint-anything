@@ -1,5 +1,7 @@
 # When should the learner offer to record a practice?
 
+The numbered requests in this study refer to the recording at `63a4009`. The [key migration](graph-accuracy.md) reran the 239 saved and 72 additional checks. All 311 passed.
+
 The reported **50/87** came from three project-specific decisions. All three use the shared matcher. The project graphs decide whether to withhold a learning invitation or give a possible missed instruction a second review. The score says nothing about how many correct rules an agent ultimately wrote or activated.
 
 | Project decision | Original agreement | Same labels now | Expected actions taken, before → now |

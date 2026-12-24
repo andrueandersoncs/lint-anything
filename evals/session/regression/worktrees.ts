@@ -8,6 +8,7 @@ import { dirname, join } from "node:path"
 import { configs, developmentRun, registrations } from "../../../timeline/hook-settings.ts"
 import { installedHooks } from "../../../timeline/trace-health.ts"
 import { loadRules } from "../../../session/rules.ts"
+import { scenarioQuestion } from "../../../session/scenario.ts"
 import { registerWorktrees } from "../../../dev/worktrees.ts"
 
 const home = await mkdtemp(join(tmpdir(), "lint-development-"))
@@ -15,22 +16,24 @@ const clone = join(home,"repo")
 const cwd = join(home,"new worktree")
 const original = process.cwd()
 let authorization: string|null = "Bearer synthetic"
+const matches = new Map<string,string>()
+const compliance = new Set<string>()
 const server = Bun.serve({
   hostname:"127.0.0.1", port:0,
   async fetch(req) {
     assert.equal(req.headers.get("authorization"),authorization)
     const {state,questions} = await req.json() as { state: string; questions: Record<string,{instructions:string}> }
     for (const {instructions} of Object.values(questions)) {
-      // Reaching the shared child already settles its applicability.
-      assert(!instructions.startsWith("Match [dev-integration]"))
-      if (instructions.startsWith("Match [dev-verify-fix]"))
+      // Node IDs stay local even when the fixture selects questions by ID.
+      assert(!instructions.startsWith("Match ["))
+      if (instructions===matches.get("dev-verify-fix"))
         assert.doesNotMatch(instructions,/parent path|Guidance under consideration/)
     }
     const positive = state.includes("extract conventions")
-      ? /^(Match \[la-learn\]|Guard \[la-guides\]|Compatible|Compliance)/
-      : /^(Match \[dev-(change|verify-fix)\]|Compatible|Compliance)/
+      ? ["la-learn","la-guides"] : ["dev-change","dev-verify-fix"]
     return Response.json({answers:Object.fromEntries(Object.entries(questions).map(([id,q])=>[
-      id,{noul:positive.test(q.instructions) ? .99 : .01}
+      id,{noul:positive.some(key=>q.instructions===matches.get(key)) || compliance.has(q.instructions) ||
+        q.instructions.includes("can be followed alongside") ? .99 : .01}
     ]))})
   }
 })
@@ -64,9 +67,15 @@ LINT_ANYTHING_API_KEY=$PROVIDER_KEY
   await Bun.$`git -C ${clone} config --local lint-anything.developmentEnv ${model}`
   process.chdir(cwd)
   // Install the normal development dependencies. No build or consumer setup.
-  await Bun.$`bun --no-env-file install --frozen-lockfile --ignore-scripts`.quiet()
+  await Bun.$`bun --no-env-file install --offline --frozen-lockfile --ignore-scripts`.quiet()
   assert(!await Bun.file("node_modules/@andrueandersoncs/lint-anything/package.json").exists())
   const rules = await loadRules()
+  for (const rule of rules) {
+    if (rule.match && rule.match!=="_") matches.set(rule.id,scenarioQuestion(rule.match).instructions)
+    if (rule.criteria) compliance.add(scenarioQuestion(rule.criteria.false).instructions)
+  }
+  // Reaching the shared child already settles its applicability.
+  assert(!matches.has("dev-integration"))
   const guidance = rules.find(r=>r.id==="dev-verify")!.body
   const integration = rules.find(r=>r.id==="dev-integration")!.body
   assert(guidance.length>0)

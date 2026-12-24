@@ -69,7 +69,7 @@ async function send(turn_id: string, prompt: string, expected?: string, expectGu
   const calls = bodies.slice(start).map(body=>JSON.parse(body).state as string)
   if(Bun.argv.includes("--requests")) for (const s of bodies.slice(start)) {
     const value=JSON.parse(s)
-    console.log(turn_id,value.state,value.questions.i0?.instructions)
+    console.log(turn_id,value.state,Object.values<{instructions:string}>(value.questions)[0]?.instructions)
   }
   if (!expected) check(calls.length===0,"Repeated or rejected message reached the model " + turn_id)
   else {

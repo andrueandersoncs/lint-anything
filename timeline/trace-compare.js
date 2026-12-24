@@ -7,7 +7,7 @@ import {
 } from "./trace-dom.js"
 import { graphView, inspector } from "./trace-inspector.js"
 import { task } from "./trace-conversations.js"
-import { proposedGraph, projectBatch, evaluateLabels } from "./trace-experiment.js"
+import { editableRule, proposedGraph, projectBatch, evaluateLabels } from "./trace-experiment.js"
 
 // Compare definitions independently of the field order in rule frontmatter.
 function definition(rule) {
@@ -18,7 +18,7 @@ function definition(rule) {
 function ruleEditor(records, selected) {
   const rules = new Map()
   const policies = new Map()
-  for (const record of records) for (const rule of record.rules ?? []) rules.set(rule.id, rule)
+  for (const record of records) for (const rule of record.rules ?? []) rules.set(rule.id, editableRule(rule))
   for (const record of records) for (const d of record.decisions ?? []) {
     if (!d.project) continue
     const batch = projectBatch(record, d.project)

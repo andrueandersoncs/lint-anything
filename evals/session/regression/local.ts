@@ -37,6 +37,7 @@ try {
   // Verify the actual migrated graph and package before replaying studies
   // whose recorded requests name the previous Markdown and its peers.
   const current = [
+    ["append-order"], ["append-stability"], ["batch-position"], ["graph-leaves"],
     ["latest-event"], ["authoring-tree/recursive/path-replay"], ["graph-identity"], ["discovery/scenario-contract"],
     ["experience/scenario-incremental"], ["experience/scenario-check","--strict"],
     ["discovery/reuse","--shorter"],
@@ -88,6 +89,10 @@ try {
   ]
   for (const [file,...args] of current) await run("evals/session/"+file+".ts",...args)
   console.log("Replaying historical panels with their original rule graph and learning questions")
+  // The frozen studies use the earlier Gemini keys, package builder and
+  // request fixtures. Never transfer their scores to the current encoder.
+  const priorKeys = "63a40099d134edc820ece954a3c5fce3b259ee27"
+  await Bun.$`git archive ${priorKeys} package.json src/decision-model.ts evals/session/regression/run.ts | tar -xf - -C ${root}`
   await rm(join(root,".lint-anything/session"), { recursive:true })
   const original = "4b24c0509614e4eb0b65f3270117c579f650db44"
   await Bun.$`git archive ${original} .lint-anything/session | tar -xf - -C ${root}`
@@ -99,7 +104,12 @@ try {
   // Preserve the checked-out score ledgers. Missing evidence must still fail.
   const drivers = ["progressive/first/graph","progressive/next/graph","progressive/refine",
     "recursive/evidence","recursive/path-replay"].map(file=>studiesRoot+"/"+file+".ts")
-  await Bun.$`git archive 8cd8f66 session timeline learning .lint-anything/learning setup.js evals/session/regression/journeys.ts ${fixtures} ${drivers} | tar -xf - -C ${root}`
+  // The delivery and conversion recordings used the original turn window.
+  drivers.push("evals/session/regression/delivery-gemini.ts", "evals/session/conversion/findings/verify.ts")
+  await Bun.$`git archive 8cd8f66 evals/session/hosts-project.ts session timeline learning .lint-anything/learning setup.js evals/session/regression/journeys.ts ${fixtures} ${drivers} | tar -xf - -C ${root}`
+  // The dispute fixture verifies every reserved example, including a third
+  // case. Pair it with the review helper that accepts the complete set.
+  await Bun.$`git archive ${priorKeys} learning/review.ts | tar -xf - -C ${root}`
   // Keep the package manifest and the historical graph in sync. This
   // panel predates both the recovery instruction and its example traces.
   const manifest = Bun.file(join(root,"package.json"))
@@ -141,7 +151,6 @@ try {
     ["disputes/loop"],
     ["disputes/reminders"],
     ["disputes/explore"],
-    ["graph-leaves"],
     ["impact"],
     ["regression/practices"],
     ["regression/practice-peers"],

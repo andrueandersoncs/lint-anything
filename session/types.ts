@@ -70,6 +70,8 @@ export type Guard<Predicate = { match: string }> =
 export type EntryCondition = Guard<never>
 
 export interface Rule {
+  // Derived from graph order. Never serialized into authored Markdown or sent to a model.
+  position?: {publication:number; index:number}
   id: string
   // Selector leaves carry a binding name. Shell commands stay outside the
   // graph, including when a captured graph is replayed.

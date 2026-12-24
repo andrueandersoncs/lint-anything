@@ -22,12 +22,12 @@ function inspect(state:string, items:readonly Question[]) {
   const plan=planSessionRequests(state,items,model)
   assert.equal(plan.oversized.length,0)
   assert.equal(plan.requests.length,1)
-  const body=plan.requests[0]!.body
+  const {body,questions}=plan.requests[0]!
   const wire=JSON.parse(body)
   assert.equal(wire.input,state)
   assert.deepEqual(wire.questions,Object.fromEntries(items.map(({instructions},i)=>{
     assert.match(instructions,/^Does the input imply the following scenario: [^?]+\?$/)
-    return ["i"+i,{type:"noul",instructions}]
+    return [questions[i]!.id,{type:"noul",instructions}]
   })))
   assert(!body.includes("PRIVATE_"),body)
   bodies.add(body)

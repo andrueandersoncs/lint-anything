@@ -3,6 +3,7 @@
 import assert from "node:assert/strict"
 import { pkg, project } from "../hosts-project.ts"
 import { hash, serialize } from "../../../session/rules.ts"
+import { scenarioQuestion } from "../../../session/scenario.ts"
 import { normalize } from "../../../session/hosts.ts"
 import { receive, commit } from "../../../session/state.ts"
 import { replayTrace } from "../../../timeline/trace-replay.ts"
@@ -114,8 +115,8 @@ if (Bun.argv[2]==="--private-checkout") {
 
 for (const host of ["codex","claude","antigravity"] as const) {
   const p=await project(host,undefined,async(state,questions)=>questions.map(q=>
-    q.instructions.startsWith("Match [topic]") ? Number(state.includes("Orchard")) :
-      Number(q.instructions.startsWith("Match [ready]"))))
+    q.instructions===scenarioQuestion("Orchard work.").instructions ? Number(state.includes("Orchard")) :
+      Number(q.instructions===scenarioQuestion("Reporting.").instructions)))
   try {
     await p.run([process.execPath,"--no-env-file",import.meta.path,"--private-checkout",host])
     await p.setup()

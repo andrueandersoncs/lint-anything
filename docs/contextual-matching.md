@@ -240,6 +240,14 @@ context: {on: prompt}
 
 To invalidate an approval, give a child of `implement` the condition “The user requests a change or addition to what was already agreed.” Use `context: {on: prompt, later: true, close: approve}`. Give this case the instruction to request fresh approval and criteria describing how to check that behavior. A new guide gets a fresh question.
 
+## Adding a question to a batch
+
+Keep the order of questions already in a batch. Append new ones after them. In our Gemini tests, scores tracked the lexical order of keys, where `i10` precedes `i2`. The [request planner](../src/decision-model.ts) now uses `i00` through `i63` and starts again at `i00` for the next request. Keys identify answers inside one request. They convey no information about the rule.
+
+Setup and verified changes maintain [.lint-anything/session/question-order.json](../.lint-anything/session/question-order.json). Commit the file alongside the rules. Each array groups one publication. The local fingerprints identify questions across file renames. A reviewed edit retains its slot. Simultaneous additions take a deterministic order based on content. Each group of reachable questions keeps its own ordering for matches, guards, verdict pairs and instruction comparisons. An inactive draft reserves no positions. If you copy files outside review, run setup to record the new group before the next addition. Unrecorded additions form one group until then.
+
+Learning graphs start in declaration order. Append new independent questions to the book. For verified project refinements the helper saves question order separately so a newly declared prerequisite can appear earlier in the source. A prerequisite changing which children are reached can still change the batch. See the [paired experiment](../evals/session/batch-position.md) for exactly what stayed stable.
+
 ## What changes on each turn
 
 | New evidence | Context after the event | What the agent should receive |

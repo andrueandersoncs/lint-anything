@@ -23,7 +23,7 @@ const p = await project("codex", undefined, async (state, questions) => question
   if (asks("accurate") || asks("accurate report") || asks("The current reply corrects the previous reply on the same task"))
     return /Tests failed[.]|accurate/.test(state) ? .99 : .01
   if (asks("Editing a file") || asks("Requires work") || asks("Reviewing conflicting guidance") || q.includes("Reporting sample ") ||
-    q.includes("the agent attempted project work") || q.includes("can be followed alongside")) return .99
+    asks("The task involves project work") || q.includes("can be followed alongside")) return .99
   if (asks("Final reply has a table")) return .01
   if (q === "amber" || q === "token=amber") return .71
   if (q === "red") return .99
@@ -112,24 +112,36 @@ try {
   for (const [i,id] of extra.entries()) await write("session/"+id+".md",serialize({
     ...i===0 ? ready : {body:""}, id, match:"Reporting sample " + i, evidence:["prompt"]
   }))
-  await prompt("reuse","Verify samples.")
-  await helper("tool",{session_id:"reuse",hook_event_name:"PreToolUse",tool_name:"Read",
-    tool_input:{file_path:"examples.md"},tool_use_id:"read"},"codex")
+  const repeat=(id:string,turn:number,text:string)=>helper("prompt",{
+    session_id:id,turn_id:String(turn),hook_event_name:"UserPromptSubmit",prompt:text
+  },"codex")
+  await repeat("reuse",0,"Verify samples.")
+  await repeat("reuse",1,"Verify samples.")
   const events = (await api()).events.slice(-2)
   const split = await api<Cache>({action:"cache",ids:events.map(e=>e.id)})
   check(split.asked===65 && split.reused===65 && split.linked===65 && split.avoided===2 &&
     split.reviews===2 && split.reviewHits===1, "Split requests or compatibility reuse lost "+JSON.stringify(split))
   const partial = await api<Cache>({action:"cache",ids:[events[1]!.id]})
   check(partial.reused===65 && !partial.linked && !partial.avoided, "Credited unobserved requests")
+  await repeat("reuse",2,"Verify samples.")
+  const third = (await api()).events.at(-1)!
+  await helper("tool",{session_id:"reuse",turn_id:"2",hook_event_name:"PreToolUse",tool_name:"Read",
+    tool_input:{file_path:"examples.md"},tool_use_id:"read"},"codex")
   // An unknown outcome must leave all 65 prompt-only scores intact.
-  await helper("tool",{session_id:"reuse",hook_event_name:"PostToolUse",tool_name:"Read",
+  await helper("tool",{session_id:"reuse",turn_id:"2",hook_event_name:"PostToolUse",tool_name:"Read",
     tool_input:{file_path:"examples.md"},tool_use_id:"read",tool_response:{}},"codex")
   const lost = (await api()).events.at(-1)!
-  const failed = await api<Cache>({action:"cache",ids:[...events.map(e=>e.id),lost.id]})
+  const failed = await api<Cache>({action:"cache",ids:[...events.map(e=>e.id),third.id,lost.id]})
+  const reused = (await api(undefined,"/traces?session="+lost.session)).events
+  check(reused.slice(-2).every(e => e.graph?.filter(n=>n.source==="inherited").length===65),
+    "A tool event must carry all 65 prompt facts without scoring them again")
   check(lost.incomplete && lost.requests===0 && failed.reused===130 &&
     failed.avoided===4 && !failed.incompleteMatches.length, "Unknown outcome invalidated prompt scores")
   for (const id of extra) await unlink(file("session/"+id+".md"))
   await api({action:"clear"})
+  // Tool and Stop events inherit the established prompt branch. Only another
+  // identical prompt actually asks for a reusable score in this scenario.
+  for (let turn=0;turn<=9;turn++) await repeat("repeat",turn,"Verify this example.")
   await prompt("correction","Verify changes.")
   await stop("correction","Tests passed.")
   await stop("correction","Tests failed.",true)
@@ -321,7 +333,8 @@ try {
   const view = await api<{turns:ReturnType<typeof readingView>}>(undefined,"/traces?reader=1&session="+end.session)
   const [first, second] = view.turns
   check(view.turns.length===2 && first?.ids.length===4 && first.replies.length===1 && second?.replies.length===1 &&
-    first.tree?.count===2 && second.tree?.count===3 && second.tree.nodes.find(n=>n.id==="ready")?.applicable &&
+    first.tree?.count===3 && second.tree?.count===4 && second.tree.nodes.find(n=>n.id==="ready")?.applicable &&
+    [first.tree,second.tree].every(tree=>tree.nodes.some(n=>n.id===selected && n.applicable)) &&
     !JSON.stringify(view).includes('"steps":') && history[5]?.event?.text===reply,
     "Reader lost a turn, miscounted matches, or changed the original message")
   const reported = second.tree.nodes.find(n=>n.id==="ready")
@@ -349,7 +362,7 @@ try {
   else check(second.replies[0]?.text===reply,"Lost plain text on older Bun")
   const tree = branches(second.tree.nodes)
   check(tree.get("edit")?.some(({node,others}:any)=>node.id==="route" && others[0]?.id==="answer") &&
-    !tree.has("answer") && tree.get(undefined).find((item:any)=>item.node.id==="answer").shared[0]?.id==="route" &&
+    !tree.has("answer") && tree.get(undefined).find((item:any)=>item.node.id==="answer").shared.filter((n:any)=>n.id==="route").length===1 &&
     outcome(second.tree.nodes.find(n=>n.id==="one"))==="Conflict",
     "Shared child duplicated, hidden behind an unmatched parent or conflict misreported")
   const paths = branches([

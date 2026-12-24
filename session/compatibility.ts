@@ -1,5 +1,6 @@
 // A rule review can establish consistency independently of the human's
 // current instructions. Matching must still check those at every prompt.
+import { comparePublication } from "./question-order.ts"
 import { trace } from "../src/trace-scope.ts"
 import { withCache } from "../timeline/private-cache.ts"
 import { yes } from "./enforcement.ts"
@@ -52,7 +53,7 @@ export function publishCompatibility(reviews: Reviews) {
 function identity(model: string, peers: Rule[], versions: Map<string, string>) {
   // Ordered peers and their complete parent paths bind the answer. Bump the
   // protocol for changes to the questions or interpretation of their scores.
-  return hash(JSON.stringify(["compatibility-4", model, peers.map(r => [r.id, versions.get(r.id)])]))
+  return hash(JSON.stringify(["compatibility-5", model, peers.map(r => [r.id, versions.get(r.id),r.position])]))
 }
 
 // Stable local positions let us check every obligation against the whole
@@ -60,7 +61,7 @@ function identity(model: string, peers: Rule[], versions: Map<string, string>) {
 // when filenames change the order in which rules were loaded.
 function request(peers: Rule[]) {
   const ordered = peers.map((rule,source)=>({rule,source}))
-    .sort((a,b)=>a.rule.body < b.rule.body ? -1 : a.rule.body > b.rule.body ? 1 : 0)
+    .sort((a,b)=>comparePublication(a.rule,b.rule) || (a.rule.body < b.rule.body ? -1 : a.rule.body > b.rule.body ? 1 : 0))
   const state = JSON.stringify({instructions:ordered.map(({rule},index)=>({index,text:rule.body}))})
   const questions = ordered.flatMap(({rule},index) => [
     scenarioQuestion(`Instruction ${index} can be followed alongside all the other instructions`, `Compatible [${rule.id}]`),

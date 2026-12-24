@@ -2,11 +2,20 @@
 // bodies. These helpers only exist to verify historical request digests.
 import assert from "node:assert/strict"
 import { annotated, answers, assent, assess, finish, prompt, reply, verifyBareReply } from "./scenario-harness.ts"
-import { planSessionRequests, type Model } from "../../../src/decision-model.ts"
+import { planSessionRequests, type Model, type Planned } from "../../../src/decision-model.ts"
 import { normalize } from "../../../session/hosts.ts"
 import { codexAnnotations, questionReplies, screened } from "../../../session/privacy.ts"
 import { scenarioQuestion } from "../../../session/scenario.ts"
 import type { Host } from "../../../session/types.ts"
+
+// These offline studies predate fixed-width Gemini keys. Reconstruct the
+// exact historical bytes before looking up their original SHA-256 digests.
+export function archivedBody(request: Planned<number>) {
+  assert(!Bun.argv.includes("--live"), "Historical keys are for offline replay only")
+  const wire = JSON.parse(request.body)
+  wire.questions = Object.fromEntries(request.questions.map(({id},i)=>["i"+i,wire.questions[id]]))
+  return JSON.stringify(wire)
+}
 
 export function scenarioQuestions(scenarios: readonly string[]) {
   return scenarios.map(scenario=>scenarioQuestion(scenario))

@@ -3,6 +3,7 @@
 import assert from "node:assert/strict"
 import { planSessionRequests } from "../../../src/decision-model.ts"
 import { checkApplicable, matches } from "../../../session/engine.ts"
+import { comparePublication } from "../../../session/question-order.ts"
 import { decodeSuite, examplesFile } from "../../../session/learning-store.ts"
 import { loadRules } from "../../../session/rules.ts"
 import { eventContent, scenarioQuestion } from "../../../session/scenario.ts"
@@ -39,10 +40,12 @@ async function check(rule:Rule, events:Event[], scores:(number|undefined)[], exp
     const plan = planSessionRequests(state,questions,{format:"gemini",model})
     assert.deepEqual(plan.oversized,[],id)
     assert.equal(plan.requests.length,1,id)
-    body = plan.requests[0]!.body
+    const request = plan.requests[0]!
+    body = request.body
     const question = (value:string) => ({type:"noul",instructions:scenarioQuestion(value).instructions})
     assert.deepEqual(JSON.parse(body),{model,input:JSON.stringify(input),questions:{
-      i0:question(criteria!.true), i1:question(criteria!.false)
+      [request.questions[0]!.id]:question(criteria!.true),
+      [request.questions[1]!.id]:question(criteria!.false)
     }},id)
     return scores
   }, [{id,applicable:true,verdict:"inconclusive"}], {context:{model,bindings,host},blocked})
@@ -121,7 +124,8 @@ for (const [id,peer] of [[explanation,investigation],[investigation,explanation]
       const input = JSON.parse(state)
       if (input.instructions) {
         // A separate compatibility review compares the two effects only.
-        assert.deepEqual(input,{instructions:rules.filter(r=>ids.has(r.id)).map(r=>r.body).sort().map((text,index)=>({index,text}))})
+        const peers = rules.filter(r=>ids.has(r.id)).sort((a,b)=>comparePublication(a,b) || (a.body < b.body ? -1 : a.body > b.body ? 1 : 0))
+        assert.deepEqual(input,{instructions:peers.map(({body:text},index)=>({index,text}))})
         comparisons++
         assert.equal(questions.length,4)
         return [1,0,1,0]

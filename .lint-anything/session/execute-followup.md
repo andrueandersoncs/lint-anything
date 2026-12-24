@@ -1,6 +1,6 @@
 ---
 context: {on: prompt}
-match: The user requests executable software work.
+match: The user instructs the assistant to execute a coding task.
 checkEvidence: [stop]
 enforce: {event: stop}
 criteria:

@@ -24,10 +24,11 @@ type Snapshot = {
 export type Checkpoint = Snapshot & { rewind?: { index:number; before:Snapshot } }
 export type Context = { host?: Host; live?: boolean; model: string; previous?: Checkpoint; next?: Checkpoint; clarify?: boolean; bindings?: Map<string,number> }
 
-export function checkpointKey(model: string, versions: Map<string,string>, threshold: number | undefined, events: Event[]) {
+export function checkpointKey(model: string, versions: Map<string,string>, threshold: number | undefined, events: Event[], rules: Rule[]) {
   // Stop continuations narrow the set of project checks. Version their
   // facts separately so a narrower set preserves the session branch.
-  return hash(JSON.stringify(["context-8", model, [...versions].filter(([id])=>!id.startsWith("@")), threshold, events]))
+  const order = rules.filter(r => !r.project).map(r => [r.id, r.position])
+  return hash(JSON.stringify(["context-9", model, [...versions].filter(([id])=>!id.startsWith("@")), order, threshold, events]))
 }
 
 export function localQuestion(rule: Rule): Question {

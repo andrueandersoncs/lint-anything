@@ -1,6 +1,6 @@
 // Offline only. The recorded experiments predate separate proposal and reply events.
 import assert from "node:assert/strict"
-import { planArchive, scenarioQuestions, verifyArchive } from "./scenario-archive.ts"
+import { archivedBody, planArchive, scenarioQuestions, verifyArchive } from "./scenario-archive.ts"
 import { no, yes } from "../../../session/enforcement.ts"
 import { planSessionRequests } from "../../../src/decision-model.ts"
 import { assent, comparisons, linked, prompt, subjects } from "./scenario-harness.ts"
@@ -28,7 +28,7 @@ function plan(text: string, scenarios: string[]) {
     : planArchive(prompt(text),"codex",scenarios,target)
   assert.equal(result.oversized.length,0)
   assert.equal(result.requests.length,1)
-  const {body} = result.requests[0]!
+  const body = archivedBody(result.requests[0]!)
   const {input}=JSON.parse(body)
   assert.equal(typeof input,"string")
   if(plainText) assert.equal(input,text)

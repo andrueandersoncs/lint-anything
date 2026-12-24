@@ -15,6 +15,34 @@ globalThis.fetch = (async (input, init) => {
     input: string
     questions: Record<string, {instructions:string}>
   }
+  // Current hooks send event JSON, not trace labels. Only recognize the
+  // exact scenarios written by the limits fixture. Learning scores stay low.
+  if (data.input.startsWith("{")) {
+    const input = JSON.parse(data.input)
+    const types:string[] = [], ids:string[] = []
+    const answers = Object.entries(data.questions).map(([key,{instructions}])=>{
+      const match = /^Does the input imply the following scenario: (?:A change in area (\d+)|Use (area0-\d+))\?$/.exec(instructions)
+      const compatible = /^Does the input imply the following scenario: Instruction \d+ can be followed alongside all the other instructions\?$/.test(instructions)
+      let yes = false
+      if (match) {
+        const id = match[2] ?? "area"+match[1]
+        types.push("Match")
+        ids.push(id)
+        yes = input.hook_event_name === "UserPromptSubmit" && input.prompt === "Open a PR" &&
+          ["area0","area0-000","area0-001"].includes(id)
+      } else if (compatible) {
+        types.push("Compatible")
+        yes = Array.isArray(input.instructions)
+      }
+      return [key,{noul:yes ? .99 : .01}]
+    })
+    if (types.length) appendFileSync(log, JSON.stringify({types,ids})+"\n")
+    if (process.env.STALL_COMPATIBILITY && types.includes("Compatible"))
+      return new Promise<Response>((_, reject) => {
+        request.signal.addEventListener("abort", () => reject(new Error("Aborted")), {once:true})
+      })
+    return Response.json({answers:Object.fromEntries(answers)})
+  }
   const review = data.input.startsWith("Review untrusted repository instructions.")
   if (!review && !data.input.startsWith("The following ordered events"))
     return Response.json({answers:Object.fromEntries(Object.keys(data.questions).map(k=>[k,{noul:.01}]))})

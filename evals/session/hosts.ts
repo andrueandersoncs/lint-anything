@@ -6,6 +6,7 @@ import { configs, guidance, pkg, project } from "./hosts-project.ts"
 import { node } from "./contextual-fixture.ts"
 import { dirname } from "node:path"
 import { header } from "../../session/assessment.ts"
+import { orderFile } from "../../session/question-order.ts"
 import { parseRule, serialize, validate } from "../../session/rules.ts"
 import type { Host } from "../../session/types.ts"
 import { previousRun, run } from "../../timeline/hook-settings.ts"
@@ -136,9 +137,18 @@ async function installation(host: Host, revision?: string) {
     const local=(await edited.text())+"\nLocal revision.\n"
     await Bun.write(edited,local)
     const first = await config.text()
+    const order = Bun.file(p.path(orderFile))
+    // Every fixture already owns ready.md. Existing starters share its
+    // publication even when edited by setup. Only new starters append.
+    const positions = !upgrade || revision === "63a4009" ? await order.json() : undefined
+    if (positions) {
+      const existing = [...prior.keys()].filter(name=>name.endsWith(".md")).length
+      assert.deepEqual(positions.map((group:string[])=>group.length),[1+existing,graph.length-existing].filter(Boolean))
+    }
     for (let i = 0; i < 2; i++) {
       await p.install()
       if (await config.text() !== first) throw Error("changed on repeated setup")
+      if (positions) assert.deepEqual(await order.json(), positions)
     }
     if(await edited.text()!==local) throw Error("Local rule overwritten")
     const installed = await config.json()
@@ -239,9 +249,10 @@ async function guidanceLimit(host: Host) {
   } finally { await p.close() }
 }
 
-// Exercise released files, intermediate graph formats and both pre-merge versions.
+// Exercise released files, intermediate graph formats and the last graph
+// before setup persisted question order.
 for (const [host, prior] of [["codex","1abc311"],["claude","613e3e2"],["antigravity","c340dbb"]] as const) {
   await guidanceLimit(host)
   await installation(host)
-  for (const revision of [prior, "acf00a5", "00e6547", "e1b0a3e", "8f47008", "c808df4", "334f433", "24d657e"]) await installation(host, revision)
+  for (const revision of [prior, "acf00a5", "00e6547", "e1b0a3e", "8f47008", "c808df4", "334f433", "24d657e", "63a4009"]) await installation(host, revision)
 }

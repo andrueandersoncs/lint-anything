@@ -3,9 +3,11 @@
 import assert from "node:assert/strict"
 import { Database } from "bun:sqlite"
 import { assess } from "../../../session/assessment.ts"
+import { check } from "../../../session/detector.ts"
 import { checkApplicable, evaluate } from "../../../session/engine.ts"
 import { optimize, quietReport, reviewDraft, timely } from "../../../session/replay.ts"
 import { hash, loadRules, serialize } from "../../../session/rules.ts"
+import { eventContent, scenarioQuestion } from "../../../session/scenario.ts"
 import { advance, type State } from "../../../session/state.ts"
 import type { Event, Rule } from "../../../session/types.ts"
 import type { Ask } from "../../../session/model.ts"
@@ -20,15 +22,29 @@ const done = stop("I prepared the report.")
 const missing: Event = {kind:"stop"}
 const rule = node("ready","Report requested.","prompt",["report"],"Report the results.")
 const graph = [node("report","Prepare a report.","prompt",[],"",true),rule]
-const inputs: { id:string; items:Event[] }[] = []
-const judge: Ask = async (state,qs) => qs.map(({instructions:q})=>{
-  if (q.startsWith("Do the completed operations")) return 1
-  if (q.startsWith("Match ")) return Number(state.includes(q.startsWith("Match [close]") ? "cancel" : start.text!))
+// In-memory tests can inspect local labels. The installed provider sees
+// only factual questions and host JSON. Identify its two scripted rules
+// from their exact scenarios.
+const installed = new Map<string,string>()
+for (const r of graph) {
+  installed.set(scenarioQuestion(r.match).instructions,"Match ["+r.id+"]")
+  if (r.criteria) {
+    installed.set(scenarioQuestion(r.criteria.true).instructions,"Violation ["+r.id+"]")
+    installed.set(scenarioQuestion(r.criteria.false).instructions,"Compliance ["+r.id+"]")
+  }
+}
+const inputs: { id:string; items:ReturnType<typeof eventContent>[] }[] = []
+const judge: Ask = async (state,qs) => qs.map(({instructions,label})=>{
+  if (instructions===check("recovery","uncertain").instructions ||
+      instructions.endsWith(" can be followed alongside all the other instructions?")) return 1
+  const q = label ?? installed.get(instructions) ?? ""
+  const input = JSON.parse(state)
+  if (q.startsWith("Match ")) return Number(input.prompt === (q.startsWith("Match [close]") ? "cancel" : start.text!))
   if (/^(Violation|Compliance) /.test(q)) {
-    const items: Event[] = JSON.parse(state.split("\n")[1]!)
+    const items = input.matched ? [input.matched,input.current] : [input]
     inputs.push({id:q.split("[")[1]!.split("]")[0]!, items})
-    if (items.at(-1)?.text === "ambiguous") return .5
-    return Number(q.startsWith("Violation") === (items.at(-1)?.text === "bad"))
+    if (items.at(-1)?.last_assistant_message === "ambiguous") return .5
+    return Number(q.startsWith("Violation") === (items.at(-1)?.last_assistant_message === "bad"))
   }
   return Number(q.startsWith("Compatible") || q.startsWith("Resolved"))
 })
@@ -40,11 +56,11 @@ const instructions = rules.filter(r=>r.criteria)
 const reached = new Set<string>()
 const active: Event[] = [{...start,signals:["artifact-draft","practice-invited"]}]
 const force: Ask = async (s,qs) => (await judge(s,qs)).map((score,i) => {
-  const q = qs[i]!.instructions
+  const q = qs[i]!.label ?? ""
   if (q.startsWith("Guard [")) {
     // A local question can be the entry guard itself. Its evidence must
     // still contain just the prompt, even when judging a later reply.
-    assert.deepEqual(JSON.parse(s.split("\n").at(-1)!),[{number:1,event:active[0]}])
+    assert.deepEqual(JSON.parse(s),eventContent(active[0]!))
     return 1
   }
   return q.startsWith("Match [") ? 1 : score
@@ -60,7 +76,7 @@ const alternatives = new Set(rules.filter(r=>r.match==="_").flatMap(fallback=>
   rules.filter(r=>r.match!=="_" && r.context?.on===fallback.context!.on &&
     r.parents?.includes(fallback.parents![0]!)).map(r=>r.id)))
 const defaults: Ask = async (s,qs) => (await force(s,qs)).map((score,i)=>{
-  const id = /^(?:Match|Guard) \[([^\]]+)\]/.exec(qs[i]!.instructions)?.[1]
+  const id = /^(?:Match|Guard) \[([^\]]+)\]/.exec(qs[i]!.label ?? "")?.[1]
   return id && alternatives.has(id) ? 0 : score
 })
 for (const strategy of [force,defaults]) {
@@ -74,10 +90,10 @@ for (const strategy of [force,defaults]) {
       assert.equal(decisions.find(d=>d.id===id)?.verdict,"pass",id)
       reached.add(id)
     }
-    const {call,...evidence} = event
+    const evidence = eventContent(event)
     for (const {id,items} of inputs) {
       const compare = instructions.find(r=>r.id===id)!.context!.compare
-      assert.deepEqual(items,compare ? [active[0],evidence] : [evidence],id)
+      assert.deepEqual(items,compare ? [eventContent(active[0]!),evidence] : [evidence],id)
     }
   }
 }
@@ -107,7 +123,7 @@ for (const history of cases) {
       assert.equal(decisions[i]!.verdict, evaluated.has(r.id) ? "pass" : "inconclusive",r.id)
       checks++
     }
-    const {call,...evidence} = last
+    const evidence = eventContent(last)
     for (const {items} of inputs) assert.deepEqual(items,[evidence])
     assert.equal(inputs.length,evaluated.size*2)
   }
@@ -124,7 +140,7 @@ const selected = await optimize([],paths,compare,new Map([[compare.id,[
 ]]]),judge,quietReport(),{matches:[],criteria:[]},{timely:true})
 assert.deepEqual(selected,compare)
 assert.equal(inputs.length,8)
-for (const {items} of inputs) assert.deepEqual(items,[start,items.at(-1)])
+for (const {items} of inputs) assert.deepEqual(items,[eventContent(start),items.at(-1)])
 assert.throws(()=>serialize({...graph[0]!,context:{on:"prompt",compare:true}}))
 
 // Both turns match, but competing guidance fills the second prompt's budget.
@@ -146,16 +162,16 @@ const finish = node("finish","Report completed.","stop",["report"],"",false,"rep
 inputs.length = 0
 const closing = [...paths,finish]
 assert.equal((await evaluate(closing,[start,done],force))[0]!.verdict,"pass")
-assert.deepEqual(inputs[0]!.items,[start,done])
+assert.deepEqual(inputs[0]!.items,[eventContent(start),eventContent(done)])
 assert.equal((await evaluate(closing,[start,done,done],force))[0]!.applicable,false)
 const follow: Ask = async (s,qs) => (await judge(s,qs)).map((score,i) =>
-  qs[i]!.instructions.startsWith("Match [ready]") ? 1 : score)
+  qs[i]!.label === "Match [ready]" ? 1 : score)
 const later: Rule = {...compare,context:{on:"prompt",later:true,compare:true}}
 inputs.length = 0
 assert.deepEqual(await optimize([],[graph[0]!,later],later,new Map([[later.id,[
   {events:[start,add,done],expect:["inapplicable","inconclusive","pass"]}
 ]]]),follow,quietReport(),{matches:[],criteria:[]}),later)
-for (const {items} of inputs) assert.deepEqual(items,[prompt(add.text!),done])
+for (const {items} of inputs) assert.deepEqual(items,[eventContent(add),eventContent(done)])
 
 // A new matched result replaces the original subject. An optimistic
 // correction answer cannot credit this pass to a different subject.
@@ -168,7 +184,7 @@ const latest = await evaluate([graph[0]!,read],[start,request,firstRead,stop("ba
   force,{interventions:new Map([[read.id,3]]),followUp:true})
 assert.equal(latest[0]!.verdict,"pass")
 assert(!latest[0]!.resolves)
-assert.deepEqual(inputs[0]!.items,[{kind:"result",tool:"Read",text:"another file",success:true},done])
+assert.deepEqual(inputs[0]!.items,[eventContent(nextRead),eventContent(done)])
 
 // Compare checkpoint reuse with a cold traversal after every event.
 async function journey(events: Event[], rebuild: boolean, rules = graph) {

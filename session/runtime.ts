@@ -48,7 +48,7 @@ export function usesSignals(rule: Rule) {
 // Sessions have their own bounded checkout-private row. Persist only the
 // last contextual prompt, detector and event batches. Bump the format for a change to the request
 // encoding, packing, or interpretation of a score within the same release.
-const format = version + "/session-batches-5"
+const format = version + "/session-batches-6"
 const limit = 4096
 function snapshot(delivery: Delivery, key: string) {
   const { state, previous } = delivery

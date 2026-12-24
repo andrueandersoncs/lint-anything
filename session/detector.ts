@@ -28,7 +28,7 @@ export function compile(definitions: Definition[], allowedInputs: ReadonlySet<st
   const views = new Map<string,string>()
   const dependencies = new Map<string,string[]>()
   const ids = new Set<string>()
-  const rules = definitions.map(({id, parents, match, when, input = "turn"}) => {
+  const rules = definitions.map(({id, parents, match, when, input = "turn"},position) => {
     const refs = new Set<string>()
     function guard(test:unknown): EntryCondition {
       if (typeof test==="string") {
@@ -43,7 +43,7 @@ export function compile(definitions: Definition[], allowedInputs: ReadonlySet<st
       }
       throw Error("Invalid learning condition "+id)
     }
-    const rule:Rule = {id,parents,match:match ?? "",body:"",when:when === undefined ? undefined : guard(when)}
+    const rule:Rule = {id,parents,position:{publication:0,index:position},match:match ?? "",body:"",when:when === undefined ? undefined : guard(when)}
     if (match) {
       questions.set(id,scenarioQuestion(match))
       views.set(id,input)

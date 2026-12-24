@@ -1,3 +1,4 @@
+import { comparePosition, comparePublication } from "./question-order.ts"
 import { batchKey, cachedBatch, scenarioOrder, scoreBatch } from "./batch.ts"
 import type { Question } from "../src/decision-model.ts"
 import { Frame, checkpointKey, localInput, localQuestion, type Context } from "./context.ts"
@@ -59,7 +60,7 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
   if (!witnesses.length && !rules.some(r => r.context || r.evidence || r.project))
     return step(rules, events, ask, options, versions, witnesses)
   const context = options.context ?? { model:options.incremental?.model ?? "replay" }
-  const key = (prefix:Event[]) => checkpointKey(context.model, versions, options.thresholds?.match, prefix)
+  const key = (prefix:Event[]) => checkpointKey(context.model, versions, options.thresholds?.match, prefix, rules)
   // A delayed result, changed rule, model or threshold invalidates the fold.
   // Reconstruct facts only. Never replay a host action or a disclosure.
   let prior = context.previous
@@ -76,7 +77,8 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
     for (let n = valid ? rewind.index + 1 : start + 1; n < events.length; n++) {
       const prefix = events.slice(0,n)
       const replay: Context = { model:context.model, host:context.host, previous:prior }
-      await step(rules,prefix,ask,{context:replay, thresholds:options.thresholds},versions,witnesses,new Frame(rules,prefix,prior,versions))
+      await step(rules,prefix,ask,{context:replay, thresholds:options.thresholds, incremental:options.incremental},
+        versions,witnesses,new Frame(rules,prefix,prior,versions))
       prior = replay.next
       if (prior) {
         prior.graph = graph
@@ -219,7 +221,7 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
     await Promise.all([...batches].map(async ([state, batch]) => {
       // Keep each score attached to its rule through the permutation.
       const items = batch.map(rule => ({rule, question:routing ? routing.question(rule.id) : localQuestion(rule)}))
-        .sort((a,b)=>scenarioOrder(a.question.instructions,b.question.instructions))
+        .sort((a,b)=>comparePosition(a.rule,b.rule) || scenarioOrder(a.question.instructions,b.question.instructions))
       const questions = items.map(item=>item.question)
       // The ordered questions and input determine the reusable result.
       // A local label, guidance edit or graph rename cannot change that result.
@@ -293,7 +295,7 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
     const last = events.at(-1)!
     const rewind = context.previous?.rewind ?? (context.previous && last.kind === "result" && last.success === undefined && !foregroundComplete(last)
       ? {index:events.length-1,before:context.previous} : undefined)
-    context.next = { ...rewind && {rewind}, key:checkpointKey(context.model, versions, options.thresholds?.match, events),
+    context.next = { ...rewind && {rewind}, key:checkpointKey(context.model, versions, options.thresholds?.match, events, rules),
       ...(retained?.size && {guards:[...retained]}), ...frame.finish(suppressed, context, options.graph) }
     context.clarify = frame.clarify
   }
@@ -447,7 +449,8 @@ export async function checkApplicable(rules: Rule[], events: Event[], ask: Ask, 
     const c = byId.get(d.id)?.criteria
     return c ? JSON.stringify([c.true,c.false]) : ""
   }
-  for (const decision of decisions.toSorted((a,b)=>scenarioOrder(criteriaKey(a),criteriaKey(b)))) {
+  for (const decision of decisions.toSorted((a,b)=>comparePublication(byId.get(a.id)!,byId.get(b.id)!) ||
+      scenarioOrder(criteriaKey(a),criteriaKey(b)))) {
     const { id } = decision
     const node = options.graph?.get(id)
     if (!decision.applicable) continue

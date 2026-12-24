@@ -1,6 +1,7 @@
 // Rebuild each exact Gemini batch before reporting its recorded score.
 import assert from "node:assert/strict"
 import { planSessionRequests } from "../../../src/decision-model.ts"
+import { archivedBody } from "./scenario-archive.ts"
 import data from "./question-labels.json"
 const strip=/^(Match|Guard) \[([^\]]+)\] /
 const variants=[
@@ -37,7 +38,7 @@ for (const [target,{input,questions,arms}] of Object.entries(data)) {
     const plan = planSessionRequests(input,batch,model)
     assert.equal(plan.requests.length,1)
     assert.equal(plan.oversized.length,0)
-    assert.equal(Bun.SHA256.hash(plan.requests[0]!.body,"hex"),receipt.key)
+    assert.equal(Bun.SHA256.hash(archivedBody(plan.requests[0]!),"hex"),receipt.key)
     assert.equal(receipt.scores.length,batch.length)
     scores[variant]=receipt.scores[at]!
   }

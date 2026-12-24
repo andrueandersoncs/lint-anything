@@ -1,4 +1,5 @@
 import type { Question } from "../src/decision-model.ts"
+import { comparePublication } from "./question-order.ts"
 import { scenarioOrder } from "./batch.ts"
 import type { Ask } from "./model.ts"
 import { localInput, scenarioQuestion } from "./scenario.ts"
@@ -61,10 +62,11 @@ export function combine(label: string, children: EnforcementStep[], any = false)
 // Compile against this event and, for 'after', strictly earlier positions.
 // A nested sequence shares subproblems by (condition, position). Memoization
 // is local to one assessment and never carries a verdict across events.
-type Predicate = { label: string; match: string; index: number; question?: Question }
-function plan(id: string, guard: Guard, events: Event[], start: number,
+type Predicate = { rule: Rule; label: string; match: string; index: number; question?: Question }
+function plan(rule: Rule, guard: Guard, events: Event[], start: number,
   requests?: Map<string, Predicate>, threshold?: number,
   answers?: Map<string, number | undefined>) {
+  const id = rule.id
   const cache = new Map<Guard, Map<number, EnforcementStep>>()
   function at(g: Guard, i: number): EnforcementStep {
     let row = cache.get(g)
@@ -97,7 +99,7 @@ function plan(id: string, guard: Guard, events: Event[], start: number,
       // Use session offsets to locate the original witness locally. Only
       // events that survive structural evaluation get a wire position.
       if (!answers) {
-        requests.set(key,{label:`Guard [${id}]`,match:g.match,index:i})
+        requests.set(key,{rule,label:`Guard [${id}]`,match:g.match,index:i})
         return { label:g.match, result:"unknown", check:key }
       }
       const question = requests.get(key)?.question
@@ -133,7 +135,7 @@ function plan(id: string, guard: Guard, events: Event[], start: number,
 export function entryConditions(rules:Rule[], events:Event[]) {
   const start = turnStart(events)
   const checks = new Map<string,EnforcementStep>()
-  for (const {id,when} of rules) if (when) checks.set(id,plan(id,when,events,start))
+  for (const rule of rules) if (rule.when) checks.set(rule.id,plan(rule,rule.when,events,start))
   return checks
 }
 
@@ -183,7 +185,7 @@ export async function guardChecks(rules: Rule[], events: Event[], ask: Ask, thre
   const start = turnStart(events)
   const requests = new Map<string,Predicate>()
   const evaluate = (answers?: Map<string, number | undefined>) =>
-    rules.map(rule => [rule.id, plan(rule.id, rule.enforce!, events, start, requests, threshold, answers)] as const)
+    rules.map(rule => [rule.id, plan(rule, rule.enforce!, events, start, requests, threshold, answers)] as const)
   const roots = evaluate()
   if (!requests.size) return new Map(roots)
   const needed = new Set<string>()
@@ -207,7 +209,8 @@ export async function guardChecks(rules: Rule[], events: Event[], ask: Ask, thre
     keys.push(key)
   }
   if (keys.length) {
-    keys.sort((a,b)=>scenarioOrder(requests.get(a)!.question!.instructions,requests.get(b)!.question!.instructions))
+    keys.sort((a,b)=>comparePublication(requests.get(a)!.rule,requests.get(b)!.rule) ||
+      scenarioOrder(requests.get(a)!.question!.instructions,requests.get(b)!.question!.instructions))
     const scores = await ask(localInput(events.at(-1)!,host), keys.map(key=>requests.get(key)!.question!))
     keys.forEach((key,i)=>{
       answers.set(key,scores[i])

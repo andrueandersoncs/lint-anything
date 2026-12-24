@@ -4,6 +4,7 @@ import assert from "node:assert/strict"
 import { yes, no } from "../../../session/enforcement.ts"
 import { planSessionRequests } from "../../../src/decision-model.ts"
 import { model } from "../incremental-plan.ts"
+import { archivedBody } from "./scenario-archive.ts"
 import data from "./question-labels.json"
 
 const cases = [
@@ -77,7 +78,7 @@ for (const [i,id] of ids.entries()) {
     for (const {arm,q,state,omit} of probes) {
       const plan = planSessionRequests(state,[q],{format:"gemini",model})
       assert.equal(plan.requests.length,1)
-      const payload = JSON.parse(plan.requests[0]!.body)
+      const payload = JSON.parse(archivedBody(plan.requests[0]!))
       if (omit) delete payload.questions.i0.criteria
       if (arm==="renamed") payload.questions={item100:payload.questions.i0}
       const body = JSON.stringify(payload)

@@ -56,7 +56,7 @@ const previous = {
   "history-evidence": ["veTYAKgMoSCJJdiJgC/mC0qlJU20SkrRthHRvp883qc=", "igohbuu46CWP7OpYj3BuL7rC/yCjzpSfYtdukUTmQks=", "bCcAEDtlznh30i0tJNkqDxbQ0YS/UEoy2r7fseoBbF8=", "8aDdhsg066bTDl5bbNADCdJYd72b23vFPxEZIWq9lk0=", "QtyvW2WDni9GD0Tn1hI57tELyZN9bW34DZgCLB3BFFk="],
   "history-source": ["GncPtNr8vCFEk6qDdFipARm0/+y6Fg/6+d9FzusXB68="],
   "history-permission": ["90IH0AisWkMfx3BFVFh+FR7i9Ce5CwWgmdVUWBB1Cq8=", "mA4e9XEiV3Of2tTOSx6VD65cOfF6oYq4017M6x7GJH4="],
-  "history-learning": ["IvD2lg2pjfdF5w4urMEm1amqG/31H7flMQWTimV0Q7o=", "Pzz3cBOGKN6rv5As+b08w6baYg09vCb3C8BB3ODMGnc=", "eBPNNMxlkFfjbZsfP17yb6RNVS8u0HKLqfq8mK/0VK0=", "MJWWUH/Bi1K/zaAUsRrblU47jirayzXfoFz6A0FzzdM="],
+  "history-learning": ["Af9eOJF5Gmdjem9ftzEAi5/Pc7Uw8yzLtSeSmXo8RjU=", "IvD2lg2pjfdF5w4urMEm1amqG/31H7flMQWTimV0Q7o=", "Pzz3cBOGKN6rv5As+b08w6baYg09vCb3C8BB3ODMGnc=", "eBPNNMxlkFfjbZsfP17yb6RNVS8u0HKLqfq8mK/0VK0=", "MJWWUH/Bi1K/zaAUsRrblU47jirayzXfoFz6A0FzzdM="],
   "history-order": ["Nej/We65FHrTZ4Hkn3aSsXKKmQfK3Ouj9aqGit1k/BA=", "/3+EFz+eN9mQQYNpUQQzbOgLCrYysohV3F1buUZE/qw=", "4gAHMLVoK4tZ9EiaGTyQ42rQ7B1nM0pRnJk1Ieog/iQ=", "iPwDwuFWxwiwSo4ipyCIkWTV8Vylh1tKWsvksf82JMQ=", "t6RUFKPM5J3+ixFkuej3X/A+Y0/qKw2N2lvquEeSm34=", "KXEm9MnGQF0w1hP+ykbmth0I4pUrUWu+PWFkiXLDo/A=", "jxggshVFaa7nqBxBCXg82ud4eK7fJ2M+UNsbHohPJNI=", "FLDQ/GgpcX3bWLST7MqCnVbKKARTsVKBv/WamEKdhbA="],
   "history-scope": ["qDK/lDXH9Kmj5lTAcyaRdvOeT9iLTDNDPu0z/juWc0c=", "W7cg24vtovnkoK7KZRe/QhmGiCodmMupxhOLlqvoaBw=", "5Pi368eb5sD3+on1fN6/QEiGhkLIsZb0oBIccUNfj4A=", "AfyERLqK5hMqDS+ZLAzZF4OL9UmbIculCTfMMgK3PSw=", "BRDo1mQk7vIhBppCmJgtqmAjWUMOV3lD7mjdO5ovjpA=", "RLlFc3Ab0eku+BuaNl7m+ATdKiRyGXzU7KVlz5m2/aw=", "58FbCyFvIunQNCz4DYO2Xa2yPQF8+gjk0WcErJlfYNo="],
   "la-author": ["Ob5A8sh/5q4D4XgYibGkbH6S9VeeXciNIuYMLauCpMQ=", "iXc22p+ne8edmC8VleZ8uaWSInBCeS1bpOKXb7Zplao="],
@@ -75,7 +75,7 @@ const previous = {
   "la-replay": ["vU4n8AHCRKb6kL4gkQLKUoE4SYMzVm1wMwIcQgGdOvc=", "m98ib9orAXQGXqBER1wVQxvWgbEz+nQsxJQpvWEGUNs=", "ne4/zQ6RdaAHkNLRf5llS6z54fovCaGNARQZmC1RfSI=", "sizl/Y5F52iJZWnZtDva2PuO3DZBtD9qeI192h1yTAA=", "bKS1TA+8waPr8xlyMNrAtsYOcUv9vSqD7qvFXiOOC6A=", "WiA73qiUd7Xq7ju7FxjtXcmQo7W9UwlIR1blNKllcYc="],
   "la-run": ["oOPwO+pV5BfxTAzvtV1XlawjMKrHV36vT4AP3l2pmn4=", "qCLqtX0bEGlCwCInGuBnmshiRZtr0+OG8F0xzH5xu/g=", "wco3IwlXwy7Hwj0bRQo8/OxLyuX5MdvJDlX7YWiI2Jk=", "azzsmciZJeFTFjb/aeZPHfGsDhYydnLCfhHdirs4kio=", "H3wyhcO7Xe/63l3WsinZ1SJ9e9BlUagNAJPK2PV9PXQ="],
   "la-session": ["buXjL0QoshGelmjZfTXEDsRmfIgP5J4TvIeEryME9Po=", "XDmowWNB7wzh3wqOhG89OK1cxY3SGKWU9pGcvNEKzso=", "+pfF88MQECBnzhWoGDHanOKeCFQjepKGtpo+uqvyHk0=", "dgosirtO+ursxJzMMXQkzgMkiKLuEfDy9ov4cBzks5k=", "V/pZOC1iloMHFVZh9m7np+TiDjvjZCgpQXbngKYyyB4=", "phVWEUBOmHqYpMgRhVZKhC3RvBKKjB0FmPKt1XkBPhY=", "WZTcKqmHilGsIFERBG+fvwYvQG93l9bkb50oWeD3/YI=", "sO8UwzXPXTT3GXBBygX40Si2eu0HYmrN0NMcsOpPeeM="],
-  "rule-authoring": ["972TejXvrRHUuBDC8yJVctsvoTpma6PoTMpe6TcZIjQ=", "/gO7N3VNkcBoM76rZPQfy322I5c2Xwo1+wHe0Xjurlg=", "koRJtQB83q9ZHSoOP1n1BxpAxaRNqiFr8HHf4vERjuk="],
+  "rule-authoring": ["JDGRc5xeqfa+fnZffowqzV0lL7s6hol4ooxAUm46yaA=", "972TejXvrRHUuBDC8yJVctsvoTpma6PoTMpe6TcZIjQ=", "/gO7N3VNkcBoM76rZPQfy322I5c2Xwo1+wHe0Xjurlg=", "koRJtQB83q9ZHSoOP1n1BxpAxaRNqiFr8HHf4vERjuk="],
   "rule-false-positive": ["Ju3YWvsNG4ZllTnqRTpdHhHNeS+bP4UwpcTMLK8KcT0=", "863oheuX4m4CeOUqmrsday07N/pWqW3ZzIm2MHsefG0=", "J8liJCIP4bRbOxgtrQWns5MuM8dA1Cum9UPrLjvPdqY=", "kGPduJNUGr+cH4NA6EbpGWbZadN8V+ZK2rssYZFEYO8=", "0eGM43abJ/AxQzUSItI3kRaBOyfJ24/+Y2Gof9zrdbo=", "jfyAJs0gZDd/xZdtWr8bQPTLa3Up/5nV02LmUqHX8zY=", "je31jhJoPSmCgmP7EqIGHJT9aMG2vYKIYiMwTT3VknI="],
   "rule-maintenance": ["Nt3laQh681i/6JAzsUZkJt4flixEhW8DksPsH62fsio=", "7YLMfeGd+mMkymPAj5i2/C3RiDF07gtiP0A0Dix3+RM=", "MEZ2m463X+ojkWIFYWkpB2uEThJ3Z6DQC3p8kn6fzQc=", "XfyesYacg/BptA9aHU+kWFnG6jQp9bRey6gatQ12Ey4=", "HwK+vpR8RxTlXgiejzrypjMp77apfQB2KdRXj6P4l9E=", "99YV6h/nFuxsr54MQqNGBWVuPBn/Z9IBm/ZPPYvBnZ4=", "9MJLBqfP6SJ6WmtbB5eo2HV80ig2tDYqpu5090cfagg=", "enOHdjS0QP0LeSGcVODANHxqJP63SIzRqdn4q+qYXOY="],
   "rule-optimization": ["115V/ceUZyYVOk7Gz26lBpylmtppjNSoZJArBFCWeaI=", "UWIIL14bury9ib63FIMECNPGx7K90S1LF9mxOFxMAUg=", "QwMVhOgLZNRcgq6IsZTu+zqcLwcNRjndfzEIsry9znw=", "Vo9q/XcfUe6digYaFr6Rl2CFf+Sf9q02CYub+6fnfW8="]
@@ -154,6 +154,20 @@ async function seedRules() {
     const plan = name.endsWith(".md") ? await planRule(name, source, current)
       : await planExamples(name, source, current)
     if (plan) additions.push({name, current, ...plan})
+  }
+  const { orderFile, starterOrder } = await import("./dist/scripts/setup-order.js")
+  const current = await existing(orderFile)
+  if (current && (!current.isFile() || current.nlink !== 1)) throw Error("expected an unlinked file at " + orderFile)
+  const bytes = current && await Bun.file(orderFile).bytes()
+  const source = bytes && new TextDecoder().decode(bytes)
+  try {
+    const contents = await starterOrder(additions, source)
+    if (!source || JSON.stringify(JSON.parse(source)) !== JSON.stringify(JSON.parse(contents)))
+      additions.push({name:orderFile, current, contents, revision:bytes && digest(bytes)})
+  } catch (error) {
+    // A customized file can still use a retired schema. Keep its contents
+    // and the existing order intact while upgrading the other starter files.
+    console.warn(`Skipped updating ${orderFile}. ${error.message}. Run setup again after resolving it.`)
   }
   // Publish new seeds exclusively. Recheck an old seed after staging its
   // replacement so a concurrent edit or a newly introduced link wins.

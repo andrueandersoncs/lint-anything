@@ -5,6 +5,7 @@ import { hash, inCheckScope, loadRules, validate } from "../session/rules.ts"
 import type { Rule } from "../session/types.ts"
 import type { TraceEvent } from "./trace-types.ts"
 import type { replayTrace } from "./trace-replay.ts"
+import { editableRule } from "./trace-experiment.js"
 
 export interface Proposal {
   rule: string
@@ -45,7 +46,7 @@ export async function propose(read: () => TraceEvent[], replay: typeof replayTra
     // inapplicable example establishes the contrast. Reserve at least one
     // later session for verification. Every occurrence must still agree.
     if (examples.length < 3) continue
-    const edit: Rule = { ...rule, evidence:["prompt"] }
+    const edit: Rule = { ...editableRule(rule), evidence:["prompt"] }
     const proposal: Proposal = {rule:rule.id, version, saved:0, events:0, examples:[]}
     let positive = false, negative = false, verified = false
     const seen = new Set<string>()
@@ -89,7 +90,10 @@ export async function propose(read: () => TraceEvent[], replay: typeof replayTra
           const next = nodes.get(node.id)
           if (!next || node.applicable !== next.applicable) return false
           if (node.source !== "asked" && next.source === "asked") return false
-          if (node.id === rule.id && node.source === "asked" && next.source === "reused") saved++
+          // A conclusive answer may be cached, inherited from the prompt,
+          // or ruled out by traversal. All three avoid the original question.
+          if (node.id === rule.id && node.source === "asked" && next.applicable !== undefined &&
+              (next.source === "reused" || next.source === "inherited" || next.source === "pruned")) saved++
         }
         return true
       })

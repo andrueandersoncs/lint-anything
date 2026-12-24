@@ -3,6 +3,7 @@
 // answer cache, rule writer or impact counter runs during a replay.
 import { Effect, Option, Result } from "effect"
 import { withCompatibility } from "../session/compatibility.ts"
+import { placeUpdates } from "../session/question-order.ts"
 import { evidenceGaps, incomplete, type Options } from "../session/engine.ts"
 import type { Ask } from "../session/model.ts"
 import { hash, isEntryCondition, isGuard, projectRoot, validate } from "../session/rules.ts"
@@ -136,7 +137,9 @@ function prepare(records: TraceEvent[], input: unknown) {
       if (edit?.project && edit.parents?.includes(projectRoot) && (edit.match || edit.parents.length > 1))
         throw new ReplayError("Use the default project work condition alone or replace it with a custom path.")
     }
-    const rules: Rule[] = proposedGraph(record.rules, replacements, additions)
+    const routes = new Map([...additions].map(([id,r])=>[id,{...r}]))
+    placeUpdates(record.rules,[...routes.values()])
+    const rules: Rule[] = proposedGraph(record.rules, replacements, routes)
     try { validate(rules) }
     catch { throw new ReplayError("Invalid session rule, enforcement guard, missing parent, conflict or cycle in a captured graph.") }
     for (const rule of rules) {

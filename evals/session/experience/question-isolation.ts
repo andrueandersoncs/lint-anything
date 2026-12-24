@@ -3,6 +3,7 @@
 import assert from "node:assert/strict"
 import { planSessionRequests, type Question } from "../../../src/decision-model.ts"
 import { model } from "../incremental-plan.ts"
+import { archivedBody } from "./scenario-archive.ts"
 import data from "./question-labels.json"
 
 const dump = Bun.argv.includes("--requests")
@@ -17,7 +18,7 @@ for (const [id,x] of Object.entries(data)) {
   async function probe(arm:string,qs:Question[],position=0,input=x.input,names?:string[]) {
     const plan=planSessionRequests(input,qs,{format:"gemini",model})
     assert.equal(plan.requests.length,1)
-    const request=JSON.parse(plan.requests[0]!.body)
+    const request=JSON.parse(archivedBody(plan.requests[0]!))
     if(names)request.questions=Object.fromEntries(Object.values(request.questions).map((q,i)=>[names[i],q]))
     const body=JSON.stringify(request)
     const keys=Object.keys(request.questions)

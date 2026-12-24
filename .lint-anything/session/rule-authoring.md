@@ -1,5 +1,5 @@
 ---
 parents: [la-author]
-match: The task calls for developing or correcting a rule.
+match: The task involves creating or modifying a rule.
 context: {on: prompt}
 ---

@@ -27,6 +27,7 @@ import { audit } from "./pattern-audit.ts"
 import { checkPatterns, PatternError } from "./patterns.ts"
 import { combinations, repairComparison, repairControl, checkContrasts, expectations, Mismatch, NoCandidate, optimize, replay, reviewDraft, timely, verifyFresh, type Suites } from "./replay.ts"
 import { Context, Consolidate, equivalent, organize, Refactor, Repair, Restructure, revise, ScopeMismatch, type Change } from "./restructure.ts"
+import { orderFile, questionOrder } from "./question-order.ts"
 import { conditionPath, hash, isEntryCondition, isGuard, loadRules, parseRule, projectNodes, serialize } from "./rules.ts"
 import type { Rule } from "./types.ts"
 
@@ -421,6 +422,7 @@ async function assess(request: Verification, report: string[], history: string, 
     ? projectNodes(await loadProjectRules()) : undefined
   const { after, affected, versions, dependencies, parents } = revise(before, updates, remove, leaves)
   const checks = await savedMatches(leaves ?? [], snapshot)
+  if (action !== "optimize" && action !== "replay") await snapshot(orderFile)
   if (structural && !affected.length && !dependencies.length) {
     if (repair) throw new PatternError("Unchanged repair candidate")
     throw new Error("No affected obligations")
@@ -606,6 +608,7 @@ async function assess(request: Verification, report: string[], history: string, 
     if (leaves && !Bun.deepEquals(leaves, projectNodes(await loadProjectRules())))
       throw new Error("Project routing changed during replay")
     if (action === "optimize") report.push("", "## Selected draft", "", "~~~~", changes.get(draft + "/rule.md")!, "~~~~")
+    if (action !== "optimize") changes.set(orderFile,questionOrder(after))
     changes.set(history, [...report, "", action === "optimize" ? "Draft only. Final verification required." :
       "Verified and activated " + id, ""].join("\n"))
     await commit(originals, changes)

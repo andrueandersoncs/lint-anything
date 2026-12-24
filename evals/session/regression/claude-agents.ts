@@ -8,6 +8,7 @@ import { pkg, project } from "../hosts-project.ts"
 import { normalize, recoverOutcomes } from "../../../session/hosts.ts"
 import { clean } from "../../../session/state.ts"
 import { hash } from "../../../session/rules.ts"
+import { scenarioQuestion } from "../../../session/scenario.ts"
 import { verifyEvents } from "../../../session/learning-store.ts"
 import { evidenceGaps, evaluate } from "../../../session/engine.ts"
 import type { Event } from "../../../session/types.ts"
@@ -41,7 +42,8 @@ for (const response of [{agentId,success:true},{...foreground,interrupted:true},
 }
 const [decision] = await evaluate([{id:"report",body:"Acknowledge the review.",match:"Review finished.",
   context:{on:"result"},when:{signal:"agent-completed"},criteria:{true:"Refuses",false:"Accepts"}}],
-  [prompt,proposal,complete],async(_,qs)=>qs.map(q=>Number(!q.instructions.startsWith("Violation"))))
+  [prompt,proposal,complete],async(_,qs)=>qs.map(q=>Number(q.instructions===scenarioQuestion("Review finished.").instructions ||
+    q.instructions===scenarioQuestion("Accepts").instructions)))
 assert.equal(decision?.verdict,"pass")
 
 const origin = {kind:"task-notification",producer:"session-task"}

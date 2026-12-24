@@ -8,12 +8,14 @@ function check(value: unknown, message: string): asserts value {
   if (!value) throw Error(message)
 }
 
+const widths: number[] = []
 let calls = 0
 const fixture = await project("codex", undefined, async (_, questions) => {
   calls++
+  widths.push(questions.length)
   if (Bun.argv.includes("--requests")) console.log(calls,questions.map(q=>q.instructions).join(" / "))
   return questions.map(q => {
-    if (["Working on color","tone added","The user asked the agent to work on the project","project theme is changing"]
+    if (["Working on color","tone added","The task involves project work","project theme is changing"]
       .some(text=>q.instructions.includes(text))) return .99
     if (q.instructions === "orange" && q.criteria?.true === "orange") return .99
     return .01
@@ -95,12 +97,15 @@ Use green.
     const invocations = (await Bun.file(path("counter")).text()).trim().split("\n").length
     const improved = labels.filter(r => r.recorded !== r.expected && r.proposed === r.expected).length
     const regressed = labels.filter(r => r.recorded === r.expected && r.proposed !== r.expected).length
-    check(invocations === stops.length && requests === calls - before && requests === 15,
+    // Each prompt batches the existing and proposed routes. Stop rechecks
+    // the route, tests both verdicts together and scores the selected item.
+    check(invocations === stops.length && requests === calls - before &&
+      Bun.deepEquals(widths.slice(before), stops.flatMap(() => [2,1,2,1])),
       `Unexpected selector or model call (${invocations} selectors, ${requests} requests, ${calls - before} observed)`)
     check(labels.length === 3 && improved === 2 && regressed === 1, "Incorrect paired verdict counts")
     console.log({ conversations:stops.length, pairedEvents:index.events.length, requests, invocations, improved, regressed })
-    // Without session rules the installed hook records an empty graph until
-    // Stop. A new route must still be evaluated on earlier evidence.
+    // A project-only graph establishes its routing before Stop. File checks
+    // still wait for Stop. A new route must be evaluated on earlier evidence.
     await Bun.file(path(".lint-anything/session/ready.md")).delete()
     const session_id = "only-items"
     const hook = (name:string, input:object) => run([process.execPath, "--no-env-file", hooks+name+".js", "codex"],
@@ -112,8 +117,9 @@ Use green.
     const only: TraceSummary = (await api()).events.find((e:TraceSummary) => e.kind === "stop" &&
       !stops.some(s => s.id === e.id))
     const records: TraceEvent[] = (await api(undefined,only.session)).events
-    check(records.length === 4 && records.slice(0,-1).every(e => !e.decisions && e.rules?.length === 0),
-      "Expected three empty assessments before Stop")
+    check(records.length === 4 && records.slice(0,-1).every(e => !e.decisions?.length &&
+      e.rules?.length===2 && e.rules.some(r=>r.id==="@project") && e.rules.some(r=>r.project==="items")),
+      "Expected three routing assessments without early file checks")
     const payload = {action:"replay", session:only.session, eventIds:records.map(r => r.id), traversal:"both"}
     const baseline = await api({...payload, mode:"offline"})
     check(baseline.events.every((e:{changed?:boolean}) => e.changed === false), "Lost empty assessments")

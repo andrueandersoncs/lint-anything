@@ -27,9 +27,9 @@ const ask:Ask=async(state,questions)=>{
   const plan=planSessionRequests(state,questions,{model,format:"gemini"})
   assert.equal(plan.requests.length,1)
   assert.equal(plan.oversized.length,0)
-  const body=plan.requests[0]!.body
+  const {body,questions:items}=plan.requests[0]!
   assert.deepEqual(JSON.parse(body),{model,input:state,questions:Object.fromEntries(questions.map(({instructions},i)=>
-    ["i"+i,{type:"noul",instructions}]))})
+    [items[i]!.id,{type:"noul",instructions}]))})
   calls.add(body)
   assert(calls.size<=10)
   const record=records.find(x=>x.body===body)
@@ -39,7 +39,7 @@ const ask:Ask=async(state,questions)=>{
     "x-goog-api-key":process.env.LINT_ANYTHING_API_KEY!},redirect:"error",signal:AbortSignal.timeout(15000)})
   assert(response.ok,"HTTP "+response.status)
   const reply=await response.json() as {answers:Record<string,{noul:number}>}
-  const scores=questions.map((_,i)=>reply.answers["i"+i]!.noul)
+  const scores=items.map(({id})=>reply.answers[id]!.noul)
   assert(scores.every(n=>Number.isFinite(n)&&n>=0&&n<=1))
   records.push({body,scores})
   await Bun.write(file,JSON.stringify(records,null,2)+"\n")

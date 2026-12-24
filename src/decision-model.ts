@@ -50,6 +50,9 @@ const maxRequestBytes = 64_000
 // Clef takes at most 64 questions per request; every decision API that documents a limit takes at least as
 // many (System One servers 64 to 128, OpenAI Decisions 400).
 const maxQuestions = 64
+// Gemini scores have varied with lexical key position. Derive the width
+// from capacity so every appended key sorts after the existing ones.
+const geminiKeyWidth = String(maxQuestions - 1).length
 
 /** USD per input token for Clef on Workers AI, which bills no output tokens. */
 export const clefInputTokenPrice = 0.24e-6
@@ -346,14 +349,20 @@ const formatOf = (url: string): Format => {
 
 // A model behind a System One endpoint may take any media or none, so its endpoint decides; OpenAI's and
 // Gemini's Decisions APIs take what their format can carry.
-const endpointModel = (url: string, model: string): Model => ({
-  format: formatOf(url),
-  model,
-  name: model,
-  cacheKey: `${url} ${model}`,
-  inputTokenPrice: undefined,
-  media: undefined
-})
+const endpointModel = (url: string, model: string): Model => {
+  const format = formatOf(url)
+  // A different packing order can change scores, including for CLI answers
+  // cached per item. Keep those entries separate across key migrations.
+  const protocol = format === "gemini" ? `gemini-keys-${geminiKeyWidth} ` : ""
+  return {
+    format,
+    model,
+    name: model,
+    cacheKey: `${protocol}${url} ${model}`,
+    inputTokenPrice: undefined,
+    media: undefined
+  }
+}
 
 /**
  * A decision model behind any endpoint: Gemini Decisions on `generativelanguage.googleapis.com` (such as
@@ -514,7 +523,7 @@ export interface Planned<A> {
 
 /**
  * Packs one question per value, in order, into as few requests sharing `state` and `media` as the question
- * and byte limits allow, laid out for `model`. Question ids are `i0`, `i1`, … within each request. A value
+ * and byte limits allow, laid out for `model`. Question IDs start at zero within each request. A value
  * too large to send even alone is returned in `oversized`. The byte limit is on the text: media are
  * limited apart (`media.ts`).
  */
@@ -527,16 +536,17 @@ const pack = <A>(
   session = false
 ) => {
   const wire = wires[model.format]
+  const keyWidth = model.format === "gemini" ? geminiKeyWidth : 0
   // The body is assembled from serialized parts so each request's exact size is known while packing.
   const head = wire.head(model.model, state, [])
   const fixedBytes = Buffer.byteLength(head) + Buffer.byteLength(wire.tail)
   // Gemini Decision 2 rejects over-context input instead of silently
   // truncating it. Preserve normal batches, but when the shared evidence
   // alone would crowd out a question, let the service count its tokens.
-  // Never change the CLI's packing, cached answers or media policy.
+  // This exception is specific to text-only session requests.
   const extended = session && !media.length && model.format === "gemini" && model.model === "gemini-decision-2"
   const entry = (value: A, index: number) => {
-    const id = `i${index}`
+    const id = `i${String(index).padStart(keyWidth, "0")}`
     const text = wire.entry(id, question(value))
     return { id, text, bytes: Buffer.byteLength(text) }
   }
@@ -1133,7 +1143,7 @@ const makeProvider = Effect.fnUntraced(function*(target: Target, cacheDirectory:
       const failure = Result.fail(tooLarge(bytes))
       for (const index of duplicates.get(value - paddingOffset)!) save(index, failure)
     }
-    // The provider's wire ids i0, i1, … are local to a request. Project them
+    // The provider's wire IDs are local to a request. Project them
     // back through cache misses, duplicate leaders and cascade selection.
     const originals = trace && [...paddingIndices.slice(0, paddingOffset), ...uniqueSendable].map(i => trace.indices[i]!)
     // `permits` bounds requests in flight across the run. Each request's answers are cached as it

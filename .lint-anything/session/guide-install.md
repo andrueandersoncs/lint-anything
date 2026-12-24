@@ -1,5 +1,5 @@
 ---
-match: "The user asks to fetch existing dependencies."
+match: The user asks about installing all declared dependencies.
 parents: [condition-8a053df29b872f0f, package-action]
 context: {on: prompt}
 checkEvidence: ["stop"]

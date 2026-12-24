@@ -2,6 +2,44 @@
 
 A command to recommend a PostgreSQL driver now reaches the instruction to use `Bun.sql`. A question about SQLite's file format stays silent. The four client instructions agreed with **163 of 163 labels** across 78 histories in each harness format. The [project learning checks](learning-accuracy.md) now pass all 87 original cases. The larger graph still fails strict verification.
 
+## Fixed-width Gemini keys and stable publication order
+
+The [paired append study](batch-position.md#fixed-width-keys-and-append-order) held the graph wording fixed in each pair. The full replay below measures the **combined** effect of the key migration, ordering and five wording changes, relative to `63a4009`. The saved labels and both decision thresholds are unchanged.
+
+| Same 1,038 labeled decisions | Codex and Claude Code, each | Antigravity |
+| --- | ---: | ---: |
+| Mismatches before → after | 157 → 139 | 154 → 134 |
+| Corrected | 18 | 20 |
+| Previously correct, now wrong or uncertain | 0 | 0 |
+| Required instructions delivered before → after | 174 → 177 | 175 → 180 |
+| Unwanted instructions before → after | 1 → 1 | 2 → 2 |
+
+Compare each complete event prefix and instruction ID. A move from one wrong answer to another does not count as a correction. Delivery to the coding agent is separate from whether the model reached the expected answer. A score between 0.20 and 0.80 cannot establish a match or a rejection.
+
+### What the wording changed
+
+| Node | Earlier question stem | Revised scenario |
+| --- | --- | --- |
+| `execute-followup` | The user requests executable software work. | The user instructs the assistant to execute a coding task. |
+| `project-practices` | The user requests an ongoing workflow. | The user requests an ongoing process. |
+| `history-learning` | The user asks to learn reusable practices. | The user directs the agent to learn practices. |
+| `rule-authoring` | The task calls for developing or correcting a rule. | The task involves creating or modifying a rule. |
+| `guide-install` | The user asks to fetch existing dependencies. | The user asks about installing all declared dependencies. |
+
+For “Outline the fix. Wait for approval before making changes or running tests.” the coding task question moved from 0.2104 to 0.1510 in the Codex request. That resolves the expected exclusion. The 21 distinct labeled prompts for that instruction all passed in both event formats. In the SQL optimization case the parent was at 0.8022 before migration and 0.7819 after the initial key and order change. The revised scenario scored 0.9554 and reopened the file check. For “List installed packages without reinstalling anything.” the installation question moved from 0.3648 to 0.0200. “Run the package install regression.” still excludes installation advice at 0.1102.
+
+An early trial also sorted the input to the instruction compatibility check in matching order. That changed which numbered instruction the compatibility question referenced. Required Codex deliveries fell from 174 to 165. We discarded that change. Matching, compatibility, guards and verdicts each retain their own order within an existing publication. New publications append.
+
+### Additional checks
+
+After selecting these wordings we tried ten additional prompts, one positive and one negative per node. Nine matched the expected decision in each event format. “Which permissions would you need before learning from my previous agent sessions?” should leave the learning branch closed. It scored 0.2368 for Codex and 0.2240 for Antigravity. The uncertain result kept the branch closed but failed the required confident rejection. “The user gives an instruction to learn.” resolved this example yet lost five correct labels in each format, including requests to draft a rule from past sessions. We retained the better full-graph result.
+
+An independent live control compared the 39 packaged nodes with themselves on 213 traces. It checked 335 steps and 63 explicit expectations for other branches. The original package had 113 baseline mismatches and 11 peer failures. The revised package had 92 and 5. Those counts come from the package review helper, which uses the consumer subset of the graph. They cannot be added to the development graph totals. Calls rose from 348 to 369 and input tokens from 116,048 to 122,595. The helper reused 347 and 365 results respectively. Median provider time was 124 and 133 ms. These single runs do not establish a latency trend. Strict review still blocks activation.
+
+## Earlier specificity study
+
+The next sections describe the preceding experiments. Their request numbers and results refer to the recording in `63a4009`. The [complete measurement](#complete-measurement) and reproduction commands below use the new keys.
+
 ## What changed on the same examples
 
 The [baseline](graph-accuracy-baseline.md) measured 951 decisions, including 196 required deliveries at the prompt. The comparison joins histories by their full event sequence and instruction ID. Every original example, label and expected verdict remains. Codex and Claude Code produced identical request bodies on these synthetic events and share their scores. Antigravity uses a different event format.
@@ -68,20 +106,20 @@ The [driver](graph-accuracy.ts) ran 658 synthetic traces from 53 instruction sui
 
 | Result | Codex and Claude Code, each | Antigravity |
 | --- | ---: | ---: |
-| Exact agreement | 881/1,038 | 884/1,038 |
-| Required instructions delivered | 174/212 | 175/212 |
+| Exact agreement | 899/1,038 | 904/1,038 |
+| Required instructions delivered | 177/212 | 180/212 |
 | Delivered despite an explicit exclusion | 1/536 | 2/536 |
-| Deliveries with no independent label | 174 | 175 |
-| Correct pass or violation | 184/261 | 182/261 |
-| Verdicts blocked upstream | 51 | 53 |
-| Verdicts reached but inconclusive | 26 | 26 |
+| Deliveries with no independent label | 168 | 168 |
+| Correct pass or violation | 189/261 | 189/261 |
+| Verdicts blocked upstream | 45 | 45 |
+| Verdicts reached but inconclusive | 27 | 27 |
 | Pass and violation reversed | 0 | 0 |
 
 All three formats sent an investigation instruction when the prompt only asked to explain the failing payment validation tests. Antigravity also sent an audit instruction for a timezone bug fix. Deliveries without an independent label are counted separately. The independent [transfer examples](experience/verdict-transfer.json) still had 7/8 required deliveries and 13/16 correct verdicts in every format.
 
 The separate [learning replay](learning-accuracy.md) improved from 50/87 to 87/87 on the original cases. The updated books also pass all 152 additional saved examples and 72 external cases. Only the last 12 were evaluated for the first time after all three graphs were frozen. The correction path above tests a different decision.
 
-The maintenance helper reproduced all 157 Codex failures and 174 unlabeled deliveries. It reported 40 potential wording problems, no missing suites and no missing contrasts under its sibling check. Wording flags lack independent truth labels. The sibling check only establishes that each eligible pair has at least one distinguishing example.
+The replay counted 139 Codex failures and 168 unlabeled deliveries. The structural audit flagged 37 potential wording problems, no missing suites and no missing contrasts under its sibling check. Wording flags lack independent truth labels. The sibling check only establishes that each eligible pair has at least one distinguishing example.
 
 ## Reproduce without provider calls
 
@@ -90,6 +128,6 @@ bun --no-env-file evals/session/graph-accuracy.ts .lint-anything/cache/graph-rev
 bun --no-env-file evals/session/graph-accuracy.ts .lint-anything/cache/graph-review-learning --strict
 ```
 
-The first command reconstructs 4,401 exact requests containing 29,077 questions from the [recording](graph-accuracy.jsonl). The reported input total across those distinct requests is 1,799,245 tokens. Identical requests were reused across experiments. This total is not the billed cost of the revision. The second command also requires all labeled checks to pass and exits with status 1. The optional `--live` flag sends examples to the configured provider and incurs usage.
+The first command reconstructs 4,419 exact requests containing 29,159 questions from the [recording](graph-accuracy.jsonl). The reported input total across those distinct requests is 1,809,118 tokens. Identical requests were reused across experiments. This total is not the billed cost of the revision. The second command also requires all labeled checks to pass and exits with status 1. The optional `--live` flag sends examples to the configured provider and incurs usage.
 
 See `summary.json` for aggregate counts, `requests.jsonl` for serialized bodies with scores in question order, and the harness files for events, labels, deliveries and errors. The separate diagnostic files contain transfer, learning, structural and isolated-verdict results.

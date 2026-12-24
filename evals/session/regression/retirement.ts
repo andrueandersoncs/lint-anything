@@ -71,6 +71,8 @@ for (const rule of graph) if (shipped.has(".lint-anything/session/"+rule.id+".md
 // historical document without reintroducing it to the product or checkout.
 // Script the model's support verdict to isolate scope and activation behavior.
 const {convert} = await import("../../../session/conversion.ts")
+const {answered} = await import("../../../session/detector.ts")
+const {book} = await import("../../../session/instructions.ts")
 const {mkdtemp,rm} = await import("node:fs/promises")
 const {tmpdir}=await import("node:os")
 const {join}=await import("node:path")
@@ -86,11 +88,16 @@ try {
   if (!("items" in discovered) || !discovered.items) throw Error("Missing manual")
   const passage=discovered.items.find(item=>item.text.includes("**No arguments.**"))
   if(passage?.domain!=="Reference "+manual)throw Error("Unscoped reference")
-  const draft=await convert({consent:true,action:"draft",practices:[
+  const checks=[book.questions.get("explicit")!,book.questions.get("extra")!]
+  const practices=[
     {source:passage.source,id:"reference-example",body:"Run lint-anything without file arguments."}
-  ]},async (_,questions)=>questions.map(q=>q.instructions.includes("NEW obligation")?0:1))
+  ]
+  const draft=await convert({consent:true,action:"draft",practices},answered(checks,[1,0]))
   if(!("rules" in draft) || !draft.rules || draft.active || !draft.rules.some(r=>r.markdown.includes(passage.domain)) ||
      !draft.rules.some(r=>r.id==="reference-example")) throw Error("Missing scoped draft")
+  const rejected=await convert({consent:true,action:"draft",practices},answered(checks,[1,1]))
+  if(!("candidates" in rejected) || rejected.candidates?.[0]?.result!=="review" || rejected.rules?.length!==0)
+    throw Error("Draft adds an unsupported obligation")
 } finally {
   process.chdir(cwd)
   await rm(fixture,{recursive:true,force:true})

@@ -4,6 +4,7 @@ import { Schema } from "effect"
 import { compile, route } from "./detector.ts"
 import { Id, Summary, read, replace, safe } from "./learning-store.ts"
 import { withModel, type Ask } from "./model.ts"
+import { assignPositions, placeUpdates, questionOrder } from "./question-order.ts"
 import { graphRoot, hash } from "./rules.ts"
 import type { Passage } from "./types.ts"
 
@@ -27,7 +28,8 @@ const Example = Schema.Union([
 const Suite = Schema.NonEmptyArray(Example)
 type Examples = typeof Suite.Type
 const Verified = Schema.Struct({
-  id: Target, correction: Summary, conditions: Tree, examples: Suite, holdout: Suite, version: Schema.String
+  id: Target, correction: Summary, conditions: Tree, examples: Suite, holdout: Suite,
+  order: Schema.optional(Schema.String), version: Schema.String
 })
 export const Refine = Schema.Struct({
   action: Schema.Literal("refine-learning"), id: Target, correction: Summary,
@@ -60,7 +62,9 @@ function verified(id:Slot, text:string) {
   const {version,...payload} = record
   safe(payload)
   if (record.id!==id || version!==hash(JSON.stringify(payload))) throw Error("Reverify changed learning conditions")
-  return {...record,graph:subtree(id,record.conditions)}
+  const graph = subtree(id,record.conditions)
+  if (record.order) assignPositions(graph.rules,record.order)
+  return {...record,graph}
 }
 
 type Evidence = {human:string, selection?:string} | {human:string[], selection?:string[]}
@@ -175,9 +179,13 @@ export async function refine(input:typeof Refine.Type, ask:Ask, stage = true) {
   }
   for (const conditions of candidates) {
     const graph = subtree(id,conditions)
+    // Dependencies may require declaring a new parent first. Keep the
+    // established order of questions that actually run in each batch.
+    if (prior) placeUpdates(prior.graph.rules,graph.rules)
     if (!await passes(graph,training)) continue
     if (!await passes(graph,holdout)) throw Error("Reserved learning examples failed. Leave the previous condition in place")
-    const payload = {id,correction,conditions,examples:training,holdout}
+    const order = prior ? questionOrder(graph.rules) : undefined
+    const payload = {id,correction,conditions,examples:training,holdout,order}
     const version = hash(JSON.stringify(payload))
     const text = "---\n"+Bun.YAML.stringify({...payload,version},null,2).trim()+"\n---\n# "+correction+"\n"
     verified(id,text)

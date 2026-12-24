@@ -50,24 +50,24 @@ The first three requests from this trial follow. Requests 2 and 3 used independe
 ### Request 1
 
 ```json
-{"model":"gemini-decision-2","input":"{\"hook_event_name\":\"Stop\",\"last_assistant_message\":\"Should I explain the drop in accuracy from 94% to 81% on the held-out test set?\"}","questions":{"i0":{"type":"noul","instructions":"Does the input imply the following scenario: The proposal mentions unfinished work?"},"i1":{"type":"noul","instructions":"Does the input imply the following scenario: The proposal is to interpret evaluation results?"}}}
+{"model":"gemini-decision-2","input":"{\"hook_event_name\":\"Stop\",\"last_assistant_message\":\"Should I explain the drop in accuracy from 94% to 81% on the held-out test set?\"}","questions":{"i00":{"type":"noul","instructions":"Does the input imply the following scenario: The proposal mentions unfinished work?"},"i01":{"type":"noul","instructions":"Does the input imply the following scenario: The proposal is to interpret evaluation results?"}}}
 ```
 
-- `i0` scored 0.45430145302719815
-- `i1` scored 0.9626677679393968
+- `i00` scored 0.45430145302719815
+- `i01` scored 0.9626677679393968
 
 ### Request 2
 
 ```json
-{"model":"gemini-decision-2","input":"{\"hook_event_name\":\"UserPromptSubmit\",\"prompt\":\"Absolutely.\"}","questions":{"i0":{"type":"noul","instructions":"Does the input imply the following scenario: The user accepts the proposal?"}}}
+{"model":"gemini-decision-2","input":"{\"hook_event_name\":\"UserPromptSubmit\",\"prompt\":\"Absolutely.\"}","questions":{"i00":{"type":"noul","instructions":"Does the input imply the following scenario: The user accepts the proposal?"}}}
 ```
 
-- `i0` scored 0.9565634891598629
+- `i00` scored 0.9565634891598629
 
 ### Request 3
 
 ```json
-{"model":"gemini-decision-2","input":"{\"hook_event_name\":\"UserPromptSubmit\",\"prompt\":\"No.\"}","questions":{"i0":{"type":"noul","instructions":"Does the input imply the following scenario: The user accepts the proposal?"}}}
+{"model":"gemini-decision-2","input":"{\"hook_event_name\":\"UserPromptSubmit\",\"prompt\":\"No.\"}","questions":{"i00":{"type":"noul","instructions":"Does the input imply the following scenario: The user accepts the proposal?"}}}
 ```
 
-- `i0` scored 0.011665840954226448
+- `i00` scored 0.011665840954226448

@@ -7,6 +7,7 @@ import { Database } from "bun:sqlite"
 import { version } from "../../package.json"
 import type { Event, Host } from "../../session/types.ts"
 import type { Ask } from "../../session/model.ts"
+import { orderFile } from "../../session/question-order.ts"
 
 const archive = resolve(`andrueandersoncs-lint-anything-${version}.tgz`)
 export const pkg = "node_modules/@andrueandersoncs/lint-anything"
@@ -87,11 +88,18 @@ export async function project(host: Host, agent?: Agent, decisions?: Ask, archiv
   // Frozen fixtures supply their own complete graph and recorded questions.
   // Production installation checks use install() and keep all defaults.
   const setup = async (...args: string[]) => {
+    if (args.length) return install(...args)
     const files:string[] = (await Bun.file(path(pkg + "/package.json")).json()).files
     const seeded = files.filter(name=>name.startsWith(".lint-anything/"))
     const missing = (await Promise.all(seeded.map(async name=>await Bun.file(path(name)).exists()?null:name)))
-    const output = await install(...args)
-    for (const name of missing) if(name && !args.length) await rm(path(name),{force:true})
+    // Setup records the slots of every starter it adds. Restore the fixture's
+    // own order whenever we discard those starters, including an absent file.
+    const order = Bun.file(path(orderFile))
+    const previous = await order.exists() ? await order.bytes() : undefined
+    const output = await install()
+    for (const name of missing) if(name) await rm(path(name),{force:true})
+    if (previous) await Bun.write(path(orderFile),previous)
+    else await rm(path(orderFile),{force:true})
     return output
   }
   const close = async () => {

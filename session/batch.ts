@@ -9,8 +9,7 @@ export function content(questions: readonly Question[]) {
   return questions.map(({instructions,criteria,media}) => ({instructions,criteria,media}))
 }
 
-// Order by the question text alone. The descending order preserves the
-// recorded two-subject comparison. Equal wire questions are interchangeable.
+// Break ties for questions without a persisted position by content alone.
 export function scenarioOrder(a:string, b:string) {
   return a < b ? 1 : a > b ? -1 : 0
 }

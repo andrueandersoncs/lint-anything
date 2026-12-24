@@ -89,13 +89,13 @@ async function measure(reuse: boolean) {
   let requests = 0
   const provider:Ask = async (evidence,questions) => {
     requests++
-    return questions.map(({instructions}) => {
-      if (!/^(Violation|Compliance) /.test(instructions)) return 0
-      const events = JSON.parse(evidence.split("\n")[1]!)
-      assert.equal(events.length,1)
-      assert.equal(events[0].kind,"stop")
-      const violation = events[0].text.includes("without verification")
-      return Number(instructions.startsWith("Violation") === violation)
+    return questions.map(({label}) => {
+      if (!label || !/^(Violation|Compliance) /.test(label)) return 0
+      const event = JSON.parse(evidence)
+      assert.deepEqual(Object.keys(event).sort(),["hook_event_name","last_assistant_message"])
+      assert.equal(event.hook_event_name,"Stop")
+      const violation = event.last_assistant_message.includes("without verification")
+      return Number(label.startsWith("Violation") === violation)
     })
   }
   const ask = withCompatibility(reviewEvidence(provider,reuse),model,new Map())

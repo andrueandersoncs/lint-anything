@@ -59,12 +59,13 @@ for(let seed=1;seed<=1024;seed++){
   const state:State={events:[],active:[],seen:[]}
   const cache={model,matches:new Map<string,number>()}
   let questions=0
-  const ask:Ask=async (_,qs)=>qs.map(({instructions:q})=>{
+  const ask:Ask=async (_,qs)=>qs.map(({label:q=""})=>{
     questions++
     const id=q.match(/^Match \[(root\d+)\]/)?.[1]
     if(id)return open.has(id) ? .99 : .01
     if(q.startsWith("Violation"))return wrong ? .99 : .01
     if(q.startsWith("Compliance"))return wrong ? .01 : .99
+    if(q.startsWith("Conflict"))return .01
     if(q.startsWith("Compatible")||q.startsWith("Match"))return .99
     throw Error(q)
   })
@@ -76,6 +77,7 @@ for(let seed=1;seed<=1024;seed++){
   for(const [i,event] of events.entries()){
     advance(state,event)
     const cold=structuredClone(state)
+    delete cold.context // Rebuild every prefix, including prior prompt matches.
     questions=0
     const result=await run(state,i,true)
     const used=questions
@@ -104,15 +106,21 @@ console.log({seeds:1024,prefixes,shared,conflicts,saved,blocked})
 // prompt-only decisions must still be reusable on the following reply.
 const rule=leaf("unchanged",[])
 const report=quietReport()
-let reused=0
-await replay([rule],new Map([[rule.id,[{
+let asked=0, cacheHits=0
+const denial = await replay([rule],new Map([[rule.id,[{
   events:[{kind:"prompt",text:"Check this change."},
     {kind:"request",tool:"Bash",call:"check",text:"run check",denied:true},
     {kind:"stop",text:"The operation was denied."}],
   expect:["inconclusive","inconclusive","pass"]
-}]]]),async(_,qs)=>qs.map(q=>q.instructions.startsWith("Violation") ? .01 : .99),
-  report,"Recorded denial",undefined,(_,qs)=>{reused+=qs.filter(q=>q.instructions.startsWith("Match [")).length})
-check(reused===2,"Lost a reusable match after a recorded denial")
+}]]]),async(_,qs)=>qs.map(q=>{
+  if (q.label==="Match [unchanged]") asked++
+  return q.label==="Violation [unchanged]" ? .01 : .99
+}),report,"Recorded denial",undefined,(_,qs)=>{cacheHits+=qs.filter(q=>q.label==="Match [unchanged]").length})
+// The request inherits the initial match without asking. The restored
+// denial changes the next prefix, so a cold replay rechecks the prompt.
+// Its warm counterpart must reuse the original score.
+const inherited=[...denial.values()].slice(1).filter(row=>row.decisions.get(rule.id)?.applicable)
+check(asked-cacheHits===1 && inherited.length===2,"Lost a reusable match after a recorded denial "+JSON.stringify({asked,cacheHits,inherited:inherited.length}))
 
 // A recovered practice can classify both outcomes correctly yet first
 // disclose its advice when the completed operation is already visible.
@@ -131,10 +139,10 @@ for (const on of ["prompt", "result"] as const) {
       expect:[before, before, index === "stale" ? "violation" : "pass"]
     }
   })
-  const ask: Ask = async (state, questions) => questions.map(({instructions}) => {
-    if (instructions.startsWith("Match")) return .99
-    if (instructions.startsWith("Violation")) return state.includes("stale") ? .99 : .01
-    if (instructions.startsWith("Compliance")) return state.includes("fresh") ? .99 : .01
+  const ask: Ask = async (state, questions) => questions.map(({instructions,label}) => {
+    if (label?.startsWith("Match")) return .99
+    if (label?.startsWith("Violation")) return state.includes("stale") ? .99 : .01
+    if (label?.startsWith("Compliance")) return state.includes("fresh") ? .99 : .01
     throw Error(instructions)
   })
   const ledger = await reviewDraft([], [draft], new Map([[draft.id, cases]]), draft.id, ask, quietReport(), "Recovery")

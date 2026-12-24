@@ -39,9 +39,10 @@ for (const [index,[step,items]] of Object.entries(cases).entries()) {
   assert.equal(plan.requests.length, 1)
   assert.equal(plan.oversized.length, 0)
   // The independent variable is the response key. Preserve the exact request
-  // planner output except for replacing i0, i1, ... with the control keys.
-  const wire = JSON.parse(plan.requests[0]!.body)
-  wire.questions = Object.fromEntries(keys.map((key,i) => [key, wire.questions["i" + i]]))
+  // planner output except for replacing its IDs with the control keys.
+  const request = plan.requests[0]!
+  const wire = JSON.parse(request.body)
+  wire.questions = Object.fromEntries(keys.map((key,i) => [key, wire.questions[request.questions[i]!.id]]))
   const body = JSON.stringify(wire)
   const row = JSON.parse(saved[index]!)
   assert.equal(row.step, step)

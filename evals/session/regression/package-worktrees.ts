@@ -8,15 +8,18 @@ import { Database } from "bun:sqlite"
 import { configs, pkg, project } from "../hosts-project.ts"
 import { previousRun, registrations, run } from "../../../timeline/hook-settings.ts"
 import { installedHooks } from "../../../timeline/trace-health.ts"
+import { scenarioQuestion } from "../../../session/scenario.ts"
 
 const original = process.cwd()
 const summaries:string[] = []
+const ready = scenarioQuestion("A pull request is requested.").instructions
 const p = await project("codex",undefined,async (state,qs)=>{
-  if (state.startsWith("The following ordered events") && qs.some(q=>q.instructions.startsWith("Match [ready]"))) {
-    const last = JSON.parse(state.split("\n")[1]!).at(-1)
-    if (last.kind === "request") summaries.push(last.text)
+  if (qs.some(q=>q.instructions===ready)) {
+    const current = JSON.parse(state)
+    if ((current.hook_event_name ?? current.hookEventName)==="PreToolUse")
+      summaries.push(current.tool_input ?? current.toolCall?.args)
   }
-  return qs.map(q=>q.instructions.startsWith("Match [ready]") ? 1 : 0)
+  return qs.map(q=>Number(q.instructions===ready))
 })
 const linked = join(p.home,"linked checkout")
 const git = (...args:string[])=>p.run(["git",...args])

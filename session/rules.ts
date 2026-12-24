@@ -1,4 +1,5 @@
 import { lstatSync, readdirSync } from "node:fs"
+import { assignPositions, orderFile } from "./question-order.ts"
 import { dirname } from "node:path"
 import { safeText } from "./privacy.ts"
 import { toolName } from "./operations.ts"
@@ -266,6 +267,10 @@ export async function loadRuleGraph() {
     if (!stat.isFile() || stat.size > 32_768) throw new Error("Invalid session rule file")
     rules.push(parseRule(name.slice(0, -3), await Bun.file(path).text()))
   }
+  const index = graphRoot ? graphRoot + "/" + orderFile : orderFile
+  const stat = lstatSync(index,{throwIfNoEntry:false})
+  if (stat && !stat.isFile()) throw Error("Invalid session question order file")
+  assignPositions(rules,stat ? await Bun.file(index).text() : undefined)
   return { rules, versions: validate(rules) }
 }
 

@@ -34,11 +34,11 @@ function provider(level:Rule[], current:{kind:string,text:string}): Ask {
     const plan=planSessionRequests(state,questions,{model,format:"gemini"})
     assert.equal(plan.requests.length,1)
     assert.equal(plan.oversized.length,0)
-    const body=plan.requests[0]!.body
+    const {body,questions:items}=plan.requests[0]!
     const input=current.kind==="stop" ? {hook_event_name:"Stop",last_assistant_message:current.text}
       : {hook_event_name:"UserPromptSubmit",prompt:current.text}
     assert.deepEqual(JSON.parse(body),{model,input:JSON.stringify(input),questions:Object.fromEntries(
-      level.map((r,i)=>["i"+i,{type:"noul",instructions:"Does the input imply the following scenario: "+r.match+"?"}]))})
+      level.map((r,i)=>[items[i]!.id,{type:"noul",instructions:"Does the input imply the following scenario: "+r.match+"?"}]))})
     const key=Bun.SHA256.hash(body,"hex")
     if(dump && !seen.has(key)) console.log(body)
     seen.add(key)
@@ -50,7 +50,7 @@ function provider(level:Rule[], current:{kind:string,text:string}): Ask {
         "x-goog-api-key":process.env.LINT_ANYTHING_API_KEY!},redirect:"error",signal:AbortSignal.timeout(15000)})
       assert(res.ok,"HTTP "+res.status)
       const reply=await res.json() as {answers:Record<string,{noul:number}>}
-      const scores=level.map((_,i)=>reply.answers["i"+i]!.noul)
+      const scores=items.map(({id})=>reply.answers[id]!.noul)
       assert(scores.every(x=>Number.isFinite(x)&&x>=0&&x<=1))
       records[key]=scores
       await Bun.write(file,JSON.stringify(records,null,2)+"\n")

@@ -1,13 +1,21 @@
+// A replay can change the authored rule. Only the recorded graph assigns
+// its position, even when the rule has moved since the event was captured.
+/** @param {import("../session/types.ts").Rule} rule */
+export function editableRule(rule) {
+  const {position, ...definition} = rule
+  return definition
+}
+
 // Live hooks load session conditions at every assessment, even if their
 // only child is a selector that runs at the end of the turn.
 export function proposedGraph(rules, replacements, routes) {
-  const graph = rules.map(rule => replacements.get(rule.id) ?? rule)
+  const graph = rules.map(rule => replacements.has(rule.id)
+    ? {...replacements.get(rule.id), position:rule.position} : rule)
   graph.push(...routes.values())
   const common = graph.some(r => r.project && r.parents?.includes("@project"))
   const used = graph.filter(rule => common || rule.id !== "@project")
   if (!routes.size) return used
-  // New routing files join the same filename-sorted session batch as live
-  // definitions. Keep selector leaves and their shared root in policy order.
+  // Keep filename order for disclosure, independent of model question order.
   const session = used.filter(rule => !rule.id.startsWith("@"))
     .sort((a,b) => a.id + ".md" < b.id + ".md" ? -1 : a.id === b.id ? 0 : 1)
   return [...session, ...used.filter(rule => rule.id.startsWith("@"))]

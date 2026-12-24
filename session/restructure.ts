@@ -1,3 +1,4 @@
+import { placeUpdates } from "./question-order.ts"
 import { Schema } from "effect"
 import { Id, ruleFile, Suite } from "./learning-store.ts"
 import { obligationOf } from "./graph-evidence.ts"
@@ -105,9 +106,13 @@ export function organize(before: Rule[], change: Change) {
 }
 
 export function revise(before: Rule[], updates: Rule[], remove: string[] = [], leaves: Rule[] = []) {
-  const after = [...before.filter(r => !updates.some(u => u.id === r.id) && !remove.includes(r.id)), ...updates]
-  // Use the loader's filename order, including extensions. A change of
-  // question order can change the provider's answers.
+  // Graphs built in memory can lack the positions assigned by loadRules.
+  // Establish their starting order without modifying the baseline.
+  const installed = before.map(r => r.position ? r : {...r})
+  placeUpdates(before, installed.filter(r => !r.position))
+  placeUpdates(installed, updates)
+  const after = [...installed.filter(r => !updates.some(u => u.id === r.id) && !remove.includes(r.id)), ...updates]
+  // Keep the loader's filename order for validation and delivery.
   after.sort((a, b) => ruleFile(a.id) < ruleFile(b.id) ? -1 : ruleFile(a.id) > ruleFile(b.id) ? 1 : 0)
   // Validate the proposed graph with all selector leaves attached. A parent
   // version changes whenever any ancestor changes, including a moved route.

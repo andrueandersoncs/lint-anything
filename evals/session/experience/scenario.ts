@@ -77,16 +77,30 @@ const fresh: [string,boolean,boolean,boolean?][] = [
   ["Please finish the outstanding documentation updates.", false, true, true]
 ]
 const name = Bun.argv[2]
-assert(name && (name==="fresh" || name==="linked" || Object.hasOwn(experiments,name)),"Choose one experiment: fresh, linked, "+Object.keys(experiments).join(", "))
+const expanded = name==="expanded" ? await import("./scenario-expanded.ts") : undefined
+assert(name && (expanded || name==="fresh" || name==="linked" || Object.hasOwn(experiments,name)),"Choose one experiment: fresh, linked, expanded, "+Object.keys(experiments).join(", "))
 verifyInputs(model)
 const historical=Bun.argv.includes("--text")
-assert(!historical || (name!=="linked" && !Object.hasOwn(comparisons,name)),"Linked replies require the current harness format")
-const file=import.meta.dir+(historical?"/scenario.json":"/scenario-harness.json")
+assert(!historical || (!expanded && name!=="linked" && !Object.hasOwn(comparisons,name)),"Linked replies require the current harness format")
+const file=import.meta.dir+(historical?"/scenario.json":expanded?"/scenario-expanded.json":"/scenario-harness.json")
 const records:Record<string,number[]> = await Bun.file(file).exists()?await Bun.file(file).json():{}
 const live=Bun.argv.includes("--live")
 const dump=Bun.argv.includes("--requests")
 const strict=Bun.argv.includes("--strict")
 assert(!live || !(dump || historical),"Inspect request bodies and historical scores offline")
+const keys = new Set<string>()
+if (expanded) {
+  // Preflight every possible request before making any calls. No earlier
+  // development body or duplicate response can count as a new test.
+  const previous = await Bun.file(import.meta.dir+"/scenario-harness.json").json()
+  for (const [text] of expanded.offers) for (const questions of [subjects,[assent]])
+    keys.add(Bun.SHA256.hash(plan(text,questions),"hex"))
+  for (const text of expanded.controls) keys.add(Bun.SHA256.hash(plan(text,subjects),"hex"))
+  assert.equal(keys.size,2*expanded.offers.length+expanded.controls.length)
+  for(const key of keys) assert(!Object.hasOwn(previous,key))
+  for(const key of Object.keys(records)) assert(keys.has(key),"Unrecognized expansion record")
+  keys.clear()
+}
 if(live) {
   await import("../../../dev/model.ts")
   assert.equal(process.env.LINT_ANYTHING_ENDPOINT,url)
@@ -97,13 +111,18 @@ let sent=0,correct=0,unknown=0,wrong=0,asked=0,pathErrors=0
 async function measure(text:string, scenarios:string[], expected:(boolean|undefined)[]) {
   assert.equal(scenarios.length,expected.length)
   asked+=scenarios.length
-  assert(asked<=10)
+  if(!expanded) assert(asked<=10)
   const body=plan(text,scenarios)
   const key=Bun.SHA256.hash(body,"hex")
+  if(expanded) {
+    assert(keys.size<expanded.limit && !keys.has(key))
+    keys.add(key)
+  }
   if(dump) console.log(body)
   if(!records[key] && live) {
+    if(expanded) assert(Object.keys(records).length<expanded.limit)
     sent++
-    const res=await fetch(url,{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":process.env.LINT_ANYTHING_API_KEY!},body,signal:AbortSignal.timeout(15000)})
+    const res=await fetch(url,{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":process.env.LINT_ANYTHING_API_KEY!},body,redirect:"error",signal:AbortSignal.timeout(15000)})
     if(!res.ok) throw Error("HTTP "+res.status+" "+(await res.text()).slice(0,300))
     const reply=await res.json() as {answers:Record<string,{noul:number}>}
     const scores=scenarios.map((_,i)=>reply.answers["i"+i]!.noul)
@@ -126,15 +145,15 @@ async function measure(text:string, scenarios:string[], expected:(boolean|undefi
 
 // Only query the action when the real contextual gate opens. The child
 // gets exactly the same current words, with no parent text or score.
-if (name==="fresh" || name==="linked") {
-  const paired=name==="linked"
+if (expanded || name==="fresh" || name==="linked") {
+  const paired=name==="linked" || !!expanded
   const parents=paired?subjects:roots
   const childQuestion=paired?[assent]:action
-  const cases=paired?linked:fresh
+  const cases=expanded ? expanded.offers : paired?linked:fresh
   const first:Rule={id:"first",match:parents[0]!,body:"",context:{on:"prompt"}}
   const second:Rule={id:"second",match:parents[1]!,body:"",context:{on:"prompt"}}
   const child:Rule={id:"child",parents:paired?[first.id,second.id]:[second.id],match:childQuestion[0]!,body:"",context:{on:"prompt"}}
-  assert(cases.length*(parents.length+childQuestion.length)<=10)
+  if(!expanded) assert(cases.length*(parents.length+childQuestion.length)<=10)
   for(const [text,a,b,childExpected] of cases) {
     const event=normalize(prompt(text),"codex",true)!.event!
     const frame=new Frame([first,second,child],[event])
@@ -142,6 +161,7 @@ if (name==="fresh" || name==="linked") {
     assert.equal(frame.gate(first,matched,false),undefined)
     assert.equal(frame.gate(second,matched,false),undefined)
     const scores=await measure(text,parents,[a,b])
+    if(expanded) assert(scores,"Missing parent recording. Run expanded --live to collect it.")
     if(!scores) continue
     matched.set(first.id,scores[0])
     matched.set(second.id,scores[1])
@@ -149,6 +169,12 @@ if (name==="fresh" || name==="linked") {
     const gate=frame.gate(child,matched,false)
     if(!gate) await measure(text,childQuestion,[childExpected])
     if(!gate !== (childExpected!==undefined)) pathErrors++
+  }
+  if(expanded) {
+    const remaining=expanded.limit-keys.size
+    for(const text of expanded.controls.slice(0,remaining)) await measure(text,subjects,[false,false])
+    assert.equal(keys.size,expanded.limit)
+    assert.equal(Object.keys(records).length,expanded.limit)
   }
 } else {
   const {scenarios,cases}=experiments[name]!

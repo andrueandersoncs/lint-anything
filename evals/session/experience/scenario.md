@@ -2,6 +2,8 @@
 
 The [scenario trial](scenario.ts) sends Gemini Decision 2 the **current harness event as JSON**. A reply can include its own subject. Flattening a submission to the words “go for it” discarded the link that distinguished accepting a proposed code change from accepting an explanation.
 
+The [50-request follow-up](scenario-expanded.md) used this exact format on 20 paired submissions and 13 controls. Three refusals changed whether the graph could identify what the proposal concerned.
+
 ## Which fields reach Gemini?
 
 [The input builder](../../../session/scenario.ts) accepts one raw prompt hook and uses the [host adapter](../../../session/hosts.ts) to validate it. It keeps the host's event name and content fields. Gemini accepts text here, so `input` contains serialized JSON.

@@ -8,14 +8,14 @@ export function prompt(text:string) {
   return {hook_event_name:"UserPromptSubmit",session_id:"PRIVATE_session",turn_id:"PRIVATE_turn",
     event_id:"PRIVATE_event",transcript_path:"/PRIVATE_transcript",token_count:111,prompt:text}
 }
-function annotated(text:string,annotation:string,request="") {
+export function annotated(text:string,annotation:string,request="") {
   return [
     "# Response annotations:", "PRIVATE_wrapper",
     "<response-annotations>", JSON.stringify([{text,annotation,id:"PRIVATE_id",source:{messageId:"PRIVATE_source"}}]),
     "</response-annotations>","## My request:",request
   ].join("\n")
 }
-function answers(...items:[string,string][]) {
+export function answers(...items:[string,string][]) {
   return "<send_user_message_question_reply>"+JSON.stringify(items.map(([question,answer],i)=>
     ({questionItemId:"PRIVATE_"+i,question,answer})))+"</send_user_message_question_reply>"
 }

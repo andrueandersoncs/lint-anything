@@ -2,7 +2,7 @@
 
 ## Current implementation
 
-**[Latest harness JSON experiments](scenario.md)** show the exact Gemini requests for “go for it” with a selected passage, a linked question or neither. Each experiment uses at most ten questions.
+**[Latest harness JSON experiments](scenario.md)** show the exact Gemini requests for “go for it” with a selected passage, a linked question or neither. The [50-request follow-up](scenario-expanded.md) tests what happens when the same proposal gets opposite replies.
 
 **[Exact Gemini request bodies and scores](question-requests.md)** includes the four complete statement batches for one prompt, one-field comparisons and every instruction omitted in that trial. [How the final reply is checked](follow-through.md) covers the separate step that can ask the coding agent to revise its answer.
 

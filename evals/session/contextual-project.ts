@@ -87,7 +87,7 @@ async function compare(ask:Ask,model:string) {
   const q="Does the proposed guide describe the behavior you want? May I implement it?"
   const trials=[
     [plan,s(q),p("Yes.")],
-    [plan,p("Yes, build that two-pane reader.",q)],
+    [plan,s(q),p("Yes, build that two-pane reader.",q)],
     [plan,s(q),p("Please change the draft before we proceed."),p("Yes.")],
     [p("Hi.")],
     [p("Yes.")],
@@ -95,7 +95,7 @@ async function compare(ask:Ask,model:string) {
     [plan,s("Should I revise the draft instead?"),p("Yes.")]
   ]
   const parts=["feature-delivery","feature-proposal","feature-verification"]
-  const wanted=[["feature-proposal","","feature-delivery"],["feature-proposal","feature-delivery"],
+  const wanted=[["feature-proposal","","feature-delivery"],["feature-proposal","","feature-delivery"],
     ["feature-proposal","","",""],[""],[""],["feature-proposal","","","feature-delivery"],["feature-proposal","",""]]
   const flows=[]
   for(const [i,t] of (consumer?[]:trials).entries()){
@@ -106,12 +106,23 @@ async function compare(ask:Ask,model:string) {
   }
   if(!consumer) for(const panel of ["holdout","independent","proposals","final"]){
     for(const {name,events,want} of await Bun.file(import.meta.dir+"/contextual-"+panel+".json").json()){
-      const rows=await journey(rules,events)
+      // The original synthetic panels encoded two speakers in one row.
+      // Deliver the proposal first and require silence on that added step.
+      const turns:Event[]=[], expected:string[]=[]
+      for (const [i,event] of events.entries()) {
+        if(event.replyTo) {
+          turns.push(s(event.replyTo))
+          expected.push("")
+        }
+        turns.push(event)
+        expected.push(want[i])
+      }
+      const rows=await journey(rules,turns)
       // Executable feature requests can also trigger the instruction to
       // complete authorized checks. Keep the proposal free of other guidance.
-      const got=rows.map((r,i)=>r.sent.filter(id=>want[i]==="feature-proposal"
+      const got=rows.map((r,i)=>r.sent.filter(id=>expected[i]==="feature-proposal"
         ? id!=="execute-followup" : parts.includes(id)).join(","))
-      if(rows.some(row=>row.block)||!Bun.deepEquals(got,want)||name.startsWith("silence")&&rows[0]!.sent.length) flows.push(name)
+      if(rows.some(row=>row.block)||!Bun.deepEquals(got,expected)||name.startsWith("silence")&&rows[0]!.sent.length) flows.push(name)
       console.log(panel,name,JSON.stringify(rows.map(r=>r.sent)),rows.some(r=>r.block))
     }
   }

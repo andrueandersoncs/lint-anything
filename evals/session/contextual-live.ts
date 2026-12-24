@@ -43,13 +43,13 @@ const cases:[Event,string[]][][] = [
     [prompt("Please change the proposal to include pagination."),["changes"]],[yes,[]],
     [stop("Version two includes pagination. Shall I implement this guide?"),[]],[yes,["implement"]]],
   [[prompt("Hi there"),[]],[yes,[]]],
-  [[start,["draft"]],[prompt("Yes, build that two-pane reader.", "Do you approve implementing the proposed two-pane guide?"),["implement"]]],
+  [[start,["draft"]],[stop("Do you approve implementing the proposed two-pane guide?"),[]],[prompt("Yes, build that two-pane reader.", "Do you approve implementing the proposed two-pane guide?"),["implement"]]],
   [[start,["draft"]],[approve,[]],[prompt("No, drop the proposal."),["decline"]],[yes,[]]],
   [[start,["draft"]],[approve,[]],[stop("Do you want a cup of tea?"),[]],[yes,[]]],
   [[start,["draft"]],[approve,[]],[revise,[]],[yes,[]]],
   [[start,["draft"]],[approve,[]],[yes,["implement"]],
     [prompt("Change the agreed scope to include a PDF export."),["scope"]],[yes,[]]],
-  [[start,["draft"]],[prompt("Yes.", "Would you prefer that I revise the proposal first?"),["edit"]]]
+  [[start,["draft"]],[stop("Would you prefer that I revise the proposal first?"),[]],[prompt("Yes.", "Would you prefer that I revise the proposal first?"),["edit"]]]
 ]
 type Ledger = {model:string, cases:string, run:{digest:string,scores:(number|null)[]}[],
   measurements?:{events:number,requests:number,tokens:number,unmetered:number,estimatedInputUSD:number|null,

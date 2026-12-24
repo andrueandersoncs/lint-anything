@@ -36,16 +36,18 @@ const earlier:Rule = {...gate, enforce:{all:[
 ]}}
 const prior: Event[] = [event,{kind:"request",call:"host-1",tool:"Read",text:"Guide"},
   {kind:"result",call:"host-1",tool:"Read",success:true},stop("Done.")]
+const inputs:Event[] = []
 const result = await guardChecks([earlier],prior,async (input,qs)=>{
   assert(!input.includes("host-1"))
-  assert.deepEqual(JSON.parse(input.split("\n").at(-1)!),[
-    {number:1,event:{kind:"request",tool:"Read",text:"Guide"}},
-    {number:2,event:stop("Done.")}
-  ])
-  assert.equal(qs.length,2)
-  assert(qs.every(q=>q.instructions.includes("event "+(q.instructions.includes("opens")?1:2)+" meet")))
-  return [.99,.99]
+  const evidence=JSON.parse(input.split("\n").at(-1)!)
+  assert.equal(evidence.length,1)
+  assert.equal(evidence[0].number,1)
+  assert.equal(qs.length,1)
+  assert(qs[0]!.instructions.includes("event 1 meet"))
+  inputs.push(evidence[0].event)
+  return [.99]
 })
+assert.deepEqual(inputs,[{kind:"request",tool:"Read",text:"Guide"},stop("Done.")])
 assert.equal(result.get("gate")?.children?.[0]?.detail,"Event 2")
 assert.equal(result.get("gate")?.result,"yes")
 

@@ -122,7 +122,7 @@ export async function factorPaths(before:Rule[], leaf:Rule, suites:Suites, alter
     if (wanted) positives.add(key)
     else rejected.set(key,new Set())
     for (const [term,rule] of terms) {
-      const [score] = await ask(localInput(rule,event),[localQuestion(rule)])
+      const [score] = await ask(localInput(event),[localQuestion(rule)])
       if (wanted && !yes(score)) terms.delete(term)
       if (!wanted && no(score)) rejected.get(key)!.add(term)
     }

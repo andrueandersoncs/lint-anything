@@ -1,12 +1,14 @@
-# Does the input imply this scenario?
+# Archived combined-input experiments
 
-The [scenario trial](scenario.ts) sends Gemini Decision 2 the **current harness event as JSON**. A reply can include its own subject. Flattening a submission to the words “go for it” discarded the link that distinguished accepting a proposed code change from accepting an explanation.
+**Use [the current one-event experiment](scenario-incremental.md) for new tests.** This page describes the earlier projection that combined two speakers in one request. The [offline archive](scenario-archive.ts) preserves the original request bytes for reproducing the results below. The historical runner rejects live submission.
+
+The [original trial](scenario.ts) sent the complete prompt content from one hook delivery. This let the model see both the subject and the reply. The current matcher keeps their relationship in the graph.
 
 The [50-request follow-up](scenario-expanded.md) used this exact format on 20 paired submissions and 13 controls. Three refusals changed whether the graph could identify what the proposal concerned.
 
-## Which fields reach Gemini?
+## Which fields reached Gemini in the historical trial?
 
-[The input builder](../../../session/scenario.ts) accepts one raw prompt hook and uses the [host adapter](../../../session/hosts.ts) to validate it. It keeps the host's event name and content fields. Gemini accepts text here, so `input` contains serialized JSON.
+[The archived input builder](scenario-archive.ts) accepts one raw prompt hook and uses the [host adapter](../../../session/hosts.ts) to validate it. It keeps the host's event name and content fields. Gemini accepts text here, so `input` contains serialized JSON.
 
 | Current delivery | Fields kept |
 | --- | --- |
@@ -18,12 +20,6 @@ The [50-request follow-up](scenario-expanded.md) used this exact format on 20 pa
 The [fixtures](scenario-harness.ts) use synthetic payloads in the format exercised by [the Codex hook test](../codex-annotations.ts). The projection drops host IDs, selection offsets, file paths in the attachment header, transcript paths, usage counts and client instructions. It never reads an earlier message from a transcript. Only a selection or question explicitly included in this submission enters the prompt. It stays separate from the human response. Changing the selection changes the request digest. Changing only metadata leaves it identical.
 
 The previous test explicitly required two replies to different proposals to serialize identically. That assertion hid the loss of evidence. The replacement checks the full request digest, preservation of multiple pairs and human restrictions, and rejection of malformed input. Short answers can be excluded from learning as independent lessons. They still matter when interpreting a linked question and answer.
-
-To inspect a single prompt hook locally, pipe the raw JSON to this command. It prints the exact string used for `input`. The output can contain private text. This command does not save or submit the event.
-
-```sh
-bun --no-env-file evals/session/experience/scenario-harness.ts codex < prompt-hook.json
-```
 
 ## Exact requests and results
 
@@ -70,7 +66,7 @@ The first four trials reuse five examples. The two new linked replies are a smal
 
 ## Reproduce one small experiment
 
-Each experiment used five HTTP requests and at most ten binary questions. [Recorded scores](scenario-harness.json) are keyed by the SHA-256 digest of the exact serialized body. Run one of the six names above. The default is offline. `--requests` prints one complete body per line. `--strict` fails on wrong, absent or uncertain scores and unexpected child paths, so `linked` intentionally fails strict replay on .270. Only `--live` submits missing bodies to the configured endpoint.
+Each experiment used five HTTP requests and at most ten binary questions. [Recorded scores](scenario-harness.json) are keyed by the SHA-256 digest of the exact serialized body. Run one of the six names above. The default is offline. `--requests` prints one complete body per line. `--strict` fails on wrong, absent or uncertain scores and unexpected child paths, so `linked` intentionally fails strict replay on .270. The archive runs offline only.
 
 ```sh
 bun --no-env-file evals/session/experience/scenario.ts linked --requests

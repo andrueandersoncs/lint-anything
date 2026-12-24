@@ -261,7 +261,15 @@ For the example above, retain which task, guide revision and question the reply 
 
 If two questions are open and a bare “Yes” cannot be attributed, **neither receives approval**. Ask which proposal the user meant. If a host omits the question, the matcher cannot infer its subject from a tool name. A question supplied by the agent can establish context. Only the human answer can establish human agreement.
 
-A question case reads a visible agent reply or the question in a single Codex question-and-answer pair. The question and the reply go to separate matching requests. The agent’s words cannot supply human feedback for learning. A bundle without a unique pairing cannot answer an open question. A later unrelated agent question can make a short reply ambiguous. Ask again with an explicit subject in that case.
+**Only the current event belongs in an incremental match request.** A hook can carry multiple speakers. The event being matched is the new speech or action. Treat quoted text and linkage fields as local metadata.
+
+1. When the assistant asks a question, match `context: {on: question}` against the visible Stop. Save the resulting path.
+2. When the human responds, evaluate the eligible prompt children on the human fields alone. Keep corrections and restrictions from that same submission. Omit the earlier question, selected assistant text and traversal results.
+3. Use a structured reply or selection to identify a previously observed question locally. A single link must match the complete observed text after trimming outside whitespace. A missing Stop, a partial selection, a different question or multiple targets cannot supply an approval through this link. A plain reply can use a single unambiguous open path.
+
+A condition under `after` can depend on a semantic observation. The incremental matcher records that observation when the event arrives and consults its score later. It never appends the prior event to the current check. Structural facts such as the tool name are checked locally. This is independent of explicit comparison verdicts and of the learning subsystem’s source records.
+
+See [the exact Gemini requests](../evals/session/experience/scenario-incremental.md) and [offline boundary checks](../evals/session/latest-event.ts). The earlier combined question and answer experiments are historical controls.
 
 The matcher records supporting event positions and parent links. It keeps one binding per rule ID. Give concurrently open subjects distinct paths. A repeated question with an unresolved subject can require clarification. The model still has to recognize the subject and any changes described by your conditions. A generic “Yes” carries no task identifier of its own. Use explicit conditions for changes and exceptions.
 

@@ -1,10 +1,10 @@
 import { batchKey, cachedBatch, scoreBatch } from "./batch.ts"
 import type { Question } from "../src/decision-model.ts"
-import { Frame, checkpointKey, localEvidence, localInput, localQuestion, type Context } from "./context.ts"
+import { Frame, checkpointKey, localInput, localQuestion, type Context } from "./context.ts"
 import { compatible } from "./compatibility.ts"
-import { combine, fact, guardChecks, no, scored, yes, type EnforcementStep } from "./enforcement.ts"
+import { combine, fact, guardChecks, no, observeEarlier, scored, yes, type EnforcementStep } from "./enforcement.ts"
 import type { Ask } from "./model.ts"
-import { annotationNotice } from "./privacy.ts"
+import { annotationNotice, localEvidence } from "./privacy.ts"
 import { agentCompleted, foregroundComplete, toolName } from "./operations.ts"
 import { hash, inCheckScope, projectRoot, validate } from "./rules.ts"
 import { turnStart, type Event, type Kind, type Rule, type Decision } from "./types.ts"
@@ -151,6 +151,8 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
   const routing = options.routing
   const entry = incremental && !routing && events.at(-1)!.kind === "prompt"
     ? cachedBatch(ask,incremental.model,incremental.matches,next,"g:") : ask
+  const retained = frame && new Map(turnStart(events)===events.length-1 ? [] : options.context?.previous?.guards)
+  if (retained) await observeEarlier(rules,events,entry,options.thresholds?.match,retained)
   // A rejected path cannot hide a second path. Uncertain ancestors never prune.
   while (matched.size < rules.length) {
     const level = rules.filter(rule => !matched.has(rule.id) && rule.parents?.every(p => matched.has(p)) !== false &&
@@ -166,7 +168,7 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
     const guarded = level.filter(r => r.when && !gates.has(r.id) && (r.context || !r.parents?.length ||
       r.parents.some(id => !unavailable.has(id) && matched.get(id) !== false)))
     const conditions = await guardChecks(guarded.map(r => ({ ...r, enforce: r.when })),
-      routing ? [{kind:"prompt", signals:routing.observations(matched)}] : events, entry, options.thresholds?.match)
+      routing ? [{kind:"prompt", signals:routing.observations(matched)}] : events, entry, options.thresholds?.match, retained)
     for (const original of level) {
       const gate = gates.get(original.id)
       if (gate) {
@@ -249,7 +251,7 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
       if (!states.has(key)) {
         const selected = new Set(evidence.split(","))
         const window = currentTurn ? events.slice(turnStart(events)) : events
-        states.set(key, immediate ? stateOf([localEvidence(events.at(-1)!)]) : rule.context ? localInput(rule, events.at(-1)!) : routing ? key : stateOf(evidence === "*" ? window : window.filter(e => selected.has(e.kind))))
+        states.set(key, immediate ? stateOf([localEvidence(events.at(-1)!)]) : rule.context ? localInput(events.at(-1)!) : routing ? key : stateOf(evidence === "*" ? window : window.filter(e => selected.has(e.kind))))
       }
       if (!batches.has(key)) batches.set(key, [])
       batches.get(key)!.push(rule)
@@ -292,7 +294,7 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
     options.incremental.matches.clear()
     for (const [key, value] of next) options.incremental.matches.set(key, value)
   }
-  const suppressed = frame?.ambiguousReplies(matched,options.graph) ?? new Set<string>()
+  const suppressed = new Set<string>()
   const selected = rules.filter(r => r.criteria && matched.get(r.id))
   const conflicts = new Set<string>()
   for (const rule of selected) {
@@ -310,7 +312,7 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
     // A proposed action can breach a rule without the rules contradicting
     // one another. Compare obligations before evaluating what the agent did.
     const scores = await compatible(rules, peers, versions, ask, options.thresholds?.match,
-      () => stateOf(events.filter(e => e.kind === "prompt")))
+      () => stateOf(frame ? [localEvidence(events.at(-1)!)] : events.filter(e => e.kind === "prompt")))
     peers.forEach((r, i) => {
       const node = options.graph?.get(r.id)
       if (node) node.compatible = scores[i]
@@ -340,7 +342,7 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
     const rewind = context.previous?.rewind ?? (context.previous && last.kind === "result" && last.success === undefined && !foregroundComplete(last)
       ? {index:events.length-1,before:context.previous} : undefined)
     context.next = { ...rewind && {rewind}, key:checkpointKey(context.model, versions, options.thresholds?.match, events),
-      ...frame.finish(suppressed, context, options.graph) }
+      ...(retained?.size && {guards:[...retained]}), ...frame.finish(suppressed, context, options.graph) }
     context.clarify = frame.clarify
   }
   if (options.graph) for (const node of options.graph.values()) node.applicable = matched.get(node.id)
@@ -490,7 +492,8 @@ export async function checkApplicable(rules: Rule[], events: Event[], ask: Ask, 
     byRule.set(d.id,group)
     return (local || !group.missing) && group.events.at(-1) === last && last.kind !== "prompt" && rule.enforce ? [rule] : []
   })
-  const guards = guarded.length ? await guardChecks(guarded, events, ask, options.thresholds?.match) : undefined
+  const guards = guarded.length ? await guardChecks(guarded, events, ask, options.thresholds?.match,
+    options.context?.next && new Map(options.context.next.guards)) : undefined
   // Re-index correction references in the projected evidence.
   const offsets = new Map<Decision, { group: Group; i: number; correction?: { group: Group; index: number } }>()
   const leaves: Decision[] = []

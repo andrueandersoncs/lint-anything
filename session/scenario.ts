@@ -1,8 +1,8 @@
-// Opt-in session experiment. Keep only fields from this harness delivery.
-// In particular a reply can carry its own question or selected passage.
+// Opt-in Gemini request format. The hook is a transport envelope. A copy
+// of a prior question or selected passage is not a new speaker event.
 import { planSessionRequests, type Model } from "../src/decision-model.ts"
 import { normalize } from "./hosts.ts"
-import { codexAnnotations, questionReplies, screened } from "./privacy.ts"
+import { questionReplies, screened, usableContext } from "./privacy.ts"
 import type { Host } from "./types.ts"
 
 export function scenarioQuestions(scenarios: readonly string[]) {
@@ -11,34 +11,18 @@ export function scenarioQuestions(scenarios: readonly string[]) {
   }))
 }
 
-function codexContent(prompt: string, human: string | undefined) {
-  // The learning decoder can omit short replies from its list of lessons.
-  // A verified question/answer pair still belongs to the current event.
-  const pairs = questionReplies(prompt)
-  if (pairs) {
-    if (!pairs.every(p => screened(p.question) && screened(p.answer)))
-      throw Error("Incomplete question or answer")
-    return "<send_user_message_question_reply>" + JSON.stringify(pairs) + "</send_user_message_question_reply>"
-  }
-  if (!human) throw Error("Missing current prompt content")
-  const decoded = codexAnnotations(prompt)
-  if (!decoded) return human // e.g. a request stripped of file attachment paths
-  const comments = decoded.annotations?.map(({assistantSelection:text,comment:annotation}) => ({text,annotation})) ?? []
-  // A comment may have survived screening while its selection did not.
-  // Never silently present it as a reply to a different proposal.
-  if (comments.filter(c=>c.annotation).length !== decoded.passages.filter(p=>p.kind==="comment").length)
-    throw Error("Missing selected passage")
-  return "<response-annotations>" + JSON.stringify(comments) + "</response-annotations>" +
-    (decoded.request ? "\n## My request:\n"+decoded.request : "")
-}
-
 export function scenarioInput(raw: Record<string,unknown>, host: Host) {
   const hook = normalize(raw,host,true)
   const event = hook?.event
-  if (!event || event.kind!=="prompt") throw Error("Missing current prompt")
-  const human = event.incomplete ? undefined : event.text
-  const prompt = hook.annotated && typeof raw.prompt==="string" ? codexContent(raw.prompt,human) : human
-  if (!prompt) throw Error("Missing current prompt content")
+  if (event?.kind==="stop" && event.text && usableContext(event))
+    return JSON.stringify({hook_event_name:raw.hook_event_name,last_assistant_message:event.text})
+  if (event?.kind!=="prompt") throw Error("Missing current speaker event")
+  // The learning decoder may filter short confirmations. Keep the actual
+  // human fields for matching, including negative answers and restrictions.
+  const pairs = hook?.annotated && typeof raw.prompt==="string" ? questionReplies(raw.prompt) : undefined
+  if (pairs && !pairs.every(p=>screened(p.answer))) throw Error("Incomplete answer")
+  const prompt = pairs ? pairs.map(p=>p.answer.trim()).join("\n") : !event.incomplete && event.text
+  if (!prompt || !screened(prompt)) throw Error("Missing current prompt content")
   if (host==="antigravity") return JSON.stringify({hookEventName:raw.hookEventName,lastUserInput:prompt})
   return JSON.stringify({hook_event_name:raw.hook_event_name,prompt})
 }

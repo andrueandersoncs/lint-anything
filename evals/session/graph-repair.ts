@@ -10,7 +10,7 @@ import { parseRule, serialize } from "../../session/rules.ts"
 import { node, prompt, stop } from "./contextual-fixture.ts"
 import { pkg, project } from "./hosts-project.ts"
 
-const input = (event:object) => localInput(node("event","An event.","prompt"),
+const input = (event:object) => localInput(
   decodeSuite([{events:[event],expect:["pass"]}])[0]!.events[0])
 assert.equal(input({kind:"prompt",text:"Test",signals:["source"]}),input({signals:["source"],text:"Test",kind:"prompt"}))
 assert.throws(()=>input({kind:"prompt",text:"Test",unrecognized:true}))

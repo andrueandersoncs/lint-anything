@@ -75,6 +75,13 @@ export function screened(text: unknown, limit?: number): text is string {
     !/^\s*</.test(text) && !codexEnvelope.test(text)
 }
 
+// The human text already contains the current comments and request. Keep
+// the links to prior speech in local state for attribution, never in a match.
+export function localEvidence(event: Event) {
+  const {replyTo, annotations, continuation, call, agentCompletions, ...current} = event
+  return current
+}
+
 // Discovery and later verification must agree on what counts as context.
 // An authorized historical import applies its narrower limits on intake.
 export function usableContext(e: Event) {

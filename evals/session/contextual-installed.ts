@@ -4,6 +4,7 @@ import assert from "node:assert/strict"
 import { cp, unlink } from "node:fs/promises"
 import { join } from "node:path"
 import { hash, loadRules } from "../../session/rules.ts"
+import type { TraceEvent } from "../../timeline/trace-types.ts"
 import { pkg, project } from "./hosts-project.ts"
 
 if (!Bun.argv.includes("--live")) throw Error("Pass --live to send the synthetic prompts and rules to the configured provider.")
@@ -29,8 +30,13 @@ const trace=(code:string)=>invoke([process.execPath,"--no-env-file","-e",
 const session_id="paired-approval-demo"
 const ask=(turn_id:string,prompt:string)=>invoke([process.execPath,pkg+"/dist/scripts/prompt.js","codex"],
   {cwd,session_id,turn_id,hook_event_name:"UserPromptSubmit",prompt})
-const yes=(question:string)=>"<send_user_message_question_reply>"+
-  JSON.stringify([{question,answer:"Yes.",questionItemId:"one"}])+"</send_user_message_question_reply>"
+async function exchange(turn_id:string, next:string, question:string) {
+  await invoke([process.execPath,pkg+"/dist/scripts/stop.js","codex"],
+    {cwd,session_id,turn_id,hook_event_name:"Stop",last_assistant_message:question})
+  const prompt="<send_user_message_question_reply>"+
+    JSON.stringify([{question,answer:"Yes.",questionItemId:"one"}])+"</send_user_message_question_reply>"
+  return ask(next,prompt)
+}
 
 try {
   await unlink(fixture.path(".lint-anything/session/ready.md"))
@@ -40,17 +46,23 @@ try {
   await trace('changeTrace({action:"capture",enabled:true,days:1})')
   const outputs=[
     await ask("first","Add a new CSV export feature to the dashboard. We haven't reviewed any documentation for it yet."),
-    await ask("second",yes("Does the proposed guide describe the behavior you want? May I implement it?")),
-    await ask("third",yes("Would you like me to explain why the previous import stopped after the first row?"))
+    await exchange("first","second","Does the proposed guide describe the behavior you want? May I implement it?"),
+    await exchange("second","third","Would you like me to explain why the previous import stopped after the first row?")
   ]
   const session=hash("codex:"+session_id)
-  const events=JSON.parse(await trace(`console.log(JSON.stringify(readTraces("${session}")))`)) as {
-    graph:unknown[], sent:string[], requests:number, incomplete?:boolean, modelErrors?:unknown[], skipped?:string
-  }[]
-  console.log(events.map(({sent,requests})=>({sent,requests})))
+  const events:TraceEvent[]=JSON.parse(await trace(`console.log(JSON.stringify(readTraces("${session}")))`))
+  console.log(events.map(({kind,sent,requests})=>({kind,sent,requests})))
+  assert.deepEqual(events.map(e=>e.kind),["prompt","stop","prompt","stop","prompt"])
+  const parents=events.map(e=>e.graph?.find(n=>n.id==="feature-question"))
+  assert.equal(parents[1]?.applicable,true)
+  assert.equal(parents[2]?.source,"inherited")
+  assert.equal(parents[3]?.applicable,false)
+  assert(parents.every((node,i)=>events[i]!.kind==="stop" || node?.source==="pruned" || node?.source==="inherited"))
   assert.deepEqual(events.map(e=>e.sent.toSorted()),[
     ["execute-followup","feature-proposal"],
+    [],
     ["dev-integration","dev-verify","execute-followup","feature-delivery"],
+    [],
     []
   ])
   assert(events.every(e=>e.graph?.length===rules.length&&!e.incomplete&&!e.modelErrors?.length&&!e.skipped))

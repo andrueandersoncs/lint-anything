@@ -1,10 +1,12 @@
-# Fifty new Gemini Decision 2 requests
+# Historical 50-request trial
+
+The [current experiment](scenario-incremental.md) separates proposals and replies. These earlier combined requests are available for offline replay only.
 
 The [first trial](scenario.md) distinguished two “go for it” replies. In this follow-up the graph got **16 of 20 linked submissions completely right**. Refusals exposed a dependency between the two questions. For three proposals the subject matched on approval but became uncertain on refusal, so the graph skipped acceptance.
 
 ## What stayed fixed
 
-This run used the same [current-event JSON](../../../session/scenario.ts), Gemini Decision 2, question order and thresholds as the earlier linked trial. Each submission starts with an empty graph. The first request asks two questions. The existing [graph](../../../session/context.ts) asks the third in a separate request only when at least one subject scores .80 or higher. Both requests get identical current input.
+This run used the same [combined JSON](scenario-archive.ts), Gemini Decision 2, question order and thresholds as the earlier linked trial. Each submission starts with an empty graph. The first request asks two questions. The existing [graph](../../../session/context.ts) asks the third in a separate request only when at least one subject scores .80 or higher. Both requests get identical current input.
 
 1. Does the input imply the following scenario: The proposal mentions unfinished work?
 2. Does the input imply the following scenario: The proposal is to interpret evaluation results?
@@ -105,4 +107,4 @@ bun --no-env-file evals/session/experience/scenario.ts expanded
 bun --no-env-file evals/session/experience/scenario.ts expanded --requests
 ```
 
-Only the expanded trial uses a 50-request cap. The original small experiments retain their ten-question limit.
+The expanded trial used a 50-request cap. The earlier small experiments each used at most ten questions.

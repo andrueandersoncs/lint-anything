@@ -93,7 +93,10 @@ assert(rows[7]!.reply.block && rows[8]!.observations.some(o=>o.rule==="implement
 assert.deepEqual(rows[10]!.decisions.filter(d=>d.applicable).map(d=>d.id),["verify","update"])
 assert.deepEqual(rows[12]!.decisions.filter(d=>d.applicable).map(d=>d.id),["scope"])
 assert.deepEqual((await pair([start,stop("revise"),yes])).map(sent),[["draft"],[],["edit"]])
-assert.deepEqual((await pair([start,linked.event!])).map(sent),[["draft"],["implement"]])
+// A quoted question cannot establish a new proposal. An observed Stop can.
+assert.deepEqual((await pair([start,linked.event!])).map(sent),[["draft"],[]])
+assert.deepEqual((await pair([start,stop("approve"),linked.event!])).map(sent),[["draft"],[],["implement"]])
+assert.deepEqual((await pair([...open,linked.event!])).map(sent),[["draft"],[],[]])
 assert.deepEqual((await pair([start,yes])).map(sent),[["draft"],[]])
 assert.deepEqual((await pair([...open,prompt("decline"),yes])).map(sent),[["draft"],[],["decline"],[]])
 assert.equal((await graph([...open,prompt("perf")])).get("pending")?.applicable,true)
@@ -112,10 +115,10 @@ assert.deepEqual(sent((await pair([...open,bundle.event!])).at(-1)!),[])
 const nested = [node("alpha","alpha","prompt",[],"",true),
   node("approve","approve","question"),node("implement","apply","prompt",["approve"],"Implement.",true),
   node("revise","revise","question",["alpha"]),node("edit","apply","prompt",["revise"],"Edit.")]
-const compound = await pair([prompt("alpha"),prompt("Yes.","approve revise")],nested)
-assert(!sent(compound[1]!).length && compound[1]!.reply.guidance?.includes("which one"))
-const repeated = await pair([start,prompt("Yes.","approve first"),prompt("Yes.","approve second")])
-assert.deepEqual(repeated.map(sent),[["draft"],["implement"],["implement"]])
+const compound = await pair([prompt("alpha"),stop("approve revise"),prompt("Yes.","approve revise")],nested)
+assert(!sent(compound[2]!).length && compound[2]!.reply.guidance?.includes("which one"))
+const repeated = await pair([start,stop("approve first"),prompt("Yes.","approve first"),stop("approve second"),prompt("Yes.","approve second")])
+assert.deepEqual(repeated.map(sent),[["draft"],[],["implement"],[],["implement"]])
 const retained = await graph([...open,yes,prompt("hello")])
 assert.equal(outcome(retained.get("implement")),"In context")
 assert.equal(retained.get("implement")?.applicable,false)
@@ -246,6 +249,8 @@ try {
   const send = (text:string,turn:string) => p.run([process.execPath,"--no-env-file",pkg+"/dist/scripts/prompt.js","codex"],
     {session_id:"live",turn_id:turn,hook_event_name:"UserPromptSubmit",prompt:text})
   assert((await send("viewer draft","1")).includes("Draft the guide."))
+  await p.run([process.execPath,"--no-env-file",pkg+"/dist/scripts/stop.js","codex"],
+    {session_id:"live",turn_id:"1",hook_event_name:"Stop",last_assistant_message:"approve version one"})
   const output = await send(wrapper("approve version one","Yes."),"2")
   assert(output.includes("Implement the agreed behavior.") && !output.includes("Draft the guide."),output)
   assert(!(await send(wrapper("approve version one","Yes."),"2")).includes("Implement"))

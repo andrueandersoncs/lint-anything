@@ -22,17 +22,17 @@ import {
 } from "./learning-store.ts"
 import { reviewEvidence, withModel, type Ask } from "./model.ts"
 import { screened } from "./privacy.ts"
-import { factorPaths, placements, proposedRoutes } from "./placement.ts"
-import { audit, graphReviewTimeout, savedSuites, withAuditModel } from "./pattern-audit.ts"
+import { factorPaths, proposedRoutes } from "./placement.ts"
+import { audit, findings, graphReviewTimeout, savedSuites, withAuditModel } from "./pattern-audit.ts"
 import { checkPatterns, PatternError } from "./patterns.ts"
 import {
   checkContrasts, combinations, defects, deliveryCoverage, deliveryGaps, expectations, Mismatch, NoCandidate, optimize,
-  prefixes, repairComparison, repairControl, replay, requireDeliveryLabels, reviewDraft, timely, verifyFresh, type Defect, type Suites
+  prefixes, repairComparison, repairControl, replay, requireDeliveryLabels, reviewDraft, timely, verifyFresh, type Suites
 } from "./replay.ts"
 import { Context, Consolidate, equivalent, organize, Refactor, Repair, Restructure, revise, ScopeMismatch, type Change } from "./restructure.ts"
 import { orderFile, questionOrder } from "./question-order.ts"
 import { conditionPath, hash, isEntryCondition, isGuard, loadRuleGraph, loadRules, parseRule, projectNodes, serialize } from "./rules.ts"
-import type { Host, Rule } from "./types.ts"
+import type { Rule } from "./types.ts"
 
 const Record = Schema.Struct({
   action: Schema.Literal("record"), id: Id, session: Session, source: Schema.String,
@@ -309,28 +309,11 @@ async function coverage({judgments}: typeof Coverage.Type) {
     if (remaining.length!==open.size) throw Error("Coverage changed outside the reviewed prefixes")
     // Save negative evidence even when it exposes a defect. The normal
     // repair workflow must then reproduce and verify the correction.
-    const reports: {host: Host; failures: Defect[]; proposals: Awaited<ReturnType<typeof placements>>}[] = []
-    for (const [host,ledger] of ledgers) {
-      const failed = defects(suites,ledger)
-      reports.push({host,failures:[...failed.values()].flatMap(rows=>[...rows.values()]),
-        proposals:await placements(rules,suites,failed,ask,host)})
-    }
-    // A single label can expose the same mistake in several harnesses.
-    // Keep different outcomes separate and retain the responsible hosts.
-    function group<T extends object>(select:(report:typeof reports[number])=>T[]) {
-      const rows = new Map<string,T & {hosts:Host[]}>()
-      for (const report of reports) for (const item of select(report)) {
-        const key = JSON.stringify(item)
-        const row = rows.get(key)
-        if (row) row.hosts.push(report.host)
-        else rows.set(key,{...item,hosts:[report.host]})
-      }
-      return [...rows.values()]
-    }
+    const byHost = new Map([...ledgers].map(([host,ledger])=>[host,defects(suites,ledger,checked)]))
+    const {failures,proposals:plans} = await findings(rules,suites,ask,byHost)
     // A single repair can have thousands of valid parent sets. Return
     // counts here. The repair search consumes the complete alternatives.
-    const failures = group(r=>r.failures)
-    const proposals = group(r=>r.proposals).map(({options,...scope})=>({...scope,optionCount:options.length}))
+    const proposals = plans.map(({options,...scope})=>({...scope,optionCount:options.length}))
     if (!Bun.deepEquals(rules,await loadRules())) throw Error("Rules changed during coverage review")
     await commit(originals,changes)
     console.log(JSON.stringify({recorded:judgments.length,remaining:remaining.length,failures,proposals}))
@@ -449,8 +432,20 @@ async function verify(request: Verification) {
         const ask = key.includes("+") ? evidence : withCompatibility(evidence,hash(key),new PendingReviews())
         const control = await repairControl(before,suites,ask,report)
         if (!control.failures.size) throw Error("No labeled failure. Use restructure to preserve a passing graph.")
-        const plans = await placements(before,suites,control.failures,ask)
-        report.push("Placement alternatives | "+JSON.stringify(plans))
+        const {proposals} = await findings(before,suites,ask,control.byHost)
+        // One route choice per node. Hosts may propose different ways to
+        // fix it. Replay the complete proposal across every host below.
+        const choices = new Map<string,typeof proposals[number]>()
+        for (const plan of proposals) {
+          const prior = choices.get(plan.id)
+          if (!prior) choices.set(plan.id,{...plan,options:[...plan.options]})
+          else {
+            const seen = new Set(prior.options.map(route=>JSON.stringify(route)))
+            for (const route of plan.options) if (!seen.has(JSON.stringify(route))) prior.options.push(route)
+          }
+        }
+        const plans = [...choices.values()]
+        report.push("Placement alternatives | "+JSON.stringify(proposals))
         for (const choice of [request,...request.alternatives ?? []]) {
           const entries = Object.entries(choice.verdicts ?? {})
           const routes = choice.routes ? [choice.routes] : proposedRoutes(plans,before)

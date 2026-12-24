@@ -127,7 +127,9 @@ In a development checkout use `bun dev/helper.ts review-session.js` with the sam
 | `gaps` | Supply an example that distinguishes the two branches. |
 | `ungraded` | Read the indicated suite, example and event, numbered from 1. Decide independently whether the additional instruction should apply. |
 | `unwanted` | An instruction reached a harness despite an explicit exclusion. Look up the event and instruction before changing the path. |
-| `failures` | Reproduce the unexpected decision. Preserve the example while repairing the responsible path. |
+| `failures` | Check `hosts`, the example number and the event step. Reproduce the unexpected decision. Preserve the example while repairing the responsible path. |
+
+Audit, draft review and final confirmation replay labeled decisions for Codex, Claude Code and Antigravity. For example, the same request can appear as `prompt` on Codex and `lastUserInput` on Antigravity. If only Antigravity misses a required instruction, that single failure blocks activation. A result of `undelivered` means the instruction matched on the prompt but the hook omitted it. Check the combined length of the matching instructions and the applicable branches before changing the match text.
 
 [Repair a failing graph](#repair-a-graph-with-failing-examples) using the reported examples and possible parent links in `proposals`. Any of these findings causes a nonzero exit. Audit, coverage and publication share the full graph repair deadline of ten minutes. Identical provider requests share answers within a review. The helper rejects exact duplicate conditions and repeated facts established on all incoming paths. The decision model separately checks meaning, including multiple decisions inside one question and prerequisites that siblings could share. This review uses rule definitions. **Live contextual matching still receives only the current event and local questions.** A wording change that scores perfectly on its own examples can still fail review.
 

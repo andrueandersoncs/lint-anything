@@ -29,11 +29,16 @@ const server = Bun.serve({
       const summary = /Rule (\d+) repeats a requirement/.exec(question)
       if (summary) return state.includes("Publish pull requests") && JSON.parse(state).rules[Number(summary[1])].match!=="Documentation task"
       if (question.includes("impose the same obligation")) return !state.includes("only hotfixes")
+      if (question.includes("fixes the cases demonstrated by the corrections")) return state.includes("Submitting a pull request.")
       if (question.includes("changes which situations")) return state.includes("only hotfixes")
       if (question===scenario("Documentation task")) return state.includes("docs") && !peers.includes("peer collision")
       if (question===scenario("Writing a document.")) return JSON.parse(state).lastUserInput==="Inspect the diff."
       if (question===scenario("Reading a diff.")) return state.includes("git diff")
       if (question===scenario("all Git activity")) return true
+      if (question===scenario("Submitting a pull request."))
+        return state.includes("Open PR") && !state.includes("lastUserInput")
+      if (question===scenario("Posting a pull request."))
+        return state.includes("Open PR") && JSON.parse(state).lastUserInput!=="Open PR for held-out"
       if (matchesCreation(question) || question===scenario("Publish pull requests"))
         return state.includes("Open PR") || state.includes("gh pr create")
       if (question.includes("can be followed alongside")) return true
@@ -204,14 +209,57 @@ async function budgetRegression() {
   const original = await Bun.file(join(project,active)).text()
   await save(active, await Bun.file(join(project,proposed)).text())
   await save(proposed, original)
+  const audit = await invoke({action:"audit"},true,"review-session",cwd)
+  const result = JSON.parse(audit.slice(0,audit.lastIndexOf("}")+1))
+  if (!result.failures.some((row:any)=>row.id==="omega" && row.observed==="undelivered" && row.hosts.length===3))
+    throw Error("A correct match hid a missing prompt delivery "+audit)
   await invoke({action:"replay",id:"alpha"}, false, "review-session", cwd)
   return {originalInstructions:ids.length, delayed:"omega", rejected:true, earlierAccepted:true}
+}
+
+// Only Antigravity uses lastUserInput. A decision on Codex cannot
+// establish that the same scenario matches Antigravity's request.
+async function hostRegression() {
+  const cwd = join(dir,"host-regression")
+  const path = (name:string)=>join(cwd,".lint-anything",name)
+  const save = (name:string,value:string)=>Bun.write(path(name),value)
+  const run = (action:string,rejected=false)=>invoke({action,...action!=="audit" && {id:"ready"}},rejected,"review-session",cwd)
+  const rule = (match:string)=>serialize({...ready,match,context:{on:"prompt"}})
+  const original = rule(ready.match)
+  const broken = rule("Submitting a pull request.")
+  await save(active,original)
+  await save(cases,JSON.stringify([...pair("feature"),...controls]))
+  await run("audit")
+  await save(draft,broken)
+  await save("drafts/session/ready/examples.json",JSON.stringify(pair("second")))
+  await save(final,JSON.stringify(pair("held-out")))
+  const tried = ()=>Bun.file(path("drafts/session/ready/tried.json"))
+  const failed = await run("review",true)
+  if (!failed.includes("Draft | antigravity | ready") || await tried().exists() ||
+      await Bun.file(path(active)).text()!==original) throw Error("Host-specific draft reached confirmation "+failed)
+  await save(draft,rule("Posting a pull request."))
+  const fresh = await run("review",true)
+  if (!fresh.includes("Final | antigravity | ready") || (await tried().json()).length!==2 ||
+      await Bun.file(path(active)).text()!==original) throw Error("Host-specific confirmation passed "+fresh)
+  await save(active,broken)
+  const audit = await run("audit",true)
+  const {failures} = JSON.parse(audit.slice(0,audit.lastIndexOf("}")+1))
+  if (!failures.length || failures.some((item:any)=>!Bun.deepEquals(item.hosts,["antigravity"])) ||
+      !failures.some((item:any)=>item.id==="ready" && item.step===1 && item.observed==="inapplicable"))
+    throw Error("Audit missed a failure isolated to one host "+audit)
+  await save(final,JSON.stringify(pair("independent")))
+  await invoke({action:"repair",id:"ready",routes:[route("ready",ready.match)]},false,"review-session",cwd)
+  await run("audit")
+  const delivered = await invoke({hookEventName:"PreInvocation",conversationId:"repaired",
+    lastUserInput:"Open PR for feature",invocationNum:0,initialNumSteps:1},false,"prompt",cwd,"antigravity")
+  if (!delivered.includes(ready.body)) throw Error("Antigravity missed the repaired instruction "+delivered)
 }
 
 try {
   await Bun.build({ entrypoints: ["learning/prompt.ts", "session/review-session.ts", "session/tool.ts"], outdir: scripts,
     naming: "[name].[ext]", target: "bun", minify: true, throw: true })
   await harnessCoverage()
+  await hostRegression()
   await write(active, serialize(ready))
   await write(cases, [...pair("feature"), ...controls])
   // The task kind is visible only on the prompt. Tool events below contain no task description.

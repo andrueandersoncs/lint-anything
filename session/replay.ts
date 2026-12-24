@@ -230,13 +230,14 @@ export class DeliveryGap extends Error {
 
 export async function requireDeliveryLabels(rules: Rule[], suites: Suites, ask: Ask, ledger: Ledger,
   report: string[], label: string, labels = expectations(suites,rules)) {
-  const {gaps,unwanted} = await deliveryCoverage(rules,suites,ask,ledger,labels)
+  const {gaps,unwanted,ledgers} = await deliveryCoverage(rules,suites,ask,ledger,labels)
   for (const item of unwanted)
     note(report,[label+" unexpected delivery",item.host,item.instruction,item.suite,"example "+item.example,"step "+item.step].join(" | "))
   for (const gap of gaps)
     note(report,[label+" ungraded",gap.suite,"example "+gap.example,"step "+gap.step,gap.instruction].join(" | "))
   if (gaps.length) throw new DeliveryGap(label,gaps)
   if (unwanted.length) throw Error(label+" delivered an excluded instruction on "+unwanted[0]!.host+": "+unwanted[0]!.instruction)
+  requireJudgments(suites,ledgers,labels,report,label)
 }
 
 // Only a completed replay can justify changing a draft. Unavailable scores,
@@ -255,31 +256,57 @@ export class NoCandidate extends Error {}
 // a correction. Unlabeled decisions of the very same rule stay frozen.
 export type Defect = {
   id: string; suite: string; example: number; step: number
-  expected: Verdict | boolean; observed: Verdict | boolean | "unknown"
+  expected: Verdict | boolean; observed: Verdict | boolean | "unknown" | "undelivered"
 }
 type Defects = Map<string,Map<string,Defect>>
 
-export function defects(suites: Suites, baseline: Ledger) {
+export function defects(suites: Suites, baseline: Ledger, labels = expectations(suites)) {
   const result: Defects = new Map()
-  const labels = expectations(suites)
+  const seen = new Set<string>()
   for (const [suite,cases] of suites) for (const [index,trace] of cases.entries()) {
-    for (const {key,expected,step} of prefixes(trace)) {
+    for (const {key,expected,step,events} of prefixes(trace)) {
       const row = baseline.get(key)!
       const differences = result.get(key) ?? new Map<string,Defect>()
       const actual = row.decisions.get(suite)
       const observed = actual?.applicable === undefined ? "unknown" : actual.verdict
       const position = {suite, example:index+1, step}
       if (observed !== expected) differences.set(suite,{...position,id:suite,expected,observed})
-      if (step === trace.events.length) for (const id of Object.keys(trace.peers ?? {})) {
-        const applies = labels.get(key)!.get(id)!
-        const prior = row.decisions.get(id)?.applicable
-        if (!differences.has(id) && applies !== prior)
-          differences.set(id,{...position,id,expected:applies,observed:prior ?? "unknown"})
+      // Final examples can share a prompt with a development trace. At
+      // that prompt all previously established labels still apply. A
+      // correct match alone cannot prove the instruction reached the agent.
+      if (!seen.has(key)) {
+        seen.add(key)
+        for (const [id,applies] of labels.get(key)!) {
+          if (differences.has(id)) continue
+          const prior = row.decisions.get(id)?.applicable
+          if (applies !== prior)
+            differences.set(id,{...position,id,expected:applies,observed:prior ?? "unknown"})
+          else if (applies && events.at(-1)?.kind==="prompt" && !row.sent.has(id))
+            differences.set(id,{...position,id,expected:true,observed:"undelivered"})
+        }
       }
       if (differences.size) result.set(key,differences)
     }
   }
   return result
+}
+
+function requireJudgments(suites:Suites, ledgers:Map<Host,Ledger>, labels:Expectations,
+  report:string[], label:string) {
+  const counts = failures()
+  let total = 0
+  for (const [host,ledger] of ledgers) {
+    for (const [key,rows] of defects(suites,ledger,labels)) for (const item of rows.values()) {
+      const {id,expected,observed} = item
+      note(report,[label,host,id,item.suite,"example "+item.example,"step "+item.step,expected,observed].join(" | "))
+      if (observed==="undelivered") counts.timing++
+      else if (typeof expected==="boolean") counts.peers++
+      else if (ledger.get(key)!.decisions.get(id)?.applicable !== (expected!=="inapplicable")) counts.applicability++
+      else counts.verdicts++
+      total++
+    }
+  }
+  if (total) throw new Mismatch(total+" unexpected prefix decisions across harnesses",counts)
 }
 
 function corrected(defect: Defect | undefined, next?: Decision) {
@@ -426,20 +453,33 @@ export async function deliveryCoverage(rules: Rule[], suites: Suites, ask: Ask, 
 // Freeze every decision before selecting any candidate, including ungraded
 // peers. Every error is still a hard failure on the proposed graph.
 export async function repairControl(before: Rule[], suites: Suites, ask: Ask, report: string[]) {
-  expectations(suites,before)
-  const ledger = await baselineFor(before,suites,ask)
-  const failures = defects(suites,ledger)
-  for (const [key,rows] of failures) for (const defect of rows.values())
-    note(report,["Before",defect.id,hash(key),defect.expected,defect.observed,
-      defect.suite+" example "+defect.example+" step "+defect.step].join(" | "))
-  return {before:ledger, failures}
+  const labels = expectations(suites,before)
+  const coverage = await deliveryCoverage(before,suites,ask,undefined,labels)
+  const byHost = new Map<Host,Defects>()
+  const failures: Defects = new Map()
+  for (const [host,ledger] of coverage.ledgers) {
+    const findings = defects(suites,ledger,labels)
+    byHost.set(host,findings)
+    for (const [key,rows] of findings) {
+      const all = failures.get(key) ?? new Map<string,Defect>()
+      for (const defect of rows.values()) {
+        note(report,["Before",host,defect.id,hash(key),defect.expected,defect.observed,
+          defect.suite+" example "+defect.example+" step "+defect.step].join(" | "))
+        if (!all.has(defect.id)) all.set(defect.id,defect)
+      }
+      failures.set(key,all)
+    }
+  }
+  return {before:coverage.ledgers.get("codex")!, failures, byHost, coverage}
 }
 
 export function repairComparison(control: Awaited<ReturnType<typeof repairControl>>, affected: Rule[]) {
   const ids = new Set(affected.map(r=>r.id))
   for (const rows of control.failures.values()) for (const id of rows.keys())
     if (!ids.has(id)) throw new PatternError("Include failing instruction in coordinated repair: "+id)
-  return {before:control.before, repairs:control.failures, targets:ids}
+  // This replay compares Codex to its own baseline. A failure on another
+  // host cannot license changing an already correct Codex decision.
+  return {before:control.before, repairs:control.byHost.get("codex")!, targets:ids}
 }
 
 // A correct verdict alone can reward a rule that first speaks after the
@@ -594,7 +634,13 @@ export async function optimize(before: Rule[], graph: Rule[], draft: Rule, suite
     try {
       await checkPatterns(before,rules,ask,report,draft.id)
       checkContrasts(before,rules,suites,report,draft.id)
-      const ledger = await reviewDraft(before, rules, suites, draft.id, ask, report, "Combined " + m.index + "/" + v.index)
+      const label = "Combined " + m.index + "/" + v.index
+      const ledger = await reviewDraft(before, rules, suites, draft.id, ask, report, label)
+      // Optimization may precede authoring missing peer labels. Existing
+      // judgments must hold on every harness before choosing a winner.
+      const labels = expectations(suites,rules)
+      const {ledgers} = await deliveryCoverage(rules,suites,ask,ledger,labels)
+      requireJudgments(suites,ledgers,labels,report,label)
       if (options.timely) timely(ledger, draft.id, cases)
       return selected
     } catch (error) {

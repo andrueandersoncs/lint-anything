@@ -39,12 +39,13 @@ const judge: Ask = async (state,qs) => qs.map(({instructions,label})=>{
       instructions.endsWith(" can be followed alongside all the other instructions?")) return 1
   const q = label ?? installed.get(instructions) ?? ""
   const input = JSON.parse(state)
-  if (q.startsWith("Match ")) return Number(input.prompt === (q.startsWith("Match [close]") ? "cancel" : start.text!))
+  if (q.startsWith("Match ")) return Number((input.prompt ?? input.lastUserInput) === (q.startsWith("Match [close]") ? "cancel" : start.text!))
   if (/^(Violation|Compliance) /.test(q)) {
     const items = input.matched ? [input.matched,input.current] : [input]
     inputs.push({id:q.split("[")[1]!.split("]")[0]!, items})
-    if (items.at(-1)?.last_assistant_message === "ambiguous") return .5
-    return Number(q.startsWith("Violation") === (items.at(-1)?.last_assistant_message === "bad"))
+    const reply = items.at(-1)?.last_assistant_message ?? items.at(-1)?.lastAssistantMessage
+    if (reply === "ambiguous") return .5
+    return Number(q.startsWith("Violation") === (reply === "bad"))
   }
   return Number(q.startsWith("Compatible") || q.startsWith("Resolved"))
 })
@@ -139,8 +140,14 @@ const selected = await optimize([],paths,compare,new Map([[compare.id,[
   {events:[start,add,done],expect:["inconclusive","inapplicable","pass"]}
 ]]]),judge,quietReport(),{matches:[],criteria:[]},{timely:true})
 assert.deepEqual(selected,compare)
-assert.equal(inputs.length,8)
-for (const {items} of inputs) assert.deepEqual(items,[eventContent(start),items.at(-1)])
+// The isolated criterion search and three combined host replays each
+// evaluate the two verdicts against the same binding.
+assert.equal(inputs.length,16)
+assert.equal(inputs.filter(({items})=>"lastUserInput" in items[0]!).length,4)
+for (const {items} of inputs) {
+  const host = "hookEventName" in items.at(-1)! ? "antigravity" : "codex"
+  assert.deepEqual(items,[eventContent(start,host),items.at(-1)])
+}
 assert.throws(()=>serialize({...graph[0]!,context:{on:"prompt",compare:true}}))
 
 // Both turns match, but competing guidance fills the second prompt's budget.
@@ -171,7 +178,10 @@ inputs.length = 0
 assert.deepEqual(await optimize([],[graph[0]!,later],later,new Map([[later.id,[
   {events:[start,add,done],expect:["inapplicable","inconclusive","pass"]}
 ]]]),follow,quietReport(),{matches:[],criteria:[]}),later)
-for (const {items} of inputs) assert.deepEqual(items,[eventContent(add),eventContent(done)])
+for (const {items} of inputs) {
+  const host = "hookEventName" in items.at(-1)! ? "antigravity" : "codex"
+  assert.deepEqual(items,[eventContent(add,host),eventContent(done,host)])
+}
 
 // A new matched result replaces the original subject. An optimistic
 // correction answer cannot credit this pass to a different subject.

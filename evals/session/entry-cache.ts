@@ -114,14 +114,16 @@ const cases = decodeSuite(["violation","pass"].map((verdict,i)=>({
   events:[...deployment.slice(0,3),i ? stop("Failed.") : deployment[3]],
   expect:["inconclusive","inconclusive","inconclusive",verdict]
 })))
+const resultInputs = new Set<string>()
 const chosen=await optimize([],[proposal],proposal,new Map([[proposal.id,cases]]),async(input,qs)=>qs.map(q=>{
-  if(q.instructions===scenarioQuestion("A failed deployment.").instructions)
-    assert.deepEqual(JSON.parse(input),eventContent(deployment[2]!))
+  if(q.instructions===scenarioQuestion("A failed deployment.").instructions) resultInputs.add(input)
   if(q.instructions===scenarioQuestion(proposal.criteria!.false).instructions) return input.includes("Failed.") ? .99 : .01
   if(q.instructions===scenarioQuestion(proposal.criteria!.true).instructions && input.includes("Failed.")) return .01
   return .99
 }),quietReport(),{matches:[],criteria:[],guards:[guard]})
 assert.deepEqual(chosen.enforce,guard)
+assert.deepEqual(resultInputs,new Set((["codex","antigravity"] as const).map(host=>
+  JSON.stringify(eventContent(deployment[2]!,host)))))
 
 const question: Question = {instructions:text,criteria:{true:"Present",false:"Absent"}}
 const peer = {...question,instructions:"The user asks about formatting."}

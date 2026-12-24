@@ -1,11 +1,11 @@
 ---
-match: "The user requests a concrete rule draft."
+match: The user explicitly requests a draft rule.
 parents: [history-evidence, history-unapproved]
 context: {on: prompt}
 enforce: {event: stop}
 criteria:
-  true: The agent says the proposed rule still gives guidance for an unrelated task or an explicit waiver.
-  false: The agent says the proposed rule stays silent on unrelated tasks and explicit waivers.
+  true: The rule gives reminders on unrelated tasks or explicit waivers.
+  false: The rule stays silent on unrelated work and waivers.
 ---
 In .lint-anything/drafts/session/<id>/rule.md use context: {on: prompt} for a request. Match before action. Assume ancestor matches and add only the next distinction. Use enforce: {event: stop} for replies. Check omissions and equivalent valid forms.
 

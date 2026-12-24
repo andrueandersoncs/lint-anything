@@ -1,7 +1,7 @@
 ---
 # Source d3040d6 skills/lint-anything/SKILL.md 18-20
 parents: ["la-inspect"]
-match: "The user asks to use the dashboard."
+match: The input mentions the impact dashboard.
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

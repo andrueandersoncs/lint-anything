@@ -16,8 +16,11 @@ Check that permission separately before opening either learning branch.
 Feedback about a missed standing rule can describe how the assistant should
 work without assigning an immediate task. When ordinary review does not apply,
 `standing-correction` checks that distinction in the current human words.
-This path can only request exact quotations. The normal permission check,
-turn and field limits, attribution, overlap and verification still apply.
+Someone pointing out a violation can name an existing rule without asking
+for a new future instruction. The `existing-correction` branch checks whether
+the user cited such a rule. It asks the agent to trace that rule's enforcement
+and verify any repair. It issues no source for a new lesson. Permission and
+scope checks apply before either branch can offer guidance.
 
 Project refinements in `.lint-anything/learning/` use the same matcher.
 Start with a broad observable fact, then narrow the case one fact at a time.
@@ -39,6 +42,36 @@ See [detector refinement](../docs/manual/session.md#detector-refinement).
   match: "The user cancels the entire request"
 - id: permitted
   when: {all: [no-prohibited, no-read-only, no-quotation, no-withdrawn]}
+```
+
+Only an outstanding source opens this path. The latest human event can
+close all outstanding sources. A specific correction or withdrawal is
+checked separately against each proposed method before it can be used.
+
+## learning-continuation
+
+```yaml
+- id: cancelled
+  match: "The user cancels the entire request"
+- id: read-only
+  match: "The user explicitly restricts all work to read-only mode"
+- id: withdrawn
+  match: "The user prohibits saving the entire set of suggestions"
+- id: retracted
+  match: "The user discards all previous feedback"
+- id: continue
+  when: {all: [no-cancelled, no-read-only, no-withdrawn, no-retracted]}
+```
+
+## practice-continuation
+
+```yaml
+- id: contradicted
+  match: "The user explicitly retracts this practice"
+- id: limited
+  match: "The user asks to forget this practice"
+- id: continue
+  when: {all: [no-limited, no-contradicted]}
 ```
 
 ## feedback
@@ -181,6 +214,11 @@ See [detector refinement](../docs/manual/session.md#detector-refinement).
   when: {all: [observe, no-practice-review, possible-standing, unconfirmed-revision]}
   input: human
   match: "The user states a standing rule for the assistant"
+- id: existing-correction
+  parents: [correction]
+  when: {all: [observe, no-practice-review, no-standing, unconfirmed-revision]}
+  input: human
+  match: "The user identifies the rule the assistant violated"
 - id: component-review
   parents: [practice-review, standing-correction]
   when: {any: [standing-correction, {all: [observe, no-revision, {any: [{all: [possible-standing, possible-practice]}, nomination-correction]}]}]}
@@ -754,13 +792,16 @@ verification of the proposed method, situation and authority in extraction.
   when: examples
 ```
 
+For the pattern review, read the subject sentence alone when checking for orders or guesses about private thoughts. Compare it with its ancestors and siblings when checking for repetition or missing distinctions. A description of a user giving an order is observable. For example, “The user calls for software fixes to be applied” describes a request. “Apply the fixes” is an instruction.
+
 ## pattern
 
 ```yaml
 - id: compound
   match: "The subject tests multiple independently useful conditions"
 - id: imperative
-  match: "The subject tells the agent what to do"
+  input: subject
+  match: "The text is written as an order to the reader or a rule for the assistant"
 - id: repeated
   when: nested
   match: "The subject repeats an ancestor's condition"
@@ -770,7 +811,8 @@ verification of the proposed method, situation and authority in extraction.
 - id: exceptions
   match: "The subject enumerates situations to exclude"
 - id: private-state
-  match: "The subject requires inferring a private mental state"
+  input: subject
+  match: "The text guesses what someone privately thinks or wants"
 - id: prerequisite
   parents: [shared]
   match: "The subject states only the category shared by these cases"

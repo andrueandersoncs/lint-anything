@@ -1,6 +1,6 @@
 import { practiceScopeOf, proposalScope, relatedPractices } from "./relationships.ts"
 import { answered, check, combineObservations, route } from "./detector.ts"
-import { hold, withCache } from "../timeline/private-cache.ts"
+import { hold, peek, withCache } from "../timeline/private-cache.ts"
 import { trace, eventFields } from "../timeline/trace.ts"
 import type { Database } from "bun:sqlite"
 import { sessionRecurrence } from "../timeline/sessions.ts"
@@ -9,8 +9,9 @@ import { proposals, proposal, today } from "./learning-store.ts"
 import { projectEvents } from "./evidence.ts"
 import { screened, turnLimitState } from "./privacy.ts"
 import { hash, validate } from "./rules.ts"
-import { compare, fits, type Ask } from "./model.ts"
+import { compare, fits, reviewEvidence, type Ask } from "./model.ts"
 import { localInput } from "./scenario.ts"
+import { learningGroup, learningPrompt, type State } from "./state.ts"
 import type { Event, Host, Passage, Rule } from "./types.ts"
 import type { Quote } from "./nomination.ts"
 
@@ -126,7 +127,8 @@ async function classify(events: Event[], ask: Ask, live = false, mixed?: Passage
   const { score, has } = decision
   // An ongoing instruction is not permission to save it. A refusal or an
   // uncertain answer closes both branches before source data is collected.
-  if (live && (has("file-review") || has("practice-review") || has("component-review") || has("clarify-actor")) &&
+  if (live && (has("file-review") || has("practice-review") || has("component-review") ||
+      has("existing-correction") || has("clarify-actor")) &&
       !(await route("permission",ask,{turn:current})).has("permitted")) return
   let veto:Promise<boolean> | undefined
   const turnVeto = (fields:Passage[]) => veto ??= vetoTurn(fields, ask)
@@ -188,7 +190,7 @@ async function resolveFeedback(result: Classification, candidates: Candidates, a
 export function leadToken(lead: Lead) {
   return withCache("create", db => {
     checkCurrent(db, lead)
-    return hold(db, leadScope(lead.session), lead, 86_400_000)
+    return holdLead(db, leadScope(lead.session), lead, 86_400_000)
   })
 }
 
@@ -225,15 +227,106 @@ export function similarWording(id: string, text: string) {
 export const practiceScope = (session: string) => "session-practices:passages:" + session
 export const leadScope = (session: string) => "session:passages:" + session
 
-function currentPrompt(db: Database, session: string) {
-  const row = db.query<{state: string}, [string, number]>(
-    "SELECT state FROM live WHERE id=? AND expires>?").get(session, Date.now())
-  if (row) return (JSON.parse(row.state) as { prompt?: string }).prompt
+export function holdLead(db:Database,key:string,lead:Lead,ttl:number) {
+  return hold(db,key,lead,ttl,lead.prompt ?
+    {group:learningGroup(lead.session),id:lead.prompt,expiresAt:lead.expiresAt} : undefined)
 }
 
-export function checkCurrent(db: Database, lead: Pick<Lead,"session"|"prompt">) {
-  if (lead.prompt && lead.prompt !== currentPrompt(db, lead.session))
+function currentState(db: Database, session: string): State | undefined {
+  const row = db.query<{state: string}, [string, number]>(
+    "SELECT state FROM live WHERE id=? AND expires>?").get(session, Date.now())
+  if (row) {
+    const state:State = JSON.parse(row.state)
+    if (learningPrompt(state)) return state
+  }
+}
+
+function checkCurrent(db: Database, lead: Pick<Lead,"session"|"prompt">, origin?:string) {
+  if (!lead.prompt) return
+  const state = currentState(db,lead.session)
+  if (lead.prompt !== state?.prompt || origin && origin !== lead.prompt && state.learningOrigins?.[origin] === undefined)
     throw new Error("The originating request is no longer current")
+}
+
+// A later prompt may invalidate all outstanding feedback, even before a
+// practice has a name. Handle that case on the hook, without opening any
+// private source. Narrower objections need the particular proposed method.
+export async function continuesLearning(event:Event,host:Host,ask:Ask) {
+  return screened(event.text) && !event.incomplete &&
+    (await route("learning-continuation",ask,{turn:localInput(event,host)})).has("continue")
+}
+
+// If a tool or another prompt took over the session while a check was
+// running, resume at the first unchecked prompt. Each request stays local.
+export async function checkContinuation(state:State,ask:Ask) {
+  const pending = state.uncheckedLearning
+  if (!pending) return
+  for (const event of state.events.slice(pending.from)) {
+    if (event.kind==="prompt" && !await continuesLearning(event,pending.host,ask)) {
+      delete state.learningOrigins
+      break
+    }
+  }
+  delete state.uncheckedLearning
+}
+
+export async function continuesPractice(event:Event,practice:string,scope:string,ask:Ask) {
+  const turn = JSON.stringify({human:event.text,annotations:event.annotations,practice,scope})
+  return (await route("practice-continuation",ask,{turn})).has("continue")
+}
+
+export function reviewSource(key:string,session:string,source:string) {
+  const snapshot = withCache("read", db => {
+    const lead = peek<Lead>(db,key,source)
+    if (!lead || lead.session !== session) return
+    const later: Event[] = []
+    const origin = lead.prompt
+    let pending: State | undefined
+    if (lead.prompt) {
+      const state = currentState(db,session)
+      if (!state?.prompt) return
+      if (state.prompt !== lead.prompt) {
+        const index = state.learningOrigins?.[lead.prompt]
+        if (index === undefined || state.events[index]?.kind !== "prompt") return
+        for (const event of state.events.slice(index+1)) if (event.kind === "prompt") {
+          if (event.incomplete || !screened(event.text)) return
+          later.push(event)
+        }
+        if (!later.length) return
+        if (state.uncheckedLearning) pending = state
+      }
+      // Pin the checked prefix. The encrypted source stays unchanged. Any
+      // new prompt during review requires a retry against the new prefix.
+      lead.prompt = state.prompt
+    }
+    return {lead, later, origin, pending}
+  })
+  if (!snapshot) return
+  const {lead,later,origin,pending} = snapshot
+  const current = (db:Database) => checkCurrent(db,lead,origin)
+  const guard = (provider:Ask):Ask => {
+    const checked = reviewEvidence(provider,false)
+    const ask:Ask = async (state,questions) => {
+      if (!withCache("read",db=>{
+        current(db)
+        return !!peek<Lead>(db,key,source)
+      })) throw Error("Practice source is no longer current")
+      return checked(state,questions)
+    }
+    ask.model = provider.model
+    return ask
+  }
+  // Review each intervening message separately. A later instruction can
+  // withhold support, never establish it or add another observation.
+  const permits = async (principle:string,when:string,ask:Ask) => {
+    if (pending) {
+      await checkContinuation(pending,ask)
+      if (!pending.learningOrigins) throw Error("Later feedback prevents use of this practice source")
+    }
+    for (const event of later) if (!await continuesPractice(event,principle,when,ask)) return false
+    return true
+  }
+  return {lead,current,guard,permits,delayed:!!later.length}
 }
 
 // A+B can be fully covered even when A and B live in different batches.
@@ -374,7 +467,7 @@ async function offer(result: Classification, session: string, choices: Subject[]
       endorsedComment: focus?.number, recoveredField, nomination,
       action: "candidate", expiresAt: Date.now() + ttl }
     checkCurrent(db, seed)
-    return {source:hold(db, key, seed, ttl)}
+    return {source:holdLead(db, key, seed, ttl)}
   })
   if (!receipt) return
   const review = reviews.join(" ")
@@ -520,10 +613,19 @@ export async function discover(events: Event[], provider: Ask, passages?: Passag
       const lesson = decision.has("practice-review")
         ? await reviewPractice(result,events,session,rules,ask,prompt,priorBlocks,passages,previousInvitation)
         : undefined
-      if (lesson?.guidance || lesson?.restricted || !decision.has("component-review") ||
+      const existing = decision.has("existing-correction")
+      if (lesson?.guidance || lesson?.restricted || !existing && !decision.has("component-review") ||
           !passages && result.annotations?.length) return lesson
       const fields = passages ?? [{kind:"request" as const,text:result.text}]
       if (!fields.length || await result.turnVeto(fields)) return lesson
+      // A reminder about a missed rule calls for investigating enforcement.
+      // It grants no authority to record a second lesson or alter its scope.
+      if (existing) {
+        trace("learning",{family:"session",action:"Review enforcement of a cited rule"})
+        return {signal:"practice-revise", guidance:
+          "Trace the cited rule from the original request to the assistant's response. Check whether it matched, reached the agent and ran its verdict. " +
+          "Reproduce the miss, repair it within the authorized scope and verify the correction against the existing examples. Avoid duplicate rules."}
+      }
       // Ask the session agent for offsets only when the existing discovery
       // graph found a possible practice that did not yield a normal offer.
       // No punctuation, segmentation or guessed source boundaries.

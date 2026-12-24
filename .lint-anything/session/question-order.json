@@ -10,7 +10,7 @@
     ],
     [
       "evaluation",
-      "c6855754d0eed76050e74d70e53abbda44ac483c41bf978227ec014c7afdfea2"
+      "97400525bbca76abd24e3edefecf897fc0549c8d4bb5a855dbbc252fbd198b86"
     ],
     [
       "package-action",
@@ -18,19 +18,19 @@
     ],
     [
       "history-source",
-      "c61e06beda199d75693d65b21373ba155d72fd2caf87a8cebb629860e726e673"
+      "3107299bd40e264a3c1f57509589e7d1cea86efec78451d95ed45fbf83a7a17e"
     ],
     [
       "condition-8a0a58d87f857307",
-      "5760f6f0f99df0f311fff1606985ec8cf09786fd5c4629ecb154d246209a5170"
+      "d1ed2cec3ce52e33beb73bbc83ed7df586c8b924c486fec9bf4bd6201087914c"
     ],
     [
       "la-author",
-      "818a47e52c94c30754669b7d294af3cfb74ac8cb1d65b7c7b3bcda7a46564b0d"
+      "7adc1dd996564f324573235096fe220b534cc13d077e6b627fb53767eb4de6cc"
     ],
     [
       "condition-8a053df29b872f0f",
-      "0cec88e79fa9121ec69e7687ec3677f46ae7820a2b59c137a917a5b351a9c33d"
+      "58579dab27e58f88e9f0dd84911372f6a09432857190b234578c151f77153bbd"
     ],
     [
       "history-permission",
@@ -38,7 +38,7 @@
     ],
     [
       "condition-5f982457783d4269",
-      "73c47df61f1a36b52e511dc85699406c32da5d4913ad7702c82c2aa945635fc2"
+      "fb9c7f2775d28fe46215d2407a2218702d6cbfd9cfaa1fcbc4441a609971dac1"
     ],
     [
       "command-operation",
@@ -46,7 +46,7 @@
     ],
     [
       "finish-deferred",
-      "94889d52a2b23db01598cf5fb6464ec6d291d2a2270a9ede26ec5972f411c9ca"
+      "b89b197a2317d9a3f7fda1d138be5c41db9c64a20d29e90f9402b2af68837052"
     ],
     [
       "review-feedback",
@@ -54,23 +54,23 @@
     ],
     [
       "guide-build",
-      "d6ab3c4c31e034d73fea62ea1af7c74e634fef95ba718612768222f08cfed7af"
+      "38c39c1c4dcc28c9d9e7f7b6ca29c30c676a9943d4f0f668004a569e921e7f2f"
     ],
     [
       "evaluation-findings",
-      "145ccc2b507d0a3c7c488dbd6bdc8db06dd8db45537a413006857531e2f49443"
+      "cef5a1072c72a5ae75043ed0b379a7abd5966d58e9ffcfe1293ebf18579f16e6"
     ],
     [
       "review-request",
-      "f8ec5ae342ba847294b5b38eae7b26d6a30ccb25681fa0150b6ee7571f34b39b"
+      "6cb55ca5339f3a7752e95342b8d0faaf5a321f87422737a1e0dc6045c7ce403f"
     ],
     [
       "bun-clients",
-      "6d86fc519a9943159fd61af7c36a558b18bd3600f6ecadc49525e76cb431a55b"
+      "31a9338095d9f0e592ce92216e6b878d65f44d55c0c8ab9350f2f98b7defb3a7"
     ],
     [
       "finish-replacement",
-      "fe40d340867c951d1adaba490e34a35d944790b81bd38bddea6c7340f6da73c0"
+      "e3536a655873cc74fdc744fe93922efd6f1f7269d098cf809a4d32c77a8a5a84"
     ],
     [
       "feature-explicit",
@@ -86,27 +86,27 @@
     ],
     [
       "dev-runtime",
-      "df85de7f7971bedea505f756683323358415e19ef2c5a02716055ff422c254ed"
+      "1d2b7e0f590861c63c16cb0859a93ba85411c8c7072ea1e7f62201c5bfd56c43"
     ],
     [
       "la-learn",
-      "4007e536cafb9865337c3a461fade695fa882f7945af33da0c4f710fc533d727"
+      "3f8039061fbb408f20d73fbac45e29ee9308a5257e50c92d162a33c571c781c5"
     ],
     [
-      "execute-followup",
-      "e286445fc87a9189efa4d8caade1fb9a2840147336212df460fc541bcf04c4da"
+      "coding-task",
+      "ec7a1b0ef4943c902a321451c25be8a54a20ec849550d327f038d29f38402098"
     ],
     [
       "finish-obsolete",
-      "d0f683e0427ee5c6a3b8baac284cd69839d2a34458d275711276dda9842666e1"
+      "bf07ec175d7a5fde14f8800a1bf3c26926318ae2214e0bc93afb74f99cb546a0"
     ],
     [
       "project-practices",
-      "2db4f5fbea608e998578f976df7bc4e4cc5e0369a1fc7c4e68bf9b3806b294b9"
+      "571c69b384189a4a6a01d9419260b9c702bac77e14c442058fd7b7a1da9cd968"
     ],
     [
       "dev-product",
-      "a22c54f310292340e049e3f94b4b98493f225f4583f791f74ce77894dcd14a71"
+      "315fdd208395b12161fa3ae8e80b96117b6b314b1b340042221f23cc285593b1"
     ],
     [
       "feature-pending",
@@ -114,23 +114,23 @@
     ],
     [
       "history-unapproved",
-      "6e5c5a938e7677f36bdfae50fd17bd104130ae91754078a5bde151f924fea285"
+      "e9788efc32c64e9442e3ac982c02cd167d252002c6514c6cfe5076a5b03d8edf"
     ],
     [
       "eval-claims",
-      "35408aab0e2ecd4f50f95168953fa385a20001583dc09fd313ed3e1eea2a717a"
+      "5abb9bc42a53426c7ae87cbe0900eb53d2f9df215843dcc2702c17577d308f84"
     ],
     [
       "bun-socket",
-      "76a4e8e09fb75bc00dfa79b0570b646f41e16ba4b13ae8585a44a3ecb89c8d00"
+      "816fbdd753d34901c47741922cdbca26a2bf56eb42e5e091da6aec873dc9deeb"
     ],
     [
       "dev-internal",
-      "93b2b98dcea2085b499773907d1dadd8debbf3483853778af5e76575819847f2"
+      "e0742b1d9731a04b4015fffbc385140db61b8cee54c36a88954e261d2ba0e487"
     ],
     [
       "dev-web",
-      "c1d3f294ccdd4439c74976d213642e64aee5441da5435a26b0cf7bd7868470f1"
+      "2e14618ba87c63ae9e86d94db3bfd9e4e745bc4c7eb9ddb188024bed921eb09f"
     ],
     [
       "feature-declined",
@@ -138,71 +138,71 @@
     ],
     [
       "history-order",
-      "c20cb19c00f373092b688ff846f1693e70dee970d85b48d92678b4c4ebbd33a7"
+      "9e011f68e8cce41225dd62d3d0a9b44a06d1741671be3517c0c756adac8c1e5c"
     ],
     [
       "dev-verify-check",
-      "57af9f96b0586830f2bb01e2ab6d07fe5fc4158c7398f90b90a362d9648e94cb"
+      "02dd3fa58140779db2d810df3755fd64f0d02fece06473fc390e5551b14e925f"
     ],
     [
       "dev-client-build",
-      "d5f817efd37fb249a1f58afcc54c496135f004b4f067243c7e39c3b64ecd76d8"
+      "4ec57096f514474a06f5dfc34df93816d73940bd8421ea5afd5b9b0dd2c33a9d"
     ],
     [
       "dev-io-build",
-      "34104f2702270336c30deb04cb94fa1923c1c0aec06872ad142e8c14ea83bafe"
+      "c9d8dfa6ecf328bbb68bccfc82a9036e63b4bed6bbf386db8470bf1eac17ecef"
     ],
     [
       "dev-change",
-      "e31ff9836724851e0f2b5ccd549894fc16738421c6930142499db755dc6b0119"
+      "8567ed09d901062d2ef4c78ee81d8d958157addeba12f5bf99204c2375f76085"
     ],
     [
       "la-confirm",
-      "5741afcf7ecd54d29e495b74ae83576613669963bf0183381ed2cd56999bc888"
+      "a449a1cd96708a0db8516159b8ee73ccdbf136fbe6c22239bb251ab4de5fbcc8"
     ],
     [
       "dev-terminal",
-      "51576556adadcfe7b40c764f5a60ef95e61b288f99288f7f777f23fea14893f7"
+      "af97da9c0b9719562192f64e180d0d7f94b551131f2721b08b123c9188d15bb3"
     ],
     [
       "finding-diagnosis",
-      "6244cac5fe957a9cdeff10d7bf6de9c7ccd5b1054bac1ca4304c749aaca0f013"
+      "8c75bff0a73257f8861ec066c0606671b30fe61c4d821f4aa518d2eadc7d984d"
     ],
     [
       "dev-implement",
-      "ee9a1ec4d10874ffddd0af380c5bbaaa0c89cef265e1c86235856c5e0d497d41"
+      "6a4d90d13e64a0618da0458402c7b8a286ae28133b0165a68bde4c45b9277cc5"
     ],
     [
       "review-choices",
-      "1c9c3796687c0ebbc214f588b7b17851815aa4e0b5edb12485e3e60bfafb7d41"
+      "249f144f0b5b301a67c590f0a465b4f80c327f68c580576d54dc1359851402e7"
     ],
     [
       "dev-design",
-      "7044e217a4bda4af3c4ab4eeddc617adc843600a63fb111d4969980b76c07852"
+      "e12c5439df5efcd9b4a1714bba0a7ca371738d0ecae5ec3c7305314310f74b19"
     ],
     [
       "history-scope",
-      "0022f7461a2216859fdade4a2a98bd154d05b77811f8f8f6a2bead8cec769749"
+      "7beca5c66faf1d6de8ba93dc930d5a92da4d9301ac3962a5f83d5310b1607196"
     ],
     [
       "dev-options",
-      "8cb9ea0885f6e7deda0b246404daa3a12ae78136214f43c6f0bf984379ef548c"
+      "6a0225205acbe0ca8e25c50cc581b0ae9c00fb92d229feaa6e8664dc93f25167"
     ],
     [
       "cli-tool",
-      "c75c61029e693411dd978ef44c9daa70950ed5eea196270fbacb88ae94bbcfa4"
+      "9bba7d7948b39bcc0c05d4110fcc43a9609725137698cc6ac8162ba444fd3677"
     ],
     [
       "eval-examples",
-      "3c615659379942c79dce40dfe7c44c3264e0524022a7e9160fd453066725aa16"
+      "a1294b1c45a5a6c6303ac4135ad476ed048d2a08bcd17881bb487efa96f20b11"
     ],
     [
       "guide-binary",
-      "742779d387d744a6221a2539c9c2df526c6dff1f4763149acaa1b4cd358ae776"
+      "72430993bfa7dfae35a12e27e70ea283bd69866da2a788b90453129d1bef5e91"
     ],
     [
       "la-feedback",
-      "92875f305a1735851e71e0fce0a12685f65e8de8a8b9473869335edf7a6fe850"
+      "d6980446a196a94fda8955ff07a75caabf00e2f18970a8c5ed6443c14777a726"
     ],
     [
       "dev-benchmark-cli",
@@ -210,179 +210,179 @@
     ],
     [
       "dev-environment",
-      "7b758edc4cca5ec6435497bb7067ec3628b954df4b61c078dd265c67b735e0c5"
+      "ae3a61eff7631290ced298197172150428d36d577d588cc037b3a3df6896f37e"
     ],
     [
       "finding-rule",
-      "69ebc9be7790f6466ade505c3cb0e8f9fd117b445a6b92b1ffe897b40ada7c27"
+      "ced3a711142ad0fe00da44b3bb9795b38f8015299c0ff2a8d2ac9c2afb52e451"
     ],
     [
       "finding-pass",
-      "64e1310d4dd28b5a9b53189aa8026ae39098f616137dc74d949c2bc3a434938b"
+      "64d2048c45cc57bdd5240957378f1f0a59888d5063f78207180cb5a28d9245a0"
     ],
     [
       "la-dashboard",
-      "6c81d17bfae89f04fc6f26c0a388b09c408b53679c3ff1c895d918933baec4da"
+      "62739036ac55a64d33217a80f09ffffc5365270479a373adf93b18dd50357672"
     ],
     [
       "guide-source",
-      "a0b82e2e56feabf25807e9eda8178ee7458ec0c61920018d6b328928b0454f4c"
+      "a033b1543a537d199680bf0f19aa1a970e979443f2933835aacf2f9bf49d76bf"
     ],
     [
       "la-run",
-      "7ce2147e736581cfdf2b4e70981c1d3574a95a0c23d37b3a2b070c4d19773f1f"
+      "f015b9bc5051bc31650cd26a64bc347032cdbf9369781daf0dfe3bc4d2f6a97b"
     ],
     [
       "la-test",
-      "f82ff6f89f1200134f6af8023910d6b8e9fc51e68199841a5beda2b7e27b257d"
+      "a07891d2f5ac92ed38935f2558d0add89d87847130cb9672f0c223a4fbcb634f"
     ],
     [
       "history-learning",
-      "917a31b9a33fe12b158846cc411a86bc6ca15982bbf6d4d150063397a6a77d9f"
+      "099b7fdb3738052c2f696c03a99bdce2576c665b5894cfb432784943aea37d1f"
     ],
     [
       "guide-install",
-      "3224b7fe87ee870cc801cc1e435f0edcc74667ec82bfc3ba7dce007f16cad6e8"
+      "f687f1850c681ff09cb867464dacf84b19ac6c28f633900a470d8c35ad1fe0b6"
     ],
     [
       "dev-policy",
-      "6b69f160477feb5f5b44de898b363becff6a3826623f2d109e388109e5098cb6"
+      "9ef56123ce6f8d12fffbf1351174b6484b9b09014a5379370ad24cb2214b2b2f"
     ],
     [
       "la-inspect",
-      "349c5dd7c9ab93430facaa50adbd9119927d8e2286cc361f3f202ae2b04ee7a9"
+      "077a93b73cf26e04efa7527a15faac6334204f75510ea62fa37f6c38eb7e6a48"
     ],
     [
       "la-finding",
-      "2668fb8b26c4ed3a1261d0bc6e5041e2239e9fef84c72e9390947d0612bae1c4"
+      "3f456a35de4668031a9791e321bf2bedbb2d5e5a82c0bc304c366617a04b05ea"
     ],
     [
       "eval-purpose",
-      "314d8bf623b22dbcd0752852036eed9e8f2b183b60147fbcd76c2f6488e8e77c"
+      "9d30162f42a8e946b65e6ef9bac1407c69215d8279fd62587bbbe33df914dd60"
     ],
     [
       "review-assumptions",
-      "a3d0e830eef5dc2bfd4a6aca523c9309a17e85b369874feef4b2d9b1d2fa28a5"
+      "9e33024d27842298ff54bffeea9a24fd785d64dacf8eb468136b6e6fc086b061"
     ],
     [
       "eval-comparison",
-      "2d08fa745440e59e77021bdad452793d2b646bb3d6ce15d10c6a82b2becdff35"
+      "155e8666b0a0208331d56ccac6dbcaf1775bacbb7d449f42700cef643587a271"
     ],
     [
       "finding-reason",
-      "2285ab7d029f8f1dc08a8558bc476c6e7433290176c9834b4a3b460c28fb0f17"
+      "941ec81c2771acd4163ee152f4873ac47bea99ac3d66cb22b90f2d37e306035e"
     ],
     [
       "finding-count",
-      "d6e78a90b7356adfe2ddb67a890370c336a715b9b32a998a4c3c1301b4123c44"
+      "f3c3a17bf8a876e4da55a61b5e47e094157de30c9f518faa194452d082c2e7ab"
     ],
     [
       "guide-two",
-      "888c1fd2153781bcea4c954f37b6854e482a7c41d5722cc1e839f3c69a92ac9a"
+      "4d61cb0d6cbd0c72a63d6645ad25e8592a759540864b5e875d4e7c386898c0c5"
     ],
     [
       "guide-one",
-      "3da5445ce99efba2c38dd1fbd4789235673a80493db0dcebb87de80922f107c8"
+      "daaf6402da0843475c6fd0cc23d883e4718eec440f0a4b9fb03b0d9983d5d88f"
     ],
     [
       "guide-zero",
-      "b7a34ffff5a7f93c77cae5acb876222edeb24057bfcb7312d8193cb9c6edb95f"
+      "5d42613125902ae2b5c8edae973cd2cde8dd976d5776d8a6101a498bbd02159d"
     ],
     [
       "condition-11b4bb61255a9f66",
-      "9758c9273ceebe68cb5faee7b86fc0807afe14704848aa51c339c09e345d3174"
+      "aaebb6870e302d70eceb674585c02ea0a95c1490d43e7412b4f6602e71ed885a"
     ],
     [
       "feature-delivery",
-      "bebcfb07922a9f73500cb49275afa76caf37f31d44e36ca06750aca80e1c284e"
+      "b3bfabb235d8f0817f91f9cfec0fd2b2992ee5f8bea0e9c639c9b46cd76703b9"
     ],
     [
       "dev-file-access",
-      "3848141e73bf5c6fddd7da076aa72a91d7acd4de466c161eb727258cb99ce78f"
+      "5f2d9211f4e3397555fba27c910bb9e40a61aa8950f68272074f4712daa76419"
     ],
     [
       "rule-false-positive",
-      "48ae5ca8b4d349f9aa96dba5ba1ab51036af1a02c5d7b8a371b17cbf4e1bfa39"
+      "2677cc18f42c810ed65d973979bd79940f9f3db3743438531eba36a38b5587b2"
     ],
     [
       "rule-maintenance",
-      "21f4d9f6ca21a4ae8cfcaf5f2767531c00803cd93020cb5bfcdef8e4b6f1bddc"
+      "3d333a0eaeb2c463511e1484bf01afa92062b3d8b4dddcfcf26fef636e51145f"
     ],
     [
       "explain-failures",
-      "a4ab990c62f6f26ba3abd32883d35ac922e0f079c3c06d036efe8c5a45aefde5"
+      "6a4fdee2c464ccf266e9c031676aac7786b18f54b048cbfdbf459128bd5083d2"
     ],
     [
       "dev-learning",
-      "fc57fcd53065bd7ced413bf78d2a04d624ddf209dda37a5ffad0ab5c9c73386f"
+      "72b7878e0fbe9424428a48d5733fc0e275f12b8eea32ba17dc529d5e5db64f80"
     ],
     [
       "rule-authoring",
-      "ad49cc3baeb3cb532eefbda18a0f9be5a530b2c261a27c6b7661d34b94fcf2a5"
+      "0ef54ad7aa3bb9bdce63396faceb942865f19c5c429b85abe9317ebd5ac87b49"
     ],
     [
       "dev-scoring",
-      "eccbb6aad9f102c30133be30c1c1451ec388e09afdecfa37b6dc73161f355d64"
+      "bac2021eaa9c2ca04595da318454d91d8ba5095eb6cc8ff628a9e50f092bc263"
     ],
     [
       "dev-agent-hooks",
-      "40430b33c95d53d6bd346e2d581fb47961216320259c057bcf3c7a3df3722e48"
+      "b3fbac442a9deafeae2351918abbdb1b2c03861c14aa1166017224012d8e8bbb"
     ],
     [
       "la-guides",
-      "1f738b2377aa28f10839d49ce3cc0bec264dd68697ed6f667353fd2b7676bbbd"
+      "a3c70668e34c52ffb18da529d5dec8ad08800a55c8fc0f3c126783e9071f4b4e"
     ],
     [
       "la-files",
-      "7881e00dd293aebe91f2dbd510fc7ab7f77cfc2e3a920de40e2b59806145e4fe"
+      "22b41607d377163d1f45139f10f798647c78815616125e8046c5dc6e72627fbf"
     ],
     [
       "practice-rules",
-      "6c3a7253d49473c0d69a4dcc5364f57dc7fc904ad3d47350c9f94ee8ad7747c5"
+      "a65a0d91a321aa6614dd886ab57ac3956d1c3cdaac745714437408b1b0616c3b"
     ],
     [
       "guide-script",
-      "5f17dc686a115be99998a103036dac5e478fcdf173b640547e0431ad16d10bb8"
+      "5bc631d9d29a8770fa7a6c4b294e0e56b7fe1837440768552c745016995531e8"
     ],
     [
       "dev-finding",
-      "912bd6e1433ffc8bf68055884b4c745ce4ab5d8f3863e87dbd8fd9b1ff2bc0a7"
+      "b53261780a2ef2244d6ec5714302143134fe72cb1088c125fcf52f90071ea2eb"
     ],
     [
       "la-replay",
-      "e3d5744ad2b6299226b92039af9038ce123b1084301d4158636c89929de65839"
+      "701700c8f509a1d6f1fd68ac78902ceba3b3fbfd3d9097a499c8ae2399ae457b"
     ],
     [
       "la-session",
-      "f4bf4776b59736e9ffc89c1380482f2fb9f22b255e50efe1375a88f9fcc28429"
+      "b54d306b0676fc0d69dfc49115715510f27ba0be36ade237ea1afd90f2df0040"
     ],
     [
       "bun-integration",
-      "c188177aba8974c03971c73bbc04e7aea53d9712a224611a0e6fe1fb84fa07f6"
+      "9b992709f432b288a76fc52ee2bc2acfc857f583b7efe909b13c4ae63fc10887"
     ],
     [
       "history-evidence",
-      "ff1800234c15b3f6ad491cbe10584708fc91fe30b74469f711574d11090389ed"
+      "e1286bff5518be100abb870699e9dc0e99baca5941a652d4bc92963c93a2898b"
     ],
     [
       "feature-verification",
-      "437b5f774f76141820e98d3d399c721c2127f8c35d9d38d906a16cff0f7a99f1"
+      "857f82d5adea4f88a050e5b15a6ce9708fd4e0c80cc725bb1722d7b0a33998df"
     ],
     [
       "feature-proposal",
-      "faae2a19ec80cee745048ef167b8795b3f76bc3cd1e4f977b7b927e0a21d8e40"
+      "6e16fbd6df165bbe1d179f94afe49c30b7a638a9effeeaec206dc18c1a5b5356"
     ],
     [
       "dev-verify-fix",
-      "9f0282ffb2d3f9ef8efbb48a36729f00d68f7870c08adfda80729d07d5a176d3"
+      "ea596b81f62181c210634af9c33aefc509ac203d4c555d91a590fcbaef412ad9"
     ],
     [
       "la-live",
-      "dd4e8ef717afd845666052efa81e9b56044b6f39642ac2e8b81c8e7f37e0d172"
+      "1b1fda259442e84367cf8b8c8db5f92a5917337f22fef48bbf182672c02fd712"
     ],
     [
       "rule-optimization",
-      "31e93c3694c13f3688005d5e303c484817e42a0647593c466c3529cf4537bb09"
+      "0d4be4e5d93f6dc52a0fe3728fc87a5b6a4d7bad151b2dff24b5a8cc5073034f"
     ],
     [
       "feature-question",
@@ -390,47 +390,47 @@
     ],
     [
       "bun-sqlite",
-      "5fb6c921e37a32dd90ad28eb2a0ef13a01527cd523ba724d8906ef8ba220b8fc"
+      "7cc3fda8f3a281623ebc0e34c6f9c76a3843dcc04c2d9f856fbce2ec7041e207"
     ],
     [
       "bun-redis",
-      "7eea750a262087224c98f4489a75c7a0a70ac5ccad9f3c84438750e460b950b5"
+      "804170e7c262bd4382e69d8a9ba43a6c82477a15428ef140d9683626bc11d7a7"
     ],
     [
       "bun-postgres",
-      "fb6b21df36b98e294f61a86e5cad21dcc005819984e20e18070d124f9b214d8f"
+      "28f81528d7cb8e3018aded93020c89a592089d0ee6da991ce1cdf62019929472"
     ],
     [
       "dev-shell-api",
-      "d6aed75b7456300534f3302d9c7d63ef8f0f45ccab81b36adc539b21001b6387"
+      "dd988f342a5a102fa06093b9f78859f74b4980ea5a929d7829b16984471dc31d"
     ],
     [
       "investigate-impact",
-      "c8973163bbd590543e763c4f1990d7170b704f5b3a8b6944d52327102a1fcc0b"
+      "8488db3aa55c021af522d34d4c80bf2788c80ab663515a70b655729182d58faf"
     ],
     [
       "finish-cleanup",
-      "662028f5a1d782871c4f193f7beca4809d9463d474a972b532a69dbf06addc31"
+      "91b93a959f0c26f75e9f06d6a8d8276744d873eccd8fd506da23a25e41a95d22"
     ],
     [
       "explain-assessment",
-      "fae7ea753c5fe94c8447105582826b7f3d73df8cbb20a49921cca367d54da1f7"
+      "e82f276ca196cae5b6d01663dc4ab7661e6dc9d59bba22459f5f14f8bd01311d"
     ],
     [
       "development-audit",
-      "2378cb7abd8097b656137e6e9a52ced9d9b9779d3dbd048d72bc6c29d85a5d71"
+      "d09cf1f98e2fa9a7af5c391c9aad5974b923254607c7757af52a911234d39fc0"
     ],
     [
       "dev-scope",
-      "d9234c573b706a3f13db0602f3eb41287c746e957f2c66d56ef46b433fb73603"
+      "0c1b88ec4e109a7942eacfdd5ce191db14bc2bef76512fa58217bb337df168d4"
     ],
     [
       "dev-verify",
-      "64631970d68f8ddb3686e25f797f43e3677c5c70115434385026e61fb86c696c"
+      "24cfe3ff668e087d345482bae5c0a3dd517b90963f12521408c025a9f4a926de"
     ],
     [
       "dev-cli",
-      "095c9a9594951584a46b15a615045fc7532c59e4b831cd1fb714cacf808b8ec3"
+      "fac7bd434b62481ba7d70ba7710e9ddc98c0cc9dfeb4fff95c5e10d73159598a"
     ],
     [
       "la-recovery",
@@ -438,15 +438,57 @@
     ],
     [
       "dev-integration",
-      "bdb4fb700fdf58890819f28bf62f3462add91b23a6cf745f82247a86e7703592"
+      "8afbd9a948a519f8703ad7d5397f8275736ea37929b64e0addc05d8fc63d5172"
     ],
     [
       "dev-io",
-      "9df7377845a3849af97de4fa7c0c48f166acea47c51f896da25ca2fed9a0f9da"
+      "68e09580407f11f9bcdc25b2a747d83b89c462546b5e83d1f64eac3a4e258fcf"
     ],
     [
       "la-consent",
-      "eb62362216366ce00e3d8b8b56c32c0121f2391d0989f04e3ffaa00dd61983ef"
+      "5721e369186b37d35b0392b00cf7a76716ad5cc00f8cda265836a0fd6a578f2c"
+    ],
+    [
+      "execute-followup",
+      "811665b30bd645b005633e8dd633a9c18ef9642d0bd537870704c684d15aef1a"
+    ]
+  ],
+  [
+    [
+      "requested-fix",
+      "b582d364c793c8243c26bb4f70a3792974bfbf4e6b5cfde854e57beab542dd1c"
+    ]
+  ],
+  [
+    [
+      "fix-completion",
+      "6356d3d690d57f015754f58326063652f0fe31ecb8dcf5e65185ef08ee492f57"
+    ]
+  ],
+  [
+    [
+      "work-description",
+      "3b386edd8b63af1269e7bf73f97ee3f47dd4575151feb1690a00a5849d3489db"
+    ],
+    [
+      "package-manifest",
+      "3c3c7a3e35fa1be7746ab0c474d5305a4fc85a71202bc0670a5a10d3e5fad908"
+    ]
+  ],
+  [
+    [
+      "rule-performance",
+      "3e39d26cc77a146a45e135c714993c9932e5994fc1480794a09db598de5d9e6d"
+    ],
+    [
+      "rule-development",
+      "34c37309fc04a4519b25967988acf5af59e1879451bce663befd6bf5aa321322"
+    ]
+  ],
+  [
+    [
+      "rule-tuning",
+      "054dbe03814fccbdd74d1cc0a04ee54317b6a9c014b87e1233d233e2cca25a0c"
     ]
   ]
 ]

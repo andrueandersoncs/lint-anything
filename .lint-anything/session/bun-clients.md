@@ -1,4 +1,4 @@
 ---
-match: The task requires a software solution.
+match: The task calls for a software solution.
 context: {on: prompt}
 ---

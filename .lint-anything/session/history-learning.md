@@ -1,5 +1,5 @@
 ---
 parents: [history-source]
-match: The user directs the agent to learn practices.
+match: The user assigns the agent to derive practices.
 context: {on: prompt}
 ---

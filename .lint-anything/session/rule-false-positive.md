@@ -1,7 +1,7 @@
 ---
 # Source d3040d6 skills/lint-anything/SKILL.md 40-42
 parents: [la-author]
-match: The task is to correct a false positive.
+match: The input identifies a finding as wrong.
 context: {on: prompt, compare: true}
 enforce: {event: stop}
 criteria:

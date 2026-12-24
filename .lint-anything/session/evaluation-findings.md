@@ -1,4 +1,4 @@
 ---
-match: "The user asks to assess trial data."
+match: The user asks about the implications of experimental results.
 context: {on: prompt}
 ---

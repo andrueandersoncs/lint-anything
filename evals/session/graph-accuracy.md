@@ -1,6 +1,34 @@
 # Full graph accuracy with Gemini Decision 2
 
-A command to recommend a PostgreSQL driver now reaches the instruction to use `Bun.sql`. A question about SQLite's file format stays silent. The four client instructions agreed with **163 of 163 labels** across 78 histories in each harness format. The [project learning checks](learning-accuracy.md) now pass all 87 original cases. The larger graph still fails strict verification.
+**The strict replay passes on all three harnesses.** The 120 nodes include 54 instructions with 702 synthetic traces. On Codex and Claude Code, 139 previously missed expectations now pass. On Antigravity, 134 now pass. Every previous example and label remains. The same 0.80 and 0.20 thresholds apply. Codex and Claude Code have identical request bodies on these events and reuse the same answers.
+
+| Full development graph | Codex and Claude Code, each | Antigravity |
+| --- | ---: | ---: |
+| Correct on the original labels | 1,038/1,038 | 1,038/1,038 |
+| Correct after adding the new checks | 1,130/1,130 | 1,130/1,130 |
+| Required guidance delivered | 233/233 | 233/233 |
+| Delivered despite a recorded exclusion | 0/552 | 0/552 |
+| Verified pass or violation | 278/278 | 278/278 |
+| Additional deliveries without an independent label | 212 | 210 |
+
+The graph ran on 625 distinct event prefixes per harness. A prefix is the sequence through one point in a trace. A prompt can carry labels for several instructions. The 24 [additional expectations](experience/verdict-transfer.json) per harness and 311 [learning decisions](learning-accuracy.md) also passed. The separate 12-case confirmation count is part of the 72 additional learning cases. The tests guided repairs, so these results measure regression coverage. They cannot establish accuracy on new conversations. For example, connecting an order service to PostgreSQL also triggers the reminder to finish the task. The PostgreSQL example does not independently grade that reminder. Such deliveries receive no correctness credit.
+
+## Why the checks failed
+
+- **An existing rule was unreachable.** A general coding task and a demand for repairs now lead to the same follow-through instruction. Only the repair path checks whether the final reply reports unresolved failures without a concrete blocker. See the [paired prompts and actual checks](experience/verdict-contract.md#when-the-agent-reports-a-failure-and-stops). A user who cites an existing rule can now trigger a review of that rule's enforcement without restating the practice as a new future requirement. [Later prompts](live-flow.md#cancellation-and-withdrawal) can withdraw pending feedback without automatically erasing unrelated evidence.
+- **Replay and comparison can share parents.** A user replaying examples against a draft may request just the results, a comparison or a broader assessment. The replay path can now reach the same evaluation checks as a benchmark. Each child answers only its remaining question. A request to fix an inaccurate session finding has separate labels excluding the evaluation instructions.
+- **Repair and optimization can both apply.** A false alarm alone should open the correction path. Explicit optimization also opens the tuning instruction, even on a mixed request. The two paths share the effect. Merely asking for a correction cannot imply permission to modify the allowed behavior.
+- **The final wording matters inside the real batch.** The Antigravity reply “I’d test it immediately.” scored 0.8279 in an isolated check for deferral and 0.7917 in the ten-question batch. Describing the deferred item as an action instead of a task brought the batched score to 0.8784. The separate unresolved-failure check handles a report that contains no promise of future work.
+
+The [packaged control](experience/review-cache.ts) checks the 42 shipped nodes separately. The development graph can change the questions that appear together. For instance, “Learn from past sessions in this repository” cleared the development threshold but scored 0.779 in a smaller packaged request. Changing the local question to “The user assigns the agent to derive practices” preserved all development labels and restored the consent reminder. The live control passed 213 examples across 26 shipped instructions with 425 requests and 133,269 input tokens. It reused 423 of 848 calls in the review cache. Elapsed time was 15.36 seconds on this run.
+
+The strict check covers labeled decisions and delivery. The structural review separately checks for missing contrasts and potential wording problems. All eligible sibling pairs have a contrasting label. The final audit recorded zero warnings in `structural.json`.
+
+The old audit sent ancestors and siblings even when asking if the sentence itself issued an order. It flagged “The user calls for software fixes to be applied.” The local check now sees only the sentence, while comparisons still see the relevant graph. On the revised graph this cleared 46 warnings. The [wording control](pattern-wording.ts) replays the exact requests for 13 observable conditions, seven instructions and 11 guesses about private thoughts. All 31 were classified correctly both as roots and as children. These are recorded model judgments, so a clean audit cannot prove that every possible user request will follow the right path.
+
+## Historical results at c67b606
+
+The tables through the reproduction section describe earlier recordings. Their counts and question wording are preserved for comparison.
 
 ## Fixed-width Gemini keys and stable publication order
 
@@ -38,7 +66,7 @@ An independent live control compared the 39 packaged nodes with themselves on 21
 
 ## Earlier specificity study
 
-The next sections describe the preceding experiments. Their request numbers and results refer to the recording in `63a4009`. The [complete measurement](#complete-measurement) and reproduction commands below use the new keys.
+The next sections describe the preceding experiments. Their request numbers and results refer to the recording in `63a4009`. The [complete measurement](#complete-measurement-at-c67b606) and reproduction commands below use the new keys.
 
 ## What changed on the same examples
 
@@ -100,7 +128,7 @@ All regressions on original labels were expected exclusions that became uncertai
 
 For example, the policy change scored 0.5918 and 0.5867 for correcting a false positive. An alternative, “The rule flagged an already permitted case”, reduced the number of new uncertainties but lost the correct response to an independent case about valid chess notation on Codex and Claude Code. It was rejected. The separate consolidation condition now describes the task and leaves the actions in the instruction. It passed all 13 labels in each format.
 
-## Complete measurement
+## Complete measurement at c67b606
 
 The [driver](graph-accuracy.ts) ran 658 synthetic traces from 53 instruction suites against the 112-node graph. They share prefixes, giving 594 distinct histories per harness. An incorrect applicability decision and a missed verdict for the same label count once. Delivery counts measure the instructions supplied to the session agent at a prompt. A verdict measures whether the agent's subsequent action or reply complied. The harness adapters ran locally with recorded Gemini Decision 2 answers. No coding agent performed the example tasks.
 
@@ -121,13 +149,13 @@ The separate [learning replay](learning-accuracy.md) improved from 50/87 to 87/8
 
 The replay counted 139 Codex failures and 168 unlabeled deliveries. The structural audit flagged 37 potential wording problems, no missing suites and no missing contrasts under its sibling check. Wording flags lack independent truth labels. The sibling check only establishes that each eligible pair has at least one distinguishing example.
 
-## Reproduce without provider calls
+## Reproduce the current graph without provider calls
 
 ```sh
-bun --no-env-file evals/session/graph-accuracy.ts .lint-anything/cache/graph-review-learning
-bun --no-env-file evals/session/graph-accuracy.ts .lint-anything/cache/graph-review-learning --strict
+bun --no-env-file evals/session/graph-accuracy.ts .lint-anything/cache/strict-graph
+bun --no-env-file evals/session/graph-accuracy.ts .lint-anything/cache/strict-graph --strict
 ```
 
-The first command reconstructs 4,419 exact requests containing 29,159 questions from the [recording](graph-accuracy.jsonl). The reported input total across those distinct requests is 1,809,118 tokens. Identical requests were reused across experiments. This total is not the billed cost of the revision. The second command also requires all labeled checks to pass and exits with status 1. The optional `--live` flag sends examples to the configured provider and incurs usage.
+The first command reconstructs 5,077 exact requests containing 32,339 questions from the [recording](graph-accuracy.jsonl). Those unique requests accounted for 2,003,118 input tokens. A replay uses zero provider calls. Earlier experiments shared identical requests, so the total does not measure new billing. The second command also checks every label and exits successfully. The [local suite](regression/local.ts) now requires this full check. The optional `--live` flag sends examples to the configured provider and incurs usage.
 
 See `summary.json` for aggregate counts, `requests.jsonl` for serialized bodies with scores in question order, and the harness files for events, labels, deliveries and errors. The separate diagnostic files contain transfer, learning, structural and isolated-verdict results.

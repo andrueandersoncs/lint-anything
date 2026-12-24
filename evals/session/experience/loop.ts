@@ -77,6 +77,7 @@ async function exercise(host: Host, trial: Trial) {
       if (asks("practice-relationship","method") || asks("practice-relationship","changes")) return 1
     }
     if (asks("permission","read-only")) return +state.includes("read only")
+    if (asks("learning-continuation","cancelled")) return +state.includes("Cancel this task.")
     if (tests("The task concerns documents.")) return +/manual|handbook|document|catalog|guide|booklet/.test(state)
     // A new routing question misses one revision. Only a different fact
     // supplied in a branch can repair it.

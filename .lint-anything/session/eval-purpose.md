@@ -1,5 +1,5 @@
 ---
-parents: [evaluation, evaluation-findings]
-match: "The user asks for empirical conclusions."
+parents: ["evaluation", "evaluation-findings", "la-test"]
+match: The request calls for an evidence-based assessment.
 context: {on: prompt}
 ---

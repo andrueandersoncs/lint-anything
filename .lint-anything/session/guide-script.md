@@ -1,6 +1,6 @@
 ---
-match: The request names a package.json script.
-parents: [condition-8a053df29b872f0f, package-action]
+match: The user specifies a package.json script.
+parents: ["condition-8a053df29b872f0f", "package-action", "package-manifest"]
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

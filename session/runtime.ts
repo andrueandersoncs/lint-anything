@@ -188,7 +188,7 @@ async function handle(hook: Hook, actions?: PromptActions, load?: ProjectLoader)
   const unavailableTurn: Discovery = { lesson:{restricted:true}, withheld:"Learning restricted" }
   const offers = (async () => {
     let learning: ReturnType<typeof snapshot>
-    const found: Discovery = !prompt || hook.annotated && !hook.passages?.length ? {} : !rules || !actions ? unavailableTurn :
+    const found: Discovery = !prompt || hook.annotated && !hook.passages?.length && !current.state.uncheckedLearning ? {} : !rules || !actions ? unavailableTurn :
       await withModel(async (ask,key) => {
         // Always run discovery. Only a complete batch with identical evidence
         // can be reused. Current restrictions, sources and offers are rebuilt.

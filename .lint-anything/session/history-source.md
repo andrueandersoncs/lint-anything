@@ -1,4 +1,4 @@
 ---
-match: The user refers to prior agent sessions.
+match: The input refers to past sessions.
 context: {on: prompt}
 ---

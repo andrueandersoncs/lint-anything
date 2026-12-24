@@ -1,4 +1,4 @@
 ---
-match: The user requests an ongoing process.
+match: The user explicitly requests an ongoing process.
 context: {on: prompt}
 ---

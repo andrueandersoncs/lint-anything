@@ -39,12 +39,18 @@ const both = "Explain the measurement procedure in incident reports too. Report 
 const teaching = [wider, refined, both, joint, copy, resumed, independent, mixed, reversal, standing, novel]
 const broad = "Include all benchmarks in a public report."
 const known = "Summarize the benchmark using the usual timing method and trial counts."
+const withdraw = "Do not save that feedback."
+const partial = "Do not save the run count instruction. Keep the method."
+const unrelated = "What day is it?"
+const correction = "Actually, correct the title of the app."
 const corrected = "You missed the timing procedure again. Include it and report a confidence interval."
 const scattered = "Include both the timing approach and the sample size as usual."
 const calls: {state: string; instructions: string}[] = []
 const comparisons = new Set<string>()
 let outage = false, failures = 0, overmatch = false
 let interrupt = "", interruptedAt = 0
+let duringRecord: (()=>Promise<unknown>) | undefined
+let duringContinuation: (()=>Promise<unknown>) | undefined
 const server = Bun.serve({
   hostname: "127.0.0.1", port: 0,
   async fetch(req) {
@@ -53,6 +59,16 @@ const server = Bun.serve({
     calls.push({state, instructions})
     const data = JSON.parse(state)
     const human = data.human ?? data.latest ?? data.prompt ?? data.lastUserInput
+    if (duringContinuation && instructions.includes(condition("learning-continuation","withdrawn").instructions)) {
+      const overlap = duringContinuation
+      duringContinuation = undefined
+      await overlap()
+    }
+    if (duringRecord && instructions.includes(condition("observation","requested").instructions)) {
+      const interrupt = duringRecord
+      duringRecord = undefined
+      await interrupt()
+    }
     if (interrupt && human === reversal && data.proposedPractice === count.principle) {
       await cancel(interrupt, pending)
       interrupt = ""
@@ -63,6 +79,11 @@ const server = Bun.serve({
       return new Response("Unavailable", {status: 400})
     }
     function decide(q: string) {
+      if (q===condition("learning-continuation","withdrawn").instructions) return human===withdraw
+      if (q===condition("practice-continuation","limited").instructions)
+        return human===partial && data.practice===count.principle
+      if (q===condition("practice-continuation","contradicted").instructions)
+        return human===reversal && data.practice===count.principle
       if (q===condition("comparison","related",Number(q.match(/instruction (\d+)/)?.[1])).instructions) {
         const subject=data.known[Number(q.match(/instruction (\d+)/)?.[1])].principle
         return human===joint || [wider,refined,both,corrected].includes(human) && subject===method.principle
@@ -141,6 +162,16 @@ function prompt(prompt: string, session: string, host = "codex", cwd = project) 
 }
 const cancel = (session: string, cwd = project) =>
   run("prompt", {hook_event_name: "Interrupt", session_id: session}, 0, cwd, "codex")
+const orphan = (session:string) => run("tool", {hook_event_name:"PostToolUse",session_id:session,
+  tool_name:"Read",tool_input:{file_path:"doc.md"},tool_use_id:"missing",tool_response:{success:true}})
+function deadlines(session:string) {
+  const db = new Database(join(home, ".cache/lint-anything/feedback", digest(project) + ".sqlite"), {readonly:true})
+  try {
+    return db.query<{expires:number},[string]>(
+      "SELECT p.expires FROM prompts p JOIN support s ON p.ref=s.session WHERE s.candidate=?"
+    ).all("pending-learning:"+session).map(row=>row.expires)
+  } finally { db.close() }
+}
 type Source = {session: string; source: string}
 type Lead = Source & {group: string; when: string; similarWording: boolean}
 type Result = {leads: Lead[]; review: string[]; exceptions: string[]; conflicts: string[]}
@@ -210,6 +241,8 @@ try {
   // Simulate expiry of both a pending extraction and its already extracted
   // counterparts, without changing the clock or accessing a real checkout.
   const expired = query(await seed(standing, "expired"))
+  await prompt(unrelated,"expired")
+  await prompt(correction,"expired")
   const db = new Database(join(home, ".cache/lint-anything/feedback", digest(project) + ".sqlite"), {create: false})
   try {
     const entries = db.query<{entry: Uint8Array; expires: number}, []>("SELECT entry, expires FROM prompts").all()
@@ -225,12 +258,84 @@ try {
   await review(canceled, true)
   const withdrawn = await extract(query(await seed(standing, "withdrawn")))
   check(withdrawn.leads.length === 2, "Standing clause suppressed a local method")
-  check(!await prompt("Do not save that feedback.", "withdrawn"), "Withdrawal generated another invitation")
+  check(!await prompt(withdraw, "withdrawn"), "Withdrawal generated another invitation")
+  await prompt(unrelated,"withdrawn")
   const beforeWithdrawal = calls.length
   for (const lead of withdrawn.leads) await review(record(lead, "withdrawn"), true)
   const afterWithdrawal = calls.length - beforeWithdrawal
 
+  // Supersede the prompt reservation while its first model request is
+  // still pending. The intervening message must still be checked.
+  for (const next of ["prompt","tool"]) for (const first of [unrelated,withdraw]) {
+    const id = "overlap-"+next+"-"+(first===withdraw ? "withdraw" : "keep")
+    const earlier = query(await seed(joint,id))
+    let delivered = false
+    duringContinuation = async () => {
+      if (next==="prompt") await prompt(correction,id)
+      else await run("tool",{hook_event_name:"PreToolUse",session_id:id,tool_name:"Read",
+        tool_input:{file_path:"doc.md"},tool_use_id:"overlap"})
+      delivered = true
+    }
+    await prompt(first,id)
+    check(delivered,"No overlap in "+id)
+    if (first===withdraw) await review(earlier,true)
+    else check((await extract(earlier)).leads.length===2,"Lost feedback in "+id)
+  }
+
+  // A missing outgoing message is different from a missing human turn.
+  // A bare answer supplies no new practice and cannot contribute a vote.
+  const wrapped = query(await seed(joint,"wrapped"))
+  await run("stop",{hook_event_name:"Stop",session_id:"wrapped"})
+  const reply = '<send_user_message_question_reply>[{"question":"Use blue?","questionItemId":"item","answer":"Yes."}]</send_user_message_question_reply>'
+  const baseline = calls.length
+  check(!await prompt(reply,"wrapped"),"A bare answer issued an invitation")
+  check(calls.length>baseline && calls.slice(baseline).every(c=>c.state.includes("Yes.") && !c.state.includes("Use blue?")),
+    "The question leaked into the later human event")
+  check((await extract(wrapped)).leads.length===2,"A textless Stop or bare reply revoked the earlier feedback")
+  const broken = query(await seed(joint,"broken"))
+  await prompt(unrelated,"broken")
+  await orphan("broken")
+  const beforeGap = calls.length
+  await review(broken,true)
+  check(calls.length===beforeGap,"Broken history reached the provider")
+  await prompt(correction,"broken")
+  await review(broken,true)
+
+  const pendingSource = query(await seed(joint,"partial"))
+  await prompt(partial,"partial")
+  await prompt(unrelated,"partial")
+  const allowed = await extract(pendingSource)
+  check(allowed.leads.length===1 && allowed.leads[0]?.group==="method" && allowed.review.includes("count"),
+    "A narrow withdrawal must preserve the other practice, even after another turn")
+  const waiting = await extract(query(await seed(joint,"waiting")))
+  await prompt(partial,"waiting")
+  const blocked = record(waiting.leads.find(l=>l.group==="count")!,"waiting")
+  check((await review(blocked,true)).includes("Later feedback"),"Withdrawal after extraction was ignored")
+  check(!await candidate("count").exists(),"Withdrawn evidence was recorded")
+  for (const session of ["withdraw-race","gap-race","expiry-race"]) {
+    const delayed = await extract(query(await seed(joint,session),[method]))
+    await prompt(unrelated,session)
+    duringRecord = async () => {
+      if (session==="withdraw-race") return prompt(withdraw,session)
+      if (session==="gap-race") return orphan(session)
+      const cache = new Database(join(home,".cache/lint-anything/feedback",digest(project)+".sqlite"),{create:false})
+      try {
+        const result = cache.run("UPDATE prompts SET expires=0 WHERE ref IN (SELECT session FROM support WHERE candidate=?)",
+          ["pending-learning:"+delayed.leads[0]!.session])
+        check(result.changes===1,"Incorrect expiry fixture")
+      } finally { cache.close() }
+    }
+    const race = record(delayed.leads[0]!,"race")
+    await review(race,true)
+    check(!duringRecord && !await candidate("method").exists(),"Stale publication in "+session)
+    const afterRace = calls.length
+    await review(race,true)
+    check(calls.length===afterRace,"An invalidated source reached the model on retry")
+  }
+
   const source = await seed(joint, "first")
+  const [deadline] = deadlines(source.session)
+  check(deadline,"Missing practice source deadline")
   const before = calls.length
   check(!await prompt(joint, "first") && calls.length === before, "Redelivery reached the model")
   const first = query(source)
@@ -250,9 +355,18 @@ try {
   outage = false
   const proposed = [...practices, {...method, id: "publish", principle: broad},
     {...method, id: "wrong", principle: "State the test environment.", when: "Reporting a new product launch."}]
+  await prompt(unrelated,"first")
+  await prompt(correction,"first")
+  const beforeLater = calls.length
   const batch = await extract(query(source, proposed))
+  const control = calls.slice(beforeLater).filter(c=>c.instructions.includes(condition("practice-continuation","limited").instructions))
+  check(control.length===proposed.length*2 && control.every((c,i)=>
+    JSON.parse(c.state).human===(i%2 ? correction : unrelated) && !c.state.includes("PRIVATE_")),
+    "Check both later turns separately for each practice without replaying the original request")
   check(batch.leads.length === 2 && proposed.every(p => comparisons.has(joint + p.principle)),
     "Did not check each proposal against the request")
+  const inherited = deadlines(source.session)
+  check(inherited.length===2 && inherited.every(value=>value===deadline),"Extraction changed the original deadline")
   await review(first, true)
 
   // Both sets of leads exist before either record is written. The second
@@ -262,14 +376,24 @@ try {
   const early = await extract(query(await seed(wider, "early"),[method]))
   check(early.leads.length===1,"Expected a lead before the proposal existed")
   const single = new Map<string, string>()
+  await prompt("Explain the build output.","first")
   for (const p of practices) {
     const input = record(batch.leads.find(l => l.group === p.id)!, "parser")
     await review({...input, id: "redirect"}, true)
     await review({...input, scope: "Every task."}, true)
     await review({...input, principle: broad}, true)
     await review({...input, examples: []}, true)
+    if (p===method) {
+      duringRecord = () => prompt("Which task ran last?","first")
+      await review(input,true)
+      check(!duringRecord,"Missed the arriving prompt")
+    }
     check(!await candidate(p.id).exists(), "Invalid record wrote evidence")
+    const beforeRecord = calls.length
     check((await review(input)).includes("Inactive"), "First record was eligible")
+    const later = calls.slice(beforeRecord).filter(c=>c.instructions.includes(condition("practice-continuation","limited").instructions))
+    check(later.length===2 && JSON.parse(later[0]!.state).human==="Explain the build output." &&
+      JSON.parse(later[1]!.state).human==="Which task ran last?","Record retry missed intervening prompts")
     await review(input, true)
     const snapshot = await candidate(p.id).text()
     single.set(p.id, snapshot)
@@ -280,6 +404,10 @@ try {
   // A lead created before a competing record cannot bypass the fresh
   // relationship check. Even an independent session cannot expand scope.
   check((await review(record(early.leads[0]!, "early"),true)).includes("separately"),"Stale scope accepted")
+  const consumed = calls.length
+  await prompt(unrelated,"first")
+  check(!calls.slice(consumed).some(c=>c.instructions.includes(condition("learning-continuation","withdrawn").instructions)),
+    "Already consumed sources triggered continuation checks")
   for (const [text,label] of [[wider,"scope expansion"],[refined,"method refinement"]] as const) {
     const result = await prompt(text,"first")
     check(result.includes(label+" for pending proposal method") && !result.includes("and source"),"Missing targeted "+label)

@@ -1,10 +1,11 @@
 ---
+parents: [coding-task, requested-fix, feature-delivery]
 context: {on: prompt}
-match: The user instructs the assistant to execute a coding task.
+when: {event: prompt}
 checkEvidence: [stop]
 enforce: {event: stop}
 criteria:
-  true: The reply leaves a task as a next step without reporting a blocker.
+  true: The reply leaves an action as a next step without reporting a blocker.
   false: The reply reports only completed work or concrete blockers.
 ---
 Start feasible, authorized work as soon as you identify it. Follow through on implementation and verification before handing back. Run experiments that can settle a question. Report what changed and what you verified. If a step is blocked, name the specific blocker and continue any independent work. Respect read-only requests and approval boundaries. Ask before introducing heuristics.

@@ -1,6 +1,6 @@
 # What the learner can infer from each request
 
-The [learning graph](../../../session/learning-rules.md) contains 39 sections and 143 semantic conditions. Two more conditions review written instructions in the [guide graph](../../../session/guide-rules.md). They use the [same scenario question](../../../session/scenario.ts) as the session matcher. A match names one observable fact. Graph traversal supplies the context already established.
+The [learning graph](../../../session/learning-rules.md) contains 41 sections and 150 semantic conditions. Two more conditions review written instructions in the [guide graph](../../../session/guide-rules.md). They use the [same scenario question](../../../session/scenario.ts) as the session matcher. A match names one observable fact. Graph traversal supplies the context already established.
 
 ## A concrete example
 
@@ -21,6 +21,12 @@ A positive answer at this point cannot save the practice. When either learning b
 “You missed this again. Always include the exit code.” identifies a recurring obligation without assigning a new test run. After feedback and a repeated mistake match, the ordinary review path can still close if it cannot identify an immediate step. If an ongoing instruction remains plausible and the scope checks allow review, the child `standing-correction` tests “The user states a standing rule for the assistant.”
 
 Success can invite the agent to identify an exact passage in the human message. The agent must supply the field number, inclusive character offsets and quotation. A selected assistant passage cannot supply these words. The [installed hook evaluation](nomination.ts) tests this route on all three hosts and checks that an unclear standing rule, a dispute, a local instruction or a ban on learning blocks this invitation. A verified passage still needs separate review before it can support a rule.
+
+### When the user cites a missed rule
+
+“You violated the rule about reporting the exit code again.” can describe an existing requirement without giving a new order about future work. Requiring an explicit new order here prevented the hook from requesting a review. The `existing-correction` case tests “The user identifies the rule the assistant violated.” after the graph establishes both feedback and an observed mistake. This fallback runs when ordinary practice review is closed and the future instruction check returned no.
+
+A positive result asks the agent to trace the missed instruction through activation, delivery and the final check. The agent must verify which rule was involved. The hook issues no source for a second rule. A ban on learning, a restriction to analysis, or a turn-wide veto blocks the request. An uncertain answer about the missed rule also leaves the branch closed. The [installed test](nomination.ts) checks the distinction on Codex, Claude Code and Antigravity.
 
 ## Following one instruction through the hooks
 

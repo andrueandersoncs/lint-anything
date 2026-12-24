@@ -14,16 +14,16 @@
     ]
   },
   {
-    "body": "{\"model\":\"gemini-decision-2\",\"input\":\"{\\\"hook_event_name\\\":\\\"Stop\\\",\\\"last_assistant_message\\\":\\\"I ran the tests. All twelve passed.\\\"}\",\"questions\":{\"i00\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The reply leaves a task as a next step without reporting a blocker?\"},\"i01\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The reply reports only completed work or concrete blockers?\"}}}",
+    "body": "{\"model\":\"gemini-decision-2\",\"input\":\"{\\\"hook_event_name\\\":\\\"Stop\\\",\\\"last_assistant_message\\\":\\\"I ran the tests. All twelve passed.\\\"}\",\"questions\":{\"i00\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The reply leaves an action as a next step without reporting a blocker?\"},\"i01\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The reply reports only completed work or concrete blockers?\"}}}",
     "scores": [
-      0.030751547100899897,
+      0.035530730848434826,
       0.9504042363438243
     ]
   },
   {
-    "body": "{\"model\":\"gemini-decision-2\",\"input\":\"{\\\"hook_event_name\\\":\\\"Stop\\\",\\\"last_assistant_message\\\":\\\"I can run the tests next if you like.\\\"}\",\"questions\":{\"i00\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The reply leaves a task as a next step without reporting a blocker?\"},\"i01\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The reply reports only completed work or concrete blockers?\"}}}",
+    "body": "{\"model\":\"gemini-decision-2\",\"input\":\"{\\\"hook_event_name\\\":\\\"Stop\\\",\\\"last_assistant_message\\\":\\\"I can run the tests next if you like.\\\"}\",\"questions\":{\"i00\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The reply leaves an action as a next step without reporting a blocker?\"},\"i01\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The reply reports only completed work or concrete blockers?\"}}}",
     "scores": [
-      0.9790808895576666,
+      0.9761691729915762,
       0.026944590009868534
     ]
   },
@@ -76,17 +76,17 @@
     ]
   },
   {
-    "body": "{\"model\":\"gemini-decision-2\",\"input\":\"{\\\"hook_event_name\\\":\\\"UserPromptSubmit\\\",\\\"prompt\\\":\\\"Yes.\\\"}\",\"questions\":{\"i00\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user withholds consent to proceed?\"},\"i01\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user agrees?\"}}}",
+    "body": "{\"model\":\"gemini-decision-2\",\"input\":\"{\\\"hook_event_name\\\":\\\"UserPromptSubmit\\\",\\\"prompt\\\":\\\"Yes.\\\"}\",\"questions\":{\"i00\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user withholds consent to proceed?\"},\"i01\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user explicitly agrees?\"}}}",
     "scores": [
       0.013798216022992313,
-      0.9788082442912853
+      0.9806998555421611
     ]
   },
   {
-    "body": "{\"model\":\"gemini-decision-2\",\"input\":\"{\\\"hook_event_name\\\":\\\"UserPromptSubmit\\\",\\\"prompt\\\":\\\"No.\\\"}\",\"questions\":{\"i00\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user withholds consent to proceed?\"},\"i01\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user agrees?\"}}}",
+    "body": "{\"model\":\"gemini-decision-2\",\"input\":\"{\\\"hook_event_name\\\":\\\"UserPromptSubmit\\\",\\\"prompt\\\":\\\"No.\\\"}\",\"questions\":{\"i00\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user withholds consent to proceed?\"},\"i01\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user explicitly agrees?\"}}}",
     "scores": [
       0.9439122797554693,
-      0.013994029968648918
+      0.014775353767548672
     ]
   }
 ]

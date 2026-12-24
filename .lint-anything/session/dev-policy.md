@@ -1,5 +1,5 @@
 ---
 parents: [dev-scope]
-match: The user asks to define a lint rule.
+match: The input specifies a lint rule.
 context: {on: prompt}
 ---

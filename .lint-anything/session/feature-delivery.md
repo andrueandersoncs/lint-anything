@@ -1,6 +1,6 @@
 ---
 parents: [feature-question, feature-explicit]
-match: The user agrees.
+match: "The user explicitly agrees."
 context: {on: prompt}
 checkEvidence: [stop]
 enforce: {event: stop}

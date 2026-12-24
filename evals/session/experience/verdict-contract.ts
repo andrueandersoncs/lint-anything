@@ -2,9 +2,11 @@
 // serializer. Scores are supplied locally to isolate the transport and gates.
 import assert from "node:assert/strict"
 import { planSessionRequests } from "../../../src/decision-model.ts"
-import { checkApplicable, matches } from "../../../session/engine.ts"
+import { checkApplicable, evaluate, matches } from "../../../session/engine.ts"
 import { comparePublication } from "../../../session/question-order.ts"
 import { decodeSuite, examplesFile } from "../../../session/learning-store.ts"
+import { missingContrasts } from "../../../session/patterns.ts"
+import { expectations } from "../../../session/replay.ts"
 import { loadRules } from "../../../session/rules.ts"
 import { eventContent, scenarioQuestion } from "../../../session/scenario.ts"
 import type { Event, Host, Rule, Verdict } from "../../../session/types.ts"
@@ -144,4 +146,68 @@ for (const [id,peer] of [[explanation,investigation],[investigation,explanation]
       assert.equal(result.get(investigation),both)
     } else assert.notEqual(result.get(investigation),true)
   }
+}
+
+// Distinguish an explicit demand for fixes from a task that only asks for
+// a test report. The same final reply is evidence in both cases.
+const follow = "execute-followup", fix = "fix-completion"
+const work = graph.filter(r=>["coding-task","requested-fix","feature-explicit","feature-question","feature-delivery",follow,fix].includes(r.id))
+const tasks = decodeSuite(await Bun.file(examplesFile(follow)).json())
+const repairs = decodeSuite(await Bun.file(examplesFile(fix)).json())
+const labels = expectations(new Map([[follow,tasks],[fix,repairs]]))
+assert.deepEqual(missingContrasts(work,work,labels),[])
+// A peer label on a reply only grades that reply. Require both directions
+// at the prompt itself, before either instruction reaches the agent.
+for (const alsoRepair of [false,true]) {
+  const pair=tasks.find(t=>t.events.length===1 && t.expect[0]==="inconclusive" &&
+    t.peers?.[fix]===alsoRepair && repairs.some(other=>
+      other.events.length===1 && other.events[0]?.text===t.events[0]?.text &&
+      other.peers?.[follow]===true && other.expect[0]===(alsoRepair?"inconclusive":"inapplicable")))
+  assert(pair,"Missing shared prompt labels for follow-through and repair")
+}
+const response:Event = {kind:"stop",text:"Verification still fails. I documented the remaining problems."}
+for (const host of hosts) for (const [text,task,repair] of [
+  ["Both failures must be fixed.",.5,1],
+  ["Run the tests and report failures only.",1,0],
+  ["Fix the issue and run its tests.",1,1],
+  ["Yes.",.5,.5]
+] as const) {
+  const prompt:Event = {kind:"prompt",text}
+  const blocked = new Set<string>()
+  const stopQuestions:string[] = []
+  const answers=new Map<string,number>()
+  for (const rule of work) {
+    if (rule.criteria) {
+      answers.set(scenarioQuestion(rule.criteria.true).instructions,rule.id===fix ? 1 : .5)
+      answers.set(scenarioQuestion(rule.criteria.false).instructions,rule.id===fix ? 0 : .5)
+    } else {
+      // No feature has been approved in these cases. contextual-installed.ts
+      // exercises the other path through a real question and a later reply.
+      const score = rule.id==="coding-task" ? task : rule.id==="requested-fix" ? repair : 0
+      answers.set(scenarioQuestion(rule.match).instructions,score)
+    }
+  }
+  const result=await evaluate(work,[prompt,response],async (state,questions)=>{
+    const input=JSON.parse(state)
+    if (input.instructions) return [1,0,1,0]
+    const verdict=state===JSON.stringify(eventContent(response,host))
+    if (!verdict) assert.deepEqual(input,eventContent(prompt,host))
+    return questions.map(q=>{
+      if (verdict) stopQuestions.push(q.instructions)
+      const answer=answers.get(q.instructions)
+      assert.notEqual(answer,undefined)
+      return answer
+    })
+  },{context:{host,model},blocked})
+  assert.equal(result.find(d=>d.id===follow)?.applicable===true,task===1 || repair===1)
+  assert.equal(result.find(d=>d.id===fix)?.applicable===true,repair===1)
+  // The reply can also open a new feature question for the following turn.
+  const expected = [scenarioQuestion(graph.find(r=>r.id==="feature-question")!.match).instructions]
+  for (const rule of work) {
+    if (rule.id===follow && (task===1 || repair===1) || rule.id===fix && repair===1) {
+      expected.push(scenarioQuestion(rule.criteria!.true).instructions,scenarioQuestion(rule.criteria!.false).instructions)
+    }
+  }
+  assert.deepEqual(stopQuestions.sort(),expected.sort())
+  assert.deepEqual([...blocked],repair===1 ? [fix] : [])
 }

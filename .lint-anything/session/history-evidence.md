@@ -1,6 +1,6 @@
 ---
 parents: [history-learning]
-match: The prompt explicitly mentions prior approval for analyzing the selected conversations.
+match: The input explicitly mentions prior approval.
 context: {on: prompt}
 enforce: {event: stop}
 criteria:

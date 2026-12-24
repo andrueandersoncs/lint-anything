@@ -1,4 +1,4 @@
 ---
 context: {on: prompt}
-match: "The user refers to actual failures of checks or tests."
+match: The user explicitly mentions a failure.
 ---

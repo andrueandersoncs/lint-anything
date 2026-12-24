@@ -1,7 +1,7 @@
 ---
 # Source d3040d6 skills/lint-anything/SKILL.md 8,67,71
 parents: ["la-inspect"]
-match: "The user asks to run a project lint scan."
+match: The user instructs running lint-anything on project files.
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

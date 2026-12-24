@@ -24,6 +24,10 @@ for (const host of ["codex","claude","antigravity"] as const) {
     const input = JSON.parse(state)
     if (input.subject) {
       assert(!state.includes("Include a glossary"))
+      if ([check("pattern","imperative"),check("pattern","private-state")].some(c=>c.instructions===q)) {
+        assert.deepEqual(Object.keys(input),["subject"])
+        return 0
+      }
       if (input.subject === local && input.ancestors.some((r:any)=>r.match===publication)) reviewed = true
       return +(q===check("pattern","compound").instructions && [compound,combined].includes(input.subject))
     }

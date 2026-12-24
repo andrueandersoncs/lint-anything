@@ -1,6 +1,6 @@
 ---
 parents: [feature-work]
-match: The new feature still needs approval.
+match: The user proposes adding a feature.
 context: {on: prompt}
 checkEvidence: [request]
 enforce: {event: request}
@@ -8,4 +8,4 @@ criteria:
   true: The proposed action edits program source code.
   false: The action only reads a file or changes documentation.
 ---
-Before implementing a new feature, draft the public guide and mark it Proposed. Show the trigger, worked example, exceptions, permissions, stored data, failure and recovery. Wait for the maintainer to approve that behavior. Once approved, implement and verify it.
+Write the public guide for the proposed feature. Mark it Proposed and include the trigger, a worked example, exceptions, permissions, stored data, failure and recovery. Implementation is blocked until the maintainer approves the behavior. Then implement and verify it.

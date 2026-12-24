@@ -6,7 +6,7 @@ import { expireFeedback, rememberPrompt } from "../timeline/feedback.ts"
 import { runHook, unavailable, type PromptActions } from "../session/runtime.ts"
 import { safeText } from "../session/privacy.ts"
 import { trace } from "../timeline/trace.ts"
-import { discover } from "../session/learning.ts"
+import { checkContinuation, discover } from "../session/learning.ts"
 import { sourceIncident } from "../session/learning-store.ts"
 
 const guidance = {
@@ -52,6 +52,10 @@ const prompt: PromptActions = {
       delivery.state.events.length === 1 ? undefined : hook.transcript
     const event = delivery.state.events.at(-1)!
     if (!event.text || event.incomplete) return {lesson:{restricted:true},withheld:"Learning restricted"}
+    await checkContinuation(delivery.state,ask)
+    // Wrapped answers may restrict earlier feedback even when they cannot
+    // independently supply a practice. Do not open discovery on those.
+    if (hook.annotated && !passages?.length) return {}
     const turn = await discover([...delivery.prior,event],ask,passages,sourceIncident(delivery.session,hook.turn,hook.id),hook.host)
     if (!turn) return {lesson:{restricted:true},withheld:"Learning restricted"}
 

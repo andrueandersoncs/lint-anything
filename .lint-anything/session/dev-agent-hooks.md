@@ -1,5 +1,5 @@
 ---
 parents: [dev-implement]
-match: The target is an agent lifecycle hook.
+match: The change concerns an agent event hook.
 context: {on: prompt}
 ---

@@ -58,7 +58,7 @@ export async function inspectOperations(state: State, ask: Ask, cache?: Options[
 }
 
 // Only a committed disclosure on a host's actual context channel can
-// issue a source. Its private evidence expires with the originating turn.
+// issue a source. Later restrictions apply before recording this recovery.
 export function observationSource({ session, state }: Pick<Delivery,"session"|"state">,
   rules: Rule[], observations: Observation[]) {
   if (!state.learningPath || process.env.LINT_ANYTHING_EXPERIENCE === "off" ||

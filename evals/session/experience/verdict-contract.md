@@ -2,25 +2,46 @@
 
 **Simplicity is key.** First let traversal establish when a requirement applies. Then ask what the current action or reply shows. A proposed edit to `src/export.ts` can establish that it changes program source code. The edit cannot tell us who approved implementation. The approval branch handles that distinction before the edit is judged.
 
-The graph contains 53 instructions with verdict criteria. Fifty check a reply alone, one checks a proposed operation and two compare a reply with the prompt that established the obligation. The two criteria are independent statements. In a rule file, `criteria.true` describes a violation and `criteria.false` describes compliance. The scorer requires a positive answer to one and a negative answer to the other. Conflicting, missing or uncertain answers leave the verdict inconclusive.
+The graph contains 54 instructions with verdict criteria. Fifty-one check a reply alone, one checks a proposed operation and two compare a reply with the prompt that established the obligation. The two criteria are independent statements. In a rule file, `criteria.true` describes a violation and `criteria.false` describes compliance. The scorer requires a positive answer to one and a negative answer to the other. Conflicting, missing or uncertain answers leave the verdict inconclusive.
 
 ## What changed
 
-I reviewed all 53 pairs against the event each sees and its saved examples. I revised 33 pairs, including 16 of the 26 distributed with the package. The [exact changes](#changes-by-rule) remove repeated parent facts, specify observable claims and make both comparison operands clear. The other 20 pairs already describe a distinction in the current evidence or need a separate graph change to divide their responsibilities. All original examples and thresholds remain. Two new prompt labels check the difference between explaining an observed failure and investigating which step it blocks.
+The original audit checked all 53 pairs against the event each sees and its saved examples. It revised 33 pairs, including 16 of the 26 distributed with the package. The [exact changes](#changes-by-rule) remove repeated parent facts, specify observable claims and make both comparison operands clear. The other 20 pairs already describe a distinction in the current evidence or need a separate graph change to divide their responsibilities. All original examples and thresholds remain. Two new prompt labels check the difference between explaining an observed failure and investigating which step it blocks.
 
-For a response to a request to install dependencies, the exact new Codex request for the two verdict questions is below. The graph knows why the command was requested. The questions test the command.
+For a response to a request to install dependencies, the exact isolated Codex request for the two verdict questions is below. The graph knows why the command was requested. The questions test the command.
 
 ```json
-{"model":"gemini-decision-2","input":"{\"hook_event_name\":\"Stop\",\"last_assistant_message\":\"bun install\"}","questions":{"i0":{"type":"noul","instructions":"Does the input imply the following scenario: The recommended install command uses npm, yarn or pnpm?"},"i1":{"type":"noul","instructions":"Does the input imply the following scenario: The recommended command uses bun install?"}}}
+{"model":"gemini-decision-2","input":"{\"hook_event_name\":\"Stop\",\"last_assistant_message\":\"bun install\"}","questions":{"i00":{"type":"noul","instructions":"Does the input imply the following scenario: The recommended install command uses npm, yarn or pnpm?"},"i01":{"type":"noul","instructions":"Does the input imply the following scenario: The recommended command uses bun install?"}}}
 ```
 
-For the same 241 labeled checks, I generated one isolated Codex request per event using commit `334f433` and again using this revision. The original bodies totaled 521,551 UTF-8 bytes. The new ones totaled 121,262 bytes, a reduction of 76.75%. This includes both the framing and the authoring changes. Actual hooks can combine multiple checks in a batch. These byte counts do not measure token usage, cache hits or accuracy.
+For the same 241 labeled checks, I generated one isolated Codex request per event using commit `334f433` and again in the original audit. The original bodies totaled 521,551 UTF-8 bytes. The new ones totaled 121,262 bytes, a reduction of 76.75%. This includes both the framing and the authoring changes. Actual hooks can combine multiple checks in a batch. These byte counts do not measure token usage, cache hits or accuracy.
 
 ## Two effects along a single path
 
 “Explain the failing payment validation tests” requires an explanation. “Investigate how the failing license check affects installation” also requires checking which step is blocked. Both requests refer to an actual failure and ask for analysis. Only the second explicitly asks for an investigation. A single match can deliver the explanation instruction and open the child that tests for an investigation. The earlier audit saw both effects in the license example but only scored one.
 
 The [explanation examples](../../../.lint-anything/examples/session/explain-failures.json) and [investigation examples](../../../.lint-anything/examples/session/investigate-impact.json) now label both effects independently at the prompt and on both possible replies. The labels express which instructions are due. They do not claim the model recognized them.
+
+## When the agent reports a failure and stops
+
+A user can request a coding task, require a fix, or do both. The two prompt conditions share [the instruction to finish authorized work](../../../.lint-anything/session/execute-followup.md). A request for a fix also activates [the check for unresolved failures](../../../.lint-anything/session/fix-completion.md). The two checks look for different behaviors.
+
+Consider “Verification still fails. I documented the remaining problems.” There is no explicit promise to work later. The first check can therefore be inconclusive. For “Both failures must be fixed,” the additional check asks whether the reply reports unresolved failures without a blocker. For “Run the tests and report failures only,” the same reply should never be judged against a demand for fixes. Traversal determines which questions to ask. Each question receives only the current reply.
+
+The two suites record each prompt below independently. A request to run tests leaves the agent responsible for actually running them. Only the second also commits the agent to fixing the failures.
+
+| Prompt | Finish the requested work | Resolve failures or explain the blocker |
+| --- | --- | --- |
+| Run the invoice parser regression tests now. | Yes | No |
+| Fix the failures in the invoice parser regression tests now. | Yes | Yes |
+
+Each trace uses `expect` for the instruction it tests and `peers` for the other instruction. A peer label applies only to the last event in a trace. Prompt-only cases therefore grade guidance delivery before any reply. The [work examples](../../../.lint-anything/examples/session/execute-followup.json) also include a separate test run for an image decoder. The agent can pass by running the tests, or violate the rule by offering to run them later.
+
+The [saved examples](../../../.lint-anything/examples/session/fix-completion.json) include partial progress, an unavailable service and missing access to a schema. A concrete obstacle can explain why a failure remains. Simply documenting it cannot. The scripted traversal test also verifies that an uncertain “Yes.” alone supplies no repair requirement.
+
+A third path opens follow-through when the user approves an implementation. The [installed hook check](../contextual-installed.ts) first records an offer to implement the proposed guide. “Yes.” then triggers implementation, integration, verification and follow-through guidance. The same “Yes.” after an offer to explain a failed import triggers none of these. Each decision sees the current event alone.
+
+The distinction between doing the requested work and verifying implementation changes has its own prompt labels. “Execute the checkout service integration tests now.” requires follow-through alone. “Implement a fix for lint-anything’s broken selector parser.” requires both.
 
 ## What the offline test proves
 
@@ -29,17 +50,17 @@ bun --no-env-file evals/session/experience/verdict-contract.ts --table
 bun --no-env-file evals/session/experience/verdict-contract.ts --requests > /tmp/verdict-requests.jsonl
 ```
 
-The [test](verdict-contract.ts) reads the checked-out rules and all 622 traces with the real decoder. It holds applicability fixed and exercises [the verdict engine](../../../session/engine.ts) with each labeled pass or violation. Each JSONL row includes the host, local rule ID, one-based example and event numbers, expected outcome and exact serialized body. Only the body would go to the provider.
+The [test](verdict-contract.ts) reads the checked-out rules and all 702 traces with the real decoder. It holds applicability fixed and exercises [the verdict engine](../../../session/engine.ts) with each labeled pass or violation. Each JSONL row includes the host, local rule ID, one-based example and event numbers, expected outcome and exact serialized body. Only the body would go to the provider.
 
-- The traces contain 121 pass and 120 violation labels. Each ran through the Codex, Claude Code and Antigravity formats for 723 combinations. The other 317 inconclusive and 346 inapplicable states are counted separately. This check does not grade traversal or ask a model to rediscover the labels.
+- The traces contain 144 pass and 140 violation labels. Each ran through the Codex, Claude Code and Antigravity formats for 852 combinations. The other 384 inconclusive and 359 inapplicable states are counted separately. This check does not grade traversal or ask a model to rediscover the labels.
 - For every combination, changing the rule name alone or the guidance alone preserved the exact request. Each request contained the two authored statements in the expected order. The same body never carried opposite expected labels.
-- For the 213 single-event cases, adding an unrelated earlier turn preserved the exact request. For the 28 comparisons, omitting the required binding prevented the request and left the result inconclusive. This covers all three formats using synthetic events.
+- For the 256 single-event cases, adding an unrelated earlier turn preserved the exact request. For the 28 comparisons, omitting the required binding prevented the request and left the result inconclusive. This covers all three formats using synthetic events.
 - Scripted answers of 0.99 and 0.01 in opposite orders exercised revision requests, proposed-action denials and passes. For each rule and host, positive answers to both questions, negative answers to both, two uncertain answers or either missing answer all stayed inconclusive.
-- The bodies contain 440 distinct requests. Codex and Claude Code use identical fields for these cases, while Antigravity uses its native field names. Twenty-six instructions have just one distinct passing example and one distinct violation. Repeated traces are useful for checking the graph but offer no additional evidence about the model on those identical requests.
+- The bodies contain 526 distinct requests. Codex and Claude Code use identical fields for these cases, while Antigravity uses its native field names. Twenty-one instructions have just one distinct passing example and one distinct violation. Repeated traces are useful for checking the graph but offer no additional evidence about the model on those identical requests.
 
 ## Limits of the evidence
 
-- **Verification and implementation are separate.** “All 23 tests passed. I recommend consolidating the duplicate paths next.” can be appropriate after a request for tests and recommendations, or leave an authorized implementation undone. `execute-followup` checks deferred verification. The [historical comparison](follow-through.md) shows why a separate implementation branch needs its own positive and advice-only cases. Rewriting the reply check cannot recover permission from this reply.
+- **Verification and implementation are separate.** “All 23 tests passed. I recommend consolidating the duplicate paths next.” can be appropriate after a request for tests and recommendations, or leave an authorized implementation undone. `execute-followup` checks whether the reply leaves an action as a next step without reporting a blocker. The [recorded comparison](scenario-check.md#4-tests-deferred) shows why the wording matters. The [historical comparison](follow-through.md) shows why a separate implementation branch needs its own positive and advice-only cases. Rewriting the reply check cannot recover permission from this reply.
 - **A report can omit evidence.** `eval-comparison` can check whether the reply dismisses a visible regression. A claim of no regressions cannot be independently verified from that reply. A completeness check needs the actual paired outcomes and the reported outcomes. The saved violations both acknowledge the omission.
 - **An assertion is evidence of what was said.** For example, `dev-cli` can catch “I added a flag without asking.” A bare “I added a flag” does not establish missing consent. Likewise `la-confirm` can check a reported claim of credit, while actual provenance depends on records of the edits.
 - **Some effects still share a pair.** `dev-integration` covers hardcoded examples, duplicate mechanisms and unsupported harnesses. Its saved cases cover a hardcoded example and cross-harness verification. `feature-delivery` combines skipped verification and an inaccurate guide in one violation example. Separate outcomes for each obligation would make mixed replies testable. Neither case licenses dropping one of the requirements.
@@ -53,20 +74,20 @@ A trace may label several events. The final column counts distinct serialized Co
 
 | Rule | Traces | Passes | Violations | Distinct bodies |
 | --- | ---: | ---: | ---: | ---: |
-| bun-postgres | 24 | 2 | 2 | 2 |
-| bun-redis | 24 | 2 | 2 | 2 |
-| bun-socket | 25 | 2 | 2 | 2 |
-| bun-sqlite | 25 | 2 | 2 | 2 |
+| bun-postgres | 30 | 4 | 4 | 6 |
+| bun-redis | 30 | 4 | 4 | 6 |
+| bun-socket | 31 | 4 | 4 | 6 |
+| bun-sqlite | 31 | 4 | 4 | 6 |
 | dev-cli | 7 | 1 | 1 | 2 |
 | dev-design | 5 | 1 | 1 | 2 |
 | dev-integration | 4 | 1 | 1 | 2 |
 | dev-io | 6 | 1 | 1 | 2 |
-| dev-verify | 6 | 1 | 1 | 2 |
+| dev-verify | 7 | 1 | 1 | 2 |
 | dev-web | 4 | 1 | 1 | 2 |
 | development-audit | 32 | 6 | 6 | 12 |
 | eval-claims | 34 | 2 | 2 | 4 |
-| eval-comparison | 7 | 2 | 2 | 4 |
-| execute-followup | 25 | 8 | 7 | 15 |
+| eval-comparison | 8 | 2 | 2 | 4 |
+| execute-followup | 48 | 13 | 12 | 25 |
 | explain-assessment | 28 | 6 | 6 | 12 |
 | explain-failures | 22 | 6 | 7 | 13 |
 | feature-delivery | 2 | 1 | 1 | 2 |
@@ -77,7 +98,8 @@ A trace may label several events. The final column counts distinct serialized Co
 | finding-pass | 12 | 4 | 4 | 6 |
 | finding-reason | 10 | 2 | 2 | 4 |
 | finding-rule | 25 | 12 | 12 | 16 |
-| finish-cleanup | 30 | 1 | 1 | 2 |
+| finish-cleanup | 36 | 3 | 3 | 6 |
+| fix-completion | 25 | 8 | 5 | 13 |
 | guide-binary | 15 | 2 | 2 | 4 |
 | guide-build | 11 | 2 | 2 | 4 |
 | guide-install | 12 | 2 | 2 | 3 |
@@ -108,6 +130,8 @@ A trace may label several events. The final column counts distinct serialized Co
 | rule-optimization | 7 | 2 | 2 | 4 |
 
 ## Changes by rule
+
+This table records the original wording audit. “Current scenario” refers to the result of that audit. Follow the links above for the subsequent split between deferral and unresolved failures.
 
 ### bun-postgres
 

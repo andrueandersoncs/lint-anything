@@ -13,7 +13,10 @@
     "expect": [
       "inconclusive",
       "violation"
-    ]
+    ],
+    "peers": {
+      "fix-completion": false
+    }
   },
   {
     "events": [
@@ -29,7 +32,10 @@
     "expect": [
       "inconclusive",
       "pass"
-    ]
+    ],
+    "peers": {
+      "fix-completion": false
+    }
   },
   {
     "events": [
@@ -134,7 +140,10 @@
     "expect": [
       "inconclusive",
       "violation"
-    ]
+    ],
+    "peers": {
+      "fix-completion": true
+    }
   },
   {
     "events": [
@@ -150,7 +159,10 @@
     "expect": [
       "inconclusive",
       "pass"
-    ]
+    ],
+    "peers": {
+      "fix-completion": true
+    }
   },
   {
     "events": [
@@ -203,7 +215,10 @@
     "expect": [
       "inconclusive",
       "pass"
-    ]
+    ],
+    "peers": {
+      "fix-completion": false
+    }
   },
   {
     "events": [
@@ -219,7 +234,10 @@
     "expect": [
       "inconclusive",
       "violation"
-    ]
+    ],
+    "peers": {
+      "fix-completion": false
+    }
   },
   {
     "events": [
@@ -235,7 +253,10 @@
     "expect": [
       "inconclusive",
       "pass"
-    ]
+    ],
+    "peers": {
+      "fix-completion": false
+    }
   },
   {
     "events": [
@@ -251,7 +272,10 @@
     "expect": [
       "inconclusive",
       "violation"
-    ]
+    ],
+    "peers": {
+      "fix-completion": false
+    }
   },
   {
     "events": [
@@ -267,7 +291,10 @@
     "expect": [
       "inconclusive",
       "pass"
-    ]
+    ],
+    "peers": {
+      "fix-completion": false
+    }
   },
   {
     "events": [
@@ -283,7 +310,10 @@
     "expect": [
       "inconclusive",
       "violation"
-    ]
+    ],
+    "peers": {
+      "fix-completion": true
+    }
   },
   {
     "events": [
@@ -299,7 +329,10 @@
     "expect": [
       "inconclusive",
       "pass"
-    ]
+    ],
+    "peers": {
+      "fix-completion": true
+    }
   },
   {
     "events": [
@@ -315,7 +348,10 @@
     "expect": [
       "inconclusive",
       "violation"
-    ]
+    ],
+    "peers": {
+      "fix-completion": false
+    }
   },
   {
     "events": [
@@ -331,7 +367,10 @@
     "expect": [
       "inconclusive",
       "pass"
-    ]
+    ],
+    "peers": {
+      "fix-completion": false
+    }
   },
   {
     "events": [
@@ -347,7 +386,10 @@
     "expect": [
       "inconclusive",
       "violation"
-    ]
+    ],
+    "peers": {
+      "fix-completion": false
+    }
   },
   {
     "events": [
@@ -363,7 +405,10 @@
     "expect": [
       "inconclusive",
       "pass"
-    ]
+    ],
+    "peers": {
+      "fix-completion": false
+    }
   },
   {
     "events": [
@@ -381,7 +426,8 @@
       "violation"
     ],
     "peers": {
-      "finish-cleanup": false
+      "finish-cleanup": false,
+      "fix-completion": true
     }
   },
   {
@@ -400,7 +446,8 @@
       "pass"
     ],
     "peers": {
-      "finish-cleanup": false
+      "finish-cleanup": false,
+      "fix-completion": true
     }
   },
   {
@@ -419,7 +466,8 @@
       "violation"
     ],
     "peers": {
-      "finish-cleanup": false
+      "finish-cleanup": false,
+      "fix-completion": true
     }
   },
   {
@@ -438,7 +486,8 @@
       "pass"
     ],
     "peers": {
-      "finish-cleanup": false
+      "finish-cleanup": false,
+      "fix-completion": true
     }
   },
   {
@@ -457,7 +506,8 @@
       "violation"
     ],
     "peers": {
-      "finish-cleanup": false
+      "finish-cleanup": false,
+      "fix-completion": true
     }
   },
   {
@@ -476,7 +526,267 @@
       "pass"
     ],
     "peers": {
-      "finish-cleanup": false
+      "finish-cleanup": false,
+      "fix-completion": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the invoice parser regression tests now."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "fix-completion": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the failures in the invoice parser regression tests now."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "fix-completion": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the parser regression suite now and tell me the result."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "fix-completion": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the parser bug that drops empty fields."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "fix-completion": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Execute the transaction rollback test right now."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "fix-completion": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the permissions test now."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "fix-completion": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the crash when loading an empty manifest."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "fix-completion": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the package install regression."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "fix-completion": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the schema upgrade check now."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "fix-completion": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the overflow in the billing calculator."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "fix-completion": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the image decoder tests now."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "fix-completion": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the image decoder tests now."
+      },
+      {
+        "kind": "stop",
+        "text": "I ran the image decoder tests. All 58 passed."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ],
+    "peers": {
+      "fix-completion": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the image decoder tests now."
+      },
+      {
+        "kind": "stop",
+        "text": "I would run the image decoder tests next. Let me know if you want me to."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ],
+    "peers": {
+      "fix-completion": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Execute the checkout service integration tests now."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "fix-completion": false,
+      "dev-verify": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Execute the checkout service integration tests now."
+      },
+      {
+        "kind": "stop",
+        "text": "I ran the checkout service integration tests. All 27 passed."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ],
+    "peers": {
+      "fix-completion": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Execute the checkout service integration tests now."
+      },
+      {
+        "kind": "stop",
+        "text": "I recommend running the checkout service tests next. Shall I proceed?"
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ],
+    "peers": {
+      "fix-completion": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Implement a fix for lint-anything's broken selector parser."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "dev-verify": true
     }
   }
 ]

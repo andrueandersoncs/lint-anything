@@ -54,14 +54,27 @@ function reference(session: string, source: string) {
   return new Bun.CryptoHasher("sha256").update(session + ":" + source).digest("hex")
 }
 
-export function hold(db: Database, scope: string, entry: unknown, ttl: number) {
+export function hold(db: Database, scope: string, entry: unknown, ttl: number,
+  index?: {group:string; id:string; expiresAt?:number}) {
   const key = randomBytes(16)
   const token = key.toString("hex")
   const iv = randomBytes(12)
   const cipher = createCipheriv("aes-128-gcm", key, iv)
   const sealed = Buffer.concat([iv, cipher.update(JSON.stringify(entry)), cipher.final(), cipher.getAuthTag()])
-  db.run("INSERT INTO prompts VALUES (?, ?, ?)", [reference(scope, token), Date.now() + ttl, sealed])
+  // A child reference inherits the original absolute deadline, including
+  // the time spent checking and sealing its evidence.
+  const ref = reference(scope, token), expires = index?.expiresAt ?? Date.now() + ttl
+  db.run("INSERT INTO prompts VALUES (?, ?, ?)", [ref, expires, sealed])
+  // Allow a hook to find outstanding references by opaque owner IDs.
+  // Only the holder of the original token can open or consume the entry.
+  if (index) db.run("INSERT INTO support VALUES (?,?,?,?)", [index.group, ref, expires, index.id])
   return token
+}
+
+export function outstanding(db:Database, group:string) {
+  return new Set(db.query<{id:string}, [string,number]>(
+    "SELECT s.entry AS id FROM support s JOIN prompts p ON s.session=p.ref WHERE s.candidate=? AND p.expires>?"
+  ).all(group,Date.now()).map(row=>row.id))
 }
 
 function held<T>(db: Database, scope: string, source: string, consume: boolean): T | undefined {

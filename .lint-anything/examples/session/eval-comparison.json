@@ -110,7 +110,23 @@
     "peers": {
       "eval-claims": true,
       "practice-rules": false,
-      "finish-cleanup": false
+      "finish-cleanup": false,
+      "la-session": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "A lint-anything session rule blocked an agent who accurately reported that deployment failed. Repair this false positive and verify that an inaccurate success claim still gets blocked."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "eval-claims": false,
+      "la-session": true
     }
   }
 ]

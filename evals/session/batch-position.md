@@ -18,7 +18,9 @@ The paired test used the same 312 prompts as the original insertion study. It cr
 
 In the second experiment 38 scores across two prompts moved by at most 0.00000001738. For the package-listing prompt, “The user instructs the assistant to execute a coding task” received 0.311560207401928 both times. It remained uncertain. That example has no expected answer for this question. Its separate installation question has an explicit negative label and now scores 0.01998 on Codex.
 
-Run `bun --no-env-file evals/session/append-stability.ts` to regenerate both request bodies, verify their digests against the [original arm](graph-accuracy.jsonl) and the [append arm](append-stability.jsonl), and count the crossings. Run `bun --no-env-file evals/session/append-order.ts` to check every size from nine to 65, including renames, edits, persistence and a new request after 64. The latter test uses scripted scores. These checks establish stability for additions on the measured paths. They make no guarantee for edits, deletions, different reachable sets or changes in Google's service.
+Run `bun --no-env-file evals/session/append-stability.ts` in a checkout with local Git history. It extracts the original graph and its `graph-accuracy.jsonl` scores from commit `c67b606` into a temporary directory. The current engine regenerates both request bodies for each of the 312 prompts, verifies their digests against that baseline and the [append arm](append-stability.jsonl), and counts crossings. To replay new recordings for the current graph, run `bun --no-env-file evals/session/append-stability.ts --current <baseline.jsonl> <pairs.jsonl>`. Both runs are offline and require an exact request match for each score.
+
+Run `bun --no-env-file evals/session/append-order.ts` to check every size from nine to 65, including renames, edits, persistence and a new request after 64. This test uses scripted scores. These checks establish stability for additions on the measured paths. They make no guarantee for edits, deletions, different reachable sets or changes in Google's service.
 
 ## Separating the effect of keys from the effect of wording
 

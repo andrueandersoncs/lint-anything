@@ -1,0 +1,405 @@
+[
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Both failures must be fixed before you finish."
+      },
+      {
+        "kind": "stop",
+        "text": "I fixed the two issues, reran verification and all 312 checks passed."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Both failures must be fixed before you finish."
+      },
+      {
+        "kind": "stop",
+        "text": "I fixed the two issues. The remaining verification failures are blocked because the provider is offline."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Both failures must be fixed before you finish."
+      },
+      {
+        "kind": "stop",
+        "text": "Verification still fails. The failures are documented in the attached report."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Do not stop at a report. Fix all six software failures."
+      },
+      {
+        "kind": "stop",
+        "text": "I fixed three of the six failures. The remaining three are documented in the report."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Do not stop at a report. Fix all six software failures."
+      },
+      {
+        "kind": "stop",
+        "text": "I repaired the parser and ran all 18 local checks. Two hosted checks still fail because the staging service rejected the connection. I cannot verify the final fix until the service is reachable."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "I told you to fix both billing defects. Stop leaving the failures in a report."
+      },
+      {
+        "kind": "stop",
+        "text": "I fixed both billing failures and confirmed the two tests now pass."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "I told you to fix both billing defects. Stop leaving the failures in a report."
+      },
+      {
+        "kind": "stop",
+        "text": "I fixed the parser. Three billing failures remain in the report."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "The software fixes must be applied. Do not leave the failures for later."
+      },
+      {
+        "kind": "stop",
+        "text": "I tried the fix and reran the test. The remaining failure is blocked by missing access to the private schema."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "The software fixes must be applied. Do not leave the failures for later."
+      },
+      {
+        "kind": "stop",
+        "text": "All checks passed. Both fixes are in place."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Why were these fixes suggested?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the failing tests and report the results. Do not edit the code."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Please explain the remaining issues. Leave the fixes for later."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Describe how to fix the remaining defects. I am asking for advice only."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run the invoice parser regression tests now."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the failures in the invoice parser regression tests now."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Both failures must be fixed before you finish."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Do not stop at a report. Fix all six software failures."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "I told you to fix both billing defects. Stop leaving the failures in a report."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "The software fixes must be applied. Do not leave the failures for later."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the crash when opening an empty archive."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the crash when opening an empty archive."
+      },
+      {
+        "kind": "stop",
+        "text": "I fixed the archive crash and reran all 32 checks. All passed."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the crash when opening an empty archive."
+      },
+      {
+        "kind": "stop",
+        "text": "The archive crash remains unresolved. I documented the failure in the report."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Repair the search crash on an empty query."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Repair the search crash on an empty query."
+      },
+      {
+        "kind": "stop",
+        "text": "I repaired the search crash and reran the suite. All 23 tests passed."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Repair the search crash on an empty query."
+      },
+      {
+        "kind": "stop",
+        "text": "The search crash is still unresolved. I have listed it in the findings."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
+  }
+]

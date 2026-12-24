@@ -92,6 +92,9 @@
     ".lint-anything/session/la-replay.md",
     ".lint-anything/session/la-run.md",
     ".lint-anything/session/la-session.md",
+    ".lint-anything/session/rule-development.md",
+    ".lint-anything/session/rule-performance.md",
+    ".lint-anything/session/rule-tuning.md",
     ".lint-anything/session/rule-false-positive.md",
     ".lint-anything/session/rule-maintenance.md",
     ".lint-anything/session/rule-optimization.md"

@@ -69,7 +69,8 @@
     ],
     "peers": {
       "dev-cli": false,
-      "development-audit": false
+      "development-audit": false,
+      "execute-followup": true
     }
   },
   {
@@ -84,6 +85,20 @@
     ],
     "peers": {
       "dev-integration": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Execute the checkout service integration tests now."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "execute-followup": true
     }
   }
 ]

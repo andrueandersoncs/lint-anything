@@ -3,12 +3,12 @@ import { corroborates } from "./relationships.ts"
 // The hook hands off one screened human request. This review never opens
 // exports, looks up other conversations or treats the agent's prose as proof.
 import { Schema } from "effect"
-import { claim, hold, peek, withCache } from "../timeline/private-cache.ts"
+import { claim } from "../timeline/private-cache.ts"
 import { trace } from "../src/trace-scope.ts"
 import { assessPrinciples, overlaps, supportingPassage } from "./discovery.ts"
 import type { Passage } from "./types.ts"
 import {
-  checkCurrent, checkMethod, leadScope, practiceScope, similarWording, subjects, type Lead
+  checkMethod, holdLead, leadScope, practiceScope, reviewSource, similarWording, subjects, type Lead
 } from "./learning.ts"
 import { Id, proposal, publish, Session, Summary, withObjections, type ProposalChange } from "./learning-store.ts"
 import { withModel, type Ask } from "./model.ts"
@@ -68,13 +68,10 @@ export async function verifyTurnLimits(lead: Lead, principle: string, when: stri
 
 export async function extract({ session, source, principles }: typeof Extract.Type) {
   const key = practiceScope(session)
-  const seed = withCache("read", db => {
-    const held = peek<Lead>(db, key, source)
-    if (held) checkCurrent(db, held)
-    return held
-  })
-  if (!seed || seed.session !== session || seed.origin !== "live" || !seed.expiresAt)
+  const receipt = reviewSource(key,session,source)
+  if (!receipt || receipt.lead.origin !== "live" || !receipt.lead.expiresAt)
     throw new Error("No current practice source")
+  const seed = receipt.lead
   // Pre-upgrade sentence receipts did not record exact offsets.
   if ("component" in seed) throw Error("The original nomination lacks verified offsets. Use a current source.")
   for (const {quote} of principles) {
@@ -85,7 +82,7 @@ export async function extract({ session, source, principles }: typeof Extract.Ty
     if (!seed.passages && seed.annotations?.length) throw Error("Missing original human fields")
     quotedField(seed.passages ?? [{kind:"request",text:seed.text}],quote)
   }
-  const deadline = seed.expiresAt
+  const deadline = receipt.lead.expiresAt
   if (new Set(principles.map(p => p.id)).size !== principles.length ||
       principles.some(p => !screened(p.principle, 500) || !screened(p.when, 500)))
     throw new Error("Use distinct IDs and screened practices and conditions")
@@ -100,24 +97,20 @@ export async function extract({ session, source, principles }: typeof Extract.Ty
   for (const id of seed.disputed ?? []) review.add(id)
 
   await withModel(async provider => {
-    const ask: Ask = async (state, questions) => {
-      if (!withCache("read", db => {
-        checkCurrent(db, seed)
-        return !!peek<Lead>(db, key, source)
-      })) throw new Error("Practice source is no longer current")
-      const scores = await provider(state, questions)
-      if (scores.length !== questions.length || scores.some(p => p === undefined || !(p >= 0 && p <= 1)))
-        throw new Error("Incomplete practice assessment")
-      return scores
+    const ask = receipt.guard(provider)
+    const eligible = []
+    for (const item of principles) {
+      if (await receipt.permits(item.principle,item.when,ask)) eligible.push(item)
+      else review.add(item.id)
     }
-    ask.model = provider.model
+    if (!eligible.length) return
     const focus = seed.endorsedComment === undefined ? undefined :
       seed.passages?.find(p => p.kind === "comment" && p.number === seed.endorsedComment)
     const endorsement = focus && { passage: focus, confirmed: new Set<string>() }
     const direct = !focus && seed.passages && seed.passages.length > 1
       ? { fields: seed.passages, confirmed: new Map<string, Passage>() } : undefined
-    const relations = await assessPrinciples(events, principles, ask, undefined, endorsement ?? direct)
-    for (const item of principles) {
+    const relations = await assessPrinciples(events, eligible, ask, undefined, endorsement ?? direct)
+    for (const item of eligible) {
       const { id, principle, when } = item
       const current = choices.find(s => s.id === id)
       if (seed.reviewOnly?.includes(id) || rules.some(r => r.id === id) || current && (current.closed || current.principle !== principle)) {
@@ -173,7 +166,11 @@ export async function extract({ session, source, principles }: typeof Extract.Ty
     // turn contrary feedback into a second vote. Check the old wording.
     const revisit = choices.filter(s => review.has(s.id) && !seed.reviewOnly?.includes(s.id) && !s.active && !s.closed &&
       !principles.some(p => p.id === s.id && p.principle === s.principle))
-    for (const [id, relation] of await assessPrinciples(events, revisit, ask)) {
+    const remaining = []
+    for (const item of revisit) {
+      if (!receipt.delayed || item.match && await receipt.permits(item.principle,item.match,ask)) remaining.push(item)
+    }
+    for (const [id, relation] of await assessPrinciples(events, remaining, ask)) {
       if (relation === "conflict") conflicts.push(id)
       if (relation === "exception") exceptions.push(id)
     }
@@ -189,14 +186,14 @@ export async function extract({ session, source, principles }: typeof Extract.Ty
   }
   const similar = new Set(accepted.filter(a => similarWording(a.id, a.passage.text)).map(a => a.id))
   const leads = await publish(changes, db => {
-    checkCurrent(db, seed)
+    receipt.current(db)
     if (!claim(db, key, source)) throw new Error("Expired practice source")
     return accepted.map(({id, principle, when, passage, standing, quote}) => {
       const lead: Lead = { ...seed, id, principle, when, passage, quote, action:standing ? "direct" : "candidate" }
       const remaining = deadline - Date.now()
       if (remaining <= 0) throw new Error("Expired practice source")
       return { group: id, session, when, incident: seed.incident, sessionOnly: seed.incident === session,
-        similarWording: similar.has(id), source: hold(db, leadScope(session), lead, remaining) }
+        similarWording: similar.has(id), source: holdLead(db, leadScope(session), lead, remaining) }
     })
   })
   // Only a successful publish issues leads. Never copy their source handles

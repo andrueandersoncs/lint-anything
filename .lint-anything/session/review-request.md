@@ -1,4 +1,4 @@
 ---
 context: {"on":"prompt"}
-match: "The user asks for analytical reasoning."
+match: The user explicitly refers to a decision.
 ---

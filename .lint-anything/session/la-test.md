@@ -1,5 +1,5 @@
 ---
 parents: [la-author]
-match: The user asks to replay examples against a draft.
+match: The user asks for a replay against a draft.
 context: {on: prompt}
 ---

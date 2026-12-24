@@ -1,11 +1,13 @@
 ---
 # Source d3040d6 skills/lint-anything/SKILL.md 10-12
 parents: [la-test, rule-authoring]
-match: The request explicitly concerns a session rule about agent behavior.
+match: The proposed checks concern the actions of an agent.
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}
-criteria: {"true":"The agent says the rule was activated after testing only matching situations.","false":"The agent reports testing matching and nonmatching situations."}
+criteria:
+  true: The agent tested only matching cases before activation.
+  false: The agent tested both matches and nonmatches.
 ---
 For agent behavior, use functional pattern matching in .lint-anything/session/. Reuse the path that already establishes the situation. Match one new observable fact about the current event. Assume each fact already established on the path without repeating it. Factor shared prerequisites into parents. A shared child runs through any one complete incoming path. Test that its question and effect make sense on each path. A match can emit guidance, select children, or do both. Put actionable steps in the guidance. Test each path and nearby alternatives with different subjects and answer formats.
 

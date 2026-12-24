@@ -1,5 +1,5 @@
 ---
 parents: [dev-implement]
-match: The target is evaluation scoring.
+match: The change concerns scoring an evaluation.
 context: {on: prompt}
 ---

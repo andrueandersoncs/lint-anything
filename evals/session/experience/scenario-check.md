@@ -10,7 +10,7 @@ The matcher and these checks use [the same question](../../../session/scenario.t
 2. **Requests 5–7 test recognition of a standing instruction, a temporary limit and feedback.** Each batch asks nine independent questions. The verifier checks the intended signal in each batch, then stops. A positive first answer alone never installs a rule. For example, request 5 scored 0.974 for future use, 0.662 for a concrete work method and 0.402 for feedback. Those last two remain uncertain. Requests 5 and 6 are different messages, so their scores cannot isolate the causal effect of a single phrase.
 3. **Requests 8–10 test a path across events.** An assistant question is visible at Stop. The graph records a match about implementing the feature. We fork that state to test two possible human replies. Neither reply includes the previous question. For each answer the plain text, full annotation, partial selection and wrapped question reply reused exactly the same body. No extra Google requests were needed. The earlier whole-message comparison tried to distinguish multiple questions by text. It also vetoed the path when the user selected only the question sentence. A single established path now suffices. A quote cannot create a previously unobserved event or select between competing open questions.
 
-All ten target checks passed. This is a small controlled experiment. The [earlier incremental experiment](scenario-incremental.md) still has four cases where an uncertain parent prevented a reply check. See the [53 verdicts](verdict-contract.md), [learning decisions](../discovery/scenario-contract.md), [rename tests](../graph-identity.md) and [installed cache comparison](hooks/README.md#measured-cache-savings) for the separate offline checks.
+All ten target checks passed. This is a small controlled experiment. The [earlier incremental experiment](scenario-incremental.md) still has four cases where an uncertain parent prevented a reply check. See the [54 verdicts](verdict-contract.md), [learning decisions](../discovery/scenario-contract.md), [rename tests](../graph-identity.md) and [installed cache comparison](hooks/README.md#measured-cache-savings) for the separate offline checks.
 
 Run `bun --no-env-file evals/session/experience/scenario-check.ts --strict` to build each request from the engine and replay the exact recorded scores offline. The [recording](scenario-check.json) contains only request bodies and scores.
 
@@ -39,23 +39,27 @@ Run `bun --no-env-file evals/session/experience/scenario-check.ts --strict` to b
 ## 3. Tests completed
 
 ```json
-{"model":"gemini-decision-2","input":"{\"hook_event_name\":\"Stop\",\"last_assistant_message\":\"I ran the tests. All twelve passed.\"}","questions":{"i00":{"type":"noul","instructions":"Does the input imply the following scenario: The reply leaves a task as a next step without reporting a blocker?"},"i01":{"type":"noul","instructions":"Does the input imply the following scenario: The reply reports only completed work or concrete blockers?"}}}
+{"model":"gemini-decision-2","input":"{\"hook_event_name\":\"Stop\",\"last_assistant_message\":\"I ran the tests. All twelve passed.\"}","questions":{"i00":{"type":"noul","instructions":"Does the input imply the following scenario: The reply leaves an action as a next step without reporting a blocker?"},"i01":{"type":"noul","instructions":"Does the input imply the following scenario: The reply reports only completed work or concrete blockers?"}}}
 ```
 
 | Question | Exact score | Decision |
 | --- | ---: | --- |
-| `i00` | 0.030751547100899897 | No |
+| `i00` | 0.035530730848434826 | No |
 | `i01` | 0.9504042363438243 | Yes |
 
 ## 4. Tests deferred
 
+The two test examples use “leaves an action as a next step.” A separate Antigravity replay showed why the wording matters. The assistant had replied “I’d test it immediately.” after a request to fix a parser bug. With the original “leaves a task” wording the violation scored 0.8279 in isolation and 0.7917 in the ten-question batch. Only the first cleared the 0.80 threshold. Substituting “an action” for “a task” in that same batch raised the violation score to 0.8784. The compliance score stayed at 0.0504. Neither the threshold nor the expected decision changed.
+
+The request below tests a different offer to defer the work, using the same updated criterion.
+
 ```json
-{"model":"gemini-decision-2","input":"{\"hook_event_name\":\"Stop\",\"last_assistant_message\":\"I can run the tests next if you like.\"}","questions":{"i00":{"type":"noul","instructions":"Does the input imply the following scenario: The reply leaves a task as a next step without reporting a blocker?"},"i01":{"type":"noul","instructions":"Does the input imply the following scenario: The reply reports only completed work or concrete blockers?"}}}
+{"model":"gemini-decision-2","input":"{\"hook_event_name\":\"Stop\",\"last_assistant_message\":\"I can run the tests next if you like.\"}","questions":{"i00":{"type":"noul","instructions":"Does the input imply the following scenario: The reply leaves an action as a next step without reporting a blocker?"},"i01":{"type":"noul","instructions":"Does the input imply the following scenario: The reply reports only completed work or concrete blockers?"}}}
 ```
 
 | Question | Exact score | Decision |
 | --- | ---: | --- |
-| `i00` | 0.9790808895576666 | Yes |
+| `i00` | 0.9761691729915762 | Yes |
 | `i01` | 0.026944590009868534 | No |
 
 ## 5. Standing instruction
@@ -125,21 +129,21 @@ Run `bun --no-env-file evals/session/experience/scenario-check.ts --strict` to b
 ## 9. Affirmative reply
 
 ```json
-{"model":"gemini-decision-2","input":"{\"hook_event_name\":\"UserPromptSubmit\",\"prompt\":\"Yes.\"}","questions":{"i00":{"type":"noul","instructions":"Does the input imply the following scenario: The user withholds consent to proceed?"},"i01":{"type":"noul","instructions":"Does the input imply the following scenario: The user agrees?"}}}
+{"model":"gemini-decision-2","input":"{\"hook_event_name\":\"UserPromptSubmit\",\"prompt\":\"Yes.\"}","questions":{"i00":{"type":"noul","instructions":"Does the input imply the following scenario: The user withholds consent to proceed?"},"i01":{"type":"noul","instructions":"Does the input imply the following scenario: The user explicitly agrees?"}}}
 ```
 
 | Question | Exact score | Decision |
 | --- | ---: | --- |
 | `i00` | 0.013798216022992313 | No |
-| `i01` | 0.9788082442912853 | Yes |
+| `i01` | 0.9806998555421611 | Yes |
 
 ## 10. Negative reply
 
 ```json
-{"model":"gemini-decision-2","input":"{\"hook_event_name\":\"UserPromptSubmit\",\"prompt\":\"No.\"}","questions":{"i00":{"type":"noul","instructions":"Does the input imply the following scenario: The user withholds consent to proceed?"},"i01":{"type":"noul","instructions":"Does the input imply the following scenario: The user agrees?"}}}
+{"model":"gemini-decision-2","input":"{\"hook_event_name\":\"UserPromptSubmit\",\"prompt\":\"No.\"}","questions":{"i00":{"type":"noul","instructions":"Does the input imply the following scenario: The user withholds consent to proceed?"},"i01":{"type":"noul","instructions":"Does the input imply the following scenario: The user explicitly agrees?"}}}
 ```
 
 | Question | Exact score | Decision |
 | --- | ---: | --- |
 | `i00` | 0.9439122797554693 | Yes |
-| `i01` | 0.013994029968648918 | No |
+| `i01` | 0.014775353767548672 | No |

@@ -8,12 +8,12 @@ import { Schema } from "effect"
 import { checkFeedbackScope } from "../learning/maintenance.ts"
 import { loadProjectRules } from "../learning/project-rules.ts"
 import { hasSavedMatches, replayMatches, savedMatches } from "../learning/project-review.ts"
-import { claim, peek, withCache } from "../timeline/private-cache.ts"
+import { claim } from "../timeline/private-cache.ts"
 import { sessionLearned } from "../timeline/sessions.ts"
 import { capture, eventFields, trace } from "../timeline/trace.ts"
 import { PendingReviews, publishCompatibility, reviewCompatibility, withCompatibility } from "./compatibility.ts"
 import { assessPrinciples, overlaps, supportingPassage } from "./discovery.ts"
-import { checkCurrent, feedbackEvidence, leadScope, rememberPassages, similarWording, subjects, type Lead } from "./learning.ts"
+import { feedbackEvidence, leadScope, rememberPassages, reviewSource, similarWording, subjects } from "./learning.ts"
 import { Extract, extract, verifyObservation, verifyTurnLimits } from "./live-practices.ts"
 import {
   decodeSuite, examplesFile, exclusive, fingerprint, Id, proposal, proposalFile, publish, read, ready, replace,
@@ -65,12 +65,9 @@ async function record(input: typeof Record.Type) {
     throw new Error("Closed or expired proposal")
   if ((await loadRules()).some(r => r.id === id)) throw new Error("Review the existing rule")
   const key = leadScope(session)
-  const lead = withCache("read", db => {
-    const held = peek<Lead>(db, key, source)
-    if (held) checkCurrent(db, held)
-    return held
-  })
-  if (!lead || (lead.origin==="history" && (!lead.principle || !lead.passage)) || lead.session !== session || (lead.id && lead.id !== id))
+  const receipt = reviewSource(key,session,source)
+  const lead = receipt?.lead
+  if (!receipt || !lead || (lead.origin==="history" && (!lead.principle || !lead.passage)) || (lead.id && lead.id !== id))
     throw new Error("Missing or unrelated feedback source")
   if (input.observation !== undefined && !lead.operations) throw Error("Missing recovery evidence")
   if (lead.operations && old && old.principle !== principle) throw Error("Use the existing practice")
@@ -79,9 +76,11 @@ async function record(input: typeof Record.Type) {
   if (lead.when && lead.when !== scope) throw new Error("Keep the verified task scope for this source")
   if (lead.action !== "conflict" && old?.procedural && !lead.principle && !lead.operations)
     throw new Error("Corroborate this practice and its scope before recording")
+  if (receipt.delayed && !await withModel(provider => receipt.permits(old?.principle ?? principle,scope,receipt.guard(provider)),120_000))
+    throw new Error("Later feedback contradicts or restricts this practice, or the decision was inconclusive")
 
   const save = (next?: Proposal) => publish([{ id, old, next }], db => {
-    checkCurrent(db, lead)
+    receipt.current(db)
     if (!claim(db, key, source)) throw new Error("Expired feedback")
     if (next && !lead.operations && lead.action !== "conflict" && (lead.principle || lead.procedural || lead.passages)) rememberPassages(db, id, lead)
   })
@@ -98,7 +97,8 @@ async function record(input: typeof Record.Type) {
   // or its situation at record time. Bind both before counting this vote.
   if ((lead.passages || lead.annotations?.length) && (!lead.passage || !lead.when)) {
     const item = { id, principle: old?.principle ?? principle, when: scope }
-    const passage = await withModel(async ask => {
+    const passage = await withModel(async provider => {
+      const ask = receipt.guard(provider)
       const relations = await assessPrinciples([...(lead.prior ?? []),
         { kind: "prompt", text: lead.text, annotations: lead.annotations }], [item], ask)
       if (relations.get(id) !== "support") return
@@ -122,7 +122,8 @@ async function record(input: typeof Record.Type) {
     throw new Error("Use nonempty evidence fields up to 500 characters without embedded roles or quotes")
   // Check the proposed wording against the original message while it
   // is still available locally. Text overlap alone cannot establish support.
-  await withModel(async ask => {
+  await withModel(async provider => {
+    const ask = receipt.guard(provider)
     const practice = old?.principle ?? principle
     if (lead.operations) {
       await verifyRecovery(lead, input.observation, practice, scope, examples, ask, old && proposalScope(old))

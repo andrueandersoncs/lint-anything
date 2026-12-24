@@ -43,6 +43,8 @@ for (const host of ["codex","claude","antigravity"] as const) {
   let scenario=""
   const p=await project(host,undefined,async (state,questions)=>questions.map(({instructions:q,criteria})=>{
     calls.push({state,question:q})
+    if (q===instruction("learning-continuation","withdrawn"))
+      return state.includes("Withdraw my feedback.") ? .99 : .01
     if (scenario==="verify" || scenario==="enforce") {
       const data=JSON.parse(state)
       if (q===scenarioQuestion("The draft enforces the behavior established by the feedback").instructions ||
@@ -61,15 +63,20 @@ for (const host of ["codex","claude","antigravity"] as const) {
     // immediate action. Only an independently established standing rule
     // can request a quotation. No score grants permission to save it.
     if (scenario.startsWith("correct-")) {
+      const existing=scenario.startsWith("correct-existing")
       const scores: Record<string,number> = {
-        feedback:.95, repeated:.96, excluded:.27, standing:.74, practice:.72,
+        feedback:.95, repeated:.96, excluded:existing ? .05 : .27,
+        standing:existing ? .19 : .74, practice:existing ? .44 : .72,
+        product:existing ? .38 : .01,
         revision:scenario==="correct-dispute" ? .96 : .76, correct:.15,
         "standing-correction":scenario==="correct-unclear" ? .5 : .95,
+        "existing-correction":scenario==="correct-existing-uncertain" ? .5 : .97,
         restriction:scenario==="correct-local" ? .98 : .06,
         "turn-limit":scenario==="correct-limited" ? .5 : .1
       }
       for (const [id,score] of Object.entries(scores)) if (q===instruction("discovery",id)) return score
       if (q===instruction("permission","prohibited")) return scenario==="correct-veto" ? .95 : .01
+      if (q===instruction("permission","read-only") && scenario==="correct-existing-analysis") return .95
     }
     if (q===instruction("discovery","restriction")) return scenario==="restricted" ? .99 : .01
     const mixed = scenario==="mixed" || scenario==="declined"
@@ -139,6 +146,21 @@ for (const host of ["codex","claude","antigravity"] as const) {
     await assert.rejects(extract(receipt),/Every nominated practice needs quote/)
     const exact={...quote,start:prefix.length,end:prefix.length+text.length-1}
     assert.equal((await extract(receipt,exact)).leads.length,1)
+    // A correction can cite an existing rule without issuing it again.
+    // Ask for enforcement review without issuing a new practice source.
+    const reminder="You violated the rule about reporting the exit code again."
+    const existing=host==="codex" ? annotated(reminder,"This keeps happening.") : reminder
+    const baseline=calls.length
+    const citedRule=await submit("correct-existing",existing)
+    assert(citedRule.includes("Trace the cited rule"))
+    assert(!citedRule.includes("Practice nomination") && !citedRule.includes("source "))
+    const branch=calls.slice(baseline).filter(c=>c.question===instruction("discovery","existing-correction"))
+    assert.equal(branch.length,1)
+    assert(branch[0]!.state.includes(reminder))
+    assert(!branch[0]!.state.includes("Always approve the release"))
+    assert(!calls.slice(baseline).some(c=>c.question===condition))
+    assert.equal(await submit("correct-existing-uncertain","You got this wrong again."),quiet)
+    assert.equal(await submit("correct-existing-analysis",reminder+" Explain only. No changes."),quiet)
     for (const name of ["correct-dispute","correct-unclear","correct-veto","correct-local",
       ...host==="codex"?["correct-limited"]:[]]) {
       const before=calls.length
@@ -149,8 +171,20 @@ for (const host of ["codex","claude","antigravity"] as const) {
     if(host==="codex") assert.equal(await submit("declined",annotated("No, skip the tests.","Implement the export screen.")),"")
     const stale=await extraction("stale",original)
     scenario="ordinary"
-    await helper("prompt",event("stale","Move on.",true))
+    await helper("prompt",event("stale","Withdraw my feedback.",true))
     await assert.rejects(extract(stale,quote),/No current practice source|originating request is no longer current/)
+    const delayed=await extraction("delayed",original)
+    // The host can close a normal turn without a readable transcript.
+    // Lack of an outgoing message does not erase any human direction.
+    if (host==="antigravity") await helper("stop",{conversationId:"delayed",hookEventName:"Stop",
+      lastUserInput:original,terminationReason:"NO_TOOL_CALL",fullyIdle:true})
+    await helper("prompt",event("delayed","What day is it?",true))
+    const followUp = "Which build ran yesterday?"
+    await helper("prompt",{...event("delayed",followUp,true),...host==="antigravity" ? {initialNumSteps:4} : {turn_id:"third"}})
+    const delayedStart=calls.length
+    assert.equal((await extract(delayed,quote)).leads.length,1)
+    const scoped=calls.slice(delayedStart).filter(c=>c.question===instruction("practice-continuation","limited"))
+    assert.deepEqual(scoped.map(c=>JSON.parse(c.state).human),["What day is it?",followUp])
     for (const [name,separator] of [["period",". "],["newline","\n"],["semicolon","; "],["unpunctuated"," "]] as const){
       const start=calls.length
       const prefix="Run tests"+separator
@@ -216,9 +250,12 @@ for (const host of ["codex","claude","antigravity"] as const) {
       events:[{kind:"prompt",text:"Report the parser suite results."},{kind:"stop",text}],
       expect:["inconclusive",i?"pass":"violation"]
     }))
+    await helper("prompt",event(host==="codex"?"mixed":"record","Correct the typo in the title.",true))
     const startRecord=calls.length
     await review({action:"record",id:method.id,session:lead.session,source:lead.source,principle:method.principle,scope:method.when,examples})
     const recordCalls=calls.slice(startRecord)
+    assert(recordCalls.some(c=>c.question===instruction("practice-continuation","limited") &&
+      JSON.parse(c.state).human==="Correct the typo in the title."))
     const support=recordCalls.find(c=>c.question===instruction("observation","requested"))
     assert.deepEqual(JSON.parse(support!.state),{human:text,principle:method.principle,when:method.when})
     const limit=recordCalls.find(c=>c.question===instruction("observation","restricted"))

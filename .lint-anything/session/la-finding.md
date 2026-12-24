@@ -1,5 +1,5 @@
 ---
 parents: [la-author]
-match: "The user asks if flagged code broke a rule."
+match: A specific flagged source line is mentioned.
 context: {on: prompt}
 ---

@@ -66,10 +66,18 @@ try {
     []
   ])
   assert(events.every(e=>e.graph?.length===rules.length&&!e.incomplete&&!e.modelErrors?.length&&!e.skipped))
-  assert.deepEqual(outputs.map(o=>o.includes("draft the public guide")),[true,false,false])
-  assert.deepEqual(outputs.map(o=>o.includes("Turn the approved examples")),[false,true,false])
-  assert.deepEqual(outputs.map(o=>o.includes("recursive context matching")),[false,true,false])
-  assert.deepEqual(outputs.map(o=>o.includes("Verify implementation changes")),[false,true,false])
+  const received = outputs.map(o=>o.trim() ? JSON.parse(o).hookSpecificOutput?.additionalContext ?? "" : "")
+  for (const [id,expected] of Object.entries({
+    "feature-proposal": [true,false,false],
+    "feature-delivery": [false,true,false],
+    "dev-integration": [false,true,false],
+    "dev-verify": [false,true,false],
+    "execute-followup": [true,true,false]
+  })) {
+    const body = rules.find(r=>r.id===id)?.body.trim()
+    assert(body,id)
+    assert.deepEqual(received.map(text=>text.includes(body)),expected,id)
+  }
 } finally {
   await fixture.close()
 }

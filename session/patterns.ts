@@ -89,7 +89,7 @@ export async function patternIssues(rules: Rule[], selected: Rule[], ask: Ask) {
       const facts = []
       if (path.length) facts.push("nested")
       if (peers.length) facts.push("neighbors")
-      const result = await route("pattern",ask,{turn:state},facts)
+      const result = await route("pattern",ask,{turn:state,subject:JSON.stringify({subject})},facts)
       // Admission requires evidence that the event can answer the question.
       // An uncertain audit must not authorize a guess about a person's mind.
       if (!no(result.score("private-state"))) issues.push({id:rule.id,problem:

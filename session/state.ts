@@ -1,4 +1,4 @@
-import { withCache } from "../timeline/private-cache.ts"
+import { outstanding, withCache } from "../timeline/private-cache.ts"
 import type { Observation } from "../timeline/sessions.ts"
 import { evidenceGaps, incomplete } from "./engine.ts"
 import { selectGuidance } from "./guidance.ts"
@@ -31,6 +31,12 @@ export function endCases(session: string, active: Opportunity[], event: string, 
 }
 
 export interface State {
+  // Origin prompt ID -> position in the retained session. No new copy of
+  // the message, token or practice is needed to check later restrictions.
+  learningOrigins?: Record<string,number>
+  // A prompt may be superseded before discovery finishes. Keep the first
+  // unchecked position so its successor must account for every human turn.
+  uncheckedLearning?: {from:number; host:Hook["host"]}
   learningPath?: string[]
   history?: History
   lastCommand?: string
@@ -66,6 +72,16 @@ export interface Delivery {
   previous?: State["matches"]
 }
 
+export const learningGroup = (session:string) => "pending-learning:"+session
+
+// A host may omit the assistant's final reply or an operation's status.
+// Neither is a missing human instruction. A broken sequence, rewind or
+// cancellation cannot substantiate what intervened between prompts.
+export function learningPrompt(state: State) {
+  if (state.prompt && !state.canceled && !state.restartOnPrompt && !evidenceGaps(state.events).broken)
+    return state.prompt
+}
+
 export function clean(event: Event): Event {
   const { text, tool, call } = event
   // A visible reply can include Markdown examples. Only a human field
@@ -79,12 +95,17 @@ export function clean(event: Event): Event {
 // Live and replayed prompts advance the same ordered session. A new turn
 // resets Stop's allowance, not a still-relevant instruction or prior edit.
 // Drop unusable history at the next prompt so gaps cannot disable all turns.
-export function advance(state: State, event: Event) {
+export function advance(state: State, event: Event, pendingLearning = false) {
   // Recheck learning eligibility on every human instruction. A steering
   // message can withdraw it without resetting any ongoing obligations.
-  if (event.kind === "prompt") delete state.learningPath
+  if (event.kind === "prompt") {
+    delete state.learningPath
+    delete state.learningOrigins
+    delete state.uncheckedLearning
+  }
   if (event.kind === "prompt" && !event.continuation) {
-    if (!event.text || state.canceled || state.restartOnPrompt || (state.context ? evidenceGaps(state.events).broken : incomplete(state.events))) {
+    if (!event.text || state.canceled || state.restartOnPrompt ||
+        (state.context || pendingLearning ? evidenceGaps(state.events).broken : incomplete(state.events))) {
       delete state.context
       state.events = []
       state.active = []
@@ -119,6 +140,8 @@ export function advance(state: State, event: Event) {
   // preserve no partial history that could pass for a complete session.
   if (Buffer.byteLength(JSON.stringify(events)) > maxTraceBytes) {
     delete state.context
+    delete state.learningOrigins
+    delete state.uncheckedLearning
     state.events = [{ kind: event.kind, incomplete: true }]
     state.active = []
   }
@@ -231,6 +254,16 @@ function reserve(hook: Hook, previousTurn?: Pick<State,"prompt"|"turn">, proposa
     const previousInvitation = prompt && !state.canceled && !state.restartOnPrompt &&
       !incomplete(state.events) ? state.invitation : undefined
     if (prompt) delete state.invitation
+    let previousOrigins: State["learningOrigins"]
+    const origin = prompt && learningPrompt(state)
+    if (origin) {
+      const pending = outstanding(db,learningGroup(session))
+      const positions = {...state.learningOrigins, [origin]:state.events.findLastIndex(e=>e.kind==="prompt")}
+      for (const [origin,position] of Object.entries(positions)) {
+        if (pending.has(origin) && state.events[position]?.kind==="prompt")
+          (previousOrigins ??= {})[origin] = position
+      }
+    }
     let prior: Event[] = []
     // Take the scores out of the row on reservation. A timeout, crash or
     // overlapping delivery leaves a cold traversal, never a stale snapshot.
@@ -262,7 +295,12 @@ function reserve(hook: Hook, previousTurn?: Pick<State,"prompt"|"turn">, proposa
     state.seen = [...state.seen.slice(-127), id]
     state.checkingUntil = proposalDeadline
     const active = state.active
-    advance(state, event)
+    const unchecked = state.uncheckedLearning ?? {from:state.events.length,host:hook.host}
+    advance(state, event, !!previousOrigins)
+    if (previousOrigins && state.events.at(-1)===event && state.events.length>unchecked.from) {
+      state.learningOrigins = previousOrigins
+      state.uncheckedLearning = unchecked
+    }
     if (event.kind === "result" && !event.incomplete && event.call && hook.assignment)
       (state.agentAssignments ??= {})[event.call] = hook.assignment
     const retired = historyReset ? endCases(session,abandoned,id,event.kind) :

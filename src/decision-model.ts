@@ -112,6 +112,10 @@ interface Reply {
   readonly inputTokens: number | undefined
 }
 
+// Session probes can submit a self-contained question without an answer
+// rubric. Keep the original required criteria on authored checks.
+type WireQuestion = Omit<Question, "criteria"> & { readonly criteria?: Question["criteria"] }
+
 interface Wire {
   /** The request body up to its first question, with its media. */
   readonly head: (model: string, state: string, media: ReadonlyArray<Encoded>) => string
@@ -120,7 +124,7 @@ interface Wire {
   /** The request body after its last question. */
   readonly tail: string
   /** One question in the request body, under `id`. */
-  readonly entry: (id: string, question: Question) => string
+  readonly entry: (id: string, question: WireQuestion) => string
   /** Reads a response body. */
   readonly decode: (body: unknown) => Effect.Effect<Reply, Schema.SchemaError>
   /** The header that carries the API key or token. */
@@ -136,7 +140,7 @@ const Probability = Schema.Number.check(Schema.isBetween({ minimum: 0, maximum: 
 const ReportedUsage = Schema.optional(Schema.Struct({ input_tokens: Schema.Number }))
 
 // `criteria` is passed through as given: the request body and the cache key are its serialization.
-const noul = (question: Question) => ({ type: "noul", instructions: question.instructions, criteria: question.criteria })
+const noul = (question: WireQuestion) => ({ type: "noul", instructions: question.instructions, criteria: question.criteria })
 
 const SystemOneResponse = Schema.Struct({
   answers: Schema.Record(Schema.String, Schema.Struct({ noul: Probability })),
@@ -173,10 +177,10 @@ const systemOne: Wire = {
 
 // A predicate has no criteria, so they are folded into its instructions (as LiteLLM folds a noul question's
 // criteria when it sends one to OpenAI). Its probability is that the condition is true.
-const predicate = (id: string, question: Question) => ({
+const predicate = (id: string, question: WireQuestion) => ({
   type: "predicate",
   name: id,
-  instructions: `${question.instructions}\n\ntrue: ${question.criteria.true}\nfalse: ${question.criteria.false}`
+  instructions: question.criteria ? `${question.instructions}\n\ntrue: ${question.criteria.true}\nfalse: ${question.criteria.false}` : question.instructions
 })
 
 const DecisionsResponse = Schema.Struct({
@@ -213,10 +217,10 @@ const decisions: Wire = {
 }
 
 // Gemini's noul criteria name what a yes and a no mean `true_description` and `false_description`.
-const geminiNoul = (question: Question) => ({
+const geminiNoul = (question: WireQuestion) => ({
   type: "noul",
   instructions: question.instructions,
-  criteria: { true_description: question.criteria.true, false_description: question.criteria.false }
+  criteria: question.criteria && { true_description: question.criteria.true, false_description: question.criteria.false }
 })
 
 const GeminiResponse = Schema.Struct({
@@ -523,7 +527,7 @@ const pack = <A>(
   state: string,
   media: ReadonlyArray<string>,
   values: ReadonlyArray<A>,
-  question: (value: A) => Question,
+  question: (value: A) => WireQuestion,
   session = false
 ) => {
   const wire = wires[model.format]
@@ -577,7 +581,7 @@ const pack = <A>(
  * questions share one only with questions showing the same media; groups are planned in order of their
  * first question. Planned questions answer by index into `questions`.
  */
-const plan = (state: string, questions: ReadonlyArray<Question>, model: Pick<Model, "format" | "model">, session: boolean) => {
+const plan = (state: string, questions: ReadonlyArray<WireQuestion>, model: Pick<Model, "format" | "model">, session: boolean) => {
   const groups = new Map<string, Array<number>>()
   questions.forEach((question, index) => {
     const key = JSON.stringify(question.media ?? [])
@@ -599,7 +603,7 @@ const plan = (state: string, questions: ReadonlyArray<Question>, model: Pick<Mod
 export const planRequests = (state: string, questions: ReadonlyArray<Question>, model: Pick<Model, "format" | "model"> = clef) =>
   plan(state, questions, model, false)
 
-export const planSessionRequests = (state: string, questions: ReadonlyArray<Question>, model: Pick<Model, "format" | "model"> = clef) =>
+export const planSessionRequests = (state: string, questions: ReadonlyArray<WireQuestion>, model: Pick<Model, "format" | "model"> = clef) =>
   plan(state, questions, model, true)
 
 // Opt in explicitly from hook and replay calls only. Source names also

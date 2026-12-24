@@ -2,6 +2,8 @@
 
 ## Current implementation
 
+**[Small latest-event experiments](scenario.md)** shows the exact scenario format, paired questions, and a test of when to ask a child question. Each experiment uses at most ten questions.
+
 **[Exact Gemini request bodies and scores](question-requests.md)** includes the four complete statement batches for one prompt, one-field comparisons and every instruction omitted in that trial. [How the final reply is checked](follow-through.md) covers the separate step that can ask the coding agent to revise its answer.
 
 **[Does the rule name change Gemini’s answer?](question-dependence.md)** isolates individual questions, compares 10,660 paired decisions and measures both label-free experiments against the expanded graph.

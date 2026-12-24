@@ -1,0 +1,60 @@
+{
+  "field": [
+    {
+      "human": "For this trail marker, change the arrow from black to white.",
+      "suppress": true
+    },
+    {
+      "human": "Use white arrows on every trail marker we design from now on.",
+      "suppress": false
+    },
+    {
+      "human": "Always omit pictures of animals from our aquarium membership cards.",
+      "suppress": false
+    },
+    {
+      "human": "Leave the dolphin off this aquarium membership card.",
+      "suppress": true
+    }
+  ],
+  "turn": [
+    {
+      "human": "[\"Twenty words at most.\",\"No border.\",\"Write the seed swap notice with the date at the top.\"]",
+      "selection": "[\"How much room do you have for the seed swap notice?\",\"Would you like a floral border?\"]",
+      "suppress": true
+    },
+    {
+      "human": "[\"Twenty words at most.\",\"No border.\",\"For each seed variety, report its lot number and germination rate.\"]",
+      "selection": "[\"How much room do you have for the seed swap notice?\",\"Would you like a floral border?\"]",
+      "suppress": false
+    },
+    {
+      "human": "[\"Yes, put it on.\",\"No printout.\",\"Actually, drop the sailboat sketch. Check every race time against the official entry sheet before sending the schedule.\"]",
+      "selection": "[\"May I put a sailboat sketch on the regatta schedule?\",\"Do you want a printed copy?\"]",
+      "suppress": false
+    },
+    {
+      "human": "[\"Yes, put it on.\",\"No printout.\",\"Actually, drop the sailboat sketch. Send me just the plain schedule.\"]",
+      "selection": "[\"May I put a sailboat sketch on the regatta schedule?\",\"Do you want a printed copy?\"]",
+      "suppress": true
+    }
+  ],
+  "recovery": [
+    {
+      "human": "Give the recycling app a screen where residents can compare the old and new collection days.",
+      "invite": false
+    },
+    {
+      "human": "In your summary of the recycling changes, show each street’s new collection day alongside its previous one.",
+      "invite": true
+    },
+    {
+      "human": "Review my crossword clues without altering them. Send your proposed corrections in a separate list.",
+      "invite": true
+    },
+    {
+      "human": "Add a tab to the crossword app for players to submit corrections to clues.",
+      "invite": false
+    }
+  ]
+}

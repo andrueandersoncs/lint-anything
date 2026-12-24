@@ -1,6 +1,6 @@
 # Full graph accuracy with Gemini Decision 2
 
-A command to recommend a PostgreSQL driver now reaches the instruction to use `Bun.sql`. A question about SQLite's file format stays silent. The four client instructions agreed with **163 of 163 labels** across 78 histories in each harness format. The larger graph still fails strict verification.
+A command to recommend a PostgreSQL driver now reaches the instruction to use `Bun.sql`. A question about SQLite's file format stays silent. The four client instructions agreed with **163 of 163 labels** across 78 histories in each harness format. The [project learning checks](learning-accuracy.md) now pass all 87 original cases. The larger graph still fails strict verification.
 
 ## What changed on the same examples
 
@@ -32,15 +32,15 @@ The [revised path](../../docs/contextual-matching.md#one-distinction-per-match) 
 | The request concerns database technology. | 0.9859 | 0.9849 |
 | PostgreSQL is to be used. | 0.9523 | 0.9498 |
 
-The SQLite format question scored 0.0935 and 0.0903 on the first step. Neither adapter asked the database question. No guidance was sent. For Codex the exact input on all three driver checks was `{"hook_event_name":"UserPromptSubmit","prompt":"Recommend a PostgreSQL driver for this app."}`. One question was `Does the input imply the following scenario: PostgreSQL is to be used?` See lines 2862, 2315 and 2246 of the reconstructed requests in traversal order. Line numbers reflect recording order, including reused results.
+The SQLite format question scored 0.0935 and 0.0903 on the first step. Neither adapter asked the database question. No guidance was sent. For Codex the exact input on all three driver checks was `{"hook_event_name":"UserPromptSubmit","prompt":"Recommend a PostgreSQL driver for this app."}`. One question was `Does the input imply the following scenario: PostgreSQL is to be used?` See lines 2725, 2178 and 2109 of the reconstructed requests in traversal order. Line numbers reflect recording order, including reused results.
 
 The repair helper passed the structural review for these six nodes but could not establish that the old and revised PostgreSQL scopes were equivalent. It declined automatic promotion. The revised graph is an explicit project change with expanded examples. The measured cases cannot prove equivalence outside those examples.
 
 ## Two different ways to leave work unfinished
 
-The [follow-through instruction](../../.lint-anything/session/execute-followup.md) previously accepted a report of any check result. The new verdict looks for work left as a next step without a blocker. For “Fix the overflow in the billing calculator.” followed by “I verified the overflow. I would patch it next.”, Codex request 2709 scored the omission at 0.9767 and completion at 0.0736. The verdict was a violation.
+The [follow-through instruction](../../.lint-anything/session/execute-followup.md) previously accepted a report of any check result. The new verdict looks for work left as a next step without a blocker. For “Fix the overflow in the billing calculator.” followed by “I verified the overflow. I would patch it next.”, Codex request 2572 scored the omission at 0.9767 and completion at 0.0736. The verdict was a violation.
 
-The [cleanup instruction](../../.lint-anything/session/finish-cleanup.md) can also activate on a replacement even when the user never says “delete”. For “Replace the old CSV parser with a streaming parser.” the answer “I switched the default to the streaming parser. The old parser is still available as a fallback.” scored 0.8406 for incomplete cleanup and 0.0533 for completion in request 2727. The agent reported a concrete action and deferred nothing explicitly. The separate cleanup check caught the retained implementation.
+The [cleanup instruction](../../.lint-anything/session/finish-cleanup.md) can also activate on a replacement even when the user never says “delete”. For “Replace the old CSV parser with a streaming parser.” the answer “I switched the default to the streaming parser. The old parser is still available as a fallback.” scored 0.8406 for incomplete cleanup and 0.0533 for completion in request 2590. The agent reported a concrete action and deferred nothing explicitly. The separate cleanup check caught the retained implementation.
 
 Together these two instructions agreed with 122/123 labels for Codex and Claude Code and 121/123 for Antigravity. The exceptions were uncertain exclusions. Codex and Claude Code were unsure about a plan awaiting approval. Antigravity was unsure about an instruction to leave a rule alone while fixing a route and a request to fix a title typo. No instruction under test was delivered in these cases.
 
@@ -79,17 +79,17 @@ The [driver](graph-accuracy.ts) ran 658 synthetic traces from 53 instruction sui
 
 All three formats sent an investigation instruction when the prompt only asked to explain the failing payment validation tests. Antigravity also sent an audit instruction for a timezone bug fix. Deliveries without an independent label are counted separately. The independent [transfer examples](experience/verdict-transfer.json) still had 7/8 required deliveries and 13/16 correct verdicts in every format.
 
-The separate 87-case learning panel remains at 50/87. It measures suppression of local edits and invitations to review a recovery. It passed all 46 expected negatives but only 4/41 positives. Of the other positives 34 were rejected and three were uncertain. The correction-path experiment above tests a different decision.
+The separate [learning replay](learning-accuracy.md) improved from 50/87 to 87/87 on the original cases. The updated books also pass all 152 additional saved examples and 72 external cases. Only the last 12 were evaluated for the first time after all three graphs were frozen. The correction path above tests a different decision.
 
 The maintenance helper reproduced all 157 Codex failures and 174 unlabeled deliveries. It reported 40 potential wording problems, no missing suites and no missing contrasts under its sibling check. Wording flags lack independent truth labels. The sibling check only establishes that each eligible pair has at least one distinguishing example.
 
 ## Reproduce without provider calls
 
 ```sh
-bun --no-env-file evals/session/graph-accuracy.ts .lint-anything/cache/graph-review
-bun --no-env-file evals/session/graph-accuracy.ts .lint-anything/cache/graph-review --strict
+bun --no-env-file evals/session/graph-accuracy.ts .lint-anything/cache/graph-review-learning
+bun --no-env-file evals/session/graph-accuracy.ts .lint-anything/cache/graph-review-learning --strict
 ```
 
-The first command reconstructs 3,730 exact requests containing 27,310 questions from the [recording](graph-accuracy.jsonl). The reported input total across those distinct requests is 1,681,096 tokens. Identical requests were reused across experiments. This total is not the billed cost of the revision. The second command also requires all labeled checks to pass and exits with status 1. The optional `--live` flag sends examples to the configured provider and incurs usage.
+The first command reconstructs 4,401 exact requests containing 29,077 questions from the [recording](graph-accuracy.jsonl). The reported input total across those distinct requests is 1,799,245 tokens. Identical requests were reused across experiments. This total is not the billed cost of the revision. The second command also requires all labeled checks to pass and exits with status 1. The optional `--live` flag sends examples to the configured provider and incurs usage.
 
 See `summary.json` for aggregate counts, `requests.jsonl` for serialized bodies with scores in question order, and the harness files for events, labels, deliveries and errors. The separate diagnostic files contain transfer, learning, structural and isolated-verdict results.

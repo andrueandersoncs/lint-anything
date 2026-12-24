@@ -111,7 +111,11 @@ export async function route(name:string, ask:Ask, views:Record<string,string>, f
     const item=nodes.get(id)!
     return {id,parents,when,match:match?.replace("{index}",()=>String(index)) || undefined,score:item.score,source:item.source,applicable:matched.get(id)}
   })})
-  return {has:(id:string)=>matched.get(id)===true,score:(id:string)=>nodes.get(id)?.score}
+  return {
+    has:(id:string)=>matched.get(id)===true,
+    decision:(id:string)=>matched.get(id),
+    score:(id:string)=>nodes.get(id)?.score
+  }
 }
 
 // A join over observations already made by the hook must not issue another

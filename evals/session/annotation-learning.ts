@@ -390,7 +390,13 @@ ${signalGuidance}
     const session_id = "mixed-"+(name==="repeat" ? "weak" : name)
     const malformed = Bun.file(p.path(".lint-anything/session/malformed.md"))
     const policy = Bun.file(p.path(".lint-anything/rules/unrelated.md"))
-    if (name==="feature" || artifact) await Bun.write(policy,"Use lowercase filenames.")
+    if (name==="feature" || artifact) await Bun.write(policy,`---
+select: |
+  git ls-files | jq -Rc '{id: ., text: .}'
+criteria: {true: The filename has uppercase letters., false: The filename is lowercase.}
+---
+Use lowercase filenames.
+`)
     if (broken) await Bun.write(malformed,"Missing rule frontmatter")
     const output = await helper("prompt",{session_id,turn_id:name,hook_event_name:"UserPromptSubmit",
       prompt:annotated(body,pair)})

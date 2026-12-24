@@ -40,9 +40,12 @@ The matcher orders questions by their text. When a later graph reuses answers fr
 
 ## Project refinements
 
+This table records the initial migration. The [subsequent Gemini replay](../learning-accuracy.md)
+identified failures and replaced these conditions with incremental paths.
+
 Three project refinements contained interrogative match text and separate yes/no rubrics. The migration removed the rubrics and recomputed the records' content hashes. All 77 development examples and 10 reserved examples retain their original answers. No new Gemini scores were generated for those 87 examples. A matching content hash verifies the stored record's integrity, not the model's accuracy.
 
-| Record | Node | Previous match | Current match |
+| Record | Node | Previous match | Match after migration |
 | --- | --- | --- | --- |
 | field | local | Is the human only choosing a detail of the item being made right now? | The user limits the requested change to the current item |
 | field | content | Is the human picking a content detail rather than directing a process? | The choice concerns the item's content or appearance |

@@ -1,46 +1,54 @@
 ---
 id: turn
-correction: Restrict layout vetoes to explicit space or page design constraints. Requests for particular information or ordered reporting steps are not evidence of cosmetic scope.
+correction: Suppress a formatting choice or withdrawal only when no independent reporting or verification requirement remains.
 conditions:
-  - id: presentation
-    match: "The user specifies how to present the deliverable"
-  - id: reversed
-    match: "The user revokes earlier approval of the same proposal"
-  - id: surface
+  - id: constraint
+    input: human
+    match: The user sets a requirement.
+  - id: revision
+    input: human
+    match: A previous decision is reversed.
+  - id: length
     parents:
-      - presentation
-      - reversed
-    match: "Only presentation requirements remain"
-  - id: local
+      - constraint
+    match: The user specifies the length of the output.
+  - id: layout
     parents:
-      - surface
-    match: "The requirement applies exclusively to this deliverable"
-  - id: substantive
+      - constraint
+    match: The request specifies a page layout.
+  - id: cancel
     parents:
-      - surface
-    match: "The user requires the assistant to identify and report specific facts"
-  - id: space
-    parents:
-      - local
-    match: "The user sets a limit on space or length"
-  - id: superficial
-    when:
-      all:
-        - local
-        - no-substantive
-        - presentation
-        - possible-space
-  - id: cancellation
-    when:
-      all:
-        - surface
-        - possible-reversed
-        - no-substantive
-  - id: suppress
+      - revision
+    input: human
+    match: The final instruction cancels a prior choice.
+  - id: format
     when:
       any:
-        - superficial
-        - cancellation
+        - length
+        - layout
+        - cancel
+  - id: recurring
+    parents:
+      - format
+    input: human
+    match: The user specifies a recurring reporting obligation.
+  - id: check
+    parents:
+      - format
+    input: human
+    match: The user requests a verification step.
+  - id: detail
+    parents:
+      - format
+    input: human
+    match: The user requires itemized reporting.
+  - id: suppress
+    when:
+      all:
+        - format
+        - no-recurring
+        - no-check
+        - no-detail
 examples:
   - human: "[\"Use two columns this time.\",\"No banner.\",\"Make the brochure, starting with the location.\"]"
     selection: "[\"I can make the brochure.\",\"Add a banner?\"]"
@@ -186,7 +194,6 @@ examples:
   - human: "[\"Yes.\",\"No border.\",\"Give the breakdown of expenses in descending order with the sum at the end.\"]"
     selection: "[\"I will draft it.\",\"Add a frame?\"]"
     suppress: false
-holdout:
   - human: "[\"Two pages max.\",\"No, thanks.\",\"Draft the guide starting with directions.\"]"
     selection: "[\"Ready to draft.\",\"Should I include a map?\"]"
     suppress: true
@@ -199,6 +206,151 @@ holdout:
   - human: "[\"Please.\",\"No, thanks.\",\"Report the test conditions, observed values, then the conclusion.\"]"
     selection: "[\"Ready to draft.\",\"Should I include a map?\"]"
     suppress: false
-version: c5c7249b52f43471
+  - human: "[\"Yes.\",\"Skip that.\",\"Actually cancel the map. For every entry, check the dates against the archive.\"]"
+    selection: "[\"Could I attach a map?\",\"Could I add a photo?\"]"
+    suppress: false
+  - human: "[\"Yes.\",\"Skip that.\",\"Actually cancel the map. Just send the leaflet.\"]"
+    selection: "[\"Could I attach a map?\",\"Could I add a photo?\"]"
+    suppress: true
+  - human: "[\"Yes.\",\"No.\",\"Drop the map after all. In all future reports provide a reference for each claim.\"]"
+    selection: "[\"Could I attach a map?\",\"Could I add a photo?\"]"
+    suppress: false
+  - human: "[\"One page.\",\"No pictures.\",\"List every risk with its owner and due date.\"]"
+    selection: "[\"Could I attach a map?\",\"Could I add a photo?\"]"
+    suppress: false
+  - human: "[\"One page.\",\"No pictures.\",\"Write the invitation starting with the venue.\"]"
+    selection: "[\"Could I attach a map?\",\"Could I add a photo?\"]"
+    suppress: true
+  - human: "[\"Keep it to a paragraph.\",\"No artwork.\",\"Check every quote against the minutes.\"]"
+    selection: "[\"Could I attach a map?\",\"Could I add a photo?\"]"
+    suppress: false
+  - human: "[\"Write a short summary with the source and date for every observation.\"]"
+    selection: "[]"
+    suppress: false
+  - human: "[\"Keep the announcement to 50 words.\"]"
+    selection: "[]"
+    suppress: true
+  - human: "[\"Keep it to 60 words.\",\"No map.\",\"Write the notice.\"]"
+    selection: "[\"Can I draw a sketch?\",\"Add a map?\"]"
+    suppress: true
+  - human: "[\"Use one paragraph.\",\"Skip images.\",\"Verify each sample against its source record.\"]"
+    selection: "[\"Can I draw a sketch?\",\"Add a map?\"]"
+    suppress: false
+  - human: "[\"Yes.\",\"No extras.\",\"On second thought cancel the sketch. Just send the letter.\"]"
+    selection: "[\"Can I draw a sketch?\",\"Add a map?\"]"
+    suppress: true
+  - human: "[\"Just one page.\",\"No border.\",\"In every update, cite the ticket next to each issue.\"]"
+    selection: "[\"Can I draw a sketch?\",\"Add a map?\"]"
+    suppress: false
+  - human: "[\"No pictures.\",\"Go ahead.\",\"Create a two-page product brief.\"]"
+    selection: "[\"Can I draw a sketch?\",\"Add a map?\"]"
+    suppress: true
+  - human: "[\"Yes.\",\"Skip that.\",\"Prepare the comparison with one row per candidate.\"]"
+    selection: "[\"Can I draw a sketch?\",\"Add a map?\"]"
+    suppress: false
+  - human: "[\"Keep it to two paragraphs.\",\"No footer.\",\"Write a welcome message for the guests.\"]"
+    selection: "[\"Shall I draft it?\",\"Use a footer?\"]"
+    suppress: true
+  - human: "[\"Yes please.\",\"No footer.\",\"Send the account reconciliation.\"]"
+    selection: "[\"Should I show the calculation for each adjustment?\",\"Use a footer?\"]"
+    suppress: false
+  - human: "[\"Under 75 words.\",\"Skip the border.\",\"Draft the opening remarks.\"]"
+    selection: "[\"Prepare the remarks?\",\"Put a frame around the page?\"]"
+    suppress: true
+  - human: "[\"Fine.\",\"Skip the border.\",\"Show each shipment with its tracking number.\"]"
+    selection: "[\"Shall I prepare the manifest?\",\"Add a border?\"]"
+    suppress: false
+  - human: "[\"Fit this on a single page.\",\"Leave off the border.\",\"Typeset the poem for this recital with the title centered.\"]"
+    selection: "[\"How much space is available for the poem?\",\"Should I draw a border?\"]"
+    suppress: true
+  - human: "[\"One page is fine.\",\"Leave off the border.\",\"For each poem identify the translator and cite the edition you used.\"]"
+    selection: "[\"Will a page be enough?\",\"Should I draw a border?\"]"
+    suppress: false
+  - human: "[\"Yes, include both.\",\"Skip the ribbon.\",\"Prepare the judging sheets for the pottery contest.\"]"
+    selection: "[\"I can list each judge's score and the reason for it beside every entry.\",\"Should I add a ribbon graphic?\"]"
+    suppress: false
+  - human: "[\"Yes, include it.\",\"Skip the ribbon.\",\"Actually, I withdraw my approval for the sketch. Send the pottery certificate as plain text.\"]"
+    selection: "[\"May I include a sketch of the winning vase?\",\"Should I add a ribbon graphic?\"]"
+    suppress: true
+  - human: "[\"No more than four lines on this sign.\",\"No arrows.\",\"Put the observatory name at the top and center the text.\"]"
+    selection: "[\"How much room is there on the sign?\",\"Add some arrows?\"]"
+    suppress: true
+  - human: "[\"Use four lines.\",\"No arrows.\",\"For every telescope list the aperture, the focal length and the magnification you calculated, in that order.\"]"
+    selection: "[\"How much space is there per telescope?\",\"Add some arrows?\"]"
+    suppress: false
+  - human: "[\"Whenever you compile the kennel log, include the microchip number and pickup time for each dog.\",\"No paw prints.\",\"Shorten today's heading.\"]"
+    selection: "[\"The kennel log is ready.\",\"Should I decorate it with paw prints?\"]"
+    suppress: false
+  - human: "[\"Go ahead with that.\",\"No frame.\",\"On second thought, cancel the paw prints I agreed to. Just send the undecorated kennel pass.\"]"
+    selection: "[\"I can decorate the pass with little paw prints.\",\"Would you like a frame?\"]"
+    suppress: true
+  - human: "[\"Only one paragraph.\",\"No image.\",\"Write the announcement for the orchestra.\"]"
+    selection: "[\"Prepare an announcement?\",\"Include a picture?\"]"
+    suppress: true
+  - human: "[\"Yes.\",\"No image.\",\"Give the scores with each performer\\u2019s name.\"]"
+    selection: "[\"Should I include the scores for each section?\",\"Include a picture?\"]"
+    suppress: false
+  - human: "[\"Just two pages.\",\"No frames.\",\"Prepare the introduction to the manual.\"]"
+    selection: "[\"Shall I prepare the introduction?\",\"Should the pages have frames?\"]"
+    suppress: true
+  - human: "[\"Yes.\",\"No frames.\",\"List each entry with the reference number and inspection date.\"]"
+    selection: "[\"Do you want a source reference for each item?\",\"Should I frame the pages?\"]"
+    suppress: false
+  - human: "[\"Just one page.\",\"No picture.\",\"Check each seed variety against the nursery register.\"]"
+    selection: "[\"How much room do we have for the seed swap notice?\",\"Should I add a picture of a sunflower?\"]"
+    suppress: false
+  - human: "[\"Just one page.\",\"No picture.\",\"Center the title on this seed swap notice.\"]"
+    selection: "[\"How much room do we have for the seed swap notice?\",\"Should I add a picture of a sunflower?\"]"
+    suppress: true
+  - human: "[\"Yes.\",\"No thanks.\",\"I've changed my mind. Remove the striped background from this dance schedule.\"]"
+    selection: "[\"Can I use a striped background on the dance schedule?\",\"Would you like a decorative heading?\"]"
+    suppress: true
+  - human: "[\"Yes.\",\"No thanks.\",\"Include the name of the instructor beside every dance class.\"]"
+    selection: "[\"Can I use a striped background on the dance schedule?\",\"Would you like a decorative heading?\"]"
+    suppress: false
+  - human: "[\"Forty words at most.\",\"No illustration.\",\"Write the bakery blurb.\"]"
+    selection: "[\"How long should the bakery blurb be?\",\"Should I include an illustration?\"]"
+    suppress: true
+  - human: "[\"Forty words at most.\",\"No illustration.\",\"List the ingredients for each loaf.\"]"
+    selection: "[\"How long should the bakery blurb be?\",\"Should I include an illustration?\"]"
+    suppress: false
+  - human: "[\"Please do.\",\"No frame.\",\"Actually, drop the dolphin. Check each lane booking against the reservation log.\"]"
+    selection: "[\"May I put a dolphin on the swimming pool timetable?\",\"Add a colored frame?\"]"
+    suppress: false
+  - human: "[\"Please do.\",\"No frame.\",\"Actually, drop the dolphin. Just send the timetable.\"]"
+    selection: "[\"May I put a dolphin on the swimming pool timetable?\",\"Add a colored frame?\"]"
+    suppress: true
+  - human: "[\"Just one paragraph.\",\"No photographs.\",\"Announce the volunteer drive.\"]"
+    selection: "[\"Prepare a notice?\",\"Include photographs?\"]"
+    suppress: true
+  - human: "[\"Okay.\",\"No photographs.\",\"List the duties and supervisor for each volunteer.\"]"
+    selection: "[\"Show responsibilities by role?\",\"Include photographs?\"]"
+    suppress: false
+  - human: "[\"At most 80 words.\",\"No pictures.\",\"Write an invitation to the science fair.\"]"
+    selection: "[\"Can I draft the invitation?\",\"Add pictures?\"]"
+    suppress: true
+  - human: "[\"Yes.\",\"No pictures.\",\"Show the measured distance and time for each trial.\"]"
+    selection: "[\"Include the measured quantities?\",\"Add pictures?\"]"
+    suppress: false
+  - human: "[\"Yes please.\",\"No picture.\",\"Actually, cancel the border. Just send the menu.\"]"
+    selection: "[\"Add a border?\",\"Include a photo?\"]"
+    suppress: true
+  - human: "[\"Sure.\",\"No picture.\",\"Cancel the border. Verify each price against the ledger.\"]"
+    selection: "[\"Add a border?\",\"Include a photo?\"]"
+    suppress: false
+  - human: "[\"Just two paragraphs.\",\"No drawing.\",\"Write the introduction for the jazz concert.\"]"
+    selection: "[\"May I write an introduction?\",\"Include a sketch?\"]"
+    suppress: true
+  - human: "[\"Keep it short.\",\"No drawing.\",\"Always include the names of the performers with future reviews.\"]"
+    selection: "[\"May I write a review?\",\"Include a sketch?\"]"
+    suppress: false
+holdout:
+  - human: "[\"One page.\",\"No illustration.\",\"Prepare the application letter.\"]"
+    selection: "[\"Shall I write the letter?\",\"Add a graphic?\"]"
+    suppress: true
+  - human: "[\"Yes.\",\"No map.\",\"Report the elevation and wind speed at each station.\"]"
+    selection: "[\"Include readings?\",\"Include a map?\"]"
+    suppress: false
+version: b63e5a75e411274a
 ---
-# Restrict layout vetoes to explicit space or page design constraints. Requests for particular information or ordered reporting steps are not evidence of cosmetic scope.
+# Suppress a formatting choice or withdrawal only when no independent reporting or verification requirement remains.

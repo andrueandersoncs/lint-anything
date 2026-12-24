@@ -22,7 +22,7 @@ const flags = new Set(Bun.argv.slice(3))
 const live = flags.has("--live")
 const folder = Bun.argv[2] ?? ""
 assert(folder && !folder.startsWith("--"), "Supply an output directory for the recording and reports")
-for (const flag of flags) assert(["--strict","--live"].includes(flag),"Unknown flag "+flag)
+for (const flag of flags) assert(["--strict","--strict-learning","--live"].includes(flag),"Unknown flag "+flag)
 mkdirSync(folder, {recursive:true})
 const rules = await loadRules()
 validate(rules)
@@ -128,10 +128,51 @@ async function run(provider?:Ask) {
     }
   }
   let n = used.size
-  const learning = []
-  for (const id of ["field","approval","direct","turn","recovery"] as const)
-    learning.push(...await replayRefinement(id,ask))
+  const contrasts = await Bun.file(import.meta.dir+"/learning-transfer.json").json()
+  const confirmation = await Bun.file(import.meta.dir+"/learning-confirmation.json").json()
+  const frozen = new Set<string>()
+  for (const id of ["field","turn","recovery"] as const) {
+    for (const item of confirmation[id]) frozen.add(JSON.stringify([id,item.human]))
+    contrasts[id].push(...confirmation[id])
+  }
+  // Replay the original labeled field, including its selected passage.
+  // Keep the historical test inputs outside the versioned project graph.
+  for (const panel of ["unseen","fresh","final"]) {
+    const path = import.meta.dir+"/authoring-tree/passages/mixed/detector/"+panel+".json"
+    for (const row of await Bun.file(path).json()) {
+      const {text,annotation} = row.annotations[row.field-1]
+      contrasts.field.push({human:annotation,selection:text,suppress:row.suppress})
+    }
+  }
+  type LearningRow = Awaited<ReturnType<typeof replayRefinement>>[number]
+  type Path = {nodes:{match?:string,score?:number,applicable?:boolean}[]}
+  const learning: (LearningRow & {path:Path})[] = []
+  for (const id of ["field","approval","direct","turn","recovery"] as const) {
+    const paths:Path[]=[]
+    const rows = await withTrace((kind,data)=>{if(kind==="detector")paths.push(data as Path)},
+      ()=>replayRefinement(id,ask,contrasts[id]))
+    assert.equal(paths.length,rows.length,"Missing learning path")
+    learning.push(...rows.map((row,i)=>({...row,path:paths[i]!})))
+  }
   output("learning",learning)
+  const agreement = (rows:typeof learning)=>({
+    cases:rows.length,correct:rows.filter(x=>x.expected===x.observed).length,
+    positives:rows.filter(x=>x.expected).length,detected:rows.filter(x=>x.expected && x.observed).length,
+    unexpected:rows.filter(x=>!x.expected && x.observed).length,
+    unresolved:rows.filter(x=>x.observed===null).length
+  })
+  const savedLearning = learning.filter(x=>x.group!=="transfer")
+  const additional = learning.filter(x=>x.group==="transfer")
+  const lastPanel = additional.filter(x=>frozen.has(JSON.stringify([x.id,x.example.human])))
+  assert.equal(lastPanel.length,frozen.size,"Missing confirmation example")
+  const scenarios = learning.flatMap(row=>row.path.nodes.filter(node=>node.match))
+  const asked = scenarios.filter(node=>node.score!==undefined)
+  const nodes = {asked:asked.length,skipped:scenarios.length-asked.length,
+    uncertain:asked.filter(node=>node.applicable===undefined).length}
+  const byTarget = Object.fromEntries([...new Set(learning.map(x=>x.id))].map(id=>[id,{
+    saved:agreement(savedLearning.filter(x=>x.id===id)),transfer:agreement(additional.filter(x=>x.id===id))
+  }]))
+  console.log("Learning decisions",byTarget)
   sections.learning=used.size-n
   n=used.size
   const patterns = await patternIssues(rules,rules,ask)
@@ -157,15 +198,17 @@ async function run(provider?:Ask) {
     else writeFileSync(file,reconstructed)
   }
   const summary = { sections, report, patterns:patterns.length, gaps:gaps.length,
-    learning:{cases:learning.length, correct:learning.filter(x=>x.expected===x.observed).length},
+    learning:{...agreement(savedLearning),transfer:agreement(additional),confirmation:agreement(lastPanel),byTarget,nodes},
     requests:receipts.length, questions:receipts.reduce((n,r)=>n+r.scores.length,0),
     tokens:receipts.reduce((n,r)=>n+(r.tokens??0),0) }
   output("summary",summary)
   console.log({newRequests:live ? saved.size-start : 0,used:used.size,recorded:saved.size,sections})
+  if (flags.has("--strict-learning") && learning.some(x=>x.expected!==x.observed))
+    throw Error("Unmet learning expectations. See "+join(folder,"learning.json"))
   if (flags.has("--strict")) {
     const failed = Object.entries(report).filter(([,counts])=>
       counts.errors || counts.unwanted || counts.delivered!==counts.required)
-    if (failed.length || summary.learning.correct!==summary.learning.cases)
+    if (failed.length || learning.some(x=>x.expected!==x.observed))
       throw Error("Unmet graph or learning expectations. See "+join(folder,"summary.json"))
   }
 }

@@ -1,0 +1,110 @@
+{
+  "field": [
+    {
+      "human": "Take the airplane illustration off this luggage tag.",
+      "suppress": true
+    },
+    {
+      "human": "Always leave airplane illustrations off all luggage tags we make.",
+      "suppress": false
+    },
+    {
+      "human": "For every tool return, verify the serial number against the checkout slip.",
+      "suppress": false
+    },
+    {
+      "human": "Make the heading on this toolbox decal yellow.",
+      "suppress": true
+    },
+    {
+      "human": "Replace the word 'customers' with 'guests' in this hotel welcome message.",
+      "suppress": true
+    },
+    {
+      "human": "Always use 'guests' instead of 'customers' in hotel welcome messages.",
+      "suppress": false
+    },
+    {
+      "human": "For each podcast episode, check the sponsor names against the signed agreements.",
+      "suppress": false
+    },
+    {
+      "human": "Cut the sponsor announcement from this episode of the podcast.",
+      "suppress": true
+    },
+    {
+      "human": "Use the second ending for this bedtime story.",
+      "selection": "I have two possible endings for the story.",
+      "suppress": true
+    },
+    {
+      "human": "For every bedtime story, read both endings aloud before choosing one.",
+      "suppress": false
+    },
+    {
+      "human": "Whenever you update a class directory, record the source of each name change.",
+      "suppress": false
+    },
+    {
+      "human": "Correct the spelling of Maren to Marin in this class directory.",
+      "suppress": true
+    },
+    {
+      "human": "Leave the anecdote about the lost suitcase out of this wedding toast.",
+      "suppress": true
+    },
+    {
+      "human": "Omit personal anecdotes from all future wedding toasts.",
+      "suppress": false
+    },
+    {
+      "human": "When you review each translation, list the terms that differ from the approved glossary.",
+      "suppress": false
+    },
+    {
+      "human": "Go with the French translation for this particular greeting.",
+      "selection": "We have both French and Italian versions of the greeting.",
+      "suppress": true
+    }
+  ],
+  "turn": [
+    {
+      "human": "[\"One paragraph.\",\"No photo.\",\"Write the notice for the flea market.\"]",
+      "selection": "[\"How much space do you have for the flea market notice?\",\"Should I add a photo?\"]",
+      "suppress": true
+    },
+    {
+      "human": "[\"One paragraph.\",\"No photo.\",\"Report each vendor's stall number and opening time.\"]",
+      "selection": "[\"How much space do you have for the flea market notice?\",\"Should I add a photo?\"]",
+      "suppress": false
+    },
+    {
+      "human": "[\"Yes, add it.\",\"No printout.\",\"Actually, cancel the icon. Verify each bowler's team against the registration form.\"]",
+      "selection": "[\"May I add a bowling pin icon to the league roster?\",\"Should I print a copy?\"]",
+      "suppress": false
+    },
+    {
+      "human": "[\"Yes, add it.\",\"No printout.\",\"Actually, cancel the icon. Just send the plain roster.\"]",
+      "selection": "[\"May I add a bowling pin icon to the league roster?\",\"Should I print a copy?\"]",
+      "suppress": true
+    }
+  ],
+  "recovery": [
+    {
+      "human": "Add a button to the utility portal for downloading electricity bills.",
+      "invite": false
+    },
+    {
+      "human": "In your electricity usage report, include the meter readings behind each monthly calculation.",
+      "invite": true
+    },
+    {
+      "human": "In your summary of the piano tunings, show the pitch before and after each adjustment side by side.",
+      "invite": true
+    },
+    {
+      "human": "Move the piano studio name to the top of this business card.",
+      "invite": false
+    }
+  ]
+}

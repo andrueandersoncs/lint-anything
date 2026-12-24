@@ -14,11 +14,14 @@ const signals = Schema.NonEmptyArray(Schema.String)
 const join = Schema.Union([Schema.Struct({all:signals}),Schema.Struct({any:signals})])
 const Condition = Schema.Union([Schema.Struct({
   id: Id, parents: Schema.optional(Schema.Array(Id)),
+  input: Schema.optional(Schema.Literal("human")),
   match: Summary
 }), Schema.Struct({id:Id, when:join})])
 const Tree = Schema.NonEmptyArray(Condition)
+// Selections may be multi-line code. Preserve their line breaks exactly.
+const Selection = Schema.NonEmptyString.check(Schema.isMaxLength(500))
 const Example = Schema.Union([
-  Schema.Struct({human: Summary, selection: Schema.optional(Summary), suppress: Schema.Boolean}),
+  Schema.Struct({human: Summary, selection: Schema.optional(Selection), suppress: Schema.Boolean}),
   Schema.Struct({human: Summary, invite: Schema.Boolean})
 ])
 const Suite = Schema.NonEmptyArray(Example)
@@ -60,17 +63,37 @@ function verified(id:Slot, text:string) {
   return {...record,graph:subtree(id,record.conditions)}
 }
 
-async function decide(id:Slot, graph:ReturnType<typeof compile>, ask:Ask, human:string, selection?:string) {
-  const turn = JSON.stringify({human,selection})
-  const result = await route(id+"-refinement", ask, {turn}, [], undefined, graph)
-  return result.has(terminal(id)) ? true : (result.score(terminal(id)) ?? 0) <= .2 ? false : undefined
+type Evidence = {human:string, selection?:string} | {human:string[], selection?:string[]}
+
+// Only the saved example format encodes a sequence as a string. Decode
+// it at that boundary so the matcher sees the same arrays as the live hook.
+function evidence(id:Slot, example:Examples[number]): Evidence {
+  const {human} = example
+  const selection = "selection" in example ? example.selection : undefined
+  if (id!=="turn") return {human,selection}
+  function fields(text:string): string[] {
+    const values:unknown = JSON.parse(text)
+    if (!Array.isArray(values) || !values.every(value=>typeof value==="string"))
+      throw Error("Turn examples require JSON arrays of strings")
+    return values
+  }
+  return {human:fields(human),selection:selection===undefined ? [] : fields(selection)}
+}
+
+async function decide(id:Slot, graph:ReturnType<typeof compile>, ask:Ask, {human,selection}:Evidence) {
+  const result = await route(id+"-refinement", ask, {
+    human:JSON.stringify({human}), turn:JSON.stringify({human,selection})
+  }, [], undefined, graph)
+  // An uncertain ancestor can prevent a question from being asked. Its
+  // missing score is not evidence for a negative label.
+  return result.decision(terminal(id))
 }
 
 export async function allowField(field:Passage, ask:Ask, id:Exclude<Slot,"recovery"|"turn">="field") {
   const file = await read(path(id),graphRoot)
   if (file===undefined) return true
   const {graph} = verified(id,file)
-  return await decide(id,graph,ask,field.text,field.annotations?.[0]?.assistantSelection) === false
+  return await decide(id,graph,ask,{human:field.text,selection:field.annotations?.[0]?.assistantSelection}) === false
 }
 
 // Evaluate the final request alongside the comments it may supersede.
@@ -81,9 +104,9 @@ export async function vetoTurn(fields:Passage[], ask:Ask) {
   const {graph} = verified("turn",source)
   const comments = fields.filter(p=>p.kind==="comment")
   const ordered = [...comments,...fields.filter(p=>p.kind!=="comment")]
-  const human = JSON.stringify(ordered.map(p=>p.text))
-  const selection = JSON.stringify(comments.map(p=>p.annotations?.[0]?.assistantSelection ?? ""))
-  return await decide("turn",graph,ask,human,selection) === true
+  const human = ordered.map(p=>p.text)
+  const selection = comments.map(p=>p.annotations?.[0]?.assistantSelection ?? "")
+  return await decide("turn",graph,ask,{human,selection}) === true
 }
 
 // Recovery is opt-in per project. A quotation alone cannot nominate a
@@ -92,7 +115,7 @@ export async function nominate(fields:Passage[], ask:Ask) {
   const source = await read(path("recovery"),graphRoot)
   if (source===undefined) return []
   const {graph} = verified("recovery",source)
-  const selected = await Promise.all(fields.map(field=>decide("recovery",graph,ask,field.text)))
+  const selected = await Promise.all(fields.map(field=>decide("recovery",graph,ask,{human:field.text})))
   return fields.filter((_,i)=>selected[i]===true)
 }
 
@@ -101,18 +124,35 @@ function label(id:Slot, example:Examples[number]) {
   return "invite" in example ? example.invite : example.suppress
 }
 
-// Score the installed tree on its saved examples without staging a
-// candidate, stopping at the first miss, or modifying any prior label.
-export async function replayRefinement(id: Slot, ask: Ask) {
+// Separate transfer cases stay outside selection and activation. Reject
+// accidental reuse of an example before making any model requests.
+export async function replayRefinement(id: Slot, ask: Ask, transfer?: unknown) {
   const source = await read(path(id),graphRoot)
-  if (source === undefined) return []
+  if (source === undefined) {
+    if (transfer!==undefined) throw Error("Missing learning condition for "+id)
+    return []
+  }
   const record = verified(id,source)
+  const extra = transfer === undefined ? [] : Schema.decodeUnknownSync(Suite)(transfer,{onExcessProperty:"error"})
+  safe(extra)
+  const suites = {examples:record.examples,holdout:record.holdout,transfer:extra}
+  distinct([...record.examples,...record.holdout,...extra])
   const rows = []
-  for (const group of ["examples","holdout"] as const) for (const c of record[group]) {
-    const observed = await decide(id,record.graph,ask,c.human,"selection" in c ? c.selection : undefined)
-    rows.push({id,group,example:c,expected:label(id,c),observed:observed ?? null})
+  for (const group of ["examples","holdout","transfer"] as const) for (const c of suites[group]) {
+    const expected = label(id,c)
+    const observed = await decide(id,record.graph,ask,evidence(id,c))
+    rows.push({id,group,example:c,expected,observed:observed ?? null})
   }
   return rows
+}
+
+function distinct(cases:Examples[number][]) {
+  const seen = new Set<string>()
+  for (const c of cases) {
+    const key = c.human.trim().replace(/\s+/g," ").toLowerCase()
+    if (!key || seen.has(key)) throw Error("Use distinct human fields for training and verification")
+    seen.add(key)
+  }
 }
 
 // The author supplies synthetic contrasts. Select on development examples
@@ -125,17 +165,12 @@ export async function refine(input:typeof Refine.Type, ask:Ask, stage = true) {
   const prior = old===undefined ? undefined : verified(id,old)
   if ((prior?.version ?? null)!==input.previous) throw Error("Learning condition changed. Refresh before review")
   const training = [...(prior?.examples ?? []), ...(prior?.holdout ?? []), ...examples] as const
-  const seen = new Set<string>()
   for (const suite of [examples,holdout]) {
     if (!suite.some(c=>label(id,c)) || !suite.some(c=>!label(id,c))) throw Error("Include both positive and negative examples")
   }
-  for (const c of [...training,...holdout]) {
-    const key = c.human.trim().replace(/\s+/g," ").toLowerCase()
-    if (!key || seen.has(key)) throw Error("Use distinct human fields for training and verification")
-    seen.add(key)
-  }
+  distinct([...training,...holdout])
   async function passes(graph:ReturnType<typeof compile>, cases:readonly Examples[number][]) {
-    for (const c of cases) if (await decide(id,graph,ask,c.human,"selection" in c ? c.selection : undefined)!==label(id,c)) return false
+    for (const c of cases) if (await decide(id,graph,ask,evidence(id,c))!==label(id,c)) return false
     return true
   }
   for (const conditions of candidates) {

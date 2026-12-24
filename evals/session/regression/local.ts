@@ -47,7 +47,8 @@ try {
     ["incremental-hooks-limits", "production"],
     ["live-flow"],
     ["discovery-flow"],
-    ["learning"],
+    ["learning"], ["learning-paths"],
+    ["graph-accuracy", ".lint-anything/cache/learning-review", "--strict-learning"],
     ["history-context"],
     ["annotation-learning"],
     ["evidence/installed"],
@@ -98,7 +99,7 @@ try {
   // Preserve the checked-out score ledgers. Missing evidence must still fail.
   const drivers = ["progressive/first/graph","progressive/next/graph","progressive/refine",
     "recursive/evidence","recursive/path-replay"].map(file=>studiesRoot+"/"+file+".ts")
-  await Bun.$`git archive 8cd8f66 session timeline learning setup.js evals/session/regression/journeys.ts ${fixtures} ${drivers} | tar -xf - -C ${root}`
+  await Bun.$`git archive 8cd8f66 session timeline learning .lint-anything/learning setup.js evals/session/regression/journeys.ts ${fixtures} ${drivers} | tar -xf - -C ${root}`
   // Keep the package manifest and the historical graph in sync. This
   // panel predates both the recovery instruction and its example traces.
   const manifest = Bun.file(join(root,"package.json"))

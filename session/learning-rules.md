@@ -19,6 +19,13 @@ work without assigning an immediate task. When ordinary review does not apply,
 This path can only request exact quotations. The normal permission check,
 turn and field limits, attribution, overlap and verification still apply.
 
+Project refinements in `.lint-anything/learning/` use the same matcher.
+Start with a broad observable fact, then narrow the case one fact at a time.
+For example, a request can involve a comparison without asking the assistant
+to present it. Check who presents it before checking which values appear.
+Share the latter check with any other path that already establishes the actor.
+See [detector refinement](../docs/manual/session.md#detector-refinement).
+
 ## permission
 
 ```yaml

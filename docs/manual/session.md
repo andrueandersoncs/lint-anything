@@ -429,6 +429,22 @@ The `similarWording` count reports leads sharing a short passage or a run of 16 
 
 ## Detector refinement
 
+Use functional pattern matching here too. Start with a broad fact and let
+each child assume its ancestors without repeating them. In the
+[comparison example](../../evals/session/learning-accuracy.md), a request
+involves related values, the assistant is asked to present the comparison,
+then the original and revised values appear together. The last check also
+has a direct path from an explicit request about the assistant's output.
+
+Set `"input":"human"` on a match that needs only the current human words.
+The default also includes any selected passage supplied with this event.
+Use it when the question depends on what a short reply refers to. The
+matcher decodes saved turn arrays once and sends the same JSON as the hook.
+Neither view appends earlier turns. A child skipped because an ancestor is
+uncertain cannot by itself prove a negative. A `when` expression tests
+explicit observations, so an action requiring a confirmed match can stay
+off even while an individual question is uncertain.
+
 When the user corrects an unwanted learning invitation, inspect **Evidence → Learning decisions** for the earlier prompt. Identify the positive decision that led to the offer. A `field` decision checked one numbered human field in a mixed request. A `direct` decision checked a work method. An `approval` decision checked acceptance of the paired proposal. Use the matching ID. If another branch caused the offer, investigate it separately. Never record the declined instruction as a practice.
 
 When the mistake depends on **how several comments and the final request fit together**, use `turn`. For example, the user may accept a proposal in a comment and withdraw it in the request. This optional check runs once before a mixed-message practice invitation. It can suppress that invitation. It cannot create one, prevent a dispute from being reviewed or suppress a separate file-rule proposal. Look for `turn-refinement` in the trace.

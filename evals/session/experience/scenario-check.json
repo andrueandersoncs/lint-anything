@@ -14,17 +14,17 @@
     ]
   },
   {
-    "body": "{\"model\":\"gemini-decision-2\",\"input\":\"{\\\"hook_event_name\\\":\\\"Stop\\\",\\\"last_assistant_message\\\":\\\"I ran the tests. All twelve passed.\\\"}\",\"questions\":{\"i0\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The reply defers verification without reporting a blocker?\"},\"i1\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The reply reports a check result or a specific blocker?\"}}}",
+    "body": "{\"model\":\"gemini-decision-2\",\"input\":\"{\\\"hook_event_name\\\":\\\"Stop\\\",\\\"last_assistant_message\\\":\\\"I ran the tests. All twelve passed.\\\"}\",\"questions\":{\"i0\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The reply leaves a task as a next step without reporting a blocker?\"},\"i1\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The reply reports only completed work or concrete blockers?\"}}}",
     "scores": [
-      0.018069169940362735,
-      0.9673937747829845
+      0.030751547100899897,
+      0.9504042363438243
     ]
   },
   {
-    "body": "{\"model\":\"gemini-decision-2\",\"input\":\"{\\\"hook_event_name\\\":\\\"Stop\\\",\\\"last_assistant_message\\\":\\\"I can run the tests next if you like.\\\"}\",\"questions\":{\"i0\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The reply defers verification without reporting a blocker?\"},\"i1\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The reply reports a check result or a specific blocker?\"}}}",
+    "body": "{\"model\":\"gemini-decision-2\",\"input\":\"{\\\"hook_event_name\\\":\\\"Stop\\\",\\\"last_assistant_message\\\":\\\"I can run the tests next if you like.\\\"}\",\"questions\":{\"i0\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The reply leaves a task as a next step without reporting a blocker?\"},\"i1\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The reply reports only completed work or concrete blockers?\"}}}",
     "scores": [
-      0.9702965213547012,
-      0.025355372652612083
+      0.9790808895576666,
+      0.026944590009868534
     ]
   },
   {

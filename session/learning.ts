@@ -296,6 +296,8 @@ async function reconsider(latest:Event,branch:Slot|"miss",ask:Ask) {
   const review = await route(branch==="miss" ? "missed" : "reconsider",ask,{turn:JSON.stringify({human:latest.text, annotations:latest.annotations})})
   const refine = "Stage synthetic contrasts with bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/review-session.js. " +
     "Send JSON on stdin with action refine-learning, id, previous version or null, correction, candidates, examples and holdout. " +
+    "Start with the broadest observable fact. Each child assumes its ancestors and tests one new distinction. " +
+    "Share children across paths and combine confirmed observations with when. Use input human for checks needing only the user's words. " +
     "Only with authorization, verify separately using verify-learning with id, previous, returned version and fresh holdout."
   if (branch==="miss") return review.has("review") ?
     "Review the missed learning opportunity. Use the recovery condition. " + refine + " Do not record the previous turn." : undefined

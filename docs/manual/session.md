@@ -70,6 +70,10 @@ Count nonempty human fields from **1** in their original order. For Codex annota
 
 Every nominated principle needs its own range. The helper checks the words, their original field and the entire turn. Appending `For this run only.` leaves the range valid but removes standing authority. A later withdrawal in a separate comment also prevents use. Quoting two methods from the same message never creates two independent observations for one practice. Record only returned leads using the normal workflow above. Keep the original words out of rule files and examples.
 
+A standing instruction can describe future work without assigning that work now. In “Always include the exit code when reporting tests,” the quotation establishes the situation (reporting tests). It gives no authority to run tests or to require exit codes in unrelated replies. The learner checks that proposed scope against the quotation. It checks the whole turn for limits and withdrawals separately. When recording support, it uses only the verified human words, the proposed practice and its scope. A selected assistant passage cannot add an obligation.
+
+A prompt invitation expires when the session moves on. Recording creates an inactive candidate. Review must pass the existing graph and fresh examples before installation. Check a **later** prompt for the guidance, then inspect what the Stop hook did with the actual reply. A successful record, a match and an intervention are three different results. See the [worked hook evaluation](../../evals/session/discovery/scenario-contract.md#following-one-instruction-through-the-hooks).
+
 ## Learn from a recovery
 
 Recovery checks use completed operations after the most recent human instruction. A recognized agent dispatch starts a new sequence. It cannot establish success or pair an earlier failure with someone else's work. Independent, linked operations after the dispatch can still establish a recovery. The existing graph traversal retains earlier matching conditions, including tool events that carried no instruction.

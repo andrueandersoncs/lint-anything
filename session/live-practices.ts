@@ -40,7 +40,10 @@ export async function standingPractice(passage: Passage, principle: string, when
 export async function verifyObservation(lead: Lead, ask: Ask) {
   const { principle, when } = lead
   const { text: human, annotations } = lead.passage ?? lead
-  const state = JSON.stringify({ human, annotations, principle, when })
+  // verifyTurnLimits has checked the exact range and the surrounding
+  // restrictions. Only the human quotation can support a nominated method.
+  const state = JSON.stringify(lead.quote ? { human:lead.quote.text, principle, when } :
+    { human, annotations, principle, when })
   const [observed, extra, overbroad] = await ask(state, [
     check("observation","requested"), check("observation","extra"), check("observation","overbroad")
   ])

@@ -68,7 +68,7 @@ An earlier experiment let changed model answers affect traversal. On 29 distinct
 
 ## Exact human quotations
 
-The [nomination test](nomination.ts) exercises the installed prompt hook, extraction and record steps on Codex, Claude Code and Antigravity with controlled decisions. Codex also tests human comments paired with assistant selections. It verifies exact fields, offsets, authority checks, vetoes and an inactive proposal. These tests cover the mechanics of the workflow. They cannot establish how often a coding agent will correctly nominate a passage.
+The [nomination test](nomination.ts) exercises the installed prompt hook, extraction and record steps on Codex, Claude Code and Antigravity with controlled decisions. Codex also tests human comments paired with assistant selections. It verifies exact fields, offsets, authority checks and vetoes, then follows an inactive proposal through [review, activation and enforcement in a later turn](scenario-contract.md#following-one-instruction-through-the-hooks). These tests cover the mechanics of the workflow. They cannot establish how often a coding agent will correctly nominate a passage.
 
 ### What does the agent quote, and who decides whether it applies again?
 

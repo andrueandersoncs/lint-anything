@@ -136,7 +136,11 @@ export async function supportingPassage(
     // The quote must establish this particular method and situation on
     // its own. Keep the enclosing field intact for attribution and vetoes.
     const words: Passage = {kind:"request",text:item.quote.text}
-    if (!nominated || !item.when || ((await taskScope(words.text,item.when,ask)) ?? 0) < .8 ||
+    if (!nominated || !item.when) return
+    // A standing instruction can describe future work without assigning
+    // that work now. The quoted words must establish that scope themselves.
+    const scope = await route("quoted-scope",ask,{turn:JSON.stringify({human:words.text,situation:item.when})})
+    if (!scope.has("applies") ||
         !await directSupport(words,item.principle,ask,item.when)) return
   }
   let match: Passage | undefined

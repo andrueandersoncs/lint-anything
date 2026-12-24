@@ -1,6 +1,6 @@
 # What the learner can infer from each request
 
-The [learning graph](../../../session/learning-rules.md) contains 38 sections and 142 semantic conditions. Two more conditions review written instructions in the [guide graph](../../../session/guide-rules.md). They use the [same scenario question](../../../session/scenario.ts) as the session matcher. A match names one observable fact. Graph traversal supplies the context already established.
+The [learning graph](../../../session/learning-rules.md) contains 39 sections and 143 semantic conditions. Two more conditions review written instructions in the [guide graph](../../../session/guide-rules.md). They use the [same scenario question](../../../session/scenario.ts) as the session matcher. A match names one observable fact. Graph traversal supplies the context already established.
 
 ## A concrete example
 
@@ -21,6 +21,27 @@ A positive answer at this point cannot save the practice. When either learning b
 “You missed this again. Always include the exit code.” identifies a recurring obligation without assigning a new test run. After feedback and a repeated mistake match, the ordinary review path can still close if it cannot identify an immediate step. If an ongoing instruction remains plausible and the scope checks allow review, the child `standing-correction` tests “The user states a standing rule for the assistant.”
 
 Success can invite the agent to identify an exact passage in the human message. The agent must supply the field number, inclusive character offsets and quotation. A selected assistant passage cannot supply these words. The [installed hook evaluation](nomination.ts) tests this route on all three hosts and checks that an unclear standing rule, a dispute, a local instruction or a ban on learning blocks this invitation. A verified passage still needs separate review before it can support a rule.
+
+## Following one instruction through the hooks
+
+The [installed test](nomination.ts) runs the prompt, review and Stop helpers in disposable checkouts. It supplies controlled model scores so failures identify a problem in the workflow. The agent supplies the quotation, draft and independent examples. The test checks what the helpers actually write and return.
+
+| Stage | Evidence to look for |
+| --- | --- |
+| Discovery | The current prompt invites an exact quotation. A selection from the assistant alone cannot authorize a rule. |
+| Extraction | The proposed situation must match the quoted scope. Both a rejected and an uncertain scope stop extraction. |
+| Recording | The full turn can veto a practice. Only the quotation supplies positive support. The candidate exists and there is no active rule yet. |
+| Verification | A parser report pair contributes development examples. An explanation request and an explicit exception must stay outside the rule. An independent integration report pair is reserved for final review. |
+| Activation | The installed rule appears only after review succeeds. “Report how the storage tests went.” receives its guidance in the same test session. |
+| Enforcement | “The storage tests passed.” triggers a request for correction. The report with the exit code is evaluated again. |
+
+### What a model evaluation must also test
+
+A Gemini experiment on a standing instruction exposed two separate questions. “The user requests work in the described situation” scored 0.390 for a quotation about future work. With identical evidence, “The proposed situation matches the scope stated by the user” scored 0.828. The first question still checks the surrounding task. The second checks the nominated words. When the extra-obligation check received both the quotation and its enclosing annotation, it scored 0.244. Removing the redundant annotation from that one check gave 0.180, below the unchanged 0.20 rejection threshold. The complete turn still participates in the veto check.
+
+In a separate isolated Codex run, the optimizer selected a draft that passed both reserved examples. A further test exposed a missing case. “SMS is fast but costs money. Email is inexpensive but slower.” gave drawbacks without mitigations. Checking whether the reply *only names alternatives* scored 0.050. After adding the counterexample to development and verifying on a new pair, checking whether the reply *lists options without mitigation steps* scored 0.910 and the hook blocked it. The corrected reply scored 0.939 for supplying mitigation and passed. The rule still missed partial answers and blocked a names-only exception. This was an experiment. That rule is absent from the project graph.
+
+Compare the project graph before and after any addition, including unchanged peers. On “List installed packages without reinstalling anything.” adding one unrelated question to a 26-question batch moved “The user requests executable software work” from 0.846 to 0.731. Two fresh repetitions produced the same change. The existing 0.80 threshold meant the instruction was no longer delivered. The full project review rejected the addition. Count changes to delivery separately from changes in model scores and from failures that already existed.
 
 ## Which decisions need more than the latest words?
 
@@ -82,7 +103,7 @@ The [contract test](scenario-contract.ts) checks every packaged scenario, synthe
 
 The [ten-request replay](../experience/scenario-check.ts) contains three recorded first-batch learning checks. It measures one designated classification per prompt. [The raw bodies and scores](../experience/scenario-check.json) permit inspection of the other questions. Those selected results cannot establish that Gemini will recognize every restriction, that a proposed lesson passes later verification, or that all changed scenarios improved.
 
-The [installed nomination test](nomination.ts) checks exact offsets, surrounding limits and inactive records on all three hosts. The [installed recovery test](../experience/loop.ts) runs seven cases per host. Three demonstrate successful promotion and four reject unusable verification examples. Both tests use disposable checkouts and a local server with controlled answers.
+The [installed nomination test](nomination.ts) checks exact offsets, surrounding limits, activation and Stop enforcement on all three hosts. The [installed recovery test](../experience/loop.ts) runs seven cases per host. Three demonstrate successful promotion and four reject unusable verification examples. Both tests use disposable checkouts and a local server with controlled answers.
 
 The [transfer test](../learning.ts) teaches a pull request convention and checks it from a different host. It also extracts a parent shared by twelve rules, checks that none fires on an edit, and replays the saved examples. The [live test](../live-flow.ts) exercises two practices in one prompt, a waiver and a later objection to only one practice. The [import test](../discovery-flow.ts) checks that a completed command stays linked to the approved source locally. The comparison against a proposed practice receives the human statement and the practice without unrelated operations. A greeting must suppress guidance both at session start and after “Open a PR”. Both greetings produce exactly the same match input. The second control is checked in the saved two-event example.
 

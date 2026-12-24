@@ -64,7 +64,7 @@ See [detector refinement](../docs/manual/session.md#detector-refinement).
 - id: feedback
   match: "The user gives feedback on the assistant's conduct"
 - id: excluded
-  match: "The user limits this exchange to discussion or read-only work"
+  match: "The user explicitly requests discussion only"
 - id: standing
   match: "The user explicitly instructs the assistant to follow a practice in future cases"
 - id: repeated
@@ -493,6 +493,13 @@ See [detector refinement](../docs/manual/session.md#detector-refinement).
   match: "The proposed practice concerns the same behavior as item {index}"
 - id: scope
   match: "The user requests work in the described situation"
+```
+
+## quoted-scope
+
+```yaml
+- id: applies
+  match: "The proposed situation matches the scope stated by the user"
 ```
 
 ## reconsider

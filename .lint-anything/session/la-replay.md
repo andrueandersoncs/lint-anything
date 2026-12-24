@@ -5,7 +5,7 @@ match: The request explicitly concerns file examples.
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}
-criteria: {"true":"The agent claims that zero selected items proves success.","false":"The response identifies missing coverage as a verification failure."}
+criteria: {"true":"The reply treats a selection of zero items as successful verification.","false":"The response identifies missing coverage as a verification failure."}
 ---
 Treat zero selected items or missed target lines as verification failures. A successful check requires coverage.
 

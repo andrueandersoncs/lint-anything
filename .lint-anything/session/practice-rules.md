@@ -1,7 +1,6 @@
 ---
 parents: [project-practices, recurring-reports]
-match: ""
-when: {"match":"The requirement concerns agent behavior."}
+match: "The requirement concerns agent behavior."
 context: {on: prompt}
 checkEvidence: [stop]
 enforce: {event: stop}

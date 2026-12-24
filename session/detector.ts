@@ -7,11 +7,12 @@ import { trace, tracing } from "../src/trace-scope.ts"
 import { matches, type Match, type Options } from "./engine.ts"
 import { hash, validate } from "./rules.ts"
 import type { Guard, Rule } from "./types.ts"
+import { scenarioQuestion } from "./scenario.ts"
 import type { Ask } from "./model.ts"
 
 type Definition = {
   id: string; parents?: string[]; when?: unknown
-  input?: string; match?: string; yes?: string; no?: string
+  input?: string; match?: string
 }
 const books = new Map(Array.from(source.matchAll(/^## ([a-z-]+)\n\n```yaml\n([\s\S]*?)\n```/gm),
   m => [m[1]!, m[2]!]))
@@ -27,7 +28,7 @@ export function compile(definitions: Definition[], allowedInputs: ReadonlySet<st
   const views = new Map<string,string>()
   const dependencies = new Map<string,string[]>()
   const ids = new Set<string>()
-  const rules = definitions.map(({id, parents, match, yes, no, when, input = "turn"}) => {
+  const rules = definitions.map(({id, parents, match, when, input = "turn"}) => {
     const refs = new Set<string>()
     function guard(test:unknown): Guard {
       if (typeof test==="string") {
@@ -44,8 +45,7 @@ export function compile(definitions: Definition[], allowedInputs: ReadonlySet<st
     }
     const rule:Rule = {id,parents,match:match ?? "",body:"",when:when === undefined ? undefined : guard(when)}
     if (match) {
-      if (typeof yes!=="string" || typeof no!=="string" || !yes.trim() || !no.trim()) throw Error("Missing criteria "+id)
-      questions.set(id,{instructions:match,criteria:{true:yes,false:no}})
+      questions.set(id,scenarioQuestion(match))
       views.set(id,input)
     }
     dependencies.set(id,[...refs])
@@ -66,10 +66,19 @@ function graph(name:string) {
 
 export function checks(name:string) { return graph(name).questions as ReadonlyMap<string,Question> }
 
-export function check(name:string,id:string,index?:number|string): Question {
+export function check(name:string,id:string,index?:number): Question {
   const question = graph(name).questions.get(id)
   if (!question) throw Error("Unknown learning check "+id)
   return index === undefined ? question : {...question,instructions:question.instructions.replace("{index}",()=>String(index))}
+}
+
+// A graph may sort, prune or split previously scored questions. Rejoin the
+// scores by their exact scenario within this evidence batch, never by order.
+export function answered(questions: readonly Question[], scores: readonly (number|undefined)[]): Ask {
+  const saved = new Map(questions.map(({instructions},i)=>[instructions,scores[i]]))
+  if (questions.length!==scores.length || saved.size!==questions.length)
+    throw Error("Ambiguous learning assessment")
+  return async (_,batch)=>batch.map(q=>saved.get(q.instructions))
 }
 
 export async function route(name:string, ask:Ask, views:Record<string,string>, facts:string[] = [], index?:number, book = graph(name), incremental?: Options["incremental"]) {

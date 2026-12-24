@@ -3,6 +3,7 @@
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { scenarioQuestion } from "../../session/scenario.ts"
 import { serialize } from "../../session/rules.ts"
 
 const dir = await mkdtemp(join(tmpdir(), "session-maintenance-"))
@@ -12,6 +13,10 @@ const file = (path: string) => Bun.file(join(root, path))
 const write = (path: string, value: unknown) => Bun.write(file(path), typeof value === "string" ? value : JSON.stringify(value))
 const answerLog: string[] = []
 const questionsSeen: string[] = []
+const scenario = (value:string)=>scenarioQuestion(value).instructions
+const creation = ["Creating a pull request","The request identifies a specific target.","Publishing PRs","Opening pull requests",
+  "Opening PRs","Opening a PR","New PRs","peer collision"].map(scenario)
+const matchesCreation = (q:string)=>creation.includes(q)
 const server = Bun.serve({
   hostname: "127.0.0.1", port: 0,
   async fetch(request) {
@@ -20,18 +25,17 @@ const server = Bun.serve({
     questionsSeen.push(...Object.values(questions).map(q => q.instructions))
     const peers = JSON.stringify(questions)
     function answer(question: string) {
-      if (question.startsWith("Session organization")) return state.includes("Publish pull requests") && !question.includes("[peer]")
-      if (question.startsWith("Equivalent session")) return !state.includes("only hotfixes")
-      if (question.startsWith("Changed session")) return state.includes("only hotfixes")
-      if (question.startsWith("Match [")) {
-        if (question.startsWith("Match [peer]")) return state.includes("docs") && !peers.includes("peer collision")
-        if (question.includes("blocked parent") || question.includes("notes only")) return false
-        if (question.includes("all Git activity")) return true
-        return state.includes("Open PR")
-      }
-      if (question.startsWith("Compatible")) return true
-      if (question.startsWith("Violation")) return state.includes("--draft") && !question.includes("fails to detect drafts")
-      if (question.startsWith("Compliance")) return !state.includes("--draft")
+      const summary = /Rule (\d+) repeats a requirement/.exec(question)
+      if (summary) return state.includes("Publish pull requests") && JSON.parse(state).rules[Number(summary[1])].match!=="Documentation task"
+      if (question.includes("impose the same obligation")) return !state.includes("only hotfixes")
+      if (question.includes("changes which situations")) return state.includes("only hotfixes")
+      if (question===scenario("Documentation task")) return state.includes("docs") && !peers.includes("peer collision")
+      if (question===scenario("all Git activity")) return true
+      if (matchesCreation(question) || question===scenario("Publish pull requests"))
+        return state.includes("Open PR") || state.includes("gh pr create")
+      if (question.includes("can be followed alongside")) return true
+      if (question===scenario(good.true)) return state.includes("--draft")
+      if (question===scenario(good.false)) return !state.includes("--draft")
       return false
     }
     return Response.json({ answers: Object.fromEntries(Object.entries(questions).map(([key, q]) =>
@@ -67,8 +71,10 @@ const start = (session = "fixture") => invoke({hook_event_name: "SessionStart", 
 const histories = async () => Promise.all([...new Bun.Glob("history/session/**/*.md").scanSync(root)].map(p => file(p).text()))
 const route = (id: string, match: string, ...parents: string[]) => ({ id, match, parents })
 
-// Review the new graph, then use fresh hook processes. An omitted parent
-// dependency must force a full traversal even with prompt-only children.
+// Review the new graph, then use fresh hook processes. An unspecified
+// parent must be checked on the tool event. Both children depend only on
+// the prompt and ask the same question. An extracted parent already asks
+// the entire original question, so neither child needs to ask it again.
 async function incremental(mode: "explicit" | "unspecified" | "identical") {
   const cwd = join(dir, mode)
   const project = join(cwd, ".lint-anything")
@@ -78,7 +84,7 @@ async function incremental(mode: "explicit" | "unspecified" | "identical") {
     await Bun.write(join(project, "session", id + ".md"), serialize({ ...ready, id, match, evidence: ["prompt"] }))
     await Bun.write(join(project, "examples/session", id + ".json"), JSON.stringify([...pair(id), ...controls]))
   }
-  const routes = ids.map(id => route(id, "The parent condition applies.", "creating"))
+  const routes = ids.map(id => route(id, "The request identifies a specific target.", "creating"))
   const parent = route("creating", "Opening pull requests")
   if (mode === "identical") {
     const index = answerLog.length
@@ -97,15 +103,15 @@ async function incremental(mode: "explicit" | "unspecified" | "identical") {
   const at = questionsSeen.length
   const prompt = await invoke({hook_event_name:"UserPromptSubmit",session_id:mode,prompt:"Open PR for checkout"},
     false, "prompt", cwd)
-  const promptMatches = questionsSeen.slice(at).filter(q => q.startsWith("Match [")).length
+  const promptMatches = questionsSeen.slice(at).filter(matchesCreation).length
   const boundary = questionsSeen.length
   const denial = await invoke({hook_event_name:"PreToolUse",session_id:mode,tool_use_id:"create",
     tool_name:"Bash",tool_input:{command:"gh pr create --draft"}},false,"tool",cwd)
   const tool = questionsSeen.slice(boundary)
-  const matches = tool.filter(q => q.startsWith("Match [")).length
-  const verdicts = tool.filter(q => /^(Violation|Compliance) \[/.test(q)).length
-  if (!prompt.includes(ready.body) || promptMatches !== 3 || matches !== (mode === "unspecified" ? 3 : 0) ||
-      verdicts !== 4 || !denial.includes('"deny"')) throw new Error("Installed reuse " + mode)
+  const matches = tool.filter(matchesCreation).length
+  const verdicts = tool.filter(q => q===scenario(good.true) || q===scenario(good.false)).length
+  if (prompt.split(ready.body).length!==3 || promptMatches !== (mode === "identical" ? 1 : 2) || matches !== (mode === "unspecified" ? 1 : 0) ||
+      verdicts !== 2 || !denial.includes('"deny"') || denial.split(ready.body).length!==3) throw new Error("Installed reuse " + JSON.stringify({mode,prompt,promptMatches,matches,verdicts,denial,tool}))
   return { mode, promptMatches, toolMatches:matches, toolVerdictQuestions:verdicts, denied:true }
 }
 
@@ -141,11 +147,13 @@ try {
     naming: "[name].[ext]", target: "bun", minify: true, throw: true })
   await write(active, serialize(ready))
   await write(cases, [...pair("feature"), ...controls])
+  // The task kind is visible only on the prompt. Tool events below contain no task description.
   const peer = { ...ready, id: "peer", match: "Documentation task", body: "Check spelling." }
-  await write("session/peer.md", serialize(peer))
+  await write("session/peer.md", serialize({...peer,context:{on:"prompt"}}))
   const quiet = await start()
   await write(cases, [...pair("docs"), ...controls])
-  const ungraded = await start()
+  // This fixed session samples the docs prompt. A filename never selects the example.
+  const ungraded = await start("docs")
   if (!ungraded.includes("delivered peer without an independent expectation") || ungraded.includes("Open PR for docs"))
     throw new Error("Unlabeled peer delivery " + ungraded)
   const alias = { ...ready, id: "alias", match: "Publish pull requests", body: "Send a non-draft PR." }
@@ -184,9 +192,9 @@ try {
   await write(draft, serialize({...ready, parents:["gate"]}))
   const pruned = await invoke(optimize, true)
   if (!pruned.includes("9 pruned positives")) throw new Error("Missing ancestor diagnostics " + pruned)
-  const readyRoute = route("ready", "The parent condition applies.", "publish")
+  const readyRoute = route("ready", "The request identifies a specific target.", "publish")
   const graph = {action:"restructure", id:"publish", routes:[route("publish","Opening PRs"), readyRoute,
-    route("alias","The parent condition applies.", "publish")]}
+    route("alias","The request identifies a specific target.", "publish")]}
   await invoke({...graph,routes:[route("publish","only hotfixes"),...graph.routes.slice(1)]},true)
   await invoke({...graph,routes:[route("publish","blocked parent"),...graph.routes.slice(1)]},true)
   if (await file("session/publish.md").exists() || await file(active).text() !== winner)
@@ -219,8 +227,9 @@ try {
   })))
   await write(draft,await file(active).text())
   await write(final,prefix)
-  if (!(await invoke({action:"review",id:"ready"},true)).includes("fresh final pair"))
-    throw new Error("Reused a previously scored prefix")
+  const prefixReview = await invoke({action:"review",id:"ready"},true)
+  if (!prefixReview.includes("fresh final pair"))
+    throw new Error("Reused a previously scored prefix " + prefixReview)
   const history = await histories()
   for (let i = 0; i < 40; i++) {
     const id = "topic-" + i
@@ -229,11 +238,13 @@ try {
   const index = answerLog.length
   for (let i = 0; i < 8; i++) await start("cohort-" + i)
   const probes = answerLog.slice(index)
-  const batches: {id:string}[][] = probes.filter(s => s.startsWith("Compare these repository rule summaries"))
-    .map(s => JSON.parse(s.split("\n")[1]!))
-  const coverage = new Set(batches.flatMap(batch => batch.map(r => r.id)))
+  const batches: {match:string;instruction:string}[][] = probes.filter(s => s.startsWith('{"rules":['))
+    .map(s => JSON.parse(s).rules)
+  const coverage = new Set(batches.flatMap(batch => batch.map(r => JSON.stringify([r.match,r.instruction]))))
   if (coverage.size !== 43 || batches.length !== 8 || batches.some(b => b.length > 32) ||
       probes.length <= batches.length || probes.some(s => s.includes("cohort-"))) throw new Error("Startup sampling")
+  // Duplicate discovery also supports non-contextual roots.
+  await write("session/peer.md", serialize(peer))
   await write("session/another.md", serialize({ ...peer, id:"another" }))
   const offline = await start()
   if (!offline.includes("another, peer") || answerLog.length !== index + probes.length)

@@ -3,8 +3,9 @@
 import assert from "node:assert/strict"
 import { matches } from "../../../session/engine.ts"
 import { localQuestion, type Context } from "../../../session/context.ts"
+import { questionReplies } from "../../../session/privacy.ts"
 import { normalize } from "../../../session/hosts.ts"
-import { planScenarios } from "../../../session/scenario.ts"
+import { planSessionRequests } from "../../../src/decision-model.ts"
 import type { Ask } from "../../../session/model.ts"
 import type { Rule } from "../../../session/types.ts"
 import { model, url } from "../incremental-plan.ts"
@@ -26,13 +27,11 @@ if (live) {
 }
 const seen=new Set<string>()
 let sent=0
-// Use the real incremental matcher for eligibility. Only the experimental
-// transport changes question wording and serializes native hook fields.
-function provider(raw:Record<string,unknown>, level:Rule[], current:{kind:string,text:string}): Ask {
+// Record exactly the request supplied by the matcher, without rewriting it.
+function provider(level:Rule[], current:{kind:string,text:string}): Ask {
   return async (state,questions)=>{
-    assert.deepEqual(JSON.parse(state.split("\n").at(-1)!),[current])
     assert.deepEqual(questions,level.map(localQuestion))
-    const plan=planScenarios(raw,"codex",level.map(r=>r.match),{model,format:"gemini"})
+    const plan=planSessionRequests(state,questions,{model,format:"gemini"})
     assert.equal(plan.requests.length,1)
     assert.equal(plan.oversized.length,0)
     const body=plan.requests[0]!.body
@@ -71,20 +70,20 @@ for (const indices of [[14,15],[16,17],[18,19],[0]]) {
   const cases=indices.map(i=>offers[i]!)
   const [source,work,results]=cases[0]!
   // Build the synthetic Stop fixture here, never from a live prompt.
-  const fixture=normalize(prompt(source),"codex",true)!.event!
-  const text=fixture.replyTo ?? fixture.annotations![0]!.assistantSelection
+  const fixture=normalize(prompt(source),"codex")!.event!
+  const text=questionReplies(source)?.[0]?.question ?? fixture.annotations![0]!.assistantSelection
   const stop={hook_event_name:"Stop",session_id:"PRIVATE_session",last_assistant_message:text}
-  const event=normalize(stop,"codex",true)!.event!
+  const event=normalize(stop,"codex")!.event!
   if(results) contrast.push(stop)
   const context:Context={model,live:true}
-  const topics=await matches(rules,[event],provider(stop,parents,{kind:"stop",text}),{context})
+  const topics=await matches(rules,[event],provider(parents,{kind:"stop",text}),{context})
   assert(context.next)
   const subjectOK=topics.get(parents[0]!.id)===work && topics.get(parents[1]!.id)===results
   const replies=cases.map(([source,,,expected])=>({raw:prompt(source),expected}))
   if(indices[0]===14) replies.push({raw:prompt("go for it"),expected:true})
   for(const {raw,expected} of replies) {
-    const reply=normalize(raw,"codex",true)!.event!
-    const scores=provider(raw,[child],{kind:"prompt",text:reply.text!})
+    const reply=normalize(raw,"codex")!.event!
+    const scores=provider([child],{kind:"prompt",text:reply.text!})
     const before=asked
     const actual=await matches(rules,[event,reply],async(s,qs)=>{asked++;return scores(s,qs)},
       {context:{model,live:true,previous:structuredClone(context.next)}})
@@ -98,8 +97,8 @@ for (const indices of [[14,15],[16,17],[18,19],[0]]) {
 // three interpretation offers. These probes cannot unlock reply checks.
 const variant=[parents[0]!,{...parents[1]!,match:"The agent offers to analyze results"}]
 for (const stop of contrast) {
-  const event=normalize(stop,"codex",true)!.event!
-  await matches(variant,[event],provider(stop,variant,{kind:"stop",text:event.text!}),{context:{model,live:true}})
+  const event=normalize(stop,"codex")!.event!
+  await matches(variant,[event],provider(variant,{kind:"stop",text:event.text!}),{context:{model,live:true}})
 }
 assert.equal(seen.size,Object.keys(records).length)
 if(!dump) console.log({sent,unique:seen.size,asked,acceptanceCorrect,correct,total:8})

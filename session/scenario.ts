@@ -1,33 +1,30 @@
-// Opt-in Gemini request format. The hook is a transport envelope. A copy
-// of a prior question or selected passage is not a new speaker event.
-import { planSessionRequests, type Model } from "../src/decision-model.ts"
-import { normalize } from "./hosts.ts"
-import { questionReplies, screened, usableContext } from "./privacy.ts"
-import type { Host } from "./types.ts"
+// All session decisions ask one question about one observable distinction.
+// Keep attribution local. Neither a rule name nor a rubric is evidence.
+import type { Question } from "../src/decision-model.ts"
+import type { Event, Host } from "./types.ts"
 
-export function scenarioQuestions(scenarios: readonly string[]) {
-  return scenarios.map(scenario => ({
-    instructions: `Does the input imply the following scenario: ${scenario}?`
-  }))
+export function scenarioQuestion(scenario: string, label?: string): Question {
+  const statement = scenario.trim().replace(/[.?]$/, "")
+  if (!statement) throw Error("Missing scenario")
+  return { instructions: `Does the input imply the following scenario: ${statement}?`, ...(label && {label}) }
 }
 
-export function scenarioInput(raw: Record<string,unknown>, host: Host) {
-  const hook = normalize(raw,host,true)
-  const event = hook?.event
-  if (event?.kind==="stop" && event.text && usableContext(event))
-    return JSON.stringify({hook_event_name:raw.hook_event_name,last_assistant_message:event.text})
-  if (event?.kind!=="prompt") throw Error("Missing current speaker event")
-  // The learning decoder may filter short confirmations. Keep the actual
-  // human fields for matching, including negative answers and restrictions.
-  const pairs = hook?.annotated && typeof raw.prompt==="string" ? questionReplies(raw.prompt) : undefined
-  if (pairs && !pairs.every(p=>screened(p.answer))) throw Error("Incomplete answer")
-  const prompt = pairs ? pairs.map(p=>p.answer.trim()).join("\n") : !event.incomplete && event.text
-  if (!prompt || !screened(prompt)) throw Error("Missing current prompt content")
-  if (host==="antigravity") return JSON.stringify({hookEventName:raw.hookEventName,lastUserInput:prompt})
-  return JSON.stringify({hook_event_name:raw.hook_event_name,prompt})
+// Serialize a positive list of harness fields. Event.text already contains
+// the screened human fields, visible reply or bounded operation description.
+// Host correlation IDs, signals, prior selections and raw tool output stay local.
+export function eventContent(event: Event, host?: Host) {
+  const {kind,text,tool,success} = event
+  const ag = host === "antigravity"
+  if (kind === "prompt") return ag ? {hookEventName:"PreInvocation",lastUserInput:text}
+    : {hook_event_name:"UserPromptSubmit",prompt:text}
+  if (kind === "stop") return ag ? {hookEventName:"Stop",lastAssistantMessage:text}
+    : {hook_event_name:"Stop",last_assistant_message:text}
+  const name = kind === "request" ? "PreToolUse" : "PostToolUse"
+  const outcome = kind === "result" ? {success} : event.denied ? {denied:true} : {}
+  return ag ? {hookEventName:name,toolCall:{name:tool,args:text},...outcome}
+    : {hook_event_name:name,tool_name:tool,tool_input:text,...outcome}
 }
 
-export function planScenarios(raw: Record<string,unknown>, host: Host, scenarios: readonly string[],
-  model: Pick<Model, "format" | "model">) {
-  return planSessionRequests(scenarioInput(raw,host), scenarioQuestions(scenarios), model)
+export function localInput(event: Event, host?: Host) {
+  return JSON.stringify(eventContent(event,host))
 }

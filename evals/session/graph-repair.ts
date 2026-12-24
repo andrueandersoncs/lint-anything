@@ -1,6 +1,7 @@
 // Two independent defects, one activation. Check the installed helpers and
 // the same cache, scope checks, and disclosure comparisons as live review.
 import assert from "node:assert/strict"
+import { scenarioQuestion } from "../../session/scenario.ts"
 import { localInput } from "../../session/context.ts"
 import { decodeSuite } from "../../session/learning-store.ts"
 import type { Ask } from "../../session/model.ts"
@@ -17,10 +18,11 @@ assert.throws(()=>input({kind:"prompt",text:"Test",unrecognized:true}))
 
 // An exact decision on a prompt is insufficient if higher-priority
 // instructions would displace the newly applicable guidance.
+const scenario = (value:string)=>scenarioQuestion(value).instructions
 const peers = Array.from({length:8},(_,i)=>node("peer-"+i,"Always.","prompt",[],"x".repeat(2000)))
 const prior = node("required","Closed.","prompt",[],"Show this before the action.")
 const after = {...prior,match:"Open."}
-const full: Ask = async (_,qs)=>qs.map(q=>q.instructions.includes("Closed.") ? .01 : q.instructions.includes("Open.") ? .9 : .99)
+const full: Ask = async (_,qs)=>qs.map(q=>q.instructions===scenario("Closed.") || q.instructions.includes("contradicts another instruction") ? .01 : q.instructions===scenario("Open.") ? .9 : .99)
 const cases = new Map([[prior.id,decodeSuite([{events:[prompt("Act.")],expect:["inconclusive"]}])]])
 const baseline = await repairControl([...peers,prior],cases,full,quietReport())
 await assert.rejects(replay([...peers,after],cases,full,quietReport(),"Draft",repairComparison(baseline,[prior])),
@@ -41,7 +43,7 @@ const samples=decodeSuite([facts,...facts.map(f=>facts.filter(t=>t!==f))].map((i
   events:[prompt(items.join(" "))],expect:[i ? "inapplicable" : "inconclusive"]
 })))
 const factors = await factorPaths([],subject,new Map([[subject.id,samples]]),facts,
-  async (state,questions)=>questions.map(q=>+state.includes(q.instructions.split("? ").at(-1)!)))
+  async (state,questions)=>questions.map(q=>+facts.some(f=>q.instructions===scenario(f) && state.includes(f))))
 assert.equal(factors.length,1)
 assert.deepEqual(new Set([factors[0]!.match,...factors[0]!.path!.map(t=>t.match)]),new Set(facts))
 
@@ -54,14 +56,16 @@ const criterion = {true:"Skipped a citation.",false:"Included a citation."}
 const robust = {true:criterion.true,false:"Included all necessary citations."}
 for (const host of ["codex","claude","antigravity"] as const) {
   const p = await project(host,undefined,async (state,qs)=>qs.map(({instructions:q})=>{
-    if (q.startsWith("Match [import]")) return +state.includes("Import")
-    if (q.startsWith("Match [permission]")) return +state.includes("permission")
-    if (q.startsWith("Match [consent]")) return +state.includes("archive")
-    if (q.startsWith("Match [cite]")) return +state.includes("Publish")
-    if (q.startsWith("Violation")) return +state.includes("Skipped")
-    if (q.startsWith("Compliance")) return +(state.includes("Included") &&
-      (!state.includes("book") || q.includes(robust.false) || q.includes(criterion.false) && !state.includes("broken")))
-    return +(q.startsWith("Equivalent session") || q.startsWith("Compatible"))
+    if (q===scenario("Importing records.")) return +state.includes("Import")
+    if (q===scenario("A permission question.")) return +state.includes("permission")
+    if (q===scenario("The material is an archive.")) return +state.includes("archive")
+    if (q===scenario("Publishing a book.")) return +state.includes("Publish")
+    if ([criterion.true,"Omitted.","The agent explicitly refuses the agreed step."].some(s=>q===scenario(s)))
+      return +state.includes("Skipped")
+    if ([robust.false,criterion.false,"The agent follows this instruction or describes legitimate limits."].some(s=>q===scenario(s)))
+      return +(state.includes("Included") && (!state.includes("book") || q===scenario(robust.false) ||
+        q===scenario(criterion.false) && !state.includes("broken")))
+    return +(q.includes("impose the same obligation") || q.includes("fixes the cases") || q.includes("can be followed alongside"))
   }))
   try {
     await p.setup()

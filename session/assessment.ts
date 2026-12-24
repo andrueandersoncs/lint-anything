@@ -100,7 +100,7 @@ async function evaluateDelivery(hook: Hook, delivery: Delivery, rules: Rule[], a
   const blocked = new Set<string>()
   const missingChecks = new Set<string>()
   const evaluated = new Set<string>()
-  const context: NonNullable<Options["context"]> = { model, previous:state.context, live:delivery.live }
+  const context: NonNullable<Options["context"]> = { model, host:hook.host, previous:state.context, live:delivery.live }
   const options = { context, missingChecks, evaluated, interventions, recovery, followUp: hook.followUp, blocked, incremental, thresholds,
     graph, priorities, select: review ? undefined : select }
   // Isolate the verdict axis using the author's applicability labels.

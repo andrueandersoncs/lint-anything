@@ -9,8 +9,10 @@ import { placements } from "../../session/placement.ts"
 import { quietReport, repairControl, repairComparison, replay } from "../../session/replay.ts"
 import { equivalent, organize, revise, ScopeMismatch } from "../../session/restructure.ts"
 import { loadRules } from "../../session/rules.ts"
-import { recorded } from "./authoring-tree/decision.ts"
+import { live, recorded } from "./authoring-tree/decision.ts"
 import { model } from "./incremental-plan.ts"
+import { replayBeforeScenarios } from "./recorded-context.ts"
+if (!live) await replayBeforeScenarios(import.meta.path)
 
 const ask = withCompatibility(reviewEvidence(await recorded("../consent-repair")),model,new Map())
 const graph = (await loadRules()).filter(r=>files.includes(".lint-anything/session/"+r.id+".md"))

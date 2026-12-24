@@ -21,23 +21,23 @@
   "reuse": [
     {
       "mode": "explicit",
-      "promptMatches": 3,
+      "promptMatches": 2,
       "toolMatches": 0,
-      "toolVerdictQuestions": 4,
+      "toolVerdictQuestions": 2,
       "denied": true
     },
     {
       "mode": "unspecified",
-      "promptMatches": 3,
-      "toolMatches": 3,
-      "toolVerdictQuestions": 4,
+      "promptMatches": 2,
+      "toolMatches": 1,
+      "toolVerdictQuestions": 2,
       "denied": true
     },
     {
       "mode": "identical",
-      "promptMatches": 3,
+      "promptMatches": 1,
       "toolMatches": 0,
-      "toolVerdictQuestions": 4,
+      "toolVerdictQuestions": 2,
       "denied": true
     }
   ],

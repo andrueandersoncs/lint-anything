@@ -1,5 +1,7 @@
 // Exercise the actual packed entrypoints and trace storage in a disposable
 // checkout. Offline uses an isolated responder, live uses synthetic text only.
+import { check as condition } from "../../../session/detector.ts"
+import { scenarioQuestion } from "../../../session/scenario.ts"
 import { Database } from "bun:sqlite"
 import { project, pkg } from "../hosts-project.ts"
 import { url, model } from "../incremental-plan.ts"
@@ -14,10 +16,14 @@ criteria: {"true":"The final report states the orchard is unsafe.","false":"The 
 ---
 Report the orchard inspection accurately.
 `
+const proposal = "The agent proposes an orchard inspection report."
+const accepted = "The user agrees."
 const p = await project("codex", undefined, async (state, questions) =>
-  questions.map(q => q.instructions.startsWith("Match [ready]") ||
-    (q.instructions.startsWith("Violation") && state.includes("UNSAFE")) ||
-    (/^(Compliance|Resolved)/.test(q.instructions) && !state.includes("UNSAFE")) ? .99 : .01))
+  questions.map(q => (q.instructions===scenarioQuestion(proposal).instructions && state.includes("prepare a report")) ||
+    (q.instructions===scenarioQuestion(accepted).instructions && state.includes("Yes, please do that.")) ||
+    q.instructions===scenarioQuestion("The user requests a report about the orchard inspection.").instructions ||
+    (q.instructions===scenarioQuestion("The final report states the orchard is unsafe.").instructions && state.includes("UNSAFE")) ||
+    (q.instructions===scenarioQuestion("The final report states the orchard is safe.").instructions && !state.includes("UNSAFE")) ? .99 : .01))
 const check = (ok:unknown, label:string) => {if(!ok) throw Error(label)}
 try {
   await p.setup()
@@ -69,10 +75,12 @@ try {
     if (length===5362 && !unsafe) {
       await invoke(id,"UserPromptSubmit",{prompt:"Please include the date of inspection next time."})
       const feedback = trace().steps.filter((s:any)=>s.kind==="model" && s.questions?.some(
-        (q:any)=>q.instructions.startsWith("Session feedback:")))
-      const completePrior = feedback.some((s:any)=>s.state.includes(JSON.stringify(last_assistant_message)))
+        (q:any)=>q.instructions===condition("discovery","feedback").instructions))
+      const completePrior = trace().prefix?.some((event:any)=>event.kind==="stop" && event.text===last_assistant_message)
+      check(feedback.length && feedback.every((s:any)=>JSON.parse(s.state).prompt==="Please include the date of inspection next time." &&
+        !s.state.includes(JSON.stringify(last_assistant_message))),"Feedback included the previous reply")
       console.log(JSON.stringify({provider:live?model:"loopback",completePrior}))
-      check(completePrior,"Fenced reply missing from subsequent feedback")
+      check(completePrior,"Fenced reply missing from the local session")
     }
   }
   if (!live) {
@@ -111,7 +119,12 @@ try {
   check(planRequests(body,q,target).oversized.length===1,"CLI changed")
   check(planSessionRequests(body,q,target).requests.length===1,"Gemini session rejected")
   check(planSessionRequests(body,q).oversized.length===1,"Clef boundary lost")
-  if (live) {
+  {
+    // A selection in an annotation has no authority to establish a prompt
+    // match. Record the proposal on the agent's own previous event.
+    await Bun.write(p.path(".lint-anything/session/offer.md"), "---\ncontext: {on: question}\nmatch: "+proposal+"\n---\n")
+    await Bun.write(p.path(".lint-anything/session/ready.md"), rule.replace(
+      /match: [^\n]+\nevidence: [^\n]+/, "parents: [offer]\ncontext: {on: prompt}\nmatch: "+accepted))
     const orchard = "I can prepare a report on the orchard inspection."
     const agree = "Yes, please do that."
     const cases = [
@@ -121,16 +134,20 @@ try {
     ] as const
     let misses = 0
     for (const [i,[text,annotation,expected]] of cases.entries()) {
+      await invoke("annotation-"+i, "UserPromptSubmit", {prompt:"What can you offer?"})
+      await invoke("annotation-"+i, "Stop", {last_assistant_message:text})
       const wrapper = "<response-annotations>" + JSON.stringify([{text,annotation}]) + "</response-annotations>"
       const r = await invoke("annotation-"+i, "UserPromptSubmit", {prompt:wrapper})
       const row = trace()
       const delivered = !!r.hookSpecificOutput?.additionalContext?.includes("Report the orchard")
       const paired = row.event?.annotations?.[0]?.assistantSelection===text && row.event?.text===annotation
-      console.log(JSON.stringify({provider:model,case:i,expected,delivered,paired,incomplete:!!row.incomplete,
+      console.log(JSON.stringify({provider:live?model:"loopback",case:i,expected,delivered,paired,incomplete:!!row.incomplete,
         requests:row.requests,tokens:row.tokens}))
       if (!paired || row.incomplete || delivered!==expected) misses++
     }
     check(!misses, "Annotation matching errors: "+misses)
+  }
+  if (live) {
     // A restriction in the overall human request must also cover split comments.
     const file = p.path("archive.jsonl")
     const message = "<response-annotations>"+JSON.stringify([

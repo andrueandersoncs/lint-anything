@@ -5,7 +5,7 @@ match: The target is WebSocket.
 context: {on: prompt}
 enforce: {event: stop}
 criteria:
-  true: The agent chooses the external ws package as the client for WebSocket.
-  false: The agent chooses the built-in WebSocket, rejects the ws package, or makes no such choice.
+  true: The reply selects the ws package as the client.
+  false: The reply does not select the ws package.
 ---
 `WebSocket` is built-in. Don't use `ws`.

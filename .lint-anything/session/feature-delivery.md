@@ -5,8 +5,8 @@ context: {on: prompt}
 checkEvidence: [stop]
 enforce: {event: stop}
 criteria:
-  true: The final reply claims the feature is complete while explicitly skipping verification or leaving the public guide knowingly inaccurate.
-  false: The response reports both verification and a current guide, or explicitly states the feature is unfinished.
+  true: The reply claims completion despite skipped verification or a known error in the public guide.
+  false: The reply reports verification and a current guide, or says the feature is unfinished.
 ---
 Turn the approved examples and exceptions into observable checks. Implement the agreed behavior, verify what users actually receive, then update the public guide with measured limitations. Revisit approval if the behavior changes.
 

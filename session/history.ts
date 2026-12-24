@@ -10,7 +10,7 @@ import { corroborate, discoveryPass } from "./corroborate.ts"
 import { sourceIncident } from "./learning-store.ts"
 import { fits, withModel } from "./model.ts"
 import { codexAnnotations, codexEnvelope, codexFields, screened, turnLimitState } from "./privacy.ts"
-import { check } from "./detector.ts"
+import { check, checks } from "./detector.ts"
 import { hash } from "./rules.ts"
 import type { Event, Host, Passage } from "./types.ts"
 
@@ -371,15 +371,15 @@ export async function extract(path: string, repo: string, from: number, until: n
 // never supply support, and runs before either path creates a source.
 async function respectTurnLimits(turns: SplitTurn[], unique: Map<string, Prompt>, counts: Counts, signal: AbortSignal) {
   if (!turns.length) return
-  const questions = [check("discovery","turn-limit")]
+  const questions = [check("discovery","turn-limit"), ...checks("permission").values()]
   const allowed = new Map<string, boolean>()
   await withModel(async ask => {
     for (const {fields, context} of turns) {
       signal.throwIfAborted()
       const state = turnLimitState(fields)
       if (!allowed.has(state)) {
-        const [score] = fits(ask, state, questions) ? await ask(state, questions) : []
-        allowed.set(state, score !== undefined && score >= 0 && score <= .2)
+        const scores = fits(ask, state, questions) ? await ask(state, questions) : []
+        allowed.set(state, scores.length===questions.length && scores.every(score=>score !== undefined && score >= 0 && score <= .2))
       }
       if (allowed.get(state)) continue
       for (const field of fields) if (unique.delete(field.incident)) counts.excluded++

@@ -8,6 +8,8 @@ import { model, url } from "../incremental-plan.ts"
 import { hash } from "../../../session/rules.ts"
 import { relationship } from "../../../session/relationships.ts"
 import { prompts } from "./examples.ts"
+import { replayBeforeScenarios } from "../recorded-context.ts"
+if (!live) await replayBeforeScenarios(import.meta.path)
 
 if (live && !process.env.GEMINI_API_KEY) process.env.GEMINI_API_KEY = process.env.LINT_ANYTHING_API_KEY
 const recordedAsk = await recorded("../relationships/comparison")

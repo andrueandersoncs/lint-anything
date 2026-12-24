@@ -17,7 +17,7 @@ export interface Event {
   signals?: readonly string[]
   text?: string  // user request, visible final response, or bounded operation description
   annotations?: readonly Annotation[]
-  replyTo?: string | null // agent question, null for an unpaired bundle. Never human text.
+  replyTo?: string | null // null for a bundle of separate answers. Strings occur in archived traces only.
   tool?: string
   call?: string  // opaque correlation ID
   success?: boolean
@@ -81,8 +81,7 @@ export interface Rule {
   // A local case consumes one event on an established path.
   context?: { on: Kind | "question"; keep?: boolean; later?: boolean; close?: string; compare?: boolean }
   // Contextual cases check the current event, optionally comparing it
-  // with the event bound to this instruction. Older window-based
-  // rules can also use this field to project a sequence of evidence.
+  // with the event bound to this instruction. Scope controls eligibility.
   checkEvidence?: Kind[]
   // Only include proposals and results for these exact host tool names.
   checkTools?: string[]

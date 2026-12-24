@@ -6,6 +6,10 @@ The live prompt hook evaluates the whole turn once for permission and possible l
 
 A turn-wide veto closes both branches before the hook reads project feedback for file review. An uncertain limit on an annotated turn can still allow a separately verified practice outside the limit. Missing permission evidence stops both offers. A missing file-only decision leaves an independently completed practice available and marks the trace incomplete.
 
+## Current decision requests
+
+See [the request audit](scenario-contract.md) for the current event format, when comparisons receive additional evidence, the exact project migration and the offline checks. The earlier measurements below used the previous question templates.
+
 ## Paired results
 
 **Cost and recognition together.** With the project's refinements, the hook averaged 7.15 → 7.22 provider requests per prompt. Estimated input cost per 1,000 prompts fell from $0.3674 to $0.3451 at the study's assumed $0.10 per million input tokens. Both builds invited learning on 649 of 654 eligible prompts. The replay measures invitations. Establishing that an agent turned each invitation into a verified, useful rule requires a separate evaluation.

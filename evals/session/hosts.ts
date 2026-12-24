@@ -220,13 +220,13 @@ async function installation(host: Host, revision?: string) {
 async function guidanceLimit(host: Host) {
   const ag = host === "antigravity"
   const p = await project(host, undefined, async (_,questions) => questions.map(({instructions:q}) =>
-    q.startsWith("Match [extra]") ? .81 : Number(q.startsWith("Match [section-") || q.startsWith("Compatible"))))
+    q.endsWith("Include the appendix?") ? .81 : Number(q.endsWith("Include this section?") || q.includes("can be followed alongside"))))
   try {
     await p.setup()
     const bodies = Array.from({length:8}, (_,i) => String(i).repeat(2000))
     for (const [i,body] of ["x", ...bodies].entries()) {
       const id = i ? "section-"+i : "extra"
-      const rule = node(id,"Include this section.","prompt",[],body)
+      const rule = node(id,i ? "Include this section." : "Include the appendix.","prompt",[],body)
       await Bun.write(p.path(".lint-anything/session/"+id+".md"), serialize(rule))
     }
     const hooks = (await Bun.file(p.path(configs[host])).json())[ag ? "lint-anything" : "hooks"]
@@ -245,5 +245,5 @@ async function guidanceLimit(host: Host) {
 for (const [host, prior] of [["codex","1abc311"],["claude","613e3e2"],["antigravity","c340dbb"]] as const) {
   await guidanceLimit(host)
   await installation(host)
-  for (const revision of [prior, "acf00a5", "00e6547", "e1b0a3e", "8f47008", "c808df4"]) await installation(host, revision)
+  for (const revision of [prior, "acf00a5", "00e6547", "e1b0a3e", "8f47008", "c808df4", "334f433"]) await installation(host, revision)
 }

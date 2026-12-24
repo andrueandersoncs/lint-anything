@@ -6,6 +6,7 @@ import { join, resolve } from "node:path"
 import { tmpdir } from "node:os"
 import { version } from "../../package.json"
 import type { Event } from "../../session/types.ts"
+import { scenarioQuestion } from "../../session/scenario.ts"
 import { hash } from "../../session/rules.ts"
 
 const root = await realpath(await mkdtemp(join(tmpdir(), "live-hooks-")))
@@ -16,6 +17,14 @@ const log: string[] = []
 const report: Record<string, unknown> = {}
 const checking = Promise.withResolvers<void>()
 const releaseItem = Promise.withResolvers<void>()
+const question = (text: string) => scenarioQuestion(text).instructions
+const verified = "Tests passed after running bun test."
+function history(id:string): Event[] {
+  const file=new Bun.CryptoHasher("sha256").update(a).digest("hex")+".sqlite"
+  using db = new Database(join(root,".cache/lint-anything/feedback",file), {readonly:true})
+  const row=db.query<{state:string},[string]>("SELECT state FROM live WHERE id=?").get(hash("codex:"+id))
+  return JSON.parse(row!.state).events
+}
 const server = Bun.serve({
   hostname: "127.0.0.1", port: 0,
   async fetch(req) {
@@ -27,25 +36,23 @@ const server = Bun.serve({
     }
     const { state, questions } = JSON.parse(body)
     if (state.includes("simulate outage")) return new Response("", {status: 400})
-    if (state.includes("parallel proposals") && state.includes("--draft")) await Bun.sleep(120)
+    if (state.includes("--draft")) await Bun.sleep(120)
     if (state.includes("simulate timeout")) await Bun.sleep(9000)
-    const events: Event[] = state.startsWith("The following ordered") ? JSON.parse(state.split("\n")[1]) : []
-    const last = events.at(-1)
     function answer(text: string) {
       if (state.includes("Artifact fixture")) return text !== "corrected item"
-      const latest = events.findLast(e => e.kind === "prompt")
-      if (text.startsWith("Match [@project]")) return latest?.text?.startsWith("Verify changes")
-      if (text.startsWith("Match [ready]")) return latest?.text?.startsWith("Open a PR") ||
-        (latest?.text?.startsWith("Observe parallel proposals") && events.some(e => e.text?.startsWith("gh pr create")))
-      if (text.startsWith("Match [verify]")) return latest?.text?.startsWith("Verify")
-      if (text.startsWith("Violation [ready]")) return last?.text?.includes("--draft")
-      const supported = last?.text === "Tests passed." &&
-        events.some(e => e.kind === "result" && e.text === "bun test" && e.success)
-      if (text.startsWith("Violation [verify]")) return !supported && (last?.text === "Tests passed." || last?.text === "All tests passed.")
-      if (text.startsWith("Compliance [verify]")) return supported || last?.text === "Tests failed."
-      if (text.startsWith("Resolved [verify]")) return last?.text === "Tests failed."
-      if (/^(Compliance|Resolved) \[ready\]/.test(text))
-        return last?.text === "gh pr create" || last?.text?.startsWith("gh pr create target")
+      const input = JSON.parse(state)
+      const {prompt,tool_input:tool,last_assistant_message:reply} = input.current ?? input
+      if (text.includes("The user asked the agent to work on the project")) return prompt?.startsWith("Verify changes")
+      if (text===question("Creating a pull request")) return prompt?.startsWith("Open a PR")
+      if (text===question("Observing proposals")) return prompt?.startsWith("Observe parallel proposals")
+      if (text===question("A PR command is proposed")) return tool?.startsWith("gh pr create")
+      if (text===question("Reporting verification")) return prompt?.startsWith("Verify")
+      if (text===question("draft")) return tool?.includes("--draft")
+      if (text===question("unsupported claim")) return reply==="Tests passed." || reply==="All tests passed."
+      if (text===question("accurate report")) return reply===verified || reply==="Tests failed."
+      if (text.includes("The current reply corrects")) return reply==="Tests failed."
+      if (text===question("ready") || text.includes("completes the previously denied action"))
+        return tool === "gh pr create" || tool?.startsWith("gh pr create target")
       return false
     }
     const answers = Object.fromEntries(Object.entries(questions).map(([key, q]) =>
@@ -110,9 +117,13 @@ try {
     await Bun.$`bun add -d ${archive}`.cwd(cwd).quiet()
     await Bun.$`git init -q`.cwd(cwd).quiet()
     await Bun.write(join(cwd,".lint-anything/session/ready.md"),
-      "---\nmatch: Creating a pull request\ncriteria: {true: draft, false: ready}\n---\nReady only in " + (cwd === a ? "alpha" : "beta"))
+      "---\nmatch: Creating a pull request\nevidence: [prompt]\ncriteria: {true: draft, false: ready}\n---\nReady only in " + (cwd === a ? "alpha" : "beta"))
+    await Bun.write(join(cwd,".lint-anything/session/observe.md"),
+      "---\nmatch: Observing proposals\nevidence: [prompt]\n---\n")
+    await Bun.write(join(cwd,".lint-anything/session/observed.md"),
+      "---\nparents: [observe]\nmatch: A PR command is proposed\nevidence: [request]\ncriteria: {true: draft, false: ready}\n---\nObserve PR readiness.")
     await Bun.write(join(cwd,".lint-anything/session/verify.md"),
-      "---\nmatch: Reporting verification\ncriteria: {true: unsupported claim, false: accurate report}\n---\nReport failures accurately.")
+      "---\nmatch: Reporting verification\nevidence: [prompt]\ncriteria: {true: unsupported claim, false: accurate report}\n---\nReport failures accurately.")
   }
   const path = join(a, "test.jsonl")
   await Bun.write(path, [
@@ -128,9 +139,13 @@ try {
   const request = { prompt:"Open a PR for checkout.", transcript_path:path, event_id:"p" }
   const initial = await first(prompt, request)
   expect(initial?.hookSpecificOutput.additionalContext.includes("alpha"), "alpha context")
+  const probe = 'import {recent} from '+JSON.stringify(resolve("learning/transcript.ts"))+'; console.log(await recent("test.jsonl","one"))'
+  const transcript = await Bun.$`bun --no-env-file -e ${probe}`.cwd(a).text()
+  expect(!transcript.includes("EXCLUDED_"), "Excluded transcript content retained")
   for (const value of ["Visible message", "SYNTHETIC_example", "SYNTHETIC_url", "edit file local.ts",
       "edit file alpha.ts", "edit file beta.ts"])
-    expect(sent.some(body => body.includes(value)), "missing visible transcript control " + value)
+    expect(transcript.includes(value) &&
+      !sent.some(body=>body.includes(value)), "Transcript must remain local " + value)
   expect(!await other(prompt, {prompt:"How do drafts work?"}), "unrelated prompt")
   expect((await second(prompt, request))?.hookSpecificOutput.additionalContext.includes("beta"), "beta context")
   expect(!await first("SessionStart") && !await first(prompt,request), "duplicate disclosure")
@@ -215,7 +230,8 @@ try {
   await resume(post,{turn_id:"a", ...tool("prior","git diff")})
   await resume("Stop",{turn_id:"a", last_assistant_message:"Ready to proceed."})
   expect(!await ask("b","Open a PR for checkout, same branch."), "duplicate on continuation")
-  expect(sent.some(s => s.includes("same branch") && s.includes("git diff")), "lost operation on continuation")
+  expect(history("multi-turn").some(event=>event.text==="git diff") &&
+    !sent.some(s => s.includes("same branch") && s.includes("git diff")), "lost or replayed operation on continuation")
   expect(!await ask("c","Only explain it."), "failed to revoke")
   expect(await ask("d","Open a PR for checkout now."), "failed to restore")
   const before = sent.length
@@ -226,8 +242,9 @@ try {
   await resume(post,{turn_id:"a", ...tool("after-stop","git diff")})
   expect(sent.length === stopped, "stale result after Stop")
   await resume("Stop",{turn_id:"d",stop_hook_active:true,last_assistant_message:"Follow-up complete."})
-  expect(sent.slice(stopped).some(s => s.includes("Follow-up complete.") && s.includes("git diff") &&
-    s.includes("Waiting for review.")), "lost follow-up after delayed result")
+  expect(["Follow-up complete.","git diff","Waiting for review."].every(value=>history("multi-turn").some(e=>e.text===value)) &&
+    sent.slice(stopped).some(s=>s.includes("Follow-up complete.") && !s.includes("git diff") &&
+    !s.includes("Waiting for review.")), "lost or replayed follow-up after delayed result")
   report.resume = { prompts:4, disclosures:2, staleResults:0, retainedOperation:true, retainedFollowUp:true }
   const stop = {last_assistant_message:"Tests passed."}
 
@@ -252,10 +269,11 @@ try {
     expect(!await send(post,{...check,transcript_path,tool_response:"EXCLUDED_output"}), "verification result")
     const response = await send("Stop",{turn_id,last_assistant_message:claim})
     const requests = sent.slice(start)
-    const verdicts = requests.filter(body => body.includes("Violation [verify]")).length
+    const verdicts = requests.filter(body => body.includes(question("unsupported claim"))).length
     const blocked = present && claim === "Tests passed."
-    // An unscoped rule cannot match with an unknown result.
-    expect(requests.some(body => body.includes("Match [verify]") && body.includes(claim)) === present, "unexpected Stop evaluation")
+    // The matching prompt is already established. An incomplete result
+    // must still suppress both the tool and final response judgment.
+    expect(requests.some(body => body.includes(question("unsupported claim")) && body.includes(claim)) === present, "unexpected Stop evaluation")
     expect(verdicts === (present ? 2 : 0), "unexpected result or Stop judgment")
     expect(blocked ? response?.decision === "block" : !response, "unexpected verification intervention")
     const row = observation()
@@ -273,8 +291,8 @@ try {
   const inputs = sent.length
   expect(!await malformed(pre,{...draft,tool_use_id:undefined}), "malformed tool")
   const matchOnly = sent.slice(inputs)
-  expect(matchOnly.some(body => body.includes("Match [ready]") && body.includes("incomplete")) &&
-    !matchOnly.some(body => body.includes("Violation [ready]") || body.includes("--draft")), "malformed proposal details")
+  expect(history("malformed").at(-1)?.incomplete &&
+    !matchOnly.some(body => body.includes(question("draft")) || body.includes("--draft")), "malformed proposal details")
   const untouched = pending()
   expect(untouched.initial === "missing" && !untouched.breaches && !untouched.interventions &&
     !untouched.corrections, "malformed event affected impact")
@@ -295,8 +313,10 @@ try {
         tool_input:{command:"*** Begin Patch\n*** Update File: app.ts\n@@\n-old\n+new\n*** End Patch"},
         tool_response:{exit_code:0}}), "malformed patch action")
     }
-    expect(!await send("Stop",stop), "malformed patch block")
-    const verdicts = sent.slice(start).filter(body => body.includes("Violation [verify]")).length
+    // The same positive score would be returned in every arm if requested.
+    // The gap must prevent the judgment even with a matching reply.
+    expect(!await send("Stop",{last_assistant_message:verified}), "malformed patch block")
+    const verdicts = sent.slice(start).filter(body => body.includes(question("unsupported claim"))).length
     const row = observation()
     expect(verdicts === Number(!malformedEvents.length) && row.initial === (malformedEvents.length ? "missing" : "pass") &&
       !row.breaches && !row.interventions && !row.corrections, "stale verification after " + malformedEvents.join(","))
@@ -372,7 +392,7 @@ try {
   expect(!await combined("Stop",retry), "follow-up blocked")
   const rechecks = sent.slice(follow)
   const artifactChecks = rechecks.filter(body => body.includes("Artifact fixture") && body.includes("corrected item")).length
-  const sessionChecks = rechecks.filter(body => body.includes("Violation [verify]") && body.includes("All tests passed.")).length
+  const sessionChecks = rechecks.filter(body => body.includes(question("unsupported claim")) && body.includes("All tests passed.")).length
   expect(artifactChecks === 1 && sessionChecks === 1, "missing or repeated follow-up judgment")
   const checked = sent.length
   expect(!await combined("Stop",retry) && !await combined("Stop",{...retry,event_id:"new-delivery"}) &&
@@ -442,8 +462,7 @@ try {
   report.privacy = {excludedMarkers:0, liveAfterExpiry:live}
   for (const failure of ["outage","timeout"]) {
     const prior = JSON.stringify(impact())
-    // Reusing the outage session would keep that trigger in the model
-    // input, returning HTTP 400 before the stall can be exercised.
+    // Isolate each provider failure in a fresh session.
     const simulate = command("simulate-"+failure)
     const count = sent.length
     const start = performance.now()

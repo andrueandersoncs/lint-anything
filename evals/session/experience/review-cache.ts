@@ -12,6 +12,8 @@ import { savedSuites } from "../../../session/pattern-audit.ts"
 import { hash, loadRules } from "../../../session/rules.ts"
 import { model } from "../incremental-plan.ts"
 import { recordedContext } from "../recorded-context.ts"
+import { replayBeforeScenarios } from "../recorded-context.ts"
+if (Bun.argv[2] === "--recorded") await replayBeforeScenarios(import.meta.path)
 
 const id = "la-recovery"
 const rules = (await loadRules()).filter(r => files.includes(".lint-anything/session/"+r.id+".md"))

@@ -1,10 +1,10 @@
 # One speaker event per incremental match
 
-The earlier 50-request trial put a proposal and the reply into the same input. That let a refusal change the classification of the proposal. In this trial, the matcher sees an assistant Stop first and stores the open question locally. Each later human prompt gets its own traversal from that saved state. Only the current speaker’s content and the hook event name reach the experimental Gemini adapter.
+The earlier 50-request trial put a proposal and the reply into the same input. That let a refusal change the classification of the proposal. In this trial, the matcher sees an assistant Stop first and stores the open question locally. Each later human prompt gets its own traversal from that saved state. Only the current speaker’s content and the hook event name reach Gemini.
 
 ## What the graph did
 
-The trial used real Gemini Decision 2 scores on synthetic Codex events. The harness fixtures supply a separate assistant Stop for each proposal. This is an explicit test input. Production never reconstructs a missing Stop from a quotation. The matcher uses the same threshold and the same three original scenarios as in the 50-request trial. It runs the actual incremental matching loop, with a transport adapter for the experimental question format. Installed hooks still use their existing question templates.
+The trial used real Gemini Decision 2 scores on synthetic Codex events. The harness fixtures supply a separate assistant Stop for each proposal. This is an explicit test input. The matcher never reconstructs a missing Stop from a quotation. The matcher uses the same threshold and the same three original scenarios as in the 50-request trial. The replay now passes the engine’s input and questions directly to the same request planner as installed hooks. A saved score applies only to the exact recorded body.
 
 The question about an accuracy drop from 94% to 81% was classified once. The interpretation score was .963. The same saved path supported separate “Absolutely.” and “No.” replies, scoring .957 and .012 for acceptance. In the earlier combined format, the subject score had varied between .886 and .785. The second value prevented the refusal from being checked.
 

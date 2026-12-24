@@ -7,6 +7,8 @@ import { recorded, live } from "../authoring-tree/decision.ts"
 import { verifyRecovery } from "../../../session/recovery.ts"
 import type { Event } from "../../../session/types.ts"
 import type { Trace } from "../../../session/learning-store.ts"
+import { replayBeforeScenarios } from "../recorded-context.ts"
+if (!live) await replayBeforeScenarios(import.meta.path)
 
 if (live && !process.env.GEMINI_API_KEY) process.env.GEMINI_API_KEY=process.env.LINT_ANYTHING_API_KEY
 const provider = await recorded("../experience/verification")

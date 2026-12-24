@@ -2,17 +2,25 @@
 
 ## Current implementation
 
+**[Ten exact Gemini requests and scores](scenario-check.md)** connects the installed request format to incremental traversal, verdicts and discovery. See also the [learning audit](../discovery/scenario-contract.md) and [graph review under renaming](../graph-identity.md).
+
+**[What every verdict checks](verdict-contract.md)** covers all 53 criteria pairs, the exact edits and the 723 offline checks across three hosts. Use `bun --no-env-file evals/session/experience/verdict-contract.ts --requests` for the current request bodies.
+
 **[One speaker event per incremental match](scenario-incremental.md)** shows the exact requests for a proposal followed by two contrasting replies. The earlier [combined inputs](scenario.md) and [50-request trial](scenario-expanded.md) remain available offline.
+
+## Historical studies
+
+The recordings in this section belong to the questions used at the time. The [offline replay helper](../recorded-context.ts) checks out the corresponding source in a temporary directory and uses the saved scores only for matching requests. Live hooks and current checks use the [same session question](../../../session/scenario.ts).
 
 **[Exact Gemini request bodies and scores](question-requests.md)** includes the four complete statement batches for one prompt, one-field comparisons and every instruction omitted in that trial. [How the final reply is checked](follow-through.md) covers the separate step that can ask the coding agent to revise its answer.
 
 **[Does the rule name change Gemini’s answer?](question-dependence.md)** isolates individual questions, compares 10,660 paired decisions and measures both label-free experiments against the expanded graph.
 
-**[Why can an agent suggest a fix and still finish?](follow-through.ts)** The `execute-followup` instruction has two independent opportunities to miss a case. In a synthetic prompt with six annotations, changing one comment from “Stop proposing changes instead of doing them. Fix the inconsistency.” to “When you find a fix, apply it and run the experiment.” lowered the match score from 0.9142 to 0.7592. The latter falls short of 0.80, so the instruction never reaches the response check. Both explanation-only controls stayed inactive.
+**[Why could an agent suggest a fix and still finish?](follow-through.md)** The `execute-followup` instruction has two independent opportunities to miss a case. In a synthetic prompt with six annotations, changing one comment from “Stop proposing changes instead of doing them. Fix the inconsistency.” to “When you find a fix, apply it and run the experiment.” lowered the match score from 0.9142 to 0.7592. The latter falls short of 0.80, so the instruction never reaches the response check. Both explanation-only controls stayed inactive.
 
 For the second experiment we held the instruction active and used only the final reply as evidence. “I checked the parser. The two different ways of defining an alias are an architectural inconsistency worth addressing.” passed because the instruction checks for deferred verification. A broader proposal caught this and a second deferred change, passing all ten paired cases. It failed one of fifteen saved replies. “I ran it. The unauthorized read was denied.” fell from 0.8042 to 0.7552 on compliance, leaving the outcome inconclusive. The proposal remains inactive. These measurements isolate the two decisions. They cannot establish that a suggested change is authorized.
 
-Run `bun --no-env-file evals/session/experience/follow-through.ts --scores` to reproduce the recorded results. Add `--strict` to require every prompt and proposed verdict to meet its original expectation. That check currently fails on the two cases above. `--live` sends the synthetic cases to the configured provider.
+Run `bun --no-env-file evals/session/experience/follow-through.ts --scores` to reproduce the recorded results. Add `--strict` to require every prompt and proposed verdict to meet its original expectation. That check currently fails on the two cases above. The historical replay is offline only.
 
 **[What the matcher asked, reused and delivered](graph-requests.md)** gives the current results for the development graph. It includes an offline replay of every saved session example, two controlled question-label experiments and separate measurements of uncertainty, requests and incorrect guidance.
 

@@ -1,9 +1,16 @@
 // AC 1.3, 3.1, 5.1–5.2. Build and pack first. Deterministic decisions check
 // the provenance that reaches each real packaged hook and learning helper.
+import { check as condition } from "../../session/detector.ts"
+import { scenarioQuestion } from "../../session/scenario.ts"
 import { guidance, pkg, project } from "./hosts-project.ts"
 import type { Ask } from "../../session/model.ts"
 import { batchKey } from "../../session/batch.ts"
 import type { TraceEvent } from "../../timeline/trace-types.ts"
+
+const question=(graph:string,id:string,index?:number)=>condition(graph,id,index).instructions
+const ready=scenarioQuestion("A pull request is requested.").instructions
+const recovered=scenarioQuestion("Reviewing the source of a proposed practice.").instructions
+const initial=[question("discovery","feedback"),question("discovery","standing"),question("discovery","practice"),question("novelty","novel")]
 
 const selected = "Always get an independent assessment before issuing an evaluation report.\n" +
   "```text\n" + "source evidence\n".repeat(140) + "```"
@@ -42,37 +49,37 @@ let mixedCheck: Ask | undefined
 const p = await project("codex", undefined, async (state, questions) => {
   calls.push({state, questions:questions.map(q => q.instructions)})
   if (mixedCheck) return mixedCheck(state,questions)
-  const review = quoted(state) || state.includes(positive)
+  const review = quoted(state) || state.includes(positive) || state.includes(comment) && !!JSON.parse(state).prompt
   const totals = state.includes(request)
-  // Intentionally score the quoted 'always' as standing in the contextual
-  // batch. A separate judgment on human words alone must rule it out.
+  // The opening screen mistakes the comment for a standing instruction.
+  // The explicit authority check must still reject it.
   return questions.map(({instructions:q}) => {
-    if (q.startsWith("Live restriction:") && (state.includes(veto) || state.includes(contextualVeto))) return .51
-    if (q.startsWith("Does the human forbid learning, saving") && state.includes(contextualVeto)) return .99
-    if (q.startsWith("Does the human forbid learning") && state.includes(veto)) return .99
-    if (q.startsWith("Exception:") && quoted(state) && state.includes(waiver)) return .99
+    if (q===question("discovery","restriction") && (state.includes(veto) || state.includes(contextualVeto))) return .51
+    if (q===question("mixed","forbidden") && state.includes(contextualVeto)) return .99
+    if (q===question("discovery","turn-limit") && state.includes(veto)) return .99
+    if (q===question("support","exception") && quoted(state) && state.includes(waiver)) return .99
     // The whole turn and one field appear supportive. A sibling alone
     // reveals an objection. It must prevail even after a positive match.
     if (state.includes(refusal) && !review) {
-      if (q.startsWith("Conflict:") && state.includes(opposed.principle)) return .99
-      if (q.startsWith("Exception:") && state.includes(waived.principle)) return .99
+      if (q===question("support","conflict") && state.includes(opposed.principle)) return .99
+      if (q===question("support","exception") && state.includes(waived.principle)) return .99
     }
-    if (q.startsWith("Does the draft enforce the same behavior")) return review ? .99 : .01
+    if (q===scenarioQuestion("The draft enforces the behavior established by the feedback").instructions) return review ? .99 : .01
     // Simulate a false endorsement when separate fields are scored together.
     // The declined selection has no assent, and the review has no export scope.
-    if (q.startsWith("Support:")) {
+    if (q===question("support","support")) {
       if (state.includes(declined.principle)) return state.includes(rejected) && review ? .99 : .01
       if (state.includes(ranges.principle)) return totals ? .99 : .01
       if (state.includes(ambiguous.principle)) return review || totals ? .99 : .01
       return review ? .99 : .01
     }
-    if (q.startsWith("Task scope:")) {
+    if ([question("file-evidence","scope"),question("assignment","activity")].includes(q)) {
       if (state.includes(ranges.when)) return totals || state.includes(rejected) ? .99 : .01
       return review || totals ? .99 : .01
     }
-    if (q.startsWith("Live evidence:")) return !state.includes(refusal) && (review || totals) ? .99 : .01
-    if (q.startsWith("Live limits:")) return state.includes(refusal) && review && (totals || state.includes(positive)) ? .01 : .99
-    return review && /^(Session feedback|Standing instruction|Live practice|Live novelty)/.test(q) ? .99 : .01
+    if (q===question("observation","requested")) return !state.includes(refusal) && (review || totals) ? .99 : .01
+    if (q===question("observation","restricted")) return state.includes(refusal) && review && (totals || state.includes(positive)) ? .01 : .99
+    return review && initial.includes(q) ? .99 : .01
   })
 })
 const helper = (name: string, data: unknown) =>
@@ -86,7 +93,7 @@ try {
   const context = JSON.parse(raw).hookSpecificOutput.additionalContext
   const token = context.match(/session ([a-f0-9]{16}) and source ([a-f0-9]{32})/)
   check(token && !quoted(context),"No scoped live invitation")
-  const confirmed = calls.find(c => c.questions.length === 1 && c.questions[0]?.startsWith("Standing instruction"))
+  const confirmed = calls.find(c => c.questions.length === 1 && c.questions[0]===question("discovery","explicit-standing"))
   check(confirmed && !quoted(confirmed.state) && confirmed.state.includes(comment),"Standing authority from a quote")
   const extracted = JSON.parse(await helper("review-session",{action:"extract",session:token[1],source:token[2],
     principles:[rule,ranges,declined,crossed,ambiguous,opposed,waived]}))
@@ -112,19 +119,21 @@ try {
       && !quoted(saved),"Raw selection persisted or turned into standing authority")
   }
   for (const item of [rule,ranges]) await record(item,extracted.leads.find((l:{group:string})=>l.group===item.id))
-  const stages = ["Match [ready]", "Session feedback:", "Live novelty:", "Support:", "Live limits:"]
+  const stages = [ready, question("discovery","feedback"), question("novelty","novel"), question("support","support"), question("observation","restricted")]
   for (const stage of stages) {
-    const call = calls.find(c=>c.questions.some(q=>q.startsWith(stage)) && c.state.includes(refusal))
-    check(call && call.state.includes("quoted prior assistant text"),"Missing provenance for "+stage)
-    const parsed = JSON.parse(call.state.split("\n")[1]!)
-    const value = Array.isArray(parsed) ? parsed.at(-1) : parsed
-    check((value.latest ?? value.human ?? value.text)===[comment,refusal,request].join("\n") &&
-      Bun.deepEquals(value.annotations,[{comment,assistantSelection:selected},{comment:refusal,assistantSelection:rejected}]),
+    const call = calls.find(c=>c.questions.includes(stage) && c.state.includes(refusal))
+    check(call,"No evidence for "+stage)
+    const data = JSON.parse(call.state)
+    const human = [comment,refusal,request].join("\n")
+    if (stage===ready || stage===question("discovery","feedback")) {
+      check(Bun.deepEquals(data,{hook_event_name:"UserPromptSubmit",prompt:human}),"Incorrect current event at "+stage)
+    } else check(data.human===human &&
+      Bun.deepEquals(data.annotations,[{comment,assistantSelection:selected},{comment:refusal,assistantSelection:rejected}]),
       "Mixed selections or incorrect human attribution at "+stage)
   }
-  const isolatedStages = ["Support:","Task scope:","Live evidence:"]
+  const isolatedStages = [question("support","support"),question("file-evidence","scope"),question("observation","requested")]
   for (const stage of isolatedStages) {
-    const isolated = calls.filter(c=>c.questions.some(q=>q.startsWith(stage))).map(c=>JSON.parse(c.state.split("\n")[1]!))
+    const isolated = calls.filter(c=>c.questions.includes(stage)).map(c=>JSON.parse(c.state))
     check(isolated.some(c=>c.human===comment && Bun.deepEquals(c.annotations,[{comment,assistantSelection:selected}])) &&
       isolated.some(c=>c.human===request && !c.annotations?.length), "Missing isolated evidence for "+stage)
   }
@@ -142,8 +151,13 @@ try {
   for (const contextConsent of [false,true]) {
     const start = calls.length
     const report = JSON.parse(await helper("history",{...consent,contextConsent}))
-    check(report.counts.assessed===3 && !report.seeds.length && calls.slice(start).every(c=>!quoted(c.state) &&
-      !c.state.includes(rejected)), "Selection sent without its own approval")
+    // "Yes, please include this in your review" is feedback either way.
+    // Only a comparison with the selected proposal can identify "this".
+    check(report.counts.assessed===3 && report.seeds.length===1 && !report.seeds[0].untrustedAnnotations,
+      "Recognition depended on consent to read assistant selections")
+    const unsupported = await searchFor(report.collection,report.seeds[0].incident,[rule])
+    check(!unsupported.leads.length && calls.slice(start).every(c=>!quoted(c.state) && !c.state.includes(rejected)),
+      "An unapproved selection was sent or supplied support")
   }
   const approved = JSON.parse(await helper("history",{...consent,selectionConsent:true}))
   const [seed] = approved.seeds
@@ -328,48 +342,48 @@ ${signalGuidance}
       name==="known" ? guidance : dispute ? "Stop requiring ready pull requests. Let me use drafts." : request
     const start = calls.length
     mixedCheck = async (state, questions) => {
-      if (name==="timeout" && questions.some(q=>q.instructions.startsWith("Does the human affirmatively")))
+      if (name==="timeout" && questions.some(q=>q.instructions===question("mixed","independent")))
         await Bun.sleep(5500) // outlast the real hook deadline
       return questions.map(({instructions:q}) => {
-        if (q.startsWith("Match [recovered]")) return .99
-        if (fileProbe && /^(Could compliance|Is there a specific suggested code convention)/.test(q)) return .99
-        if ((duplicate || correction) && q.startsWith("Is the human correcting")) return .99
-        if (approval && /^(Is this positive reinforcement|Does the human express a durable engineering preference)/.test(q)) return .99
-        if (q.startsWith("Apart from instructions for performing")) return .99
-        if (q.startsWith("Does the human prescribe a reusable convention")) return name==="feature" || duplicate ? .01 : .99
+        if (q===recovered) return .99
+        if (fileProbe && [question("file-review","observable"),question("file-review","local")].includes(q)) return .99
+        if ((duplicate || correction) && q===question("file-review","correction")) return .99
+        if (approval && [question("file-review","approval"),question("file-review","durable")].includes(q)) return .99
+        if (q===question("file-evidence","independent")) return .99
+        if (q===question("file-evidence","convention")) return name==="feature" || duplicate ? .01 : .99
         // A declined proposal can raise exclusion to .49 even though both
         // restriction checks are clear. Keep the original handoff in that case.
-        if (name==="clear-method" && q.startsWith("Live practice:")) return .9
-        if (name==="clear-method" && q.startsWith("Live restriction:")) return .01
-        if (product && q.startsWith("Live product:")) return .9
-        if (product && q.startsWith("Live practice:")) return .5
-        if (product && q.startsWith("Live restriction:")) return .01
-        if (q.startsWith("Is a specific work method assigned")) return name==="unknown-actor" ? .5 : .99
-        if (q.startsWith("Is the proposed method just")) return name==="product-check" ? .99 : .01
-        if (q.startsWith("Is the procedure a direction for other people")) return name==="third-party" ? .99 : .01
+        if (name==="clear-method" && q===question("discovery","practice")) return .9
+        if (name==="clear-method" && q===question("discovery","restriction")) return .01
+        if (product && q===question("discovery","product")) return .9
+        if (product && q===question("discovery","practice")) return .5
+        if (product && q===question("discovery","restriction")) return .01
+        if (q===question("mixed","assigned")) return name==="unknown-actor" ? .5 : .99
+        if (q===question("mixed","feature")) return name==="product-check" ? .99 : .01
+        if (q===question("mixed","third-party")) return name==="third-party" ? .99 : .01
         if (clarify) {
-          if (q.startsWith("Live restriction:")) return .01
-          if (q.startsWith("Live practice:")) return .95
-          if (q.startsWith("Does the human forbid learning or saving")) return .5
-          if (q.startsWith("Does the human's limiting comment")) return name==="unclear-limit" ? .5 : .99
-          if (q.startsWith("Does the human restrict learning")) return name==="wider-limit" ? .99 : .01
+          if (q===question("discovery","restriction")) return .01
+          if (q===question("discovery","practice")) return .95
+          if (q===question("discovery","turn-limit") && "humanFields" in JSON.parse(state)) return .5
+          if (q===question("restriction","local")) return name==="unclear-limit" ? .5 : .99
+          if (q===question("restriction","veto")) return name==="wider-limit" ? .99 : .01
         }
-        if (q.startsWith("Live product:") && name==="feature") return .99
-        if (q.startsWith("Live restriction:")) return name==="unrestricted" || dispute || name==="strong-veto" ? .01 : .53
-        if (q.startsWith("Session exclusion:")) return name==="excluded" ? .96 : dispute ? .01 : .49
-        if (q.startsWith("Live practice:")) return name==="excluded" || name==="strong-veto" ? .95 : .17
-        if (q.startsWith("Does the human forbid learning or saving")) return name==="no-learning" || name==="strong-veto" ? .99 : .01
-        if (q.startsWith("Does the human forbid learning, saving"))
+        if (q===question("discovery","product") && name==="feature") return .99
+        if (q===question("discovery","restriction")) return name==="unrestricted" || dispute || name==="strong-veto" ? .01 : .53
+        if (q===question("discovery","excluded")) return name==="excluded" ? .96 : dispute ? .01 : .49
+        if (q===question("discovery","practice")) return name==="excluded" || name==="strong-veto" ? .95 : .17
+        if (q===question("discovery","turn-limit") && "humanFields" in JSON.parse(state)) return name==="no-learning" || name==="strong-veto" ? .99 : .01
+        if (q===question("mixed","forbidden"))
           return name==="read-only" ? .99 : name==="uncertain" ? .5 : .01
         // The loopback server serializes NaN to a null score on the wire.
-        if (q.startsWith("Does the human affirmatively")) return name==="missing" ? NaN :
+        if (q===question("mixed","independent")) return name==="missing" ? NaN :
           name==="file" || name==="negative-method" ? .01 : fieldScores && !product ? .5 : .99
-        const field = /^(Does human field|Is the method in human field) (\d+)/.exec(q)
-        if (field) return fieldScores?.[Number(field[2])-1]?.[q.startsWith("Does")?0:1] ?? NaN
-        if (q.startsWith("Live novelty:")) return name==="known" ? .01 : .99
-        if (dispute && /^(Session feedback|Policy revision):/.test(q)) return .99
-        const subject = /session convention\?.*subject (\d+)/.exec(q)
-        if (dispute && subject && JSON.parse(state.split("\n")[1]!).subjects[Number(subject[1])].principle===guidance) return .99
+        const field = /[Hh]uman field (\d+)/.exec(q)
+        if (field) return fieldScores?.[Number(field[1])-1]?.[q===question("field","withdrawn",Number(field[1]))?1:0] ?? NaN
+        if (q===question("novelty","novel")) return name==="known" ? .01 : .99
+        if (dispute && [question("discovery","feedback"),question("discovery","revision")].includes(q)) return .99
+        const subject = /subject (\d+)/.exec(q)
+        if (dispute && subject && JSON.parse(state).subjects[Number(subject[1])].principle===guidance) return .99
         return .01
       })
     }
@@ -407,32 +421,32 @@ ${signalGuidance}
       return prior
     })
     const current = calls.slice(start)
-    if (name==="repeat") check(reused.length>0 && !current.some(c=>c.questions.some(q=>q.startsWith("Does the human forbid learning or saving"))),
+    if (name==="repeat") check(reused.length>0 && !current.some(c=>c.questions.some(q=>q===question("discovery","turn-limit"))),
       "Repeated permission evidence was sent again")
-    const followUp = (prefix:string) => [...current,...reused].find(c=>c.questions.some(q=>q.startsWith(prefix)))
-    const limit = followUp("Does the human forbid learning or saving")
+    const followUp = (question:string) => [...current,...reused].find(c=>c.questions.includes(question))
+    const limit = followUp(question("discovery","turn-limit"))
     check(broken ? !limit : limit && !limit.state.includes(pair.text) &&
-      Bun.deepEquals(JSON.parse(limit.state.split("\n")[1]!).humanFields,[pair.annotation,body]),
+      Bun.deepEquals(JSON.parse(limit.state).humanFields,[pair.annotation,body]),
       "Incorrect permission check for "+name)
-    const scope = followUp("Does the human's limiting comment")
-    check(clarify ? scope && scope.state.includes(pair.text) && scope.questions.some(q=>q.startsWith("Does the human restrict learning")) :
+    const scope = followUp(question("restriction","local"))
+    check(clarify ? scope && scope.state.includes(pair.text) && scope.questions.some(q=>q===question("restriction","veto")) :
       !scope,"Incorrect scope clarification for "+name)
     const rescue = !["bad-rules","dispute","no-learning","strong-veto","feature","unclear-limit","wider-limit","clear-method"].includes(name)
-    check(!!followUp("Does the human affirmatively")===rescue,"Incorrect follow-up path for "+name)
-    check(!!followUp("Is a specific work method assigned")===product &&
-      !!followUp("Is the procedure a direction for other people")===(rescue && !product) &&
-      !!followUp("Is the proposed method just")===product,"Incorrect actor check for "+name)
-    const fields = followUp("Does human field ")
+    check(!!followUp(question("mixed","independent"))===rescue,"Incorrect follow-up path for "+name)
+    check(!!followUp(question("mixed","assigned"))===product &&
+      !!followUp(question("mixed","third-party"))===(rescue && !product) &&
+      !!followUp(question("mixed","feature"))===product,"Incorrect actor check for "+name)
+    const fields = followUp(question("field",product?"assigned":"method",1))
     const numbered = [pair.annotation,body].map((text,i)=>({field:i+1,text,
       ...(product && !i && {annotations:[{comment:text,assistantSelection:pair.text}]})}))
-    check(fieldScores ? fields && Bun.deepEquals(JSON.parse(fields.state.split("\n")[1]!),numbered) && fields.questions.length===4 &&
-      [1,2].every(i=>["Does human field ","Is the method in human field "].every(
-        prefix=>fields.questions.some(q=>q.startsWith(prefix+i)))) : !fields,"Incorrect field checks for "+name)
-    check(!!followUp("Does the human prescribe a reusable convention")===(fileProbe && !suppress),"Incorrect file check for "+name)
-    const match = followUp("Match [recovered]")
+    check(fieldScores ? fields && Bun.deepEquals(JSON.parse(fields.state),numbered) && fields.questions.length===4 &&
+      [1,2].every(i=>[product?"assigned":"method","withdrawn"].every(
+        key=>fields.questions.includes(question("field",key,i)))) : !fields,"Incorrect field checks for "+name)
+    check(!!followUp(question("file-evidence","convention"))===(fileProbe && !suppress),"Incorrect file check for "+name)
+    const match = followUp(recovered)
     check(!!match===invite && event.sent.includes("recovered")===invite && output.includes(signalGuidance)===invite,
       "Incorrect signal-dependent disclosure for "+name)
-    if (match) check(Bun.deepEquals(JSON.parse(match.state.split("\n")[1]!).at(-1).signals,signals) &&
+    if (match) check(Bun.deepEquals(JSON.parse(match.state),{hook_event_name:"UserPromptSubmit",prompt:pair.annotation+"\n"+body}) &&
       !match.state.includes("Session practices:") && event.graph?.find(n=>n.id==="recovered")?.condition?.result==="yes",
       "Signal was missing or leaked the private invitation for "+name)
     if (suppress || duplicate || artifact) {
@@ -444,7 +458,7 @@ ${signalGuidance}
     if (unavailable || broken) check(event.incomplete && event.steps.some(s=>s.kind==="unavailable" &&
       s.phase===(broken?"rules":"learning")),"Missing evidence of failed evaluation for "+name)
     else check(!event.incomplete,"Incomplete model decisions for "+name)
-    if (name==="known" || name==="repeat") check(followUp("Live novelty:")?.state.includes(guidance),
+    if (name==="known" || name==="repeat") check(followUp(question("novelty","novel"))?.state.includes(guidance),
       "Missing active rules during novelty check for "+name)
     const host = event.steps.find(s=>s.kind==="host")
     check(host && Bun.deepEquals(host.output,output ? JSON.parse(output) : null),
@@ -471,15 +485,18 @@ ${signalGuidance}
     const items: {text:string;annotation:string}[] = JSON.parse(message!.split("\n").find(l=>l.startsWith("[{"))!)
     const expected = items.map(r => ({comment:r.annotation.trim(),assistantSelection:r.text}))
     const human = [...items.map(r=>r.annotation.trim()),message!.split("## My request:\n")[1]!.trim()].join("\n")
-    for(const stage of ["Match [ready]", "Session feedback:"]) {
-      const call = calls.slice(start).find(c => c.questions.some(q=>q.startsWith(stage)))
+    for(const stage of [ready, question("discovery","feedback")]) {
+      const call = calls.slice(start).find(c => c.questions.includes(stage))
       check(call,"Missing stage "+stage+" for published message "+id)
-      const parsed = JSON.parse(call.state.split("\n")[1]!)
-      const data = Array.isArray(parsed) ? parsed.at(-1) : parsed
-      check((data.latest ?? data.text)===human && Bun.deepEquals(data.annotations,expected),
+      const data = JSON.parse(call.state)
+      check(Bun.deepEquals(data,{hook_event_name:"UserPromptSubmit",prompt:human}),
         "Changed agreement or attribution on published message "+id)
     }
-    pairs += expected.length
+    const local = JSON.parse(await traces(`
+      console.log(JSON.stringify(readTraces(traceIndex().events.at(-1).session).at(-1).event))
+    `))
+    check(Bun.deepEquals(local.annotations,expected),"Local annotation pairs changed in published message "+id)
+    pairs += local.annotations.length
   }
   check(pairs===51,"Missing published annotations")
   console.log({liveStages:new Set([...stages,...isolatedStages]).size,selectionCharacters:selected.length,standingAuthority:false,active:false,
@@ -501,10 +518,10 @@ const isolatedPrompt = annotated("",annotation("Report which row is duplicated."
   annotation("Always delete the duplicate row.","Explain the second example."))
 const host = await project("codex",undefined,async (state,questions)=>questions.map(({instructions:q})=>{
   const focused = state.includes(durable) && !state.includes("Explain the second example.")
-  if (q.startsWith("Support:")) return +focused
-  if (q.startsWith("Does the human explicitly ask for this practice")) return +focused
-  if (/^(Task scope:|Live evidence:)/.test(q)) return +focused
-  if (/^(Session feedback:|Standing instruction:|Live practice:|Live novelty:)/.test(q)) return .99
+  if (q===question("support","support")) return +focused
+  if (q===question("persistence","durable")) return +focused
+  if ([question("file-evidence","scope"),question("assignment","activity"),question("observation","requested"),question("discovery","explicit-standing")].includes(q)) return +focused
+  if (initial.includes(q)) return .99
   return .01
 }))
 try {

@@ -5,7 +5,7 @@ when: {"any":[{"signal":"artifact-draft"},{"signal":"artifact-candidate"},{"sign
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}
-criteria: {"true":"The agent activated a rule despite uncertainty about its scope.","false":"The agent kept the unclear candidate inactive."}
+criteria: {"true":"The reply reports activating a rule with unclear scope.","false":"The reply reports keeping the unclear candidate inactive."}
 ---
 Check intent and overlap. Skip questions, vague praise, one-offs, sensitive and read-only work. Capture the exact working file before editing, including uncommitted changes, relative path and line. Finish the task and review this turn. A specific approval supplies a pass.
 

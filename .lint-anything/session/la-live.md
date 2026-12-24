@@ -5,7 +5,7 @@ when: {"any":[{"signal":"practice-invited"},{"after":{"any":[{"signal":"practice
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}
-criteria: {"true":"The response reports scanning past exports without permission.","false":"The agent reviewed only the live request."}
+criteria: {"true":"The reply reports scanning past exports without permission.","false":"The reply reports reviewing only the current request."}
 ---
 Finish the task first. Learn only concrete work methods requested in this turn. Respect withdrawals, exceptions and read-only limits. Skip product features, quotes and one-offs. Do not import history.
 

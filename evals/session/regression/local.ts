@@ -37,9 +37,11 @@ try {
   // Verify the actual migrated graph and package before replaying studies
   // whose recorded requests name the previous Markdown and its peers.
   const current = [
+    ["latest-event"], ["graph-identity"], ["discovery/scenario-contract"],
+    ["experience/scenario-incremental"], ["experience/scenario-check","--strict"],
     ["discovery/reuse","--shorter"],
     ["discovery/nomination"],
-    ["experience/follow-through"], ["entry-cache"], ["experience/question-labels"],
+    ["experience/verdict-contract"], ["experience/follow-through"], ["entry-cache"], ["experience/question-labels"],
     ["experience/question-isolation"], ["experience/graph-batches"], ["experience/graph-batches","--facts"],
     ["experience/graph-batches","--facts","--framing"], ["experience/question-controls","--wording"],
     ["incremental-hooks-limits", "production"],

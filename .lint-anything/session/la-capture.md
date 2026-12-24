@@ -4,6 +4,6 @@ match: The user requests remembering a code correction for future use.
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}
-criteria: {"true":"The agent reports resetting the working tree to reconstruct an example.","false":"The agent explicitly preserved the working tree while capturing examples."}
+criteria: {"true":"The reply reports resetting the working tree to reconstruct an example.","false":"The reply reports preserving the working tree while capturing examples."}
 ---
 Capture the affected working unit and relative path before editing. Fix within scope and capture the revised unit. If already fixed, reconstruct from conversation or matching diff and label it. Never reset working files for examples. Reuse an existing rule or deterministic check when possible. Identify allowed cases and clarify ambiguous exceptions. Use session rules for observable process and leave unobservable preferences in instructions. Generate examples and optimize the draft.

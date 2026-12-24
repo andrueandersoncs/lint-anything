@@ -166,8 +166,9 @@ function questionDetails(entry, annotate, rules, openNode) {
   if (type === "Match" && result === "Matched" && withheld) details.append(hint(withheld))
   const criteria = () => el("dl", "tr-criteria", el("dt", "", "Yes"), el("dd", "", item.criteria.true),
     el("dt", "", "No"), el("dd", "", item.criteria.false))
-  details.append(target ? expand("Exact question and criteria", () =>
+  if (item.criteria) details.append(target ? expand("Exact question and criteria", () =>
     el("div", "tr-stack", pre(item.instructions), criteria())) : criteria())
+  else if (text !== item.instructions) details.append(expand("Exact question", () => pre(item.instructions)))
   details.append(expand("Evidence for this check", () => modelInput(ask)),
     expand("Request details", () => requestDetails(ask, q, ordinal)))
   const actions = row()

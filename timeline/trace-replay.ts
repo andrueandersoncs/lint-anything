@@ -71,7 +71,7 @@ function confidence(value: unknown = 0.8) {
 interface PolicyEdit {
   project: string
   body: string
-  criteria: Question["criteria"]
+  criteria: NonNullable<Question["criteria"]>
 }
 
 function prepare(records: TraceEvent[], input: unknown) {
@@ -230,7 +230,7 @@ async function projectOutcome(record: TraceEvent, original: Outcome, candidate: 
     row.artifacts.push({ kind:"artifact", rule:decision.project, threshold:plan.projectThreshold, reused:false,
       findings:findings.map(({policy,item,path,lines},i) => ({
         item, policy, path, lines, verdict:verdicts[i]!, violates:scores[i],
-        reason:scores[i] == null ? "No answer" : verdicts[i] === "pass" ? undefined : questions[i]!.criteria.true
+        reason:scores[i] == null ? "No answer" : verdicts[i] === "pass" ? undefined : questions[i]!.criteria?.true
       })) })
     decision.verdict = verdicts.includes("violation") ? "violation" :
       verdicts.every(v => v === "pass") ? "pass" : "inconclusive"
@@ -285,7 +285,7 @@ interface Comparison {
 // match condition, or copy the answer from a later event.
 type Answers = Map<string, { scores: (number | null)[]; match?: MatchBatch }>
 const key = (model: string, state: string, questions: readonly Question[]) =>
-  JSON.stringify([model, state, questions.map(q => [q.instructions, q.criteria.true, q.criteria.false])])
+  JSON.stringify([model, state, questions.map(q => [q.instructions, q.criteria?.true, q.criteria?.false])])
 
 function answers(record: TraceEvent, model: string, previous: Answers) {
   const batches = matchBatches(record, "assessment")

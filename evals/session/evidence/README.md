@@ -6,6 +6,10 @@ Commit `3344cd8` introduced the 2,000-character field check alongside a 48-event
 
 The live matcher now retains the ordered prefix, including Markdown replies and visible selected passages. It projects evidence for the rule before planning requests. The Gemini Decision 2 text adapter preserves existing small batches and lets the service count tokens for questions that could never fit the common byte envelope. An oversized request leaves a gap, earns no pass or correction and starts new evidence at the next prompt. A timeout, refusal or unrelated service failure does not trigger that size reset. Starting fresh loses earlier context. A new prompt may need to restate a prior instruction.
 
+## Current request contract
+
+The measurements below describe the recorded December 19 run. Since then the [installed fixture](installed.ts) has changed. A subsequent feedback check now receives only the current prompt. The 5,362-character reply remains in the local session. The annotation controls first record the assistant's offer on its own event. The reply to that offer is a separate event. The current loopback run passed all eight report cases, the oversize and recovery check and the three offer controls. The historical Gemini results have not been refreshed.
+
 ## Provider and installed measurements
 
 [Google's Decisions API](https://aistudio.google.com/docs/decisions-api#limits) allows 262,144 tokens total across shared input and all questions and 1–1,000 questions. Tokenization depends on the text. There is no single equivalent character limit.

@@ -3,39 +3,26 @@ id: turn
 correction: Restrict layout vetoes to explicit space or page design constraints. Requests for particular information or ordered reporting steps are not evidence of cosmetic scope.
 conditions:
   - id: presentation
-    match: "Did the user set a length limit, choose which section comes first, or accept and then revoke the same proposal?"
-    "yes": Explicit constraint on how long the result should be or the order of content OR a reversal of prior agreement.
-    "no": None. Declining unrelated ideas is not a reversal.
+    match: "The user specifies how to present the deliverable"
+  - id: reversed
+    match: "The user revokes earlier approval of the same proposal"
   - id: surface
     parents:
       - presentation
-    match: "Is there only a task with cosmetic, editorial or format constraints left to perform?"
-    "yes": "The user asks for a deliverable, setting its length or structure or canceling an add-on. That is all."
-    "no": "The assistant still has a concrete work method to follow, a check to run or evidence to supply."
+      - reversed
+    match: "Only presentation requirements remain"
   - id: local
     parents:
       - surface
-    match: Does the turn lack any independent convention that the assistant should use across tasks or results?
-    "yes": "Only this output's layout, ordering or length is specified, or prior approval was reversed. No separate reusable instruction survives."
-    "no": "There is a standing or conditional direction, such as a convention for summarizing, grouping, verifying or attributing results. The instruction applies even beyond the local edit."
-  - id: reversed
-    parents:
-      - surface
-    match: Does the final human request explicitly reverse an earlier approval of the very same proposal?
-    "yes": "The user said yes before and now cancels the approved idea, even if the cancellation is permanent."
-    "no": "Merely rejecting a different proposal, no prior approval or no cancellation."
+    match: "The requirement applies exclusively to this deliverable"
   - id: substantive
     parents:
       - surface
-    match: "Does the assistant have to identify and report specific information, such as outstanding decisions, questions, evidence or references?"
-    "yes": "An explicit requirement to identify, list or document facts such as open issues, approvals needed, provenance or comparative results."
-    "no": "Just writing a deliverable, ordering existing sections, meeting a length limit or removing something. No specific evidence or outstanding matters requested."
+    match: "The user requires the assistant to identify and report specific facts"
   - id: space
     parents:
       - local
-    match: "Is there any mention anywhere in the human messages of an overall length, page count, column count, word limit or paragraph limit?"
-    "yes": "Any request to limit the amount of text or arrange the page in columns, whether phrased in a comment or in the request. Check the first comment too."
-    "no": "There is no such specification in any part of the turn. A request to list specific facts, calculations or steps is not such a limit."
+    match: "The user sets a limit on space or length"
   - id: superficial
     when:
       all:
@@ -212,6 +199,6 @@ holdout:
   - human: "[\"Please.\",\"No, thanks.\",\"Report the test conditions, observed values, then the conclusion.\"]"
     selection: "[\"Ready to draft.\",\"Should I include a map?\"]"
     suppress: false
-version: 426960bf100e23a4
+version: c5c7249b52f43471
 ---
 # Restrict layout vetoes to explicit space or page design constraints. Requests for particular information or ordered reporting steps are not evidence of cosmetic scope.

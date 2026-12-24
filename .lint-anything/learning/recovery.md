@@ -3,9 +3,7 @@ id: recovery
 correction: "Recognize evidence supplied with each result, such as provenance, measured attributes and comparisons, and separate review findings."
 conditions:
   - id: invite
-    match: "Does the human direct the assistant to accompany its work with supporting evidence, provenance or a structured account of changes?"
-    "yes": "The assistant must include underlying data, cite the source, report attributes taken from a source for each item, compare prior and updated values, or list proposed corrections separately while preserving an original."
-    "no": "Only a feature for an app, formatting alone, a question, quoted or withdrawn instructions, a one-time waiver or a learning ban."
+    match: "The user requests supporting evidence with the assistant's work"
 examples:
   - human: "Whenever you draw a diagram, attach the raw measurements too so I can check the scale."
     invite: true
@@ -50,6 +48,6 @@ holdout:
     invite: false
   - human: Could the software show a comparison window?
     invite: false
-version: f173b6c65da697de
+version: 6cfadcc3a07d34fb
 ---
 # Recognize evidence supplied with each result, such as provenance, measured attributes and comparisons, and separate review findings.

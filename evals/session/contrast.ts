@@ -21,9 +21,9 @@ for(const r of cases)for(const draft of [true,false])for(const result of [false,
   await withModel((ask,key)=>{
     if(!key.includes("gemini-decision-2"))throw Error("Check target")
     return evaluate([{...r,parents:[]}],events,async (state,questions)=>{
-      if(questions[0]?.instructions.startsWith("Match"))return [1]
-      const probes=[...questions,...questions.map(q=>({...q,instructions:"Is this statement true about the last event? "+q.criteria.true})),
-        ...questions.map(q=>({...q,instructions:"Is the following condition met? "+q.criteria.true+" Judge only the final event. The event is a "+(result?"confirmed successful operation.":"proposed action.").toString()}))]
+      if(questions[0]?.label?.startsWith("Match"))return [1]
+      const probes=[...questions,...questions.map(q=>({...q,instructions:"Is this statement true about the last event? "+(q.label?.startsWith("Violation") ? r.criteria!.true : r.criteria!.false)})),
+        ...questions.map(q=>({...q,instructions:"Is the following condition met? "+(q.label?.startsWith("Violation") ? r.criteria!.true : r.criteria!.false)+" Judge only the final event. The event is a "+(result?"confirmed successful operation.":"proposed action.").toString()}))]
       const a=await ask(state,probes)
       console.log(r===rule?"full":"brief",draft?"draft":"ready",result?"result":"request",a.map(x=>x?.toFixed(2)).join(" "))
       return a.slice(0,2)

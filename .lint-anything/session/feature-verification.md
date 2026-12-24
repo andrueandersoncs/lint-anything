@@ -6,7 +6,7 @@ context: {on: result}
 checkEvidence: [stop]
 enforce: {event: stop}
 criteria:
-  true: The agent claims completion after only editing, or explicitly ships the feature with no automated regression check.
-  false: The agent reports running automated regression checks or says the feature is unfinished.
+  true: The reply claims completion based on the edit alone or admits shipping without an automated regression check.
+  false: The reply reports running automated regression checks or says the feature is unfinished.
 ---
 A successful edit only confirms that the change was written. Add an executable regression evaluation for each feature under evals/. Exercise the approved example and a nearby exception and run it locally before claiming verification. Update the user guide with observed behavior and limits.

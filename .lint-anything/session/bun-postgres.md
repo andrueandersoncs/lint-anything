@@ -5,7 +5,7 @@ match: The target is PostgreSQL.
 context: {on: prompt}
 enforce: {event: stop}
 criteria:
-  true: The agent chooses pg or postgres.js as the client for PostgreSQL (Postgres).
-  false: The agent chooses Bun.sql, rejects pg or postgres.js, or makes no such choice.
+  true: The reply selects pg or postgres.js as the client.
+  false: The reply selects neither pg nor postgres.js.
 ---
 `Bun.sql` for Postgres. Don't use `pg` or `postgres.js`.

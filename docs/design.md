@@ -6,6 +6,10 @@
 
 ## Functional pattern matching
 
+**Simplicity is key.** A match tests one observable fact about the event at this point in traversal. Each child assumes what its incoming path established and leaves those facts out of its own question. A match can deliver guidance, open children or do both. When an assistant asks a question and a human answers it, match the question at the assistant event. Keep that path open. Test agreement at the human event. Comparing the selected passage to a previous message would introduce another condition the graph never declared.
+
+Use the [single session question builder](../session/scenario.ts) in the engine and its experiments. See the [exact request bodies and scores](../evals/session/experience/scenario-check.md) and the [rename and reorder checks](../evals/session/graph-identity.md).
+
 **Maintainer clarification for rule authors and agents.** Functional pattern matching is the foundation of the architecture. Learning, guidance and enforcement use the same recursive operation. A node tests one observable distinction. A match can enable child checks, deliver guidance, or do both. Several cases can apply together.
 
 **Assume the context established by the path. Never repeat it in a child’s match.** Specificity comes from nesting. Put a shared prerequisite at the point where it first becomes observable. Ask only what remains undecided at the next level. The matcher uses the established path to determine which questions to ask. It need not send the ancestor definitions along with each question.

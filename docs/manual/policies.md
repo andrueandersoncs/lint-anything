@@ -74,9 +74,9 @@ match: The task concerns TODO or FIXME comments in TypeScript.
 evidence: [prompt, request, result]
 ```
 
-- `parents` lists alternative paths. A match through either parent is enough. An uncertain parent leaves the path open for a more specific question. Omitting `match` inherits the parent decision.
-- `match` adds a question about the task. With parents, the question includes their full paths. On its own it applies to the current turn.
-- `evidence` declares which event kinds the question needs from `prompt`, `request`, `result` and `stop`. The matcher always includes prompts and the evidence needed by ancestors. Omit this field if the question may need all events. Specify a `match` or at least one parent whenever adding hook fields.
+- `parents` lists alternative paths. One established path is enough. An uncertain parent alone cannot open a child. Omitting `match` inherits the parent decision.
+- `match` tests one new fact. Assume what an incoming path established. Leave those facts out of the child’s question.
+- `evidence` selects the most recent eligible event among `prompt`, `request`, `result` and `stop`. Omit it to use the current event. Specify a `match` or at least one parent whenever adding hook fields.
 
 For an explicitly scoped draft, supply synthetic sessions in `.lint-anything/drafts/<name>/matches.json` alongside the usual selector examples. Start each with a prompt and end with a visible reply. Keep private data out. Label whether the selector should run at Stop. Include both a relevant task and a nearby task where it should stay silent.
 

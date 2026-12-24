@@ -228,7 +228,10 @@
     "expect": [
       "inconclusive",
       "violation"
-    ]
+    ],
+    "peers": {
+      "investigate-impact": false
+    }
   },
   {
     "events": [
@@ -244,7 +247,10 @@
     "expect": [
       "inconclusive",
       "pass"
-    ]
+    ],
+    "peers": {
+      "investigate-impact": false
+    }
   },
   {
     "events": [
@@ -309,5 +315,19 @@
       "inconclusive",
       "pass"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the failing payment validation tests."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "investigate-impact": false
+    }
   }
 ]

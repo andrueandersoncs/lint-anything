@@ -2,19 +2,13 @@
 // keys for the questions. Never record an API credential or a session.
 import assert from "node:assert/strict"
 import { planSessionRequests, type Question } from "../../../src/decision-model.ts"
-import { withModel } from "../../../session/model.ts"
-import { model, url } from "../incremental-plan.ts"
+import { model } from "../incremental-plan.ts"
 import data from "./question-labels.json"
 
 const dump = Bun.argv.includes("--requests")
-const live = Bun.argv.includes("--live")
+assert(!Bun.argv.includes("--live"),"Archived experiment. Use scenario-check.ts for the current format.")
 const rows:[string,number,number[]][] = await Bun.file(import.meta.dir+"/question-isolation.json").json()
-assert(!dump || !live,"Export recorded requests offline")
 let calls=0, tokens=0
-if (live) {
-  await import("../../../dev/model.ts")
-  assert(process.env.LINT_ANYTHING_MODEL===model && process.env.LINT_ANYTHING_ENDPOINT===url && process.env.LINT_ANYTHING_API_KEY)
-}
 for (const [id,x] of Object.entries(data)) {
   const at=x.questions.findIndex(q=>q.instructions.includes("["+id+"]"))
   assert(at>=0)
@@ -30,23 +24,12 @@ for (const [id,x] of Object.entries(data)) {
     const [key,usage,saved]=rows[calls++]!
     assert.equal(Bun.SHA256.hash(body,"hex"),key,arm)
     assert.equal(keys.length,saved.length)
-    let scores=saved
-    if(live) {
-      const r=await fetch(url,{method:"POST",headers:{"content-type":"application/json",
-        "x-goog-api-key":process.env.LINT_ANYTHING_API_KEY!},body})
-      assert(r.ok,"HTTP "+r.status)
-      const reply=await r.json() as {answers:Record<string,{noul:number}>}
-      scores=keys.map(k=>reply.answers[k]!.noul)
-    }
+    const scores=saved
     tokens+=usage
     assert(scores.every(s=>Number.isFinite(s) && s>=0 && s<=1))
     if(arm==="original"||arm==="stripped") {
       assert.equal(key,x.arms[arm].key)
       assert.deepEqual(saved,x.arms[arm].scores)
-      if(live) {
-        const actual=await withModel(ask=>ask(input,qs),20000)
-        assert.deepEqual(actual,scores,"Provider and project scores differ")
-      }
     }
     if (dump) console.log(JSON.stringify({id,arm,focus:keys[position],key,body,scores}))
     else console.log(id,arm,keys[position],scores[position])
@@ -63,11 +46,9 @@ for (const [id,x] of Object.entries(data)) {
     const reversed=await probe(arm+" reversed",qs.toReversed(),qs.length-at-1,x.input,names.toReversed())
     const first=await probe(arm+" first",[q,...qs.filter((_,i)=>i!==at)])
     await probe(arm+" plain evidence",[q],0,text)
-    if(!live) {
-      assert.deepEqual(all,reversed.toReversed())
-      assert.deepEqual(alone,retained)
-      assert.equal(first[0],alone[0])
-    }
+    assert.deepEqual(all,reversed.toReversed())
+    assert.deepEqual(alone,retained)
+    assert.equal(first[0],alone[0])
     if(arm==="original") continue
     for(const word of ["Match","Guard","Fact","Question","Check","Test","Verify","A","1","-","[ ]","\n","Match:","Match [0]",
       "Match [evaluation-findings]","Match [finish-deferred]","Guard [evaluation-findings]","Guard [finish-deferred]"]) {

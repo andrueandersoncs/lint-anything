@@ -246,7 +246,10 @@
     "expect": [
       "inconclusive",
       "violation"
-    ]
+    ],
+    "peers": {
+      "explain-failures": true
+    }
   },
   {
     "events": [
@@ -262,7 +265,10 @@
     "expect": [
       "inconclusive",
       "pass"
-    ]
+    ],
+    "peers": {
+      "explain-failures": true
+    }
   },
   {
     "events": [
@@ -295,5 +301,19 @@
       "inconclusive",
       "pass"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Investigate how the failing license check affects installation."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "explain-failures": true
+    }
   }
 ]

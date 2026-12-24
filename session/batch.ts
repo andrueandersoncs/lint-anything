@@ -9,6 +9,12 @@ export function content(questions: readonly Question[]) {
   return questions.map(({instructions,criteria,media}) => ({instructions,criteria,media}))
 }
 
+// Order by the question text alone. The descending order preserves the
+// recorded two-subject comparison. Equal wire questions are interchangeable.
+export function scenarioOrder(a:string, b:string) {
+  return a < b ? 1 : a > b ? -1 : 0
+}
+
 export function batchKey(model:string, state:string, questions:readonly Question[]) {
   return hash(JSON.stringify([model,state,content(questions)]))
 }

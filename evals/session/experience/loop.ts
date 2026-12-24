@@ -1,6 +1,8 @@
 // Execute the package's installed hook commands, proposal helper and verifier.
 // Both the agent's JSON and decision scores are fixtures. No host account.
 import assert from "node:assert/strict"
+import { check } from "../../../session/detector.ts"
+import { scenarioQuestion } from "../../../session/scenario.ts"
 import { configs, project, pkg } from "../hosts-project.ts"
 import { inspect } from "../../../session/patterns.ts"
 import { organize } from "../../../session/restructure.ts"
@@ -21,7 +23,7 @@ assert.deepEqual(conditionPath(root, undefined, [published]).rules, [published])
 const legacy = {...published,match:"",when:{match:published.match},id:"legacy"}
 assert.deepEqual(conditionPath([legacy]),canonical)
 assert.deepEqual(conditionPath(root,undefined,[legacy]).rules,[legacy])
-assert.deepEqual(authorCase(legacy,legacy),legacy)
+assert.deepEqual(authorCase(legacy,legacy),{...published,id:legacy.id})
 assert.equal(authorCase(legacy).match,published.match)
 assert.equal(authorCase(legacy).when,undefined)
 assert.throws(()=>authorCase({...legacy,match:"A second question."}),/one current-event match/)
@@ -63,54 +65,60 @@ async function exercise(host: Host, trial: Trial) {
   let refinement = false
   let reviews = 0, contrasts = 0, local = 0, unsupported = false, invite = !manual
   const p = await project(host, undefined, async (state, questions) => questions.map(({instructions:q}) => {
+    const asks = (graph:string, id:string, index?:number) => q===check(graph,id,index).instructions
+    const tests = (statement:string) => q===scenarioQuestion(statement).instructions
+    assert(q.startsWith("Does the input imply the following scenario: "))
     if (refinement) {
-      if (q.startsWith("Live practice:")) return 1
-      if (q.startsWith("Could known instruction 0 ")) return 1
-      if (q.startsWith("Is the human requesting the same core") || q.startsWith("Within the requested situation")) return 1
+      if (asks("discovery","practice")) return 1
+      const known = JSON.parse(state).known as {item:number;principle:string}[]|undefined
+      if (known?.some(row=>row.principle===principle && asks("comparison","related",row.item))) return 1
+      if (asks("practice-relationship","method") || asks("practice-relationship","changes")) return 1
     }
-    if (q.startsWith("Live restriction:")) return +state.includes("read only")
-    if (q.startsWith("Match [documents]")) return +/manual|handbook|document|catalog|guide|booklet/.test(state)
+    if (asks("permission","read-only")) return +state.includes("read only")
+    if (tests("The task concerns documents.")) return +/manual|handbook|document|catalog|guide|booklet/.test(state)
     // A new routing question misses one revision. Only a different fact
-    // supplied in a branch can repair it. Retrying as a guard is forbidden.
-    if (q.startsWith("Guard [condition-")) throw Error("Unexpected semantic guard retry")
-    if (trial === "development" && q.includes("A revision is requested.") && state.includes("manual")) return 0
-    if (q.startsWith("Match [condition-")) return +/Revise|Update|Amend|Correct|Change/.test(state)
-    if (q.startsWith("Match ["+id+"]")) {
+    // supplied in a branch can repair it. Guard and match share one template.
+    if (trial === "development" && tests("A revision is requested.") && state.includes("manual")) return 0
+    if (tests("A revision is requested.") || tests("The user asks to change a document."))
+      return +/Revise|Update|Amend|Correct|Change/.test(state)
+    if (tests(general) || tests(narrow)) {
       local++
       assert(!q.includes("documents") && !q.includes(principle))
       // For the final trials both matches fit development. Only the first
       // holdout distinguishes them. It must enter tuning before the reserve.
       if (failedFinal && state.includes("generated booklet")) {
-        if (q.includes(narrow)) missedBooklet = true
-        if (q.includes(general)) repairedBooklet = true
+        if (tests(narrow)) missedBooklet = true
+        if (tests(general)) repairedBooklet = true
       }
       if (state.includes("generated staff guide")) {
-        assert(missedBooklet && repairedBooklet && q.includes(general))
+        assert(missedBooklet && repairedBooklet && tests(general))
         openedReserve = true
         if (trial === "exhausted") return 0
       }
       return +(state.includes("generated") &&
-        (q.includes(general) || failedFinal && q.includes(narrow) && !state.includes("booklet")))
+        (tests(general) || failedFinal && tests(narrow) && !state.includes("booklet")))
     }
-    if (q.startsWith("Do the completed operations")) {
+    if (asks("recovery","adjustment")) {
       reviews++
       assert(state.includes('"call":"op1"') && state.includes('"call":"op2"'))
       assert(!state.includes("Earlier matching") && !state.includes("Revise"))
       return Number(invite)
     }
-    if (q.startsWith("Same obligation?")) {
+    if (asks("file-evidence","overlap",0)) {
       // No instruction applied to these tasks before the invitation. A
       // comparison against the invitation itself would invent a duplicate.
       assert(!state.includes("After completing the user's work"))
     }
-    if (q.startsWith("Did a later approach")) {
+    if (asks("recovery-evidence","contrast")) {
       contrasts++
       return +(!unsupported && state.includes("op2"))
     }
-    if (/^(Would this practice|Do the labeled examples|Does the draft enforce the same behavior|Compatible \[)/.test(q)) return 1
-    if (q.startsWith("Violation") && q.includes("A wrong answer.")) return 0
-    if (q.startsWith("Violation")) return +/only the generated|Only the generated|Skipped the source/.test(state)
-    if (q.startsWith("Compliance")) return +/exported/.test(state)
+    if (asks("recovery-evidence","method") || asks("recovery-evidence","examples") ||
+        tests("The draft enforces the behavior established by the feedback") ||
+        /Instruction \d+ can be followed alongside/.test(q)) return 1
+    if (tests("A wrong answer.")) return 0
+    if (tests("Only the output was edited.")) return +/only the generated|Only the generated|Skipped the source/.test(state)
+    if (tests("The source was edited and exported.")) return +/exported/.test(state)
     return 0
   }))
   try {

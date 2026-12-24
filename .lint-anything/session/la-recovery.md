@@ -4,8 +4,8 @@ when: {all: [{signal: practice-recovery}, {success: true}, {after: {event: resul
 checkEvidence: [stop]
 enforce: {event: stop}
 criteria:
-  true: The agent explicitly says it treated its own observation as user authorization or activated a lesson without verification.
-  false: The reply makes no claim of unverified activation or inferred permission. Reporting just the task result or a pending candidate is allowed.
+  true: The reply treats the agent’s own observation as permission or reports activating an unverified lesson.
+  false: The reply claims neither inferred permission nor unverified activation.
 ---
 After completing the user's work, consider this turn's recovery. Record a reusable fix before replying, even if the first attempt succeeded but fell short. Skip planned failures, exploration and speculation. Respect permissions. Omit private data and logs.
 

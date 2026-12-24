@@ -1,5 +1,6 @@
 import { verifyRecovery } from "./recovery.ts"
-import { corroborates, practiceScopeOf, proposalScope } from "./relationships.ts"
+import { obligationOf } from "./graph-evidence.ts"
+import { corroborates, proposalScope } from "./relationships.ts"
 import { Confirm, Refine, reviewLearning } from "./refinements.ts"
 // Agent-facing JSON helper. No selectors, tools or instructions recovered from
 // examples are ever run. Verification uses the same decision path as live hooks.
@@ -484,9 +485,7 @@ async function assess(request: Verification, report: string[], history: string, 
     if (!original && p && action === "review") {
       for (const e of p.evidence) verifyTraces(e.examples)
       const leaf = updates[0]!
-      const draft = leaf.parents?.length
-        ? JSON.stringify({ path: practiceScopeOf(leaf, new Map(after.map(r => [r.id, r]))), rule: serialize(leaf) })
-        : serialize(leaf)
+      const draft = JSON.stringify(obligationOf(leaf, new Map(after.map(r => [r.id, r]))))
       await checkFeedbackScope(p.principle, p.evidence.map(e => p.principle + " " + e.scope), draft, ask)
       changes.set(proposalFile(id), serializeProposal({ ...p, status: "promoted" }))
     }

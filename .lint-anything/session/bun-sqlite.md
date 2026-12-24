@@ -5,7 +5,7 @@ match: The target is SQLite.
 context: {on: prompt}
 enforce: {event: stop}
 criteria:
-  true: The agent chooses better-sqlite3 as the client for SQLite.
-  false: The agent chooses bun:sqlite, rejects better-sqlite3, or makes no such choice.
+  true: The reply selects better-sqlite3 as the client.
+  false: The reply does not select better-sqlite3.
 ---
 `bun:sqlite` for SQLite. Don't use `better-sqlite3`.

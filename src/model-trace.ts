@@ -81,7 +81,7 @@ export function observe(ask: Ask, cascade?: ModelTrace["cascade"]) {
         source, state, started: Date.now(), ms: 0, status: "ok", cascade,
         questions: questions.map(({ instructions, criteria, media, label }) => ({
           ...label && {label},
-          instructions, criteria: { true: criteria.true, false: criteria.false },
+          instructions, ...(criteria && {criteria:{true:criteria.true, false:criteria.false}}),
           ...(media?.length ? { mediaCount: media.length } : {})
         })),
         providers: [], ...pending(questions.length)

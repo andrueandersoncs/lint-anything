@@ -52,7 +52,7 @@ const prompt: PromptActions = {
       delivery.state.events.length === 1 ? undefined : hook.transcript
     const event = delivery.state.events.at(-1)!
     if (!event.text || event.incomplete) return {lesson:{restricted:true},withheld:"Learning restricted"}
-    const turn = await discover([...delivery.prior,event],ask,passages,sourceIncident(delivery.session,hook.turn,hook.id))
+    const turn = await discover([...delivery.prior,event],ask,passages,sourceIncident(delivery.session,hook.turn,hook.id),hook.host)
     if (!turn) return {lesson:{restricted:true},withheld:"Learning restricted"}
 
     // The common graph decides which evidence to collect. Only the file
@@ -62,7 +62,7 @@ const prompt: PromptActions = {
         recent(transcript,session).catch(()=>""), candidateSummaries(), policySummaries()
       ])
       const context = {
-        prompt, annotations:event.annotations, mixed:(passages?.length ?? 0)>1,
+        prompt, host:hook.host, annotations:event.annotations, mixed:(passages?.length ?? 0)>1,
         recent:conversation, candidates:screened(candidates), policies:screened(policies)
       }
       const view = fileView(context)

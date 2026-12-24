@@ -97,7 +97,10 @@ function check(rule: Rule) {
     throw new Error("Invalid enforcement guard on session rule")
   if (rule.when !== undefined && (selector || id === projectRoot || !isGuard(rule.when)))
     throw new Error("Invalid applicability condition on session rule")
-  if (!validId || selector && (criteria || conflicts) || !((selector || rule.when && (!criteria || c)) && match === "" || text(match)) ||
+  // Factoring identical non-contextual roots moves their only question
+  // to a router. Each effect must explicitly inherit that same input.
+  const inherited = !c && !rule.when && criteria && parents?.length === 1
+  if (!validId || selector && (criteria || conflicts) || !((selector || inherited || rule.when && (!criteria || c)) && match === "" || text(match)) ||
     ![parents, conflicts, evidence].every(ids => ids === undefined ||
       Array.isArray(ids) && new Set(ids).size === ids.length &&
         ids.every(value => typeof value === "string" && (identifier.test(value) ||
@@ -118,6 +121,8 @@ export function parseRule(id: string, source: string): Rule {
     Object.keys(fields).some(key => !["match", "parents", "conflicts", "evidence", "matchWindow", "context", "checkEvidence","checkTools", "criteria", "enforce", "when"].includes(key))) {
     throw new Error("Unknown session rule field")
   }
+  if (fields.match === undefined && !fields.context && fields.criteria && !fields.when && fields.parents?.length)
+    throw Error("Declare an empty match explicitly to inherit a router condition")
   const rule = { ...fields, match: fields.match === undefined ? "" : fields.match, id, body: source.slice(header[0].length).trim() }
   check(rule)
   return rule
@@ -152,11 +157,6 @@ function checkLocalCase(next:Case) {
 export function authorCase(rule:Rule, previous?:Rule): Rule {
   const next = localCase(rule)
   checkLocalCase(next)
-  // Keep the exact verified encoding of an unchanged published question.
-  // A change of its wording must pass review with the standard match.
-  if (!next.when && previous?.context && !previous.match && previous.when && "match" in previous.when &&
-      previous.when.match === next.match && Bun.deepEquals(next.context,previous.context))
-    return {...next,match:"",when:previous.when}
   return next
 }
 
@@ -225,6 +225,9 @@ export function validate(rules: Rule[]) {
       visit(parent)
       if (!rule.project && !!parent.context !== !!rule.context)
         throw Error("Use contextual cases on the entire parent path")
+      if (rule.criteria && !rule.context && !rule.match && (parent.criteria || !parent.match || parent.project ||
+          parent.matchWindow !== rule.matchWindow || !Bun.deepEquals(parent.evidence?.toSorted(),rule.evidence?.toSorted())))
+        throw Error("An inherited effect requires the same evidence as its router")
       if (rule.context?.later && !parent.context?.keep && parent.context?.on !== "question")
         throw Error("A later case requires a retained parent")
       if (parent.context?.on === "question" && rule.context?.on !== "prompt")

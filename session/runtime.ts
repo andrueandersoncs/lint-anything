@@ -176,7 +176,7 @@ async function handle(hook: Hook, actions?: PromptActions, load?: ProjectLoader)
   const unavailableTurn: Discovery = { lesson:{restricted:true}, withheld:"Learning restricted" }
   const offers = (async () => {
     let learning: ReturnType<typeof snapshot>
-    const found: Discovery = !prompt || event?.replyTo && !hook.passages?.length ? {} : !rules || !actions ? unavailableTurn :
+    const found: Discovery = !prompt || hook.annotated && !hook.passages?.length ? {} : !rules || !actions ? unavailableTurn :
       await withModel(async (ask,key) => {
         // Always run discovery. Only a complete batch with identical evidence
         // can be reused. Current restrictions, sources and offers are rebuilt.
@@ -312,10 +312,7 @@ export async function runHook(channel: "prompt" | "tool" | "stop", actions?: Pro
   let raw: any
   try {
     raw = await Bun.stdin.json()
-    const contextual = host === "codex" && typeof raw?.prompt === "string" &&
-      raw.prompt.trimStart().startsWith("<send_user_message_question_reply>") &&
-      await loadRules().then(rules => rules.some(r => r.context?.on === "question"), () => false)
-    hook = normalize(raw, host as Host, contextual)
+    hook = normalize(raw, host as Host)
     if (receipt) registration = registrations(host).find(([name]) =>
       name === (host === "antigravity" ? raw?.hookEventName : raw?.hook_event_name))?.[0]
   } catch { return discardTrace(receipt, "Invalid input") }

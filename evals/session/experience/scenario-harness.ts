@@ -1,7 +1,9 @@
 import assert from "node:assert/strict"
 import { Frame } from "../../../session/context.ts"
 import { normalize } from "../../../session/hosts.ts"
-import type { Event, Rule } from "../../../session/types.ts"
+import { localInput } from "../../../session/scenario.ts"
+import { usableContext } from "../../../session/privacy.ts"
+import type { Event, Rule, Host } from "../../../session/types.ts"
 
 export function prompt(text:string) {
   return {hook_event_name:"UserPromptSubmit",session_id:"PRIVATE_session",turn_id:"PRIVATE_turn",
@@ -57,7 +59,7 @@ export function verifyBareReply() {
   const parents:Rule[] = subjects.map((match,i)=>({id:"proposal"+i,body:"",match,context:{on:"question"}}))
   const child:Rule = {id:"accept",parents:parents.map(p=>p.id),body:"",match:assent,context:{on:"prompt"}}
   const rules = [...parents,child]
-  const current = normalize(prompt(reply),"codex",true)!.event!
+  const current = normalize(prompt(reply),"codex")!.event!
   for (const [question,open,outcome] of [
     ["Here is the report.",[false,false],"blocked"],
     ["Should I finish the migrations?",[true,false],"accepted"],
@@ -84,12 +86,17 @@ export function verifyBareReply() {
   }
 }
 
+export function scenarioInput(raw:Record<string,unknown>,host:Host) {
+  const event=normalize(raw,host)?.event
+  if (!event?.text || !usableContext(event)) throw Error("Missing current speaker event")
+  return localInput(event,host)
+}
+
 // Local inspection always uses the current event projection, even when older
 // experiments import these synthetic fixtures for offline replay.
 if (import.meta.main) {
   const host = Bun.argv[2]
   assert(host==="codex" || host==="claude" || host==="antigravity","Choose a hook host")
-  const { scenarioInput } = await import("../../../session/scenario.ts")
   const raw = await Bun.stdin.json()
   console.log(scenarioInput(raw,host))
 }

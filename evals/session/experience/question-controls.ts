@@ -1,9 +1,9 @@
-// Cross the label with the evidence. Each question is sent by itself, with
+// Offline historical control. Each question was sent by itself, with
 // its original rubric and input format unless the arm explicitly changes it.
 import assert from "node:assert/strict"
 import { yes, no } from "../../../session/enforcement.ts"
 import { planSessionRequests } from "../../../src/decision-model.ts"
-import { model, url } from "../incremental-plan.ts"
+import { model } from "../incremental-plan.ts"
 import data from "./question-labels.json"
 
 const cases = [
@@ -26,21 +26,16 @@ const predicates = [
   ["to assess trial data","for an interpretation of measured results"],
   ["to finish the remaining work","to finish outstanding tasks"]
 ] as const
-const live = Bun.argv.includes("--live")
+assert(!Bun.argv.includes("--live"),"Archived experiment. Use scenario-check.ts for the current format.")
 const wording = Bun.argv.includes("--wording")
 const dump = Bun.argv.includes("--requests")
-assert(!dump || !live,"Inspect a trial offline")
 const file = import.meta.dir+(wording?"/question-wording.json":"/question-controls.json")
-// A partial run is resumable, and is never reported as a complete trial.
+// A partial recording is never reported as a complete trial.
 const rows: Record<string,number> = await Bun.file(file).exists() ? await Bun.file(file).json() : {}
 // Both trials use the same model and endpoint. Reuse only byte-identical
 // requests. Never reuse an answer based on the condition or example alone.
 const otherFile = Bun.file(import.meta.dir+(wording?"/question-controls.json":"/question-wording.json"))
 const prior: Record<string,number> = await otherFile.exists() ? await otherFile.json() : {}
-if (live) {
-  await import("../../../dev/model.ts")
-  assert(process.env.LINT_ANYTHING_MODEL===model && process.env.LINT_ANYTHING_ENDPOINT===url && process.env.LINT_ANYTHING_API_KEY)
-}
 const seen = new Set<string>()
 const totals:Record<string,{correct:number;unknown:number;wrong:number}> = {}
 for (const [i,id] of ids.entries()) {
@@ -93,20 +88,7 @@ for (const [i,id] of ids.entries()) {
       seen.add(key)
       if (prior[key]!==undefined) rows[key]??=prior[key]
       if (dump) console.log(JSON.stringify({id,arm,expected:i===0?assess:finish,key,body,score:rows[key]??null}))
-      if (rows[key]===undefined) {
-        if (!live) continue
-        const response = await fetch(url,{method:"POST",headers:{"content-type":"application/json",
-          "x-goog-api-key":process.env.LINT_ANYTHING_API_KEY!},body})
-        if (!response.ok) {
-          const failure = await response.json().catch(()=>undefined) as {error?:{message?:string}}|undefined
-          throw new Error("Google HTTP "+response.status+", "+Object.keys(rows).length+" recorded. "+(failure?.error?.message?.split("\n")[0]??response.statusText))
-        }
-        const reply = await response.json() as {answers:Record<string,{noul:number}>}
-        const score = reply.answers[name]!.noul
-        assert(Number.isFinite(score) && score>=0 && score<=1)
-        rows[key]=score
-        await Bun.write(file,JSON.stringify(rows,null,2)+"\n")
-      }
+      if (rows[key]===undefined) continue
       const score = rows[key]!
       assert(Number.isFinite(score) && score>=0 && score<=1)
       const outcome = yes(score)?true:no(score)?false:undefined

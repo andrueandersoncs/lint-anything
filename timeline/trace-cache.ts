@@ -4,7 +4,7 @@ import { traversal } from "./traversal.ts"
 import type { ModelTrace } from "../src/model-trace.ts"
 import type { TraceEvent } from "./trace-types.ts"
 
-export type MatchBatch = { ids: string[]; scores: (number|null)[]; promptBatch?: string }
+export type MatchBatch = { ids: string[]; scores: (number|null)[]; promptBatch?: string; indexed?: boolean }
 type Origin = MatchBatch & { requests: number; tokens: number|null; cost: number|null }
 type Location = { event: string; question: string; check?: string }
 
@@ -15,21 +15,37 @@ export type CacheEvent = Pick<TraceEvent,"id" | "session" | "revision" | "model"
 const matchId = (q: {instructions:string; label?:string}) => /^Match \[([^\]]+)\]/.exec(q.label ?? q.instructions)?.[1] ?? ""
 export function matchBatches(event: CacheEvent, kind: "assessment" | "model") {
   const nodes = new Map(event.graph?.map(n => [n.id,n]))
-  const sizes = new Map<string, number>()
-  for (const {promptBatch} of nodes.values()) if (promptBatch)
-    sizes.set(promptBatch, (sizes.get(promptBatch) ?? 0) + 1)
+  const groups = new Map<string, NonNullable<CacheEvent["graph"]>>()
+  for (const node of nodes.values()) if (node.promptBatch) {
+    if (!groups.has(node.promptBatch)) groups.set(node.promptBatch,[])
+    groups.get(node.promptBatch)!.push(node)
+  }
   // Rebuilding a missing checkpoint can ask the same nodes more than
   // once. Only the last evaluation produced this prompt's saved scores.
   const latest = new Map<string, CacheEvent["steps"][number]>()
-  if (sizes.size) for (const step of event.steps) {
+  if (groups.size) for (const step of event.steps) {
     if (step.kind !== kind || !Array.isArray(step.questions) || !step.questions[0]) continue
     const tag = nodes.get(matchId(step.questions[0]))?.promptBatch
     if (tag) latest.set(tag, step)
   }
   const tracked = event.model && event.revision != null && event.incremental !== false
-  function complete({ ids, scores, promptBatch }: MatchBatch, source: "asked" | "reused") {
-    if (promptBatch && (!tracked || event.kind !== "prompt" || sizes.get(promptBatch) !== ids.length)) return false
-    return ids.length > 0 && ids.length === scores.length && ids.every((id,i) => {
+  function complete({ ids, scores, promptBatch, indexed }: MatchBatch, source: "asked" | "reused") {
+    if (!ids.length || ids.length !== scores.length) return false
+    const peers = promptBatch ? groups.get(promptBatch) : undefined
+    if (promptBatch && (!tracked || peers?.length !== ids.length ||
+      (event.kind !== "prompt" && !indexed))) return false
+    // The exact ordered batch can be reached through different node names.
+    // Validate every position and its score. Older traces have no positions
+    // and still require the original IDs.
+    if (indexed) {
+      const positions = new Map(peers?.map(node=>[node.promptIndex,node]))
+      return scores.every((score,i)=>{
+        const node = positions.get(i)
+        return node?.source === source && score != null && node.score === score &&
+          (source === "reused" || node.id === ids[i])
+      })
+    }
+    return ids.every((id,i) => {
       const node = nodes.get(id)
       return node?.source === source && node.promptBatch === promptBatch &&
         scores[i] != null && node.score === scores[i]
@@ -41,15 +57,19 @@ export function matchBatches(event: CacheEvent, kind: "assessment" | "model") {
     if (!ids[0]) return
     const promptBatch = nodes.get(ids[0])?.promptBatch
     if (promptBatch && latest.get(promptBatch) !== step) return
-    const batch: MatchBatch = { ids, scores:step.scores, promptBatch }
+    const indexed = !!promptBatch && groups.get(promptBatch)?.some(node=>node.promptIndex!==undefined)
+    const batch: MatchBatch = { ids, scores:step.scores, promptBatch, indexed }
     if (complete(batch, "asked")) return batch
   }
   function carry(batch: MatchBatch) {
-    if (batch.promptBatch && event.kind !== "prompt") {
+    // An ordinary prompt-only match may consume the cached answer during
+    // a tool call or Stop. A contextual rule waits for the next prompt.
+    // Carry a pending group only if this event did not observe it at all.
+    if (complete(batch, "reused")) return "reused"
+    if (batch.promptBatch && event.kind !== "prompt" && !groups.has(batch.promptBatch)) {
       if (tracked && ["request","result","stop"].includes(event.kind)) return "pending"
       return
     }
-    if (complete(batch, "reused")) return "reused"
   }
   return { nodes, asked, carry }
 }
@@ -139,7 +159,7 @@ export function cacheReport(events: Iterable<CacheEvent>) {
               if (r.indices.some(i=>/^(Match|Guard) \[/.test(ask.questions[i]?.instructions ?? ""))) embeddedLabels++
               // Historical receipts can retain a digest without raw input.
               // Never infer that two redacted inputs were identical.
-              if (typeof ask.state!=="string" || !r.indices.every(i=>ask.questions[i]?.criteria)) continue
+              if (typeof ask.state!=="string" || !r.indices.every(i=>ask.questions[i]?.instructions)) continue
               const input = p.key + "/" + Bun.SHA256.hash(ask.state,"hex")
               if (inputs.has(input)) sameInput++
               inputs.add(input)

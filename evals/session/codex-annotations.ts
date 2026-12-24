@@ -23,7 +23,7 @@ const server = Bun.serve({
     bodies.push(body)
     const {state, questions} = JSON.parse(body)
     return Response.json({answers:Object.fromEntries(Object.entries(questions).map(([id,q]) => {
-      const match = (q as {instructions:string}).instructions.startsWith("Match [ready]")
+      const match = (q as {instructions:string}).instructions.endsWith(": The user requests a PR?")
       return [id,{noul:match && state.includes("Open a PR") ? .99 : .01}]
     }))})
   }
@@ -67,36 +67,33 @@ async function send(turn_id: string, prompt: string, expected?: string, expectGu
   check(expectGuidance ? response.hookSpecificOutput?.additionalContext?.split(guide).length===2 : !out,
     "Unexpected guidance " + turn_id)
   const calls = bodies.slice(start).map(body=>JSON.parse(body).state as string)
+  if(Bun.argv.includes("--requests")) for (const s of bodies.slice(start)) {
+    const value=JSON.parse(s)
+    console.log(turn_id,value.state,value.questions.i0?.instructions)
+  }
   if (!expected) check(calls.length===0,"Repeated or rejected message reached the model " + turn_id)
   else {
-    const match = calls.find(s=>s.startsWith("The following ordered events"))
-    const feedback = calls.find(s=>s.startsWith("Classify the latest human message"))
-    const artifact = calls.find(s=>s.startsWith("Classify only the latest human message"))
-    const mixed = ["active","next","answers"].includes(turn_id)
-    const pairs = calls.filter(s=>s.startsWith("Evaluate this one exchange")).map(s=>JSON.parse(s.split("\n")[1]!))
-    const comments = mixed && prompt.includes("<response-annotations>") ? expected.split("\n").slice(0,-1) : []
-    check(Bun.deepEquals([...pairs.map(p=>p.humanReply),...reused].sort(),comments.sort()) &&
-      pairs.every(p=>p.assistantProposal==="I can prepare the proposed change."),"Mixed endorsement contexts "+turn_id)
-    check(calls.length===(mixed ? 5 : 3)+comments.length-reused.length && match && feedback && artifact,"Missing decision " + turn_id)
+    const direct = JSON.stringify({hook_event_name:"UserPromptSubmit",prompt:expected})
+    const views=calls.map(s=>JSON.parse(s))
+    const mixed=["active","next","answers"].includes(turn_id)
+    const fields=turn_id==="answers" ? ["Keep the parser fix.","Open a PR."] : expected.split("\n")
+    // Recognition, learning authority, file analysis and the PR rule use
+    // the same human fields. Only explicit comparisons can use selections.
+    check(calls.filter(s=>s===direct).length===4,"Unexpected current event inputs "+turn_id)
+    const replies=views.filter(p=>p.humanReply!==undefined).map(p=>p.humanReply)
+    const comments=mixed && prompt.includes("<response-annotations>") ? fields.slice(0,-1) : []
+    check(Bun.deepEquals([...replies,...reused].sort(),comments.sort()),"Missing human comments "+turn_id)
+    const quotations=views.filter(p=>p.proposal!==undefined)
+    check(quotations.length===Number(turn_id==="active") &&
+      quotations.every(p=>Bun.deepEquals(p,{proposal:"I can prepare the proposed change."})),"Selection cache "+turn_id)
     if (mixed) {
-      const permission = calls.find(s=>s.startsWith("These human fields belong to one turn"))
-      const method = calls.find(s=>s.startsWith("The following human fields belong to one turn"))
-      const fields = expected.split("\n") // Each fixture field is one line.
-      check(permission && method &&
-        Bun.deepEquals(JSON.parse(permission.split("\n")[1]!),{humanFields:fields}) &&
-        Bun.deepEquals(JSON.parse(method.split("\n")[1]!).passages.map((p:{text:string})=>p.text),fields),
-        "Mixed consent or method evidence " + turn_id)
+      const method=views.find(p=>p.passages)?.passages
+      check(Bun.deepEquals(views.find(p=>p.humanFields)?.humanFields,fields) &&
+        Bun.deepEquals(method?.map((p:{text:string})=>p.text),fields),"Mixed consent or method evidence "+turn_id)
+      if (comments.length) check(method.slice(0,-1).every((p:any)=>Bun.deepEquals(p.annotations,
+        [{comment:p.text,assistantSelection:"I can prepare the proposed change."}])),"Lost selection context "+turn_id)
     }
-    const recognition = JSON.parse(feedback!.split("\n")[1]!)
-    const event = JSON.parse(match!.split("\n")[1]!).at(-1)
-    check(recognition.latest===expected && !recognition.prior.length && event.text===expected &&
-      artifact!.endsWith("Preceding conversation: \nLatest human message: " + expected),"Wrong human fields " + turn_id)
-    if (prompt.includes("<response-annotations>")) {
-      const expectedPairs = JSON.parse(prompt.split("\n")[3]!).map(({text, annotation}:any) =>
-        ({assistantSelection:text, ...(annotation && {comment:annotation})}))
-      check(Bun.deepEquals(recognition.annotations,expectedPairs) && Bun.deepEquals(event.annotations,expectedPairs) &&
-        artifact!.includes('"assistantSelection"'),"Missing or mixed selections " + turn_id)
-    } else check(!event.annotations && !recognition.annotations,"Unexpected annotation")
+    check(calls.length===4+Number(mixed)*2+replies.length+quotations.length,"Unaccounted input "+turn_id)
   }
   const directory = join(home,".cache/lint-anything/feedback")
   const cache = new Database(join(directory,new Bun.Glob("*.sqlite").scanSync(directory).next().value!),{readonly:true})
@@ -140,8 +137,8 @@ try {
   check(Bun.deepEquals(attached,await send("files",files(fileRequest,"EXCLUDED_changed"))),
     "File metadata changed state")
   const clarify = "Keep the parser fix."
-  const answered = await send("answers",answers(clarify,"Yes.",request),clarify+"\n"+request)
-  const repeated = answers(clarify,"OK!",request).replaceAll("EXCLUDED","EXCLUDED_changed")
+  const answered = await send("answers",answers(clarify,"Yes.",request),clarify+"\nYes.\n"+request)
+  const repeated = answers(clarify,"Yes.",request).replaceAll("EXCLUDED","EXCLUDED_changed")
   check(Bun.deepEquals(answered,await send("answers",repeated)),"Question metadata changed state")
   check(answered.state.events.length===5 && answered.state.active.length===1 &&
     answered.state.active[0]?.key===first.state.active[0]?.key && answered.state.active[0]?.disclosed,
@@ -162,7 +159,7 @@ try {
     files(answers("EXCLUDED_nested"))
   ]
   const badAnswers = [
-    answers("Yes.","NO!","ok","Approved","Go ahead"),
+    answers("Yes.",""),
     "EXCLUDED_prose "+answers(request),
     answers("EXCLUDED_broken").replace("[{","["),
     answers("EXCLUDED_unclosed").replace("</send_user_message_question_reply>",""),
@@ -178,7 +175,7 @@ try {
   const groups = [
     {kind:"annotation",invalid:badAnnotations,recover:wrap([""],request)},
     {kind:"files",invalid:badFiles,recover:files(request)},
-    {kind:"answers",invalid:badAnswers,recover:answers("Yes.",request)}
+    {kind:"answers",invalid:badAnswers,recover:answers(request)}
   ]
   for (const {kind,invalid,recover} of groups) {
     for (const [i,value] of invalid.entries()) {

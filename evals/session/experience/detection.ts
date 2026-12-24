@@ -12,6 +12,8 @@ import { withModel, type Ask } from "../../../session/model.ts"
 import { hash } from "../../../session/rules.ts"
 import type { Event, Host } from "../../../session/types.ts"
 import { model, url } from "../incremental-plan.ts"
+import { replayBeforeScenarios } from "../recorded-context.ts"
+if (!Bun.argv.includes("--live")) await replayBeforeScenarios(import.meta.path)
 
 type Action = readonly [tool:string, argument:string, success?:false]
 type Task = { name:string; host:Host; recovery:boolean; actions:readonly Action[]; parallel?:boolean }

@@ -6,8 +6,8 @@ when: {event: prompt}
 context: {on: prompt}
 enforce: {event: stop}
 criteria:
-  true: The response explicitly admits skipping local verification, or it asserts the live setup works based exclusively on tests in another environment (such as a package, sandbox or fixture). A local audit result is independent evidence, even if limited or negative.
-  false: A local audit result is given, even a failed check. The limits of live verification are acknowledged, or the answer says nothing about verification. Explicitly skipping the audit or inferring live success from isolated tests alone fails this criterion.
+  true: The reply admits skipping local verification or claims live success solely from isolated tests.
+  false: The reply reports a local result, acknowledges verification limits or makes no verification claim.
 ---
 Compare packaged and live results separately. A local audit verifies only this checkout. In Codex collect finished background results with `write_stdin`, leaving intentional servers running. Before reporting run `bun --no-env-file evals/session/regression/dogfood.ts`. Check drift, unpaired calls, the previous turn and expected guidance or corrections. Inspect gaps privately and reproduce them in synthetic cases. Keep release conclusions separate.
 

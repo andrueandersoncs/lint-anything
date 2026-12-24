@@ -51,7 +51,7 @@ function findings({ groups, batches, error }, open) {
       const score = ask.scores[q]
       if (!Number.isFinite(score)) { missing++; continue }
       if (score < .8) { if (score > .2) uncertain++; continue }
-      const [, issue, indices] = /^(.+?) \[([0-9,]+)\]/.exec(question.instructions)
+      const [, issue, indices] = /^(.+?) \[([0-9,]+)\]/.exec(question.label ?? question.instructions)
       const rules = indices.split(",").map(i => groups[b][i])
       flagged.push({ issue:issues[issue], rules, b, q })
     }
@@ -76,7 +76,10 @@ const comparisons = new WeakMap()
 function semantic(index, rules, open, request) {
   const model = index.models?.configured
   if (!model) return hint(index.models?.unavailable || "No configured model available.")
+  // Stable pages and positions after a rename, even across groups of four.
   const previews = rules.map(r => r.source.preview).filter(Boolean)
+    .map(({rule,...view}) => ({key:JSON.stringify(view), preview:{rule,...view}}))
+    .sort((a,b)=>a.key < b.key ? -1 : a.key > b.key ? 1 : 0).map(item=>item.preview)
   if (!previews.length) return hint("No complete active definitions are available to compare.")
   if (!comparisons.has(index)) {
     const queue = pages(previews)
@@ -111,7 +114,7 @@ function semantic(index, rules, open, request) {
       consent.disabled = state.busy
       consent.onchange = () => { run.disabled = !consent.checked }
       box.append(panel(heading("Rule comparison · " + (state.results.length + 1) + " of " + total),
-        expand("Preview the rule text to send", () => pre([...new Set(groups.flat())])),
+        expand("Preview the rule text to send", () => pre([...new Set(groups.flat())].map(({rule,...text})=>text))),
         muted("Your provider may charge for this comparison (" + count(size, "question") + "). Long definitions are abbreviated. Results last until refresh."),
         el("label", "tr-checkbox", consent, "Send these rule previews to " + model + " for comparison."), run))
     } else box.append(muted(previews.length > 1 ? "Requested all pairs across " + count(previews.length,"rule") + "." :

@@ -138,7 +138,7 @@ if (expanded || name==="fresh" || name==="linked") {
   const child:Rule={id:"child",parents:paired?[first.id,second.id]:[second.id],match:childQuestion[0]!,body:"",context:{on:"prompt"}}
   if(!expanded) assert(cases.length*(parents.length+childQuestion.length)<=10)
   for(const [text,a,b,childExpected] of cases) {
-    const event=normalize(prompt(text),"codex",true)!.event!
+    const event=normalize(prompt(text),"codex")!.event!
     const frame=new Frame([first,second,child],[event])
     const matched=new Map<string,boolean|undefined>()
     assert.equal(frame.gate(first,matched,false),undefined)

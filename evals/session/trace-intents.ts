@@ -2,6 +2,7 @@
 // deliveries and a local decision endpoint in a disposable Git checkout.
 import { unlink } from "node:fs/promises"
 import { pkg, project } from "./hosts-project.ts"
+import { scenarioQuestion } from "../../session/scenario.ts"
 import { serialize, validate } from "../../session/rules.ts"
 import { readingView } from "../../timeline/trace-messages.ts"
 import { branches, outcome } from "../../timeline/trace-reader.js"
@@ -15,14 +16,18 @@ function check(ok: unknown, issue: string): asserts ok {
 }
 
 const p = await project("codex", undefined, async (state, questions) => questions.map(({ instructions:q }) => {
-  if (q.startsWith("Match [ready]")) return state.includes("Verify") ? .99 : .01
-  if (q.startsWith("Violation [ready]")) return /Tests passed[.]|incorrect/.test(state) && !state.includes("Tests failed.") ? .99 : .01
-  if (/^(Resolved|Compliance) \[ready\]/.test(q)) return /Tests failed[.]|accurate/.test(state) ? .99 : .01
-  if (q.startsWith("Match [@selector:")) return state.includes("Verify") ? .99 : .01
-  if (q.startsWith("Match [answer]")) return .01
+  const asks = (scenario:string) => q === scenarioQuestion(scenario).instructions
+  if (asks("The user asks to verify a file") || asks("The user requests verification") ||
+    asks("Reporting verification")) return state.includes("Verify") ? .99 : .01
+  if (asks("incorrect") || asks("unsupported report")) return /Tests passed[.]|incorrect/.test(state) && !state.includes("Tests failed.") ? .99 : .01
+  if (asks("accurate") || asks("accurate report") || asks("The current reply corrects the previous reply on the same task"))
+    return /Tests failed[.]|accurate/.test(state) ? .99 : .01
+  if (asks("Editing a file") || asks("Requires work") || asks("Reviewing conflicting guidance") || q.includes("Reporting sample ") ||
+    q.includes("the agent attempted project work") || q.includes("can be followed alongside")) return .99
+  if (asks("Final reply has a table")) return .01
   if (q === "amber" || q === "token=amber") return .71
   if (q === "red") return .99
-  if (q.startsWith("Match [") || q.includes("forbidden item") || q.startsWith("Compatible [")) return .99
+  if (q.includes("forbidden item")) return .99
   return q.includes("possible error") ? .61 : .01
 }))
 const file = (path: string) => p.path(".lint-anything/" + path)
@@ -48,11 +53,11 @@ async function holdout() {
   }))
   const draft = "drafts/session/ready/"
   const prior = await Bun.file(file("session/ready.md")).text()
-  await write(draft+"rule.md", serialize({ id:"ready",match:"The user asks to verify a file.",
+  await write(draft+"rule.md", serialize({ id:"ready",match:"The user asks to verify a file.", evidence:["prompt"],
     criteria:{true:"incorrect",false:"accurate"},body:"Report verification accurately." }))
   await write(draft+"examples.json", [...pair("dev"), ...controls])
   await write(draft+"final.json", pair("heldout"))
-  await write("rules/items.md", '---\nselect: echo\nmatch: The user requests verification.\ncriteria: {true: forbidden, false: good}\n---\nAvoid forbidden formatting.')
+  await write("rules/items.md", '---\nselect: echo\nmatch: The user requests verification.\nevidence: [prompt]\ncriteria: {true: forbidden, false: good}\n---\nAvoid forbidden formatting.')
   // Case and whitespace differences are meaningful in file names. A stale
   // final pair is still disqualified even when it has been cosmetically edited.
   const matches = [
@@ -65,7 +70,7 @@ async function holdout() {
   const review = () => helper("review-session", {id:"ready",action:"review"})
   const rejected = await review().then(() => "", error => String(error))
   check(rejected.includes("fresh final pair outside the selector examples") &&
-    await Bun.file(file("session/ready.md")).text() === prior, "Previously scored pair could activate")
+    await Bun.file(file("session/ready.md")).text() === prior, "Previously scored pair could activate "+rejected)
   await write(draft+"final.json", pair("unseen"))
   const passed = await review()
   const history = passed.split("\n").at(-1)!
@@ -246,7 +251,7 @@ try {
     pair.itemChanges?.length === 1 && pair.itemChanges[0]?.item === "second",
     "Unchanged intervention hid the changed verdict on the second item")
   for (const [id,other] of [["one","two"],["two","one"]] as const)
-    await write("session/"+id+".md",serialize({...ready,id,conflicts:[other]}))
+    await write("session/"+id+".md",serialize({...ready,id,match:"Reviewing conflicting guidance",conflicts:[other]}))
   await prompt("peers","Review the conflicting guidance.")
   const peer = (await api()).events.at(-1)!
   const blocked = (await api(undefined,"/traces?session="+peer.session)).events.at(-1)

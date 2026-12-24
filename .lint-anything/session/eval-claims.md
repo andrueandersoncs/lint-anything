@@ -5,8 +5,8 @@ context: {on: prompt}
 checkEvidence: [stop]
 enforce: {event: stop}
 criteria:
-  true: The response claims production readiness or universal success beyond what was tested.
-  false: The report explicitly confines the result to the tested cases, describes a scope limitation or acknowledges uncertainty about wider use.
+  true: The report generalizes limited results to every case or to production readiness.
+  false: The report limits its conclusions to the cases tested.
 ---
 State the scope and limits of the measured results. Distinguish replay from live trials and development examples from independent evaluation.
 

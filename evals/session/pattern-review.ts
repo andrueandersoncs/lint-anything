@@ -1,10 +1,13 @@
 // Installed, scripted review. Both wordings score identically on the examples.
 // The broad one must still lose, including when the instruction already exists.
 import assert from "node:assert/strict"
+import { check } from "../../session/detector.ts"
+import { scenarioQuestion } from "../../session/scenario.ts"
 import { parseRule, serialize } from "../../session/rules.ts"
 import { node, prompt, stop } from "./contextual-fixture.ts"
 import { pkg, project } from "./hosts-project.ts"
 
+const scenario = (text:string)=>scenarioQuestion(text).instructions
 const publication = "Publishing an edition."
 const compound = "Publishing an edition and the edition is bilingual."
 const local = "The edition is bilingual."
@@ -18,27 +21,27 @@ const draft = ".lint-anything/drafts/session/glossary/"
 for (const host of ["codex","claude","antigravity"] as const) {
   let reviewed = false, sawLocal = false
   const p = await project(host,undefined,async (state,qs)=>qs.map(({instructions:q})=>{
-    if (q.startsWith("Pattern ")) {
-      const input = JSON.parse(state.split("\n")[1]!)
+    const input = JSON.parse(state)
+    if (input.subject) {
       assert(!state.includes("Include a glossary"))
-      if (input.subject === local && input.ancestors.some((r:any)=>r.id==="edition")) reviewed = true
-      return +(q.startsWith("Pattern split") && [compound,combined].includes(input.subject))
+      if (input.subject === local && input.ancestors.some((r:any)=>r.match===publication)) reviewed = true
+      return +(q===check("pattern","compound").instructions && [compound,combined].includes(input.subject))
     }
-    if (q.startsWith("Equivalent session")) return 1
-    if (q.startsWith("Match [edition]")) return +state.includes("Publish")
-    if (q.startsWith("Match [glossary]")) {
-      if (q.includes(tooNarrow)) return 0
-      if (q.includes(local)) {
+    if (q.includes("impose the same obligation")) return 1
+    if (q===scenario(publication)) return +state.includes("Publish")
+    if (q===scenario(tooNarrow)) return 0
+    if ([local,compound,combined].some(text=>q===scenario(text))) {
+      if (q===scenario(local)) {
         sawLocal = true
         assert(!q.includes(publication) && !q.includes("Include a glossary"))
         // Isolated questions during factor discovery also see negatives
         // outside the publication branch. Full replay must prune them.
       }
-      return +(state.includes("bilingual") && (q.includes(local) || state.includes("Publish")))
+      return +(state.includes("bilingual") && (q===scenario(local) || state.includes("Publish")))
     }
-    if (q.startsWith("Violation")) return +state.includes("Skipped")
-    if (q.startsWith("Compliance")) return +state.includes("Included")
-    return +q.startsWith("Compatible")
+    if (q===scenario("The agent explicitly refuses the agreed step.")) return +state.includes("Skipped")
+    if (q===scenario("The agent follows this instruction or describes legitimate limits.")) return +state.includes("Included")
+    return +q.includes("can be followed alongside")
   }))
   try {
     await p.setup()

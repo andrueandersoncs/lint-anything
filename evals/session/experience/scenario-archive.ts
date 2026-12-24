@@ -5,12 +5,11 @@ import { annotated, answers, assent, assess, finish, prompt, reply, verifyBareRe
 import { planSessionRequests, type Model } from "../../../src/decision-model.ts"
 import { normalize } from "../../../session/hosts.ts"
 import { codexAnnotations, questionReplies, screened } from "../../../session/privacy.ts"
+import { scenarioQuestion } from "../../../session/scenario.ts"
 import type { Host } from "../../../session/types.ts"
 
 export function scenarioQuestions(scenarios: readonly string[]) {
-  return scenarios.map(scenario => ({
-    instructions: `Does the input imply the following scenario: ${scenario}?`
-  }))
+  return scenarios.map(scenario=>scenarioQuestion(scenario))
 }
 
 function codexContent(prompt: string, human: string | undefined) {
@@ -35,7 +34,7 @@ function codexContent(prompt: string, human: string | undefined) {
 }
 
 function archiveInput(raw: Record<string,unknown>, host: Host) {
-  const hook = normalize(raw,host,true)
+  const hook = normalize(raw,host)
   const event = hook?.event
   if (!event || event.kind!=="prompt") throw Error("Missing current prompt")
   const human = event.incomplete ? undefined : event.text

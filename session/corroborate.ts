@@ -1,3 +1,4 @@
+import { scenarioQuestion } from "./scenario.ts"
 // Private, bounded handoff between agent-authored hypotheses and the
 // decision model. Only the first call reads exports. The second can search
 // exactly that screened snapshot, even if the originals have changed.
@@ -141,11 +142,7 @@ export async function corroborate(input: unknown, signal: AbortSignal) {
     // reversal nor an explicit exception can be hidden by narrowing it.
     const inScope = (when: string) => taskScope(ev.at(-1)?.text, when, ask, ev.at(-1)?.annotations)
     const relations = await assessPrinciples(ev, checks, ask, async (id, state) => {
-      const [opposed] = await ask(state, [{
-        instructions: "Possible objection: Does the human express opposition to this specific agent behavior, even for this one task?",
-        criteria: { true: "The user objects to this step, asks to omit it, disputes the requirement or wants an incompatible workflow.",
-          false: "No evidence of an objection to this practice. Includes a different issue, a request for action, or a reaction unrelated to this step." }
-      }])
+      const [opposed] = await ask(state, [scenarioQuestion("The human objects to this specific agent behavior")])
       if ((opposed ?? 1) <= .2) return
       const when = accepted.find(p => p.id === id)?.when
       if (!when || ((await inScope(when)) ?? 1) > .2) unresolved.add(id)

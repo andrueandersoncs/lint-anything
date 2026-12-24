@@ -1,5 +1,5 @@
 ---
-when: {match: The user asks to fetch existing dependencies.}
+match: "The user asks to fetch existing dependencies."
 parents: [condition-8a053df29b872f0f, package-action]
 context: {on: prompt}
 checkEvidence: ["stop"]

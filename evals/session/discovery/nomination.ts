@@ -40,9 +40,9 @@ for (const host of ["codex","claude","antigravity"] as const) {
     if (q===instruction("discovery","product")) return mixed ? .23 : .01
     if (q===instruction("discovery","standing")) {
       // The full mixed message obscures the instruction in the first comment.
-      if (state.startsWith("The latest human comment")) return state.includes(text) ? .98 : .01
       return scenario==="ordinary" || mixed ? .01 : .98
     }
+    if (q===instruction("discovery","explicit-standing")) return state.includes(text) ? .98 : .01
     if (q===instruction("support","support") && scenario==="mixed" && !state.includes(text)) return .01
     if (q===veto.instructions) {
       assert.deepEqual(criteria,veto.criteria)
@@ -53,8 +53,8 @@ for (const host of ["codex","claude","antigravity"] as const) {
     if (q===instruction("novelty","novel") && scenario==="covered") return .01
     if (q===instruction("paraphrase","extra") && scenario==="wrong-method") return .99
     if (q===instruction("persistence","limited") && scenario==="limited") return .99
-    if (q.startsWith("Live limits:") && scenario==="withdrawn") return .99
-    return yes.has(q) || q.startsWith("Live evidence:") ? .99:.01
+    if (q===instruction("observation","restricted") && scenario==="withdrawn") return .99
+    return yes.has(q) || q===instruction("observation","requested") ? .99:.01
   }))
   const helper=(name:string,data:unknown)=>p.run([process.execPath,"--no-env-file",pkg+"/dist/scripts/"+name+".js",
     ...(name==="prompt"?[host]:[])],data)
@@ -116,10 +116,10 @@ for (const host of ["codex","claude","antigravity"] as const) {
       const reviewCalls=calls.slice(before)
       const routine=reviewCalls.find(c=>c.question===instruction("component","routine"))
       assert(routine)
-      assert.deepEqual(JSON.parse(routine.state.split("\n")[1]!),{quotation:text})
+      assert.deepEqual(JSON.parse(routine.state),{quotation:text})
       const scope=reviewCalls.find(c=>c.question===veto.instructions)
       assert(scope)
-      assert.deepEqual(JSON.parse(scope.state.split("\n")[1]!),{quote,humanFields:[{field:1,text:fullTurn}]})
+      assert.deepEqual(JSON.parse(scope.state),{quote,humanFields:[{field:1,text:fullTurn}]})
       assert.equal(reviewCalls.find(c=>c.question===instruction("component","assigned"))?.state,scope.state)
     }
     assert.equal(scopeRequests.length-first,vetoScores.size)

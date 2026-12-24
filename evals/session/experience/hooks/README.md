@@ -98,7 +98,35 @@ Bytes measure the serialized question with its criteria. The event, transport an
 
 ## Measured cache savings
 
-The [paired run](cache.ts) invoked the installed Codex commands in 30 isolated checkouts against Gemini Decision 2. Each arm ran the same 46 events in ten sessions. The host events were scripted so every arm saw exactly the same evidence. The hooks and provider were live. The [receipts](cache.json) record counts, elapsed times, delivered rule IDs and verdict fingerprints. The order rotated by session. Each event ran in a new hook process.
+### Installed hooks with scenario questions
+
+Run from the repository root after building and packing. Both commands install the package into disposable checkouts. The model endpoint runs on loopback and supplies scripted scores. Each event starts a new hook process.
+
+```sh
+bun --no-env-file evals/session/experience/hooks/cache.ts
+bun --no-env-file evals/session/experience/hooks/paths.ts
+```
+
+Add `--requests` to either command to print the exact match request bodies as JSONL. The test verifies each body against the digest captured during submission. Local IDs, event numbers and experiment labels are outside `payload`. The fixture uses the local endpoint’s `state` field. Gemini’s adapter uses `input`. Neither request includes a rule identifier or scoring rubric.
+
+The [paired comparison](cache.ts) runs the same ten sessions twice. The cold run clears only prompt match scores before each event, preserving the graph, learning and other cached scores. The warm run keeps those prompt scores. Four separate assistant messages establish what each linked reply answers, adding four events compared with the original study below.
+
+| Score reuse | Events | Match questions sent | Scores reused | Match requests | Match bytes | All requests |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Cleared | 50 | 68 | 0 | 55 | 27,300 | 98 |
+| Enabled | 50 | 40 | 28 | 32 | 15,932 | 75 |
+
+The 23 avoided match requests agreed with the trace report. All decisions, delivered instructions and counts of other requests agreed at every event. A switch from diagnosis to a field lookup reused no match scores. The local responder supplies no token counts. These results measure reuse on a repeat-heavy fixture and do not establish model accuracy, billing or a typical hit rate.
+
+The [agreement control](paths.ts) asks for implementation approval, then permission to revise, and tries the opposite order. It runs both orders with a shared child and then with distinct children named `implement` and `edit`. All four initial agreement requests had the same digest. The second “Yes.” in each run reused the score and delivered the correct instruction. A third “Yes.” after an unrelated offer delivered neither instruction.
+
+Originally, both distinct-child runs reused one score but credited zero avoided calls because the trace expected the previous node name. New traces identify the batch by ordered content and each answer by its position in that batch. Missing or duplicated positions cannot establish a hit. Older traces without positions still require matching IDs. The [trace regression](../../trace-prompt-cache.ts) checks both formats, interrupted histories and mismatched scores.
+
+### Earlier Gemini measurements
+
+These historical figures used the previous question format. Verify the [saved receipts](cache.json) with `bun --no-env-file evals/session/experience/hooks/cache.ts --historical`.
+
+The original paired run invoked the installed Codex commands in 30 isolated checkouts against Gemini Decision 2. Each arm ran the same 46 events in ten sessions. The host events were scripted so every arm saw exactly the same evidence. The hooks and provider were live. The [receipts](cache.json) record counts, elapsed times, delivered rule IDs and verdict fingerprints. The order rotated by session. Each event ran in a new hook process.
 
 | Build and cache | Scores reused | Match requests | Match input tokens | All requests | All input tokens | Total hook time |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -112,17 +140,9 @@ Eight cases repeated the same diagnosis or control request on a new turn after S
 
 The tenth session used the [guide example](../../../../docs/contextual-matching.md). A second “Yes.” to a differently worded implementation question reused six scores. The question itself was checked again. “Yes.” to a revision question reused three scores, evaluated the different child batch and selected revision. An unrelated question received no instruction. The IDs and neighboring questions differ across these two agreement paths. Identical condition text alone cannot share a score across those batches.
 
-In a [separate control](paths.ts), both question paths led to one shared `agree` node. We held the child ID, criteria, peers and evidence (“Yes.”) constant. The two fresh requests had the same provider digest, and Gemini Decision 2 scored both 0.963905. Switching the parent in either direction reused the child score. An unrelated question left the child closed even with the score available. The hook had to establish each new parent first. An earlier “revise the proposal” question scored 0.421 against the parent about revising a guide, so the child stayed unavailable. We made the guide explicit for the controlled comparison.
-
-Run `bun --no-env-file evals/session/experience/hooks/paths.ts` after building and packing to check the routing and request equality locally. Run `bun evals/session/experience/hooks/paths.ts --live` with the configured Gemini provider for fresh scores.
+In an earlier separate control, both question paths led to one shared `agree` node. We held the child ID, criteria, peers and evidence (“Yes.”) constant. The two fresh requests had the same provider digest, and Gemini Decision 2 scored both 0.963905. Switching the parent in either direction reused the child score. An unrelated question left the child closed even with the score available. The hook had to establish each new parent first. An earlier “revise the proposal” question scored 0.421 against the parent about revising a guide, so the child stayed unavailable. We made the guide explicit for the controlled comparison.
 
 This workload deliberately favors repeats. On a separate [62-event replay](../../../../docs/contextual-matching.md#migration-results) only three scores were reused. Neither study estimates a typical user's hit rate.
-
-To verify the saved measurements offline, run `bun --no-env-file evals/session/experience/hooks/cache.ts`. For a fresh paid run, build and pack both c340dbb in a separate checkout and this version here. Set the provider variables below and run the following with a new output path.
-
-```sh
-bun evals/session/experience/hooks/cache.ts live /absolute/path/to/prior.tgz /absolute/path/to/results.json
-```
 
 ## Interpretation and reproduction
 

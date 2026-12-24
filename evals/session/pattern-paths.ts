@@ -4,11 +4,14 @@ import assert from "node:assert/strict"
 import { node, prompt, stop } from "./contextual-fixture.ts"
 import { configs, pkg, project } from "./hosts-project.ts"
 import { header } from "../../session/assessment.ts"
+import { check } from "../../session/detector.ts"
+import { scenarioQuestion } from "../../session/scenario.ts"
 import { parseRule, serialize } from "../../session/rules.ts"
 import type { Host } from "../../session/types.ts"
 
+const scenario = (text:string)=>scenarioQuestion(text).instructions
 const original = "The user requests an export."
-const local = "The user wants data exported."
+const local = "The user asks to export data."
 const compound = "The user requests an export and the data concerns inventory."
 const collision = "An export is requested."
 const narrower = "Only archived data will be exported."
@@ -34,23 +37,23 @@ async function exercise(host: Host) {
   const compared = new Set<string>()
   const p = await project(host,undefined,async (state,questions) => {
     // Simulate interference in an unrelated peer's score after a parent edit.
-    const drift = questions.some(q=>q.instructions.includes(collision))
+    const drift = questions.some(q=>q.instructions===scenario(collision))
     return questions.map(({instructions:q})=>{
-      if (q.startsWith("Pattern split.")) return Number(JSON.parse(state.split("\n").at(-1)!).subject===compound)
-      if (q.startsWith("Equivalent session")) {
-        const {proposed} = JSON.parse(state.split("\n").at(-1)!)
-        compared.add(proposed[0].id)
+      if (q===check("pattern","compound").instructions) return Number(JSON.parse(state).subject===compound)
+      if (q.includes("impose the same obligation")) {
+        const {proposed} = JSON.parse(state)
+        compared.add(rules.find(r=>r.body===proposed.instruction)!.id)
         return Number(!state.includes(narrower))
       }
-      if (q.startsWith("Changed session")) return Number(state.includes(narrower))
-      if (q.startsWith("Compatible")) return 1
-      if (q.startsWith("Violation")) return Number(state.includes("refuse"))
-      if (q.startsWith("Compliance")) return Number(!state.includes("refuse"))
-      if (q.startsWith("Match [exports]")) return Number(state.includes("Export"))
-      if (q.startsWith("Match [inventory]")) return Number(state.includes("inventory"))
-      if (q.startsWith("Match [csv]")) return Number(state.includes("CSV"))
-      if (q.startsWith("Match [sheet]")) return Number(state.includes("spreadsheet"))
-      if (q.startsWith("Match [notes]")) return Number(!drift && state.includes("notes"))
+      if (q.includes("changes which situations")) return Number(state.includes(narrower))
+      if (q.includes("can be followed alongside")) return 1
+      if (q===scenario("The agent explicitly refuses the agreed step.")) return Number(state.includes("refuse"))
+      if (q===scenario("The agent follows this instruction or describes legitimate limits.")) return Number(!state.includes("refuse"))
+      if ([original,local,compound,collision,narrower].some(text=>q===scenario(text))) return Number(state.includes("Export"))
+      if (q===scenario("The data concerns inventory.")) return Number(state.includes("inventory"))
+      if (q===scenario("The format is CSV.")) return Number(state.includes("CSV"))
+      if (q===scenario("The format is a spreadsheet.")) return Number(state.includes("spreadsheet"))
+      if (q===scenario("The user requests notes.")) return Number(!drift && state.includes("notes"))
       return 0
     })
   })

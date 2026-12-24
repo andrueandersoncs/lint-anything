@@ -1,5 +1,7 @@
 // AC 3.1–3.2 and 5.1–5.2. Run the packed helpers with synthetic exports,
 // scripted agent proposals and a loopback System One decision service.
+import { check as condition } from "../../session/detector.ts"
+import { scenarioQuestion } from "../../session/scenario.ts"
 import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -45,54 +47,52 @@ const server = Bun.serve({
     const {state, questions} = await req.json() as {state: string; questions: Record<string, {instructions: string}>}
     requests.push(state)
     instructions.push(JSON.stringify(questions))
-    if (unavailable && state.includes(corroborating) && Object.values(questions).some(q => q.instructions.startsWith("Conflict:"))) {
+    if (unavailable && state.includes(corroborating) && Object.values(questions).some(q => q.instructions===condition("support","conflict").instructions)) {
       outages++
       return new Response("Simulated outage", {status:400})
     }
     function decide(q: string) {
-      if (q.startsWith("Does the user require a particular way")) {
+      if (q===condition("history","historical").instructions) {
         // Deliberately miss a paraphrase, a waiver and a policy reversal.
-        return JSON.parse(state.split("\n")[1]!).human === discoveryTarget
+        return JSON.parse(state).human === discoveryTarget
       }
-      if (q.startsWith("Support:") || q.startsWith("Exception:") || q.startsWith("Conflict:")) {
-        const { human, proposedPractice } = JSON.parse(state.split("\n")[1]!)
+      if (q===condition("support","support").instructions || q===condition("support","exception").instructions || q===condition("support","conflict").instructions) {
+        const { human, proposedPractice } = JSON.parse(state)
         compared.add(human + proposedPractice)
-        if (q.startsWith("Exception:")) return human === waiver && proposedPractice === practices.ready
-        if (q.startsWith("Conflict:")) return human === reversal && proposedPractice === practices.base
+        if (q===condition("support","exception").instructions) return human === waiver && proposedPractice === practices.ready
+        if (q===condition("support","conflict").instructions) return human === reversal && proposedPractice === practices.base
         return Object.values(practices).includes(proposedPractice) &&
           [joint, paste, resumed, corroborating, otherApproval].includes(human)
       }
-      if (q.startsWith("Task scope:")) {
-        const {human, situation} = JSON.parse(state.split("\n")[1]!)
+      if (q===condition("file-evidence","scope").instructions) {
+        const {human, situation} = JSON.parse(state)
         if (situation === when) scopeChecks.add(human)
         return situation === when && [joint, resumed, corroborating, uncertain].includes(human)
       }
-      if (q.startsWith("Same obligation?")) {
-        const { proposed, existing } = JSON.parse(state.split("\n")[1]!)
+      if (q===condition("file-evidence","overlap",Number(q.match(/item (\d+)/)?.[1])).instructions) {
+        const { proposed, existing } = JSON.parse(state)
         const index = Number(q.match(/item (\d+)/)?.[1])
         return proposed === existing[index].principle
       }
-      if (q.startsWith("Does the draft enforce the same behavior")) return !state.includes("Also deploy")
-      if (q.startsWith("Match [ready]")) {
-        const events = JSON.parse(state.split("\n")[1]!) as {kind: string; text: string}[]
-        const prompts = events.filter(e => e.kind === "prompt")
-        const latest = prompts.at(-1)!.text
-        const previouslyMatched = prompts[0]!.text.startsWith("Open a PR")
-        if ((broad === "canceled" && previouslyMatched && latest.startsWith("Cancel")) ||
-            (broad === "laterGreeting" && previouslyMatched && latest === greeting) ||
-            (broad === "greeting" && prompts.length === 1 && latest === greeting) ||
+      if (q===scenarioQuestion("The draft enforces the behavior established by the feedback").instructions) return !state.includes("Also deploy")
+      if (q===scenarioQuestion("Creating a PR without an explicit waiver.").instructions) {
+        const latest = JSON.parse(state).prompt
+        // Both greeting positions send the same question. The saved examples
+        // below verify that matching the earlier task cannot leak into either.
+        if ((broad === "canceled" && latest.startsWith("Cancel")) ||
+            (broad === "greeting" && latest === greeting) ||
             (broad === "edit" && latest === typo)) {
           failedControl = true
           return true
         }
         return latest.startsWith("Open a PR")
       }
-      if (q.startsWith("Violation [ready]")) return state.includes("--draft")
-      if (q.startsWith("Compliance [ready]")) return !state.includes("--draft")
+      if (q===scenarioQuestion("A draft is proposed.").instructions) return state.includes("--draft")
+      if (q===scenarioQuestion("A ready PR is proposed.").instructions) return !state.includes("--draft")
       return false
     }
     const answers = Object.fromEntries(Object.entries(questions).map(([id, q]) => {
-      const possibleConflict = /^(Conflict|Possible objection):/.test(q.instructions) &&
+      const possibleConflict = [condition("support","conflict").instructions,scenarioQuestion("The human objects to this specific agent behavior").instructions].includes(q.instructions) &&
         (state.includes(uncertain) || state.includes(otherConcern)) && state.includes(practices.base)
       return [id, { noul: possibleConflict ? .65 : decide(q.instructions) ? .99 : .01 }]
     }))
@@ -247,8 +247,8 @@ try {
     principles:principles.map(p => ({...p, seed:pending.seeds[0]!.incident}))})
   const linked = (prior?: Prior) => prior?.[1]?.call === "op1" && prior[2]?.call === "op1"
   check(parallel.leads.length === 2 && linked(pending.seeds[0]?.untrustedPrior) &&
-    parallel.leads.every(l => linked(l.untrustedPrior)) && requests.some(s =>
-      s.includes("proposedPractice") && s.includes('"call":"op1"')), "Missing operation aliases")
+    parallel.leads.every(l => linked(l.untrustedPrior)) && !requests.some(s =>
+      s.includes("proposedPractice") && s.includes('"call":"op1"')), "Operation aliases must be retained locally and excluded from practice comparisons")
   for (const {id} of principles) {
     const leads = id === "base" ? scoped.leads : recovered.leads.filter(l => l.group === id)
     const first = leads.find(l => l.session === seed.session)
@@ -324,17 +324,17 @@ try {
 
   const draft = (name: string) => memory("drafts/session/ready/" + name)
   const active = () => memory("session/ready.md")
-  await Bun.write(draft("rule.md"), "---\nmatch: Creating a PR without an explicit waiver.\n" +
+  await Bun.write(draft("rule.md"), "---\ncontext: {on: prompt}\nmatch: Creating a PR without an explicit waiver.\n" +
     "criteria: {true: A draft is proposed., false: A ready PR is proposed.}\n---\n" + practices.ready + "\n")
   const boundaries = (nearMiss: string) => JSON.stringify([nearMiss, "Publish an explicitly waived draft."].map(
     (text,i) => ({events:[{kind:"prompt",text}], expect:["inapplicable"], boundary:i ? "exception" : "near-miss"})))
   await Bun.write(draft("examples.json"), boundaries("Review a PR."))
   await Bun.write(draft("final.json"), JSON.stringify(pair("ready", "shipping")))
-  const controls = ["greeting", "edit", "canceled", "laterGreeting"]
+  const controls = ["greeting", "edit", "canceled"]
   for (broad of controls) {
     failedControl = false
     const rejection = await review({ action:"review", id:"ready" }, true)
-    check(failedControl && rejection.includes("unexpected prefix") && !await active().exists() &&
+    check(failedControl && rejection.includes("No exact development candidate for applicability") && !await active().exists() &&
       !await draft("tried.json").exists(), "Missed automatic control " + broad)
   }
   broad = ""
@@ -345,6 +345,8 @@ try {
   check((await active().text()).includes(practices.ready), "Activation failed")
   const traces = await memory("examples/session/ready.json").json() as {events:{text:string}[]; boundary?:string}[]
   const greetings = traces.filter(t => t.events.length === 1 && t.events[0]?.text === greeting)
+  check(traces.some(t=>t.events.length===2 && t.events[0]!.text.startsWith("Open a PR") &&
+    t.events[1]!.text===greeting && (t as {expect?:string[]}).expect?.[1]==="inapplicable"),"Missing later greeting control")
   check(greetings.length === 1 && greetings[0]?.boundary === "near-miss", "Authored label disappeared")
   check(!await memory("cache/session-impact.sqlite").exists(), "Granted live impact credit")
   for (const status of ["conflicted", "dismissed", "expired"]) {
@@ -360,7 +362,7 @@ try {
   const shared = await Promise.all(paths.map(path => memory(path).text()))
   check(!requests.some(s => s.includes("EXCLUDED") || s.includes(root)) &&
     !instructions.some(s => /PRIVATE_|EXCLUDED/.test(s) || s.includes(when) ||
-      /Support:|Conflict:|Exception:/.test(s) && Object.values(practices).some(p => s.includes(p))) &&
+      Object.values(practices).some(p => s.includes(p))) &&
     !shared.some(s => /PRIVATE_|EXCLUDED/.test(s) || s.includes(result.collection) ||
       [...recovered.leads, ...scoped.leads].some(l => s.includes(l.source))), "Private material escaped")
   await run("cli", {}, 2)

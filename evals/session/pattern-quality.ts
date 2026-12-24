@@ -8,6 +8,8 @@ import { savedSuites } from "../../session/pattern-audit.ts"
 import { loadRules, parseRule } from "../../session/rules.ts"
 import { recorded, live } from "./authoring-tree/decision.ts"
 import { node } from "./contextual-fixture.ts"
+import { replayBeforeScenarios } from "./recorded-context.ts"
+if (!live) await replayBeforeScenarios(import.meta.path)
 
 if (live && !process.env.GEMINI_API_KEY) process.env.GEMINI_API_KEY = process.env.LINT_ANYTHING_API_KEY
 const ask = await recorded("../pattern-scores")

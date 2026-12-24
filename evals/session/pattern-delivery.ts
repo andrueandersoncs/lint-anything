@@ -11,6 +11,8 @@ import type { Host } from "../../session/types.ts"
 import { model } from "./incremental-plan.ts"
 import { live, recorded } from "./authoring-tree/decision.ts"
 import cases from "./pattern-examples.json"
+import { replayBeforeScenarios } from "./recorded-context.ts"
+if (!live) await replayBeforeScenarios(import.meta.path)
 
 if (live && !process.env.GEMINI_API_KEY) process.env.GEMINI_API_KEY = process.env.LINT_ANYTHING_API_KEY
 const rules = (await loadRules()).filter(r=>files.includes(".lint-anything/session/"+r.id+".md"))

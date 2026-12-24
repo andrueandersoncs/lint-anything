@@ -8,7 +8,7 @@ import { readTraces } from "../../../timeline/trace-store.ts"
 import { hash } from "../../../session/rules.ts"
 import { proposal, type Proposal } from "../../../session/learning-store.ts"
 import { version } from "../../../package.json"
-import { prompts } from "./examples.ts"
+import { prompts, compound as messages } from "./examples.ts"
 
 if (!Bun.argv.includes("--live")) throw Error("Use --live to run with the configured provider")
 const installed = Bun.argv.includes("--installed")
@@ -94,14 +94,13 @@ try {
   await check("unrelated","When comparing algorithms, always include the raw input dataset link in your response.","extract")
   // Start a new conversation with the original pending observation for
   // each compound case. Avoid borrowing the preceding synthetic prompt.
-  const sibling = " When comparing algorithms, always include the raw input dataset link in your response."
   const reset = ()=>invoke([process.execPath,"--no-env-file","-e",`
     import {withCache} from "./${pkg}/timeline/private-cache.ts"
     withCache("create", db=>db.run("DELETE FROM live WHERE id=?",["${hash("codex:"+same)}"]))`])
   await reset()
-  await check("duplicate plus new","Before publishing benchmark results, get an independent reviewer to verify our claims."+sibling,"extract")
+  await check("duplicate plus new",messages.repeat,"extract")
   await reset()
-  const compound=await check("expansion plus new","For high-stakes changes always get an independent reviewer to verify our claims."+sibling,"expanded plus extract")
+  const compound=await check("expansion plus new",messages.expansion,"expanded plus extract")
   assert(compound)
   const independentMethod={id:"dataset",principle:"Link the raw dataset used for the comparison.",when:"When comparing algorithms."}
   const extracted=JSON.parse(await review({action:"extract",...compound,principles:[

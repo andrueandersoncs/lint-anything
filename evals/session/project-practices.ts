@@ -11,8 +11,10 @@ import { reviewEvidence, withModel, type Ask } from "../../session/model.ts"
 import { loadRules } from "../../session/rules.ts"
 import { advance, type State } from "../../session/state.ts"
 import type { Hook } from "../../session/types.ts"
-import { recorded } from "./authoring-tree/decision.ts"
+import { live, recorded } from "./authoring-tree/decision.ts"
 import { model } from "./incremental-plan.ts"
+import { replayBeforeScenarios } from "./recorded-context.ts"
+if (!live && !Bun.argv.includes("--full")) await replayBeforeScenarios(import.meta.path, {revision:"5c0435ba45084bf77a1b68acee4871809525273c"})
 
 const explain = "explain-failures", impact = "investigate-impact", execute = "execute-followup"
 const assessment = "explain-assessment"
@@ -53,7 +55,7 @@ async function exercise(provider: Ask) {
       }
       const prompt = normalize(ag
         ? {hookEventName:"PreInvocation",conversationId:session,invocationNum:0,lastUserInput:text}
-        : {hook_event_name:"UserPromptSubmit",session_id:session,prompt:text},host,true)!
+        : {hook_event_name:"UserPromptSubmit",session_id:session,prompt:text},host)!
       if (text === annotated) {
         assert(prompt.annotated)
         assert.equal(prompt.event?.text,comment+"\n"+request)
@@ -75,7 +77,7 @@ async function exercise(provider: Ask) {
       const stop = normalize(ag
         ? {hookEventName:"Stop",conversationId:session,terminationReason:"NO_TOOL_CALL",fullyIdle:true,
            cwd:process.cwd(),transcriptPath,lastUserInput:text}
-        : {hook_event_name:"Stop",session_id:session,last_assistant_message:answer},host,true)!
+        : {hook_event_name:"Stop",session_id:session,last_assistant_message:answer},host)!
       await complete(stop)
       assert.equal(stop.event?.text,answer)
       const closing = await submit(stop)

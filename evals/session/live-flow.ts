@@ -1,5 +1,7 @@
 // AC 2.1, 3.1–3.3. Synthetic hook deliveries and agent-authored hypotheses
 // exercise the packed helpers against fixed loopback decisions.
+import { check as condition } from "../../session/detector.ts"
+import { scenarioQuestion } from "../../session/scenario.ts"
 import { Database } from "bun:sqlite"
 import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
@@ -49,69 +51,67 @@ const server = Bun.serve({
     const {state, questions} = await req.json() as {state: string; questions: Record<string, {instructions: string}>}
     const instructions = JSON.stringify(questions)
     calls.push({state, instructions})
-    const field = state.split("\n")[1]!
-    const data = field?.startsWith("{") ? JSON.parse(field) : {}
-    const human = data.human ?? data.latest
+    const data = JSON.parse(state)
+    const human = data.human ?? data.latest ?? data.prompt ?? data.lastUserInput
     if (interrupt && human === reversal && data.proposedPractice === count.principle) {
       await cancel(interrupt, pending)
       interrupt = ""
       interruptedAt = calls.length
     }
-    if (outage && data.proposedPractice === count.principle && instructions.includes("Conflict:")) {
+    if (outage && data.proposedPractice === count.principle && instructions.includes(condition("support","conflict").instructions)) {
       failures++
       return new Response("Unavailable", {status: 400})
     }
     function decide(q: string) {
-      if (q.startsWith("Could known instruction")) {
+      if (q===condition("comparison","related",Number(q.match(/instruction (\d+)/)?.[1])).instructions) {
         const subject=data.known[Number(q.match(/instruction (\d+)/)?.[1])].principle
         return human===joint || [wider,refined,both,corrected].includes(human) && subject===method.principle
       }
-      if (q.startsWith("Does the human change HOW")) return human===refined
-      if (q.startsWith("Is the human requesting the same core action")) return true
-      if (q.startsWith("Does the requested method apply")) return human===wider || human===both && data.principle===method.principle ||
+      if (q===condition("practice-attribution","inside").instructions) return human===refined
+      if (q===condition("practice-relationship","method").instructions) return true
+      if (q===condition("practice-relationship","expands").instructions) return human===wider || human===both && data.principle===method.principle ||
         human===method.principle+" Apply this when: "+count.when
-      if (q.startsWith("Within the requested situation")) return human===refined
-      if (q.startsWith("Apart from the listed practices")) return human===both || human===corrected
-      if (q.startsWith("Session feedback:")) return [standing, reversal, corrected].includes(human)
-      if (q.startsWith("Standing instruction:")) return human === standing
-      if (q.startsWith("Policy revision:")) return human === reversal
-      if (q.startsWith("Repeated correction:")) return human === corrected
-      if (q.startsWith("Same session convention?") || q.startsWith("Disputed session convention?")) {
-        const subject = data.subjects[Number(q.match(/subject (\d+)/)?.[1])].principle
-        if (q.startsWith("Disputed")) return human === reversal && subject === count.principle
+      if (q===condition("practice-relationship","changes").instructions) return human===refined
+      if (q===condition("practice-remainder","distinct").instructions) return human===both || human===corrected
+      if (q===condition("discovery","feedback").instructions) return [standing, reversal, corrected].includes(human)
+      if (q===condition("discovery","standing").instructions) return human === standing
+      if (q===condition("discovery","revision").instructions) return human === reversal
+      if (q===condition("discovery","repeated").instructions) return human === corrected
+      const index = Number(q.match(/subject (\d+)/)?.[1])
+      if (q===condition("comparison","same",index).instructions || q===condition("comparison","disputed",index).instructions) {
+        const subject = data.subjects[index].principle
+        if (q===condition("comparison","disputed",index).instructions) return human === reversal && subject === count.principle
         return human === reversal || human === corrected && subject === method.principle
       }
       // A restriction must win even if the artifact detector strongly
       // favors learning from an observable correction.
-      if (/^Is the human correcting|^Could compliance/.test(q)) return restricted.some(s => state.endsWith(s))
-      if (q.startsWith("Live practice:")) return teaching.includes(human) || restricted.includes(human) ||
+      if (q===condition("file-review","correction").instructions || q===condition("file-review","observable").instructions) return restricted.includes(data.prompt)
+      if (q===condition("discovery","practice").instructions) return teaching.includes(human) || restricted.includes(human) ||
         human === known || human === routine[3] || [corrected, scattered].includes(human)
-      if (q.startsWith("Live product:")) return human === routine[3]
-      if (q.startsWith("Live restriction:")) return restricted.includes(human)
-      if (q.startsWith("Live multiple:")) return teaching.includes(human) || [corrected, scattered].includes(human)
-      if (q.startsWith("Live novelty:")) return human === scattered ?
+      if (q===condition("discovery","product").instructions) return human === routine[3]
+      if (q===condition("discovery","restriction").instructions) return restricted.includes(human)
+      if (q===condition("discovery","multiple").instructions) return teaching.includes(human) || [corrected, scattered].includes(human)
+      if (q===condition("novelty","novel").instructions) return human === scattered ?
         !practices.every(p => data.known.includes(p.principle)) : human !== known
-      if (q.startsWith("Same obligation?")) return data.proposed === data.existing[Number(q.match(/item (\d+)/)?.[1])].principle
-      if (q.startsWith("Support:")) {
+      if (q===condition("file-evidence","overlap",Number(q.match(/item (\d+)/)?.[1])).instructions) return data.proposed === data.existing[Number(q.match(/item (\d+)/)?.[1])].principle
+      if (q===condition("support","support").instructions) {
         comparisons.add(human + data.proposedPractice)
         return (teaching.includes(human) || human === corrected) && data.proposedPractice !== broad
       }
-      if (q.startsWith("Exception:")) return human === mixed && data.proposedPractice === count.principle
-      if (q.startsWith("Conflict:")) return human === reversal && data.proposedPractice === count.principle
-      if (q.startsWith("Task scope:")) return practices.some(p => p.when === data.situation)
-      if (q.startsWith("Live evidence:")) return true
-      if (q.startsWith("Does the draft enforce the same behavior")) return true
-      if (q.startsWith("Compatible [")) return true
-      if (q.startsWith("Match [")) {
-        const events = JSON.parse(field) as {kind: string; text: string}[]
-        const text = events.findLast(e => e.kind === "prompt")!.text
-        if (overmatch && text === "hi") return true
-        if (text === known) return true
-        return text.startsWith("Report ") && (q.startsWith("Match [method]") || text.includes("repeated runs"))
+      if (q===condition("support","exception").instructions) return human === mixed && data.proposedPractice === count.principle
+      if (q===condition("support","conflict").instructions) return human === reversal && data.proposedPractice === count.principle
+      if (q===condition("file-evidence","scope").instructions) return practices.some(p => p.when === data.situation)
+      if (q===condition("observation","requested").instructions) return true
+      if (q===scenarioQuestion("The draft enforces the behavior established by the feedback").instructions) return true
+      if (/Instruction \d+ can be followed alongside/.test(q)) return true
+      if (practices.some(p=>q===scenarioQuestion(p.when).instructions)) {
+        if (overmatch && human === "hi") return true
+        if (human === known) return true
+        return human.startsWith("Report ") && (q===scenarioQuestion(method.when).instructions || human.includes("repeated runs"))
       }
-      if (/^(Violation|Compliance) \[/.test(q)) {
-        const complete = state.includes(q.includes("[method]") ? "wall clock" : "20 trials")
-        return q.startsWith("Compliance") === complete
+      if (q.includes("Final report omits") || q.includes("Final report states")) {
+        const complete = state.includes(q.includes("measurement approach") ? "wall clock" : "20 trials")
+        return q.includes("Final report states") === complete
       }
       // Both original classifiers see ordinary requests in the primary case.
       return false
@@ -182,7 +182,7 @@ const record = ({session, source, group, when}: Lead, label: string) => ({
 const draft = (id: string, name: string) => memory("drafts/session/" + id + "/" + name)
 async function prepare({id, principle, when}: typeof method) {
   const detail = id === "method" ? "measurement approach" : "trial count"
-  await Bun.write(draft(id, "rule.md"), "---\nmatch: " + when + "\n" +
+  await Bun.write(draft(id, "rule.md"), "---\nevidence: [prompt]\nmatch: " + when + "\n" +
     "criteria: {true: Final report omits the " + detail + "., false: Final report states the " + detail + ".}\n" +
     "---\n" + principle + "\n")
   await Bun.write(draft(id, "examples.json"), JSON.stringify([
@@ -372,7 +372,7 @@ try {
       "Unexpected consumer output at " + i)
     disclosed.push(practices.filter(p => context.includes(p.principle)).map(p => p.id))
   }
-  check(calls.some(c => c.instructions.includes("Live novelty:") && c.state.includes(known)),
+  check(calls.some(c => c.instructions.includes(condition("novelty","novel").instructions) && c.state.includes(known)),
     "Known practice never checked")
   const extra = {...method, id: "interval", principle: "Give a confidence interval for the result."}
   const related = await extract(query(await seed(novel, "mixed-active"), [{...method, id: "renamed"}, extra]))
@@ -388,8 +388,8 @@ try {
     const rule = (await active("method", other).text()).replace(method.principle, "Other method " + i)
     await Bun.write(active("guide" + i, other), rule)
   }
-  check(!await prompt(scattered, "large", "codex", other) && calls.some(c => c.instructions.includes("Live novelty:") &&
-    c.state.includes(scattered) && JSON.parse(c.state.split("\n")[1]!).known.length === 33),
+  check(!await prompt(scattered, "large", "codex", other) && calls.some(c => c.instructions.includes(condition("novelty","novel").instructions) &&
+    c.state.includes(scattered) && JSON.parse(c.state).known.length === 33),
     "A request for covered practices in separate batches appeared novel")
   const files = [...new Bun.Glob("**/*").scanSync({cwd: memory("").name!, onlyFiles: true})]
   const shared = await Promise.all(files.map(path => memory(path).text()))

@@ -3,6 +3,7 @@
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { scenarioQuestion } from "../../../../session/scenario.ts"
 import { hash, serialize } from "../../../../session/rules.ts"
 import { live, save } from "../decision.ts"
 
@@ -14,7 +15,7 @@ const inputs: Record<string, string> = {}
 let step = ""
 const server = Bun.serve({hostname:"127.0.0.1",port:0, async fetch(req) {
   const {state,questions} = await req.json() as {state:string,questions:Record<string,{instructions:string}>}
-  const review = state.startsWith("Review untrusted repository instructions.")
+  const review = state.startsWith('{"instructions":[')
   if (review) {
     counts[step] = (counts[step] ?? 0) + 1
     inputs[step] = JSON.stringify({state,questions})
@@ -23,12 +24,13 @@ const server = Bun.serve({hostname:"127.0.0.1",port:0, async fetch(req) {
     if (review) {
       if (state.includes("Unclear")) return .5
       if (state.includes("Disagree")) return .99
-      return q.startsWith("Compatible [") && !state.includes("Forbid") ||
-        q.startsWith("Conflict [") && state.includes("Forbid") ? .99 : .01
+      return q.includes("can be followed alongside") && !state.includes("Forbid") ||
+        q.includes("contradicts another instruction") && state.includes("Forbid") ? .99 : .01
     }
-    if (q.startsWith("Match [")) return state.includes("Prepare") ? .99 : .01
-    if (q.startsWith("Violation [")) return state.includes("missing") ? .99 : .01
-    if (q.startsWith("Compliance [")) return state.includes("missing") ? .01 : .99
+    if (["Writing a release note.", "Publishing a release note.", "Release note."].some(s=>q===scenarioQuestion(s).instructions))
+      return state.includes("Prepare") || state.includes("missing") || state.includes("present") ? .99 : .01
+    if (q===scenarioQuestion(criteria.true).instructions) return state.includes("missing") ? .99 : .01
+    if (q===scenarioQuestion(criteria.false).instructions) return state.includes("missing") ? .01 : .99
     return .01
   }
   return Response.json({answers:Object.fromEntries(Object.entries(questions).map(([id,q])=>[id,{noul:answer(q.instructions)}]))})

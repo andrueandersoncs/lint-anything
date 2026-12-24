@@ -1,6 +1,6 @@
 # Session optimization and restructuring
 
-**Controlled replay, December 17, 2026.** The [runner](maintenance.ts) builds the current Bun hook and review helper in a temporary directory, invokes them in separate processes and compares synthetic proposals with fixed loopback System One answers. [Recorded results](maintenance.json) establish how the helper chooses and rejects changes. The answers and wording alternatives are scripted. This exercise cannot establish real model accuracy, agent authorship quality, latency or cost.
+**Controlled replay with scenario questions.** The [runner](maintenance.ts) builds the current Bun hook and review helper in a temporary directory, invokes them in separate processes and compares synthetic proposals with fixed loopback System One answers. [Recorded results](maintenance.json) establish how the helper chooses and rejects changes. The answers and wording alternatives are scripted. This exercise cannot establish real model accuracy, agent authorship quality, latency or cost.
 
 ## AC 3.4 · independent tuning
 
@@ -12,13 +12,19 @@ The first combination with perfect isolated scores suppressed an unrelated docum
 
 ## AC 4.2 · reuse after restructuring
 
-In three separate projects the runner installed the bundled scripts under `node_modules`, reviewed two prompt-only children under a new parent, then submitted a prompt and a draft PR proposal in separate hook processes. The two general restructures also rejected attempts to change existing evidence dependencies.
+In three separate projects the runner installed the bundled scripts under `node_modules`, reviewed two prompt-only children under a new parent, then submitted a prompt and a draft PR proposal in separate hook processes. The two general restructures also rejected attempts to change existing evidence dependencies. The documentation task in the independent optimization test is a prompt case. Its decision persists through the PR command, which contains no description of the task. The duplicate-root check also exercises legacy non-contextual roots.
 
 | Reviewed parent | Prompt match questions | Proposal match questions | Fresh proposal verdict questions | Proposal |
 | --- | ---: | ---: | ---: | --- |
-| Explicit prompt dependency | 3 | 0 | 4 | Denied |
-| Unspecified dependency | 3 | 3 | 4 | Denied |
-| Extracted identical prompt-only condition | 3 | 0 | 4 | Denied |
+| Explicit prompt dependency | 2 | 0 | 2 | Denied |
+| Unspecified dependency | 2 | 1 | 2 | Denied |
+| Extracted identical prompt-only condition | 1 | 0 | 2 | Denied |
+
+In the first two projects, both child rules ask the same additional question. Removing rule names from the request lets them share an answer. The provider receives one parent and one child question instead of three. Both rules retain their own guidance and both block the draft. Their identical violation and compliance checks require just two provider questions instead of four.
+
+In the third project, two identical roots were factored into one parent. The previous refactor generated a child asking whether the parent condition applied. The event alone cannot answer that question. Each child now records `match: ""`, inherits its router’s decision and priority, and performs only its own effect. The helper requires a single non-contextual router with identical matching evidence and timing. A missing declaration, unknown parent, changed evidence or an ambiguous parent cannot establish a new instruction.
+
+Only the unspecified parent needs a new question when the agent proposes a command. The children still depend on the same prompt. Looking up that prompt by the kind of the current hook caused a cache miss during the first replay. The matcher now uses the selected input to identify the prompt batch. [The rename test](graph-identity.md) also checks that a changed filename cannot reorder these questions.
 
 The helper also replays direct hook disclosure. The original fixture fit three instructions under the former 4,000-character limit. The current fixture fits eleven under the 16,000-character limit. Enlarging the first body delayed the last instruction, even though the judgments were unchanged. Review rejected that proposal before activation. The [native clients](branches-native.md) exercise the actual context channels separately.
 

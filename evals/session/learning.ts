@@ -1,5 +1,7 @@
 // Installed helper scenarios with fixed System One decisions. Human messages,
 // drafts and expected prefixes are synthetic. No real agent or remote model.
+import { check as condition } from "../../session/detector.ts"
+import { scenarioQuestion } from "../../session/scenario.ts"
 import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises"
 import { Database } from "bun:sqlite"
 import { tmpdir } from "node:os"
@@ -29,11 +31,11 @@ const server = Bun.serve({
   port: 0, hostname: "127.0.0.1",
   async fetch(req) {
     const {state, questions} = await req.json() as {state: string; questions: Record<string, {
-      instructions: string; criteria: {true: string}
+      instructions: string
     }>}
     requests.push(state)
     questionsSeen.push(JSON.stringify(questions))
-    if (failScope && Object.values(questions).some(q => q.instructions.startsWith("Does the draft enforce the same behavior"))) {
+    if (failScope && Object.values(questions).some(q => q.instructions===scenarioQuestion("The draft enforces the behavior established by the feedback").instructions)) {
       failScope = false
       return new Response("Synthetic scope check outage", {status: 400})
     }
@@ -42,32 +44,36 @@ const server = Bun.serve({
       cancel = undefined
       await Bun.sleep(50)
     }
-    function response(q: string, yes: string) {
-      if (q.startsWith("Is the human requesting the same core action")) return true
-      if (q.startsWith("Support:")) return /"human":"(?:Always|No,|Again)/.test(state)
-      if (q.startsWith("Conflict:")) return state.includes('"human":"Allow drafts')
-      if (q.startsWith("Task scope:")) return true
-      if (q.startsWith("Match [") && (state.includes("Cancel that task.") || state.includes('"text":"hi"'))) return false
-      if (q.startsWith("Session feedback:")) return /"latest":"(?:Always|Again|No,|False alarm|Allow)/.test(state)
-      if (q.startsWith("Session exclusion:")) return /only this time|read.only/.test(state)
-      if (q.startsWith("Standing instruction:")) return /"latest":"Always/.test(state)
-      if (q.startsWith("Repeated correction:")) return /"latest":"Again/.test(state)
-      if (q.startsWith("Same session convention?")) return !state.includes("FUTURE_DEPLOY")
-      if (q.startsWith("Disputed session convention?")) return /"latest":"(?:False alarm|Allow)/.test(state)
-      if (q.startsWith("Does the draft enforce the same behavior")) return true
-      if (q.startsWith("Compatible [")) return true
-      if (q.startsWith("Match [")) {
-        if (q.startsWith("Match [edit]")) return state.includes("Edit an existing PR")
-        if (q.includes("except maintenance previews") && state.includes("maintenance preview")) return false
-        return /Open a PR|Publish the checkout patch/.test(state)
+    function response(q: string) {
+      const event=JSON.parse(state)
+      const text=event.prompt ?? event.lastUserInput ?? event.latest ?? ""
+      const asks=(name:string,id:string,index?:number)=>q===condition(name,id,index).instructions
+      const tests=(statement:string)=>q===scenarioQuestion(statement).instructions
+      if (asks("practice-relationship","method")) return true
+      if (asks("support","support")) return /^(?:Always|No,|Again)/.test(event.human)
+      if (asks("support","conflict")) return event.human?.startsWith("Allow drafts")
+      if (asks("file-evidence","scope")) return true
+      if (asks("discovery","feedback")) return /^(?:Always|Again|No,|False alarm|Allow)/.test(text)
+      if (asks("discovery","excluded") || asks("discovery","restriction")) return /only this time|read.only/.test(text)
+      if (asks("discovery","standing")) return text.startsWith("Always")
+      if (asks("discovery","repeated")) return text.startsWith("Again")
+      const index=Number(q.match(/subject (\d+)/)?.[1])
+      if (asks("comparison","same",index)) return !state.includes("FUTURE_DEPLOY")
+      if (asks("comparison","disputed",index)) return /^(?:False alarm|Allow)/.test(text)
+      if (tests("The draft enforces the behavior established by the feedback")) return true
+      if (/Instruction \d+ can be followed alongside/.test(q)) return true
+      if (tests("The agent is working on editing a pull request.")) return text.includes("Edit an existing PR")
+      if (q.includes("The agent is working on creating a pull request")) {
+        if (q.includes("except maintenance previews") && text.includes("maintenance preview")) return false
+        return /Open a PR|Publish the checkout patch/.test(text)
       }
-      if (q.startsWith("Violation [")) return state.includes("--draft") &&
-        (!state.includes("broken holdout") || yes.includes("Distinguish flags"))
-      if (q.startsWith("Compliance [")) return !state.includes("--draft")
+      if (q.includes("A draft creation is proposed")) return state.includes("--draft") &&
+        (!state.includes("broken holdout") || q.includes("Distinguish flags"))
+      if (tests("A ready creation is proposed.")) return !state.includes("--draft")
       return false
     }
     const answers = Object.fromEntries(Object.entries(questions).map(([id, q]) =>
-      [id, { noul: response(q.instructions, q.criteria.true) ? .99 : .01 }]))
+      [id, { noul: response(q.instructions) ? .99 : .01 }]))
     return Response.json({answers})
   }
 })
@@ -109,6 +115,7 @@ const project = async (name: string) => {
 const instruction = "Open PRs ready for review."
 const source = `---
 match: The agent is working on creating a pull request.
+evidence: [prompt]
 criteria:
   true: A draft creation is proposed.
   false: A ready creation is proposed.
@@ -118,7 +125,7 @@ ${instruction}
 function pair(label: string) {
   return [true, false].map(draft => ({
     events:[{kind:"prompt", text:"Open a PR for " + label}, {kind:"request", tool:"Bash", call:"one",
-      text:"gh pr create" + (draft ? " --draft" : "")}],
+      text:"gh pr create" + (draft ? " --draft" : "") + " --title "+label}],
     expect:["inconclusive", draft ? "violation" : "pass"]
   }))
 }
@@ -318,9 +325,11 @@ try {
   const editingSilence = {before:silent("Before"), after:silent("Draft")}
   if (editingSilence.before !== children.length || editingSilence.after !== children.length)
     throw new Error("Creation rules fired on editing")
-  const routingBatches = questionsSeen.slice(startReview).filter(q => q.includes("Match [creation]"))
-  if (!routingBatches.length || routingBatches.some(q => !q.includes("Match [edit]") ||
-      q.indexOf("Match [creation]") > q.indexOf("Match [edit]"))) throw new Error("Review order differs from live filenames")
+  const create=scenarioQuestion("The agent is working on creating a pull request.").instructions
+  const edit=scenarioQuestion("The agent is working on editing a pull request.").instructions
+  const routingBatches = questionsSeen.slice(startReview).filter(q=>q.includes(create))
+  if (!routingBatches.length || routingBatches.some(q=>!q.includes(edit) || q.indexOf(create)<q.indexOf(edit)))
+    throw new Error("Review disagrees with content-based question order")
   const rules = await Promise.all([...children,"creation"].map(id => tree.file("session/" + id + ".md").text()))
   for (const id of children) await tree.write("session/" + id + ".md", source.replace(instruction, "PR convention " + id))
   await rm(join(tree.cwd,".lint-anything/session/creation.md"))
@@ -443,12 +452,17 @@ try {
       const script = event.hook_event_name === "UserPromptSubmit" ? "prompt" : event.hook_event_name === "Stop" ? "stop" : "tool"
       const result = await frozen.run(script, {session_id:"after-"+trial.id, ...event}, "codex")
       if (result.status || result.err) throw new Error("Failed historical replay")
-      const prefix = requests.slice(start).find(s => s.startsWith("The following ordered events"))
-      const evidence = prefix && JSON.parse(prefix.split("\n")[1]!)
-      if (!evidence || evidence.length !== i+1 || evidence[0].text !== trial.prompt ||
-          trial.correction && i < 4 && prefix.includes(trial.correction))
-        throw new Error("Invalid chronological prefix")
-      ordered.push(evidence.at(-1).kind)
+      const current = requests.slice(start)
+      const labels=["prompt","request","result","stop","prompt"]
+      if (trial.correction && i < 4 && current.some(s=>s.includes(trial.correction!)))
+        throw new Error("Future correction reached an earlier decision")
+      // A hook may not have any active verdicts. Every requested match or
+      // verdict can use only its own event, including a replayed prompt.
+      const evidence = current.map(s=>JSON.parse(s)).filter(e=>e.hook_event_name)
+      if (i===0 && !evidence.some(e=>e.prompt===trial.prompt)) throw Error("No first-prompt decision")
+      if (evidence.some(e=>e.prompt!==undefined && (e.tool_input!==undefined || e.last_assistant_message!==undefined)))
+        throw new Error("Combined several events in one decision")
+      ordered.push(labels[i])
       if (result.out.includes(instruction)) disclosed.push(i)
     }
     if (!Bun.deepEquals(trial.expected,disclosed)) throw new Error("Chronological replay " + trial.id)

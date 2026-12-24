@@ -1,7 +1,7 @@
 ---
 parents: [condition-8a0a58d87f857307]
 context: {on: prompt}
-when: {match: The task involves analysis beyond a lookup.}
+match: "The task involves analysis beyond a lookup."
 checkEvidence: [stop]
 enforce: {event: stop}
 criteria:

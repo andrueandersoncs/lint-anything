@@ -2,7 +2,7 @@
 
 The original check asked whether the agent recommended `bun install` **for dependencies**. The model saw only the final reply, `bun install`. The graph had already established the task. With the full production request and the same neighboring question, removing just **for dependencies** moved the compliance score from 0.7066 to 0.8876. Both numbers come from Gemini Decision 2. The acceptance threshold stayed at 0.8.
 
-## Reproduce the evidence
+## Reproduce the historical evidence
 
 Run from the repository root.
 
@@ -11,7 +11,7 @@ bun --no-env-file evals/session/experience/verdict-isolation.ts
 bun --no-env-file evals/session/experience/verdict-isolation.ts --requests
 ```
 
-The [executable](verdict-isolation.ts) uses the [frozen synthetic cases and scores](verdict-isolation.json) and the production verdict evaluator. It reconstructs each request in the original question order, checks the SHA-256 digest of the actual Gemini request body and replays the recorded scores. `--requests` also prints the input, ordered questions, digest and scores. With a configured Gemini Decision 2 development environment, adding `--live` in place of offline replay sends the synthetic fixtures to Google. Live scores may change. The script never loads a current session or project rule.
+The [executable](verdict-isolation.ts) uses the [frozen synthetic cases and scores](verdict-isolation.json) and the original verdict evaluator archived at `f9d21c7`. It reconstructs each request in the original question order, checks the SHA-256 digest of the actual Gemini request body and replays the recorded scores. `--requests` also prints the input, ordered questions, digest and scores. This offline replay cannot send the old template to a live provider. See [the current graph audit](verdict-contract.md) for the questions the engine uses today.
 
 The graph determines which instructions apply. For each applicable instruction the evaluator asks two questions about the current event, in order.
 

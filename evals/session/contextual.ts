@@ -6,6 +6,7 @@ import { matches, type Match } from "../../session/engine.ts"
 import { normalize } from "../../session/hosts.ts"
 import type { Ask } from "../../session/model.ts"
 import { parseRule, serialize, validate } from "../../session/rules.ts"
+import { scenarioQuestion } from "../../session/scenario.ts"
 import { advance, type State } from "../../session/state.ts"
 import type { Event, Rule } from "../../session/types.ts"
 import type { TraceEvent } from "../../timeline/trace-types.ts"
@@ -20,32 +21,45 @@ const yes = prompt("Yes.")
 const open = [start,approval]
 const wrapper = (question:string, answer:string) => "<send_user_message_question_reply>" +
   JSON.stringify([{questionItemId:"PRIVATE_MARKER", question, answer}]) + "</send_user_message_question_reply>"
-const linked = normalize({hook_event_name:"UserPromptSubmit",session_id:"test",prompt:wrapper("approve","Yes.")},"codex",true)!
-assert.deepEqual(linked.event,prompt("Yes.","approve"))
+const linked = normalize({hook_event_name:"UserPromptSubmit",session_id:"test",prompt:wrapper("approve","Yes.")},"codex")!
+assert.deepEqual(linked.event,prompt("Yes."))
 assert.deepEqual(linked.passages,[])
-const linkedView = readingView([{id:"reply",kind:"prompt",event:linked.event} as TraceEvent])[0]!
+// The trace reader still understands prior recordings with a local link.
+const linkedView = readingView([{id:"reply",kind:"prompt",event:prompt("Yes.","approve")} as TraceEvent])[0]!
 assert(linkedView.prompt?.question)
 assert(!JSON.stringify(linkedView.prompt.text).includes("approve"))
+// Score the observable scenario. The two agreement branches deliberately
+// ask the same question. Their different effects are selected by traversal.
+const question = (s:string) => scenarioQuestion(s).instructions
+const tokens = new Map(review.filter(r=>r.match!=="_").map(r=>[question(r.match),r.id]))
+const example = review.find(r=>r.criteria)!.criteria!
 const ask:Ask = async (state, questions) => questions.map(({instructions:q}) => {
-  if (!q.startsWith("Match [")) {
-    if (q.startsWith("Compatible")) return .99
-    const bad = state.endsWith('"bad"}]')
-    return (q.startsWith("Violation") ? bad : !bad) ? .99 : .01
-  }
-  const id = q.split("[")[1]!.split("]")[0]!
-  const evidence = JSON.parse(state.split("\n")[1]!)
-  assert.equal(evidence.length,1)
-  const text:string = evidence[0].text ?? ""
   assert(!state.includes("PRIVATE_MARKER"))
   assert(!q.includes("parent path") && !q.includes("Guidance under consideration"))
-  assert.notEqual(id,"pending")
-  if (["implement","edit"].includes(id)) {
-    assert(!state.includes("version one"))
+  assert.notEqual(q,question("_"))
+  const evidence = JSON.parse(state)
+  if (Array.isArray(evidence.instructions)) {
+    for (const {index} of evidence.instructions) {
+      if (q===question(`Instruction ${index} can be followed alongside all the other instructions`)) return .99
+      if (q===question(`Instruction ${index} contradicts another instruction`)) return .01
+    }
+  }
+  if (q===question("The current reply corrects the previous reply on the same task")) {
+    assert.equal(evidence.previous.last_assistant_message,"bad")
+    return evidence.current.last_assistant_message==="fixed" ? .99 : .01
+  }
+  if (q===question(example.true) || q===question(example.false))
+    return (q===question(example.true)) === (evidence.last_assistant_message==="bad") ? .99 : .01
+  const text:string = evidence.prompt ?? evidence.last_assistant_message ?? evidence.tool_input ?? ""
+  if (q===question("The user agrees.") || q===question("apply")) {
+    assert.deepEqual(evidence,{hook_event_name:"UserPromptSubmit",prompt:text})
     if (text === "timeout") return undefined
     if (text === "maybe") return .5
     return text === "Yes." ? .99 : .01
   }
-  return text.split(" ").includes(id) ? .99 : .01
+  const token=tokens.get(q)
+  // Single-word synthetic conditions match their own word in the fixture.
+  return text.split(" ").some(word=>token===word || word && q===question(word)) ? .99 : .01
 })
 const empty = ():State => ({events:[],active:[],seen:[]})
 const session = "fixture"
@@ -96,7 +110,9 @@ assert.deepEqual((await pair([start,stop("revise"),yes])).map(sent),[["draft"],[
 // A quoted question cannot establish a new proposal. An observed Stop can.
 assert.deepEqual((await pair([start,linked.event!])).map(sent),[["draft"],[]])
 assert.deepEqual((await pair([start,stop("approve"),linked.event!])).map(sent),[["draft"],[],["implement"]])
-assert.deepEqual((await pair([...open,linked.event!])).map(sent),[["draft"],[],[]])
+// A parent that matched the longer message already established the
+// context. A partial selection has exactly the effect of the same bare Yes.
+assert.deepEqual((await pair([...open,linked.event!])).map(sent),[["draft"],[],["implement"]])
 assert.deepEqual((await pair([start,yes])).map(sent),[["draft"],[]])
 assert.deepEqual((await pair([...open,prompt("decline"),yes])).map(sent),[["draft"],[],["decline"],[]])
 assert.equal((await graph([...open,prompt("perf")])).get("pending")?.applicable,true)
@@ -109,7 +125,7 @@ const ambiguous = (await pair([...open,stop("revise"),yes])).at(-1)!
 assert.deepEqual(sent(ambiguous),[])
 assert(ambiguous.reply.guidance?.includes("which one"))
 const bundle = normalize({hook_event_name:"UserPromptSubmit",session_id:"test",
-  prompt:wrapper("approve","Yes.").replace("]</",',{"questionItemId":"two","question":"other","answer":"Yes please"}]</')},"codex",true)!
+  prompt:wrapper("approve","Yes.").replace("]</",',{"questionItemId":"two","question":"other","answer":"Yes please"}]</')},"codex")!
 assert.equal(bundle.event?.replyTo,null)
 assert.deepEqual(sent((await pair([...open,bundle.event!])).at(-1)!),[])
 const nested = [node("alpha","alpha","prompt",[],"",true),
@@ -147,12 +163,12 @@ const localCache = {model:"fixture",matches:new Map<string,number>()}
 const inspect = async (rules:Rule[], expected:string[], want:string) => {
   const asked:string[]=[]
   const model:Ask = async (input,qs) => qs.map(q=>{
-    const id=q.instructions.split("[")[1]!.split("]")[0]!
-    const rule=rules.find(r=>r.id===id)!
-    assert.equal(q.instructions,`Match [${id}] Does this condition apply now? ${rule.match}`)
-    assert.deepEqual(JSON.parse(input.split("\n")[1]!),[start])
-    asked.push(id)
-    return rule.match==="Closed." || id==="extra" ? .01 : .99
+    const rule=rules.find(r=>q.instructions===question(r.match))
+    assert(rule,q.instructions)
+    assert.equal(q.criteria,undefined)
+    assert.deepEqual(JSON.parse(input),{hook_event_name:"UserPromptSubmit",prompt:start.text})
+    asked.push(rule.id)
+    return rule.match==="Closed." || rule.match==="Another condition." ? .01 : .99
   })
   const state=empty()
   advance(state,start)
@@ -163,14 +179,14 @@ const inspect = async (rules:Rule[], expected:string[], want:string) => {
 }
 await inspect(local,["viewer","draft"],"Draft the guide.")
 await inspect([local[0]!,{...local[1]!,body:"Revise the draft."}],[],"Revise the draft.")
-// The provider sees the ID. Rename only the child to isolate that cache miss.
-await inspect([local[0]!,{...local[1]!,id:"outline"}],["outline"],"Draft the guide.")
-await inspect(local,["draft"],"Draft the guide.")
+// A rename must reuse the exact request in both directions.
+await inspect([local[0]!,{...local[1]!,id:"outline"}],[],"Draft the guide.")
+await inspect(local,[],"Draft the guide.")
 await inspect([{...local[0]!,match:"Closed."},local[1]!],["viewer"],"")
 const withPeer=[...local,node("extra","Another condition.","prompt",["viewer"])]
-await inspect(withPeer,["viewer","draft","extra"],"Draft the guide.")
+await inspect(withPeer,["viewer","extra","draft"],"Draft the guide.")
 localCache.matches.delete([...localCache.matches.keys()].find(k=>k.endsWith(":1"))!)
-await inspect(withPeer,["draft","extra"],"Draft the guide.")
+await inspect(withPeer,["extra","draft"],"Draft the guide.")
 await inspect(local,["draft"],"Draft the guide.")
 localCache.model="another"
 await inspect(local,["viewer","draft"],"Draft the guide.")
@@ -251,8 +267,8 @@ try {
   assert((await send("viewer draft","1")).includes("Draft the guide."))
   await p.run([process.execPath,"--no-env-file",pkg+"/dist/scripts/stop.js","codex"],
     {session_id:"live",turn_id:"1",hook_event_name:"Stop",last_assistant_message:"approve version one"})
-  const output = await send(wrapper("approve version one","Yes."),"2")
+  const output = await send(wrapper("approve","Yes."),"2")
   assert(output.includes("Implement the agreed behavior.") && !output.includes("Draft the guide."),output)
-  assert(!(await send(wrapper("approve version one","Yes."),"2")).includes("Implement"))
+  assert(!(await send(wrapper("approve","Yes."),"2")).includes("Implement"))
 } finally { await p.close() }
 console.log("Contextual matching passed",prefixes,"fresh / incremental prefix pairs and installed Codex deliveries")

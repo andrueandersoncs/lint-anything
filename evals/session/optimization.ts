@@ -59,10 +59,10 @@ function trace(sample: Sample) {
 }
 
 const fixed = (answers: string): Ask => async (_, qs) => qs.map(q => {
-  const s = q.instructions
+  const s = q.label ?? ""
   if (s.startsWith("Match [implementation]")) return answers[0] === "Y" ? .99 : .01
-  if (s.startsWith("Match [verification]")) return answers[s.includes(match) ? 2 : 1] === "Y" ? .99 : .01
-  const outcome = answers[Object.values(criteria).includes(q.criteria.true) ? 4 : 3]
+  if (s.startsWith("Match [verification]")) return answers[q.instructions.includes(match.replace(/[.?]$/,"")) ? 2 : 1] === "Y" ? .99 : .01
+  const outcome = answers[Object.values(criteria).some(c=>q.instructions.includes(c.replace(/[.?]$/,""))) ? 4 : 3]
   return outcome === (s.startsWith("Violation") ? "V" : "P") ? .99 : .01
 })
 

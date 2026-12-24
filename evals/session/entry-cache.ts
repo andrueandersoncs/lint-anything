@@ -4,6 +4,7 @@ import assert from "node:assert/strict"
 import { planSessionRequests, type Question } from "../../src/decision-model.ts"
 import { batchKey, cachedBatch } from "../../session/batch.ts"
 import { matches, type Match } from "../../session/engine.ts"
+import { eventContent, scenarioQuestion } from "../../session/scenario.ts"
 import { guardChecks } from "../../session/enforcement.ts"
 import type { Event, Rule } from "../../session/types.ts"
 import { traversal } from "../../timeline/traversal.ts"
@@ -24,7 +25,7 @@ for (const sequence of [[event],[event,stop("Done."),event],[prompt("Read the gu
   await matches(rules,sequence,async (input,qs)=>{
     bodies.push(input)
     assert.equal(qs.length,1)
-    assert(qs[0]!.instructions.includes("Does event 1 meet this condition?"))
+    assert.equal(qs[0]!.instructions,scenarioQuestion(text).instructions)
     return [.5]
   },{graph,incremental,context:{model,live:true}})
   assert.equal(bodies.length-before,sequence.length===1?1:0)
@@ -36,18 +37,16 @@ const earlier:Rule = {...gate, enforce:{all:[
 ]}}
 const prior: Event[] = [event,{kind:"request",call:"host-1",tool:"Read",text:"Guide"},
   {kind:"result",call:"host-1",tool:"Read",success:true},stop("Done.")]
-const inputs:Event[] = []
+const inputs:unknown[] = []
 const result = await guardChecks([earlier],prior,async (input,qs)=>{
   assert(!input.includes("host-1"))
-  const evidence=JSON.parse(input.split("\n").at(-1)!)
-  assert.equal(evidence.length,1)
-  assert.equal(evidence[0].number,1)
   assert.equal(qs.length,1)
-  assert(qs[0]!.instructions.includes("event 1 meet"))
-  inputs.push(evidence[0].event)
+  assert.equal(qs[0]!.instructions,scenarioQuestion(inputs.length ?
+    "The agent reports success." : "The action opens the guide.").instructions)
+  inputs.push(JSON.parse(input))
   return [.99]
 })
-assert.deepEqual(inputs,[{kind:"request",tool:"Read",text:"Guide"},stop("Done.")])
+assert.deepEqual(inputs,[eventContent(prior[1]!),eventContent(prior[3]!)])
 assert.equal(result.get("gate")?.children?.[0]?.detail,"Event 2")
 assert.equal(result.get("gate")?.result,"yes")
 
@@ -65,4 +64,4 @@ await cachedBatch(async()=>[.9,undefined],model,new Map(),one,"g:")(text,tagged)
 assert.equal(one.size,0)
 await cachedBatch(async()=>[.9,.05],model,one,two,"g:")(text,tagged)
 assert.deepEqual(await cachedBatch(async()=>assert.fail(),model,two,one,"g:")(text,[question,peer]),[.9,.05])
-console.log("Verified local numbering, retained witnesses, parent uncertainty, exact reuse and all three encoders.")
+console.log("Verified single-event inputs, retained witnesses, parent uncertainty, exact reuse and all three encoders.")

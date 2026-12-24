@@ -11,6 +11,8 @@ import { loadRules } from "../../../session/rules.ts"
 import { save } from "../authoring-tree/decision.ts"
 import { model, url } from "../incremental-plan.ts"
 import cases from "./peer-transfer.json"
+import { replayBeforeScenarios } from "../recorded-context.ts"
+if (!Bun.argv.includes("--live") && !Bun.argv.includes("--record")) await replayBeforeScenarios(import.meta.path)
 
 const target = {model,format:"gemini"} as const
 const path = import.meta.dir+"/peer-transfer-recording.json"

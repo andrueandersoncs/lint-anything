@@ -1,11 +1,13 @@
 # Why could the agent suggest a requested fix and still finish?
 
+**Historical replay.** The requests and scores below use the archived engine and rules at `f9d21c7`. [Current verdict inputs](verdict-contract.md) no longer include guidance or rule names.
+
 The development rule [`execute-followup`](../../../.lint-anything/session/execute-followup.md) asks whether the agent deferred **verification**. An agent can report successful tests and still leave the requested implementation undone. An equally important control is a user who requested tests and recommendations only.
 
 ## Two decisions at different times
 
 1. On a user message, the [graph](../../../session/context.ts) tests “The user requests executable software work.” A match of at least 0.80 activates the rule for this turn. In two synthetic messages with five identical companion comments, “Stop proposing changes instead of doing them. Fix the inconsistency.” scored 0.9142. “When you find a fix, apply it and run the experiment.” scored 0.7592. The second result was uncertain. The graph had no active instruction to check at the end.
-2. At the agent’s final reply, called `stop`, the [engine](../../../session/engine.ts) asks two questions if the rule is active. The evidence contains only the reply. Each question includes the instruction’s wording. With the [default thresholds](../../../session/enforcement.ts), a violation requires a violation score ≥ 0.80 and a compliance score ≤ 0.20. That can request a revision on the first attempt to finish. A pass requires the reverse. Any other combination is inconclusive.
+2. At the agent’s final reply, called `stop`, the [engine](../../../session/engine.ts) asks two questions if the rule is active. The evidence contains only the reply. At this revision each question included the instruction’s wording. With the [default thresholds](../../../session/enforcement.ts), a violation requires a violation score ≥ 0.80 and a compliance score ≤ 0.20. That can request a revision on the first attempt to finish. A pass requires the reverse. Any other combination is inconclusive.
 
 “Waiting for another event” at `stop` means the graph has no earlier match or outstanding obligation for that rule. It says nothing about why the prompt failed to activate it. The [private trace journal](../../../timeline/trace-store.ts) stores up to 2,000 events and 64 MiB of event data per checkout, subject to its configured retention period. “Evicted” means a saved receipt survives but its event is gone. A later replay cannot recover the original prompt score from that receipt.
 

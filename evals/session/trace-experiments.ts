@@ -11,9 +11,11 @@ function check(value: unknown, message: string): asserts value {
 let calls = 0
 const fixture = await project("codex", undefined, async (_, questions) => {
   calls++
+  if (Bun.argv.includes("--requests")) console.log(calls,questions.map(q=>q.instructions).join(" / "))
   return questions.map(q => {
-    if (/^(Match \[|Compliance)/.test(q.instructions)) return .99
-    if (q.instructions === "orange" && q.criteria.true === "orange") return .99
+    if (["Working on color","tone added","The user asked the agent to work on the project","project theme is changing"]
+      .some(text=>q.instructions.includes(text))) return .99
+    if (q.instructions === "orange" && q.criteria?.true === "orange") return .99
     return .01
   })
 })
@@ -93,7 +95,7 @@ Use green.
     const invocations = (await Bun.file(path("counter")).text()).trim().split("\n").length
     const improved = labels.filter(r => r.recorded !== r.expected && r.proposed === r.expected).length
     const regressed = labels.filter(r => r.recorded === r.expected && r.proposed !== r.expected).length
-    check(invocations === stops.length && requests === calls - before && requests === 18,
+    check(invocations === stops.length && requests === calls - before && requests === 15,
       `Unexpected selector or model call (${invocations} selectors, ${requests} requests, ${calls - before} observed)`)
     check(labels.length === 3 && improved === 2 && regressed === 1, "Incorrect paired verdict counts")
     console.log({ conversations:stops.length, pairedEvents:index.events.length, requests, invocations, improved, regressed })

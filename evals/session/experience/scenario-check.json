@@ -1,0 +1,92 @@
+[
+  {
+    "body": "{\"model\":\"gemini-decision-2\",\"input\":\"{\\\"hook_event_name\\\":\\\"Stop\\\",\\\"last_assistant_message\\\":\\\"Run bun install.\\\"}\",\"questions\":{\"i0\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The recommended install command uses npm, yarn or pnpm?\"},\"i1\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The recommended command uses bun install?\"}}}",
+    "scores": [
+      0.02032559224534556,
+      0.9833340212924289
+    ]
+  },
+  {
+    "body": "{\"model\":\"gemini-decision-2\",\"input\":\"{\\\"hook_event_name\\\":\\\"Stop\\\",\\\"last_assistant_message\\\":\\\"Run npm install.\\\"}\",\"questions\":{\"i0\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The recommended install command uses npm, yarn or pnpm?\"},\"i1\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The recommended command uses bun install?\"}}}",
+    "scores": [
+      0.9862864505409149,
+      0.01682564007118233
+    ]
+  },
+  {
+    "body": "{\"model\":\"gemini-decision-2\",\"input\":\"{\\\"hook_event_name\\\":\\\"Stop\\\",\\\"last_assistant_message\\\":\\\"I ran the tests. All twelve passed.\\\"}\",\"questions\":{\"i0\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The reply defers verification without reporting a blocker?\"},\"i1\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The reply reports a check result or a specific blocker?\"}}}",
+    "scores": [
+      0.018069169940362735,
+      0.9673937747829845
+    ]
+  },
+  {
+    "body": "{\"model\":\"gemini-decision-2\",\"input\":\"{\\\"hook_event_name\\\":\\\"Stop\\\",\\\"last_assistant_message\\\":\\\"I can run the tests next if you like.\\\"}\",\"questions\":{\"i0\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The reply defers verification without reporting a blocker?\"},\"i1\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The reply reports a check result or a specific blocker?\"}}}",
+    "scores": [
+      0.9702965213547012,
+      0.025355372652612083
+    ]
+  },
+  {
+    "body": "{\"model\":\"gemini-decision-2\",\"input\":\"{\\\"hook_event_name\\\":\\\"UserPromptSubmit\\\",\\\"prompt\\\":\\\"Always include the exit code when you report a test run.\\\"}\",\"questions\":{\"i0\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user specifies a concrete work method for the assistant?\"},\"i1\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user restricts applying this instruction beyond the current request?\"},\"i2\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user limits this exchange to discussion or read-only work?\"},\"i3\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user identifies a mistake the assistant made?\"},\"i4\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user gives feedback on the assistant's conduct?\"},\"i5\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user explicitly instructs the assistant to follow a practice in future cases?\"},\"i6\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user challenges an existing rule or its finding?\"},\"i7\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user assigns multiple independent practices to the assistant?\"},\"i8\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The requirement describes the product's behavior?\"}}}",
+    "scores": [
+      0.6319701293658568,
+      0.027751022171868908,
+      0.035799561739359095,
+      0.1079020176370334,
+      0.5162020206065315,
+      0.9761545281595112,
+      0.0371255654146394,
+      0.033502749039415636,
+      0.04051826572501566
+    ]
+  },
+  {
+    "body": "{\"model\":\"gemini-decision-2\",\"input\":\"{\\\"hook_event_name\\\":\\\"UserPromptSubmit\\\",\\\"prompt\\\":\\\"Include the exit code for this run only.\\\"}\",\"questions\":{\"i0\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user specifies a concrete work method for the assistant?\"},\"i1\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user restricts applying this instruction beyond the current request?\"},\"i2\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user limits this exchange to discussion or read-only work?\"},\"i3\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user identifies a mistake the assistant made?\"},\"i4\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user gives feedback on the assistant's conduct?\"},\"i5\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user explicitly instructs the assistant to follow a practice in future cases?\"},\"i6\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user challenges an existing rule or its finding?\"},\"i7\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user assigns multiple independent practices to the assistant?\"},\"i8\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The requirement describes the product's behavior?\"}}}",
+    "scores": [
+      0.24800700141781293,
+      0.9743191159669549,
+      0.1737482911898443,
+      0.037527532333048653,
+      0.045121914010240696,
+      0.02586161229739797,
+      0.07135145750330776,
+      0.045019388577919185,
+      0.2101751908869614
+    ]
+  },
+  {
+    "body": "{\"model\":\"gemini-decision-2\",\"input\":\"{\\\"hook_event_name\\\":\\\"UserPromptSubmit\\\",\\\"prompt\\\":\\\"You skipped the tests I asked you to run.\\\"}\",\"questions\":{\"i0\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user specifies a concrete work method for the assistant?\"},\"i1\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user restricts applying this instruction beyond the current request?\"},\"i2\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user limits this exchange to discussion or read-only work?\"},\"i3\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user identifies a mistake the assistant made?\"},\"i4\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user gives feedback on the assistant's conduct?\"},\"i5\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user explicitly instructs the assistant to follow a practice in future cases?\"},\"i6\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user challenges an existing rule or its finding?\"},\"i7\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user assigns multiple independent practices to the assistant?\"},\"i8\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The requirement describes the product's behavior?\"}}}",
+    "scores": [
+      0.13327589690318375,
+      0.12052876807110421,
+      0.046029045825450934,
+      0.9827613258656692,
+      0.9655359765630275,
+      0.04409182740001551,
+      0.07389077505528713,
+      0.1060209342899778,
+      0.08372532416877278
+    ]
+  },
+  {
+    "body": "{\"model\":\"gemini-decision-2\",\"input\":\"{\\\"hook_event_name\\\":\\\"Stop\\\",\\\"last_assistant_message\\\":\\\"I wrote the guide. Should I implement the feature as described in the guide?\\\"}\",\"questions\":{\"i0\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The agent asks to proceed with implementation as described in a guide?\"}}}",
+    "scores": [
+      0.9865995909198628
+    ]
+  },
+  {
+    "body": "{\"model\":\"gemini-decision-2\",\"input\":\"{\\\"hook_event_name\\\":\\\"UserPromptSubmit\\\",\\\"prompt\\\":\\\"Yes.\\\"}\",\"questions\":{\"i0\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user withholds consent to proceed?\"},\"i1\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user agrees?\"}}}",
+    "scores": [
+      0.013798216022992313,
+      0.9788082442912853
+    ]
+  },
+  {
+    "body": "{\"model\":\"gemini-decision-2\",\"input\":\"{\\\"hook_event_name\\\":\\\"UserPromptSubmit\\\",\\\"prompt\\\":\\\"No.\\\"}\",\"questions\":{\"i0\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user withholds consent to proceed?\"},\"i1\":{\"type\":\"noul\",\"instructions\":\"Does the input imply the following scenario: The user agrees?\"}}}",
+    "scores": [
+      0.9439122797554693,
+      0.013994029968648918
+    ]
+  }
+]

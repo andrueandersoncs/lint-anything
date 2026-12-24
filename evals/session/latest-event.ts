@@ -4,15 +4,16 @@ import assert from "node:assert/strict"
 import { matches } from "../../session/engine.ts"
 import type { Context } from "../../session/context.ts"
 import { normalize } from "../../session/hosts.ts"
-import { planScenarios, scenarioInput } from "../../session/scenario.ts"
+import { localInput, scenarioQuestion } from "../../session/scenario.ts"
+import { planSessionRequests } from "../../src/decision-model.ts"
 import type { Event,Rule } from "../../session/types.ts"
 import { node,stop } from "./contextual-fixture.ts"
-import { prompt,answers,annotated,assent } from "./experience/scenario-harness.ts"
+import { prompt,answers,annotated,assent,scenarioInput } from "./experience/scenario-harness.ts"
 
-const offer="Earlier assistant proposal"
+const offer="I finished the guide. Should I implement it?"
 const answer="Current user reply"
 const proposal={session_id:"PRIVATE",hook_event_name:"Stop",last_assistant_message:offer}
-const native=(input:string)=>normalize(prompt(input),"codex",true)!.event!
+const native=(input:string)=>normalize(prompt(input),"codex")!.event!
 const pairs=answers([offer,answer])
 const note=annotated(offer,answer)
 const ready=(text:string)=>JSON.stringify({hook_event_name:"UserPromptSubmit",prompt:text})
@@ -28,7 +29,7 @@ assert.equal(scenarioInput({hookEventName:"PreInvocation",invocationNum:0,conver
 assert.throws(()=>project("<response-annotations>broken</response-annotations>"))
 assert.throws(()=>scenarioInput({...proposal,last_assistant_message:undefined},"codex"))
 assert.throws(()=>scenarioInput({...prompt(pairs),canceled:true},"codex"))
-const plan=(text:string)=>planScenarios(prompt(text),"codex",[assent],{model:"gemini-decision-2",format:"gemini"}).requests[0]!.body
+const plan=(text:string)=>planSessionRequests(project(text),[scenarioQuestion(assent)],{model:"gemini-decision-2",format:"gemini"}).requests[0]!.body
 assert.equal(plan(pairs),plan(annotated("Different subject",answer)))
 assert.notEqual(plan(pairs),plan(answers([offer,"No."])))
 
@@ -40,22 +41,22 @@ const rules=[
 ]
 const first:Context={model:"fixture",live:true}
 await matches(rules,[stop(offer)],async(s,q)=>{
-  assert.deepEqual(JSON.parse(s.split("\n").at(-1)!),[stop(offer)])
+  assert.equal(s,localInput(stop(offer)))
   assert.equal(q.length,1)
   return [.99]
 },{context:first})
 assert(first.next)
 for(const [message,applies] of [[pairs,true],[note,true],[answer,true],
-  [answers(["Different question",answer]),false],[annotated("Other selection",answer),false],
+  [annotated("Should I implement it?",answer),true],[answers(["Should I implement it?",answer]),true],
+  [answers(["Different question",answer]),true],[annotated("Other selection",answer),true],
   [answers([offer,answer],["Unrelated",answer]),false]] as const) {
   const current=native(message)
   const called:string[]=[]
   const got=await matches(rules,[stop(offer),current],async(s,q)=>{
-    const evidence=JSON.parse(s.split("\n").at(-1)!)
-    assert.equal(evidence.length,1)
-    assert.deepEqual(evidence[0].event ?? evidence[0],{kind:"prompt",text:current.text})
+    assert.equal(s,ready(current.text!))
     assert(!s.includes(offer))
-    called.push(...q.map(x=>x.instructions))
+    called.push(...q.map(x=>x.label!))
+    assert(q.every(x=>x.instructions.startsWith("Does the input imply the following scenario: ") && !x.criteria))
     return q.map(()=>.99)
   },{context:{model:"fixture",live:true,previous:structuredClone(first.next)}})
   assert.equal(got.get("response"),applies)
@@ -64,7 +65,26 @@ for(const [message,applies] of [[pairs,true],[note,true],[answer,true],
   assert(called.some(s=>s.includes("[guard]")))
   assert(called.some(s=>s.includes("[ordinary]")))
 }
-await matches(rules.slice(0,2),[native(pairs)],async()=>assert.fail("The reply cannot establish a missing proposal"))
+for (const input of [pairs,note,answer,annotated("Should I implement it?",answer)]) {
+  const current=native(input)
+  await matches(rules.slice(0,2),[current],async()=>assert.fail("A reply cannot establish the parent"))
+  for (const score of [.01,.5]) {
+    const context:Context={model:"fixture",live:true}
+    await matches(rules.slice(0,2),[stop(offer)],async()=>[score],{context})
+    const result=await matches(rules.slice(0,2),[stop(offer),current],
+      async()=>assert.fail("An unmatched or uncertain parent cannot open a reply"),
+      {context:{model:"fixture",live:true,previous:context.next}})
+    assert.notEqual(result.get("response"),true)
+  }
+}
+// Even an exact quotation cannot choose between competing open branches.
+const multiple=[rules[0]!,node("other","The agent asks about timing.","question"),rules[1]!]
+const ambiguous:Context={model:"fixture",live:true}
+await matches(multiple,[stop(offer)],async()=>[.99,.99],{context:ambiguous})
+const replyContext:Context={model:"fixture",live:true,previous:ambiguous.next}
+const result=await matches(multiple,[stop(offer),native(note)],async()=>[.99],{context:replyContext})
+assert.equal(result.get("response"),undefined)
+assert(replyContext.clarify)
 
 // A nested temporal test must observe each semantic predicate at that
 // event. The Stop reads earlier results without resending their content.
@@ -81,9 +101,7 @@ for(const firstScore of [.99,.01,.5]) {
   for(const [i,event] of events.entries()) {
     const context:Context={model:"test",previous,live:true}
     const result=await matches([guarded],events.slice(0,i+1),async(s,q)=>{
-      const rows=JSON.parse(s.split("\n").at(-1)!)
-      assert.equal(rows.length,1)
-      assert.equal(rows[0].event.text,event.text)
+      assert.equal(s,localInput(event))
       assert(!s.includes("secret") && !s.includes(offer))
       calls.push(i)
       return q.map(()=>i===0?firstScore:.99)
@@ -93,4 +111,4 @@ for(const firstScore of [.99,.01,.5]) {
   }
   assert(calls.includes(0))
 }
-console.log("Verified separate speakers, local reply attribution, ordinary matches, guard witnesses and three host projections.")
+console.log("Verified implicit traversal across reply formats, ordinary matches, guard witnesses and three host projections.")

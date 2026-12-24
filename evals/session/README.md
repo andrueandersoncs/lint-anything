@@ -4,7 +4,7 @@
 
 **[Learning from recoveries through installed hooks](experience/hooks/README.md)** tests when the matching graph can spot a recovery on its own, when a one-bit signal from the agent helps, and whether guidance at an earlier node changes the first command. The [initial prompt-only study](experience/README.md) provides the training examples and earlier comparison.
 
-**[Project checks in the matching graph](graph-leaves.md)** follows shared selector leaves across an edit, a greeting and a second task. The exercise counts shell invocations and compares the recorded path with a different parent in offline replay.
+**[Project checks in the matching graph](graph-leaves.md)** follows shared selector leaves across an edit, a greeting and a second task. The exercise counts shell invocations and compares the recorded path with a different parent in offline replay. Run `bun evals/session/project-events.ts` to verify event-by-event requests, changed parents and preservation of independent paths without a provider.
 
 **[Decision traces and replay](decision-traces.md)** follows a decision from the impact dashboard through the matching graph, the [request inspector](provider-traces.md) and a [comparison on the same events](trace-replay.md). The installed exercise includes live Gemini Decision 2 scoring, native CLI dispatch with recorded scores and a separate browser check.
 

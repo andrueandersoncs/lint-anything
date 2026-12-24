@@ -4,27 +4,15 @@ import { route } from "./detector.ts"
 import { no } from "./enforcement.ts"
 import { ancestors, graphView } from "./graph-evidence.ts"
 import type { Ask } from "./model.ts"
-import { localCase, validate } from "./rules.ts"
-import type { Guard, Rule } from "./types.ts"
+import { validate } from "./rules.ts"
+import type { Rule } from "./types.ts"
 
 export class PatternError extends Error {
   constructor(message:string, readonly issues:Issue[] = []) { super(message) }
 }
 
-function words(when?: Guard, required = false): string[] {
-  if (!when) return []
-  if ("match" in when) return [when.match]
-  if ("all" in when) return when.all.flatMap(test=>words(test,required))
-  // A choice or a previous event doesn't establish a current fact.
-  if (required) return []
-  if ("any" in when) return when.any.flatMap(test=>words(test))
-  if ("after" in when) return words(when.after)
-  return []
-}
-
-function terms(rule: Rule, required = false) {
-  const match = rule.match && rule.match !== "_" ? [rule.match] : []
-  return [...match, ...words(rule.when,required)]
+function hasQuestion(rule: Rule) {
+  return !!rule.match && rule.match !== "_"
 }
 
 function key(text: string) {
@@ -55,7 +43,7 @@ function established(rule: Rule, byId: Map<string,Rule>) {
       const parent = byId.get(id)!
       if (parent.context?.on !== rule.context?.on || parent.context?.keep) return new Map<string,string>()
       const known = new Map(facts(parent))
-      for (const term of terms(parent,true)) known.set(key(term),id)
+      if (hasQuestion(parent)) known.set(key(parent.match),id)
       return known
     })
     const common = new Map(paths[0])
@@ -71,20 +59,19 @@ export function inspect(rules: Rule[], selected: Rule[]) {
   const issues: Issue[] = []
   const questions: {rule: Rule; subject: string; path: Rule[]; peers: Rule[]}[] = []
   for (const rule of selected) {
-    if (!rule.context) continue
+    if (!rule.context || !hasQuestion(rule)) continue
     const path = ancestors(rule,byId)
     const known = established(rule,byId)
-    const peers = rules.filter(other=>siblings(rule,other) && terms(other).length)
-    for (const subject of terms(rule)) {
-      const value = key(subject)
-      const inherited = terms(rule,true).includes(subject) && known.get(value)
-      const duplicate = peers.find(p=>key(localCase(p).match) === key(localCase(rule).match) &&
-        Bun.deepEquals(localCase(p).when,localCase(rule).when) && !!p.context?.later === !!rule.context!.later &&
-        p.context?.close === rule.context?.close)
-      if (inherited) issues.push({id:rule.id, problem:"repeats an ancestor", related:inherited})
-      else if (duplicate) issues.push({id:rule.id, problem:"duplicates a sibling condition", related:duplicate.id})
-      else questions.push({rule, subject, path, peers})
-    }
+    const peers = rules.filter(other=>siblings(rule,other) && hasQuestion(other))
+    const subject = rule.match
+    const value = key(subject)
+    const inherited = known.get(value)
+    const duplicate = peers.find(p=>key(p.match) === value &&
+      Bun.deepEquals(p.when,rule.when) && !!p.context?.later === !!rule.context!.later &&
+      p.context?.close === rule.context?.close)
+    if (inherited) issues.push({id:rule.id, problem:"repeats an ancestor", related:inherited})
+    else if (duplicate) issues.push({id:rule.id, problem:"duplicates a sibling condition", related:duplicate.id})
+    else questions.push({rule, subject, path, peers})
   }
   return {issues,questions}
 }

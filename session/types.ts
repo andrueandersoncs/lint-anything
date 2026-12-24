@@ -61,10 +61,13 @@ export interface Reply {
 
 // A guard can restrict judgment to a sequence of observable events. It
 // carries no executable operation or permission. Each node has one operator.
-export type Guard =
-  | { all: Guard[] } | { any: Guard[] } | { after: Guard }
-  | { event: Kind } | { tool: string } | { operation: string } | { success: boolean } | { match: string }
+export type Guard<Predicate = { match: string }> =
+  | { all: Guard<Predicate>[] } | { any: Guard<Predicate>[] } | { after: Guard<Predicate> }
+  | { event: Kind } | { tool: string } | { operation: string } | { success: boolean } | Predicate
   | { signal: string }
+
+// Branch entry can only test recorded facts. Semantic questions live in match.
+export type EntryCondition = Guard<never>
 
 export interface Rule {
   id: string
@@ -74,10 +77,8 @@ export interface Rule {
   match: string
   parents?: string[]
   conflicts?: string[]
-  // Restrict the evidence used for matching, never for checking compliance.
+  // Match only on these event kinds. Carry the decision through this turn.
   evidence?: Kind[]
-  // Narrow matching to the current human turn only when explicitly declared.
-  matchWindow?: "turn"
   // A local case consumes one event on an established path.
   context?: { on: Kind | "question"; keep?: boolean; later?: boolean; close?: string; compare?: boolean }
   // Contextual cases check the current event, optionally comparing it
@@ -86,7 +87,7 @@ export interface Rule {
   // Only include proposals and results for these exact host tool names.
   checkTools?: string[]
   // An observable condition for entering this branch, including routers.
-  when?: Guard
+  when?: EntryCondition
   enforce?: Guard
   body: string
   criteria?: { true: string; false: string }  // omitted on routing nodes

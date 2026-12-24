@@ -8,7 +8,7 @@ import { Config, Effect, Result } from "effect"
 import { version } from "../../package.json"
 import { DecisionModel, endpointTarget, planRequests } from "../../src/decision-model.ts"
 import type { Ask } from "../../session/model.ts"
-import { hash, serialize, parseRule } from "../../session/rules.ts"
+import { hash, serialize } from "../../session/rules.ts"
 import { configs, guidance, pkg, project } from "./hosts-project.ts"
 
 const live = Bun.argv[2] === "live"
@@ -278,7 +278,8 @@ const rejected:Study = await Bun.file(import.meta.dir+"/codex-history-rejected.j
 if(rejected.runs[0]?.rejected!=="development" || rejected.runs[0].signature!==baseline.signature)
   throw Error("Missing original rejection")
 await run(base,rejected.runs[0])
-const revised={...base,rule:serialize({...parseRule(id,base.rule),matchWindow:"turn"})}
+// Recreate the exact historical fixture for this pinned experiment.
+const revised={...base,rule:base.rule.replace('evidence: ["prompt"]', 'evidence: ["prompt"]\nmatchWindow: "turn"')}
 await run(revised,data.runs[0])
 // The interrupted harness used a stale file handle. Verify that every
 // original query and answer was reproduced in the complete run.

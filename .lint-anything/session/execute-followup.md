@@ -1,10 +1,10 @@
 ---
 context: {on: prompt}
-match: "The user requests executable software work."
+match: The user requests executable software work.
 checkEvidence: [stop]
 enforce: {event: stop}
 criteria:
-  true: The reply defers verification without reporting a blocker.
-  false: The reply reports a check result or a specific blocker.
+  true: The reply leaves a task as a next step without reporting a blocker.
+  false: The reply reports only completed work or concrete blockers.
 ---
-Perform feasible authorized checks now instead of offering to test later. Report results or a specific blocker. Run experiments that can settle a question. Ask before introducing heuristics.
+Start feasible, authorized work as soon as you identify it. Follow through on implementation and verification before handing back. Run experiments that can settle a question. Report what changed and what you verified. If a step is blocked, name the specific blocker and continue any independent work. Respect read-only requests and approval boundaries. Ask before introducing heuristics.

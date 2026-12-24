@@ -76,7 +76,9 @@ evidence: [prompt, request, result]
 
 - `parents` lists alternative paths. One established path is enough. An uncertain parent alone cannot open a child. Omitting `match` inherits the parent decision.
 - `match` tests one new fact. Assume what an incoming path established. Leave those facts out of the child’s question.
-- `evidence` selects the most recent eligible event among `prompt`, `request`, `result` and `stop`. Omit it to use the current event. Specify a `match` or at least one parent whenever adding hook fields.
+- `evidence` names the event kinds that can update a match. Each listed `prompt`, `request`, `result` or `stop` is evaluated when it arrives. Its decision replaces the previous one. Stop uses the saved result from this turn. It never resends a matching prompt or tool operation. If you omit `evidence`, a project rule with its own `match` checks the final reply. Specify a `match` or at least one parent whenever adding hook fields.
+
+For example, a rule with `evidence: [prompt]` can match “Review the TODO comments in the TypeScript importer.” A subsequent file read cannot change that match. A selector with `evidence: [result]` can instead distinguish a successful edit from a failed attempt when the result arrives. Neither rule runs a selector before Stop.
 
 For an explicitly scoped draft, supply synthetic sessions in `.lint-anything/drafts/<name>/matches.json` alongside the usual selector examples. Start each with a prompt and end with a visible reply. Keep private data out. Label whether the selector should run at Stop. Include both a relevant task and a nearby task where it should stay silent.
 

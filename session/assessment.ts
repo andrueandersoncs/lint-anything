@@ -1,7 +1,7 @@
 import { eventFields, trace, tracing } from "../timeline/trace.ts"
 import type { Observation } from "../timeline/sessions.ts"
 import { checkApplicable, evaluate, evidenceGaps, type Options } from "./engine.ts"
-import { combine, fact, type EnforcementStep } from "./enforcement.ts"
+import { combine, fact, type EnforcementStep, type GuardScores } from "./enforcement.ts"
 import { selectGuidance, undisclosed } from "./guidance.ts"
 import { canGuide } from "./hosts.ts"
 import type { Ask } from "./model.ts"
@@ -9,7 +9,7 @@ import { hash, validate } from "./rules.ts"
 import { endCases, type Delivery, type State } from "./state.ts"
 import type { Hook, Reply, Rule } from "./types.ts"
 
-export type Review = "graph" | { criteria: string; binding?: number }
+export type Review = "graph" | { criteria: string; binding?: number; guards?: GuardScores }
 
 export const repeated = "This proposal is still denied. Respect the user's scope and host permissions. Do not retry it."
 const target = (text?: string) => text?.match(/^gh pr create(?: --draft)? target ([a-f0-9]{16})$/)?.[1]
@@ -110,7 +110,7 @@ async function evaluateDelivery(hook: Hook, delivery: Delivery, rules: Rule[], a
   const isolated = typeof review === "object" ? review : undefined
   if (isolated?.binding !== undefined) context.bindings = new Map([[isolated.criteria,isolated.binding]])
   const decisions = isolated ? await checkApplicable(rules, events, ask,
-    [{id:isolated.criteria, applicable:true, verdict:"inconclusive"}], options) :
+    [{id:isolated.criteria, applicable:true, verdict:"inconclusive"}], options, isolated.guards) :
     await evaluate(rules, events, ask, options)
   // Only instructions have a disclosure lifecycle. Selected items use
   // stable item identities and the project confirmation ledger instead.
@@ -217,7 +217,9 @@ async function evaluateDelivery(hook: Hook, delivery: Delivery, rules: Rule[], a
   observations.push(...endCases(session, ended, id, stage))
   if (stage === "stop") for (const op of next) op.ended = true
   state.active = next
-  if (next.some(op => op.pending)) state.pendingGraph = hash(JSON.stringify([...versions]))
+  // Resume delivers only session instructions. A change to a selector
+  // cannot invalidate a pending message from an unrelated branch.
+  if (next.some(op => op.pending)) state.pendingGraph = hash(JSON.stringify([...versions].filter(([id])=>!id.startsWith("@"))))
   const reply: Reply = {
     guidance: guidance.length ? header + guidance.join("\n") : undefined,
     block: !block ? undefined : !violations.length ? repeated :

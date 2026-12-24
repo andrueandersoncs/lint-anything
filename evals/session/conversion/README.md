@@ -16,7 +16,7 @@ Send one JSON object per invocation on stdin to `bun node_modules/@andrueanderso
 
 2. **Draft** a branch. Given a returned item, send `{action:"draft",consent:true,practices:[{source:item.source}]}` as JSON. The source includes a revision and either a file location or a proposal ID. Keep it unchanged. The default draft uses the passage, headings and scope. A coding agent can split obligations further, supply a narrower `body`, describe parent conditions in `path` and provide an explicit `match`, evidence scopes, applicability and enforcement guards and violation criteria. Identical parent paths share nodes. See [actual inputs](cases.ts).
 
-   When the current turn alone determines applicability, a practice or path condition can specify `"matchWindow":"turn"`. All ancestors of a node with that setting must specify it too. See the [conversion comparison](findings/verify.ts) for a branch with this setting on both nodes.
+   For a prompt-only premise, use `context: {on: prompt}`. Establish longer-lived context with a retained parent.
 
 3. **Check the source.** Drafting returns Markdown only for supported practices. A changed source requires rediscovery. A decision model checks the proposed text, scope and checks against the cited passage and context. An unsupported reading stays under review. Inspect source readings for conditional language and exceptions before continuing.
 

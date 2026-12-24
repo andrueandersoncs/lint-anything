@@ -3,14 +3,14 @@
 import { mkdir, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { parseRule, serialize, validate } from "../../../../session/rules.ts"
-import type { Guard, Rule } from "../../../../session/types.ts"
+import type { EntryCondition, Rule } from "../../../../session/types.ts"
 import { corpus as original } from "../full/install.ts"
 
 export async function corpus() {
   const source = (await original()).filter(r => r.criteria)
   const rules: Rule[] = []
   const ids = (names: string) => names.split(" ").map(s=>"la-"+s)
-  function branch(name:string, parents:string, match:string, when?: Guard) {
+  function branch(name:string, parents:string, match:string, when?: EntryCondition) {
     rules.push({id:"la-"+name, parents:parents ? ids(parents) : undefined,
       match, when, body:"", evidence:when ? undefined : ["prompt"]})
   }

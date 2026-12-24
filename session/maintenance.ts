@@ -13,7 +13,7 @@ import type { Rule } from "./types.ts"
 // Identical wording is insufficient if it refers to different events.
 export function rootCondition(rule: Rule) {
   if (rule.context || !rule.criteria || rule.parents?.length) return
-  return JSON.stringify([rule.match, rule.evidence?.toSorted(), rule.when, rule.matchWindow])
+  return JSON.stringify([rule.match, rule.evidence?.toSorted(), rule.when])
 }
 
 // Rotate through the independently authored examples on ordinary starts.

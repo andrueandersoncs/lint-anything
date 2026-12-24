@@ -4,6 +4,10 @@ December 18, 2026 · Bun 1.4.4 · macOS arm64 · [Installed exercise and wording
 
 **The two relevant branches reached the same project rule once. The greeting immediately afterward ran zero selectors.** We measured execution by having each selector append its own identifier to a disposable file. This catches extra shell invocations even when the answer cache masks a repeated check.
 
+## Current event matching
+
+The original Gemini scores below belong to the December 18 build. The current prompt hook asks “The task involves project work.” A tool proposal can establish the same branch when it is still missing. Only Stop executes a selector. In a separate Gemini Decision 2 check, the new wording classified all nine synthetic events correctly in both distinct input formats. These included a greeting, two general questions, repository review, code, data and documentation work and an edit proposal. Each decision survived through Stop without asking again. The [offline test](project-events.ts) checks the exact event supplied to each question. The [installed exercise](graph-leaves.ts) confirms that all three adapters retain matches and defer commands to Stop.
+
 ## Installed exercise
 
 We installed the packed release in fresh Git checkouts with isolated home directories. We sent synthetic host events through the installed hook scripts, inspected the private viewer's traces, replayed the session offline and ran the installed CLI. The loopback provider exercised the Codex, Claude Code and Antigravity adapters. A separate Codex run used Gemini Decision 2. These checks simulate host deliveries. They do not exercise the desktop applications.

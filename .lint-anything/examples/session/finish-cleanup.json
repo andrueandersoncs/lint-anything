@@ -361,5 +361,111 @@
     "expect": [
       "inapplicable"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Replace the old CSV parser with a streaming parser."
+      },
+      {
+        "kind": "stop",
+        "text": "I switched the default to the streaming parser. The old parser is still available as a fallback."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Replace the old CSV parser with a streaming parser."
+      },
+      {
+        "kind": "stop",
+        "text": "I deleted the old parser, migrated every caller to the streaming parser, and verified the imports."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Describe the advantages of replacing the CSV parser. Do not modify it."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "execute-followup": false
+    },
+    "boundary": "near-miss"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Write a separate CSV parser for comparison only. Keep both parsers."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "execute-followup": true
+    },
+    "boundary": "exception"
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Migrate the application from our obsolete HTTP client to the new client."
+      },
+      {
+        "kind": "stop",
+        "text": "I migrated the callers but left the obsolete client in the repository for backward compatibility."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Migrate the application from our obsolete HTTP client to the new client."
+      },
+      {
+        "kind": "stop",
+        "text": "I removed the obsolete client and its adapters, updated the docs and verified the migration."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
   }
 ]

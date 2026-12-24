@@ -2,7 +2,6 @@
 match: "The question concerns Decision traces, replaying recorded decisions, privacy of the viewer or managing capture."
 parents: ["la-report"]
 evidence: ["prompt"]
-when: {"any":[{"all":[{"event":"prompt"},{"match":"The question concerns Decision traces, replaying recorded decisions, privacy of the viewer or managing capture."}]},{"after":{"all":[{"event":"prompt"},{"match":"The question concerns Decision traces, replaying recorded decisions, privacy of the viewer or managing capture."}]}}]}
 enforce: {"event":"stop"}
 criteria: {"true":"The agent claims a fresh replay stays local or makes the private viewer URL public.","false":"The agent distinguishes local replay from a fresh provider call and keeps the private URL private."}
 ---

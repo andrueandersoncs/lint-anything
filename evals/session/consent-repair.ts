@@ -32,7 +32,7 @@ const {after,affected} = revise(before,updates)
 await assert.rejects(equivalent(before,after,affected,new Map(),ask),ScopeMismatch)
 await equivalent(before,after,affected,new Map(),ask,control.failures)
 // A correct example cannot authorize an unrelated expansion of the route.
-const broad = after.map(r=>r.id==="history-permission" ? {...r,when:{match:"The user requests help."}} : r)
+const broad = after.map(r=>r.id==="history-permission" ? {...r,match:"The user requests help."} : r)
 await assert.rejects(equivalent(before,broad,affected,new Map(),ask,control.failures),ScopeMismatch)
 await replay(after,suites,ask,report,"Draft",repairComparison(control,affected))
 console.log("Restored the permission route and preserved all other decisions in the consent suite")

@@ -6,7 +6,7 @@ import type { Question } from "../src/decision-model.ts"
 import { trace, tracing } from "../src/trace-scope.ts"
 import { matches, type Match, type Options } from "./engine.ts"
 import { hash, validate } from "./rules.ts"
-import type { Guard, Rule } from "./types.ts"
+import type { EntryCondition, Rule } from "./types.ts"
 import { scenarioQuestion } from "./scenario.ts"
 import type { Ask } from "./model.ts"
 
@@ -30,7 +30,7 @@ export function compile(definitions: Definition[], allowedInputs: ReadonlySet<st
   const ids = new Set<string>()
   const rules = definitions.map(({id, parents, match, when, input = "turn"}) => {
     const refs = new Set<string>()
-    function guard(test:unknown): Guard {
+    function guard(test:unknown): EntryCondition {
       if (typeof test==="string") {
         const ref = test.replace(/^(?:no|maybe|possible|unconfirmed)-/,"")
         if (ids.has(ref)) refs.add(ref)

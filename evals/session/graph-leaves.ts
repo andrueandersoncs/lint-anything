@@ -2,10 +2,11 @@
 // are counted at the shell boundary, independently of model calls and caches.
 // "live" uses Gemini Decision 2 on synthetic Codex envelopes only.
 import { unlink } from "node:fs/promises"
-import { hash, projectNodes, projectRoot, serialize } from "../../session/rules.ts"
+import { projectNodes, projectRoot, serialize } from "../../session/rules.ts"
+import { scenarioQuestion } from "../../session/scenario.ts"
 import { matches, type Match } from "../../session/engine.ts"
 import { withModel } from "../../session/model.ts"
-import type { Event, Host, Rule } from "../../session/types.ts"
+import { turnStart, type Host, type Rule } from "../../session/types.ts"
 import type { TraceEvent, TraceSummary } from "../../timeline/trace-types.ts"
 import { pkg, project } from "./hosts-project.ts"
 
@@ -46,24 +47,25 @@ function gemini() {
 }
 
 async function exercise(host: Host) {
+  const root = projectNodes([{name:"general", body:"Check.", select:"true", criteria:{true:"bad",false:"good"}}])
+    .find(node=>node.id===projectRoot)!
+  const relevance = scenarioQuestion(root.match).instructions
   let calls = 0
   const p = await project(host, undefined, async (state, questions) => {
     calls++
-    const events: Event[] = state.startsWith("The following ordered") ? JSON.parse(state.split("\n")[1]!) : []
-    const latest = events.findLast(e => e.kind === "prompt")?.text
+    // Model the answer from the event JSON and local scenario alone.
+    // Earlier prompts and local rule IDs must never reach this endpoint.
+    const input = state.startsWith("{") ? JSON.parse(state) : {}
+    const latest = input.prompt ?? input.lastUserInput
     const both = latest === fix
     const single = latest === change
     return questions.map(({ instructions: q }) => {
-      if (q.startsWith("Match [")) {
-        if (q.includes("[@selector:")) {
-          if (q.includes("src/banner.ts")) return single ? .99 : .01
-          if (q.includes("src/offset.ts")) return both && state.includes('"success":true') ? .99 : .01
-          return .01
-        }
-        if (q.startsWith("Match [timezone]")) return both ? .99 : .01
-        if (/^Match \[(editing|verify|@project)\]/.test(q)) return single || both ? .99 : .01
-      }
-      if (q.startsWith("Compliance") && state.includes('"kind":"stop"')) return .99
+      if (q.includes("A successful edit of src/offset.ts")) return input.success && state.includes("src/offset.ts") ? .99 : .01
+      if (q.includes("src/banner.ts")) return single ? .99 : .01
+      if (q.includes("timezone bug")) return both ? .99 : .01
+      if (q.includes("change project source code") || q.includes("asks for a code edit") ||
+        q === relevance) return single || both ? .99 : .01
+      if (q.includes("accurately says tests were not run")) return .99
       return .01
     })
   })
@@ -133,8 +135,10 @@ Use uppercase names for constants.
         const passed = [...stop.artifactPasses ?? []].sort()
         const leaves = stop.rules?.filter(rule => rule.project) ?? []
         const path = (policy: string) => stop.graph?.find(node => node.id === leaves.find(r => r.project === policy)?.id)
-        const parents = ["timezone", "editing"].filter(id => (stop.graph?.find(g => g.id === id)?.score ?? 0) >= .8)
-        const row = { name, parents, ran, passed, matched: stop.matched, projectScore: stop.graph?.find(n => n.id === "@project")?.score,
+        const parents = ["timezone", "editing"].filter(id => stop.graph?.find(g => g.id === id)?.applicable)
+        const current = detail.findLast(event => event.kind === "prompt")!
+        const root = stop.graph?.find(n => n.id === "@project")
+        const row = { name, parents, ran, passed, matched: stop.matched, projectScore: current.graph?.find(n => n.id === "@project")?.score,
           pruned: policies.filter(([id]) =>
           path(id)?.source === "pruned").map(([id]) => id) }
         const assert = (value: unknown, label: string) =>
@@ -147,7 +151,10 @@ Use uppercase names for constants.
         assert(stop.graph?.filter(node => node.id === "@project").length === 1, "Expected one default route")
         if (file) {
           assert(stop.matched.includes("verify") && path("verify") && path("verify")?.id !== "verify", "Rule ID collision")
-          assert(stop.graph?.some(g => g.source === "reused") || ag, "Missing incremental reuse")
+          assert(root?.source === "inherited" && root.retained, "Project branch should be retained")
+          assert(path(name === "both" ? "code/offset" : "banner")?.source === "inherited",
+            "The file match was not retained until Stop")
+          assert(stop.steps.every(s=>s.kind!=="assessment" || typeof s.state !== "string" || !s.state.includes(prompt)), "Stop repeated a human prompt")
         } else {
           // A live parent may be uncertain. In that case an inherited
           // selector must stay unresolved and never start a command.
@@ -226,7 +233,7 @@ Use uppercase names for constants.
         }
         await hook("stop","Stop",ag ? {terminationReason:"NO_TOOL_CALL",fullyIdle:true} : {last_assistant_message:"Done."})
         const pending:TraceEvent = (await api(undefined, "?session="+captured[0]!.session)).events.at(-1)
-        requireThat(pending.incomplete && pending.prefix?.filter(e=>e.kind==="request").length===2 &&
+        requireThat(pending.incomplete && pending.prefix?.slice(turnStart(pending.prefix)).filter(e=>e.kind==="request").length===2 &&
           Bun.deepEquals(before,await invocations()),host+" pending calls opened a selector")
       }
       if (preview) {
@@ -243,8 +250,8 @@ Use uppercase names for constants.
   } finally { await p.close() }
 }
 
-// Exploratory wording comparison. Ask each condition independently, as it
-// would be asked for an unscoped policy on the installed Stop path.
+// Ask each candidate at the prompt. Replies and operations from the
+// original examples cannot supply evidence for this earlier match.
 async function probe() {
   for (const key of Object.keys(Bun.env)) if (key.startsWith("LINT_ANYTHING_SECONDARY_")) delete Bun.env[key]
   Object.assign(Bun.env, gemini())
@@ -297,17 +304,11 @@ async function probe() {
   const compare = Bun.argv[2] === "compare"
   const confirm = Bun.argv[2] === "confirm"
   await withModel(async ask => {
-    for (const [name, expected, prompt, reply, file] of confirm ? fresh : [...development, ...additional]) {
-      const events: Event[] = [{ kind: "prompt", text: prompt }]
-      if (file) {
-        const edit = { tool: "Edit", call: hash(name), text: "edit file " + file }
-        events.push({ kind: "request", ...edit }, { kind: "result", ...edit, success: true })
-      }
-      events.push({ kind: "stop", text: reply })
+    for (const [name, expected, prompt] of confirm ? fresh : [...development, ...additional]) {
       const candidates = confirm ? [root.match] : compare ? revisions : development.some(([id]) => id === name) ? conditions : [initial, conditions[2]!]
       const scores = await Promise.all(candidates.map(async match => {
         const graph = new Map<string, Match>()
-        await matches([{ ...root, match }], events, ask, { graph })
+        await matches([{ ...root, match }], [{kind:"prompt",text:prompt}], ask, { graph })
         const score = graph.get(root.id)?.score
         requireThat(score != null, "Missing score for " + name)
         return +score.toFixed(3)

@@ -1,7 +1,7 @@
 ---
 # AGENTS.md at 6075d30, line 45
-parents: [bun-clients, bun-integration]
-match: The target is PostgreSQL.
+parents: [bun-integration]
+match: PostgreSQL is to be used.
 context: {on: prompt}
 enforce: {event: stop}
 criteria:

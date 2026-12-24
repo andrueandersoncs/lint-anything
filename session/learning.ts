@@ -126,7 +126,7 @@ async function classify(events: Event[], ask: Ask, live = false, mixed?: Passage
   const { score, has } = decision
   // An ongoing instruction is not permission to save it. A refusal or an
   // uncertain answer closes both branches before source data is collected.
-  if (live && (has("file-review") || has("practice-review") || has("clarify-actor")) &&
+  if (live && (has("file-review") || has("practice-review") || has("component-review") || has("clarify-actor")) &&
       !(await route("permission",ask,{turn:current})).has("permitted")) return
   let veto:Promise<boolean> | undefined
   const turnVeto = (fields:Passage[]) => veto ??= vetoTurn(fields, ask)
@@ -513,8 +513,11 @@ export async function discover(events: Event[], provider: Ask, passages?: Passag
         if (!await result.turnVeto([field]))
           return offer(result,session,await subjects(rules,session),ask,prompt,[],[field])
       }
-      if (!decision.has("practice-review")) return
-      const lesson = await reviewPractice(result,events,session,rules,ask,prompt,priorBlocks,passages,previousInvitation)
+      // A correction can state an enduring practice without assigning a
+      // concrete task. This path grants only a request for exact quotations.
+      const lesson = decision.has("practice-review")
+        ? await reviewPractice(result,events,session,rules,ask,prompt,priorBlocks,passages,previousInvitation)
+        : undefined
       if (lesson?.guidance || lesson?.restricted || !decision.has("component-review") ||
           !passages && result.annotations?.length) return lesson
       const fields = passages ?? [{kind:"request" as const,text:result.text}]

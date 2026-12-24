@@ -10,9 +10,24 @@ Now suppose the agent had asked, “Should I revise the guide first?” The same
 
 **A child assumes what its ancestors established and never repeats it.** This is [functional pattern matching](design.md#functional-pattern-matching). The path makes a case more specific even when the match text gets shorter. The principle applies within a single prompt as well as across turns.
 
-**Match the evidence a reader can point to.** “The user asks for the syntax of a command” can be checked against the prompt. “The user wants the syntax of a command” asks the model to infer a private intention. “Fix the command parser” mentions a command but makes no request for its syntax. A stated preference is observable too. “The user says they prefer concise replies” tests a statement, while “The user prefers concise replies” attributes a belief. Apply the same standard to `match` and to text in a `when` condition.
+**Start broad and narrow the case on each edge.** Identify the simplest observable category shared by the descendants. A command such as “Recommend a PostgreSQL driver” and a question such as “Which PostgreSQL driver should I use?” can describe the same situation. Either should reach the same effect. Put the form of the utterance in a match only when the effect depends on it.
 
-**Put the current event’s semantic question in `match`.** A tool name, the success flag on an operation or a relationship to a prior event can constrain `when`. A second semantic distinction about the current event belongs on a child. Older contextual nodes may store their only question in `when.match`. Authoring reuses such a parent and writes new questions in `match`. A published question keeps its verified encoding until it changes. [The controlled comparison](../evals/session/experience/question-dependence.md) shows why changing only the wire format requires replay.
+The [client rules](../.lint-anything/session/bun-clients.md) in this checkout illustrate the distinction.
+
+```text
+The task requires a software solution.
+├── The request concerns database technology.
+│   ├── PostgreSQL is to be used.   → recommend Bun.sql
+│   ├── Redis is to be used.        → recommend Bun.redis
+│   └── SQLite is to be used.       → recommend bun:sqlite
+└── WebSocket is to be used.       → use the built-in WebSocket
+```
+
+“Explain the PostgreSQL query planner” mentions the right technology but asks for an explanation. “Choose a library for a WebSocket feed” needs a software solution and can bypass the database condition. “Choose Redis and SQLite clients” can reach both leaves. No child has to list the other cases or repeat the root. When testing a new branch, include a command, a question with the same meaning, a different activity on the same topic and a case for each neighboring effect. Check both the path and the instructions delivered.
+
+**Match the evidence a reader can point to.** “The user asks for the syntax of a command” can be checked against the prompt. “The user wants the syntax of a command” asks the model to infer a private intention. “Fix the command parser” mentions a command but makes no request for its syntax. A stated preference is observable too. “The user says they prefer concise replies” tests a statement, while “The user prefers concise replies” attributes a belief. Use `when` for structural facts the engine can check directly.
+
+**Put the current event’s semantic question in `match`.** A tool name, the success flag on an operation or a relationship to a prior event can constrain `when`. A second semantic distinction about the current event belongs on a child. A semantic question in `when` is invalid, even inside `after`, `all` or `any`. Move each earlier question to a parent matched when its event arrives. Setup replaces known unmodified starters in full. For local edits, migrate the affected path and replay its examples before installation.
 
 The [structural review](../session/patterns.ts) checks this distinction semantically during authoring, optimization and graph audits. A match that attributes a private state, or whose wording leaves that question unresolved, needs a revision. The check runs on the proposed text alongside the other pattern questions. It adds no question to ordinary event matching.
 
@@ -195,7 +210,7 @@ For the revision branch, replace `approve` with a sibling asking “The agent as
 
 When migrating, update a whole connected path together. Existing installations keep their editable rules. A live session starts a new hierarchy at the current prompt so an upgrade cannot turn earlier messages into approvals. Reconfirm a pending proposal after changing the graph.
 
-Use `context` on each session case along a path. It replaces `matchWindow` and `evidence` for that path. A transient case can open children immediately. An instruction can still be checked through the rest of the turn using the usual [verdict evidence and enforcement](../README.md#guidance-and-enforcement). Keeping a fact alone never renews an instruction on a later turn. By default a contextual verdict sees only the event being checked. A missing result affects the paths that require it. An unrelated missing status leaves the path to an open question intact.
+Use `context` on each session case along a path. The `on` field specifies exactly which event to match. Keep `evidence` off that path. A transient case can open children immediately. An instruction can still be checked through the rest of the turn using the usual [verdict evidence and enforcement](../README.md#guidance-and-enforcement). Keeping a fact alone never renews an instruction on a later turn. By default a contextual verdict sees only the event being checked. A missing result affects the paths that require it. An unrelated missing status leaves the path to an open question intact.
 
 For example, the answer `.lint-anything/rules/titles.md` is right for a rule named `titles` and wrong for `catalog/titles`. The graph knows a file location was requested. The comparison needs the actual name too. With `context: {on: prompt, compare: true}`, only the verdict receives the matched prompt alongside the answer. Intervening events stay out. A new match of the same instruction replaces that binding. An unrelated addition to the turn does not replace it. If both positions are the same, the event appears once. An unavailable binding leaves the check inconclusive.
 
@@ -267,7 +282,7 @@ If two questions are open and a bare “Yes” cannot be attributed, **neither r
 2. When the human responds, evaluate the eligible prompt children on the human fields alone. Keep corrections and restrictions from that same submission. Omit the earlier question, selected assistant text and traversal results.
 3. Follow the open path. An annotation can quote a full message or a few words. The quotation cannot open, select or close a path. A missing assistant event cannot establish a question. With multiple open questions, a bare answer cannot choose among them. A wrapper containing multiple separate answers cannot establish a single agreement.
 
-A condition under `after` can depend on a semantic observation. The incremental matcher records that observation when the event arrives and consults its score later. It never appends the prior event to the current check. Structural facts such as the tool name are checked locally. This is independent of explicit comparison verdicts and of the learning subsystem’s source records.
+An enforcement condition under `enforce.after` can depend on a semantic observation. The incremental matcher records that observation when the event arrives and consults its score later. It never appends the prior event to the current check. Structural facts such as the tool name are checked locally. This is independent of explicit comparison verdicts and of the learning subsystem’s source records.
 
 See [the exact Gemini requests](../evals/session/experience/scenario-incremental.md) and [offline boundary checks](../evals/session/latest-event.ts). The earlier combined question and answer experiments are historical controls.
 

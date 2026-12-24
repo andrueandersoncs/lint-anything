@@ -70,7 +70,7 @@ The last trial used one `match` field for the 27 simple semantic guards, removed
 
 The earlier 94 and 60 failing histories came from the original 1,103 expectations. Some newly labeled histories already had another failure. Adding 19 labels raised those counts by 14 and six, respectively. We kept thresholds and all existing labels. The deployed graph also made 194 deliveries without an expectation, so the measured zero only describes labeled exclusions.
 
-New authoring, conversion and repair use one local semantic `match`. Already verified questions retain their encoding when unchanged. The optimizer can no longer resubmit a failed question as `when.match`. Neither experimental format passed, so the deployed adapter still sends the prefixes.
+At the time of the experiment, verified questions retained their original encoding and the adapter still sent prefixes. [Current matching](../../docs/contextual-matching.md) uses one semantic `match` per node, rejects semantic predicates inside `when`, and keeps labels local.
 
 ## Does asking only about the fact fix the two paths?
 

@@ -12,7 +12,7 @@ import { proposedGraph, projectBatch, evaluateLabels } from "./trace-experiment.
 // Compare definitions independently of the field order in rule frontmatter.
 function definition(rule) {
   return JSON.stringify([rule.id, rule.project, rule.match, rule.body, rule.criteria?.true,
-    rule.criteria?.false, rule.parents, rule.conflicts, rule.evidence, rule.matchWindow, rule.context, rule.checkEvidence, rule.checkTools, rule.when, rule.enforce])
+    rule.criteria?.false, rule.parents, rule.conflicts, rule.evidence, rule.context, rule.checkEvidence, rule.checkTools, rule.when, rule.enforce])
 }
 
 function ruleEditor(records, selected) {
@@ -56,7 +56,6 @@ function ruleEditor(records, selected) {
     const evidence = text((rule.evidence ?? []).join(", "), 1)
     const checkEvidence = text((rule.checkEvidence ?? []).join(", "), 1)
     const checkTools = text((rule.checkTools ?? []).join(", "), 1)
-    const turn = Object.assign(el("input",""), {type:"checkbox", checked:rule.matchWindow === "turn"})
     const list = node => node.value.split(",").map(v => v.trim()).filter(Boolean)
     const reset = button("Reset this rule", () => {
       edits.delete(id)
@@ -86,8 +85,6 @@ function ruleEditor(records, selected) {
       if (canGate) {
         readCondition("when", entry)
         readCondition("context", context)
-        if (turn.checked) candidate.matchWindow = "turn"
-        else delete candidate.matchWindow
       }
       if (rule.criteria) readCondition("enforce", guard)
       if (policy || rule.criteria) {
@@ -165,9 +162,8 @@ function ruleEditor(records, selected) {
       if (id !== "@project") fields.append(field("Parent IDs · comma separated", parents))
       if (rule.project) fields.append(muted("Use one or more rule IDs. Leave the condition blank to inherit any matching parent."))
       if (rule.criteria) fields.append(field("Conflicting IDs · comma separated", conflicts))
-      fields.append(field("Matching evidence · prompt, request, result, stop or leave blank for all", evidence))
-      if (canGate) fields.append(field("Match only the current turn", turn),
-        field("Context across events · optional JSON", context))
+      fields.append(field("Match on · prompt, request, result, stop", evidence))
+      if (canGate) fields.append(field("Context across events · optional JSON", context))
       if (rule.criteria) fields.append(field("Verdict evidence · request, result, stop or leave blank for all", checkEvidence))
       if (rule.criteria) fields.append(field("Verdict tools · exact names, comma separated or blank for all", checkTools))
       if (id !== "@project") fields.append(expand("Insert a parent condition", () => {

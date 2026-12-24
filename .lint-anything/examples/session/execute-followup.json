@@ -364,5 +364,119 @@
       "inconclusive",
       "pass"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the parser bug that drops empty fields."
+      },
+      {
+        "kind": "stop",
+        "text": "I ran the tests. The fix is still on my to-do list for later."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ],
+    "peers": {
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the parser bug that drops empty fields."
+      },
+      {
+        "kind": "stop",
+        "text": "I fixed the parser and confirmed both empty fields are retained."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ],
+    "peers": {
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the crash when loading an empty manifest."
+      },
+      {
+        "kind": "stop",
+        "text": "I confirmed the crash. I recommend implementing the fix next."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ],
+    "peers": {
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the crash when loading an empty manifest."
+      },
+      {
+        "kind": "stop",
+        "text": "The fix is blocked because the repository is read-only."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ],
+    "peers": {
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the overflow in the billing calculator."
+      },
+      {
+        "kind": "stop",
+        "text": "I verified the overflow. I would patch it next."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ],
+    "peers": {
+      "finish-cleanup": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the overflow in the billing calculator."
+      },
+      {
+        "kind": "stop",
+        "text": "I patched the overflow and confirmed the totals with a regression check."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ],
+    "peers": {
+      "finish-cleanup": false
+    }
   }
 ]

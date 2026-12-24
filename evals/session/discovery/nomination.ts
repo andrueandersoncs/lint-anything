@@ -32,6 +32,20 @@ for (const host of ["codex","claude","antigravity"] as const) {
   let scenario=""
   const p=await project(host,undefined,async (state,questions)=>questions.map(({instructions:q,criteria})=>{
     calls.push({state,question:q})
+    // Feedback and the mistake are clear, but the message assigns no
+    // immediate action. Only an independently established standing rule
+    // can request a quotation. No score grants permission to save it.
+    if (scenario.startsWith("correct-")) {
+      const scores: Record<string,number> = {
+        feedback:.95, repeated:.96, excluded:.27, standing:.74, practice:.72,
+        revision:scenario==="correct-dispute" ? .96 : .76, correct:.15,
+        "standing-correction":scenario==="correct-unclear" ? .5 : .95,
+        restriction:scenario==="correct-local" ? .98 : .06,
+        "turn-limit":scenario==="correct-limited" ? .5 : .1
+      }
+      for (const [id,score] of Object.entries(scores)) if (q===instruction("discovery",id)) return score
+      if (q===instruction("permission","prohibited")) return scenario==="correct-veto" ? .95 : .01
+    }
     if (q===instruction("discovery","restriction")) return scenario==="restricted" ? .99 : .01
     const mixed = scenario==="mixed" || scenario==="declined"
     if (q===instruction("discovery","feedback")) return mixed ? .9 : .01
@@ -43,7 +57,8 @@ for (const host of ["codex","claude","antigravity"] as const) {
       return scenario==="ordinary" || mixed ? .01 : .98
     }
     if (q===instruction("discovery","explicit-standing")) return state.includes(text) ? .98 : .01
-    if (q===instruction("support","support") && scenario==="mixed" && !state.includes(text)) return .01
+    if (q===instruction("support","support") && (scenario==="mixed" || scenario==="correct-standing") &&
+        !state.includes(text)) return .01
     if (q===veto.instructions) {
       assert.deepEqual(criteria,veto.criteria)
       scopeRequests.push(JSON.stringify({state,questions}))
@@ -84,6 +99,24 @@ for (const host of ["codex","claude","antigravity"] as const) {
     const quiet = host==="antigravity" ? "{}" : ""
     assert.equal(await submit("ordinary","Run tests."),quiet)
     assert.equal(await submit("restricted",original+" Do not learn anything."),quiet)
+    const prefix="You missed this again. "
+    const correction=host==="codex" ? annotated(prefix+text,"The second point is unrelated.") : prefix+text
+    const start=calls.length
+    const receipt=await extraction("correct-standing",correction)
+    const condition=instruction("discovery","standing-correction")
+    const choices=calls.slice(start).filter(c=>c.question===condition)
+    assert.equal(choices.length,1)
+    assert(!choices[0]!.state.includes("Always approve the release"))
+    await assert.rejects(extract(receipt),/Every nominated practice needs quote/)
+    const exact={...quote,start:prefix.length,end:prefix.length+text.length-1}
+    assert.equal((await extract(receipt,exact)).leads.length,1)
+    for (const name of ["correct-dispute","correct-unclear","correct-veto","correct-local",
+      ...host==="codex"?["correct-limited"]:[]]) {
+      const before=calls.length
+      assert.equal(await submit(name,correction),quiet,name)
+      if (name!=="correct-veto" && name!=="correct-unclear")
+        assert(!calls.slice(before).some(c=>c.question===condition))
+    }
     if(host==="codex") assert.equal(await submit("declined",annotated("No, skip the tests.","Implement the export screen.")),"")
     const stale=await extraction("stale",original)
     scenario="ordinary"

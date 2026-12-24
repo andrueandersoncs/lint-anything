@@ -96,24 +96,23 @@ async function installation(host: Host, revision?: string) {
       const packaged = await Bun.file(name).text()
       if (packaged !== await Bun.file(p.path(pkg+"/"+name)).text()) throw Error("Stale package guidance "+name)
       const old = prior.get(name)
-      const installed = await Bun.file(p.path(name)).text()
+      let installed = await Bun.file(p.path(name)).text()
+      // Custom edits are the owner's to migrate. Setup must preserve them
+      // byte-for-byte, even when a prior revision used a retired field.
+      if (old && editedRules.has(name)) {
+        assert.equal(installed,old)
+        if (/^when: \{match:/m.test(old)) {
+          assert.throws(()=>parseRule("edited",old),/Move a semantic question to match/)
+          installed = old.replace(/^when: .*\n/m,"")
+          await Bun.write(p.path(name),installed)
+        }
+      }
       if (name.endsWith(".md")) {
         const id = name.split("/").pop()!.slice(0, -3)
         const rule = parseRule(id, installed)
         graph.push(rule)
-        if (legacyWindows && !old && rule.evidence) {
-          // A new intermediate node must fit the existing branch's window.
-          const {context, ...next} = parseRule(id, packaged)
-          const {evidence, matchWindow, ...rest} = rule
-          assert.deepEqual(evidence, ["prompt"])
-          assert.deepEqual(rest, next)
-          continue
-        }
       }
-      let expected = packaged
-      if (old && legacyWindows) expected = name.endsWith(".md") ? withBody(old, packaged) : old
-      if (old && editedRules.has(name)) expected = old
-      if (installed !== expected) throw Error("Incorrect guidance after setup "+name+" from "+(revision ?? "fresh install"))
+      if (!editedRules.has(name) && installed !== packaged) throw Error("Incorrect guidance after setup "+name+" from "+(revision ?? "fresh install"))
     }
     validate(graph)
     const session = p.path(".lint-anything/session/la-session.md")
@@ -121,11 +120,10 @@ async function installation(host: Host, revision?: string) {
       // An earlier setup refreshed the body but retained the 0.13.0 header.
       const current = await Bun.file(session).text()
       const previous = (await Bun.$`git show 8f47008:.lint-anything/session/la-session.md`.quiet()).text()
-      await Bun.write(session, withBody(current, previous))
+      await Bun.write(session, withBody(prior.get(".lint-anything/session/la-session.md")!, previous))
       await p.install()
       assert.equal(await Bun.file(session).text(), current)
-      // Restoring either side of a changed route must preserve the old
-      // prompt graph, even after the new routers have already been seeded.
+      // Interrupted upgrades must restore the current graph, too.
       for (const id of ["history-learning", "la-consent"]) {
         const path = p.path(".lint-anything/session/"+id+".md")
         const existing = await Bun.file(path).text()
@@ -245,5 +243,5 @@ async function guidanceLimit(host: Host) {
 for (const [host, prior] of [["codex","1abc311"],["claude","613e3e2"],["antigravity","c340dbb"]] as const) {
   await guidanceLimit(host)
   await installation(host)
-  for (const revision of [prior, "acf00a5", "00e6547", "e1b0a3e", "8f47008", "c808df4", "334f433"]) await installation(host, revision)
+  for (const revision of [prior, "acf00a5", "00e6547", "e1b0a3e", "8f47008", "c808df4", "334f433", "24d657e"]) await installation(host, revision)
 }

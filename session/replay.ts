@@ -2,10 +2,11 @@ import { withTrace } from "../src/trace-scope.ts"
 import { assess, type Review } from "./assessment.ts"
 import type { Context } from "./context.ts"
 import { matches } from "./engine.ts"
+import { earlierGuards, observeEarlier, type GuardScores } from "./enforcement.ts"
 import { fingerprint, type Trace } from "./learning-store.ts"
 import { changedCases, checkPatterns, missingContrasts, PatternError, type Expectations } from "./patterns.ts"
 import type { Ask } from "./model.ts"
-import { hash, localCase, serialize, validate } from "./rules.ts"
+import { hash, serialize, validate } from "./rules.ts"
 import { advance, restoreIntervention, type State } from "./state.ts"
 import type { Decision, Guard, Host, Rule, Verdict } from "./types.ts"
 
@@ -440,6 +441,8 @@ export async function optimize(before: Rule[], graph: Rule[], draft: Rule, suite
       validate(rules)
       const seen = new Map<string, string>()
       const ledger: Ledger = new Map()
+      const witnesses = axis==="criteria" ? earlierGuards([candidate]) : []
+      const guards = new Map<string, GuardScores>()
       const score: Counts = { expected: 0, predicted: 0, correct: 0, errors: 0, pruned: 0 }
       for (const trace of cases) for (const prefix of prefixes(trace)) {
         const { key, events, expected, state } = prefix
@@ -464,11 +467,13 @@ export async function optimize(before: Rule[], graph: Rule[], draft: Rule, suite
           truth = applicable
           predicted = decision === true
         } else {
+          if (witnesses.length && !repeated)
+            guards.set(key, await observeEarlier(witnesses,events,ask,prefix.parent ? guards.get(prefix.parent) : undefined))
           if (!applicable) {
             state.active = []
             continue
           }
-          const row = await observe(ledger, rules, ask, prefix, {criteria:draft.id, binding:bindings.get(key)})
+          const row = await observe(ledger, rules, ask, prefix, {criteria:draft.id, binding:bindings.get(key), guards:guards.get(key)})
           if (repeated || events.at(-1)?.kind === "prompt") continue
           const decision = row.decisions.get(draft.id)
           if (decision?.verdict !== expected) {
@@ -491,8 +496,7 @@ export async function optimize(before: Rule[], graph: Rule[], draft: Rule, suite
     }
     return exact
   }
-  const local = localCase(draft)
-  const conditions = [draft, ...alternatives.matches.filter(match=>match!==local.match).map(match=>({...local,match}))]
+  const conditions = [draft, ...alternatives.matches.filter(match=>match!==draft.match).map(match=>({...draft,match}))]
   const match = await choose("match", conditions)
   const kinds = draft.evidence ?? ["prompt", "request", "result", "stop"]
   if (!match.length && !draft.context && kinds.includes("prompt") && kinds.includes("stop") && stableReplyScope(cases)) {

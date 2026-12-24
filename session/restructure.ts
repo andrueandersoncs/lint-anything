@@ -5,7 +5,7 @@ import { scenarioQuestion } from "./scenario.ts"
 import { rootCondition } from "./maintenance.ts"
 import type { Ask } from "./model.ts"
 import type { repairControl } from "./replay.ts"
-import { authorCase, isGuard, localCase, validate } from "./rules.ts"
+import { isEntryCondition, validate } from "./rules.ts"
 import type { Rule } from "./types.ts"
 
 export const Refactor = Schema.Struct({ action: Schema.Literal("refactor"), id: Id, children: Schema.NonEmptyArray(Id) })
@@ -17,7 +17,7 @@ export const Context = Schema.Struct({
 const Branches = {
   routes: Schema.NonEmptyArray(Schema.Struct({
     id: Id, match: Schema.String, parents: Schema.Array(Id),
-    when: Schema.optional(Schema.declare(isGuard)),
+    when: Schema.optional(Schema.declare(isEntryCondition)),
     context: Schema.optional(Context),
     evidence: Schema.optional(Schema.NonEmptyArray(Schema.Literals(["prompt", "request", "result", "stop"])))
   })),
@@ -61,7 +61,7 @@ export function organize(before: Rule[], change: Change) {
       throw new Error("Choose two or more distinct leaves with the same root condition and evidence")
     // The original root already asked the only question. Each instruction
     // keeps its own enforcement and verdict on that exact parent match.
-    updates.push({ id, match: first.match, evidence: first.evidence, matchWindow: first.matchWindow, when: first.when, body: "" },
+    updates.push({ id, match: first.match, evidence: first.evidence, when: first.when, body: "" },
       ...selected.map(r => ({ ...r, parents: [id], when: undefined, match: "" })))
   } else if (change.action === "restructure" || change.action === "repair") {
     // Preserve every obligation. New nodes can only route. Never silently
@@ -73,10 +73,7 @@ export function organize(before: Rule[], change: Change) {
         throw Error("Keep the event and guard of an existing rule during repair")
       if (current && evidence && !Bun.deepEquals(current.evidence?.toSorted(), evidence.toSorted()))
         throw new Error("Keep existing evidence dependencies unchanged")
-      // A replacement match supersedes the old question even if it was
-      // encoded as a guard. Keep independent structural prerequisites.
-      const node:Rule = current ?? { id, match, body: "", evidence: evidence && [...evidence] }
-      const prior = match ? localCase(node) : node
+      const prior:Rule = current ?? { id, match, body: "", evidence: evidence && [...evidence] }
       updates.push({ ...prior, match, context:context ?? prior.context, when:when ?? prior.when,
         parents:parents.length ? [...parents] : undefined })
     }
@@ -104,7 +101,7 @@ export function organize(before: Rule[], change: Change) {
   }
   const touched = [...updates.map(r => r.id), ...remove]
   if (new Set(touched).size !== touched.length) throw new Error("List each change once")
-  return { updates: updates.map(rule=>authorCase(rule,old.get(rule.id))), remove, aliases }
+  return { updates, remove, aliases }
 }
 
 export function revise(before: Rule[], updates: Rule[], remove: string[] = [], leaves: Rule[] = []) {

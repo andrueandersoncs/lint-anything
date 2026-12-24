@@ -2,7 +2,6 @@
 match: "Specifically setting up or interpreting a secondary model, cascade or fallback for uncertain answers."
 parents: ["la-command"]
 evidence: ["prompt"]
-when: {"any":[{"all":[{"event":"prompt"},{"match":"Specifically setting up or interpreting a secondary model, cascade or fallback for uncertain answers."}]},{"after":{"all":[{"event":"prompt"},{"match":"Specifically setting up or interpreting a secondary model, cascade or fallback for uncertain answers."}]}}]}
 enforce: {"event":"stop"}
 criteria: {"true":"The agent recommends sending every decision to the secondary model or replacing the primary score with the secondary.","false":"The agent explains which primary scores trigger a second opinion and how to average them."}
 ---

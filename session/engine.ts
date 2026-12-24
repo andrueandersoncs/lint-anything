@@ -2,11 +2,11 @@ import { batchKey, cachedBatch, scenarioOrder, scoreBatch } from "./batch.ts"
 import type { Question } from "../src/decision-model.ts"
 import { Frame, checkpointKey, localInput, localQuestion, type Context } from "./context.ts"
 import { compatible } from "./compatibility.ts"
-import { combine, fact, guardChecks, no, observeEarlier, scored, yes, type EnforcementStep } from "./enforcement.ts"
+import { combine, earlierGuards, entryConditions, fact, guardChecks, no, observeEarlier, scored, yes, type GuardScores, type EnforcementStep } from "./enforcement.ts"
 import type { Ask } from "./model.ts"
 import { eventContent, scenarioQuestion } from "./scenario.ts"
 import { agentCompleted, foregroundComplete, toolName } from "./operations.ts"
-import { inCheckScope, localCase, projectRoot, validate } from "./rules.ts"
+import { inCheckScope, projectRoot, validate } from "./rules.ts"
 import { turnStart, type Event, type Kind, type Rule, type Decision } from "./types.ts"
 
 export interface Match {
@@ -55,32 +55,28 @@ export interface Options {
 
 export async function matches(rules: Rule[], events: Event[], ask: Ask, options: Options = {}, versions = validate(rules)) {
   if (!events.length) throw new Error("Missing session evidence")
-  // Accept earlier Markdown at the boundary. A lone semantic entry
-  // condition is the same case as a match, including batching and replay.
-  // A locally edited older rule can also have a separate prerequisite.
-  // Keep both checks for that rule without invalidating unrelated branches.
-  rules = rules.map(rule => rule.match ? rule : localCase(rule))
-  if (!rules.some(r => r.context)) return step(rules, events, ask, options, versions)
+  const witnesses = earlierGuards(rules)
+  if (!witnesses.length && !rules.some(r => r.context || r.evidence || r.project))
+    return step(rules, events, ask, options, versions, witnesses)
   const context = options.context ?? { model:options.incremental?.model ?? "replay" }
   const key = (prefix:Event[]) => checkpointKey(context.model, versions, options.thresholds?.match, prefix)
   // A delayed result, changed rule, model or threshold invalidates the fold.
   // Reconstruct facts only. Never replay a host action or a disclosure.
   let prior = context.previous
-  // On live installation or a changed hierarchy, begin at the current
-  // prompt. Earlier turns never received these rules. Do not infer old
-  // approvals or spend the hook deadline replaying an unbounded backlog.
+  // A newly installed live graph starts at this event. It cannot acquire
+  // an earlier prompt or approval by asking for it retroactively. Offline
+  // replay starts at the first event and recreates each checkpoint.
   const graph = key([])
   const start = context.live && prior?.graph !== graph
-    ? turnStart(events) : prior?.start ?? 0
+    ? events.length-1 : prior?.start ?? 0
   if (!prior || prior.key !== key(events.slice(0,-1))) {
     const rewind = prior?.rewind
     const valid = rewind && rewind.index < events.length && rewind.before.key === key(events.slice(0,rewind.index))
     prior = valid ? rewind.before : undefined
-    const session = rules.filter(r => !r.project && !r.id.startsWith("@"))
     for (let n = valid ? rewind.index + 1 : start + 1; n < events.length; n++) {
       const prefix = events.slice(0,n)
       const replay: Context = { model:context.model, host:context.host, previous:prior }
-      await step(session,prefix,ask,{context:replay, thresholds:options.thresholds},versions,new Frame(session,prefix,prior))
+      await step(rules,prefix,ask,{context:replay, thresholds:options.thresholds},versions,witnesses,new Frame(rules,prefix,prior,versions))
       prior = replay.next
       if (prior) {
         prior.graph = graph
@@ -89,7 +85,7 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
     }
   }
   context.previous = prior
-  const result = await step(rules,events,ask,{...options,context},versions,new Frame(rules,events,prior))
+  const result = await step(rules,events,ask,{...options,context},versions,witnesses,new Frame(rules,events,prior,versions))
   if (context.next) {
     context.next.graph = graph
     if (start) context.next.start = start
@@ -97,7 +93,7 @@ export async function matches(rules: Rule[], events: Event[], ask: Ask, options:
   return result
 }
 
-async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, versions: Map<string,string>, frame?: Frame) {
+async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, versions: Map<string,string>, witnesses: Rule[], frame?: Frame) {
   const byId = new Map(rules.map(rule => [rule.id, rule]))
   const matched = new Map<string, boolean | undefined>()
   const order = new Set<string>()
@@ -122,10 +118,11 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
   const host = options.context?.host
   const promptInputs = new Set<string>()
   const routing = options.routing
-  const entry = incremental && !routing && events.at(-1)!.kind === "prompt"
+  const witness = incremental && !routing && events.at(-1)!.kind === "prompt"
     ? cachedBatch(ask,incremental.model,incremental.matches,next,"g:") : ask
-  const retained = frame && new Map(turnStart(events)===events.length-1 ? [] : options.context?.previous?.guards)
-  if (retained) await observeEarlier(rules,events,entry,options.thresholds?.match,retained,host)
+  const retained = frame && witnesses.length
+    ? await observeEarlier(witnesses,events,witness,options.context?.previous?.guards,options.thresholds?.match,host)
+    : undefined
   // A single established path suffices. Uncertainty cannot establish a path.
   while (matched.size < rules.length) {
     const level = rules.filter(rule => !matched.has(rule.id) && rule.parents?.every(p => matched.has(p)) !== false &&
@@ -135,34 +132,16 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
     // Reuse the same expression evaluator for branch entry and later enforcement.
     // Only evaluate guards on reachable paths, with the complete ordered turn.
     const gates = new Map(level.flatMap(r => {
-      const gate = r.context && frame?.gate(r,matched,unavailableEvent)
+      const gate = (r.context || r.evidence || r.project) && frame?.gate(r,matched,unavailableEvent)
       return gate ? [[r.id,gate] as const] : []
     }))
     const guarded = level.filter(r => r.when && !gates.has(r.id) && (r.context || !r.parents?.length ||
       r.parents.some(id => matched.get(id) === true)))
-    const conditions = await guardChecks(guarded.map(r => ({ ...r, enforce: r.when })),
-      routing ? [{kind:"prompt", signals:routing.observations(matched)}] : events, entry, options.thresholds?.match, retained,false,host)
+    const conditions = entryConditions(guarded,
+      routing ? [{kind:"prompt", signals:routing.observations(matched)}] : events)
     for (const rule of level) {
       order.add(rule.id)
-      const gate = gates.get(rule.id)
-      if (gate) {
-        matched.set(rule.id,gate.applicable)
-        if (gate.source === "unavailable") options.missingChecks?.add(rule.id)
-        options.graph?.set(rule.id,gate)
-        continue
-      }
       const parents = rule.parents ?? []
-      if (!rule.context && parents.length && !parents.some(id => matched.get(id) === true)) {
-        const uncertain = parents.some(id => matched.get(id) === undefined)
-        if (parents.some(p => unavailable.has(p))) {
-          unavailable.add(rule.id)
-          options.missingChecks?.add(rule.id)
-        }
-        matched.set(rule.id, uncertain ? undefined : false)
-        options.graph?.set(rule.id, { id:rule.id, source:"pruned", parentBlocked:true,
-          reason:uncertain ? "Parent match uncertain" : "All parent paths excluded" })
-        continue
-      }
       const needsResult = !rule.evidence || rule.evidence.includes("result")
       const needsReply = rule.evidence?.includes("stop") || rule.criteria && !rule.evidence
       // A linked completion without a status says nothing about success,
@@ -182,6 +161,24 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
         options.graph?.set(rule.id, { id:rule.id, source:"unavailable", reason:"Incomplete session evidence" })
         continue
       }
+      const gate = gates.get(rule.id)
+      if (gate) {
+        matched.set(rule.id,gate.applicable)
+        if (gate.source === "unavailable") options.missingChecks?.add(rule.id)
+        options.graph?.set(rule.id,gate)
+        continue
+      }
+      if (!rule.context && !rule.project && !rule.evidence && parents.length && !parents.some(id => matched.get(id) === true)) {
+        const uncertain = parents.some(id => matched.get(id) === undefined)
+        if (parents.some(p => unavailable.has(p))) {
+          unavailable.add(rule.id)
+          options.missingChecks?.add(rule.id)
+        }
+        matched.set(rule.id, uncertain ? undefined : false)
+        options.graph?.set(rule.id, { id:rule.id, source:"pruned", parentBlocked:true,
+          reason:uncertain ? "Parent match uncertain" : "All parent paths excluded" })
+        continue
+      }
       const condition = conditions.get(rule.id)
       if (rule.when && condition?.result !== "yes") {
         // An unknown structural prerequisite cannot be inferred by a descendant.
@@ -195,7 +192,7 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
       // leaves for its existing, unconditional checks.
       if (!rule.match) {
         // A contextual guard can decide the whole case. Frame.gate already checked the path.
-        const applies = !!rule.context || !parents.length || parents.some(p => matched.get(p) === true)
+        const applies = !!rule.context || !!rule.project || !parents.length || parents.some(p => matched.get(p) === true)
         matched.set(rule.id, applies || undefined)
         // A factored instruction keeps the selection priority of its
         // original question, now asked exactly once by its router.
@@ -207,22 +204,15 @@ async function step(rules: Rule[], events: Event[], ask: Ask, options: Options, 
           reason: !parents.length ? condition ? "Entry condition met" : "Standalone Stop" : applies ? "Parent matched" : "Parent match uncertain" })
         continue
       }
-      // Only the current eligible event goes on the wire. An older
-      // selector can run at Stop but name an earlier kind of observation.
-      let state: string
-      if (routing) state = routing.input(rule.id)
-      else {
-        const index = !rule.evidence ? events.length-1 : events.findLastIndex(e => rule.evidence!.includes(e.kind))
-        const scoped = rule.matchWindow === "turn" || rule.id === projectRoot || rule.project && !parents.length
-        if (index < (scoped ? turnStart(events) : 0) || events[index]!.incomplete) {
-          matched.set(rule.id, undefined)
-          options.missingChecks?.add(rule.id)
-          options.graph?.set(rule.id,{id:rule.id,source:"unavailable",reason:"No complete event in scope"})
-          continue
-        }
-        state = localInput(events[index]!,host)
-        if (events[index]!.kind === "prompt") promptInputs.add(state)
+      const event = events.at(-1)!
+      if (!routing && event.incomplete) {
+        matched.set(rule.id, undefined)
+        options.missingChecks?.add(rule.id)
+        options.graph?.set(rule.id,{id:rule.id,source:"unavailable",reason:"Incomplete event"})
+        continue
       }
+      const state = routing ? routing.input(rule.id) : localInput(event,host)
+      if (!routing && event.kind === "prompt") promptInputs.add(state)
       if (!batches.has(state)) batches.set(state, [])
       batches.get(state)!.push(rule)
     }
@@ -374,13 +364,14 @@ export async function evaluate(rules: Rule[], events: Event[], ask: Ask, options
   // Keep the fold's bindings for verdicts even without a live checkpoint.
   if (!options.context) options = { ...options, context: { model: options.incremental?.model ?? "replay" } }
   const matched = await matches(rules, events, ask, options, versions)
-  const decisions: Decision[] = rules.filter(rule => rule.criteria || rule.project).map(({ id, project }) => ({
+  const decisions: Decision[] = rules.filter(rule => rule.criteria || rule.project && events.at(-1)?.kind === "stop").map(({ id, project }) => ({
     id, ...(project ? {project} : {}), applicable: matched.get(id), verdict: matched.get(id) === false ? "inapplicable" : "inconclusive"
   }))
   return checkApplicable(rules, events, ask, decisions, options)
 }
 
-export async function checkApplicable(rules: Rule[], events: Event[], ask: Ask, decisions: Decision[], options: Options = {}): Promise<Decision[]> {
+export async function checkApplicable(rules: Rule[], events: Event[], ask: Ask, decisions: Decision[],
+  options: Options = {}, retained: GuardScores | undefined = options.context?.next && new Map(options.context.next.guards)): Promise<Decision[]> {
   const last = events.at(-1)
   if (!last) throw new Error("Missing session evidence")
   const byId = new Map(rules.map(rule => [rule.id, rule]))
@@ -446,7 +437,7 @@ export async function checkApplicable(rules: Rule[], events: Event[], ask: Ask, 
     return (local || !group.missing) && group.events.at(-1) === last && last.kind !== "prompt" && rule.enforce ? [rule] : []
   })
   const guards = guarded.length ? await guardChecks(guarded, events, ask, options.thresholds?.match,
-    options.context?.next && new Map(options.context.next.guards),false,options.context?.host) : undefined
+    retained,false,options.context?.host) : undefined
   // Re-index correction references in the projected evidence.
   const offsets = new Map<Decision, { group: Group; i: number; correction?: { group: Group; index: number } }>()
   const leaves: Decision[] = []

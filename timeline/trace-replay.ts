@@ -5,7 +5,7 @@ import { Effect, Option, Result } from "effect"
 import { withCompatibility } from "../session/compatibility.ts"
 import { evidenceGaps, incomplete, type Options } from "../session/engine.ts"
 import type { Ask } from "../session/model.ts"
-import { hash, isGuard, projectRoot, validate } from "../session/rules.ts"
+import { hash, isEntryCondition, isGuard, projectRoot, validate } from "../session/rules.ts"
 import { describeGuard } from "../session/enforcement.ts"
 import { assess, correction, header, usesSignals } from "../session/runtime.ts"
 import { advance, consumePending, restoreIntervention, type State } from "../session/state.ts"
@@ -99,18 +99,18 @@ function prepare(records: TraceEvent[], input: unknown) {
   const policies = new Map<string, PolicyEdit>()
   for (const rule of edits) {
     if (!rule || !ids.has(rule.id) || replacements.has(rule.id) || !Array.isArray(rule.parents ?? []) ||
-        Object.keys(rule).some(k => !["id","match","body","parents","conflicts","evidence","matchWindow","context","checkEvidence","checkTools","criteria","enforce","when","project"].includes(k)))
+        Object.keys(rule).some(k => !["id","match","body","parents","conflicts","evidence","context","checkEvidence","checkTools","criteria","enforce","when","project"].includes(k)))
       throw new ReplayError("Edit each recorded rule at most once, keeping its original ID.")
     if (rule.enforce !== undefined && (rule.project || !rule.criteria || !isGuard(rule.enforce)))
       throw new ReplayError("Use a single condition per node in the enforcement guard of a session rule. Check its operators, values and nesting.")
-    if (rule.when !== undefined && (rule.project || rule.id === projectRoot || !isGuard(rule.when)))
+    if (rule.when !== undefined && (rule.project || rule.id === projectRoot || !isEntryCondition(rule.when)))
       throw new ReplayError("Use a valid branch entry condition on a session rule or routing node.")
     replacements.set(rule.id, rule)
   }
   for (const route of routes) {
     if (!route || typeof route.id !== "string" || route.id.startsWith("@") || ids.has(route.id) ||
         additions.has(route.id) || !Array.isArray(route.parents ?? []) ||
-        Object.keys(route).some(k => !["id","match","parents","evidence","matchWindow","context","body","when"].includes(k)))
+        Object.keys(route).some(k => !["id","match","parents","evidence","context","body","when"].includes(k)))
       throw new ReplayError("Use a unique new ID for each routing condition.")
     additions.set(route.id, route)
   }

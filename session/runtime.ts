@@ -3,6 +3,7 @@ import { capture, eventFields, response, trace, tracing } from "../timeline/trac
 import { beginTrace, discardTrace } from "../timeline/trace-store.ts"
 import { registrations } from "../timeline/hook-settings.ts"
 import { reassess, resumeReview } from "../learning/dispute.ts"
+import { loadProjectRules } from "../learning/project-rules.ts"
 import { discardPending } from "../timeline/activity.ts"
 import { recordSessions } from "../timeline/sessions.ts"
 import { evidenceGaps, incomplete } from "./engine.ts"
@@ -15,7 +16,7 @@ import { inspectOperations, observationSource, listens } from "./recovery.ts"
 import { suggest } from "./maintenance.ts"
 import { withModel, type Ask } from "./model.ts"
 import { cachedBatch } from "./batch.ts"
-import { hash, loadRules } from "./rules.ts"
+import { hash, loadRules, projectNodes, validate } from "./rules.ts"
 import { clean, commit, endCases, receive, rememberStart, resume, type Delivery } from "./state.ts"
 import type { Decision, Hook, Host, Reply, Rule } from "./types.ts"
 
@@ -160,7 +161,18 @@ async function handle(hook: Hook, actions?: PromptActions, load?: ProjectLoader)
     return undefined
   }
   const project = await load?.(hook, rules ?? [], standalone).catch(failed)
-  const graph = [...rules ?? [], ...project?.nodes ?? []]
+  // Observe file-rule conditions at the same time as session conditions.
+  // Prompt and tool hooks only see graph nodes. Only Stop can bind select.
+  let graph = [...rules ?? [], ...project?.nodes ?? []]
+  if (!load && rules && !standalone) {
+    try {
+      const nodes = projectNodes(await loadProjectRules())
+      if (nodes.length) {
+        validate([...rules, ...nodes])
+        graph = [...rules, ...nodes]
+      }
+    } catch { unavailable("project routing") }
+  }
   eventFields({ rules: graph })
   // A reached selector can use its existing 110s budget. All session
   // model calls, including routing, still share a five-second deadline.

@@ -17,10 +17,10 @@ export function graphView(nodes: Rule[]) {
     return positions.get(id)!
   }
   for (const node of nodes) indexOf(node.id)
-  return ({id,parents,context,match,when,evidence,matchWindow}:Rule) => ({
+  return ({id,parents,context,match,when,evidence}:Rule) => ({
     index:indexOf(id), anyParent:parents?.map(indexOf), on:context?.on,
     match, when, keep:context?.keep, later:context?.later,
-    close:context?.close && indexOf(context.close), evidence, matchWindow
+    close:context?.close && indexOf(context.close), evidence
   })
 }
 

@@ -139,7 +139,7 @@ assert.equal(serialize(parseRule(effect.id,serialize(effect))),serialize(effect)
 assert.throws(()=>parseRule(effect.id,serialize(effect).replace('match: ""\n','')),/explicitly/)
 assert.throws(()=>validate([{...effect,parents:undefined}]))
 assert.throws(()=>validate([router,{...effect,evidence:["request"]}]),/same evidence/)
-assert.throws(()=>validate([router,{...effect,matchWindow:"turn"}]),/same evidence/)
+assert.throws(()=>parseRule(effect.id,serialize(effect).replace("match:", "matchWindow: turn\nmatch:")), /Unknown session rule field/)
 assert.throws(()=>validate([router,{...effect,context:{on:"prompt"},evidence:undefined}]))
 assert.throws(()=>validate([router,{...router,id:"peer"},{...effect,parents:["publish","peer"]}]))
 for (const [score,applicable] of [[.01,false],[.5,undefined],[.91,true]] as const) {

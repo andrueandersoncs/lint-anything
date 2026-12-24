@@ -2,7 +2,6 @@
 match: "A project check was activated or merged and now needs rollback after a scan failure or false alarm."
 parents: ["la-publication"]
 evidence: ["prompt"]
-when: {"any":[{"all":[{"event":"prompt"},{"match":"A project check was activated or merged and now needs rollback after a scan failure or false alarm."}]},{"after":{"all":[{"event":"prompt"},{"match":"A project check was activated or merged and now needs rollback after a scan failure or false alarm."}]}}]}
 enforce: {"event":"stop"}
 criteria: {"true":"The agent loses unrelated edits or leaves a retired rule missing after undoing a merge.","false":"Rollback restores previous rules, examples and pending status, preserving unrelated edits and recording why."}
 ---

@@ -41,9 +41,7 @@ export function revise(input: Rule[], names = Object.keys(scopes)): Rule[] {
   for (const name of names) {
     const match = scopes[name]!
     const rule = rules.find((r) => r.id === "la-" + name)!
-    const before = rule.match
     rule.match = match
-    if (before && rule.when) rule.when = JSON.parse(JSON.stringify(rule.when, (_, v) => (v === before ? match : v)))
   }
   const parsed = rules.map((r) => parseRule(r.id, serialize(r)))
   validate(parsed)

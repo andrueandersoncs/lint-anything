@@ -2,7 +2,6 @@
 match: "The user needs the JSON structure or a worked example of the before and after revisions and extra replay cases for a file."
 parents: ["la-examples"]
 evidence: ["prompt"]
-when: {"any":[{"all":[{"event":"prompt"},{"match":"The user needs the JSON structure or a worked example of the before and after revisions and extra replay cases for a file."}]},{"after":{"all":[{"event":"prompt"},{"match":"The user needs the JSON structure or a worked example of the before and after revisions and extra replay cases for a file."}]}}]}
 enforce: {"event":"stop"}
 criteria: {"true":"A replay fixture lacks an expected revision, 1-based location or label on an extra case.","false":"The pair has both revisions and the extra cases have names, locations and expected results."}
 ---

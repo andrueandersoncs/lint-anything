@@ -111,9 +111,7 @@ A missing tool outcome leaves branches that require it inconclusive. Independent
 
 The [review helper](session/review-session.ts) checks whether instructions can be followed together before activation. When one request can cover the whole set, unanimous approval also covers subsets. If the graph is too large, manually installed or unresolved, the hook checks the combination that actually matches on first use. It keeps the scores in the private checkout cache, tied to the model and rule versions including parent paths. Explicit conflicts still suppress the affected instructions. A configured cascade still checks compatibility in context. The current human request and any waivers always matter, and the agent's behavior is checked afresh.
 
-For older rules without `context`, `evidence` selects the latest eligible event. For example, `[prompt]` selects the latest human request even at Stop. Omitting the field selects the current event. Each match requires an established path. Its request omits earlier events, ancestor text, rule names and guidance. Model prerequisites that occur at different times as separate nodes.
-
-Use `matchWindow: turn` only if earlier turns cannot change the match. Every ancestor must also use that window. An identical prompt can then reuse a complete group across turns. Leave it out for standing instructions, waivers and requests that depend on previous turns. Cancellation or an interrupted history starts a fresh window.
+The `evidence` list on a rule without `context` identifies which events can update it. For example, `evidence: [prompt]` matches when the user speaks. A later tool call or Stop inherits that decision without sending the prompt again. A new human turn clears the previous turn’s decisions. To carry a fact across turns, use [a contextual parent](docs/contextual-matching.md) with `keep: true`. Remove `matchWindow: turn` from older rules when upgrading.
 
 For contextual rules, the graph establishes **which instruction applies**. By default the verdict checks **only the event being judged**. For example, after a failed deployment a rule can check whether the agent reports the failure accurately. The earlier result establishes the condition in the graph. The verdict sees just the final reply. A missing outcome from an unrelated command cannot prevent this check. A rule that needs proof of deployment must establish that from an actual tool result.
 
@@ -136,13 +134,13 @@ when: {signal: history-seeds}
 ---
 ```
 
-`when` gates this path through the graph. A shared child can still qualify through another parent. If a rule also has a natural-language `match`, both conditions must hold on this path. A routing node or contextual instruction can use `when` alone. A question node or an instruction without `context` requires a `match`. Review the [observations and example format](docs/manual/session.md#draft-and-verify) and the [recursive delivery experiment](evals/session/authoring-tree/recursive/README.md).
+`when` tests recorded facts locally, such as the event kind, tool name or outcome. Put the single semantic question in `match`. The parser rejects semantic questions inside `when`, including nested conditions. [Migrate edited rules](docs/manual/session.md#draft-and-verify) by placing each additional distinction in its own node. A shared child can still qualify through another parent. If a rule also has a natural-language `match`, both conditions must hold on this path. A routing node or contextual instruction can use `when` alone. A question node or an instruction without `context` requires a `match`. Review the [observations and example format](docs/manual/session.md#draft-and-verify) and the [recursive delivery experiment](evals/session/authoring-tree/recursive/README.md).
 
 Use `match` to decide **when the agent needs the instruction**. Add an optional `enforce` condition to decide **when to judge the agent's behavior**. For example, an agent investigating a failed deployment can receive guidance immediately. The following rule checks the final report only after a deployment has actually failed.
 
 ```markdown
 ---
-match: The user wants a deployment and a report of the outcome.
+match: The request involves deployment.
 context: {on: prompt}
 enforce:
   all:
@@ -158,7 +156,7 @@ criteria:
 Report failed deployments accurately.
 ```
 
-The two inner conditions must hold for **the same earlier event**. A failed test followed by a successful deployment doesn't qualify. Nest another `after` to require an even earlier event in the same turn. Combine alternatives with `any`. The hook checks event kinds, exact tool names and success flags locally. Only unresolved natural-language conditions need model scores. An uncertain condition cannot trigger a new intervention.
+The two inner conditions must hold for **the same earlier event**. A failed test followed by a successful deployment doesn't qualify. Nest another `after` to require an even earlier event in the same turn. Combine alternatives with `any`. The hook checks event kinds, exact tool names and success flags locally. For an earlier event, `enforce` uses the score recorded when that event arrived. A missing score leaves the condition unresolved. An uncertain condition cannot trigger a new intervention.
 
 Use `operation` for an exact comparison with the recorded tool summary. For example, `enforce: {all: [{event: request}, {operation: "edit file src/checkout.ts"}]}` checks a proposed edit to that path. A nearby file, a user quoting the operation and a report about the edit all stay outside this check. An operation alone can match either a proposal or a result. A command reduced to `git add` cannot establish which file the agent selected.
 
@@ -376,13 +374,13 @@ For example, add these optional fields alongside `select` and `criteria` in a pr
 
 ```yaml
 parents: [timezone, editing]
-match: A successful edit of src/offset.ts is visible in this turn.
+match: The edit to src/offset.ts succeeded.
 evidence: [result]
 ```
 
-Either parent can lead to this check. The model evaluates the edit condition once, even when both paths match. Human requests and evidence needed by the parents remain visible. Without a local `match`, the rule inherits any confirmed parent match. An uncertain path alone cannot start a command. A child with its own condition can still confirm a complete path through an uncertain parent. See the [three-turn example](evals/session/graph-leaves.md) and [authoring guide](docs/manual/policies.md).
+Either parent can lead to this check. The tool result hook asks about the edit once even when both paths match. Its input is the current result alone. Stop inherits the decision and can then run the selector. Without a local `match`, the rule inherits any confirmed parent match. An uncertain parent alone cannot open a branch. See the [three-turn example](evals/session/graph-leaves.md) and [authoring guide](docs/manual/policies.md).
 
-Rules with neither `match` nor `parents` share one question about project work in the current turn. A read-only review can qualify. A greeting after a fix should leave the selectors idle. The shared condition uses human requests and attempted operations. A linked completion with unknown status still permits checking the selected files. Rules requiring the outcome remain inconclusive. Truncated evidence and unpaired operations suspend scoped project checks. A host that omits the final reply can still support checks based on the prompt or edits. A standalone Stop without a prompt can run only unscoped checks. Running `bunx lint-anything` directly still checks every project rule.
+Rules with neither `match` nor `parents` share one project-work condition. It can match the prompt or a tool proposal. Once established, the graph carries the fact to Stop. A read-only review can qualify. A greeting on the next turn leaves these selectors idle. A linked completion with unknown status still permits checking the selected files. Rules requiring the outcome remain inconclusive. Truncated evidence and unpaired operations suspend scoped project checks. A host that omits the final reply can still support checks based on the prompt or edits. A standalone Stop without a prompt can run only unscoped checks. Running `bunx lint-anything` directly still checks every project rule.
 
 Each [rule’s selector](#rules) is a shell command that chooses what to check. For example, the [pricing rule](docs/examples/thin-routes.md) selects nonempty files matching `src/routes/**/*.ts`. If you edit only `checkout.ts`, an untouched `shipping.ts` can still trigger a finding. A different selector could check commit history or an API. Identical selectors share a run, and unchanged questions can reuse [cached answers](#how-it-works).
 

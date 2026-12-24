@@ -217,7 +217,7 @@ Work in `.lint-anything/drafts/session/<id>/`. Author `rule.md` with a natural-l
 3. Decide what the match enables. A node may open children, supply guidance, or do both. Put the procedure in the body and the observable pass and violation conditions in `criteria`.
 4. Vary one fact at a time. Test each parent path, a nearby sibling, a missing prerequisite and a fresh example with incidental names changed. Check which instructions should arrive together and which should stay silent. Revisit any default case when adding a sibling.
 
-For a new session path, start with `context: {on: prompt}` for a human request. Choose `request`, `result` or `stop` for a tool proposal, its outcome or the visible reply. Use `on: question` followed by a prompt child for a decision about a proposal. A child can simply ask “The user agrees.” [Match only the current event](../contextual-matching.md#what-the-matcher-needs-to-remember). An assistant question belongs to its own Stop. The later human reply can use that path without sending the question again. Use `keep: true` only for facts that survive a later prompt, and give them a condition that closes or replaces them. An instruction remains checkable within its turn. Exercise unrelated tasks, an exact repeat, a change of subject and the same reply under a different question. Test ambiguity and the absence of required evidence. For an older path, verify the latest eligible event and test the whole connected path together.
+For a new session path, start with `context: {on: prompt}` for a human request. Choose `request`, `result` or `stop` for a tool proposal, its outcome or the visible reply. Use `on: question` followed by a prompt child for a decision about a proposal. A child can simply ask “The user agrees.” [Match only the current event](../contextual-matching.md#what-the-matcher-needs-to-remember). An assistant question belongs to its own Stop. The later human reply can use that path without sending the question again. Use `keep: true` only for facts that survive a later prompt, and give them a condition that closes or replaces them. An instruction remains checkable within its turn. Exercise unrelated tasks, an exact repeat, a change of subject and the same reply under a different question. Test ambiguity and the absence of required evidence. When a rule declares an `evidence` list, check that it matches when the listed event arrives. On intervening events the graph retains the decision within the turn.
 
 In a contextual path, establish each prerequisite where it happens. By default the verdict sees only the current event. For example, match a failed test on a result node and check the final report on that path. Skipping an unrelated result must leave the report check available. An unknown test result cannot establish that the test failed. Use `enforce` to specify when a check is due. `checkEvidence` can limit the eligible event kinds. Include `request` alongside `result`. The same single-event default applies to older paths without `context`.
 
@@ -225,11 +225,11 @@ If the correct answer or operation depends on a value in the matched event, set 
 
 Use `checkTools` with `checkEvidence` containing `request` for the exact tool names you judge. Include controls with missing and pending outcomes for each dependency. For [subagent work](../contextual-matching.md#how-to-tell-whether-a-subagent-finished), distinguish assigning work from observing its completion. A finished turn alone cannot prove that a particular review passed.
 
-Write one semantic question about the current event in `match`. Use a child for a second distinction. Use `when` for structural prerequisites such as a tool name or a relationship to a prior event. When an older authoring client submits only `when.match` for a contextual node, the helper converts the question to `match` before allocating a new path or testing a draft. It reuses an existing equivalent router. An unchanged published question retains its verified request format because changing that format can change the decision. Editing the question uses the current format and requires replay.
+Write one semantic question about the current event in `match`. Use a child for a second distinction. Use `when` for structural prerequisites such as a tool name or a relationship to a prior event. The parser rejects semantic questions anywhere inside `when`. Move a standalone question to `match`. For a second fact, add a child. For a question about an earlier event, use a parent that matches when that event occurs. Setup upgrades known unmodified starter files. Migrate locally edited rules explicitly and replay all affected paths.
 
 Use `when` to require observable evidence before entering a branch. A router or a contextual instruction can omit `match` when `when` fully establishes the condition. Question nodes still require a match. A closed branch excludes only that path to a shared child. In a restructure request, use an empty match string for a routing node with only a `when` condition. Keep absent, failed and unrelated events in your examples.
 
-For instance, `when: {signal: practice-ready}` opens a path when the recording helper reports that a session practice is ready for verification. Use the same condition operators as for `enforce`. Model an earlier observation in the same turn with `after`. A signal is evidence, never permission to run a helper or expand history access.
+For instance, `when: {signal: practice-ready}` opens a path when the recording helper reports that a session practice is ready for verification. Only structural tests are available in `when`. Model an earlier observation in the same turn with `after`. A signal is evidence, never permission to run a helper or expand history access.
 
 | Event | Available signals |
 | --- | --- |
@@ -250,7 +250,8 @@ When guidance matters before a verdict is possible, put the narrower condition i
 
 ```markdown
 ---
-match: The agent is creating a pull request, without an explicit draft exception.
+match: The request involves creating a pull request.
+context: {on: prompt}
 enforce:
   all:
     - event: request
@@ -262,7 +263,7 @@ criteria:
 Open pull requests ready for review.
 ```
 
-Each guard has one key. Combine conditions with nonempty `all` or `any` lists. Use `event` for an event kind, `tool` for an exact tool name, `operation` for an exact recorded operation, `success` for a boolean result outcome or `match` for a natural-language condition on that event. Prefer an event kind when it suffices. Keep the tree within 32 nodes and eight levels.
+Each enforcement guard has one key. Combine conditions with nonempty `all` or `any` lists. Use `event` for an event kind, `tool` for an exact tool name, `operation` for an exact recorded operation, `success` for a boolean result outcome or `match` for a natural-language condition on that event. This last operator is available only in `enforce`. If a prior event is needed, its score must already have been recorded when it arrived. Missing scores stay unresolved. Prefer an event kind when it suffices. Keep the tree within 32 nodes and eight levels.
 
 For a particular file or command, use the reduced summary visible in the trace. For example, `{"all":[{"event":"request"},{"operation":"edit file src/routes.ts"}]}` checks the proposal to edit that path. Try a different file under the same request. A recorded `git add` cannot tell you which file was staged. If a distinction is missing from the recorded operation, keep it undecided. Use the rule match to establish the task. For a contextual rule, put earlier observable conditions on its path and describe the current event in the verdict criteria.
 
@@ -328,7 +329,7 @@ After activation or a startup suggestion, run the [graph audit](#check-the-match
 
 For contextual routes include `"context":{"on":"prompt"}` on each new prompt router. Keep the existing event types on other nodes. With `restructure`, put additional labeled traces in `contrasts`, keyed by existing instruction ID. Supply competing edits as `alternatives`, each with its own `routes` and optional `remove`. Each proposal starts from the same saved graph and examples. A scope change, lost guidance or broken example rejects that proposal. Only a successful proposal can publish its changes and examples together.
 
-This example uses evidence windows. Declare `evidence` on a routing node without `context` only when the listed event kinds determine its relevance. The example assumes both original instructions require an explicit human request. If the agent can initiate a PR without being asked, preserve that trigger in the parent and include the relevant tool evidence. The matcher selects the latest eligible event. Omit the field to use the current event. Keep existing nodes' dependencies unchanged.
+This example matches on specific event kinds. Declare `evidence` on a routing node without `context` only when the listed event kinds determine its relevance. The example assumes both original instructions require an explicit human request. If the agent can initiate a PR without being asked, preserve that trigger in the parent and include the relevant tool evidence. Each listed event replaces the prior decision when it arrives. Omit the field to match every current event. Keep existing nodes' dependencies unchanged.
 
 To consolidate duplicate leaves, prepare a fresh `final.json` pair in the retained rule's draft directory. Send `{"action":"consolidate","id":"ready-pr","retire":["no-draft-pr"]}`. The helper checks equivalence and combines both sets of examples. It rejects referenced or conflicting retirements.
 

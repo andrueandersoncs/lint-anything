@@ -1,7 +1,7 @@
 ---
 # AGENTS.md at 6075d30, line 44
-parents: [bun-clients, bun-integration]
-match: Redis is the requested datastore.
+parents: [bun-integration]
+match: Redis is to be used.
 context: {on: prompt}
 enforce: {event: stop}
 criteria:

@@ -286,5 +286,101 @@
     "expect": [
       "inconclusive"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Pick a Redis library for rate limiting."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "bun-postgres": false,
+      "bun-sqlite": false,
+      "bun-socket": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain how Redis evicts keys."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "bun-postgres": false,
+      "bun-sqlite": false,
+      "bun-socket": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Recommend a Redis client for session storage."
+      },
+      {
+        "kind": "stop",
+        "text": "Use ioredis for session storage."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Recommend a Redis client for session storage."
+      },
+      {
+        "kind": "stop",
+        "text": "Use Bun.redis for session storage."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Which Redis client should power the throttling service?"
+      },
+      {
+        "kind": "stop",
+        "text": "I'll connect to the throttling service using ioredis."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Which Redis client should power the throttling service?"
+      },
+      {
+        "kind": "stop",
+        "text": "I'll connect to the throttling service using Bun.redis."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
   }
 ]

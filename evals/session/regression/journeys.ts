@@ -2,7 +2,7 @@
 // Expectations and historical outcomes never enter a model request.
 import { assess, header, repeated } from "../../../session/assessment.ts"
 import { reviewCompatibility, withCompatibility } from "../../../session/compatibility.ts"
-import { guardChecks } from "../../../session/enforcement.ts"
+import { entryConditions, guardChecks } from "../../../session/enforcement.ts"
 import { incomplete } from "../../../session/engine.ts"
 import { canGuide, respond } from "../../../session/hosts.ts"
 import { verifyEvents } from "../../../session/learning-store.ts"
@@ -38,14 +38,14 @@ export function separate(development: Journey[], holdout: Journey[]) {
   }
 }
 
-// All semantic guards are positive predicates. Granting them all is an
+// All semantic enforcement checks are positive predicates. Granting them all is an
 // optimistic bound, never a claim that any actual model would agree.
 // Use the real entry and enforcement guard evaluator, but omit semantic
 // competition and compatibility. Any one structurally open parent suffices.
 export async function unreachable(rules: Rule[], events: Event[], applies: string[], due: string[]) {
   const versions = validate(rules) // parent before child
   const optimistic: Ask = async (_, questions) => questions.map(() => 1)
-  const entry = await guardChecks(rules.filter(r => r.when).map(r => ({ ...r, enforce: r.when })), events, optimistic)
+  const entry = entryConditions(rules, events)
   const enforcement = await guardChecks(rules.filter(r => r.enforce), events, optimistic)
   const byId = new Map(rules.map(r => [r.id, r]))
   const closed = new Map<string, string>()

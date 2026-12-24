@@ -1,5 +1,7 @@
 # What did the matcher ask, reuse and deliver?
 
+This historical experiment predates the [current event and question format](../../docs/contextual-matching.md). The parser now rejects semantic conditions in `when`. The [current evaluation](../graph-accuracy.md) uses the unified request format.
+
 **[Controlled tests of question labels](question-dependence.md)** extend this study with direct single-question calls, matched batches, 19 new negative cases and a second label-free graph. The figures below describe the original 601 examples.
 
 A user asks to fix the Codex hook that forwards selected text with a comment. Should the coding agent receive an instruction about running a TypeScript file? The previous graph could not settle the question. It asked two parents about syntax and execution. One rejected the prompt. The other was uncertain. **The child received no model score at all.** The graph recorded its status as unknown so an absent answer could never count as a rejection, a pass or a violation.

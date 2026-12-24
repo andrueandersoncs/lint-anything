@@ -2,7 +2,6 @@
 match: "The user needs a worked example of a file policy including a selector and verdict criteria, or a complete Markdown draft."
 parents: ["la-author"]
 evidence: ["prompt"]
-when: {"any":[{"all":[{"event":"prompt"},{"match":"The user needs a worked example of a file policy including a selector and verdict criteria, or a complete Markdown draft."}]},{"after":{"all":[{"event":"prompt"},{"match":"The user needs a worked example of a file policy including a selector and verdict criteria, or a complete Markdown draft."}]}}]}
 enforce: {"event":"stop"}
 criteria: {"true":"The agent writes a file check with no selector or no verdict criteria.","false":"The check supplies select and both criteria in YAML."}
 ---

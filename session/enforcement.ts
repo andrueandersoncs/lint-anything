@@ -61,9 +61,9 @@ export function combine(label: string, children: EnforcementStep[], any = false)
 // Compile against this event and, for 'after', strictly earlier positions.
 // A nested sequence shares subproblems by (condition, position). Memoization
 // is local to one assessment and never carries a verdict across events.
-type Predicate = { label: string; match: string; index: number; contextual:boolean; question?: Question }
-function plan(rule: Rule, events: Event[], start: number,
-  requests: Map<string, Predicate>, threshold?: number,
+type Predicate = { label: string; match: string; index: number; question?: Question }
+function plan(id: string, guard: Guard, events: Event[], start: number,
+  requests?: Map<string, Predicate>, threshold?: number,
   answers?: Map<string, number | undefined>) {
   const cache = new Map<Guard, Map<number, EnforcementStep>>()
   function at(g: Guard, i: number): EnforcementStep {
@@ -92,11 +92,12 @@ function plan(rule: Rule, events: Event[], start: number,
       return { label:describeGuard(g), result:"unknown", detail:"Missing operation outcome" }
     if ("success" in g) return fact(describeGuard(g), event.kind === "result" && event.success === g.success)
     if ("match" in g) {
-      const key = JSON.stringify([rule.id,i,g.match])
+      if (!requests) throw Error("Use match for semantic questions, never when.")
+      const key = JSON.stringify([id,i,g.match])
       // Use session offsets to locate the original witness locally. Only
       // events that survive structural evaluation get a wire position.
       if (!answers) {
-        requests.set(key,{label:`Guard [${rule.id}]`,match:g.match,index:i,contextual:!!rule.context})
+        requests.set(key,{label:`Guard [${id}]`,match:g.match,index:i})
         return { label:g.match, result:"unknown", check:key }
       }
       const question = requests.get(key)?.question
@@ -124,7 +125,16 @@ function plan(rule: Rule, events: Event[], start: number,
     const any = "any" in g
     return combine(any ? "Any condition" : "All conditions", (any ? g.any : g.all).map(child => at(child, i)), any)
   }
-  return at(rule.enforce!, events.length - 1)
+  return at(guard, events.length - 1)
+}
+
+// Branch entry has no access to the provider. Share the structural
+// evaluator with enforcement, including three-valued temporal checks.
+export function entryConditions(rules:Rule[], events:Event[]) {
+  const start = turnStart(events)
+  const checks = new Map<string,EnforcementStep>()
+  for (const {id,when} of rules) if (when) checks.set(id,plan(id,when,events,start))
+  return checks
 }
 
 // Each earlier predicate has to be observed while its event is current.
@@ -132,34 +142,48 @@ function plan(rule: Rule, events: Event[], start: number,
 // guard can read the score but cannot send the earlier event again.
 export type GuardScores = Map<string,number|null>
 
-export async function observeEarlier(rules: Rule[], events: Event[], ask: Ask,
-  threshold: number|undefined, retained: GuardScores, host?:Host) {
+// Collect semantic observations for each nested after clause. Structural
+// facts already live on the event. Nested temporal tests have their own
+// witnesses and must not cause duplicate provider questions.
+export function earlierGuards(rules: Rule[]) {
   const witnesses: Rule[] = []
-  function visit(rule: Rule, guard?: Guard) {
-    if (!guard) return
+  function visit(rule: Rule, guard: Guard): boolean {
     if ("after" in guard) {
-      witnesses.push({...rule,enforce:guard.after})
-      visit(rule,guard.after)
-    } else if ("all" in guard || "any" in guard) {
-      for (const term of "all" in guard ? guard.all : guard.any) visit(rule,term)
+      if (visit(rule, guard.after)) witnesses.push({...rule, enforce:guard.after})
+      return false
     }
+    if ("all" in guard || "any" in guard) {
+      let semantic = false
+      for (const term of "all" in guard ? guard.all : guard.any) {
+        if (visit(rule,term)) semantic = true
+      }
+      return semantic
+    }
+    return "match" in guard
   }
-  for (const rule of rules) if (rule.context) {
-    visit(rule,rule.when)
-    visit(rule,rule.enforce)
-  }
-  if (witnesses.length) await guardChecks(witnesses,events,ask,threshold,retained,true,host)
+  for (const rule of rules) if (rule.enforce) visit(rule,rule.enforce)
+  return witnesses
+}
+
+// Prefixes with a shared parent must never mutate a sibling's evidence.
+// Both live traversal and isolated optimization record each score on the
+// event it describes, even if the instruction is not yet applicable.
+export async function observeEarlier(witnesses: Rule[], events: Event[], ask: Ask,
+  previous?: Iterable<[string,number|null]>, threshold?: number, host?:Host) {
+  const retained:GuardScores = new Map(turnStart(events)===events.length-1 ? [] : previous)
+  await guardChecks(witnesses,events,ask,threshold,retained,true,host)
+  return retained
 }
 
 // Resolve structural checks first. Batch only questions on the same event.
-// Standalone legacy checks have no checkpoint and evaluate each witness
-// separately. The incremental matcher supplies its retained observations.
+// Earlier semantic observations must already be present in the graph.
+// A missing observation is inconclusive. Never reconstruct it from prior messages.
 export async function guardChecks(rules: Rule[], events: Event[], ask: Ask, threshold?: number,
   retained?: GuardScores, observing = false, host?:Host) {
   const start = turnStart(events)
   const requests = new Map<string,Predicate>()
   const evaluate = (answers?: Map<string, number | undefined>) =>
-    rules.map(rule => [rule.id, plan(rule, events, start, requests, threshold, answers)] as const)
+    rules.map(rule => [rule.id, plan(rule.id, rule.enforce!, events, start, requests, threshold, answers)] as const)
   const roots = evaluate()
   if (!requests.size) return new Map(roots)
   const needed = new Set<string>()
@@ -172,20 +196,19 @@ export async function guardChecks(rules: Rule[], events: Event[], ask: Ask, thre
   }
   roots.forEach(([,step])=>collect(step))
   const answers = new Map<string, number | undefined>()
-  const batches = new Map<number,string[]>()
+  const keys:string[] = []
   for (const key of needed) {
     const entry = requests.get(key)!
     entry.question = scenarioQuestion(entry.match,entry.label)
-    if (entry.contextual && retained && (entry.index < events.length-1 || retained.has(key))) {
-      answers.set(key,retained.get(key) ?? undefined)
+    if (entry.index < events.length-1 || retained?.has(key)) {
+      answers.set(key,retained?.get(key) ?? undefined)
       continue
     }
-    if (!batches.has(entry.index)) batches.set(entry.index,[])
-    batches.get(entry.index)!.push(key)
+    keys.push(key)
   }
-  for (const [index,keys] of batches) {
+  if (keys.length) {
     keys.sort((a,b)=>scenarioOrder(requests.get(a)!.question!.instructions,requests.get(b)!.question!.instructions))
-    const scores = await ask(localInput(events[index]!,host), keys.map(key=>requests.get(key)!.question!))
+    const scores = await ask(localInput(events.at(-1)!,host), keys.map(key=>requests.get(key)!.question!))
     keys.forEach((key,i)=>{
       answers.set(key,scores[i])
       if (observing) retained!.set(key,scores[i] ?? null)

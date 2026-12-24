@@ -31,10 +31,7 @@ async function observe(timed:boolean) {
       for (const r of rules) {
         const branch = structuredClone(r)
         if (r.id === "la-practices") {
-          branch.when = { any: [
-            {all:[{event:"prompt"}, {match:"The human explicitly requests work on lint-anything agent rules or pending practices."}]},
-            {after:{all:[{event:"prompt"}, {match:"The human explicitly requests work on lint-anything agent rules or pending practices."}]}}
-          ] }
+          branch.match = "The request concerns work on agent rules or pending practices."
         } else if (r.id === "la-design") {
           branch.parents = ["la-practices"]
         } else if (r.id === "la-session-ready") {

@@ -13,6 +13,12 @@ A routing result can request a review. It cannot write a rule or grant consent.
 An instruction can be durable even when the user prohibits recording it.
 Check that permission separately before opening either learning branch.
 
+Feedback about a missed standing rule can describe how the assistant should
+work without assigning an immediate task. When ordinary review does not apply,
+`standing-correction` checks that distinction in the current human words.
+This path can only request exact quotations. The normal permission check,
+turn and field limits, attribution, overlap and verification still apply.
+
 ## permission
 
 ```yaml
@@ -163,9 +169,14 @@ Check that permission separately before opening either learning branch.
 - id: nomination-correction
   parents: [practice-review]
   when: {all: [mixed, feedback, possible-repeated]}
+- id: standing-correction
+  parents: [correction]
+  when: {all: [observe, no-practice-review, possible-standing, unconfirmed-revision]}
+  input: human
+  match: "The user states a standing rule for the assistant"
 - id: component-review
-  parents: [practice-review]
-  when: {all: [no-restriction, no-revision, {any: [single, no-turn-limit]}, {any: [{all: [possible-standing, possible-practice]}, nomination-correction]}]}
+  parents: [practice-review, standing-correction]
+  when: {any: [standing-correction, {all: [observe, no-revision, {any: [{all: [possible-standing, possible-practice]}, nomination-correction]}]}]}
 ```
 
 ## mixed

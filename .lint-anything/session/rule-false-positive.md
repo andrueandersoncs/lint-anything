@@ -1,7 +1,7 @@
 ---
 # Source d3040d6 skills/lint-anything/SKILL.md 40-42
-parents: [rule-authoring]
-match: An erroneous finding contradicted an existing allowance.
+parents: [la-author]
+match: The task is to correct a false positive.
 context: {on: prompt, compare: true}
 enforce: {event: stop}
 criteria:

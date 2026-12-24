@@ -3,48 +3,19 @@
 import { assess } from "../../../../session/assessment.ts"
 import { reviewCompatibility, withCompatibility } from "../../../../session/compatibility.ts"
 import { respond } from "../../../../session/hosts.ts"
-import { hash, parseRule, serialize, validate } from "../../../../session/rules.ts"
+import { hash } from "../../../../session/rules.ts"
 import { advance, clean, type State } from "../../../../session/state.ts"
-import type { Guard, Rule } from "../../../../session/types.ts"
+import { refined } from "./next/graph.ts"
 import { model, url } from "../../incremental-plan.ts"
 import { live, recorded, save } from "../decision.ts"
-import { corpus, role } from "./install.ts"
+import { role } from "./install.ts"
 import { studies, type Study } from "./stages-plan.ts"
 import { transfer } from "./stages-transfer.ts"
 import { checks, prepare } from "./continuity-plan.ts"
 import prompts from "./unseen.json"
 
-function direct(match:string):Guard {
-  const prompt:Guard={all:[{event:"prompt"},{match}]}
-  return {any:[prompt,{after:prompt}]}
-}
 const projected=Bun.argv[3]==="projected"
-export async function refined(){
-  const rules=await corpus()
-  const signals = new Map<string,Guard>()
-  for(const r of rules) if(!r.match && !r.body && r.when && "any" in r.when && r.when.any.every(g=>"signal" in g))
-    signals.set(r.id,r.when)
-  const extra:Rule[]=[]
-  for (const r of rules) {
-    const now=signals.get(r.id)
-    // Applicability at the reply depends on the prior prompt and result.
-    // The reply itself remains available to the violation check.
-    if(now) extra.push({...r,id:r.id+"-stop", evidence:projected?["prompt","result"]:undefined,
-      when:{all:[{event:"stop"},{after:now}]}})
-    if(r.parents) r.parents=r.parents.flatMap(p=>signals.has(p)?[p,p+"-stop"]:[p])
-    if(r.id==="la-session-record"){
-      const lead=signals.get("la-lead")!
-      r.when={any:[lead,{all:[{event:"stop"},{after:lead}]},
-        direct("The user is explicitly asking about recording support, submitting evidence, disputing a practice or retrying a submission in lint-anything.")]}
-    }
-    if(r.id==="la-history-discovery")
-      r.when=direct("The human requests a history discovery run or asks for technical instructions about running it, exports, import limits or worktree selection. Exclude asking about permission alone.")
-  }
-  const parsed=[...rules,...extra].map(r=>parseRule(r.id,serialize(r))).sort((a,b)=>a.id+".md"<b.id+".md"?-1:1)
-  validate(parsed)
-  return parsed
-}
-const rules=await refined()
+const rules=await refined(projected)
 const ask=await recorded("progressive/refine-scores")
 const old:Record<string,{scores:number[]}>=Object.assign({},...await Promise.all(
   ["unseen","stages","stages-transfer","continuity"].map(name=>Bun.file(import.meta.dir+"/"+name+"-scores.json").json())))

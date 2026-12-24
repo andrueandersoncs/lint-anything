@@ -37,7 +37,7 @@ const rules=[
   node("proposal","The agent asks a question.","question"),
   node("response",assent,"prompt",["proposal"]),
   node("ordinary","The user replies.","prompt"),
-  {...node("guard","","prompt"),when:{match:"The user replies."}}
+  {...node("guard","The user replies.","prompt"),when:{event:"prompt" as const}}
 ]
 const first:Context={model:"fixture",live:true}
 await matches(rules,[stop(offer)],async(s,q)=>{
@@ -86,13 +86,13 @@ const result=await matches(multiple,[stop(offer),native(note)],async()=>[.99],{c
 assert.equal(result.get("response"),undefined)
 assert(replyContext.clarify)
 
-// A nested temporal test must observe each semantic predicate at that
-// event. The Stop reads earlier results without resending their content.
-const guarded:Rule={...node("observed","","stop"),when:{all:[
-  {after:{all:[{event:"request"},{match:"Reads a guide."},
-    {after:{all:[{event:"prompt"},{match:"Requests an audit."}]}}]}},
-  {match:"Reports the audit."}
-]}}
+// Each semantic fact belongs to its own event. The report is reachable
+// only after the prompt and the read. Structural conditions are local.
+const sequence:Rule[]=[
+  node("asked","Requests an audit.","prompt",[],"",true),
+  {...node("read","Reads a guide.","request",["asked"],"",true),when:{tool:"Read"}},
+  node("observed","Reports the audit.","stop",["read"])
+]
 const events:Event[]=[native(note),{kind:"request",call:"secret",tool:"Read",text:"Guide"},
   {kind:"result",call:"secret",tool:"Read",success:true},stop("Report")]
 for(const firstScore of [.99,.01,.5]) {
@@ -100,7 +100,7 @@ for(const firstScore of [.99,.01,.5]) {
   const calls:number[]=[]
   for(const [i,event] of events.entries()) {
     const context:Context={model:"test",previous,live:true}
-    const result=await matches([guarded],events.slice(0,i+1),async(s,q)=>{
+    const result=await matches(sequence,events.slice(0,i+1),async(s,q)=>{
       assert.equal(s,localInput(event))
       assert(!s.includes("secret") && !s.includes(offer))
       calls.push(i)
@@ -109,6 +109,6 @@ for(const firstScore of [.99,.01,.5]) {
     if(i===3) assert.equal(result.get("observed"),firstScore===.99?true:firstScore===.01?false:undefined)
     previous=structuredClone(context.next)
   }
-  assert(calls.includes(0))
+  assert.deepEqual(calls,firstScore===.99 ? [0,1,3] : [0])
 }
-console.log("Verified implicit traversal across reply formats, ordinary matches, guard witnesses and three host projections.")
+console.log("Verified implicit traversal across reply formats, ordinary matches, retained facts and three host projections.")

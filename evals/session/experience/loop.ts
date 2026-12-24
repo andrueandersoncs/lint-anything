@@ -7,7 +7,7 @@ import { configs, project, pkg } from "../hosts-project.ts"
 import { inspect } from "../../../session/patterns.ts"
 import { organize } from "../../../session/restructure.ts"
 import { node, prompt, stop } from "../contextual-fixture.ts"
-import { authorCase, conditionPath, parseRule, serialize } from "../../../session/rules.ts"
+import { conditionPath, isEntryCondition, parseRule, serialize, validate } from "../../../session/rules.ts"
 import type { Host } from "../../../session/types.ts"
 
 // A newly learned path and a converted guide should meet at the same
@@ -19,23 +19,25 @@ assert.notDeepEqual(conditionPath(root, ["documents"]).parents, canonical.parent
 const published = { ...canonical.rules[0]!, parents:[], id:"condition-3785100d59aa21dc" }
 assert.deepEqual(conditionPath(root, undefined, [published]).rules, [published])
 
-// Older authoring clients can supply a guard. It must name the same case.
-const legacy = {...published,match:"",when:{match:published.match},id:"legacy"}
-assert.deepEqual(conditionPath([legacy]),canonical)
-assert.deepEqual(conditionPath(root,undefined,[legacy]).rules,[legacy])
-assert.deepEqual(authorCase(legacy,legacy),{...published,id:legacy.id})
-assert.equal(authorCase(legacy).match,published.match)
-assert.equal(authorCase(legacy).when,undefined)
-assert.throws(()=>authorCase({...legacy,match:"A second question."}),/one current-event match/)
-assert.throws(()=>authorCase({...legacy,when:{all:[legacy.when,{tool:"Write"}]}}),/current-event question/)
-assert.throws(()=>conditionPath([{...legacy,when:{match:"_"}}]),/default case/)
-assert.equal(inspect([legacy,published],[published]).issues[0]?.problem,"duplicates a sibling condition")
-const edit = {id:legacy.id,match:"The user asks to export a table.",parents:[]}
-const revision = organize([legacy],{action:"restructure",id:legacy.id,routes:[edit]})
+// Semantic entry checks cannot hide behind structural operators, including
+// earlier events. Reject these before any request reaches the provider.
+const question = {match:published.match}
+for (const when of [question,{all:[question,{tool:"Write"}]},{any:[{after:question}]}]) {
+  assert(!isEntryCondition(when))
+  const fields = "when: "+JSON.stringify(when)+"\ncontext: {on: prompt}"
+  for(const match of ["", "match: A second question.\n"])
+    assert.throws(()=>parseRule("bad","---\n"+match+fields+"\n---\n"),/Move a semantic question to match/)
+  const invalid = JSON.parse(JSON.stringify({...published,when}))
+  assert.throws(()=>conditionPath([invalid]),/Move a semantic question to match/)
+  assert.throws(()=>validate([invalid]),/Move a semantic question to match/)
+}
+const temporal = {...published,when:{after:{tool:"Read"}}}
+const peer = {...temporal,id:"peer"}
+assert.equal(inspect([temporal,peer],[peer]).issues[0]?.problem,"duplicates a sibling condition")
+const edit = {id:temporal.id,match:"The user asks to export a table.",parents:[]}
+const revision = organize([temporal],{action:"restructure",id:temporal.id,routes:[edit]})
 assert.equal(revision.updates[0]!.match,edit.match)
-assert.equal(revision.updates[0]!.when,undefined)
-const temporal = {...published,when:{after:legacy.when}}
-assert.deepEqual(authorCase(temporal),temporal)
+assert.deepEqual(revision.updates[0]!.when,temporal.when)
 
 const id = "editable-source"
 const principle = "Edit the source document before exporting its generated copy."
@@ -77,7 +79,7 @@ async function exercise(host: Host, trial: Trial) {
     if (asks("permission","read-only")) return +state.includes("read only")
     if (tests("The task concerns documents.")) return +/manual|handbook|document|catalog|guide|booklet/.test(state)
     // A new routing question misses one revision. Only a different fact
-    // supplied in a branch can repair it. Guard and match share one template.
+    // supplied in a branch can repair it.
     if (trial === "development" && tests("A revision is requested.") && state.includes("manual")) return 0
     if (tests("A revision is requested.") || tests("The user asks to change a document."))
       return +/Revise|Update|Amend|Correct|Change/.test(state)
@@ -220,10 +222,8 @@ async function exercise(host: Host, trial: Trial) {
       await Bun.write(p.path(dir+"reserve.json"),JSON.stringify(next))
     }
     const entry = "A revision is requested."
-    const path = [{match:"",when:{match:entry},context:{on:"prompt"}}]
-    const unguarded = [{match:entry,context:{on:"prompt"}}]
+    const path = [{match:entry,context:{on:"prompt"}}]
     const revised = "The user asks to change a document."
-    const route = trial === "development" ? unguarded : path
     const tried = () => Bun.file(p.path(dir+"tried.json"))
     const active = () => Bun.file(p.path(".lint-anything/session/"+id+".md"))
     const saved = () => Bun.file(p.path(".lint-anything/examples/session/"+id+".json"))
@@ -238,7 +238,7 @@ async function exercise(host: Host, trial: Trial) {
     }
 
     if (!failedFinal) {
-      await assert.rejects(helper({action:"replay",id,path:route}),/unexpected prefix decisions/)
+      await assert.rejects(helper({action:"replay",id,path}),/unexpected prefix decisions/)
       assert.equal(await Bun.file(p.path(dir+"rule.md")).text(),serialize(leaf))
       await inactive()
     }
@@ -248,16 +248,16 @@ async function exercise(host: Host, trial: Trial) {
       assert.equal(selected.match,general)
       assert.deepEqual(selected.parents,["documents"])
       await inactive()
-      await helper({action:"replay",id,path:unguarded})
+      await helper({action:"replay",id,path})
     }
-    if (trial !== "development") await helper({action:"replay",id,path})
+    if (trial !== "development" && !manual) await helper({action:"replay",id,path})
     assert(!await tried().exists() && !missedBooklet && !openedReserve)
-    const review = () => helper({action:"review",id,path:route,
+    const review = () => helper({action:"review",id,path,
       ...trial === "development" && { criteria:[criteria],
         branches:[{match:general,path:[{match:revised,context:{on:"prompt"}}]}] },
       ...failedFinal && { matches:[general], criteria:[], guards:[] }})
     if (trial==="development") {
-      await assert.rejects(helper({action:"review",id,path:route,criteria:[criteria]}),/No exact development candidate/)
+      await assert.rejects(helper({action:"review",id,path,criteria:[criteria]}),/No exact development candidate/)
       await inactive()
       assert(!await tried().exists())
     }

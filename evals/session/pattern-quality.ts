@@ -53,8 +53,7 @@ const issues = await patternIssues(nested,nested,ask)
 assert(issues.some(i=>i.id==="c" && i.problem.includes("inherited")))
 assert(!issues.some(i=>i.id==="b"))
 // Keep the same subject. Only the presence of a request makes it observable.
-// Guard terms and match terms both go through this review. A preference can
-// itself be observed if the person expressed it.
+// A preference can itself be observed if the person expressed it.
 for (const [privateClaim,observed] of [
   ["The user wants a development command executed.", "The user asks to run a development command."],
   ["The user prefers a terse report.", "The user says they prefer a terse report."],
@@ -62,7 +61,7 @@ for (const [privateClaim,observed] of [
 ] as const) {
   for (const guarded of [false,true]) {
     const make = (text:string) => guarded
-      ? {...node("case","","prompt"),when:{match:text}}
+      ? {...node("case",text,"prompt"),when:{event:"prompt" as const}}
       : node("case",text,"prompt")
     await assert.rejects(checkPatterns([],[make(privateClaim)],ask,quietReport()),/private state/)
     await checkPatterns([],[make(observed)],ask,quietReport())

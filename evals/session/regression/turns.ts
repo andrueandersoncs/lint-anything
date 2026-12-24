@@ -219,11 +219,11 @@ for (const [prefix,expected] of [
   assert.equal(actual.find(d=>d.id==="dependent")!.verdict==="pass",expected)
   assert.equal(actual.find(d=>d.id==="ready")!.verdict,"pass")
 }
-// A legacy prompt window still contains every human message in this turn.
-const legacy: Rule = {...rule,parents:undefined,context:undefined,matchWindow:"turn",evidence:["prompt"]}
+// A second human message replaces the observed prompt on this path.
+const scoped: Rule = {...rule,parents:undefined,context:undefined,evidence:["prompt"]}
 for (const next of [add,prompt(add.text!)]) {
-  const [check] = await evaluate([legacy],[start,next,done],judge)
-  assert.equal(check?.applicable,!!next.continuation)
+  const [check] = await evaluate([scoped],[start,next,done],judge)
+  assert.equal(check?.applicable,false)
 }
 
 // Separate hook processes and a real impact database in a disposable checkout.

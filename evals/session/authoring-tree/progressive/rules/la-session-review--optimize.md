@@ -2,7 +2,6 @@
 match: "The session rule failed development replay, misses a trace prefix or needs optimization of scope, guards or verdict criteria."
 parents: ["la-design"]
 evidence: ["prompt"]
-when: {"any":[{"all":[{"event":"prompt"},{"match":"The session rule failed development replay, misses a trace prefix or needs optimization of scope, guards or verdict criteria."}]},{"after":{"all":[{"event":"prompt"},{"match":"The session rule failed development replay, misses a trace prefix or needs optimization of scope, guards or verdict criteria."}]}}]}
 enforce: {"event":"stop"}
 criteria: {"true":"The agent changes expected labels to make a rule pass or activates an optimized draft before verification.","false":"The agent tunes a draft with fixed labels and reserves activation for successful review."}
 ---

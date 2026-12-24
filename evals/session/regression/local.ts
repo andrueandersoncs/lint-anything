@@ -37,7 +37,7 @@ try {
   // Verify the actual migrated graph and package before replaying studies
   // whose recorded requests name the previous Markdown and its peers.
   const current = [
-    ["latest-event"], ["graph-identity"], ["discovery/scenario-contract"],
+    ["latest-event"], ["authoring-tree/recursive/path-replay"], ["graph-identity"], ["discovery/scenario-contract"],
     ["experience/scenario-incremental"], ["experience/scenario-check","--strict"],
     ["discovery/reuse","--shorter"],
     ["discovery/nomination"],
@@ -90,10 +90,15 @@ try {
   await rm(join(root,".lint-anything/session"), { recursive:true })
   const original = "4b24c0509614e4eb0b65f3270117c579f650db44"
   await Bun.$`git archive ${original} .lint-anything/session | tar -xf - -C ${root}`
-  // The frozen studies bind their responses to session-wide event
-  // numbers. Replay them with the original request construction and
-  // cache lifecycle. The current package has already run above.
-  await Bun.$`git archive 8cd8f66 session/enforcement.ts session/engine.ts session/context.ts session/runtime.ts session/model.ts | tar -xf - -C ${root}`
+  // These recorded scores depend on old question formats and fixtures.
+  // Recreate their parser, graph and requests together only in this copy.
+  const studiesRoot = "evals/session/authoring-tree"
+  const fixtures = ["progressive/rules","release/rules"].map(group=>studiesRoot+"/"+group)
+  for (const path of fixtures) await rm(join(root,path), { recursive:true, force:true })
+  // Preserve the checked-out score ledgers. Missing evidence must still fail.
+  const drivers = ["progressive/first/graph","progressive/next/graph","progressive/refine",
+    "recursive/evidence","recursive/path-replay"].map(file=>studiesRoot+"/"+file+".ts")
+  await Bun.$`git archive 8cd8f66 session timeline learning setup.js evals/session/regression/journeys.ts ${fixtures} ${drivers} | tar -xf - -C ${root}`
   // Keep the package manifest and the historical graph in sync. This
   // panel predates both the recovery instruction and its example traces.
   const manifest = Bun.file(join(root,"package.json"))

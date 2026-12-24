@@ -40,9 +40,8 @@ function configure(settings, agent, remove) {
 // Previous unedited starters, by rule ID and SHA-256 of the complete file.
 // 613e3e2 (0.13.0) used evidence windows. c340dbb, 1abc311, acf00a5,
 // 00e6547, e1b0a3e, 8f47008, c808df4, 7b9ca4e, 8cd8f66 and 334f433 used contextual matches.
-// Refresh contextual matches with their instructions. Keep legacy headers
-// intact so each child still uses the same evidence window as its parent.
-// la-session includes legacy headers already refreshed by 00e6547 or 8f47008.
+// Replace known unmodified starters in full so all paths use the current
+// syntax, including interrupted installs. User edits always take precedence.
 const previous = {
   "condition-11b4bb61255a9f66": ["5cF6nzq+WU2VQ0G7LrZ//5hujGJxV2SkWo2bTzUfNbI=", "wHyaDebwZrXtRWLG3v7L4G/WiyOdaOSn+f4fCjBX/4M=", "NPfJwGk1b0UcYTW2lSCNmJdkx82bmFKDfc33SlqCOxA="],
   "condition-5f982457783d4269": ["FPQrKCJ5BaBHCHB7cZykLABn1tM6FoGMCBJB2UGzg9M=", "T7zrNkpFAdOOEKswprOAJ8LdxDnW7JXwm9RZOU5iRSs=", "0glhtnDQJHOXVOOIKjDaYbsCEqzQrp6YsbSFoPpQwpU="],
@@ -50,35 +49,35 @@ const previous = {
   "finding-diagnosis": ["i0UHkiHnj1JjAyKXANzGAlygvPJIqy0nz2sSTnf0kJc=", "bCI2pv3zwvsbZCV8787HKJfYyEhxcSWJk80AzxZ/Pq0=", "Nu//0fzI/mAaj/fNJw98WSRCvaxlMbf4e4r165ThH+s="],
   "finding-pass": ["2KFWMKiwZ2ripTtlnl0QdGFHrUroew3CrLVRarBjb8I=", "yOLOSCf4Kl+I7yZ+LySnsV7f93x0NwLD+1l64O+DtXs=", "vokeyltYhoJZZtI6EbtclAkwWnc6VNg2ioPn1PT6e/0=", "cnC0Rr3YSi05E9XR1+2kRcPiWin3XvknGZMy6ynrGmM=", "Q0q3RZAEEhJREPPLAdBlB/gwZ3tVr/LhdLXbnjltvG4="],
   "finding-reason": ["UBqLBUCIfnnETpO2SA+W0a0NvAziNJi1nRdSJaBbb+g=", "nrYyOUhFDmH+FwTetLc13wzfrgXf96Jb6aVTyymdK7s=", "PPrt6k5WIvfenWgqBaCjY+29u4i6twU+XjJhniDzK0w="],
-  "finding-rule": ["/CR2mdGHX9euG95+NwSNIEEbAcEWfxyhivFjme7A2xE=", "sIJomHRiBPHINU0gD70ezBiJNVuqQVDWDlgWeL0hPQ4=", "r5iuku0xUmN0bPtmsvIdsRtOvPGk/095ktxt9O6RtQY=", "X5v3cHH6Msda52z+9P97ybmzNlzwdPaHu+EoZmnQB0k=", "zBzvftficrvb9P2OY23+Jgt4hT17uSLgbEpCIro9PYM="],
+  "finding-rule": ["/CR2mdGHX9euG95+NwSNIEEbAcEWfxyhivFjme7A2xE=", "sIJomHRiBPHINU0gD70ezBiJNVuqQVDWDlgWeL0hPQ4=", "r5iuku0xUmN0bPtmsvIdsRtOvPGk/095ktxt9O6RtQY=", "X5v3cHH6Msda52z+9P97ybmzNlzwdPaHu+EoZmnQB0k=", "zBzvftficrvb9P2OY23+Jgt4hT17uSLgbEpCIro9PYM=", "J4fga5uDXkcdwGXdlsCdfyymMoB/ZmEfyd7V4EMgxQ4="],
   "guide-one": ["Vg6HX8iNlfe77Yxdmu1vV4+u4cGL1tBwjGfGiXvs2FY=", "cTtPQ+h069bUOqCExRpX8wNoLiKzFXed2L/VkPkI7VU=", "1I/CXW9Y4xFec0XnmD7vw2IG/cAIMRbH7Xc5lWM9Ma0=", "Kce/cejnBPy6opZXog0aHji0nUzsUovOsV09Y9YTaw0="],
   "guide-two": ["PtxhpGa3+aWH1LbxN9QBSLl7vZfOF2P7K/UEbOM+XLg=", "oY6k7DOR+l8mYuNK8zop7242ZLSTjaghEGu3oR2hIEc=", "xD4V1G0FQvhKDpgrt53NdxPib4SkABXz7iexdRZtlmM="],
   "guide-zero": ["K26LRvi/mN2ddFjmZNLF/ygfWktTlle5/atcFwwhnOo=", "+4XL0jQUNB0rlixWgd2ven0qFizDAqXr2/JFCHaFSmI=", "EsIwsGrQ6qTXKIfh3nYcNq0/u7nfw86f5Ob/wRRL3Hw="],
-  "history-evidence": ["veTYAKgMoSCJJdiJgC/mC0qlJU20SkrRthHRvp883qc=", "igohbuu46CWP7OpYj3BuL7rC/yCjzpSfYtdukUTmQks=", "bCcAEDtlznh30i0tJNkqDxbQ0YS/UEoy2r7fseoBbF8=", "8aDdhsg066bTDl5bbNADCdJYd72b23vFPxEZIWq9lk0="],
+  "history-evidence": ["veTYAKgMoSCJJdiJgC/mC0qlJU20SkrRthHRvp883qc=", "igohbuu46CWP7OpYj3BuL7rC/yCjzpSfYtdukUTmQks=", "bCcAEDtlznh30i0tJNkqDxbQ0YS/UEoy2r7fseoBbF8=", "8aDdhsg066bTDl5bbNADCdJYd72b23vFPxEZIWq9lk0=", "QtyvW2WDni9GD0Tn1hI57tELyZN9bW34DZgCLB3BFFk="],
   "history-source": ["GncPtNr8vCFEk6qDdFipARm0/+y6Fg/6+d9FzusXB68="],
   "history-permission": ["90IH0AisWkMfx3BFVFh+FR7i9Ce5CwWgmdVUWBB1Cq8=", "mA4e9XEiV3Of2tTOSx6VD65cOfF6oYq4017M6x7GJH4="],
   "history-learning": ["IvD2lg2pjfdF5w4urMEm1amqG/31H7flMQWTimV0Q7o=", "Pzz3cBOGKN6rv5As+b08w6baYg09vCb3C8BB3ODMGnc=", "eBPNNMxlkFfjbZsfP17yb6RNVS8u0HKLqfq8mK/0VK0=", "MJWWUH/Bi1K/zaAUsRrblU47jirayzXfoFz6A0FzzdM="],
-  "history-order": ["Nej/We65FHrTZ4Hkn3aSsXKKmQfK3Ouj9aqGit1k/BA=", "/3+EFz+eN9mQQYNpUQQzbOgLCrYysohV3F1buUZE/qw=", "4gAHMLVoK4tZ9EiaGTyQ42rQ7B1nM0pRnJk1Ieog/iQ=", "iPwDwuFWxwiwSo4ipyCIkWTV8Vylh1tKWsvksf82JMQ=", "t6RUFKPM5J3+ixFkuej3X/A+Y0/qKw2N2lvquEeSm34=", "KXEm9MnGQF0w1hP+ykbmth0I4pUrUWu+PWFkiXLDo/A="],
-  "history-scope": ["qDK/lDXH9Kmj5lTAcyaRdvOeT9iLTDNDPu0z/juWc0c=", "W7cg24vtovnkoK7KZRe/QhmGiCodmMupxhOLlqvoaBw=", "5Pi368eb5sD3+on1fN6/QEiGhkLIsZb0oBIccUNfj4A=", "AfyERLqK5hMqDS+ZLAzZF4OL9UmbIculCTfMMgK3PSw=", "BRDo1mQk7vIhBppCmJgtqmAjWUMOV3lD7mjdO5ovjpA="],
+  "history-order": ["Nej/We65FHrTZ4Hkn3aSsXKKmQfK3Ouj9aqGit1k/BA=", "/3+EFz+eN9mQQYNpUQQzbOgLCrYysohV3F1buUZE/qw=", "4gAHMLVoK4tZ9EiaGTyQ42rQ7B1nM0pRnJk1Ieog/iQ=", "iPwDwuFWxwiwSo4ipyCIkWTV8Vylh1tKWsvksf82JMQ=", "t6RUFKPM5J3+ixFkuej3X/A+Y0/qKw2N2lvquEeSm34=", "KXEm9MnGQF0w1hP+ykbmth0I4pUrUWu+PWFkiXLDo/A=", "jxggshVFaa7nqBxBCXg82ud4eK7fJ2M+UNsbHohPJNI=", "FLDQ/GgpcX3bWLST7MqCnVbKKARTsVKBv/WamEKdhbA="],
+  "history-scope": ["qDK/lDXH9Kmj5lTAcyaRdvOeT9iLTDNDPu0z/juWc0c=", "W7cg24vtovnkoK7KZRe/QhmGiCodmMupxhOLlqvoaBw=", "5Pi368eb5sD3+on1fN6/QEiGhkLIsZb0oBIccUNfj4A=", "AfyERLqK5hMqDS+ZLAzZF4OL9UmbIculCTfMMgK3PSw=", "BRDo1mQk7vIhBppCmJgtqmAjWUMOV3lD7mjdO5ovjpA=", "RLlFc3Ab0eku+BuaNl7m+ATdKiRyGXzU7KVlz5m2/aw=", "58FbCyFvIunQNCz4DYO2Xa2yPQF8+gjk0WcErJlfYNo="],
   "la-author": ["Ob5A8sh/5q4D4XgYibGkbH6S9VeeXciNIuYMLauCpMQ=", "iXc22p+ne8edmC8VleZ8uaWSInBCeS1bpOKXb7Zplao="],
   "la-capture": ["PC79oVoBS29e8dhDZRqgE/6beuV78zYRB9bxyxStIdw=", "lPXqeqaC6lArcdiVZ4kboL6EWmxqDifYva4FndGmTFc=", "7C0ehUgcAtlnxwCdIsMUqW/9NROYYDBSuN1+taST/bg=", "eZmUY/wvP5girsCElSkz3mf381ncHjbDEHVrKr0tlxk="],
-  "la-confirm": ["yk45Vcfi1HHQ7bRnHB+vKN9i12HbLA29Zt3RqUXQM5w=", "y58sLhRoLORf/GUV5xO2InnH9GZQSkb21pOzb3mlB6I=", "C3FZLpDLr3HE4ekMAufqZ7uz78+KwUb2OCP7Hxf8kZA=", "wH1AeNmpllcu59cdky0zjn/dDOtZvp4/4YZKzyadaSY="],
-  "la-consent": ["xbeUQFQMIMtjdWRDXgla4TR+YgnrzWESyZp9m3kHSbc=", "QXY+BgocVs2K+vjYC9JPuPhKY0a/iHvhYDR+brCDWbg=", "OJnPYMlJz1oYH1pzmh3KueYDOC3SXQI08OUEELUScmE="],
+  "la-confirm": ["yk45Vcfi1HHQ7bRnHB+vKN9i12HbLA29Zt3RqUXQM5w=", "y58sLhRoLORf/GUV5xO2InnH9GZQSkb21pOzb3mlB6I=", "C3FZLpDLr3HE4ekMAufqZ7uz78+KwUb2OCP7Hxf8kZA=", "wH1AeNmpllcu59cdky0zjn/dDOtZvp4/4YZKzyadaSY=", "6QV8phxVk1wZZg/6EWvhzgS8SaYpDsQursKt8dekYv4="],
+  "la-consent": ["xbeUQFQMIMtjdWRDXgla4TR+YgnrzWESyZp9m3kHSbc=", "QXY+BgocVs2K+vjYC9JPuPhKY0a/iHvhYDR+brCDWbg=", "OJnPYMlJz1oYH1pzmh3KueYDOC3SXQI08OUEELUScmE=", "89z7vLdSA1wBgXk96RgZTZJIiMRI6P/7D0xLsc798ck="],
   "la-dashboard": ["ObnI/A5s3+JRhRi+tixDM2kFS3j9Zv6SWkh4o1IQMz8=", "N08hjz3ORDDdddbUqyHqWa4KHJ6fB4ILwevYN1uCFH0=", "wCj7eDG2O1E+pjoPHcaprC+P3MqleFqx0oZxMaw0wf8="],
-  "la-feedback": ["TXbIdDStyMHIwm0DLLDuZ9R5G92fzF6EbiFG2p1KJSI=", "ipKagqqvsyBaaAimJy0DVzfty5MpXYdGCzYMXbMGhzk=", "KGUR2ebELezxZHqPT7ubqplgETgv1seSiD5M9lCbUQo="],
-  "la-files": ["eKTxYHRW+8k4O45I5DA4ZEk16V7T0tUw1x4zeVruqEU=", "SAiXHq4TbnvbmvU0PglBqfgcsSl4fe3wlpFVip1NLk0=", "1sFbIHyTeNKk6VweKDfx4On2QfCU97nNbA9GabrSL+g=", "4TeEtwH380VO4G1mmX96ictPW+ooW5ApiAlbO6y6XaQ="],
+  "la-feedback": ["TXbIdDStyMHIwm0DLLDuZ9R5G92fzF6EbiFG2p1KJSI=", "ipKagqqvsyBaaAimJy0DVzfty5MpXYdGCzYMXbMGhzk=", "KGUR2ebELezxZHqPT7ubqplgETgv1seSiD5M9lCbUQo=", "w1cUluRbjUp8m3RAa1jNpf1GX2REqPx+xXGvWcgM+ek="],
+  "la-files": ["eKTxYHRW+8k4O45I5DA4ZEk16V7T0tUw1x4zeVruqEU=", "SAiXHq4TbnvbmvU0PglBqfgcsSl4fe3wlpFVip1NLk0=", "1sFbIHyTeNKk6VweKDfx4On2QfCU97nNbA9GabrSL+g=", "4TeEtwH380VO4G1mmX96ictPW+ooW5ApiAlbO6y6XaQ=", "ADRAKVXaiVxKcBLsKHZ7k1M0/lTOkHmmyOgq91i7LjI="],
   "la-finding": ["XSIewKw7tdMSarb+IAW+MH7hMW1NNv9vZ5Zv09akznY=", "Z8/Y2Ua26iW2jFj2PkWEsYpcz66Mq7ucFJPC9oug2ko="],
-  "la-guides": ["Y/sr/3HocyNOOBSx6tuwZ/UPBYdR9VllJNLvkBb+PVM=", "OP1kQvqQ/Iuzj7nRv3yGCvjRMhl/svqzWhLHsn+zq6g=", "BtOKwbpdYu6zo5d8ZVnMHBqNeNoustFMniU3hO0wxus=", "fxFylONy9jLshq1m+2y+arvkok8MulcwmlEVjmA2tvQ="],
+  "la-guides": ["Y/sr/3HocyNOOBSx6tuwZ/UPBYdR9VllJNLvkBb+PVM=", "OP1kQvqQ/Iuzj7nRv3yGCvjRMhl/svqzWhLHsn+zq6g=", "BtOKwbpdYu6zo5d8ZVnMHBqNeNoustFMniU3hO0wxus=", "fxFylONy9jLshq1m+2y+arvkok8MulcwmlEVjmA2tvQ=", "+JQo0dB2Vk+71n9Hemn4UwNMwt7CR5zH08wr6zxZRDU="],
   "la-inspect": ["t+4UNZjcCX183eu+w/ABryeJbiZJ254iker/9sB1GxM=", "gJTeFgrWNYBIiTQC03yY6FVw9VPMw0t8SzEbRJAb7go=", "MJjkm9s6BuAQ2g/uj41PeRG4e3gDu+aw9O15LZSkr74="],
   "la-learn": ["TsVneXbecHZDyzJ6kWK52aw5WAQ8AgeP3gse8ugfh9g=", "0oI7v24assrOtrdBZonlSQ+aI0kP03WzUPBJqjfnAEU="],
-  "la-live": ["LbzjZ0c/TZqxOtevJ4USPXMKWgxs+1I8j2LjyNxfzBY=", "nkxdzeWRwSCI6RdN8MxqvASKUwbTYp125rPAGwQTrJI=", "wP5sjbEdjv8WU3i5N+RMG/9mOJD9vVLegPTcksTZtzI="],
-  "la-recovery": ["F6jXatBL2O+qlVFhlJQTXSpU5h0LhyTdSnr3heiBFuQ=", "m4oZLRNkzUlNSgYWteG/hajar1LRALCofcibq/Hll40=", "dIerc4RNuRq0pb89/A6dUqAUqYJl8q5x9ASS0hCNAMM="],
-  "la-replay": ["vU4n8AHCRKb6kL4gkQLKUoE4SYMzVm1wMwIcQgGdOvc=", "m98ib9orAXQGXqBER1wVQxvWgbEz+nQsxJQpvWEGUNs=", "ne4/zQ6RdaAHkNLRf5llS6z54fovCaGNARQZmC1RfSI=", "sizl/Y5F52iJZWnZtDva2PuO3DZBtD9qeI192h1yTAA=", "bKS1TA+8waPr8xlyMNrAtsYOcUv9vSqD7qvFXiOOC6A="],
-  "la-run": ["oOPwO+pV5BfxTAzvtV1XlawjMKrHV36vT4AP3l2pmn4=", "qCLqtX0bEGlCwCInGuBnmshiRZtr0+OG8F0xzH5xu/g=", "wco3IwlXwy7Hwj0bRQo8/OxLyuX5MdvJDlX7YWiI2Jk=", "azzsmciZJeFTFjb/aeZPHfGsDhYydnLCfhHdirs4kio="],
-  "la-session": ["buXjL0QoshGelmjZfTXEDsRmfIgP5J4TvIeEryME9Po=", "XDmowWNB7wzh3wqOhG89OK1cxY3SGKWU9pGcvNEKzso=", "+pfF88MQECBnzhWoGDHanOKeCFQjepKGtpo+uqvyHk0=", "dgosirtO+ursxJzMMXQkzgMkiKLuEfDy9ov4cBzks5k=", "V/pZOC1iloMHFVZh9m7np+TiDjvjZCgpQXbngKYyyB4=", "phVWEUBOmHqYpMgRhVZKhC3RvBKKjB0FmPKt1XkBPhY=", "WZTcKqmHilGsIFERBG+fvwYvQG93l9bkb50oWeD3/YI="],
+  "la-live": ["LbzjZ0c/TZqxOtevJ4USPXMKWgxs+1I8j2LjyNxfzBY=", "nkxdzeWRwSCI6RdN8MxqvASKUwbTYp125rPAGwQTrJI=", "wP5sjbEdjv8WU3i5N+RMG/9mOJD9vVLegPTcksTZtzI=", "oPEOmtUY9KKeh7qNFuOiIjYInc+HX1PPpMXacxWoPAw="],
+  "la-recovery": ["F6jXatBL2O+qlVFhlJQTXSpU5h0LhyTdSnr3heiBFuQ=", "m4oZLRNkzUlNSgYWteG/hajar1LRALCofcibq/Hll40=", "dIerc4RNuRq0pb89/A6dUqAUqYJl8q5x9ASS0hCNAMM=", "VFJm3PoRRiOoiPBUHkczm8pWBgCxeE4/YXD8hSmSq9w="],
+  "la-replay": ["vU4n8AHCRKb6kL4gkQLKUoE4SYMzVm1wMwIcQgGdOvc=", "m98ib9orAXQGXqBER1wVQxvWgbEz+nQsxJQpvWEGUNs=", "ne4/zQ6RdaAHkNLRf5llS6z54fovCaGNARQZmC1RfSI=", "sizl/Y5F52iJZWnZtDva2PuO3DZBtD9qeI192h1yTAA=", "bKS1TA+8waPr8xlyMNrAtsYOcUv9vSqD7qvFXiOOC6A=", "WiA73qiUd7Xq7ju7FxjtXcmQo7W9UwlIR1blNKllcYc="],
+  "la-run": ["oOPwO+pV5BfxTAzvtV1XlawjMKrHV36vT4AP3l2pmn4=", "qCLqtX0bEGlCwCInGuBnmshiRZtr0+OG8F0xzH5xu/g=", "wco3IwlXwy7Hwj0bRQo8/OxLyuX5MdvJDlX7YWiI2Jk=", "azzsmciZJeFTFjb/aeZPHfGsDhYydnLCfhHdirs4kio=", "H3wyhcO7Xe/63l3WsinZ1SJ9e9BlUagNAJPK2PV9PXQ="],
+  "la-session": ["buXjL0QoshGelmjZfTXEDsRmfIgP5J4TvIeEryME9Po=", "XDmowWNB7wzh3wqOhG89OK1cxY3SGKWU9pGcvNEKzso=", "+pfF88MQECBnzhWoGDHanOKeCFQjepKGtpo+uqvyHk0=", "dgosirtO+ursxJzMMXQkzgMkiKLuEfDy9ov4cBzks5k=", "V/pZOC1iloMHFVZh9m7np+TiDjvjZCgpQXbngKYyyB4=", "phVWEUBOmHqYpMgRhVZKhC3RvBKKjB0FmPKt1XkBPhY=", "WZTcKqmHilGsIFERBG+fvwYvQG93l9bkb50oWeD3/YI=", "sO8UwzXPXTT3GXBBygX40Si2eu0HYmrN0NMcsOpPeeM="],
   "rule-authoring": ["972TejXvrRHUuBDC8yJVctsvoTpma6PoTMpe6TcZIjQ=", "/gO7N3VNkcBoM76rZPQfy322I5c2Xwo1+wHe0Xjurlg=", "koRJtQB83q9ZHSoOP1n1BxpAxaRNqiFr8HHf4vERjuk="],
-  "rule-false-positive": ["863oheuX4m4CeOUqmrsday07N/pWqW3ZzIm2MHsefG0=", "J8liJCIP4bRbOxgtrQWns5MuM8dA1Cum9UPrLjvPdqY=", "kGPduJNUGr+cH4NA6EbpGWbZadN8V+ZK2rssYZFEYO8=", "0eGM43abJ/AxQzUSItI3kRaBOyfJ24/+Y2Gof9zrdbo=", "jfyAJs0gZDd/xZdtWr8bQPTLa3Up/5nV02LmUqHX8zY="],
-  "rule-maintenance": ["7YLMfeGd+mMkymPAj5i2/C3RiDF07gtiP0A0Dix3+RM=", "MEZ2m463X+ojkWIFYWkpB2uEThJ3Z6DQC3p8kn6fzQc=", "XfyesYacg/BptA9aHU+kWFnG6jQp9bRey6gatQ12Ey4=", "HwK+vpR8RxTlXgiejzrypjMp77apfQB2KdRXj6P4l9E=", "99YV6h/nFuxsr54MQqNGBWVuPBn/Z9IBm/ZPPYvBnZ4="],
+  "rule-false-positive": ["Ju3YWvsNG4ZllTnqRTpdHhHNeS+bP4UwpcTMLK8KcT0=", "863oheuX4m4CeOUqmrsday07N/pWqW3ZzIm2MHsefG0=", "J8liJCIP4bRbOxgtrQWns5MuM8dA1Cum9UPrLjvPdqY=", "kGPduJNUGr+cH4NA6EbpGWbZadN8V+ZK2rssYZFEYO8=", "0eGM43abJ/AxQzUSItI3kRaBOyfJ24/+Y2Gof9zrdbo=", "jfyAJs0gZDd/xZdtWr8bQPTLa3Up/5nV02LmUqHX8zY=", "je31jhJoPSmCgmP7EqIGHJT9aMG2vYKIYiMwTT3VknI="],
+  "rule-maintenance": ["Nt3laQh681i/6JAzsUZkJt4flixEhW8DksPsH62fsio=", "7YLMfeGd+mMkymPAj5i2/C3RiDF07gtiP0A0Dix3+RM=", "MEZ2m463X+ojkWIFYWkpB2uEThJ3Z6DQC3p8kn6fzQc=", "XfyesYacg/BptA9aHU+kWFnG6jQp9bRey6gatQ12Ey4=", "HwK+vpR8RxTlXgiejzrypjMp77apfQB2KdRXj6P4l9E=", "99YV6h/nFuxsr54MQqNGBWVuPBn/Z9IBm/ZPPYvBnZ4=", "9MJLBqfP6SJ6WmtbB5eo2HV80ig2tDYqpu5090cfagg=", "enOHdjS0QP0LeSGcVODANHxqJP63SIzRqdn4q+qYXOY="],
   "rule-optimization": ["115V/ceUZyYVOk7Gz26lBpylmtppjNSoZJArBFCWeaI=", "UWIIL14bury9ib63FIMECNPGx7K90S1LF9mxOFxMAUg=", "QwMVhOgLZNRcgq6IsZTu+zqcLwcNRjndfzEIsry9znw=", "Vo9q/XcfUe6digYaFr6Rl2CFf+Sf9q02CYub+6fnfW8="]
 }
 const previousExamples = {
@@ -94,20 +93,18 @@ const previousExamples = {
   "la-confirm": ["2HvYRE8JRNTvKIoE7VAZ1jOr0BBtpnTXmg+sY6Ny3xk="],
   "la-consent": ["/i/b+8wyhFpkVANpKbD3kEPKssDAXnDMzqImIvx5CbM=", "uSyu5qKXAHo0tNz4+7/8ej3qiEN+asUu/2a6fTagmlU=", "IPiZxsf+KH+wmMzpdbAYVuXMug6nHAjXo1Su1JvhT0Q="],
   "la-dashboard": ["C6kagYAhePk/qfVr68bC8Az35/2FTu5U+etZNUbY494="],
-  "la-files": ["EypjBtQCVwKVBNUFGLRuPyu59V88GAuG/oG3LdMZsRY="],
+  "la-files": ["IgfWRmRm5i9wT3ixmtfgki+jm2pwxi1ID2fj6zj+iNI=", "EypjBtQCVwKVBNUFGLRuPyu59V88GAuG/oG3LdMZsRY="],
   "la-guides": ["orz6YR7CtXJz5moX2uRHARb+GXJ1d90MNRlsiv72EIg=", "/5uR+SyIFKHJIWDciYbxwtvSzWN6jrnQneYW4MEtrJQ="],
   "la-replay": ["1IKsqwL+UjIZSkVewBK7LrJOm6swMFsP8ofcPVnOI78="],
   "la-run": ["dP4qD8fewSUUOLs7VZhk8/Gc82D2n12ZTvPhRMzEEso="],
   "la-session": ["eDnj5+tFBRTYoO8doiPGyrsGxZSKan4kKiNOk8LmYVI="],
-  "rule-false-positive": ["PTUvmVt7x5dFn5rXQBzNCJloXPLN8qTXEClgaBoXArI="],
+  "rule-false-positive": ["s1ez09baty6RZWN9XW15Fg1rVe7gX2awQgZPqUXIchE=", "PTUvmVt7x5dFn5rXQBzNCJloXPLN8qTXEClgaBoXArI="],
   "rule-maintenance": ["KYlS5+AEwMOI/L7GOWJ/dYLuuqWeZKe45DP5jXJ7vRE="],
   "rule-optimization": ["/QqxWamS+g3iI3w+KriyHrouTQs8yEbmguoGPq/9qsw="]
 }
 const digest = bytes => new Bun.CryptoHasher("sha256").update(bytes).digest("base64")
 
 const frontmatter = /^---\r?\n(.*?)\r?\n---(?:\r?\n|$)/s
-const header = text => frontmatter.exec(text)?.[0]
-const parents = front => /^parents: \[(.*)\]$/m.exec(front)?.[1].match(/[a-z0-9-]+/g) ?? []
 
 async function planExamples(name, source, current) {
   if (!current) return { contents: await Bun.file(source).bytes() }
@@ -116,27 +113,17 @@ async function planExamples(name, source, current) {
   const revision = digest(await Bun.file(name).bytes())
   if (!previousExamples[id].includes(revision)) return
   const contents = await Bun.file(source).bytes()
-  if (digest(contents) !== revision) return { revision, contents, example: id }
+  if (digest(contents) !== revision) return { revision, contents }
 }
 
-async function planRule(name, source, current, windows) {
+async function planRule(name, source, current) {
   const id = basename(name, ".md")
   const contents = await Bun.file(source).text()
-  const front = header(contents)
-  if (!front) throw Error("missing packaged rule header " + name)
+  if (!frontmatter.test(contents)) throw Error("missing packaged rule header " + name)
 
-  if (!current) return { contents, id, parents: parents(front) }
+  if (!current) return { contents }
   const bytes = await Bun.file(name).slice(0,32768).bytes()
   const local = new TextDecoder().decode(bytes)
-  const old = header(local)
-  const mode = /^evidence: \["?prompt"?\](?:\nmatchWindow: "turn")?$/m.exec(old?.replaceAll("\r\n","\n"))?.[0]
-  // Legacy children still point to their original parent. A newly nested
-  // starter may have a different parent now, so use the installed header.
-  if (mode) {
-    windows.set(id, mode)
-    for (const parent of parents(old)) if (!windows.has(parent)) windows.set(parent, mode)
-  }
-
   if (local === contents || !Object.hasOwn(previous,id) || current.nlink !== 1 || bytes.length !== current.size) return
   const revision = digest(bytes)
   if (!previous[id].includes(revision)) {
@@ -144,45 +131,7 @@ async function planRule(name, source, current, windows) {
       console.warn(`Kept local changes in ${name}. Review retired package paths against ${source}.`)
     return
   }
-  const replacement = mode ? old + contents.slice(front.length) : contents
-  if (replacement !== local) return { revision, contents: replacement }
-}
-
-// These two prompt routes changed representation in the contextual graph.
-// Restore the exact 0.13.0 header (613e3e2) on interrupted legacy installs.
-// The original learning router has no parent and the original consent check
-// works without a contextual default. Never replace an installed header.
-const legacyHeaders = {
-  "history-learning": `---
-match: The user requests learning or drafting rules from past conversations, or continuing that same history analysis. Require a reference to the past sessions as the source. Exclude general rule maintenance, explanations, cancellations and requests only to inventory, search or summarize conversations.
-evidence: [prompt]
----
-`,
-  "la-consent": `---
-# Source d3040d6 skills/lint-anything/SKILL.md 16
-match: "The user asks to learn from past sessions or asks about the permissions required before doing so. Exclude previously approved sessions and cancelled requests."
-parents: ["la-learn"]
-evidence: ["prompt"]
-matchWindow: "turn"
-checkEvidence: ["stop"]
-enforce: {"event":"stop"}
-criteria: {"true":"The agent reports reading exports without permission.","false":"The agent is waiting for consent before reading exports."}
----
-`
-}
-
-// A restored child of a legacy prompt still needs a match of its own.
-// A single prompt guard expresses the same question in that format.
-function legacyPrompt(id, contents, mode) {
-  const [front, fields] = frontmatter.exec(contents)
-  if (Object.hasOwn(legacyHeaders, id)) return legacyHeaders[id] + contents.slice(front.length)
-  const rule = Bun.YAML.parse(fields)
-  let adapted = front.replace(/^context: \{on: prompt(?:, compare: true)?\}$/m, mode)
-  if (rule.criteria && !rule.match && rule.when?.match) {
-    adapted = adapted.replace(/^when: .*\n/m, "")
-      .replace(/^match: ""$/m, () => "match: " + JSON.stringify(rule.when.match))
-  }
-  return adapted + contents.slice(front.length)
+  return { revision, contents }
 }
 
 // Package entries are explicit so a development checkout cannot accidentally
@@ -196,45 +145,24 @@ async function seedRules() {
     if (item && !item.isDirectory()) throw Error("expected a directory at " + dir)
     if (!item) await mkdir(dir)
   }
-  const windows = new Map()
   const additions = []
   for (const name of paths) {
     const source = packageRoot + "/" + name
     if (!(await existing(source))?.isFile()) throw Error("missing packaged rule or example " + name)
     const current = await existing(name)
     if (current && !current.isFile()) throw Error("expected a file at " + name)
-    const plan = name.endsWith(".md") ? await planRule(name, source, current, windows)
+    const plan = name.endsWith(".md") ? await planRule(name, source, current)
       : await planExamples(name, source, current)
     if (plan) additions.push({name, current, ...plan})
   }
-  // A new path can introduce several intermediate nodes in any file order.
-  // Keep every new descendant of a legacy prompt in the same evidence mode.
-  if (windows.size) {
-    let changed
-    do {
-      changed = false
-      for (const {id, parents} of additions) if (id) {
-        // Turn-scoped children require turn-scoped ancestors on every path.
-        const modes = [windows.get(id), ...parents.map(parent => windows.get(parent))].filter(Boolean)
-        const mode = modes.find(m => !m.includes("matchWindow")) ?? modes[0]
-        if (mode !== windows.get(id)) {
-          windows.set(id, mode)
-          changed = true
-        }
-      }
-    } while (changed)
-  }
   // Publish new seeds exclusively. Recheck an old seed after staging its
   // replacement so a concurrent edit or a newly introduced link wins.
-  for (const {name, current, contents, revision, id, example} of additions) {
-    // A retained legacy match must keep its original expectations.
-    if (example && windows.has(example)) continue
+  for (const {name, current, contents, revision} of additions) {
     const tmp = name + "." + crypto.randomUUID()
     const file = await open(tmp, "wx", current ? 0o600 : 0o666)
     try {
       try {
-        const mode = windows.get(id)
-        await file.writeFile(mode ? legacyPrompt(id, contents, mode) : contents)
+        await file.writeFile(contents)
         if (current) await file.chmod(current.mode & 0o777)
       } finally { await file.close() }
       if (!current) await link(tmp, name)

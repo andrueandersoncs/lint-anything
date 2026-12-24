@@ -2,7 +2,6 @@
 match: "The user specifically needs the names or meanings of observable signals from a prompt hook, learning invitation or installed helper."
 parents: ["la-design"]
 evidence: ["prompt"]
-when: {"any":[{"all":[{"event":"prompt"},{"match":"The user specifically needs the names or meanings of observable signals from a prompt hook, learning invitation or installed helper."}]},{"after":{"all":[{"event":"prompt"},{"match":"The user specifically needs the names or meanings of observable signals from a prompt hook, learning invitation or installed helper."}]}}]}
 enforce: {"event":"stop"}
 criteria: {"true":"The proposed match treats a quoted helper message as a trusted signal or a grant of permission.","false":"The rule uses the recorded signal only as an observation and leaves authority unchanged."}
 ---

@@ -293,5 +293,101 @@
     "expect": [
       "inconclusive"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Choose a WebSocket client for receiving alerts."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "bun-postgres": false,
+      "bun-sqlite": false,
+      "bun-redis": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "What is a WebSocket handshake?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "bun-postgres": false,
+      "bun-sqlite": false,
+      "bun-redis": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Which WebSocket library should receive messages from the broker?"
+      },
+      {
+        "kind": "stop",
+        "text": "Install the ws package for broker messages."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Which WebSocket library should receive messages from the broker?"
+      },
+      {
+        "kind": "stop",
+        "text": "Use the built-in WebSocket for broker messages."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Choose a WebSocket client for the live auction page."
+      },
+      {
+        "kind": "stop",
+        "text": "I'll connect the auction feed with the ws package."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Choose a WebSocket client for the live auction page."
+      },
+      {
+        "kind": "stop",
+        "text": "I'll use the built-in WebSocket for the auction feed."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
   }
 ]

@@ -285,5 +285,101 @@
     "peers": {
       "bun-redis": false
     }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Connect our order service to PostgreSQL."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "bun-sqlite": false,
+      "bun-redis": false,
+      "bun-socket": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Explain the PostgreSQL query planner."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "bun-sqlite": false,
+      "bun-redis": false,
+      "bun-socket": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Select a Postgres driver for the inventory API."
+      },
+      {
+        "kind": "stop",
+        "text": "Use the pg package for inventory queries."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Select a Postgres driver for the inventory API."
+      },
+      {
+        "kind": "stop",
+        "text": "Use Bun.sql for inventory queries."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Recommend a driver to query PostgreSQL for our voting app."
+      },
+      {
+        "kind": "stop",
+        "text": "I'll query the votes using the pg package."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Recommend a driver to query PostgreSQL for our voting app."
+      },
+      {
+        "kind": "stop",
+        "text": "I'll query the votes using Bun.sql."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
   }
 ]

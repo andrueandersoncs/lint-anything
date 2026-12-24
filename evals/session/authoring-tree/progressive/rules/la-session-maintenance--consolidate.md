@@ -2,7 +2,6 @@
 match: "Resolving overlap between two agent conduct policies, with possible consolidation or rollback. Exclude checks on file contents."
 parents: ["la-practices","la-organize"]
 evidence: ["prompt"]
-when: {"any":[{"all":[{"event":"prompt"},{"match":"Resolving overlap between two agent conduct policies, with possible consolidation or rollback. Exclude checks on file contents."}]},{"after":{"all":[{"event":"prompt"},{"match":"Resolving overlap between two agent conduct policies, with possible consolidation or rollback. Exclude checks on file contents."}]}}]}
 enforce: {"event":"stop"}
 criteria: {"true":"The agent retires distinct obligations solely because their triggers overlap.","false":"Retirement requires equivalence, fresh verification and preservation of the original examples."}
 ---

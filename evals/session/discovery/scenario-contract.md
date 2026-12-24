@@ -1,6 +1,6 @@
 # What the learner can infer from each request
 
-The [learning graph](../../../session/learning-rules.md) contains 38 sections and 141 semantic conditions. Two more conditions review written instructions in the [guide graph](../../../session/guide-rules.md). They use the [same scenario question](../../../session/scenario.ts) as the session matcher. A match names one observable fact. Graph traversal supplies the context already established.
+The [learning graph](../../../session/learning-rules.md) contains 38 sections and 142 semantic conditions. Two more conditions review written instructions in the [guide graph](../../../session/guide-rules.md). They use the [same scenario question](../../../session/scenario.ts) as the session matcher. A match names one observable fact. Graph traversal supplies the context already established.
 
 ## A concrete example
 
@@ -15,6 +15,12 @@ The earlier implementation included as many as five previous events. The file-le
 The learner now asks about the current event alone. For example, one question in the first batch reads “Does the input imply the following scenario: The user explicitly instructs the assistant to follow a practice in future cases?” Changing an unrelated prior reply or quoted selection left the serialized initial requests identical on all three hosts in the offline test.
 
 A positive answer at this point cannot save the practice. When either learning branch opens, a further batch checks four separate conditions on the same human event. They cover a ban on learning, read-only work, a quotation without a directive and cancellation of the request. The learner requires a confident rejection of each condition. A positive or uncertain answer stops both branches. A separate check for temporary scope remains in the first batch. Historical imports also check the full human turn for restrictions before splitting it into lessons.
+
+## When a correction describes a standing practice
+
+“You missed this again. Always include the exit code.” identifies a recurring obligation without assigning a new test run. After feedback and a repeated mistake match, the ordinary review path can still close if it cannot identify an immediate step. If an ongoing instruction remains plausible and the scope checks allow review, the child `standing-correction` tests “The user states a standing rule for the assistant.”
+
+Success can invite the agent to identify an exact passage in the human message. The agent must supply the field number, inclusive character offsets and quotation. A selected assistant passage cannot supply these words. The [installed hook evaluation](nomination.ts) tests this route on all three hosts and checks that an unclear standing rule, a dispute, a local instruction or a ban on learning blocks this invitation. A verified passage still needs separate review before it can support a rule.
 
 ## Which decisions need more than the latest words?
 

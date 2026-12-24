@@ -14,8 +14,7 @@ const signals = Schema.NonEmptyArray(Schema.String)
 const join = Schema.Union([Schema.Struct({all:signals}),Schema.Struct({any:signals})])
 const Condition = Schema.Union([Schema.Struct({
   id: Id, parents: Schema.optional(Schema.Array(Id)),
-  // Old signed records included rubrics. Keep them readable for verification only.
-  match: Summary, yes: Schema.optional(Summary), no: Schema.optional(Summary)
+  match: Summary
 }), Schema.Struct({id:Id, when:join})])
 const Tree = Schema.NonEmptyArray(Condition)
 const Example = Schema.Union([

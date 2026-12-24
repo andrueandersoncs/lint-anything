@@ -27,7 +27,7 @@ import { audit } from "./pattern-audit.ts"
 import { checkPatterns, PatternError } from "./patterns.ts"
 import { combinations, repairComparison, repairControl, checkContrasts, expectations, Mismatch, NoCandidate, optimize, replay, reviewDraft, timely, verifyFresh, type Suites } from "./replay.ts"
 import { Context, Consolidate, equivalent, organize, Refactor, Repair, Restructure, revise, ScopeMismatch, type Change } from "./restructure.ts"
-import { authorCase, conditionPath, localCase, hash, isGuard, loadRules, parseRule, projectNodes, serialize } from "./rules.ts"
+import { conditionPath, hash, isEntryCondition, isGuard, loadRules, parseRule, projectNodes, serialize } from "./rules.ts"
 import type { Rule } from "./types.ts"
 
 const Record = Schema.Struct({
@@ -35,7 +35,7 @@ const Record = Schema.Struct({
   principle: Summary, scope: Summary, examples: Suite, observation: Schema.optional(Summary)
 })
 const Path = Schema.optional(Schema.NonEmptyArray(Schema.Struct({
-  match: Schema.Union([Summary, Schema.Literal("")]), context: Context, when: Schema.optional(Schema.declare(isGuard))
+  match: Schema.Union([Summary, Schema.Literal("")]), context: Context, when: Schema.optional(Schema.declare(isEntryCondition))
 })))
 const Alternatives = {
   matches: Schema.Array(Schema.NonEmptyString).check(Schema.isMaxLength(3)),
@@ -238,7 +238,6 @@ type Retry = { leaf: Rule; path?: readonly PathSpec[]; reserve: boolean }
 
 // Reuse an identical live prefix and never rewrite it while refining a new branch.
 function extend(before: Rule[], leaf: Rule, path?: readonly PathSpec[]): Rule[] {
-  leaf = authorCase(leaf,before.find(r=>r.id===leaf.id))
   if (!path) return [leaf]
   if (!leaf.context) throw Error("Extend a path only for a contextual instruction")
   safe(path)
@@ -279,7 +278,7 @@ async function refine(request: typeof Review.Type, failure: Mismatch | PatternEr
   // A proposed decomposition competes on the same examples as local edits.
   for (const [i,choice] of (request.branches ?? []).entries()) {
     safe(choice)
-    const candidate = { ...localCase(leaf), match:choice.match, parents:choice.parents ? [...choice.parents] : leaf.parents }
+    const candidate = { ...leaf, match:choice.match, parents:choice.parents ? [...choice.parents] : leaf.parents }
     report.push("Compare branch | " + (i + 1))
     try {
       return await select(choice.path, candidate)
@@ -290,7 +289,7 @@ async function refine(request: typeof Review.Type, failure: Mismatch | PatternEr
   if (failure instanceof PatternError) {
     if (!path && failure.issues.some(issue=>issue.id===leaf.id)) {
       for (const factor of await factorPaths(before,leaf,suites,alternatives.matches,ask)) {
-        const candidate = {...localCase(leaf),match:factor.match}
+        const candidate = {...leaf,match:factor.match}
         // A single unchanged question from the same path is already
         // deployed. Reverting a draft to it discovers no new prerequisite.
         if (!factor.path && before.some(r=>r.id===candidate.id && serialize(r)===serialize(candidate))) continue

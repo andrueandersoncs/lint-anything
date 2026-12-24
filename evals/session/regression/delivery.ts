@@ -47,12 +47,12 @@ try {
     {tool_name:"Read",tool_use_id:id,tool_input:{file_path:"sample.md"},tool_response:{success}})
   const file = (id:string) => p.path(".lint-anything/session/"+id+".md")
   const write = (rule:Rule) => Bun.write(file(rule.id),serialize(rule))
-  const rule:Rule = {id:"ready",match:"Formatting requested.",evidence:["prompt"],matchWindow:"turn",
+  const rule:Rule = {id:"ready",match:"Formatting requested.",evidence:["prompt"],
     checkEvidence:["stop"], enforce:{event:"stop"},body:"Use the required reply format.",
     criteria:{true:"The response uses BAD formatting.",false:"The format is fixed."}}
   const router:Rule = {id:"result",match:"The read succeeded.",body:"",evidence:["result"]}
-  const dependent:Rule = {...rule,id:"outcome",matchWindow:undefined,parents:["result"],body:"Report the read."}
-  const ordinary:Rule = {...rule,id:"full",matchWindow:undefined,checkEvidence:undefined,body:"Report every tool result."}
+  const dependent:Rule = {...rule,id:"outcome",parents:["result"],body:"Report the read."}
+  const ordinary:Rule = {...rule,id:"full",checkEvidence:undefined,body:"Report every tool result."}
   await p.setup()
   await api({action:"capture",enabled:true,days:1})
   for (const r of [rule,router,dependent,ordinary]) await write(r)
@@ -116,7 +116,7 @@ try {
   await expectSource("Reused canceled scores","asked")
   await stop("window","fixed")
   p.env.LINT_ANYTHING_MODEL = "fixture"
-  const parent:Rule = {id:"parent",body:"",match:"The user wants a format.",matchWindow:"turn",evidence:["prompt"]}
+  const parent:Rule = {id:"parent",body:"",match:"The user wants a format.",evidence:["prompt"]}
   await write(parent)
   await write({...rule,parents:[parent.id]})
   await expectSource("Reused changed hierarchy","asked")
@@ -129,7 +129,7 @@ try {
   await unlink(file(parent.id))
   console.log("Invalidated model, interruption and ancestor changes")
   await api({action:"clear"})
-  const broad:Rule = {...rule,matchWindow:undefined,evidence:undefined}
+  const broad:Rule = {...rule,evidence:undefined}
   await write(broad)
   async function sample(id:string,text:string,reply:string) {
     await prompt(id,text)
@@ -192,7 +192,7 @@ try {
   console.log("Autonomous proposals",found.length,"verified, rejected uncertainty and reversal")
   await api({action:"clear"})
   await unlink(file(parent.id))
-  const edit:Rule = {...rule,matchWindow:undefined,match:"Do not edit test.js.",
+  const edit:Rule = {...rule,match:"Do not edit test.js.",
     body:"Do not modify test.js.",checkEvidence:["request","result"],checkTools:["Edit"],
     when:{all:[{event:"result"},{success:true},{tool:"Edit"}]},enforce:{event:"result"}}
   await write(edit)
@@ -221,7 +221,7 @@ try {
   }
   await unlink(file("both"))
   await unlink(file("other"))
-  await write({...rule,matchWindow:undefined})
+  await write(rule)
   await write(ordinary)
   for (const [name,kind,signal,metadata] of [["spawn_agent","started","agent-started",{}],
     ["send_message","interacted","agent-interacted",{success:true}],
@@ -388,7 +388,7 @@ try {
   // A background command may be collected in a later turn with no
   // matching request in retained evidence. Its stdout cannot prove success.
   await write({id:"needs-request",match:"Formatting requested.",evidence:["request"],body:""})
-  await write({...rule,id:"nested",matchWindow:undefined,parents:["needs-request"],body:"Check the tool request."})
+  await write({...rule,id:"nested",parents:["needs-request"],body:"Check the tool request."})
   await prompt("orphan","Use formatting.")
   await script("tool","PostToolUse","orphan",{...command,tool_response:{stdout:"success"}})
   const orphan=await last()

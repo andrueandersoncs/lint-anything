@@ -5,7 +5,7 @@ import { respond } from "../../../../session/hosts.ts"
 import type { Ask } from "../../../../session/model.ts"
 import { hash, parseRule, serialize, validate } from "../../../../session/rules.ts"
 import { advance, clean, type State } from "../../../../session/state.ts"
-import type { Guard, Rule } from "../../../../session/types.ts"
+import type { EntryCondition, Rule } from "../../../../session/types.ts"
 import { model, url, random } from "../../incremental-plan.ts"
 import { live, recorded, save } from "../decision.ts"
 import { corpus } from "./install.ts"
@@ -14,7 +14,7 @@ import { transfer } from "./stages-transfer.ts"
 import { checks, prepare } from "./continuity-plan.ts"
 
 const base = await corpus()
-const signals = new Map<string, Guard>()
+const signals = new Map<string, EntryCondition>()
 for (const r of base) {
   if (!r.body && !r.match && r.when && "any" in r.when && r.when.any.every(g => "signal" in g))
     signals.set(r.id, r.when)
@@ -25,7 +25,7 @@ function variant(sibling: boolean) {
     const r = structuredClone(original)
     const now = signals.get(r.id)
     if (now) {
-      const stop: Guard = { all: [{ event: "stop" }, { after: now }] }
+      const stop: EntryCondition = { all: [{ event: "stop" }, { after: now }] }
       if (sibling) rules.push({ ...r, id: r.id + "-stop", when: stop })
       else r.when = { any: [now, stop] }
     }

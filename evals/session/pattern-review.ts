@@ -77,9 +77,12 @@ for (const host of ["codex","claude","antigravity"] as const) {
     assert.deepEqual([...new Bun.Glob("condition-*.md").scanSync(p.path(".lint-anything/session"))],[])
     const audit=JSON.parse(await helper({action:"audit"}))
     assert.deepEqual(audit,{patterns:[],missing:[],gaps:[],ungraded:[],failures:[]})
-    // Moving a repeated question to a guard must not evade review.
-    await write(draft+"rule.md",serialize({...installed,match:"",when:{match:publication}}))
+    // A repeated question fails structural review. A hidden semantic
+    // entry check fails parsing before structural review begins.
+    await write(draft+"rule.md",serialize({...installed,match:publication}))
     await assert.rejects(review({}),/repeats an ancestor/)
+    await write(draft+"rule.md",serialize(installed).replace("---\n","---\nwhen: {match: A duplicate.}\n"))
+    await assert.rejects(review({}),/Move a semantic question to match/)
     assert.equal(await Bun.file(p.path(active)).text(),serialize(installed))
     // The explicit optimizer must also reject an accurate, nonlocal match.
     await write(draft+"rule.md",serialize({...installed,match:compound}))

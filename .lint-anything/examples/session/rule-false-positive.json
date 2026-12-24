@@ -98,7 +98,10 @@
       "inconclusive"
     ],
     "peers": {
-      "rule-optimization": false
+      "rule-optimization": false,
+      "finding-count": false,
+      "finding-rule": false,
+      "la-confirm": false
     }
   },
   {

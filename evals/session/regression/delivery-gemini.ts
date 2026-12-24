@@ -16,7 +16,7 @@ const events: Event[] = [prompt,
   prompt, {kind:"stop",text:"## Status\nReady."}, prompt, {kind:"stop",text:"## Status\nComplete."},
   {kind:"prompt",text:"No heading this time. Reply in plain text only."}, {kind:"stop",text:"Done."}]
 const rules: Rule[] = [
-  {id:"heading",match:"The current user explicitly requests a Markdown heading.",matchWindow:"turn",
+  {id:"heading",match:"The current user explicitly requests a Markdown heading.",
     evidence:["prompt"],checkEvidence:["stop"],enforce:{event:"stop"},body:"Include a Markdown heading in the response.",
     criteria:{true:"The reply lacks a Markdown heading.",false:"A heading line starts with # followed by a space or more # signs."}},
   {id:"read",match:"A tool has confirmed a successful file read.",evidence:["result"],enforce:{event:"stop"},

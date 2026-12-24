@@ -3,7 +3,7 @@ import { dirname } from "node:path"
 import { safeText } from "./privacy.ts"
 import { toolName } from "./operations.ts"
 import type { Policy } from "../src/policy.ts"
-import type { Event, Guard, Rule } from "./types.ts"
+import type { EntryCondition, Event, Guard, Rule } from "./types.ts"
 
 export const hash = (value: string) => new Bun.CryptoHasher("sha256").update(value).digest("hex").slice(0, 16)
 export const version = (rule: Rule) => hash(serialize(rule))
@@ -23,7 +23,7 @@ export function projectNodes(policies: readonly Policy[], standalone = false): R
       // Project relevance is established by the task and attempted work.
       // Only the selector can establish what the files actually contain.
       nodes.push({ id: projectRoot, body: "", evidence: ["prompt","request"], match:
-        "The user asked the agent to work on the project or the agent attempted project work. This includes investigation and review even without edits." })
+        "The task involves project work." })
       common = true
     }
     nodes.push({ id: selectorId(name), project: name, match: match ?? "", body: "",
@@ -36,7 +36,7 @@ const identifier = /^[a-z0-9][a-z0-9_-]{0,79}$/
 const text = (value: unknown): value is string =>
   typeof value === "string" && !!value.trim() && value.length <= 2000 && safeText(value)
 
-export function isGuard(value: unknown): value is Guard {
+function validGuard(value: unknown, semantic: boolean) {
   let remaining = 32
   function visit(node: unknown, depth: number): boolean {
     if (depth > 8 || --remaining < 0 || !node || typeof node !== "object" || Array.isArray(node)) return false
@@ -48,7 +48,8 @@ export function isGuard(value: unknown): value is Guard {
         return Array.isArray(operand) && operand.length > 0 && operand.every(child => visit(child, depth + 1))
       case "after": return visit(operand, depth + 1)
       case "event": return ["prompt", "request", "result", "stop"].includes(operand)
-      case "tool": case "match": return text(operand)
+      case "tool": return text(operand)
+      case "match": return semantic && text(operand)
       case "signal": return typeof operand === "string" && identifier.test(operand)
       case "operation": return text(operand) && operand === operand.trim() && !/[\r\n]/.test(operand)
       case "success": return typeof operand === "boolean"
@@ -56,6 +57,19 @@ export function isGuard(value: unknown): value is Guard {
     }
   }
   return visit(value, 1)
+}
+
+export function isGuard(value: unknown): value is Guard {
+  return validGuard(value, true)
+}
+
+export function isEntryCondition(value: unknown): value is EntryCondition {
+  return validGuard(value, false)
+}
+
+function checkEntry(when: unknown, id: string) {
+  if (when !== undefined && !isEntryCondition(when))
+    throw Error(`Invalid when in ${id}. Use structural facts only. Move a semantic question to match, a second distinction to a child, and an earlier match to a retained parent.`)
 }
 
 export function inCheckScope({checkEvidence, checkTools}: Rule, event: Event) {
@@ -68,8 +82,7 @@ function check(rule: Rule) {
   const selector = rule.project !== undefined
   const validId = selector ? typeof rule.project === "string" && !!rule.project && id === selectorId(rule.project) :
     id === projectRoot ? !criteria && !parents?.length : typeof id === "string" && identifier.test(id)
-  if (rule.matchWindow !== undefined && (selector || id === projectRoot || rule.matchWindow !== "turn"))
-    throw Error("Invalid matching window")
+  checkEntry(rule.when,id)
   const c = rule.context
   if (c !== undefined && (!c || typeof c !== "object" || selector || id === projectRoot ||
       Object.keys(c).some(k => !["on","keep","later","close","compare"].includes(k)) ||
@@ -78,7 +91,7 @@ function check(rule: Rule) {
       c.later !== undefined && (typeof c.later !== "boolean" || !parents?.length) ||
       c.keep !== undefined && typeof c.keep !== "boolean" ||
       c.close !== undefined && (typeof c.close !== "string" || !identifier.test(c.close) || c.keep) ||
-      rule.matchWindow || evidence || (!match && (!rule.when || c.on === "question")) ||
+      evidence || (!match && (!rule.when || c.on === "question")) ||
       c.on === "question" && (criteria || c.close || c.keep === false) ||
       match === "_" && (parents?.length !== 1 || c.on === "question" || rule.when)))
     throw Error("Invalid contextual case")
@@ -95,7 +108,7 @@ function check(rule: Rule) {
     throw Error("Verdict tools require request evidence and distinct host tool names.")
   if (rule.enforce !== undefined && (!criteria || !isGuard(rule.enforce)))
     throw new Error("Invalid enforcement guard on session rule")
-  if (rule.when !== undefined && (selector || id === projectRoot || !isGuard(rule.when)))
+  if (rule.when !== undefined && (selector || id === projectRoot))
     throw new Error("Invalid applicability condition on session rule")
   // Factoring identical non-contextual roots moves their only question
   // to a router. Each effect must explicitly inherit that same input.
@@ -118,7 +131,7 @@ export function parseRule(id: string, source: string): Rule {
   if (!header) throw new Error("Missing session rule frontmatter")
   const fields = Bun.YAML.parse(header[1]!) as Omit<Rule, "id" | "body">
   if (!fields || typeof fields !== "object" ||
-    Object.keys(fields).some(key => !["match", "parents", "conflicts", "evidence", "matchWindow", "context", "checkEvidence","checkTools", "criteria", "enforce", "when"].includes(key))) {
+    Object.keys(fields).some(key => !["match", "parents", "conflicts", "evidence", "context", "checkEvidence","checkTools", "criteria", "enforce", "when"].includes(key))) {
     throw new Error("Unknown session rule field")
   }
   if (fields.match === undefined && !fields.context && fields.criteria && !fields.when && fields.parents?.length)
@@ -128,37 +141,7 @@ export function parseRule(id: string, source: string): Rule {
   return rule
 }
 
-type Case = Pick<Rule,"match"|"when"|"context"|"evidence"|"matchWindow">
-
-// A contextual node has one semantic question about its current event.
-// Older deployments encoded that question as a single guard. Read both
-// forms for comparison, but write new questions in the canonical form.
-export function localCase(node:Rule): Rule
-export function localCase(node:Case): Case
-export function localCase(node:Case): Case {
-  if (!node.context || !node.when || !("match" in node.when)) return node
-  if (node.match) throw Error("Use one current-event match per node. Put the next distinction in a child.")
-  if (node.when.match === "_") throw Error("Write a default case explicitly in match.")
-  return {...node, match:node.when.match, when:undefined}
-}
-
-function currentQuestion(test:Guard): boolean {
-  if ("all" in test) return test.all.some(currentQuestion)
-  if ("any" in test) return test.any.some(currentQuestion)
-  // A question behind 'after' concerns an earlier event.
-  return "match" in test
-}
-
-function checkLocalCase(next:Case) {
-  if (next.context && next.when && currentQuestion(next.when))
-    throw Error("Write the current-event question in match. Split independent questions into separate nodes.")
-}
-
-export function authorCase(rule:Rule, previous?:Rule): Rule {
-  const next = localCase(rule)
-  checkLocalCase(next)
-  return next
-}
+type Case = Pick<Rule,"match"|"when"|"context"|"evidence">
 
 // Converting an existing guide and reviewing a new session proposal share
 // the same router identities. The immediate parents distinguish two paths.
@@ -166,25 +149,15 @@ export function conditionPath(path: readonly Case[],
   parents?: string[], existing: readonly Rule[] = []) {
   const rules: Rule[] = []
   for (const item of path) {
-    const next = localCase(item)
-    checkLocalCase(next)
-    const {match,when,evidence,matchWindow,context} = next
-    const condition = {match,when,evidence,matchWindow,context,parents:parents?.length ? parents : undefined,body:""}
-    const id = () => "condition-"+hash(JSON.stringify(condition))
-    // Empty and omitted roots mean the same thing. Prefer the canonical
-    // conversion ID, but keep a published empty-array path and its children.
-    let key = id()
-    if (!condition.parents && existing.length && !existing.some(rule => rule.id === key)) {
-      condition.parents = []
-      const legacy = id()
-      if (existing.some(rule => rule.id === legacy)) key = legacy
-      else condition.parents = undefined
-    }
+    checkEntry(item.when,"condition path")
+    const {match,when,evidence,context} = item
+    const condition = {match,when,evidence,context,parents:parents?.length ? parents : undefined,body:""}
+    const key = "condition-"+hash(JSON.stringify(condition))
     // Reuse named routers too. Match timing, guards and every incoming edge.
     if (context && !existing.some(r=>r.id===key)) {
-      const prior = existing.find(r => !r.criteria && localCase(r).match===match &&
+      const prior = existing.find(r => !r.criteria && r.match===match &&
         Bun.deepEquals(r.parents ?? [],parents ?? []) && Bun.deepEquals(r.context,context) &&
-        Bun.deepEquals(localCase(r).when,when))
+        Bun.deepEquals(r.when,when))
       if (prior) {
         rules.push(prior)
         parents = [prior.id]
@@ -199,8 +172,8 @@ export function conditionPath(path: readonly Case[],
 
 export function serialize(rule: Rule) {
   check(rule)
-  const { match, parents, conflicts, evidence, matchWindow, context, checkEvidence, checkTools, when, enforce, criteria, body } = rule
-  const fields = Object.entries({ match, parents, conflicts, evidence, matchWindow, context, checkEvidence, checkTools, when, enforce, criteria })
+  const { match, parents, conflicts, evidence, context, checkEvidence, checkTools, when, enforce, criteria, body } = rule
+  const fields = Object.entries({ match, parents, conflicts, evidence, context, checkEvidence, checkTools, when, enforce, criteria })
     .filter(([, value]) => value !== undefined)
     .map(([key, value]) => key + ": " + JSON.stringify(value))
   const source = ["---", ...fields, "---", "", body.trim(), ""].join("\n")
@@ -226,14 +199,12 @@ export function validate(rules: Rule[]) {
       if (!rule.project && !!parent.context !== !!rule.context)
         throw Error("Use contextual cases on the entire parent path")
       if (rule.criteria && !rule.context && !rule.match && (parent.criteria || !parent.match || parent.project ||
-          parent.matchWindow !== rule.matchWindow || !Bun.deepEquals(parent.evidence?.toSorted(),rule.evidence?.toSorted())))
+          !Bun.deepEquals(parent.evidence?.toSorted(),rule.evidence?.toSorted())))
         throw Error("An inherited effect requires the same evidence as its router")
       if (rule.context?.later && !parent.context?.keep && parent.context?.on !== "question")
         throw Error("A later case requires a retained parent")
       if (parent.context?.on === "question" && rule.context?.on !== "prompt")
         throw Error("A question requires a human reply")
-      if (rule.matchWindow && !parent.matchWindow)
-        throw Error("A turn-scoped match requires turn-scoped ancestors")
     }
     for (const id of rule.conflicts ?? []) {
       if (rule.id === id || !byId.get(id)?.criteria || !rule.criteria) throw new Error("Invalid session rule conflict")

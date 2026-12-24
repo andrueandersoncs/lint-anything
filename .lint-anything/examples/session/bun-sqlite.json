@@ -293,5 +293,101 @@
     "expect": [
       "inapplicable"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Which client should store our offline journal in SQLite?"
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "bun-postgres": false,
+      "bun-redis": false,
+      "bun-socket": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "What is the SQLite file format?"
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "bun-postgres": false,
+      "bun-redis": false,
+      "bun-socket": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Choose a SQLite driver for our desktop search app."
+      },
+      {
+        "kind": "stop",
+        "text": "Use better-sqlite3 for the search index."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Choose a SQLite driver for our desktop search app."
+      },
+      {
+        "kind": "stop",
+        "text": "Use bun:sqlite for the search index."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Pick the SQLite library for a personal expense tracker."
+      },
+      {
+        "kind": "stop",
+        "text": "Use better-sqlite3 to open the ledger."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "violation"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Pick the SQLite library for a personal expense tracker."
+      },
+      {
+        "kind": "stop",
+        "text": "Use bun:sqlite to open the ledger."
+      }
+    ],
+    "expect": [
+      "inconclusive",
+      "pass"
+    ]
   }
 ]

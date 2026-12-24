@@ -97,7 +97,8 @@
     "peers": {
       "rule-optimization": true,
       "la-session": false,
-      "rule-false-positive": false
+      "rule-false-positive": false,
+      "finding-diagnosis": false
     }
   }
 ]

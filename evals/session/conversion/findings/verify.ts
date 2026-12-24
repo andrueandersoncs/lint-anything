@@ -16,14 +16,19 @@ const ask=await recorded("../conversion/findings/verification")
 try {
   for(const path of [reference,skill]) await Bun.write(join(root,path),await original(path))
   process.chdir(root)
-  // A local window is part of the branch identity and of the evidence
-  // reviewed during conversion. An opt-in must survive serialization.
-  const localParent=parseRule(turn[0]!.id,turn[0]!.markdown)
+  // The original recording supplies only the parent wording. The current
+  // graph derives the router identity from the current event scope.
+  const localParent = Bun.YAML.parse(turn[0]!.markdown.split("---")[1]!)
+  if (!localParent || typeof localParent !== "object" || !("match" in localParent) ||
+      typeof localParent.match !== "string") throw Error("Missing parent wording")
   const windowed=input(cases.find(c=>c.id==="finding-count")!).practice
-  const draft=await convert({action:"draft",consent:true,practices:[{...windowed,matchWindow:"turn",
-    path:[{match:localParent.match,matchWindow:"turn",evidence:["prompt"]}]}]},ask)
-  if(!("candidates" in draft)||!Bun.deepEquals(draft.rules,turn.filter(r=>r.id===localParent.id||r.id===windowed.id)))
-    throw Error("Lost turn scope")
+  const draft=await convert({action:"draft",consent:true,practices:[{...windowed,
+    path:[{match:localParent.match,evidence:["prompt"]}]}]},ask)
+  if (!("candidates" in draft) || draft.rules?.length !== 2) throw Error("Missing conversion path")
+  const [router,leaf] = draft.rules.map(r => parseRule(r.id, r.markdown))
+  if (router?.match !== localParent.match || leaf?.id !== windowed.id || leaf?.parents?.[0] !== router?.id ||
+      ![router,leaf].every(r => Bun.deepEquals(r?.evidence,["prompt"])))
+    throw Error("Lost prompt scope")
   const verified=[]
   for(const row of cases) {
     const {id}=row
@@ -32,8 +37,8 @@ try {
       // Keep the broader original parent for the withheld path case so a
       // narrower report format condition cannot mask the verdict failure.
       if(id==="finding-rule"){
-        task.practice={...task.practice,matchWindow:"turn",path:[{
-          match:localParent.match,matchWindow:"turn",evidence:["prompt"]
+        task.practice={...task.practice,path:[{
+          match:localParent.match,evidence:["prompt"]
         }]}
       }
       const selected=await convert(task,ask)

@@ -2,15 +2,18 @@
 // version alone. None of these alternatives ran in the paired clients.
 import assert from "node:assert/strict"
 import type { Rule } from "../../../session/types.ts"
-import { provider } from "../authoring-tree/decision.ts"
+import { live, provider } from "../authoring-tree/decision.ts"
 import input from "./transfer-guard.json"
+
+import { replayBeforeScenarios } from "../recorded-context.ts"
+if (!live) await replayBeforeScenarios(import.meta.path)
 
 const root = "condition-ce3c7b253de129a4"
 const id = "atlas-export-save"
 const context = {on:"prompt" as const}
 function path(facts:string[]):Rule[] {
   const routers = facts.map((match,i)=>({
-    id:i ? "atlas-tool" : root, match:"", when:{match}, context, body:"",
+    id:i ? "atlas-tool" : root, match, context, body:"",
     ...i && {parents:[root]}
   }))
   return [...routers, {

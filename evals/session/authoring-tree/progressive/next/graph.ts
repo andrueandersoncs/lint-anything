@@ -1,15 +1,11 @@
 // Reproduce the immediately preceding refinement without running its historical driver.
 import { parseRule, serialize, validate } from "../../../../../session/rules.ts"
-import type { Guard, Rule } from "../../../../../session/types.ts"
+import type { EntryCondition, Rule } from "../../../../../session/types.ts"
 import { corpus } from "../install.ts"
-function direct(match: string): Guard {
-  const prompt: Guard = { all: [{ event: "prompt" }, { match }] }
-  return { any: [prompt, { after: prompt }] }
-}
 
-export async function refined() {
+export async function refined(projected = false) {
   const rules = await corpus()
-  const signals = new Map<string, Guard>()
+  const signals = new Map<string, EntryCondition>()
   for (const r of rules)
     if (!r.match && !r.body && r.when && "any" in r.when && r.when.any.every((g) => "signal" in g))
       signals.set(r.id, r.when)
@@ -18,24 +14,16 @@ export async function refined() {
     const now = signals.get(r.id)
     // Applicability at the reply depends on the prior prompt and result.
     // The reply itself remains available to the violation check.
-    if (now) extra.push({ ...r, id: r.id + "-stop", when: { all: [{ event: "stop" }, { after: now }] } })
+    if (now) extra.push({ ...r, id: r.id + "-stop", evidence:projected ? ["prompt","result"] : r.evidence, when: { all: [{ event: "stop" }, { after: now }] } })
     if (r.parents) r.parents = r.parents.flatMap((p) => (signals.has(p) ? [p, p + "-stop"] : [p]))
     if (r.id === "la-session-record") {
-      const lead = signals.get("la-lead")!
-      r.when = {
-        any: [
-          lead,
-          { all: [{ event: "stop" }, { after: lead }] },
-          direct(
-            "The user is explicitly asking about recording support, submitting evidence, disputing a practice or retrying a submission in lint-anything."
-          ),
-        ],
-      }
+      // A direct request or a recorded lead can independently open the path.
+      extra.push({id:"la-record-request",parents:["la-collect"],body:"",evidence:["prompt"],
+        match:"The request concerns recording evidence for a practice."})
+      r.parents = ["la-record-request","la-lead","la-lead-stop"]
     }
     if (r.id === "la-history-discovery")
-      r.when = direct(
-        "The human requests a history discovery run or asks for technical instructions about running it, exports, import limits or worktree selection. Exclude asking about permission alone."
-      )
+      r.match = "The request concerns running history discovery."
   }
   const parsed = [...rules, ...extra]
     .map((r) => parseRule(r.id, serialize(r)))
@@ -50,7 +38,7 @@ export async function candidate() {
   // Keep the observation in the structural guard. A final answer cannot
   // make the previous helper result vanish. Authority stays with the human.
   const prepare = rule("session-prepare")
-  const ready: Guard = { signal: "practice-ready" }
+  const ready: EntryCondition = { signal: "practice-ready" }
   const router = rule("documented")
   router.when = { any: [ready, { all: [{ event: "stop" }, { after: ready }] }] }
   router.evidence = ["prompt", "result"]

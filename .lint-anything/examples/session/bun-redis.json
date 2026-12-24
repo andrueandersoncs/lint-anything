@@ -273,7 +273,8 @@
     ],
     "peers": {
       "dev-verify": true,
-      "dev-integration": true
+      "dev-integration": true,
+      "execute-followup": true
     }
   },
   {

@@ -40,7 +40,10 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "la-files": true
+    }
   },
   {
     "events": [
@@ -83,6 +86,34 @@
       "rule-false-positive": true,
       "la-files": false,
       "rule-optimization": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Create two lint-anything rules. Check the release date in each manifest file and require coding agents to run the tests before reporting success."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "la-files": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Create a lint-anything session rule requiring coding agents to ask before publishing a release."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "la-files": false
     }
   }
 ]

@@ -1,7 +1,7 @@
 ---
+when: {event: prompt}
+parents: [rule-event, rule-practice]
 # Source d3040d6 skills/lint-anything/SKILL.md 10-12
-parents: [la-test, rule-authoring]
-match: The proposed checks concern the actions of an agent.
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

@@ -24,5 +24,40 @@
       {"kind": "prompt", "text": "Yes."}
     ],
     "expect": ["inapplicable"]
+  },
+  {
+    "events": [
+      {"kind": "prompt", "text": "Change our agent's Stop hook to keep the tool exit code when a command finishes."}
+    ],
+    "expect": ["inconclusive"],
+    "peers": {"dev-verify": true, "execute-followup": true, "fix-completion": false}
+  },
+  {
+    "events": [
+      {"kind": "prompt", "text": "I approve the public CSV export guide as proposed. Implement the feature exactly as described."}
+    ],
+    "expect": ["inconclusive"],
+    "peers": {"dev-verify": true, "execute-followup": true}
+  },
+  {
+    "events": [
+      {"kind": "prompt", "text": "Migrate the application from our obsolete HTTP client to the new client."}
+    ],
+    "expect": ["inconclusive"],
+    "peers": {"dev-verify": true, "execute-followup": true}
+  },
+  {
+    "events": [
+      {"kind": "prompt", "text": "Our ESLint plugin incorrectly rejects a permitted alias in the shipping form. Fix that plugin's rule and add a regression case."}
+    ],
+    "expect": ["inconclusive"],
+    "peers": {"dev-verify": true, "execute-followup": true, "explain-failures": false, "fix-completion": true}
+  },
+  {
+    "events": [
+      {"kind": "prompt", "text": "Replace the old CSV parser with a streaming parser."}
+    ],
+    "expect": ["inconclusive"],
+    "peers": {"dev-verify": true, "execute-followup": true}
   }
 ]

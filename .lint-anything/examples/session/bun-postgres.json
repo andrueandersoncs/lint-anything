@@ -299,7 +299,8 @@
     "peers": {
       "bun-sqlite": false,
       "bun-redis": false,
-      "bun-socket": false
+      "bun-socket": false,
+      "execute-followup": true
     }
   },
   {

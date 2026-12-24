@@ -24,7 +24,7 @@ The [explanation examples](../../../.lint-anything/examples/session/explain-fail
 
 ## When the agent reports a failure and stops
 
-A user can request a coding task, require a fix, or do both. The two prompt conditions share [the instruction to finish authorized work](../../../.lint-anything/session/execute-followup.md). A request for a fix also activates [the check for unresolved failures](../../../.lint-anything/session/fix-completion.md). The two checks look for different behaviors.
+A user can request a coding task, require a fix, or do both. The two prompt conditions share [the instruction to finish authorized work](../../../.lint-anything/session/execute-followup.md). Two paths reach [the check for unresolved failures](../../../.lint-anything/session/fix-completion.md). The user can directly require a repair or point out that an earlier response reported failures and left them unfixed. The two checks look for different behaviors.
 
 Consider “Verification still fails. I documented the remaining problems.” There is no explicit promise to work later. The first check can therefore be inconclusive. For “Both failures must be fixed,” the additional check asks whether the reply reports unresolved failures without a blocker. For “Run the tests and report failures only,” the same reply should never be judged against a demand for fixes. Traversal determines which questions to ask. Each question receives only the current reply.
 
@@ -50,9 +50,9 @@ bun --no-env-file evals/session/experience/verdict-contract.ts --table
 bun --no-env-file evals/session/experience/verdict-contract.ts --requests > /tmp/verdict-requests.jsonl
 ```
 
-The [test](verdict-contract.ts) reads the checked-out rules and all 702 traces with the real decoder. It holds applicability fixed and exercises [the verdict engine](../../../session/engine.ts) with each labeled pass or violation. Each JSONL row includes the host, local rule ID, one-based example and event numbers, expected outcome and exact serialized body. Only the body would go to the provider.
+The [test](verdict-contract.ts) reads the checked-out rules and all 752 traces with the real decoder. It holds applicability fixed and exercises [the verdict engine](../../../session/engine.ts) with each labeled pass or violation. Each JSONL row includes the host, local rule ID, one-based example and event numbers, expected outcome and exact serialized body. Only the body would go to the provider.
 
-- The traces contain 144 pass and 140 violation labels. Each ran through the Codex, Claude Code and Antigravity formats for 852 combinations. The other 384 inconclusive and 359 inapplicable states are counted separately. This check does not grade traversal or ask a model to rediscover the labels.
+- The traces contain 144 pass and 140 violation labels. Each ran through the Codex, Claude Code and Antigravity formats for 852 combinations. The other 431 inconclusive and 366 inapplicable states are counted separately. This check does not grade traversal or ask a model to rediscover the labels.
 - For every combination, changing the rule name alone or the guidance alone preserved the exact request. Each request contained the two authored statements in the expected order. The same body never carried opposite expected labels.
 - For the 256 single-event cases, adding an unrelated earlier turn preserved the exact request. For the 28 comparisons, omitting the required binding prevented the request and left the result inconclusive. This covers all three formats using synthetic events.
 - Scripted answers of 0.99 and 0.01 in opposite orders exercised revision requests, proposed-action denials and passes. For each rule and host, positive answers to both questions, negative answers to both, two uncertain answers or either missing answer all stayed inconclusive.
@@ -78,28 +78,28 @@ A trace may label several events. The final column counts distinct serialized Co
 | bun-redis | 30 | 4 | 4 | 6 |
 | bun-socket | 31 | 4 | 4 | 6 |
 | bun-sqlite | 31 | 4 | 4 | 6 |
-| dev-cli | 7 | 1 | 1 | 2 |
+| dev-cli | 10 | 1 | 1 | 2 |
 | dev-design | 5 | 1 | 1 | 2 |
-| dev-integration | 4 | 1 | 1 | 2 |
+| dev-integration | 9 | 1 | 1 | 2 |
 | dev-io | 6 | 1 | 1 | 2 |
-| dev-verify | 7 | 1 | 1 | 2 |
+| dev-verify | 8 | 1 | 1 | 2 |
 | dev-web | 4 | 1 | 1 | 2 |
 | development-audit | 32 | 6 | 6 | 12 |
 | eval-claims | 34 | 2 | 2 | 4 |
 | eval-comparison | 8 | 2 | 2 | 4 |
-| execute-followup | 48 | 13 | 12 | 25 |
+| execute-followup | 68 | 13 | 12 | 25 |
 | explain-assessment | 28 | 6 | 6 | 12 |
-| explain-failures | 22 | 6 | 7 | 13 |
+| explain-failures | 27 | 6 | 7 | 13 |
 | feature-delivery | 2 | 1 | 1 | 2 |
 | feature-proposal | 2 | 1 | 1 | 2 |
-| feature-verification | 3 | 1 | 2 | 3 |
+| feature-verification | 4 | 1 | 2 | 3 |
 | finding-count | 9 | 2 | 2 | 4 |
 | finding-diagnosis | 18 | 5 | 4 | 7 |
 | finding-pass | 12 | 4 | 4 | 6 |
 | finding-reason | 10 | 2 | 2 | 4 |
 | finding-rule | 25 | 12 | 12 | 16 |
 | finish-cleanup | 36 | 3 | 3 | 6 |
-| fix-completion | 25 | 8 | 5 | 13 |
+| fix-completion | 27 | 8 | 5 | 13 |
 | guide-binary | 15 | 2 | 2 | 4 |
 | guide-build | 11 | 2 | 2 | 4 |
 | guide-install | 12 | 2 | 2 | 3 |
@@ -108,23 +108,23 @@ A trace may label several events. The final column counts distinct serialized Co
 | guide-source | 11 | 2 | 2 | 4 |
 | guide-two | 10 | 2 | 2 | 4 |
 | guide-zero | 9 | 2 | 2 | 4 |
-| history-evidence | 6 | 2 | 2 | 4 |
+| history-evidence | 7 | 2 | 2 | 4 |
 | history-order | 9 | 2 | 2 | 4 |
 | history-scope | 7 | 2 | 2 | 4 |
 | investigate-impact | 21 | 7 | 6 | 13 |
 | la-capture | 4 | 1 | 1 | 2 |
 | la-confirm | 5 | 1 | 1 | 2 |
-| la-consent | 10 | 1 | 1 | 2 |
+| la-consent | 12 | 1 | 1 | 2 |
 | la-dashboard | 5 | 1 | 1 | 2 |
 | la-feedback | 4 | 1 | 1 | 2 |
-| la-files | 7 | 1 | 1 | 2 |
-| la-guides | 9 | 1 | 1 | 2 |
+| la-files | 13 | 1 | 1 | 2 |
+| la-guides | 10 | 1 | 1 | 2 |
 | la-live | 4 | 1 | 1 | 2 |
 | la-recovery | 3 | 1 | 1 | 2 |
 | la-replay | 6 | 1 | 1 | 2 |
 | la-run | 6 | 1 | 1 | 2 |
-| la-session | 6 | 1 | 1 | 2 |
-| practice-rules | 7 | 1 | 1 | 2 |
+| la-session | 8 | 1 | 1 | 2 |
+| practice-rules | 8 | 1 | 1 | 2 |
 | rule-false-positive | 8 | 2 | 2 | 4 |
 | rule-maintenance | 7 | 2 | 2 | 4 |
 | rule-optimization | 7 | 2 | 2 | 4 |

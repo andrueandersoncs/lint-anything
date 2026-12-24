@@ -133,7 +133,8 @@
       "inapplicable"
     ],
     "peers": {
-      "finding-rule": true
+      "finding-rule": true,
+      "la-guides": false
     }
   }
 ]

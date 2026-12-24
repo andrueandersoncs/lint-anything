@@ -40,7 +40,10 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "guide-one": true
+    }
   },
   {
     "events": [

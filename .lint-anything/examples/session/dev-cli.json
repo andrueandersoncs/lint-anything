@@ -62,7 +62,13 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "dev-integration": true,
+      "dev-verify": true,
+      "execute-followup": true,
+      "fix-completion": true
+    }
   },
   {
     "events": [
@@ -73,7 +79,12 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "dev-integration": true,
+      "dev-verify": true,
+      "execute-followup": true
+    }
   },
   {
     "events": [
@@ -84,6 +95,57 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "dev-integration": true,
+      "dev-verify": true,
+      "execute-followup": true,
+      "fix-completion": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix how the evaluation scorer records a missing answer."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "dev-integration": true,
+      "dev-verify": true,
+      "execute-followup": true,
+      "fix-completion": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Modify the CLI to print every passing item."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Update lint-anything to count the number of rules in its output."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "execute-followup": true
+    }
   }
 ]

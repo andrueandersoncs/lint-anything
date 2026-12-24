@@ -97,7 +97,16 @@
     ".lint-anything/session/rule-tuning.md",
     ".lint-anything/session/rule-false-positive.md",
     ".lint-anything/session/rule-maintenance.md",
-    ".lint-anything/session/rule-optimization.md"
+    ".lint-anything/session/rule-optimization.md",
+    ".lint-anything/session/rule-target.md",
+    ".lint-anything/session/rule-practice.md",
+    ".lint-anything/session/rule-artifact.md",
+    ".lint-anything/session/rule-content.md",
+    ".lint-anything/session/rule-record.md",
+    ".lint-anything/session/rule-event.md",
+    ".lint-anything/session/rule-mixed.md",
+    ".lint-anything/session/finding-field.md",
+    ".lint-anything/session/finding-repeat.md"
   ],
   "engines": {
     "bun": ">=1.2.23"
@@ -106,7 +115,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "bun build index.ts --target=bun --minify --outfile dist/cli.js && bun build learning/prompt.ts learning/check.ts learning/confirm.ts learning/candidates.ts learning/review.ts session/tool.ts session/review-session.ts session/history.ts session/guide.ts dev/setup-order.ts --entry-naming '[name].[ext]' --target=bun --minify --outdir dist/scripts && cp session/stop.js dist/scripts/stop.js && bun build score.ts --target=bun --minify --outfile dist/scripts/score.js && bun build replay.ts --target=bun --minify --outfile dist/scripts/replay.js && bun build select-steps.ts --target=bun --minify --outfile dist/scripts/select.js && bun build timeline/trace-replay.ts --target=bun --minify --outfile dist/trace-replay.js && bun build src/lib.ts --target=bun --external effect --external 'effect/*' --outfile dist/lib.js && rm -rf dist/types && tsc -p tsconfig.lib.json",
+    "build": "bun build index.ts --target=bun --minify --outfile dist/cli.js && bun build learning/prompt.ts learning/check.ts learning/confirm.ts learning/candidates.ts learning/review.ts session/tool.ts session/review-session.ts session/history.ts session/guide.ts dev/setup-order.ts --entry-naming '[name].[ext]' --target=bun --minify --outdir dist/scripts && bun --no-env-file dev/package-order.ts && cp session/stop.js dist/scripts/stop.js && bun build score.ts --target=bun --minify --outfile dist/scripts/score.js && bun build replay.ts --target=bun --minify --outfile dist/scripts/replay.js && bun build select-steps.ts --target=bun --minify --outfile dist/scripts/select.js && bun build timeline/trace-replay.ts --target=bun --minify --outfile dist/trace-replay.js && bun build src/lib.ts --target=bun --external effect --external 'effect/*' --outfile dist/lib.js && rm -rf dist/types && tsc -p tsconfig.lib.json",
     "prepublishOnly": "bunx tsc --noEmit && bun run build"
   },
   "peerDependencies": {

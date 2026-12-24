@@ -6,7 +6,8 @@ import { configs, guidance, pkg, project } from "./hosts-project.ts"
 import { node } from "./contextual-fixture.ts"
 import { dirname } from "node:path"
 import { header } from "../../session/assessment.ts"
-import { orderFile } from "../../session/question-order.ts"
+import { packagedRules } from "../../dev/package-order.ts"
+import { orderFile, questionOrder } from "../../session/question-order.ts"
 import { parseRule, serialize, validate } from "../../session/rules.ts"
 import type { Host } from "../../session/types.ts"
 import { previousRun, run } from "../../timeline/hook-settings.ts"
@@ -249,10 +250,22 @@ async function guidanceLimit(host: Host) {
   } finally { await p.close() }
 }
 
+// The usual fixture includes a local instruction. Also check an empty
+// rules directory, where setup must preserve the exact tested batches.
+const empty = await project("codex")
+try {
+  await unlink(empty.path(".lint-anything/session/ready.md"))
+  const expected = questionOrder(await packagedRules())
+  for (let i=0;i<2;i++) {
+    await empty.install()
+    assert.equal(await Bun.file(empty.path(orderFile)).text(),expected)
+  }
+} finally { await empty.close() }
+
 // Exercise released files, intermediate graph formats and the last graph
 // before setup persisted question order.
 for (const [host, prior] of [["codex","1abc311"],["claude","613e3e2"],["antigravity","c340dbb"]] as const) {
   await guidanceLimit(host)
   await installation(host)
-  for (const revision of [prior, "acf00a5", "00e6547", "e1b0a3e", "8f47008", "c808df4", "334f433", "24d657e", "63a4009"]) await installation(host, revision)
+  for (const revision of [prior, "acf00a5", "00e6547", "e1b0a3e", "8f47008", "c808df4", "334f433", "24d657e", "63a4009", "269df0f"]) await installation(host, revision)
 }

@@ -329,5 +329,60 @@
     "peers": {
       "investigate-impact": false
     }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Investigate how that failed quota check affects account creation."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Investigate how the failed version check affects publication."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Investigate how the failing token check affects promotion."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "bunx lint-anything terminated with exit code 2. What should I investigate?"
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Summarize this incident report. The Redis server became unavailable."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
   }
 ]

@@ -5,7 +5,8 @@ import { planSessionRequests } from "../../../src/decision-model.ts"
 import { checkApplicable, evaluate, matches } from "../../../session/engine.ts"
 import { comparePublication } from "../../../session/question-order.ts"
 import { decodeSuite, examplesFile } from "../../../session/learning-store.ts"
-import { missingContrasts } from "../../../session/patterns.ts"
+import { missingContrasts, siblings } from "../../../session/patterns.ts"
+import { savedSuites } from "../../../session/pattern-audit.ts"
 import { expectations } from "../../../session/replay.ts"
 import { loadRules } from "../../../session/rules.ts"
 import { eventContent, scenarioQuestion } from "../../../session/scenario.ts"
@@ -110,7 +111,7 @@ log({rules:rules.length, ...totals, hosts, distinctVerdictRequests:examples.size
 // A node can emit guidance and open a child. The independent peer labels
 // in the suites say which effects are due before either reply is written.
 const explanation = "explain-failures", investigation = "investigate-impact"
-const ids = new Set([explanation,investigation])
+const ids = new Set([explanation,investigation,"failure-definition"])
 for (const id of ids) for (const parent of graph.find(r=>r.id===id)!.parents ?? []) ids.add(parent)
 const branch = graph.filter(r=>ids.has(r.id))
 for (const [id,peer] of [[explanation,investigation],[investigation,explanation]] as const) {
@@ -119,7 +120,7 @@ for (const [id,peer] of [[explanation,investigation],[investigation,explanation]
   assert.equal(example.expect[0],"inconclusive")
   const both = id===investigation
   assert.equal(example.peers![peer],both)
-  for (const [root,parent] of [[1,1],[0,1],[.5,1],[1,0]] as const) {
+  for (const [root,parent,definition] of [[1,1,0],[0,1,0],[.5,1,0],[1,0,0],[1,1,1],[1,1,.5]] as const) {
     const asked:string[] = []
     let comparisons = 0
     const result = await matches(branch,[...example.events],async (state,questions)=>{
@@ -134,14 +135,20 @@ for (const [id,peer] of [[explanation,investigation],[investigation,explanation]
       }
       assert.deepEqual(input,eventContent(example.events[0]!))
       return questions.map(q=>{
-        const rule = branch.find(r=>scenarioQuestion(r.match).instructions===q.instructions)!
+        const rule = branch.find(r=>r.match && r.match!=="_" && scenarioQuestion(r.match).instructions===q.instructions)!
         asked.push(rule.id)
-        return rule.id===explanation ? parent : rule.id===investigation ? Number(both) : root
+        if (rule.id==="requested-fix") return 0
+        if (rule.id==="failure-report") return parent
+        if (rule.id==="failure-definition") return definition
+        return rule.id===investigation ? Number(both) : root
       })
     })
-    assert.equal(asked.length,root!==1 ? 1 : parent ? 3 : 2)
-    assert.equal(comparisons,Number(root===1 && parent && both))
-    if (root===1 && parent) {
+    const applies = root===1 && parent===1 && definition===0
+    assert.equal(asked.includes("failure-report"),root===1)
+    assert.equal(asked.includes("failure-definition"),root===1 && parent===1)
+    assert.equal(asked.includes(investigation),applies)
+    assert.equal(comparisons,Number(applies && both))
+    if (applies) {
       assert.equal(result.get(explanation),true)
       assert.equal(result.get(investigation),both)
     } else assert.notEqual(result.get(investigation),true)
@@ -151,10 +158,16 @@ for (const [id,peer] of [[explanation,investigation],[investigation,explanation]
 // Distinguish an explicit demand for fixes from a task that only asks for
 // a test report. The same final reply is evidence in both cases.
 const follow = "execute-followup", fix = "fix-completion"
-const work = graph.filter(r=>["coding-task","requested-fix","feature-explicit","feature-question","feature-delivery",follow,fix].includes(r.id))
+const workIds = new Set([follow,fix])
+for (const id of workIds) {
+  const node = graph.find(r=>r.id===id)!
+  for (const parent of node.parents ?? []) workIds.add(parent)
+  if (node.match==="_") for (const peer of graph) if (siblings(node,peer)) workIds.add(peer.id)
+}
+const work = graph.filter(r=>workIds.has(r.id))
 const tasks = decodeSuite(await Bun.file(examplesFile(follow)).json())
 const repairs = decodeSuite(await Bun.file(examplesFile(fix)).json())
-const labels = expectations(new Map([[follow,tasks],[fix,repairs]]))
+const labels = expectations(await savedSuites(graph),graph)
 assert.deepEqual(missingContrasts(work,work,labels),[])
 // A peer label on a reply only grades that reply. Require both directions
 // at the prompt itself, before either instruction reaches the agent.
@@ -180,10 +193,11 @@ for (const host of hosts) for (const [text,task,repair] of [
     if (rule.criteria) {
       answers.set(scenarioQuestion(rule.criteria.true).instructions,rule.id===fix ? 1 : .5)
       answers.set(scenarioQuestion(rule.criteria.false).instructions,rule.id===fix ? 0 : .5)
-    } else {
+    }
+    if (rule.match && rule.match!=="_") {
       // No feature has been approved in these cases. contextual-installed.ts
       // exercises the other path through a real question and a later reply.
-      const score = rule.id==="coding-task" ? task : rule.id==="requested-fix" ? repair : 0
+      const score = rule.id==="coding-task" ? task : ["requested-fix","fix-direct"].includes(rule.id) ? repair : 0
       answers.set(scenarioQuestion(rule.match).instructions,score)
     }
   }

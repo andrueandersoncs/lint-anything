@@ -64,7 +64,10 @@
       "inconclusive"
     ],
     "peers": {
-      "dev-web": false
+      "dev-web": false,
+      "dev-integration": true,
+      "dev-verify": true,
+      "execute-followup": true
     }
   },
   {
@@ -76,6 +79,9 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "execute-followup": true
+    }
   }
 ]

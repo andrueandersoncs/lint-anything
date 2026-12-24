@@ -270,7 +270,10 @@
     ],
     "expect": [
       "inconclusive"
-    ]
+    ],
+    "peers": {
+      "execute-followup": true
+    }
   },
   {
     "events": [

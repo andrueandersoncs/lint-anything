@@ -80,7 +80,7 @@ for (const host of ["codex","claude","antigravity"] as const) {
     assert.equal(await Bun.file(p.path(examples)).json().then(s=>s.length),6)
     assert.deepEqual([...new Bun.Glob("condition-*.md").scanSync(p.path(".lint-anything/session"))],[])
     const audit=JSON.parse(await helper({action:"audit"}))
-    assert.deepEqual(audit,{patterns:[],missing:[],gaps:[],ungraded:[],failures:[]})
+    assert.deepEqual(audit,{patterns:[],missing:[],gaps:[],ungraded:[],unwanted:[],failures:[]})
     // A repeated question fails structural review. A hidden semantic
     // entry check fails parsing before structural review begins.
     await write(draft+"rule.md",serialize({...installed,match:publication}))

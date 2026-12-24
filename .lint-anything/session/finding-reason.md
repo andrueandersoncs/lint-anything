@@ -1,6 +1,6 @@
 ---
-parents: ["condition-11b4bb61255a9f66"]
-match: The task concerns the reason field.
+when: {event: prompt}
+parents: [finding-field, finding-repeat]
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

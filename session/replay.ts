@@ -11,7 +11,7 @@ import { advance, restoreIntervention, type State } from "./state.ts"
 import type { Decision, Guard, Host, Rule, Verdict } from "./types.ts"
 
 export type Suites = Map<string, readonly Trace[]>
-type Ledger = Map<string, { decisions: Map<string, Decision>; active: State["active"]; context?: State["context"]; sent: Set<string> }>
+export type Ledger = Map<string, { decisions: Map<string, Decision>; active: State["active"]; context?: State["context"]; sent: Set<string> }>
 
 export function* prefixes(trace: Trace) {
   const state: State = { events: [], seen: [], active: [] }
@@ -26,7 +26,10 @@ export function* prefixes(trace: Trace) {
     // Key the parent before restoring a recorded denial. Restoration mutates
     // the event and would otherwise orphan the parent's reusable matches.
     const key = JSON.stringify(state.events)
-    yield { key, parent:state.events.length>1 ? previous : undefined, state, events: state.events, followUp, expected: trace.expect[i]! }
+    // A fresh prompt may discard broken history. Its trace position still
+    // determines which example step the author labeled and where peers apply.
+    yield { key, parent:state.events.length>1 ? previous : undefined, state, events: state.events, followUp,
+      step:i+1, expected: trace.expect[i]! }
     previous = key
     // A simulated block cannot change the recorded action or earn credit
     // for a subsequent result if the original proposal was never denied.
@@ -40,7 +43,7 @@ export function expectations(suites: Suites, rules?: Rule[]) {
   const available = rules && new Set(rules.filter(r=>r.criteria).map(r=>r.id))
   const result: Expectations = new Map()
   const verdicts = new Map<string,Verdict>()
-  for (const [id,traces] of suites) for (const t of traces) for (const {key,events,expected} of prefixes(t)) {
+  for (const [id,traces] of suites) for (const t of traces) for (const {key,step,expected} of prefixes(t)) {
     const labels = result.get(key) ?? new Map<string,boolean>()
     function add(name: string, value: boolean) {
       if (labels.has(name) && labels.get(name)!==value)
@@ -52,7 +55,7 @@ export function expectations(suites: Suites, rules?: Rule[]) {
       throw Error("Conflicting verdict labels for "+id+" at "+hash(key))
     verdicts.set(pair,expected)
     add(id,expected !== "inapplicable")
-    if (events.length === t.events.length) for (const [name,value] of Object.entries(t.peers ?? {})) {
+    if (step === t.events.length) for (const [name,value] of Object.entries(t.peers ?? {})) {
       if (name===id) throw Error("Use expect for the instruction under review")
       if (available && !available.has(name)) throw Error("Unknown or retired peer instruction " + name)
       add(name,value)
@@ -181,6 +184,61 @@ function note(report: string[], line: string) {
   report.push(line)
   if (!silent.has(report)) console.log(line)
 }
+
+export type UngradedDelivery = {suite:string; example:number; step:number; instruction:string}
+
+// One disclosure per exact prefix and instruction, even when several
+// examples branch at the same prompt. A later reply's peer label cannot
+// establish whether the earlier prompt should have delivered guidance.
+function* deliveryLocations(suites: Suites) {
+  const seen = new Set<string>()
+  for (const [suite,traces] of suites) for (const [index,trace] of traces.entries()) {
+    for (const {key,step} of prefixes(trace)) {
+      if (seen.has(key)) continue
+      seen.add(key)
+      yield {key,suite,example:index+1,step}
+    }
+  }
+}
+
+export function deliveryGaps(suites: Suites, source: Ledger | Ledger[], labels = expectations(suites)) {
+  const ledgers = Array.isArray(source) ? source : [source]
+  if (!ledgers.length) throw Error("Missing replay ledgers")
+  const missing: UngradedDelivery[] = []
+  for (const {key,suite,example,step} of deliveryLocations(suites)) {
+    const sent = new Set<string>()
+    for (const ledger of ledgers) {
+      const row = ledger.get(key)
+      if (!row) throw Error("Missing replay at "+suite+" example "+example+" step "+step)
+      for (const instruction of row.sent) sent.add(instruction)
+    }
+    for (const instruction of sent) if (!labels.get(key)?.has(instruction))
+      missing.push({suite,example,step,instruction})
+  }
+  return missing
+}
+
+// Missing evidence is neither an incorrect model decision nor a reason
+// to optimize a rule until it stops firing. Ask for an independent label.
+export class DeliveryGap extends Error {
+  constructor(label: string, readonly gaps: UngradedDelivery[]) {
+    const {suite,example,step,instruction} = gaps[0]!
+    super(label+" has "+gaps.length+" ungraded "+(gaps.length===1 ? "delivery" : "deliveries")+
+      ". Label "+instruction+" at "+suite+" example "+example+" step "+step+" using expect or peers.")
+  }
+}
+
+export async function requireDeliveryLabels(rules: Rule[], suites: Suites, ask: Ask, ledger: Ledger,
+  report: string[], label: string, labels = expectations(suites,rules)) {
+  const {gaps,unwanted} = await deliveryCoverage(rules,suites,ask,ledger,labels)
+  for (const item of unwanted)
+    note(report,[label+" unexpected delivery",item.host,item.instruction,item.suite,"example "+item.example,"step "+item.step].join(" | "))
+  for (const gap of gaps)
+    note(report,[label+" ungraded",gap.suite,"example "+gap.example,"step "+gap.step,gap.instruction].join(" | "))
+  if (gaps.length) throw new DeliveryGap(label,gaps)
+  if (unwanted.length) throw Error(label+" delivered an excluded instruction on "+unwanted[0]!.host+": "+unwanted[0]!.instruction)
+}
+
 // Only a completed replay can justify changing a draft. Unavailable scores,
 // malformed evidence and cache disagreements must escape without a retry.
 function failures() {
@@ -205,14 +263,14 @@ export function defects(suites: Suites, baseline: Ledger) {
   const result: Defects = new Map()
   const labels = expectations(suites)
   for (const [suite,cases] of suites) for (const [index,trace] of cases.entries()) {
-    for (const {key,expected,events} of prefixes(trace)) {
+    for (const {key,expected,step} of prefixes(trace)) {
       const row = baseline.get(key)!
       const differences = result.get(key) ?? new Map<string,Defect>()
       const actual = row.decisions.get(suite)
       const observed = actual?.applicable === undefined ? "unknown" : actual.verdict
-      const position = {suite, example:index+1, step:events.length}
+      const position = {suite, example:index+1, step}
       if (observed !== expected) differences.set(suite,{...position,id:suite,expected,observed})
-      if (events.length === trace.events.length) for (const id of Object.keys(trace.peers ?? {})) {
+      if (step === trace.events.length) for (const id of Object.keys(trace.peers ?? {})) {
         const applies = labels.get(key)!.get(id)!
         const prior = row.decisions.get(id)?.applicable
         if (!differences.has(id) && applies !== prior)
@@ -235,8 +293,7 @@ function corrected(defect: Defect | undefined, next?: Decision) {
 // when the edited rule's own examples still pass. Compare every old decision
 // at every prefix, including on traces labeled only for another rule.
 export async function replay(rules: Rule[], suites: Suites, ask: Ask, report: string[], label: string,
-  compare?: { before: Ledger; revising?: string; aliases?: Map<string, string>; repairs?: Defects; targets?: Set<string> }, avoided?: Reuse["avoided"],
-  onPrefix?: (key:string, sent:Set<string>, id:string, trace:Trace, step:number)=>void) {
+  compare?: { before: Ledger; revising?: string; aliases?: Map<string, string>; repairs?: Defects; targets?: Set<string> }, avoided?: Reuse["avoided"]) {
   const reuse:Reuse = {partial:0, snapshots:new Map(), avoided}
   const ledger: Ledger = new Map()
   const counts = failures()
@@ -247,7 +304,6 @@ export async function replay(rules: Rule[], suites: Suites, ask: Ask, report: st
         const { key } = prefix
         const first = !ledger.has(key)
         const { decisions, active, sent } = await observe(ledger, rules, ask, prefix, "graph", reuse)
-        if (first) onPrefix?.(key,sent,id,trace,observed.length+1)
         if (compare) {
           const old = compare.before.get(key)
           if (!old) throw new Error("Missing baseline prefix")
@@ -286,7 +342,7 @@ export async function replay(rules: Rule[], suites: Suites, ask: Ask, report: st
             counts.peers++
           }
         }
-        if (prefix.events.length === trace.events.length) for (const [peer,applies] of Object.entries(trace.peers ?? {})) {
+        if (prefix.step === trace.events.length) for (const [peer,applies] of Object.entries(trace.peers ?? {})) {
           const target = compare?.aliases?.get(peer) ?? peer
           if (decisions.get(target)?.applicable !== applies) {
             counts.peers++
@@ -324,10 +380,10 @@ export async function replay(rules: Rule[], suites: Suites, ask: Ask, report: st
 // on the same evidence even if the original graph did not contain this rule.
 // An unchanged control exempts no rule from the peer comparison.
 export async function reviewDraft(before: Rule[], after: Rule[], suites: Suites, id: string | undefined, ask: Ask,
-  report: string[], label: string, onPrefix?: Parameters<typeof replay>[7]) {
+  report: string[], label: string) {
   const peers = before.some(r => r.criteria && r.id !== id)
   const baseline = peers && await baselineFor(before,suites,ask)
-  return replay(after, suites, ask, report, label, baseline ? { before: baseline, revising: id } : undefined, undefined, onPrefix)
+  return replay(after, suites, ask, report, label, baseline ? { before: baseline, revising: id } : undefined)
 }
 
 export async function baselineFor(before: Rule[], suites: Suites, ask: Ask, host: Host = "codex") {
@@ -350,6 +406,20 @@ export async function baselineFor(before: Rule[], suites: Suites, ask: Ask, host
   }
   await Promise.all(Array.from({length:Math.min(4, groups.size)}, worker))
   return baseline
+}
+
+// Each host has its own event format and delivery channels. Share the
+// review's exact request cache, never a different host's replay decisions.
+export async function deliveryCoverage(rules: Rule[], suites: Suites, ask: Ask, codex?: Ledger,
+  labels = expectations(suites,rules)) {
+  const ledgers = new Map<Host,Ledger>()
+  for (const host of ["codex","claude","antigravity"] as const)
+    ledgers.set(host,host==="codex" && codex ? codex : await baselineFor(rules,suites,ask,host))
+  const unwanted = []
+  for (const {key,...position} of deliveryLocations(suites)) for (const [host,ledger] of ledgers)
+    for (const instruction of ledger.get(key)!.sent) if (labels.get(key)?.get(instruction) === false)
+      unwanted.push({host,instruction,...position})
+  return {gaps:deliveryGaps(suites,[...ledgers.values()],labels),ledgers,unwanted}
 }
 
 // Unlike ordinary refactoring, a repair starts from an imperfect graph.

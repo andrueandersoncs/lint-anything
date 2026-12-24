@@ -23,13 +23,16 @@ import {
 import { reviewEvidence, withModel, type Ask } from "./model.ts"
 import { screened } from "./privacy.ts"
 import { factorPaths, placements, proposedRoutes } from "./placement.ts"
-import { audit } from "./pattern-audit.ts"
+import { audit, graphReviewTimeout, savedSuites, withAuditModel } from "./pattern-audit.ts"
 import { checkPatterns, PatternError } from "./patterns.ts"
-import { combinations, repairComparison, repairControl, checkContrasts, expectations, Mismatch, NoCandidate, optimize, replay, reviewDraft, timely, verifyFresh, type Suites } from "./replay.ts"
+import {
+  checkContrasts, combinations, defects, deliveryCoverage, deliveryGaps, expectations, Mismatch, NoCandidate, optimize,
+  prefixes, repairComparison, repairControl, replay, requireDeliveryLabels, reviewDraft, timely, verifyFresh, type Defect, type Suites
+} from "./replay.ts"
 import { Context, Consolidate, equivalent, organize, Refactor, Repair, Restructure, revise, ScopeMismatch, type Change } from "./restructure.ts"
 import { orderFile, questionOrder } from "./question-order.ts"
-import { conditionPath, hash, isEntryCondition, isGuard, loadRules, parseRule, projectNodes, serialize } from "./rules.ts"
-import type { Rule } from "./types.ts"
+import { conditionPath, hash, isEntryCondition, isGuard, loadRuleGraph, loadRules, parseRule, projectNodes, serialize } from "./rules.ts"
+import type { Host, Rule } from "./types.ts"
 
 const Record = Schema.Struct({
   action: Schema.Literal("record"), id: Id, session: Session, source: Schema.String,
@@ -55,7 +58,11 @@ const Review = Schema.Struct({
 const Replay = Schema.Struct({ action: Schema.Literal("replay"), id: Id, path: Path })
 const Optimize = Schema.Struct({ action: Schema.Literal("optimize"), id: Id, path: Path, ...Alternatives })
 const Audit = Schema.Struct({ action:Schema.Literal("audit") })
-const Request = Schema.Union([Audit, Confirm, Refine, Extract, Record, Review, Replay, Optimize, Refactor, Repair, Restructure, Consolidate])
+const Coverage = Schema.Struct({
+  action: Schema.Literal("coverage"),
+  judgments: Schema.optional(Schema.NonEmptyArray(Schema.Struct({key:Id, applies:Schema.Boolean})))
+})
+const Request = Schema.Union([Audit, Coverage, Confirm, Refine, Extract, Record, Review, Replay, Optimize, Refactor, Repair, Restructure, Consolidate])
 
 async function record(input: typeof Record.Type) {
   const { id, session, source, principle, scope, examples } = input
@@ -183,16 +190,38 @@ function suite(path: string, data: string | undefined, required = true) {
 function combine(cases: readonly Trace[]) {
   const distinct = new Map<string, Trace>()
   for (const c of cases) {
-    const key = fingerprint(c)
+    // A label belongs to one exact replay prefix. Only the freshness check
+    // may treat different tool call IDs as repetitions of the same case.
+    const key = JSON.stringify(c.events)
     const prior = distinct.get(key)
     if (prior && JSON.stringify(prior.expect) !== JSON.stringify(c.expect))
-      throw new Error("Conflicting expectations for " + key)
+      throw new Error("Conflicting expectations for " + fingerprint(c))
     const peers = { ...prior?.peers, ...c.peers }
     for (const [id,expected] of Object.entries(prior?.peers ?? {}))
-      if (peers[id] !== expected) throw Error("Conflicting peer labels for "+id+" at "+key)
+      if (peers[id] !== expected) throw Error("Conflicting peer labels for "+id+" at "+fingerprint(c))
     distinct.set(key, prior ? { ...prior, ...c, ...(Object.keys(peers).length ? {peers} : {}) } : c)
   }
   return [...distinct.values()]
+}
+
+// When equivalent instructions merge, keep each independent peer label
+// under the surviving ID. An owner already has an explicit expect label.
+function mergePeers(owner:string, trace:Trace, aliases:Map<string,string>):Trace {
+  if (!trace.peers) return trace
+  const {peers,...rest} = trace
+  const merged = new Map<string,boolean>()
+  const survivor = aliases.get(owner) ?? owner
+  for (const [peer,value] of Object.entries(peers)) {
+    if (peer===owner) throw Error("Use expect for the instruction under review")
+    const target = aliases.get(peer) ?? peer
+    if (target===survivor) {
+      if (value!==(trace.expect.at(-1)!=="inapplicable")) throw Error("Conflicting merged labels for "+survivor)
+    } else {
+      if (merged.has(target) && merged.get(target)!==value) throw Error("Conflicting merged labels for "+target)
+      merged.set(target,value)
+    }
+  }
+  return merged.size ? {...rest,peers:Object.fromEntries(merged)} : rest
 }
 
 // Do not let an agent earn activation by demonstrating only positive
@@ -232,6 +261,83 @@ async function commit(originals: Files, changes: Files) {
 }
 
 const attemptFile = (id: string) => ".lint-anything/drafts/session/"+id+"/tried.json"
+
+// The replay can identify a question worth asking. Only an independent
+// reviewer can supply its answer. Omit the match, result and later events.
+async function coverage({judgments}: typeof Coverage.Type) {
+  const {rules,versions} = await loadRuleGraph()
+  const originals: Files = new Map()
+  const suites = await savedSuites(rules,async path=>{
+    const saved = await read(path)
+    originals.set(path,saved)
+    return saved
+  })
+  const labels = expectations(suites,rules)
+  await withAuditModel(async ask=>{
+    const {gaps,ledgers} = await deliveryCoverage(rules,suites,ask,undefined,labels)
+    const cases = gaps.map(({suite,example,step,instruction})=>{
+      const trace = suites.get(suite)![example-1]!
+      const events: Trace["events"] = [trace.events[0],...trace.events.slice(1,step)]
+      const expect: Trace["expect"] = [trace.expect[0],...trace.expect.slice(1,step)]
+      const rule = rules.find(r=>r.id===instruction)!
+      // The saved request can include a later denial. Show only what
+      // was observable when the graph actually issued this guidance.
+      const visible = JSON.parse([...prefixes(trace)][step-1]!.key)
+      const key = hash(JSON.stringify([visible,instruction,versions.get(instruction)]))
+      return {key,visible,events,expect,suite,instruction,guidance:rule.body}
+    })
+    if (!judgments) {
+      console.log(JSON.stringify({cases:cases.map(({key,visible,guidance})=>({key,events:visible,guidance}))}))
+      return
+    }
+    const open = new Map(cases.map(c=>[c.key,c]))
+    if (open.size!==cases.length) throw Error("Ambiguous review keys")
+    const changes: Files = new Map()
+    for (const {key,applies} of judgments) {
+      const item = open.get(key)
+      if (!item) throw Error("Stale, duplicate or unknown coverage key. Request coverage again.")
+      open.delete(key)
+      const {events,expect,suite,instruction} = item
+      // Peers grade only the last event. Preserve the complete original
+      // trace and add a prefix when the judgment is about an earlier event.
+      const updated = combine([...suites.get(suite)!,{events,expect,peers:{[instruction]:applies}}])
+      suites.set(suite,updated)
+      changes.set(examplesFile(suite),JSON.stringify(updated,null,2)+"\n")
+    }
+    const checked = expectations(suites,rules)
+    const remaining = deliveryGaps(suites,[...ledgers.values()],checked)
+    if (remaining.length!==open.size) throw Error("Coverage changed outside the reviewed prefixes")
+    // Save negative evidence even when it exposes a defect. The normal
+    // repair workflow must then reproduce and verify the correction.
+    const reports: {host: Host; failures: Defect[]; proposals: Awaited<ReturnType<typeof placements>>}[] = []
+    for (const [host,ledger] of ledgers) {
+      const failed = defects(suites,ledger)
+      reports.push({host,failures:[...failed.values()].flatMap(rows=>[...rows.values()]),
+        proposals:await placements(rules,suites,failed,ask,host)})
+    }
+    // A single label can expose the same mistake in several harnesses.
+    // Keep different outcomes separate and retain the responsible hosts.
+    function group<T extends object>(select:(report:typeof reports[number])=>T[]) {
+      const rows = new Map<string,T & {hosts:Host[]}>()
+      for (const report of reports) for (const item of select(report)) {
+        const key = JSON.stringify(item)
+        const row = rows.get(key)
+        if (row) row.hosts.push(report.host)
+        else rows.set(key,{...item,hosts:[report.host]})
+      }
+      return [...rows.values()]
+    }
+    // A single repair can have thousands of valid parent sets. Return
+    // counts here. The repair search consumes the complete alternatives.
+    const failures = group(r=>r.failures)
+    const proposals = group(r=>r.proposals).map(({options,...scope})=>({...scope,optionCount:options.length}))
+    if (!Bun.deepEquals(rules,await loadRules())) throw Error("Rules changed during coverage review")
+    await commit(originals,changes)
+    console.log(JSON.stringify({recorded:judgments.length,remaining:remaining.length,failures,proposals}))
+    if (failures.length) throw Error("Recorded labels exposed incorrect decisions. Use repair and verify.")
+    if (remaining.length) throw Error("Unresolved delivery judgments remain. Request coverage again.")
+  })
+}
 type Control = {suites: Suites; control: Awaited<ReturnType<typeof repairControl>>}
 type Verification = typeof Review.Type | typeof Replay.Type | typeof Optimize.Type | Change
 
@@ -391,7 +497,7 @@ async function verify(request: Verification) {
       const repaired = await attempt(initial)
       if (!("publish" in repaired)) throw Error("Automatic refinement exhausted")
       return repaired.publish
-    }, request.action === "repair" ? 600_000 : 120_000)
+    }, graphReviewTimeout)
     await activate()
   } catch (error) {
     const reason = error instanceof Error && error.name === "Error" && safeMessage(error.message) && screened(error.message, 255)
@@ -492,9 +598,10 @@ async function assess(request: Verification, report: string[], history: string, 
       changes.set(proposalFile(id), serializeProposal({ ...p, status: "promoted" }))
     }
   }
-  async function verifyCases(cases: Suites, label: "Draft" | "Final") {
+  async function verifyCases(cases: Suites, label: "Draft" | "Final", labels = expectations(suites,after)) {
     try {
       const ledger = await reviewDraft(before, after, cases, id, ask, report, label)
+      await requireDeliveryLabels(after,cases,ask,ledger,report,label,labels)
       if (recovered) timely(ledger, id, cases.get(id)!)
     } catch (error) {
       if (!(error instanceof Mismatch) || retry || action !== "review" || !leaf?.context) throw error
@@ -530,7 +637,8 @@ async function assess(request: Verification, report: string[], history: string, 
     }
     if (action === "repair" && repair) {
       const compare = repairComparison(repair.control,affected)
-      await replay(after,suites,ask,report,"Draft",compare)
+      const draftLedger = await replay(after,suites,ask,report,"Draft",compare)
+      await requireDeliveryLabels(after,suites,ask,draftLedger,report,"Draft")
       // Only the first complete development winner sees confirmation data.
       // Consumption is recorded even on rejection. A final mismatch is
       // terminal and must never select another candidate against this set.
@@ -547,12 +655,13 @@ async function assess(request: Verification, report: string[], history: string, 
       }
       const combined: Suites = new Map(suites)
       for (const [id,traces] of fresh) combined.set(id,combine([...suites.get(id)!,...traces]))
-      expectations(combined,after)
+      const labels = expectations(combined,after)
       await commit(originals,consumed)
       for (const [path,value] of consumed) originals.set(path,value)
       try {
         const control = await repairControl(before,fresh,ask,report)
-        await replay(after,fresh,ask,report,"Final",repairComparison(control,affected))
+        const finalLedger = await replay(after,fresh,ask,report,"Final",repairComparison(control,affected))
+        await requireDeliveryLabels(after,fresh,ask,finalLedger,report,"Final",labels)
       } catch (error) {
         if (!(error instanceof PatternError || error instanceof Mismatch || error instanceof ScopeMismatch)) throw error
         throw Error("Fresh graph verification failed. Retain the attempts and supply new final examples.")
@@ -564,11 +673,30 @@ async function assess(request: Verification, report: string[], history: string, 
     if (structural) {
       const baseline = await replay(before, suites, ask, report, "Before")
       if (aliases.size) {
+        expectations(suites,before)
+        for (const [owner,traces] of suites) {
+          const merged = traces.map(trace=>mergePeers(owner,trace,aliases))
+          if (Bun.deepEquals(traces,merged)) continue
+          suites.set(owner,merged)
+          if (aliases.has(owner)) continue
+          if (owner!==id)
+            changes.set(examplesFile(owner),JSON.stringify(merged,null,2)+"\n")
+          // The next review combines saved examples with the author's
+          // draft and spent confirmations. Migrate the same references in
+          // those inputs atomically, only for suites that changed.
+          const inputs = [".lint-anything/drafts/session/"+owner+"/examples.json"]
+          if (owner!==id) inputs.push(attemptFile(owner))
+          for (const file of inputs) {
+            const old = suite(file,await snapshot(file),false)
+            const next = old.map(trace=>mergePeers(owner,trace,aliases))
+            if (!Bun.deepEquals(old,next)) changes.set(file,JSON.stringify(next,null,2)+"\n")
+          }
+        }
         suites.set(id, combine([...suites.get(id)!, ...remove.flatMap(key => suites.get(key)!)]))
         for (const key of remove) suites.delete(key)
-        expectations(suites,after)
       }
-      await replay(after, suites, ask, report, "Draft", { before: baseline, aliases })
+      const draftLedger = await replay(after, suites, ask, report, "Draft", { before: baseline, aliases })
+      await requireDeliveryLabels(after,suites,ask,draftLedger,report,"Draft",expectations(suites,after))
     } else {
       const repair = await verifyCases(suites, "Draft")
       if (repair) return repair
@@ -582,7 +710,7 @@ async function assess(request: Verification, report: string[], history: string, 
     const all = combine([...dev, ...holdout])
     if (all.length !== dev.length + holdout.length) throw new Error("Use a fresh final pair")
     suites.set(id, all)
-    expectations(suites,after)
+    const labels = expectations(suites,after)
     // Once opened, a holdout becomes development evidence even on failure.
     if (await read(attempts) !== originals.get(attempts)) throw new Error("Previous attempts changed during review")
     const consumed = JSON.stringify([...tried, ...holdout], null, 2) + "\n"
@@ -591,9 +719,15 @@ async function assess(request: Verification, report: string[], history: string, 
     const final: Suites = new Map([[id, holdout]])
     if (action === "consolidate") {
       const baseline = await replay(before, final, ask, report, "Original final")
-      await replay(after, final, ask, report, "Final", { before: baseline, aliases })
+      const finalLedger = await replay(after, final, ask, report, "Final", { before: baseline, aliases })
+      await requireDeliveryLabels(after,final,ask,finalLedger,report,"Final",labels)
+      // The old IDs remain valid in the consumed attempts until the
+      // retirement succeeds. A failed confirmation never migrates them.
+      const retained = tried.map(trace=>mergePeers(id,trace,aliases))
+      if (!Bun.deepEquals(tried,retained))
+        changes.set(attempts,JSON.stringify([...retained,...holdout],null,2)+"\n")
     } else {
-      const repair = await verifyCases(final, "Final")
+      const repair = await verifyCases(final, "Final",labels)
       if (repair) return repair
     }
     changes.set(examplesFile(id), JSON.stringify(all, null, 2) + "\n")
@@ -635,7 +769,7 @@ async function readRequest() {
   } catch {
     if (input?.action === "record")
       throw new Error("Invalid record. Check id, session, source, principle, scope and examples. Use prompt, request, result or stop (final reply) and one expect label per event. Retry with the same lead in this turn.")
-    throw new Error("Check the action and fields. Use audit alone, repair with an id, extract with session, source and principles, replay or review with id, or optimize with id, matches and criteria. This request consumed no source.")
+    throw new Error("Check the action and fields. Use audit alone, coverage with optional judgments, repair with an id, extract with session, source and principles, replay or review with id, or optimize with id, matches and criteria. This request consumed no source.")
   }
 }
 
@@ -646,6 +780,7 @@ try {
       throw error
     })
     if (request.action === "audit") return exclusive(audit)
+    if (request.action === "coverage") return exclusive(()=>coverage(request))
     eventFields({ title: request.action + ("id" in request ? " · " + request.id : ""),
       ...("session" in request ? { session: request.session } : {}) })
     if (request.action !== "extract")

@@ -76,7 +76,8 @@ const server = Bun.serve({
       }
       if (q===scenarioQuestion("The draft enforces the behavior established by the feedback").instructions) return !state.includes("Also deploy")
       if (q===scenarioQuestion("Creating a PR without an explicit waiver.").instructions) {
-        const latest = JSON.parse(state).prompt
+        const event = JSON.parse(state)
+        const latest = event.prompt ?? event.lastUserInput
         // Both greeting positions send the same question. The saved examples
         // below verify that matching the earlier task cannot leak into either.
         if ((broad === "canceled" && latest.startsWith("Cancel")) ||

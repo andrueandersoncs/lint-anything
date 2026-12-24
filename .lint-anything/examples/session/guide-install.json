@@ -135,7 +135,10 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "execute-followup": true
+    }
   },
   {
     "events": [

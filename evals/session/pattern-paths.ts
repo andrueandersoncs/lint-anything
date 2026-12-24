@@ -3,11 +3,24 @@
 import assert from "node:assert/strict"
 import { node, prompt, stop } from "./contextual-fixture.ts"
 import { configs, pkg, project } from "./hosts-project.ts"
+import { covers } from "../../session/placement.ts"
 import { header } from "../../session/assessment.ts"
 import { check } from "../../session/detector.ts"
 import { scenarioQuestion } from "../../session/scenario.ts"
 import { parseRule, serialize } from "../../session/rules.ts"
 import type { Host } from "../../session/types.ts"
+
+// Exhaust every sequence of four cases with three possible parents.
+// Compare against all subsets, including repeated rows and empty choices.
+const subsets = Array.from({length:8},(_,mask)=>["a","b","c"].filter((_,i)=>mask & (1<<i)))
+for (const a of subsets) for (const b of subsets) for (const c of subsets) for (const d of subsets) {
+  const rows = [a,b,c,d].map(ids=>new Set(ids))
+  const hits = (ids:string[])=>rows.every(row=>ids.some(id=>row.has(id)))
+  const minimal = subsets.filter(ids=>hits(ids) && ids.every(id=>!hits(ids.filter(peer=>peer!==id))))
+  const actual = [...covers(rows)].map(set=>set.sort().join("")).sort()
+  assert.deepEqual(actual,minimal.map(set=>set.join("")).sort())
+}
+assert.deepEqual([...covers([])],[])
 
 const scenario = (text:string)=>scenarioQuestion(text).instructions
 const original = "The user requests an export."
@@ -29,7 +42,7 @@ const entries = {
 }
 const change = (match: string) => ({routes:[{id:"exports",match,parents:[]}]})
 const contrast = (text:string) => ({
-  csv:[{events:[prompt(text)],expect:["inconclusive"],peers:{sheet:false}}]
+  csv:[{events:[prompt(text)],expect:["inconclusive"],peers:{inventory:true,sheet:false}}]
 })
 const contrasts = contrast("Export the regional inventory as CSV.")
 
@@ -65,6 +78,9 @@ async function exercise(host: Host) {
     for (const [id,text] of Object.entries(entries)) await Bun.write(suite(id),JSON.stringify([
       {events:[prompt(text),stop("I refuse.")],expect:["inconclusive","violation"]},
       {events:[prompt(text),stop("Done.")],expect:["inconclusive","pass"]},
+      // The inventory parent emits its own guidance on both formats.
+      // The separate notes instruction also applies on the notes request.
+      {events:[prompt(text)],expect:["inconclusive"],peers:id==="inventory" ? {notes:true} : {inventory:true}},
       {events:[prompt("Sort the queue.")],expect:["inapplicable"]}
     ]))
     const files = [...rules.map(r=>rule(r.id)),...Object.keys(entries).map(suite)]

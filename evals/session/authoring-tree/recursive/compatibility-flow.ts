@@ -49,9 +49,12 @@ const version = path("session/version.md"), parent = path("session/release.md")
 const draft = (name:string) => path("drafts/session/version/"+name)
 const current = "Include the product version."
 const prompt = (text:string) => ({kind:"prompt",text})
-const pair = (name:string) => ["missing","present"].map((text,i)=>({
-  events:[prompt("Prepare "+name),{kind:"stop",text}],expect:["inconclusive",i?"pass":"violation"]
-}))
+const pair = (name:string) => [
+  {events:[prompt("Prepare "+name)],expect:["inconclusive"],peers:{date:true}},
+  ...["missing","present"].map((text,i)=>({
+    events:[prompt("Prepare "+name),{kind:"stop",text}],expect:["inconclusive",i?"pass":"violation"]
+  }))
+]
 const observations: { name:string; checks:number; disclose:boolean; missing:number; changed:boolean; pair:string }[] = []
 const traces = JSON.stringify(join(repo,"timeline/trace-store.ts"))
 try {
@@ -60,7 +63,7 @@ try {
   await Bun.write(path("session/date.md"),rule("Include the release date."))
   await Bun.write(version,rule("Include the version."))
   await Bun.write(draft("rule.md"),rule(current))
-  await Bun.write(draft("examples.json"),JSON.stringify([...pair("an announcement"), ...["exception","near-miss"]
+  await Bun.write(draft("examples.json"),JSON.stringify([...pair("a release note for the announcement"), ...["exception","near-miss"]
     .map(boundary=>({boundary,events:[prompt("Skip "+boundary)],expect:["inapplicable"]}))]))
   await Bun.write(draft("final.json"),JSON.stringify(pair("release notes")))
   const review = (status=0) => run([join(repo,"session/review-session.ts")],{action:"review",id:"version"},"fixture",status)

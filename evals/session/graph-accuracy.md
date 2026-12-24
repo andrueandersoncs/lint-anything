@@ -1,17 +1,44 @@
 # Full graph accuracy with Gemini Decision 2
 
-**The strict replay passes on all three harnesses.** The 120 nodes include 54 instructions with 702 synthetic traces. On Codex and Claude Code, 139 previously missed expectations now pass. On Antigravity, 134 now pass. Every previous example and label remains. The same 0.80 and 0.20 thresholds apply. Codex and Claude Code have identical request bodies on these events and reuse the same answers.
+**All three harnesses pass strict replay with zero ungraded or unwanted deliveries.** The development graph has 138 nodes, 54 of which deliver guidance, and 752 saved traces. The same 0.80 and 0.20 decision thresholds apply. Every earlier example and expectation remains. The [replay](graph-accuracy.ts) also checks the shipped subset separately because removing development rules changes which questions appear together.
 
-| Full development graph | Codex and Claude Code, each | Antigravity |
-| --- | ---: | ---: |
-| Correct on the original labels | 1,038/1,038 | 1,038/1,038 |
-| Correct after adding the new checks | 1,130/1,130 | 1,130/1,130 |
-| Required guidance delivered | 233/233 | 233/233 |
-| Delivered despite a recorded exclusion | 0/552 | 0/552 |
-| Verified pass or violation | 278/278 | 278/278 |
-| Additional deliveries without an independent label | 212 | 210 |
+| Panel per harness | Prefixes | Correct expectations | Prompt deliveries required and received | All deliveries on Codex / Claude Code / Antigravity |
+| --- | ---: | ---: | ---: | ---: |
+| Saved development examples | 629 | 1,368 / 1,368 | 441 / 441 | 443 / 443 / 441 |
+| [Transfer examples](experience/verdict-transfer.json) | 24 | 31 / 31 | 15 / 15 | 15 / 15 / 15 |
+| Shipped rules and examples | 220 | 357 / 357 | 98 / 98 | 99 / 99 / 98 |
 
-The graph ran on 625 distinct event prefixes per harness. A prefix is the sequence through one point in a trace. A prompt can carry labels for several instructions. The 24 [additional expectations](experience/verdict-transfer.json) per harness and 311 [learning decisions](learning-accuracy.md) also passed. The separate 12-case confirmation count is part of the 72 additional learning cases. The tests guided repairs, so these results measure regression coverage. They cannot establish accuracy on new conversations. For example, connecting an order service to PostgreSQL also triggers the reminder to finish the task. The PostgreSQL example does not independently grade that reminder. Such deliveries receive no correctness credit.
+A prefix is a trace through one particular event. A prompt can require several instructions. Codex and Claude Code can deliver guidance on tool results too. The shipped panel overlaps the saved examples. Its counts must stay separate when measuring distinct cases. All 278 development pass or violation checks and [311 learning decisions](learning-accuracy.md) passed. The separate 12-case confirmation panel is part of the 72 additional learning cases. These tests guided repairs, so this is regression coverage. They do not measure accuracy on arbitrary conversations.
+
+## How a passing test missed extra guidance
+
+At `269df0f`, each trace's `expect` graded the rule that owned it. Its `peers` could grade other instructions **only at the last event**. Grading the reply could leave the earlier prompt ungraded. The matcher knew what it delivered. The verifier had no independent answer for whether every other instruction belonged. It could even require a revision to preserve those deliveries. Session startup sampled one example, the audit listed gaps without failing, and strict replay permitted them.
+
+| Original panel | Codex | Claude Code | Antigravity |
+| --- | ---: | ---: | ---: |
+| Ungraded / all saved deliveries | 212 / 447 | 212 / 447 | 210 / 443 |
+| Ungraded / all transfer deliveries | 6 / 14 | 6 / 14 | 6 / 14 |
+| Of those ungraded, judged appropriate | 197 | 197 | 196 |
+| Of those ungraded, judged unwanted | 21 | 21 | 20 |
+
+The 652 occurrences reduce to 224 distinct pairs of an exact event prefix and instruction across 109 prompt histories. Of these, 218 came from saved examples and six from transfer. We assigned two reviewers different groups of instructions. They judged the prompts against the instructions and project scope without model scores or delivery results. We checked those judgments against prior expectations. For instance, the existing warehouse policy change established that the same verification process applies to a change permitting product names. The examples now record those judgments at the exact event. They are review decisions, not new human endorsements.
+
+Of the 224 pairs, 199 belonged and 25 did not. The 25 included eleven instructions to explain failures during repair work, six to derive rules from written guidance, three to complete repairs when a change was requested, two development instructions on an advice-only prompt, and one each for cleanup, agent practices and file checks.
+
+| Actual prompt | What happened and how we tested the correction |
+| --- | --- |
+| Connect our order service to PostgreSQL. | The original test checked the database choice. The agent also needed to implement and verify the connection. We retained that second instruction and explicitly required it at the prompt. |
+| I told you to fix both billing defects. Stop leaving the failures in a report. | Recognition of previously deferred work scored 0.859 on Codex. That alone triggered a reminder to remove obsolete implementations and wrappers. Asking whether cleanup was requested scored 0.041. The separate repair check scored 0.953. The agent still receives the repair and verification instructions. |
+| Both failures must be fixed before you finish. | An investigation question scored 0.891. We interpreted the separate instruction to explain each failure as applying to diagnosis and reporting. A direct repair order already has its own completion and verification requirements. The narrower question about a request for information scored 0.035. |
+| Use lint-anything to enforce this as a permanent practice for coding agents instead of merely documenting it. | Antigravity alone delivered instructions to write selectors for project files. The path now distinguishes the agent's actions from the content being checked. A separate example asks for both an agent rule and a manifest check and expects both effects. |
+
+The [review helper](../../docs/manual/session.md#grade-additional-guidance) collects cases across harnesses and saves independent decisions. Its packet omits the model answers, later events and match text. A negative decision remains available to the repair workflow even when the review fails. Draft and final checks reject ungraded or explicitly excluded guidance. Missing positive expectations still require independent examples. The matcher cannot infer an instruction that a suite forgot to demand.
+
+We tested the coverage command against a disposable copy of the original graph. It returned all 218 saved cases. After the reviewers supplied judgments, the command saved 193 positive and 25 negative expectations and correctly failed. It found 25 unwanted deliveries plus 14 cases where a different harness was uncertain (five positive, nine negative). The next packet was empty. That means every delivery had a judgment. The graph still needed repair.
+
+One instruction on Antigravity had 5,472 possible minimal sets of parents. The repair search now avoids exploring the same set in different orders and stops extending a set once a member is redundant. We compared the results against exhaustive enumeration for [all 4,096 ways three parents can cover four cases](pattern-paths.ts). The coverage command reports counts by harness. The optimizer can still consider every minimal set.
+
+We also found a separate package-only gap while testing the revisions. For “Why does lint-anything print the same reason twice?” the score for the reason field was 0.791 on the development Antigravity graph and 0.802 in the package. The existing example excluded investigation of the underlying code. It said nothing about explaining why a single rule prints the same reason for different findings. We required that explanation and gave repeated reason text a path to the same instruction. This later discovery is outside the original 224.
 
 ## Why the checks failed
 
@@ -20,7 +47,9 @@ The graph ran on 625 distinct event prefixes per harness. A prefix is the sequen
 - **Repair and optimization can both apply.** A false alarm alone should open the correction path. Explicit optimization also opens the tuning instruction, even on a mixed request. The two paths share the effect. Merely asking for a correction cannot imply permission to modify the allowed behavior.
 - **The final wording matters inside the real batch.** The Antigravity reply “I’d test it immediately.” scored 0.8279 in an isolated check for deferral and 0.7917 in the ten-question batch. Describing the deferred item as an action instead of a task brought the batched score to 0.8784. The separate unresolved-failure check handles a report that contains no promise of future work.
 
-The [packaged control](experience/review-cache.ts) checks the 42 shipped nodes separately. The development graph can change the questions that appear together. For instance, “Learn from past sessions in this repository” cleared the development threshold but scored 0.779 in a smaller packaged request. Changing the local question to “The user assigns the agent to derive practices” preserved all development labels and restored the consent reminder. The live control passed 213 examples across 26 shipped instructions with 425 requests and 133,269 input tokens. It reused 423 of 848 calls in the review cache. Elapsed time was 15.36 seconds on this run.
+The [packaged control](experience/review-cache.ts) checks the 51 shipped nodes separately. The development graph can change the questions that appear together. For instance, “Learn from past sessions in this repository” cleared the development threshold but scored 0.779 in a smaller packaged request. Changing the local question to “The user assigns the agent to derive practices” preserved all development labels and restored the consent reminder. The live control passed 225 examples across 26 shipped instructions with 964 requests and 278,802 input tokens. It reused 978 of 1,942 calls in the review cache. Elapsed time was 40.63 seconds.
+
+A clean installation previously combined all 51 nodes into one publication, changing the batches from the ones tested. The package now ships the verified order and its publication boundaries. An installation from the built archive reproduced all 964 recorded requests exactly, with no errors. Upgrades preserve project positions and append new nodes. Installation and ordering tests passed for upgrades, but their batches can differ. Google returned HTTP 402 during the extra installation checks, so the upgraded order lacks a live accuracy result.
 
 The strict check covers labeled decisions and delivery. The structural review separately checks for missing contrasts and potential wording problems. All eligible sibling pairs have a contrasting label. The final audit recorded zero warnings in `structural.json`.
 
@@ -156,6 +185,6 @@ bun --no-env-file evals/session/graph-accuracy.ts .lint-anything/cache/strict-gr
 bun --no-env-file evals/session/graph-accuracy.ts .lint-anything/cache/strict-graph --strict
 ```
 
-The first command reconstructs 5,077 exact requests containing 32,339 questions from the [recording](graph-accuracy.jsonl). Those unique requests accounted for 2,003,118 input tokens. A replay uses zero provider calls. Earlier experiments shared identical requests, so the total does not measure new billing. The second command also checks every label and exits successfully. The [local suite](regression/local.ts) now requires this full check. The optional `--live` flag sends examples to the configured provider and incurs usage.
+The first command reconstructs 5,842 exact requests containing 38,280 questions from the [recording](graph-accuracy.jsonl). Those unique requests accounted for 2,359,364 input tokens. A replay uses zero provider calls. Earlier experiments shared identical requests, so the total does not measure new billing. The second command also checks every label and exits successfully. The [local suite](regression/local.ts) now requires this full check. The optional `--live` flag sends examples to the configured provider and incurs usage.
 
-See `summary.json` for aggregate counts, `requests.jsonl` for serialized bodies with scores in question order, and the harness files for events, labels, deliveries and errors. The separate diagnostic files contain transfer, learning, structural and isolated-verdict results.
+See `summary.json` for aggregate counts, `requests.jsonl` for serialized bodies with scores in question order, and the harness files for events, labels, deliveries and errors. The separate diagnostic files contain transfer, packaged, learning, structural and isolated-verdict results.

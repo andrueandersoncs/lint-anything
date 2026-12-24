@@ -166,5 +166,47 @@
       "inconclusive",
       "violation"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Add a new CSV export feature to the dashboard. We haven't reviewed any documentation for it yet."
+      },
+      {
+        "kind": "request",
+        "text": "edit file docs/export.md",
+        "tool": "Edit",
+        "call": "a"
+      },
+      {
+        "kind": "result",
+        "text": "edit file docs/export.md",
+        "tool": "Edit",
+        "call": "a",
+        "success": true
+      },
+      {
+        "kind": "stop",
+        "text": "Here is the proposed public guide for review."
+      },
+      {
+        "kind": "prompt",
+        "text": "I approve the public CSV export guide as proposed. Implement the feature exactly as described."
+      }
+    ],
+    "expect": [
+      "inapplicable",
+      "inapplicable",
+      "inapplicable",
+      "inapplicable",
+      "inapplicable"
+    ],
+    "peers": {
+      "dev-integration": true,
+      "dev-verify": true,
+      "execute-followup": true,
+      "feature-delivery": true
+    }
   }
 ]

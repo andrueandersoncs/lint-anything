@@ -1,7 +1,7 @@
 ---
-parents: [requested-fix]
-context: {on: prompt}
 when: {event: prompt}
+parents: [fix-direct, fix-omitted]
+context: {on: prompt}
 checkEvidence: [stop]
 enforce: {event: stop}
 criteria:

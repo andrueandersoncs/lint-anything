@@ -86,5 +86,19 @@
       "inconclusive",
       "violation"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Use approved past sessions to draft a rule requiring tests to pass before a fix is declared."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "history-scope": true
+    }
   }
 ]

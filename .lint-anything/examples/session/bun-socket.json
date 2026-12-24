@@ -270,7 +270,12 @@
     ],
     "expect": [
       "inconclusive"
-    ]
+    ],
+    "peers": {
+      "dev-integration": true,
+      "dev-verify": true,
+      "execute-followup": true
+    }
   },
   {
     "events": [

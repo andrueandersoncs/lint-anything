@@ -1,22 +1,22 @@
 // Verify the current local verdict contract on the full consumer graph.
 // Replay the earlier cost measurement separately with its original inputs.
 import assert from "node:assert/strict"
-import { files } from "../../../package.json"
+import { packagedRules } from "../../../dev/package-order.ts"
 import type { ModelTrace } from "../../../src/model-trace.ts"
 import { withTrace } from "../../../src/trace-scope.ts"
 import { withCompatibility } from "../../../session/compatibility.ts"
 import { reviewEvidence, withModel, type Ask } from "../../../session/model.ts"
-import { Mismatch, reviewDraft, quietReport, type Suites } from "../../../session/replay.ts"
+import { DeliveryGap, Mismatch, requireDeliveryLabels, reviewDraft, quietReport, type Suites } from "../../../session/replay.ts"
 import { decodeSuite } from "../../../session/learning-store.ts"
 import { savedSuites } from "../../../session/pattern-audit.ts"
-import { hash, loadRules } from "../../../session/rules.ts"
+import { hash } from "../../../session/rules.ts"
 import { model } from "../incremental-plan.ts"
 import { recordedContext } from "../recorded-context.ts"
 import { replayBeforeScenarios } from "../recorded-context.ts"
 if (Bun.argv[2] === "--recorded") await replayBeforeScenarios(import.meta.path)
 
 const id = "la-recovery"
-const rules = (await loadRules()).filter(r => files.includes(".lint-anything/session/"+r.id+".md"))
+const rules = await packagedRules()
 // Live control for a rejected proposal. No new instruction, guidance or
 // examples. Check the packaged graph twice with the same provider answers.
 if (Bun.argv.includes("--live") || Bun.argv[2] === "--recorded") {
@@ -42,7 +42,7 @@ if (Bun.argv.includes("--live") || Bun.argv[2] === "--recorded") {
     console.log(name ?? "Packaged", "recorded replay passed on", ledger.size, "prefixes")
     process.exit(0)
   }
-  let calls = 0, total = 0, failed = false
+  let calls = 0, total = 0, failed = false, ungraded: number | undefined
   const traces: ModelTrace[] = []
   const start = performance.now()
   await withTrace((kind,data) => {
@@ -54,11 +54,16 @@ if (Bun.argv.includes("--live") || Bun.argv[2] === "--recorded") {
     const evidence = count(cached, () => total++)
     const ask = key.includes("+") ? evidence : withCompatibility(evidence,hash(key),new Map())
     try {
-      await reviewDraft(rules,rules,cases,undefined,ask,report,"Control")
+      const ledger = await reviewDraft(rules,rules,cases,undefined,ask,report,"Control")
+      await requireDeliveryLabels(rules,cases,ask,ledger,report,"Control")
+      ungraded = 0
     } catch (error) {
-      if (!(error instanceof Mismatch)) throw error
+      if (error instanceof DeliveryGap) {
+        ungraded = error.gaps.length
+        console.error(error.message, JSON.stringify(error.gaps))
+      } else if (error instanceof Mismatch) console.log(error.counts)
+      else throw error
       failed = true
-      console.log(error.counts)
     }
   },240_000))
   const ms = Math.round(performance.now()-start)
@@ -70,7 +75,7 @@ if (Bun.argv.includes("--live") || Bun.argv[2] === "--recorded") {
   const path = Bun.argv.find(arg=>arg.startsWith("--capture="))?.slice("--capture=".length)
   if (path) await Bun.write(path,JSON.stringify({traces,report,ms}))
   const baseline = report.filter(line=>line.startsWith("Control baseline | "))
-  console.log(JSON.stringify({rules:rules.length,leaves:cases.size,calls,total,
+  console.log(JSON.stringify({rules:rules.length,leaves:cases.size,calls,total,ungraded,
     examples:examples.length, labels:examples.reduce((n,t)=>n+t.expect.length,0),
     peerLabels:examples.reduce((n,t)=>n+Object.keys(t.peers ?? {}).length,0),
     models:[...new Set(providers.map(p=>p.model))],requests:requests.length,tokens,ms,

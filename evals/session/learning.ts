@@ -311,7 +311,10 @@ try {
   const editing = {events:[{kind:"prompt",text:"Edit an existing PR"}], expect:["inapplicable"]} as const
   for (const id of children) {
     await tree.write("session/" + id + ".md", source.replace(instruction, "PR convention " + id))
-    await tree.write("examples/session/" + id + ".json", [...pair(id), ...controls, editing])
+    // All twelve conventions apply to every new PR, before any command.
+    const peers = Object.fromEntries(children.filter(other=>other!==id).map(other=>[other,true]))
+    await tree.write("examples/session/" + id + ".json", [...pair(id), ...controls, editing,
+      {events:[{kind:"prompt", text:"Open a PR for " + id}],expect:["inconclusive"],peers}])
   }
   await tree.write("session/edit.md", source.replace("creating","editing"))
   await tree.write("examples/session/edit.json", [{...editing, expect:["inconclusive"]}])

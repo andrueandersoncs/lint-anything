@@ -100,5 +100,77 @@
       "rule-false-positive": false,
       "finding-diagnosis": false
     }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Author a lint-anything rule to prohibit default exports."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Create a lint-anything rule checking that route files delegate pricing to a service. Tune it before activation."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Refine our lint-anything rule for date formatting in source files and verify the change."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "la-guides": false
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "The pricing rule wrongly flags formatting a price returned by the service. Correct the lint-anything rule."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Use lint-anything to enforce this as a permanent practice for coding agents instead of merely documenting it."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "la-session": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the false positive in the lint-anything naming check. The logo name in this file is allowed."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
   }
 ]

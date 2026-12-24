@@ -332,7 +332,8 @@
     "peers": {
       "eval-comparison": false,
       "practice-rules": false,
-      "finish-cleanup": false
+      "finish-cleanup": false,
+      "execute-followup": true
     }
   },
   {
@@ -380,7 +381,8 @@
     "peers": {
       "eval-comparison": false,
       "practice-rules": false,
-      "finish-cleanup": false
+      "finish-cleanup": false,
+      "execute-followup": true
     }
   },
   {
@@ -396,7 +398,8 @@
     "peers": {
       "eval-comparison": false,
       "practice-rules": false,
-      "finish-cleanup": false
+      "finish-cleanup": false,
+      "execute-followup": true
     }
   },
   {
@@ -494,7 +497,8 @@
     "peers": {
       "eval-comparison": true,
       "practice-rules": false,
-      "finish-cleanup": false
+      "finish-cleanup": false,
+      "execute-followup": true
     }
   },
   {

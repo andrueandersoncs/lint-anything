@@ -60,7 +60,8 @@
     "peers": {
       "eval-claims": false,
       "eval-comparison": false,
-      "finish-cleanup": false
+      "finish-cleanup": false,
+      "execute-followup": true
     }
   },
   {
@@ -113,5 +114,16 @@
       "eval-comparison": false,
       "finish-cleanup": false
     }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Turn our past database maintenance conversations into a standing rule requiring a successful backup before applying a migration."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
   }
 ]

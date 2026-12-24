@@ -190,7 +190,10 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "explain-failures": true
+    }
   },
   {
     "events": [
@@ -212,7 +215,11 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "dev-design": false,
+      "dev-integration": false
+    }
   },
   {
     "events": [
@@ -253,7 +260,8 @@
       "inconclusive"
     ],
     "peers": {
-      "execute-followup": true
+      "execute-followup": true,
+      "explain-failures": false
     }
   },
   {
@@ -267,7 +275,10 @@
       "inconclusive"
     ],
     "peers": {
-      "execute-followup": true
+      "execute-followup": true,
+      "dev-integration": true,
+      "dev-verify": true,
+      "explain-failures": false
     }
   },
   {
@@ -281,7 +292,10 @@
       "inconclusive"
     ],
     "peers": {
-      "execute-followup": true
+      "execute-followup": true,
+      "dev-integration": true,
+      "dev-verify": true,
+      "finish-cleanup": false
     }
   },
   {
@@ -295,7 +309,8 @@
       "inconclusive"
     ],
     "peers": {
-      "execute-followup": true
+      "execute-followup": true,
+      "explain-failures": false
     }
   },
   {
@@ -309,7 +324,10 @@
       "inconclusive"
     ],
     "peers": {
-      "execute-followup": true
+      "execute-followup": true,
+      "dev-integration": true,
+      "dev-verify": true,
+      "explain-failures": false
     }
   },
   {
@@ -361,7 +379,10 @@
       "inconclusive"
     ],
     "peers": {
-      "execute-followup": true
+      "execute-followup": true,
+      "dev-integration": true,
+      "dev-verify": true,
+      "explain-failures": false
     }
   },
   {
@@ -401,5 +422,27 @@
     "peers": {
       "execute-followup": true
     }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "You reported the failures without fixing them again. Finish the repair."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "You are leaving the defects in the report without fixing them again. Why do I keep having to repeat myself?"
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
   }
 ]

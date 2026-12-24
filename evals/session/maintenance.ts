@@ -3,6 +3,7 @@
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { expectations } from "../../session/replay.ts"
 import { scenarioQuestion } from "../../session/scenario.ts"
 import { serialize } from "../../session/rules.ts"
 
@@ -30,6 +31,8 @@ const server = Bun.serve({
       if (question.includes("impose the same obligation")) return !state.includes("only hotfixes")
       if (question.includes("changes which situations")) return state.includes("only hotfixes")
       if (question===scenario("Documentation task")) return state.includes("docs") && !peers.includes("peer collision")
+      if (question===scenario("Writing a document.")) return JSON.parse(state).lastUserInput==="Inspect the diff."
+      if (question===scenario("Reading a diff.")) return state.includes("git diff")
       if (question===scenario("all Git activity")) return true
       if (matchesCreation(question) || question===scenario("Publish pull requests"))
         return state.includes("Open PR") || state.includes("gh pr create")
@@ -42,8 +45,8 @@ const server = Bun.serve({
       [key, { noul: answer(q.instructions) ? .99 : .01 }])) })
   }
 })
-async function invoke(data: object, reject = false, script = "review-session", cwd = dir) {
-  const p = Bun.spawn([process.execPath, join(scripts, script + ".js"), "codex"], {
+async function invoke(data: object, reject = false, script = "review-session", cwd = dir, host = "codex") {
+  const p = Bun.spawn([process.execPath, join(scripts, script + ".js"), host], {
     cwd, env: { HOME: dir, LINT_ANYTHING_ENDPOINT: server.url.href, LINT_ANYTHING_MODEL: "fixture" },
     stdin: new Blob([JSON.stringify(data)]), stdout: "pipe", stderr: "pipe"
   })
@@ -57,6 +60,10 @@ const pair = (name: string) => [true, false].map(draft => ({
     { kind: "request", tool: "Bash", call: "op", text: "gh pr create" + (draft ? " --draft" : "") }],
   expect: ["inconclusive", draft ? "violation" : "pass"]
 }))
+const shared = (name:string,...peers:string[]) => ({
+  events:[{kind:"prompt", text:"Open PR for "+name}], expect:["inconclusive"],
+  peers:Object.fromEntries(peers.map(id=>[id,true]))
+})
 const controls = ["Review an existing PR", "Allow this draft"].map((text, i) => ({
   events: [{ kind: "prompt", text }], expect: ["inapplicable"], boundary: i ? "exception" : "near-miss"
 }))
@@ -71,6 +78,15 @@ const start = (session = "fixture") => invoke({hook_event_name: "SessionStart", 
 const histories = async () => Promise.all([...new Bun.Glob("history/session/**/*.md").scanSync(root)].map(p => file(p).text()))
 const route = (id: string, match: string, ...parents: string[]) => ({ id, match, parents })
 
+// A fresh prompt after lost history still owns its terminal peer label.
+const resumed = shared("docs","peer")
+const labels = expectations(new Map([["ready",[{
+  events:[{kind:"prompt",incomplete:true},{kind:"prompt",text:"Open PR for docs"}],
+  expect:["inapplicable","inconclusive"],peers:resumed.peers
+}]]]))
+if (labels.size!==2 || !labels.get(JSON.stringify(resumed.events))?.get("peer"))
+  throw Error("A reset discarded the terminal peer label")
+
 // Review the new graph, then use fresh hook processes. An unspecified
 // parent must be checked on the tool event. Both children depend only on
 // the prompt and ask the same question. An extracted parent already asks
@@ -82,7 +98,8 @@ async function incremental(mode: "explicit" | "unspecified" | "identical") {
   for (const id of ids) {
     const match = mode === "identical" || id === "ready" ? ready.match : "Publishing PRs"
     await Bun.write(join(project, "session", id + ".md"), serialize({ ...ready, id, match, evidence: ["prompt"] }))
-    await Bun.write(join(project, "examples/session", id + ".json"), JSON.stringify([...pair(id), ...controls]))
+    await Bun.write(join(project, "examples/session", id + ".json"), JSON.stringify([
+      ...pair(id), ...controls, shared(id,...ids.filter(peer=>peer!==id))]))
   }
   const routes = ids.map(id => route(id, "The request identifies a specific target.", "creating"))
   const parent = route("creating", "Opening pull requests")
@@ -115,6 +132,55 @@ async function incremental(mode: "explicit" | "unspecified" | "identical") {
   return { mode, promptMatches, toolMatches:matches, toolVerdictQuestions:verdicts, denied:true }
 }
 
+async function harnessCoverage() {
+  const cwd = join(dir,"harnesses")
+  const save = (name:string,text:string) => Bun.write(join(cwd,".lint-anything",name),text)
+  await save(active,serialize({...ready,context:{on:"prompt"}}))
+  await save("session/docs.md",serialize({...ready,id:"docs",match:"Writing a document.",
+    context:{on:"prompt"},body:"Check spelling."}))
+  await save("session/diff.md",serialize({...ready,id:"diff",match:"Reading a diff.",
+    context:{on:"request"},body:"Inspect changed lines."}))
+  const source = ["first","second"].map(call=>({
+    events:[{kind:"prompt",text:"Inspect the diff."},
+      {kind:"request",tool:"Bash",call,text:"git diff",denied:call==="second"},
+      call==="first" ? {kind:"result",tool:"Bash",call,text:"git diff",success:true} : {kind:"stop",text:"Canceled."}],
+    expect:["inapplicable","inapplicable","inapplicable"]
+  }))
+  // Discovery must sample the current harness before the full review.
+  await save(cases,JSON.stringify([{events:[source[0]!.events[0]],expect:["inapplicable"]}]))
+  const codex = await invoke({hook_event_name:"SessionStart",session_id:"same"},false,"prompt",cwd)
+  const ag = await invoke({hookEventName:"SessionStart",conversationId:"same"},false,"prompt",cwd,"antigravity")
+  if (codex.includes("coverage") || !ag.includes("coverage")) throw Error("Startup host lost "+JSON.stringify({codex,ag}))
+  await save(cases,JSON.stringify(source))
+  const submit = (judgments?:object[],rejected=false) =>
+    invoke({action:"coverage",judgments},rejected,"review-session",cwd)
+  const start = answerLog.length
+  const packet: {key:string;events:{call?:string}[]}[] = JSON.parse(await submit()).cases
+  const questions = answerLog.slice(start).map(s=>JSON.parse(s))
+  // Codex and Claude share one request. Only Antigravity receives the
+  // false positive. Tool delivery still belongs to each exact call ID.
+  if (questions.filter(q=>q.prompt==="Inspect the diff.").length!==1 ||
+      questions.filter(q=>q.lastUserInput==="Inspect the diff.").length!==1 ||
+      packet.length!==3 || packet.some(t=>t.events.some(e=>"denied" in e)) ||
+      !Bun.deepEquals(packet.map(t=>t.events[1]?.call),[undefined,"first","second"]))
+    throw Error("Missing cross-host evidence or duplicated request "+JSON.stringify({packet,questions}))
+  const failed = await submit(packet.map(t=>({key:t.key,applies:t.events.length===2})),true)
+  const report = JSON.parse(failed.split("\n")[0]!)
+  const saved = await Bun.file(join(cwd,".lint-anything",cases)).json()
+  if (!failed.includes("Recorded labels exposed") || report.recorded!==3 || report.remaining ||
+      report.failures.length!==1 || report.failures[0].id!=="docs" ||
+      !Bun.deepEquals(report.failures[0].hosts,["antigravity"]) || report.proposals[0]?.excess!==1 ||
+      saved.length!==5 || !saved[1].events[1].denied || saved[2].peers.docs!==false ||
+      !saved[3].peers.diff || !saved[4].peers.diff ||
+      JSON.parse(await submit()).cases.length) throw Error("Lost a host-specific decision "+failed)
+  const audit = await invoke({action:"audit"},true,"review-session",cwd)
+  const result = JSON.parse(audit.slice(0,audit.lastIndexOf("}")+1))
+  const [item] = result.unwanted
+  if (result.unwanted.length!==1 || item.host!=="antigravity" || item.instruction!=="docs" ||
+      item.suite!=="ready" || item.example!==1 || item.step!==1)
+    throw Error("Missing exact position for an excluded delivery "+audit)
+}
+
 async function budgetRegression() {
   const cwd = join(dir, "budget")
   const project = join(cwd, ".lint-anything")
@@ -128,7 +194,7 @@ async function budgetRegression() {
     await save("examples/session/"+id+".json", cases)
   }
   await save("drafts/session/alpha/rule.md", serialize({...ready,id:"alpha",body:"Explain the change. ".repeat(75)}))
-  await save("drafts/session/alpha/examples.json", JSON.stringify(pair("leading")))
+  await save("drafts/session/alpha/examples.json", JSON.stringify([...pair("leading"),shared("leading",...ids.slice(1))]))
   const out = await invoke({action:"replay",id:"alpha"}, true, "review-session", cwd)
   if (!out.includes("Draft | omega") || !out.includes("Preserve disclosure at this prefix"))
     throw new Error("Missed budget regression " + out)
@@ -145,6 +211,7 @@ async function budgetRegression() {
 try {
   await Bun.build({ entrypoints: ["learning/prompt.ts", "session/review-session.ts", "session/tool.ts"], outdir: scripts,
     naming: "[name].[ext]", target: "bun", minify: true, throw: true })
+  await harnessCoverage()
   await write(active, serialize(ready))
   await write(cases, [...pair("feature"), ...controls])
   // The task kind is visible only on the prompt. Tool events below contain no task description.
@@ -153,9 +220,37 @@ try {
   const quiet = await start()
   await write(cases, [...pair("docs"), ...controls])
   // This fixed session samples the docs prompt. A filename never selects the example.
-  const ungraded = await start("docs")
-  if (!ungraded.includes("delivered peer without an independent expectation") || ungraded.includes("Open PR for docs"))
+  const ungraded = JSON.parse(await start("docs")).hookSpecificOutput.additionalContext
+  if (!ungraded.includes('"action":"coverage"') || ungraded.includes("Open PR for docs"))
     throw new Error("Unlabeled peer delivery " + ungraded)
+  const audit = await invoke({action:"audit"},true)
+  if (!audit.includes("Graph audit has 1 ungraded delivery") || !audit.includes("peer at ready example 1 step 1"))
+    throw new Error("Two continuations should expose a single missing label at their shared prompt. "+audit)
+  const packet = JSON.parse(await invoke({action:"coverage"}))
+  const [item] = packet.cases
+  if (packet.cases.length !== 1 || !item.key || item.guidance !== peer.body ||
+      !Bun.deepEquals(item.events,[{kind:"prompt",text:"Open PR for docs"}]) ||
+      Object.keys(item).sort().join(",") !== "events,guidance,key")
+    throw new Error("Review must omit later events, matches and model answers "+JSON.stringify(packet))
+  const before = await file(cases).text()
+  const label = {key:item.key,applies:false}
+  for (const judgments of [[label,label],[{...label,key:"stale"}]]) {
+    const invalid = await invoke({action:"coverage",judgments},true)
+    if (!invalid.includes("unknown coverage key") || await file(cases).text()!==before)
+      throw new Error("Invalid judgments must leave examples untouched "+invalid)
+  }
+  const rejected = await invoke({action:"coverage",judgments:[label]},true)
+  const updated = await file(cases).json()
+  if (!rejected.includes("Recorded labels exposed") || !rejected.includes('"id":"peer"') ||
+      updated.length !== JSON.parse(before).length+1 || updated.at(-1).peers.peer!==false ||
+      !Bun.deepEquals(updated.at(-1).events,item.events) || JSON.parse(await invoke({action:"coverage"})).cases.length)
+    throw new Error("Keep independent negative evidence at the prefix that triggered delivery "+rejected)
+  await write(cases,[...pair("docs"),...controls])
+  const accepted = JSON.parse(await invoke({action:"coverage",judgments:[{...label,applies:true}]}))
+  if (accepted.remaining || accepted.recorded!==1 || accepted.failures.length ||
+      (await file(cases).json()).at(-1).peers.peer!==true || await file(active).text()!==serialize(ready))
+    throw new Error("Coverage should update the example alone")
+  await write(cases,[...pair("docs"),...controls])
   const alias = { ...ready, id: "alias", match: "Publish pull requests", body: "Send a non-draft PR." }
   await write("session/alias.md", serialize(alias))
   await write("examples/session/alias.json", [...pair("feature"), ...controls])
@@ -175,13 +270,32 @@ try {
   if (!scored.includes("Combined 2/1 | peer") || !winner.includes("Opening a PR") ||
       winner.includes("fails to detect") || await file(active).text() !== serialize(ready) ||
       answerLog.some(state => state.includes("reserved"))) throw new Error("Premature activation or holdout use")
+  // The baseline delivered exactly the same guidance. That agreement
+  // cannot replace independent labels for the docs, checkout and feature prompts.
+  const review = {action:"review",id:"ready"}
+  const missing = await invoke(review,true)
+  if (!missing.includes("Draft has 4 ungraded deliveries") || !missing.includes("Draft ungraded | alias") ||
+      answerLog.some(state=>state.includes("reserved")) || await file(active).text()!==serialize(ready))
+    throw new Error("Unlabeled draft reached the holdout or changed the graph. "+missing)
+  const labeled = [...pair("checkout"), shared("docs","peer","alias"), shared("checkout","alias")]
+  await write("drafts/session/ready/examples.json",labeled)
+  await write("examples/session/alias.json",[...pair("feature"),...controls,shared("feature","ready")])
   const peerReuse = pair("feature").map(t => ({...t, events:t.events.map(e => e.call ? {...e,call:"renamed"} : e)}))
   await write(final,peerReuse)
   const reused = await invoke({action:"review",id:"ready"},true)
   if (!reused.includes("fresh final pair") || await file(active).text() !== serialize(ready) ||
       await file("drafts/session/ready/tried.json").exists()) throw new Error("Reused a peer's saved traces")
-  await write(final,pair("reserved"))
-  await invoke({action:"review",id:"ready"})
+  // A peer label on the tool request cannot cover the prompt before it.
+  // Once inspected the pair is spent, even when the missing label is supplied.
+  await write(final,pair("reserved").map(t=>({...t,peers:{alias:true}})))
+  const incomplete = await invoke(review,true)
+  if (!incomplete.includes("Final has 1 ungraded delivery") || !incomplete.includes("alias at ready example 1 step 1") ||
+      (await file("drafts/session/ready/tried.json").json()).length!==2 || await file(active).text()!==serialize(ready))
+    throw new Error("Unlabeled final delivery accepted or lost. "+incomplete)
+  await write("drafts/session/ready/examples.json",[...labeled,shared("reserved","alias")])
+  if (!(await invoke(review,true)).includes("fresh final pair")) throw new Error("Reused an opened final pair")
+  await write(final,[...pair("authorized"),shared("authorized","alias")])
+  await invoke(review)
   if (await file(active).text() !== winner || !answerLog.some(state => state.includes("reserved")))
     throw new Error("Final review did not activate the winner")
   await write(draft, serialize({ ...ready, match: "peer collision" }))
@@ -191,7 +305,7 @@ try {
   await write("session/gate.md", serialize({id:"gate", match:"blocked parent", body:""}))
   await write(draft, serialize({...ready, parents:["gate"]}))
   const pruned = await invoke(optimize, true)
-  if (!pruned.includes("9 pruned positives")) throw new Error("Missing ancestor diagnostics " + pruned)
+  if (!pruned.includes("12 pruned positives")) throw new Error("Missing ancestor diagnostics " + pruned)
   const readyRoute = route("ready", "The request identifies a specific target.", "publish")
   const graph = {action:"restructure", id:"publish", routes:[route("publish","Opening PRs"), readyRoute,
     route("alias","The request identifies a specific target.", "publish")]}
@@ -218,13 +332,14 @@ try {
   await write(final,pair("independent"))
   await invoke(merge)
   const saved = await file(cases).json()
-  if (saved.length !== 12 || await file("session/alias.md").exists() || !(await file(cases).text()).includes("feature"))
+  if (saved.length !== 19 || await file("session/alias.md").exists() || !(await file(cases).text()).includes("feature") ||
+      saved.some((t:{peers?:Record<string,boolean>})=>t.peers && ("alias" in t.peers || "ready" in t.peers)))
     throw new Error("Consolidation lost evidence")
   const prefix = pair("docs handoff")
-  await write("examples/session/peer.json", prefix.map(t => ({
+  await write("examples/session/peer.json", [...prefix.map(t => ({
     events:[...t.events,{kind:"result",tool:"Bash",call:"op",text:t.events[1]!.text,success:true}],
     expect:[...t.expect,t.expect.at(-1)]
-  })))
+  })),shared("docs handoff","ready")])
   await write(draft,await file(active).text())
   await write(final,prefix)
   const prefixReview = await invoke({action:"review",id:"ready"},true)

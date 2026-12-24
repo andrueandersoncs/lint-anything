@@ -84,7 +84,9 @@
       "inconclusive"
     ],
     "peers": {
-      "dev-integration": true
+      "dev-integration": true,
+      "execute-followup": true,
+      "fix-completion": true
     }
   },
   {
@@ -99,6 +101,22 @@
     ],
     "peers": {
       "execute-followup": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the learning detector so it recognizes a recovery when the first operation succeeds."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "development-audit": true,
+      "execute-followup": true,
+      "fix-completion": true
     }
   }
 ]

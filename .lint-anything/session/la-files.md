@@ -1,7 +1,7 @@
 ---
+when: {event: prompt}
+parents: [rule-content, rule-record]
 # Source d3040d6 skills/lint-anything/SKILL.md 44-52
-parents: [rule-authoring]
-match: The rule validates project code or data in files.
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

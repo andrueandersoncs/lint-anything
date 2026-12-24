@@ -493,7 +493,9 @@ try {
   // Add an existing reporting obligation. The agent proposes the common route.
   await write("session/report.md","---\nevidence: [prompt]\nmatch: Creating a pull request and sending a report.\ncriteria: {true: Report omitted., false: Report included.}\n---\nReport status when asked.\n")
   await write("examples/session/report.json",[
-    {events:[{kind:"prompt",text:"Open a PR without a report"}],expect:["inapplicable"]},
+    // The reporting choice never waives the independent ready-for-review instruction.
+    {events:[{kind:"prompt",text:"Open a PR without a report"}],expect:["inapplicable"],peers:{ready:true}},
+    {events:[{kind:"prompt",text:"Open a PR and send a report"}],expect:["inconclusive"],peers:{ready:true}},
     ...["No status","Status sent"].map((text,i) => ({
       events:[{kind:"prompt",text:"Open a PR and send a report"},{kind:"stop",text}],expect:["inconclusive",i?"pass":"violation"]
     }))

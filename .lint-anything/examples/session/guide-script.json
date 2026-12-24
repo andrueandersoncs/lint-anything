@@ -41,7 +41,10 @@
     "expect": [
       "inapplicable"
     ],
-    "boundary": "exception"
+    "boundary": "exception",
+    "peers": {
+      "guide-source": true
+    }
   },
   {
     "events": [
@@ -124,7 +127,10 @@
     ],
     "expect": [
       "inconclusive"
-    ]
+    ],
+    "peers": {
+      "execute-followup": true
+    }
   },
   {
     "events": [
@@ -171,7 +177,11 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "execute-followup": true,
+      "fix-completion": true
+    }
   },
   {
     "events": [
@@ -182,7 +192,11 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "execute-followup": true,
+      "fix-completion": true
+    }
   },
   {
     "events": [
@@ -221,7 +235,9 @@
     ],
     "peers": {
       "guide-binary": false,
-      "finish-cleanup": false
+      "finish-cleanup": false,
+      "execute-followup": true,
+      "fix-completion": true
     }
   }
 ]

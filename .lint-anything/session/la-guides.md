@@ -1,8 +1,8 @@
 ---
+match: The user names a guide file.
+parents: [la-learn, la-author]
 # Source d3040d6 skills/lint-anything/SKILL.md 34-38
 # A written source can guide either discovery or implementation.
-parents: [la-learn, rule-authoring]
-match: "The source material is a project file."
 context: {on: prompt}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

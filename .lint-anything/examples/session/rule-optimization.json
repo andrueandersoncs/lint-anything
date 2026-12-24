@@ -41,7 +41,10 @@
     "expect": [
       "inapplicable"
     ],
-    "boundary": "near-miss"
+    "boundary": "near-miss",
+    "peers": {
+      "la-run": true
+    }
   },
   {
     "events": [

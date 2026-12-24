@@ -99,7 +99,8 @@
     ],
     "peers": {
       "la-session": false,
-      "rule-false-positive": false
+      "rule-false-positive": false,
+      "la-files": true
     }
   }
 ]

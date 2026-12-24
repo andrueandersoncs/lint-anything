@@ -8,7 +8,7 @@ import { matches, type Match } from "./engine.ts"
 import type { Ask } from "./model.ts"
 import { combinations, expectations, prefixes, type Defect, type Suites } from "./replay.ts"
 import { validate } from "./rules.ts"
-import type { Rule } from "./types.ts"
+import type { Host, Rule } from "./types.ts"
 
 type Route = {id:string; match:string; parents:string[]}
 type Placement = {id:string; parents:string[]; blocked:number; excess:number; options:Route[]}
@@ -16,21 +16,35 @@ type Placement = {id:string; parents:string[]; blocked:number; excess:number; op
 // Enumerate inclusion-minimal sets of incoming edges that cover all
 // missing positives. Picking just the highest-scoring parent can strand
 // another case. Never use a failed or unknown parent as a witness.
-function covers(rows: Set<string>[]) {
-  const solutions: string[][] = []
-  function visit(picked: string[]) {
-    if (solutions.some(set=>set.every(p=>picked.includes(p)))) return
-    const missing = rows.find(row=>!picked.some(p=>row.has(p)))
-    if (!missing) {
-      for (const id of picked) if (!rows.some(row=>row.has(id) && !picked.some(p=>p!==id && row.has(p)))) return
-      solutions.push(picked)
-    } else for (const id of missing) visit([...picked,id])
+export function* covers(rows: Set<string>[]): Generator<string[]> {
+  if (!rows.length || rows.some(row=>!row.size)) return
+  function* visit(open: Set<string>[], picked: string[], witnesses: Set<string>[][],
+    excluded: Set<string>): Generator<string[]> {
+    if (!open.length) {
+      yield picked
+      return
+    }
+    // Each solution belongs to the first member it selects in this row.
+    // Later siblings can omit that member, avoiding permutations of the
+    // same parent set without scanning all previously emitted solutions.
+    const earlier = new Set(excluded)
+    for (const id of open[0]!) {
+      if (earlier.has(id)) continue
+      // Every selected edge must cover at least one case on its own.
+      // Adding edges can only remove those witnesses, never restore one.
+      const remaining = witnesses.map(group=>group.filter(row=>!row.has(id)))
+      if (remaining.every(group=>group.length)) {
+        remaining.push(open.filter(row=>row.has(id)))
+        yield* visit(open.filter(row=>!row.has(id)), [...picked,id], remaining, earlier)
+      }
+      earlier.add(id)
+    }
   }
-  if (rows.length && rows.every(row=>row.size)) visit([])
-  return solutions
+  yield* visit(rows,[],[],new Set())
 }
 
-export async function placements(rules: Rule[], suites: Suites, failures: Map<string,Map<string,Defect>>, ask: Ask) {
+export async function placements(rules: Rule[], suites: Suites, failures: Map<string,Map<string,Defect>>, ask: Ask,
+  host: Host = "codex") {
   const labels = expectations(suites,rules)
   const targets = new Set<string>()
   for (const [key,rows] of failures) for (const {id,observed} of rows.values()) {
@@ -51,7 +65,7 @@ export async function placements(rules: Rule[], suites: Suites, failures: Map<st
       seen.add(key)
       if (!graph.has(key)) {
         const view = new Map<string,Match>()
-        await matches(rules,events,ask,{context:{model:"replay"},graph:view})
+        await matches(rules,events,ask,{context:{model:"replay",host},graph:view})
         graph.set(key,view)
       }
       const view = graph.get(key)!, current = view.get(node.id)!
@@ -129,7 +143,7 @@ export async function factorPaths(before:Rule[], leaf:Rule, suites:Suites, alter
   if (!positives.size) return []
   const rows = [...rejected.values()].map(row=>new Set([...row].filter(t=>terms.has(t))))
   const width = (term:string)=>rows.filter(row=>row.has(term)).length
-  return covers(rows).map(cover=>{
+  return [...covers(rows)].map(cover=>{
     // Start with broader predicates. Prefer existing routers when tied.
     cover.sort((a,b)=>width(a)-width(b) || +!!terms.get(a)!.criteria - +!!terms.get(b)!.criteria)
     const match = cover.pop()!

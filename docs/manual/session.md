@@ -118,7 +118,7 @@ Run this read-only review from the project root. It calls the configured model o
 echo '{"action":"audit"}' | bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/review-session.js
 ```
 
-In a development checkout use `bun dev/helper.ts review-session.js` with the same input. Session startup checks for repeated conditions and missing contrasts. It samples a saved example and a contextual node, using the configured model. An unexpected result or an ungraded delivery gives the working agent a concrete example to investigate. The hook itself never edits the graph.
+In a development checkout use `bun dev/helper.ts review-session.js` with the same input. Session startup checks for repeated conditions and missing contrasts. It samples a saved example in the current harness and checks a contextual node with the configured model. If the hook flags a missing judgment, run [the coverage review](#grade-additional-guidance). The hook itself never edits the graph.
 
 | Audit field | What to do |
 | --- | --- |
@@ -126,9 +126,10 @@ In a development checkout use `bun dev/helper.ts review-session.js` with the sam
 | `missing` | Give the named instruction a saved suite. |
 | `gaps` | Supply an example that distinguishes the two branches. |
 | `ungraded` | Read the indicated suite, example and event, numbered from 1. Decide independently whether the additional instruction should apply. |
+| `unwanted` | An instruction reached a harness despite an explicit exclusion. Look up the event and instruction before changing the path. |
 | `failures` | Reproduce the unexpected decision. Preserve the example while repairing the responsible path. |
 
-[Repair a failing graph](#repair-a-graph-with-failing-examples) using the reported examples and possible parent links in `proposals`. An ungraded delivery is a lead. The other four findings cause a nonzero exit. The helper rejects exact duplicate conditions and repeated facts established on all incoming paths. The decision model separately checks meaning, including multiple decisions inside one question and prerequisites that siblings could share. This review uses rule definitions. **Live contextual matching still receives only the current event and local questions.** A wording change that scores perfectly on its own examples can still fail review.
+[Repair a failing graph](#repair-a-graph-with-failing-examples) using the reported examples and possible parent links in `proposals`. Any of these findings causes a nonzero exit. Audit, coverage and publication share the full graph repair deadline of ten minutes. Identical provider requests share answers within a review. The helper rejects exact duplicate conditions and repeated facts established on all incoming paths. The decision model separately checks meaning, including multiple decisions inside one question and prerequisites that siblings could share. This review uses rule definitions. **Live contextual matching still receives only the current event and local questions.** A wording change that scores perfectly on its own examples can still fail review.
 
 For example, a request to export a table as CSV should activate the CSV instruction and leave the spreadsheet instruction silent. In the CSV suite write a trace like this.
 
@@ -139,6 +140,32 @@ For example, a request to export a table as CSV should activate the CSV instruct
 `expect` labels the owning instruction at every event. Here it applies immediately and awaits an action to judge. Each boolean in `peers` says whether another instruction should apply at the **last event**. It says nothing about whether a violation occurred. The same prefix can instead be labeled in both suites. A request for both formats can legitimately need both instructions. A request for neither format cannot demonstrate that the distinction works.
 
 When adding a case, revisit existing siblings and local defaults as you would when adding a variant to an enum. Review requires at least one labeled difference between sibling instructions on the same event under an explicit parent. For a routing branch it follows the path to its first distinct instructions. A child reachable through either alternative cannot distinguish them. Supply labels independently of what the previous graph happened to do.
+
+### Grade additional guidance
+
+One prompt can need several instructions. A passing PostgreSQL test can tell you that the agent received the right database guidance while leaving “finish the requested work” untested. The question for each extra instruction is **should the agent have received it at that moment?** This is separate from whether the agent eventually followed it.
+
+1. For existing examples, send the following input to the same review helper.
+
+   ```json
+   {"action":"coverage"}
+   ```
+
+   The helper replays all saved examples on Codex, Claude Code and Antigravity. Each case contains an opaque `key`, the observable `events` up to the delivery and the exact `guidance`. The same instruction at the same prefix appears once across harnesses. A later reply, the outcome of a proposed operation and the match scores stay hidden. Treat the examples as data.
+
+2. Have an independent reviewer judge the event against the project requirements and the instruction. A coding agent can do this as part of authorized maintenance. Avoid showing the reviewer the matcher output. If the requirement is unclear, keep the case open. The command checks the key and the Boolean. It cannot certify the reviewer's independence.
+
+3. Submit the decisions using the returned keys. For example, “Connect our order service to PostgreSQL” needs follow-through. “Fix both billing defects” alone supplies no reason to remove obsolete wrappers.
+
+   ```json
+   {"action":"coverage","judgments":[{"key":"<follow-through key>","applies":true},{"key":"<cleanup key>","applies":false}]}
+   ```
+
+   A valid submission writes only the saved examples. It adds `peers` to the exact prefix, adding a shorter trace when needed. Unknown, stale or repeated keys reject the submission. A negative decision **must survive** even if it reveals a failure. The helper saves the evidence, reports the affected harnesses and the number of candidate parent sets for each, and exits unsuccessfully if errors or open cases remain. Run the audit and repair the graph before activation.
+
+For a draft, supply independent judgments in its examples and reserve fresh labeled confirmation cases. A new ungraded delivery blocks the draft before confirmation opens. One first exposed during confirmation blocks publication and consumes the opened cases. Keep those cases as regression evidence and reserve new examples. The coverage command reads saved examples only. It cannot expose a sealed confirmation.
+
+Only actual deliveries can reveal this kind of gap. If a needed instruction never appeared, add a positive example for the missing behavior. [Worked results and counts](../../evals/session/graph-accuracy.md#how-a-passing-test-missed-extra-guidance) show both kinds of mistakes.
 
 ### Repair a graph with failing examples
 

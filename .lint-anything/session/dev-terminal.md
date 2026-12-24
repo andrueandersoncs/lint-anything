@@ -1,5 +1,5 @@
 ---
+match: The user requests a change to CLI output.
 parents: [dev-change]
-match: The user requests changing what the CLI prints.
 context: {on: prompt}
 ---

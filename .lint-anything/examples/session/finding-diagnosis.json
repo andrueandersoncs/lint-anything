@@ -110,7 +110,10 @@
     "expect": [
       "inapplicable"
     ],
-    "boundary": "near-miss"
+    "boundary": "near-miss",
+    "peers": {
+      "finding-rule": true
+    }
   },
   {
     "events": [
@@ -122,7 +125,12 @@
     "expect": [
       "inapplicable"
     ],
-    "boundary": "exception"
+    "boundary": "exception",
+    "peers": {
+      "la-files": true,
+      "la-guides": false,
+      "rule-optimization": true
+    }
   },
   {
     "events": [
@@ -155,7 +163,10 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "finding-reason": true
+    }
   },
   {
     "events": [
@@ -238,7 +249,8 @@
       "inapplicable"
     ],
     "peers": {
-      "finding-rule": false
+      "finding-rule": false,
+      "la-guides": false
     }
   },
   {

@@ -109,7 +109,10 @@
     "expect": [
       "inapplicable"
     ],
-    "boundary": "near-miss"
+    "boundary": "near-miss",
+    "peers": {
+      "history-evidence": true
+    }
   },
   {
     "events": [

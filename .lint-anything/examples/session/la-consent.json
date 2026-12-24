@@ -130,5 +130,27 @@
     "expect": [
       "inapplicable"
     ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Turn our past database maintenance conversations into a standing rule requiring a successful backup before applying a migration."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Use the examples in our past chats to draft a reusable session rule about including a risk section in architecture proposals."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
   }
 ]

@@ -199,11 +199,16 @@ async function extract(input: ReturnType<typeof query>, cwd = project): Promise<
 function pair(id: string, label: string) {
   const task = "Report " + (id === "count" ? "repeated runs" : "one benchmark") + " for " + label
   const detail = id === "method" ? "Measured by wall clock." : "Used 20 trials."
-  return [true, false].map(pass => ({
+  const reports = [true, false].map(pass => ({
     events: [{kind: "prompt", text: task}, {kind: "stop", text: (id === "count" ? "By wall clock, " : "") +
       "latency was 14 ms." + (pass ? " " + detail : "")}],
     expect: ["inconclusive", pass ? "pass" : "violation"]
   }))
+  // Repeated runs are benchmarks too. The method is due at the prompt
+  // even though both reports already state it and only vary the count.
+  return id === "count" ? [...reports, {
+    events: [{kind: "prompt", text: task}], expect: ["inconclusive"], peers: {method:true}
+  }] : reports
 }
 const record = ({session, source, group, when}: Lead, label: string) => ({
   action: "record", session, source, id: group, scope: when, examples: pair(group, label),

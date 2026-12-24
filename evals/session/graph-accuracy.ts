@@ -1,6 +1,7 @@
 // Score the complete checkout, including its development instructions. A
 // provider interruption leaves only completed requests for an exact resume.
 import assert from "node:assert/strict"
+import { packagedRules } from "../../dev/package-order.ts"
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { planSessionRequests } from "../../src/decision-model.ts"
@@ -13,7 +14,7 @@ import { decodeSuite } from "../../session/learning-store.ts"
 import { missingContrasts, patternIssues } from "../../session/patterns.ts"
 import { replayRefinement } from "../../session/refinements.ts"
 import { savedSuites } from "../../session/pattern-audit.ts"
-import { baselineFor, defects, expectations, prefixes, type Suites } from "../../session/replay.ts"
+import { baselineFor, defects, deliveryGaps, expectations, prefixes, type Suites } from "../../session/replay.ts"
 import { hash, loadRules, validate } from "../../session/rules.ts"
 import type { Event, Host, Verdict } from "../../session/types.ts"
 import { model, url } from "./incremental-plan.ts"
@@ -27,6 +28,10 @@ mkdirSync(folder, {recursive:true})
 const rules = await loadRules()
 validate(rules)
 const original = await savedSuites(rules)
+// The installed subset changes both reachability and question batching.
+const packaged = await packagedRules()
+const shipped = await savedSuites(packaged)
+assert.equal(shipped.size,packaged.filter(rule=>rule.criteria).length,"Missing packaged example suite")
 assert.equal(original.size,rules.filter(rule=>rule.criteria).length,"Missing example suite")
 const transfer: Suites = new Map(Object.entries(await Bun.file(import.meta.dir+"/experience/verdict-transfer.json").json())
   .map(([id,examples])=>[id,decodeSuite(examples)]))
@@ -118,11 +123,11 @@ async function run(provider?:Ask) {
   const sections:Record<string,number> = {}
   const report:Record<string,Awaited<ReturnType<typeof evaluate>>> = {}
   const misses:Miss[]=[]
-  for (const [panel,suites] of [["saved",original],["transfer",transfer]] as const) {
+  for (const [panel,suites,graph] of [["saved",original,rules],["transfer",transfer,rules],["packaged",shipped,packaged]] as const) {
     for (const host of ["codex","claude","antigravity"] as const) {
       const name = panel==="saved" ? host : panel+"-"+host
       const n=used.size
-      report[name] = await evaluate(suites,host,withCompatibility(ask,hash(model),new Map()),name,misses)
+      report[name] = await evaluate(graph,suites,host,withCompatibility(ask,hash(model),new Map()),name,misses)
       sections[name]=used.size-n
       console.log(name,report[name])
     }
@@ -207,7 +212,9 @@ async function run(provider?:Ask) {
     throw Error("Unmet learning expectations. See "+join(folder,"learning.json"))
   if (flags.has("--strict")) {
     const failed = Object.entries(report).filter(([,counts])=>
-      counts.errors || counts.unwanted || counts.delivered!==counts.required)
+      counts.errors || counts.unwanted || counts.ungraded || counts.delivered!==counts.required)
+    for (const [name,counts] of failed) if (counts.ungraded)
+      console.error(name,counts.ungraded,"ungraded deliveries. See",join(folder,name+"-ungraded.json"))
     if (failed.length || learning.some(x=>x.expected!==x.observed))
       throw Error("Unmet graph or learning expectations. See "+join(folder,"summary.json"))
   }
@@ -237,10 +244,12 @@ async function isolate(miss:Miss, ask:Ask) {
   return {...miss,isolated:d!.verdict,scores}
 }
 
-async function evaluate(suites:Suites, host:Host, ask:Ask, name:string, misses:Miss[]) {
+async function evaluate(rules:Awaited<ReturnType<typeof loadRules>>, suites:Suites, host:Host, ask:Ask, name:string, misses:Miss[]) {
   const labels = expectations(suites,rules)
   const ledger = await baselineFor(rules,suites,ask,host)
   const failures = defects(suites,ledger)
+  const ungraded = deliveryGaps(suites,ledger,labels)
+  output(name+"-ungraded",ungraded)
   assert.equal(ledger.size,labels.size)
   const owners = new Map<string,Map<string,Verdict>>()
   for (const [id,cases] of suites) for (const trace of cases) for (const {key,expected} of prefixes(trace)) {
@@ -249,19 +258,21 @@ async function evaluate(suites:Suites, host:Host, ask:Ask, name:string, misses:M
   }
   const counts = {
     prefixes:ledger.size,labels:0,errors:0,positive:0,negative:0,missed:0,extra:0,unknownPositive:0,unknownNegative:0,
-    required:0,delivered:0,excluded:0,unwanted:0,ungraded:0,
+    required:0,delivered:0,excluded:0,unwanted:0,disclosures:0,ungraded:ungraded.length,
     verdicts:0,blocked:0,inconclusive:0,reversed:0,passes:0,violations:0
   }
   const rows = []
   for (const key of labels.keys()) {
     const row = ledger.get(key)!
+    // A host may deliver guidance on a tool result. Count all disclosures
+    // separately from delivery on the original prompt.
+    counts.disclosures+=row.sent.size
     const events:Event[] = JSON.parse(key)
     const prompt = events.at(-1)!.kind==="prompt"
     const targets = labels.get(key)!
     const results = owners.get(key)!
     const errors = [...failures.get(key)?.values()??[]]
     counts.errors+=errors.length
-    if (prompt) counts.ungraded += [...row.sent].filter(id=>!targets.has(id)).length
     for (const [id,expected] of targets) {
       const d = row.decisions.get(id)!
       counts.labels++
@@ -272,8 +283,9 @@ async function evaluate(suites:Suites, host:Host, ask:Ask, name:string, misses:M
       if (prompt) {
         if (expected) counts.required++
         else counts.excluded++
-        if (row.sent.has(id)) expected ? counts.delivered++ : counts.unwanted++
+        if (expected && row.sent.has(id)) counts.delivered++
       }
+      if (!expected && row.sent.has(id)) counts.unwanted++
       const verdict = results.get(id)
       if (verdict!=="pass" && verdict!=="violation") continue
       counts.verdicts++

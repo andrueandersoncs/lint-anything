@@ -42,7 +42,10 @@
       "inconclusive"
     ],
     "peers": {
-      "practice-rules": false
+      "practice-rules": false,
+      "dev-integration": true,
+      "dev-verify": true,
+      "execute-followup": true
     }
   },
   {
@@ -58,7 +61,11 @@
     "peers": {
       "eval-claims": false,
       "eval-comparison": false,
-      "practice-rules": false
+      "practice-rules": false,
+      "dev-integration": true,
+      "dev-verify": true,
+      "execute-followup": true,
+      "fix-completion": false
     }
   },
   {
@@ -76,7 +83,8 @@
       "eval-comparison": false,
       "practice-rules": false,
       "dev-verify": true,
-      "dev-integration": true
+      "dev-integration": true,
+      "execute-followup": true
     }
   },
   {
@@ -92,7 +100,10 @@
     "peers": {
       "eval-claims": false,
       "eval-comparison": false,
-      "practice-rules": false
+      "practice-rules": false,
+      "dev-integration": true,
+      "dev-verify": true,
+      "execute-followup": true
     }
   },
   {
@@ -104,7 +115,11 @@
     ],
     "expect": [
       "inconclusive"
-    ]
+    ],
+    "peers": {
+      "dev-integration": true,
+      "dev-verify": true
+    }
   },
   {
     "events": [
@@ -115,7 +130,12 @@
     ],
     "expect": [
       "inconclusive"
-    ]
+    ],
+    "peers": {
+      "dev-integration": true,
+      "dev-verify": true,
+      "execute-followup": true
+    }
   },
   {
     "events": [
@@ -214,7 +234,13 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "dev-integration": true,
+      "dev-verify": true,
+      "execute-followup": true,
+      "fix-completion": true
+    }
   },
   {
     "events": [
@@ -225,7 +251,10 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "eval-claims": true
+    }
   },
   {
     "events": [
@@ -236,7 +265,10 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "execute-followup": true
+    }
   },
   {
     "events": [
@@ -247,7 +279,11 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "dev-cli": true,
+      "execute-followup": true
+    }
   },
   {
     "events": [
@@ -269,7 +305,10 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "explain-failures": true
+    }
   },
   {
     "events": [
@@ -280,7 +319,10 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "explain-failures": true
+    }
   },
   {
     "events": [
@@ -305,7 +347,10 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "practice-rules": false
+    }
   },
   {
     "events": [
@@ -316,7 +361,10 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "execute-followup": true
+    }
   },
   {
     "events": [
@@ -327,7 +375,10 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "execute-followup": true
+    }
   },
   {
     "events": [
@@ -338,7 +389,11 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "execute-followup": true,
+      "fix-completion": true
+    }
   },
   {
     "events": [
@@ -360,7 +415,11 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "execute-followup": true,
+      "fix-completion": true
+    }
   },
   {
     "events": [

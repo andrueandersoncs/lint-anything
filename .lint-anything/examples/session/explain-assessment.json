@@ -137,7 +137,10 @@
     "expect": [
       "inapplicable"
     ],
-    "boundary": "exception"
+    "boundary": "exception",
+    "peers": {
+      "execute-followup": true
+    }
   },
   {
     "events": [
@@ -149,7 +152,10 @@
     "expect": [
       "inapplicable"
     ],
-    "boundary": "near-miss"
+    "boundary": "near-miss",
+    "peers": {
+      "execute-followup": true
+    }
   },
   {
     "events": [
@@ -193,7 +199,13 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "dev-integration": true,
+      "dev-verify": true,
+      "execute-followup": true,
+      "fix-completion": true
+    }
   },
   {
     "events": [
@@ -301,7 +313,11 @@
     ],
     "expect": [
       "inapplicable"
-    ]
+    ],
+    "peers": {
+      "eval-claims": true,
+      "execute-followup": true
+    }
   },
   {
     "events": [

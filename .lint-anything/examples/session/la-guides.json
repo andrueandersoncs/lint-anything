@@ -63,7 +63,10 @@
     "expect": [
       "inapplicable"
     ],
-    "boundary": "near-miss"
+    "boundary": "near-miss",
+    "peers": {
+      "la-files": true
+    }
   },
   {
     "events": [
@@ -90,7 +93,11 @@
     "peers": {
       "la-files": false,
       "la-session": false,
-      "rule-false-positive": false
+      "rule-false-positive": false,
+      "finding-count": false,
+      "finding-diagnosis": false,
+      "la-confirm": false,
+      "rule-maintenance": false
     }
   },
   {
@@ -105,7 +112,8 @@
     ],
     "peers": {
       "la-files": true,
-      "la-replay": true
+      "la-replay": true,
+      "rule-optimization": true
     }
   },
   {
@@ -121,6 +129,20 @@
     "peers": {
       "la-files": true,
       "la-session": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Optimize my lint-anything file rule that detects invalid SQL."
+      }
+    ],
+    "expect": [
+      "inapplicable"
+    ],
+    "peers": {
+      "rule-optimization": true
     }
   }
 ]

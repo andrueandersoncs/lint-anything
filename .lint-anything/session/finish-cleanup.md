@@ -1,5 +1,5 @@
 ---
-parents: [finish-obsolete, finish-deferred, finish-replacement]
+parents: [finish-obsolete, finish-deferred, finish-replacement, finish-backlog]
 when: {event: prompt}
 context: {on: prompt}
 checkEvidence: [stop]

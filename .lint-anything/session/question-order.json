@@ -46,7 +46,7 @@
     ],
     [
       "finish-deferred",
-      "b89b197a2317d9a3f7fda1d138be5c41db9c64a20d29e90f9402b2af68837052"
+      "776d78262663054442918b3068c5ff3bc90a20fb971ee7b4dacc1c29c79b5b08"
     ],
     [
       "review-feedback",
@@ -146,7 +146,7 @@
     ],
     [
       "dev-client-build",
-      "4ec57096f514474a06f5dfc34df93816d73940bd8421ea5afd5b9b0dd2c33a9d"
+      "cde3bb900651ce19c0ffc1beb83f366d4bf63879b56654d934f856083546dd2d"
     ],
     [
       "dev-io-build",
@@ -162,7 +162,7 @@
     ],
     [
       "dev-terminal",
-      "af97da9c0b9719562192f64e180d0d7f94b551131f2721b08b123c9188d15bb3"
+      "941381ebcaccdcfe1ab3eb9fa01d0c42139a2ecec68b4d15c9bba1a6fc17a63d"
     ],
     [
       "finding-diagnosis",
@@ -214,7 +214,7 @@
     ],
     [
       "finding-rule",
-      "ced3a711142ad0fe00da44b3bb9795b38f8015299c0ff2a8d2ac9c2afb52e451"
+      "de03aee7e7729267a915f248326328ffba564d917fb8c459cca3114056feb14a"
     ],
     [
       "finding-pass",
@@ -270,7 +270,7 @@
     ],
     [
       "finding-reason",
-      "941ec81c2771acd4163ee152f4873ac47bea99ac3d66cb22b90f2d37e306035e"
+      "1e16baa44685b836ecb39fd0c0d6fe1bd8f4749fd25e4c00e5c783b9576978b1"
     ],
     [
       "finding-count",
@@ -310,7 +310,7 @@
     ],
     [
       "explain-failures",
-      "6a4fdee2c464ccf266e9c031676aac7786b18f54b048cbfdbf459128bd5083d2"
+      "0f5c2b87b13a2ba00839a62b03ff98ee2bdcb107c2a98d77f3a970bc6553e667"
     ],
     [
       "dev-learning",
@@ -330,15 +330,15 @@
     ],
     [
       "la-guides",
-      "a3c70668e34c52ffb18da529d5dec8ad08800a55c8fc0f3c126783e9071f4b4e"
+      "7f91a0417a58d54637d00a6a1fb9054188fb4e801f2c7100ab4206752756d26c"
     ],
     [
       "la-files",
-      "22b41607d377163d1f45139f10f798647c78815616125e8046c5dc6e72627fbf"
+      "fd8abb060641d6821cbb5c1487fb0e2b24ba2eb851cfa60352cde457bf72c8b6"
     ],
     [
       "practice-rules",
-      "a65a0d91a321aa6614dd886ab57ac3956d1c3cdaac745714437408b1b0616c3b"
+      "72ceaa68377163956dd1782504c7b7880b10a34a7bc98e2263538172bc3a156f"
     ],
     [
       "guide-script",
@@ -354,7 +354,7 @@
     ],
     [
       "la-session",
-      "b54d306b0676fc0d69dfc49115715510f27ba0be36ade237ea1afd90f2df0040"
+      "ca5a5188264b7bce5b795c0b63235630fe1df4ae97684c6835a9c48ec51f9626"
     ],
     [
       "bun-integration",
@@ -382,7 +382,7 @@
     ],
     [
       "rule-optimization",
-      "0d4be4e5d93f6dc52a0fe3728fc87a5b6a4d7bad151b2dff24b5a8cc5073034f"
+      "e09d423e7f25b00e6b040979786e2601e5fdae60a497ea59c0ab058ac3a588d1"
     ],
     [
       "feature-question",
@@ -406,11 +406,11 @@
     ],
     [
       "investigate-impact",
-      "8488db3aa55c021af522d34d4c80bf2788c80ab663515a70b655729182d58faf"
+      "cf6a7cc87b548de3db1684d6e12e7a5574f5f2562472326d1c9c96a7b55ef9ac"
     ],
     [
       "finish-cleanup",
-      "91b93a959f0c26f75e9f06d6a8d8276744d873eccd8fd506da23a25e41a95d22"
+      "980bfa81f60febc6a7a1a0372daecebde3e8d47da0e7dc1321b6a9a44ba5eaa3"
     ],
     [
       "explain-assessment",
@@ -426,11 +426,11 @@
     ],
     [
       "dev-verify",
-      "24cfe3ff668e087d345482bae5c0a3dd517b90963f12521408c025a9f4a926de"
+      "b210ff208de798816481308d9ef4ca83c9dcfc822a7fe95fca3b3646658742fc"
     ],
     [
       "dev-cli",
-      "fac7bd434b62481ba7d70ba7710e9ddc98c0cc9dfeb4fff95c5e10d73159598a"
+      "2d8fe911d329747c3ac2b4ebf06f3ffacdc8de99e7b9197d96ac8a587fdbebfa"
     ],
     [
       "la-recovery",
@@ -438,7 +438,7 @@
     ],
     [
       "dev-integration",
-      "8afbd9a948a519f8703ad7d5397f8275736ea37929b64e0addc05d8fc63d5172"
+      "dae4999fd5905c278922b128a043a1b0f2a314a8e6ddd7eab56ce665babb873d"
     ],
     [
       "dev-io",
@@ -450,7 +450,7 @@
     ],
     [
       "execute-followup",
-      "811665b30bd645b005633e8dd633a9c18ef9642d0bd537870704c684d15aef1a"
+      "4767e6a7ec822e2edbcd3369c0bea739675380c3e27a202e51ca2f04f489d8f3"
     ]
   ],
   [
@@ -462,7 +462,7 @@
   [
     [
       "fix-completion",
-      "6356d3d690d57f015754f58326063652f0fe31ecb8dcf5e65185ef08ee492f57"
+      "1a26076a6a030f0ee9863eb83967c8296f4b3d41969e14f212a256fc32b3e8f6"
     ]
   ],
   [
@@ -478,17 +478,97 @@
   [
     [
       "rule-performance",
-      "3e39d26cc77a146a45e135c714993c9932e5994fc1480794a09db598de5d9e6d"
+      "47482761e53bc9b32b856b956893965d5f24adb56edf929377be98a6889e5420"
     ],
     [
       "rule-development",
-      "34c37309fc04a4519b25967988acf5af59e1879451bce663befd6bf5aa321322"
+      "1f2bbfaf0db66e2bc37f5ce7eb3ffd8e1faf7728bb978c9d17db710ecb38691f"
     ]
   ],
   [
     [
       "rule-tuning",
-      "054dbe03814fccbdd74d1cc0a04ee54317b6a9c014b87e1233d233e2cca25a0c"
+      "d1757859145e06d867c2d2d6e038e7bd0a9f8529adde4ecca381dcdc5c24de57"
+    ]
+  ],
+  [
+    [
+      "rule-artifact",
+      "d44209023e8508af8a3b058baa42485548740ee2ba060e8f8e22fbcbab2a7cbf"
+    ],
+    [
+      "failure-report",
+      "8a7c97fb5e6b823ea23a2979b9af136a4e82ab08dafa43d136f9539e165934dd"
+    ],
+    [
+      "dev-advice",
+      "e46c63eb309a794bb1a1581c074248b27798289d68582c80f4dc8fabf2d13c2d"
+    ],
+    [
+      "finish-outstanding",
+      "e1499046a653d1f0b7df8a7cb47d7ef2d5a758ee308ca17c3fe8605ca22f8c8b"
+    ],
+    [
+      "finish-backlog",
+      "19f13c2f9a952814b1d2e61c0ed47f4034db485ccbd6dd92c92bfb6a35f82fa5"
+    ],
+    [
+      "failure-definition",
+      "0868b51842f76e99a9aa829f66e9306f6b02fb0dce4b8c3e8e2670ee613bec34"
+    ],
+    [
+      "rule-content",
+      "d4a549755691499dcaa0d9c0c4a7cba2e8f6c8ca5ce808e2ad1196996ff0f398"
+    ],
+    [
+      "practice-target",
+      "4cc4582cea19aff9393c8ff255c33ce79916a113ee5c110252376035330cf92b"
+    ],
+    [
+      "rule-event",
+      "15f3facafdbee016645ef27f98e33be78f4155a33f198b743a788a4558febe5b"
+    ],
+    [
+      "practice-code",
+      "954c01d65256ded8a435cd112986d0d1859bf53304c52d9062c929c2aec4d0e7"
+    ],
+    [
+      "rule-practice",
+      "514863f49301dde66fee8359dba9d567ea1ceb6de36f3bf8c980e56b0499268d"
+    ],
+    [
+      "rule-record",
+      "2f7fa6d1a3f23ff98f2c68277bb7ae720ab1d90e595b91d280168b81b8de0cbb"
+    ],
+    [
+      "rule-target",
+      "7024c91f47c8af0933ae0ceb12659188054f6b1191558d28b59d9ffedcff2aa7"
+    ]
+  ],
+  [
+    [
+      "rule-mixed",
+      "f548b6fbf0dbbcb5f80374b1d1db33062ffdd0934cd15f177fe8e9b4aed7761e"
+    ]
+  ],
+  [
+    [
+      "finding-repeat",
+      "3c72725e35d029407846173eaa2f44f3f376f77c2242029fb0c53341a9628d58"
+    ],
+    [
+      "finding-field",
+      "ad78e6f0a7aaf8ad99efa41a0e7dfffec7985ec7c1e07cf038c1d983c41a66b1"
+    ]
+  ],
+  [
+    [
+      "fix-omitted",
+      "71933fb2fa600056ceffaa7e22fa99b0998c666fc059943359f448bbcf85c14a"
+    ],
+    [
+      "fix-direct",
+      "f7d433406ee1aef818ad704102818a19bd38c0004fc30e7acb33c0a87b401162"
     ]
   ]
 ]

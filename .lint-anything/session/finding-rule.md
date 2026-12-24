@@ -1,6 +1,6 @@
 ---
+match: The user asks for a rule's location.
 parents: [la-author]
-match: The user asks where to find a rule file.
 context: {on: prompt, compare: true}
 checkEvidence: ["stop"]
 enforce: {"event":"stop"}

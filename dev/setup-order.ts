@@ -1,5 +1,5 @@
-// Installed with setup. Build the order from the consumer's own rules,
-// never from the development graph that also contains repository-only nodes.
+// On a clean installation keep the verified starter batches. On an upgrade
+// the consumer owns the existing positions. Append only the new nodes.
 import { lstat, readdir } from "node:fs/promises"
 import { basename, dirname, join } from "node:path"
 import { assignPositions, orderFile, placeUpdates, questionOrder } from "../session/question-order.ts"
@@ -29,6 +29,11 @@ export async function starterOrder(additions: {name:string, contents:string | Ui
       // Only a known, unedited starter may be replaced despite retired syntax.
       if (!replacing.has(id)) throw Error("Review the local rule " + path)
     }
+  }
+  if (!before.length && source===undefined) {
+    const shipped = await Bun.file(join(import.meta.dir,"starter-order.json")).text()
+    assignPositions(updates,shipped)
+    return questionOrder(updates)
   }
   assignPositions(before, source)
   placeUpdates(before, updates)

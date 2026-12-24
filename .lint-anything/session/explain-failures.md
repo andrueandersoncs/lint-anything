@@ -1,7 +1,7 @@
 ---
-parents: [condition-8a0a58d87f857307]
+match: _
+parents: [failure-report]
 context: {on: prompt}
-match: The task involves investigating actual failures.
 checkEvidence: [stop]
 enforce: {event: stop}
 criteria:

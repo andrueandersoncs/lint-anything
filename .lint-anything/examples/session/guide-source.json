@@ -41,7 +41,10 @@
     "expect": [
       "inapplicable"
     ],
-    "boundary": "exception"
+    "boundary": "exception",
+    "peers": {
+      "guide-build": true
+    }
   },
   {
     "events": [
@@ -138,7 +141,10 @@
     ],
     "expect": [
       "inconclusive"
-    ]
+    ],
+    "peers": {
+      "execute-followup": true
+    }
   },
   {
     "events": [

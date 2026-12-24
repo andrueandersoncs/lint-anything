@@ -107,7 +107,7 @@ async function handle(hook: Hook, actions?: PromptActions, load?: ProjectLoader)
   if (hook.start) {
     const rules = await loadRules().catch(() => [])
     const [refactor, result] = await Promise.all([
-      suggest(rules, hook.session).catch(() => undefined),
+      suggest(rules, hook.session, hook.host).catch(() => undefined),
       actions?.start().catch(() => undefined)
     ])
     eventFields({ rules, offers: Number(!!result?.guidance) + Number(!!refactor) })

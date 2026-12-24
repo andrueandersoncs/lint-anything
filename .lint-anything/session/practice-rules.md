@@ -1,6 +1,6 @@
 ---
-parents: [project-practices, recurring-reports]
-match: The requirement concerns agent behavior.
+match: _
+parents: [practice-target]
 context: {on: prompt}
 checkEvidence: [stop]
 enforce: {event: stop}

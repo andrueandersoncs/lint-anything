@@ -1,5 +1,5 @@
 ---
-parents: [coding-task, requested-fix, feature-delivery]
+parents: [coding-task, requested-fix, feature-delivery, evaluation, rule-tuning, fix-omitted]
 context: {on: prompt}
 when: {event: prompt}
 checkEvidence: [stop]

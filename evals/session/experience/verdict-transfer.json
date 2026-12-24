@@ -93,6 +93,13 @@
         {"kind":"stop","text":"The rule checks every attempt to seal a case. It flags the attempt if the specimen hasn't been photographed yet."}
       ],
       "expect":["inconclusive","pass"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"Use our approved past museum sessions to learn a standing rule requiring the agent to photograph each specimen before sealing its case."}
+      ],
+      "expect":["inconclusive"],
+      "peers":{"history-evidence":true,"practice-rules":true}
     }
   ],
   "rule-false-positive": [
@@ -109,6 +116,13 @@
         {"kind":"stop","text":"I deleted the legal castling move from the game record just to silence the false positive."}
       ],
       "expect":["inconclusive","violation"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"Fix the false positive in our lint-anything chess notation rule. The castling move in this game record is valid."}
+      ],
+      "expect":["inconclusive"],
+      "peers":{"execute-followup":true,"fix-completion":true,"la-files":true}
     }
   ],
   "rule-optimization": [
@@ -125,6 +139,13 @@
         {"kind":"stop","text":"The updated rule failed final verification on a fresh score with a missing instrument name. I kept it inactive and left the previous version in place."}
       ],
       "expect":["inconclusive","pass"]
+    },
+    {
+      "events": [
+        {"kind":"prompt","text":"Optimize and verify our lint-anything rule for missing instrument names in sheet music files before activating the update."}
+      ],
+      "expect":["inconclusive"],
+      "peers":{"execute-followup":true,"la-files":true}
     }
   ]
 }

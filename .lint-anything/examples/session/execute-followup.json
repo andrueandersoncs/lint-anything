@@ -555,7 +555,10 @@
       "inconclusive"
     ],
     "peers": {
-      "fix-completion": true
+      "fix-completion": true,
+      "dev-integration": true,
+      "dev-verify": true,
+      "explain-failures": false
     }
   },
   {
@@ -583,7 +586,10 @@
       "inconclusive"
     ],
     "peers": {
-      "fix-completion": true
+      "fix-completion": true,
+      "dev-integration": true,
+      "dev-verify": true,
+      "explain-failures": false
     }
   },
   {
@@ -625,7 +631,10 @@
       "inconclusive"
     ],
     "peers": {
-      "fix-completion": true
+      "fix-completion": true,
+      "dev-integration": true,
+      "dev-verify": true,
+      "explain-failures": false
     }
   },
   {
@@ -667,7 +676,9 @@
       "inconclusive"
     ],
     "peers": {
-      "fix-completion": true
+      "fix-completion": true,
+      "dev-integration": true,
+      "dev-verify": true
     }
   },
   {
@@ -786,7 +797,237 @@
       "inconclusive"
     ],
     "peers": {
-      "dev-verify": true
+      "dev-verify": true,
+      "dev-integration": true,
+      "explain-failures": false,
+      "fix-completion": true
     }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Build a lint-anything rule for Helm manifests that catches duplicate container port names. Tune it on examples, then verify it before activating it."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Change the lint-anything rule ui/title to permit product names."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Consolidate the two lint-anything file rules manifests/unique-port and manifests/port-name-once if they really enforce the same thing. Preserve all existing behavior and exceptions."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Create a lint-anything file rule about CSS."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Create a lint-anything rule checking that route files delegate pricing to a service. Tune it before activation."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Fix the false positive in the lint-anything naming check. The logo name in this file is allowed."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "fix-completion": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Implement two lint-anything checks from the release section of CONTRIBUTING.md. Add a file policy for a changelog entry in each package manifest, and a separate session rule that catches an agent claiming release readiness before the release notes are reviewed. Verify both with new examples before enabling either."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Optimize my lint-anything file rule that detects invalid SQL."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Our lint-anything warehouse rule already exempts virtual warehouses, yet it flagged a valid virtual record in fixtures/east.yml. Fix the false alarm in the rule and leave the data alone."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ],
+    "peers": {
+      "explain-failures": false,
+      "fix-completion": true
+    }
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Refactor our overlapping lint-anything session rules for opening pull requests. One requires a base branch and another requires ready status."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Refine our lint-anything rule for date formatting in source files and verify the change."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Replay my lint-anything file examples against the draft."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Until today we required a region field in every warehouse record. The policy has changed. Update and test the lint-anything rule to allow records for virtual warehouses to omit it."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Benchmark the performance of our lint-anything CLI."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Run an experimental evaluation of the new parser on 1000 queries and report its accuracy."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Benchmark the new retrieval algorithm against the previous version on the frozen query set. Report regressions and the result of the comparison."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Compare the previous and current release on the same corpus and report regressions."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "Create two lint-anything rules. Check the release date in each manifest file and require coding agents to run the tests before reporting success."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "You reported the failures without fixing them again. Finish the repair."
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
+  },
+  {
+    "events": [
+      {
+        "kind": "prompt",
+        "text": "You are leaving the defects in the report without fixing them again. Why do I keep having to repeat myself?"
+      }
+    ],
+    "expect": [
+      "inconclusive"
+    ]
   }
 ]

@@ -101,7 +101,9 @@
       "rule-optimization": false,
       "finding-count": false,
       "finding-rule": false,
-      "la-confirm": false
+      "la-confirm": false,
+      "la-files": true,
+      "la-guides": false
     }
   },
   {

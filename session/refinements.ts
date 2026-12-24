@@ -102,6 +102,20 @@ function label(id:Slot, example:Examples[number]) {
   return "invite" in example ? example.invite : example.suppress
 }
 
+// Score the installed tree on its saved examples without staging a
+// candidate, stopping at the first miss, or modifying any prior label.
+export async function replayRefinement(id: Slot, ask: Ask) {
+  const source = await read(path(id),graphRoot)
+  if (source === undefined) return []
+  const record = verified(id,source)
+  const rows = []
+  for (const group of ["examples","holdout"] as const) for (const c of record[group]) {
+    const observed = await decide(id,record.graph,ask,c.human,"selection" in c ? c.selection : undefined)
+    rows.push({id,group,example:c,expected:label(id,c),observed:observed ?? null})
+  }
+  return rows
+}
+
 // The author supplies synthetic contrasts. Select on development examples
 // alone, then run the selected graph once on the reserved set. Old failures
 // and old successes stay in the development suite on subsequent revisions.

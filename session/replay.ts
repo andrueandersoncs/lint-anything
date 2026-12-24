@@ -7,7 +7,7 @@ import { changedCases, checkPatterns, missingContrasts, PatternError, type Expec
 import type { Ask } from "./model.ts"
 import { hash, localCase, serialize, validate } from "./rules.ts"
 import { advance, restoreIntervention, type State } from "./state.ts"
-import type { Decision, Guard, Rule, Verdict } from "./types.ts"
+import type { Decision, Guard, Host, Rule, Verdict } from "./types.ts"
 
 export type Suites = Map<string, readonly Trace[]>
 type Ledger = Map<string, { decisions: Map<string, Decision>; active: State["active"]; context?: State["context"]; sent: Set<string> }>
@@ -79,7 +79,7 @@ type Reuse = {
 // Each repeat has no provider capability. Each continuation starts with
 // the cache from its own parent prefix, never from a sibling's final state.
 async function observe(ledger: Ledger, rules: Rule[], ask: Ask,
-  { key, parent, state, followUp }: { key: string; parent: string | undefined; state: State; followUp: boolean }, mode: Review = "graph", reuse?: Reuse) {
+  { key, parent, state, followUp }: { key: string; parent: string | undefined; state: State; followUp: boolean }, mode: Review = "graph", reuse?: Reuse, host: Host = "codex") {
   const cached = ledger.get(key)
   if (cached) {
     state.active = structuredClone(cached.active)
@@ -88,7 +88,7 @@ async function observe(ledger: Ledger, rules: Rule[], ask: Ask,
   }
   const session = "replay"
   const run = (snapshot: State, evaluate: Ask, matches?: Map<string,number>) =>
-    assess({ host:"codex", session, event:snapshot.events.at(-1)!, followUp },
+    assess({ host, session, event:snapshot.events.at(-1)!, followUp },
       { session, state:snapshot, id:hash(key), prior:[], revision:snapshot.events.length }, rules, evaluate, session,
       matches && {model:session,matches}, undefined, undefined, mode)
   const copy = reuse && structuredClone(state)
@@ -329,7 +329,7 @@ export async function reviewDraft(before: Rule[], after: Rule[], suites: Suites,
   return replay(after, suites, ask, report, label, baseline ? { before: baseline, revising: id } : undefined, undefined, onPrefix)
 }
 
-export async function baselineFor(before: Rule[], suites: Suites, ask: Ask) {
+export async function baselineFor(before: Rule[], suites: Suites, ask: Ask, host: Host = "codex") {
   const baseline: Ledger = new Map()
   // Histories with a common prefix share state. Keep them together and
   // traverse independent prompts concurrently. Replay the draft in its
@@ -344,7 +344,7 @@ export async function baselineFor(before: Rule[], suites: Suites, ask: Ask) {
   async function worker() {
     for (let entry = queue.next(); !entry.done; entry = queue.next()) {
       for (const trace of entry.value) for (const prefix of prefixes(trace))
-        await observe(baseline, before, ask, prefix)
+        await observe(baseline, before, ask, prefix, "graph", undefined, host)
     }
   }
   await Promise.all(Array.from({length:Math.min(4, groups.size)}, worker))

@@ -1,5 +1,7 @@
 # Session linting evaluation
 
+**[Full graph accuracy with Gemini Decision 2](graph-accuracy.md)** shows which guidance reached the agent, which checks fired and how the results changed across the three harness formats. The complete recording replays offline.
+
 **[Learning from recoveries through installed hooks](experience/hooks/README.md)** tests when the matching graph can spot a recovery on its own, when a one-bit signal from the agent helps, and whether guidance at an earlier node changes the first command. The [initial prompt-only study](experience/README.md) provides the training examples and earlier comparison.
 
 **[Project checks in the matching graph](graph-leaves.md)** follows shared selector leaves across an edit, a greeting and a second task. The exercise counts shell invocations and compares the recorded path with a different parent in offline replay.

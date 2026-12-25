@@ -1,6 +1,6 @@
 # Decomposing lint-anything: selecting, rules, judging
 
-Design notes (2026-10-26). Steps 1 and 2 of the suggested order are done, including a published library entry; steps 3 and 4 are not implemented. Anything that changes CLI surface, output, side effects, or the rule file format needs explicit user approval (`AGENTS.md`).
+These design notes began on October 26, 2026. The [library](../README.md#library) implements the first two steps. The remaining proposals, experiments and approval boundaries below record that design period. See [the manual](manual/policies.md) for current rule authoring.
 
 ## Where the seams are today
 
@@ -11,13 +11,15 @@ Most of the seams already exist:
 
 One thing is still coupled: the `Policy` type (`src/policy.ts`) bundles selector, rule, and cut-offs.
 
-`src/clef.ts` (now `src/decision-model.ts`) no longer knows what a lint rule is (2026-10-26):
+The shared [decision model service](../src/decision-model.ts) accepts questions independent of the caller.
 
-- `Clef.ask(source, state, questions)` takes `Question`s (`{instructions, criteria}`) and returns, in order, the probability of yes or `RequestTooLarge`.
+- `DecisionModel.ask(source, state, questions)` takes questions with instructions, optional criteria and optional media. Each result contains a probability or an unanswered reason (`RequestTooLarge` or `Declined`).
 - `source` only keys `stats` (the CLI passes the rule name).
 - `planRequests(state, questions)` replaces `planItemRequests(policy, items)`.
 - The rule-to-question mapping is `itemQuestion(policy, item)` in `src/lint.ts`, with state `policy.body`.
-- Request bodies and cache keys are byte-identical to before: plans for all 21 corpus rules matched the old code, and existing caches still hit.
+- At the original extraction, plans for all 21 corpus rules matched the previous request bodies and cache keys. Later provider changes can change those keys.
+
+This diagram covers file and data rules. For [session matching](design-model.md#how-a-match-leads-to-another-match), each question asks about one scenario on the current event. The graph supplies context by controlling which questions are reached. File rules use their own criteria and selected items.
 
 ```mermaid
 flowchart LR
@@ -37,7 +39,7 @@ flowchart LR
 | Decide | `p → Verdict` | `src/lint.ts` (`verdictOf`) |
 | Report | `Finding[] →` text | `index.ts` |
 
-Done: `Clef` takes questions instead of `Policy`. The judge, its cache, and its packer know nothing about linting.
+The [lint stages](../src/lint.ts) map policies to these questions and answers back to findings.
 
 ## Seam 1: selectors apart from rules
 
@@ -77,8 +79,8 @@ Unlocks:
 
 - **Mechanical rules: no separate judge (rejected 2026-10-26).** The selector already covers this. It drops items it knows pass, and writes computed facts into the text of the rest, so Clef's judgment of them is near-certain and cached after the first run. Control rules already score item AUROC 1.0 this way.
 - **Explanations: rejected (2026-10-26).** A second LLM writing a reason for each non-passing finding would only move LLM cost into the tool. The consumer is a coding agent that is itself an LLM and reads the item to fix it anyway. Findings keep `criteria.true` as their reason.
-- **Comparing judges.** The eval harness scores whichever decision model the environment configures on the same 10,623 cases (2026-11-10). No model but Clef and Clef-flash has been scored yet.
-- **Cascades.** A cheap judge first, with Clef only for uncertain items. Caveat: the `ask` routing pre-filter failed (commit `a4caa7c`: more false alarms, fewer violations caught). A cascade needs its own eval first.
+- **Comparing judges.** On November 10, 2026, only Clef and Clef-flash had been scored on the same 10,623 cases. See [the evaluation results](../README.md#evals) for subsequent work.
+- **Cascades.** An early routing pre-filter failed (commit `a4caa7c`, more false alarms and fewer violations caught). The [current configuration](../README.md#choosing-a-decision-model) supports sending uncertain cases to a second model.
 - **A general batched yes/no classifier.** The packer, the content-addressed SQLite cache, retries, and sorted packing for stable answers make a generic way to ask N yes/no questions under shared context. Uses beyond lint: issue triage, routing PRs to reviewers, labeling commits or changelogs, data labeling.
 
 ## Seam 3: deciding apart from judging
@@ -97,21 +99,21 @@ Unlocks:
 | `evals/mine.ts` (violations mined from PR review comments) | **Finding rules from review history:** mine a repo's review comments for rules the team already enforces informally, then draft rules |
 | `evals/steps/*` | The selector library (Seam 1) |
 | `evals/sample.ts`, `evals/wordings.ts` | A tuning loop for any rule an agent writes, not just this corpus. Built 2026-10-27: see "Rule tuning loop" |
-| Answer cache + packer (`src/clef.ts`) | The batched yes/no classifier (Seam 2) |
+| Answer cache + packer (`src/decision-model.ts`) | The batched yes/no classifier (Seam 2) |
 
 <a name="policy-tuning-loop-built-2026-10-27"></a>
 
 ## Rule tuning loop (built 2026-10-27)
 
-Option A of the design discussion: a skill script on a shared scoring module, with no CLI change.
+The package now bundles the [scoring helper](../score.ts) under `dist/scripts/`. In an installed project, run `bun node_modules/@andrueandersoncs/lint-anything/dist/scripts/score.js <rule> [candidate.md]` at the project root. See [tuning against labels](manual/tuning.md).
 
 - **Labels**: `.lint-anything/labels/<rule>.jsonl`, committed next to the rules; the CLI never reads them. Each line labels a file (`path`) or a pathless item (`item`) as `violates` (with violation line ranges), `complies`, or `ambiguous`, in split `dev` or `test`. Labels name code locations, so they survive selector changes: an item is a violation when its lines overlap a labeled range, and a file scores its highest item.
 - **Who labels**: two or three different models independently; files where they disagree, or any calls ambiguous, go to the user; the user's call is recorded, and "reviewers could disagree" stays `ambiguous` (owner decision).
 - **Code**: `src/score.ts` holds label parsing, item labeling, file scores, reach, every metric, and the bootstrap intervals. It is exported from the library (`scorePolicy`, `loadLabels`, metrics).
-- **Script**: `score.ts` is bundled to `dist/scripts/score.js`, which is gitignored and shipped. `bun score.js <rule> [candidate.md]` judges only items in labeled files, sharing the CLI's cache. Per split it prints reach, AUROC with a 95% interval, caught, surfaced, false alarms, and ambiguous → review. A candidate gets paired deltas. Dev mistakes and unreached violations are listed; test is only summarized. The rule: pick on dev, then decide once on freshly labeled test files, which then move to dev (`evals/RESEARCH.md`, H25).
+- **Script** judges only labeled targets and shares the CLI's cache. Per split it prints reach, AUROC with a 95% interval, caught, surfaced, false alarms, and ambiguous → review. A candidate gets paired deltas. The report lists development mistakes and unreached violations and summarizes the test split. Pick on development data, then decide once on freshly labeled test examples, which then move to development (`evals/RESEARCH.md`, H25).
 - **Dogfooding**: the evals label, aggregate, and score the corpus with `src/score.ts`. Their judging path (cached client, request shapes, unsorted item order) stays their own, because sorting would reorder 21% of item groups and invalidate the eval cache.
 
-## Constraints
+## Constraints in the original design
 
 Fine without approval:
 
@@ -130,7 +132,7 @@ Needs explicit approval first:
 1. Done: internal refactor. `Clef` takes questions, not `Policy`. No user-visible change; verified with `bunx tsc --noEmit` and a CLI run.
 2. Done in the repo: `src/lint.ts` exports the stages, and `lint` is their composition per rule.
    - `select(policy, cwd?, runs?)`: runs the selector and sorts its items.
-   - `judge(policy, items)`: the `Clef` service's probabilities.
+   - `judge(policy, items)`: ordered results from the `DecisionModel` service.
    - `decide(policy, items, answers, threshold)`: pure; one finding per item.
    - Library (2026-10-26, after briefly deciding against it): the package exports the stages as an Effect API, with `effect` as an optional peer dependency (`src/lib.ts`, `exports` in `package.json`, `dist/lib.js` + `dist/types`). The CLI bundle is unchanged and still self-contained. The SIGHUP handler moved from `src/select.ts` into `index.ts`, so importing the library installs no signal handlers. README, "Library".
 3. Rejected (2026-10-26): explanations (see Seam 2), and deterministic judging, which belongs in the selector (see Seam 2). No rule-format or item-contract change.
@@ -155,6 +157,6 @@ The unit of composition is a process speaking JSONL, not a TypeScript function. 
 
 An `ask` process makes Clef's batched, cached yes/no judgment usable from any pipeline: triage, commit checks, data labeling. `lint-anything` stays the one fixed command that composes all three from rule files.
 
-Shipping selectors as shell scripts in the package (as `skills/` ships today) fits this too, with no new command surface.
+The original proposal also considered shipping selectors as shell scripts. The 0.14.0 package includes executable helpers and starter rules. It ships no skill bundle.
 
 New commands or bins are CLI surface: none ships without explicit approval of its name and line formats.

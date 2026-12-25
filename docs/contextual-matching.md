@@ -15,7 +15,7 @@ Now suppose the agent had asked, “Should I revise the guide first?” The same
 The [client rules](../.lint-anything/session/bun-clients.md) in this checkout illustrate the distinction.
 
 ```text
-The task requires a software solution.
+The task calls for a software solution.
 ├── The request concerns database technology.
 │   ├── PostgreSQL is to be used.   → recommend Bun.sql
 │   ├── Redis is to be used.        → recommend Bun.redis
@@ -129,22 +129,22 @@ step(activeMatches, event) → (nextMatches, consequences)
 
 The surrounding pattern binds the subject. A nested case asks only what remains undecided. Unlike a first-match expression, **every applicable branch can contribute**. A case can supply guidance, open more cases, or do both.
 
-Here is the literal condition text for a feature review. Indentation supplies context. Arrows show what a match enables. The diagram is illustrative, not configuration syntax.
+Consider a feature review. Each line describes one fact a particular event could establish. Indentation shows which earlier facts the path assumes. Arrows show the resulting instructions.
 
 ```text
-The user wants a new feature.
-├── Its behavior hasn't been documented.
+The user requests a new feature.
+├── The user says the guide is missing.
 │   → Draft a public guide.
-└── A proposed guide exists.
+└── The agent presents a proposed guide.
     ├── The agent asks for approval.
     │   ├── The user agrees.
     │   │   → Implement the agreed behavior.
-    │   │   ├── The scope changes.
+    │   │   ├── The user requests a scope change.
     │   │   │   → Request approval for the revision.
     │   │   └── The agent says it's finished.
-    │   │       ├── It hasn't been verified.
+    │   │       ├── The reply says verification was skipped.
     │   │       │   → Verify it before claiming completion.
-    │   │       └── The guide is out of date.
+    │   │       └── The reply says the guide is outdated.
     │   │           → Update it.
     │   ├── The user requests changes.
     │   │   → Revise the proposal.
@@ -192,13 +192,13 @@ match: The user agrees.
 context: {on: prompt, keep: true}
 enforce: {event: stop}
 criteria:
-  true: The agent explicitly refuses the agreed step.
-  false: The agent follows this instruction or describes legitimate limits.
+  true: The reply defers implementation without a blocker.
+  false: The reply reports implementation or a concrete blocker.
 ---
 Implement the agreed behavior.
 ```
 
-For the revision branch, replace `approve` with a sibling asking “The agent asks whether to edit or revise the draft before proceeding.” Give it a child with the same agreement condition and the instruction “Revise the proposal first.” See the [executable example](../evals/session/contextual-fixture.ts) for both paths, exceptions and a scope change.
+For the revision branch, add a sibling of `approve` under `viewer` with the condition “The agent asks whether to revise the draft first.” Give it a child with the same agreement condition and the instruction “Revise the proposal first.” See the [executable example](../evals/session/contextual-fixture.ts) for both paths, exceptions and a scope change.
 
 | Field | Meaning |
 | --- | --- |
@@ -208,7 +208,7 @@ For the revision branch, replace `approve` with a sibling asking “The agent as
 | `later: true` | Require a parent established before this event. For example, the approval itself cannot change its own scope. |
 | `close: approve` | Retire this retained ancestor and its dependent facts after this event. A new question can open the branch again. An uncertain invalidation suspends reliance on the old fact without issuing the change instruction. |
 
-When migrating, update a whole connected path together. Existing installations keep their editable rules. A live session starts a new hierarchy at the current prompt so an upgrade cannot turn earlier messages into approvals. Reconfirm a pending proposal after changing the graph.
+When migrating, update a whole connected path together. Setup validates the proposed graph before writing rules and hooks. It upgrades recognized unedited starters. If a local edit uses a retired field or conflicts with an upgraded parent, [merge your changes into the current rule](../README.md#upgrading-from-0130) and rerun setup. A live session starts a new hierarchy at the current prompt so an upgrade cannot turn earlier messages into approvals. Reconfirm a pending proposal after changing the graph.
 
 Use `context` on each session case along a path. The `on` field specifies exactly which event to match. Keep `evidence` off that path. A transient case can open children immediately. An instruction can still be checked through the rest of the turn using the usual [verdict evidence and enforcement](../README.md#guidance-and-enforcement). Keeping a fact alone never renews an instruction on a later turn. By default a contextual verdict sees only the event being checked. A missing result affects the paths that require it. An unrelated missing status leaves the path to an open question intact.
 
@@ -244,7 +244,7 @@ To invalidate an approval, give a child of `implement` the condition “The user
 
 Keep the order of questions already in a batch. Append new ones after them. In our Gemini tests, scores tracked the lexical order of keys, where `i10` precedes `i2`. The [request planner](../src/decision-model.ts) now uses `i00` through `i63` and starts again at `i00` for the next request. Keys identify answers inside one request. They convey no information about the rule.
 
-Setup and verified changes maintain [.lint-anything/session/question-order.json](../.lint-anything/session/question-order.json). Commit the file alongside the rules. Each array groups one publication. The local fingerprints identify questions across file renames. A reviewed edit retains its slot. Simultaneous additions take a deterministic order based on content. Each group of reachable questions keeps its own ordering for matches, guards, verdict pairs and instruction comparisons. An inactive draft reserves no positions. If you copy files outside review, run setup to record the new group before the next addition. Unrecorded additions form one group until then.
+Setup and verified changes maintain [.lint-anything/session/question-order.json](../.lint-anything/session/question-order.json). Commit the file alongside the rules. Each array groups one publication. Fresh installs and upgrades from stock 0.13.0 starters without a saved order use the same tested groups. A project with its own order retains existing positions and appends additions. The local fingerprints identify questions across file renames. A reviewed edit retains its slot. Simultaneous additions take a deterministic order based on content. Each group of reachable questions keeps its own ordering for matches, guards, verdict pairs and instruction comparisons. An inactive draft reserves no positions. If you copy files outside review, run setup to record the new group before the next addition. Unrecorded additions form one group until then.
 
 Learning graphs start in declaration order. Append new independent questions to the book. For verified project refinements the helper saves question order separately so a newly declared prerequisite can appear earlier in the source. A prerequisite changing which children are reached can still change the batch. See the [paired experiment](../evals/session/batch-position.md) for exactly what stayed stable.
 
@@ -316,6 +316,10 @@ The original 62-event run made 146 provider requests with 34,560 reported input 
 
 
 ## Migration results
+
+The [0.14.0 replay](../evals/session/graph-accuracy.md) checks each supported harness separately. The development graph has 138 nodes, including 54 instructions. The shipped graph has 51 nodes, including 26 instructions. Per harness, all 1,368 development expectations and 357 shipped expectations passed on recorded Gemini Decision 2 responses. The shipped subset overlaps the development examples. It needs separate verification because removing development questions changes the batches. These results cover the recorded examples. See [client limitations](feature-status.md) for what can happen when a live hook omits an event.
+
+### Earlier migration results
 
 The original migration converted all 47 repository instructions, including the 25 packaged instructions, to contextual cases. The later recovery study used 49 repository instructions, including 26 packaged instructions. The remaining nodes in each graph establish context. Most practices apply to a single turn. For example, a request to choose a Redis client does not authorize giving Redis advice in a later conversation about SQL. Feature review keeps the approval question open across turns. An affirmative answer can trigger implementation guidance, and a successful source edit can trigger verification guidance once.
 

@@ -6,6 +6,28 @@ const initialHint = instructions.textContent;
 const copyButtons = document.querySelectorAll("[data-copy]");
 let resetTimer;
 
+// A fixed walkthrough of one possible policy. No user input or model calls.
+const requests = document.querySelectorAll(".path-options button");
+const checks = document.querySelectorAll(".path-result li span");
+const guidance = document.querySelector(".path-result p");
+const examples = [
+  { outcomes: ["Match", "Match", "Match"], guidance: guidance.textContent },
+  { outcomes: ["Match", "Match", "No match"], guidance: "Check the deployment target." },
+  { outcomes: ["Match", "No match", "Skipped"], guidance: "No deployment instructions. The user asked for an explanation. The graph skips the target check." }
+];
+requests.forEach((request, index) => {
+  request.addEventListener("click", () => {
+    const example = examples[index];
+    for (const button of requests) button.setAttribute("aria-pressed", String(button === request));
+    checks.forEach((check, i) => {
+      check.textContent = example.outcomes[i];
+      check.classList.toggle("negative", check.textContent === "No match");
+      check.classList.toggle("skipped", check.textContent === "Skipped");
+    });
+    guidance.textContent = example.guidance;
+  });
+});
+
 for (const close of document.querySelectorAll(".close")) {
   close.addEventListener("click", () => close.closest("dialog").close());
 }

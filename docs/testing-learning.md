@@ -1,6 +1,12 @@
 # How should we test a system that learns?
 
-**Proposal for maintainer review.** The repository already runs labeled examples, installed hook scenarios and desktop trials. The generated checks below are proposed extensions. This document introduces no new commands or unit tests.
+**Proposal for maintainer review.** This document separates working checks from proposed extensions. The [release checklist](release-readiness.md) records the scope of the available evidence.
+
+## What the current verifier already checks
+
+One prompt can activate several instructions. The suite for “Connect our order service to PostgreSQL” can require the database guidance and independently require the agent to implement and verify the work. If an instruction appears without a judgment, [coverage review](manual/session.md#grade-additional-guidance) gives the reviewer the events through that point and the instruction. Supplying an answer can expose a failure. Keep that label while repairing the graph.
+
+The [installed review test](../evals/session/maintenance.ts) makes a proposed pull request rule fail only on Antigravity. A failure in the draft leaves the independent confirmation examples unopened. A failure first seen in confirmation consumes those examples. Both leave the previous rule active. The test then repairs the affected path and checks the instruction in a new prompt hook response. This uses controlled model answers. The [recorded Gemini replay](../evals/session/graph-accuracy.md) checks the graph against a different source of evidence.
 
 ## Start with a promise a user can observe
 

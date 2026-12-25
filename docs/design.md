@@ -816,7 +816,7 @@ The [dashboard review guide](dashboard.md) describes how to check the interface 
 
 > ok let's go ahead and implement the intended architecture. I'm curious to see how matching will work!
 
-The [recursive matching design](design-session.md#2-the-same-mechanism-handles-enforcement) includes project selectors as leaves. See the [installed exercise](../evals/session/graph-leaves.md) for a shared check reached through two branches.
+The [recursive matching design in section 2 of message 11](design-session.md#message-11-codex) includes project selectors as leaves. See the [installed exercise](../evals/session/graph-leaves.md) for a shared check reached through two branches.
 
 ### Procedural discovery · December 17, 2026
 

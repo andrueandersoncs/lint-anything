@@ -1,7 +1,32 @@
 // Send the actual setup prompt to the hooks in the current packed product.
 // The loopback provider records normalized events and never runs the helpers.
+import assert from "node:assert/strict"
 import { configs, pkg, project } from "../../hosts-project.ts"
 import { operation } from "../../../../session/hosts.ts"
+import { parseRule, validate } from "../../../../session/rules.ts"
+import { localInput, scenarioQuestion } from "../../../../session/scenario.ts"
+import { planSessionRequests } from "../../../../src/decision-model.ts"
+
+// The published examples are contracts with the parser and the wire format.
+// Never use a model call to verify the shape of a request.
+const readme=await Bun.file("README.md").text()
+const design=await Bun.file("docs/design-model.md").text()
+const rules=[...readme.matchAll(/^```markdown\n([\s\S]*?)^```$/gm)]
+const ids=["creating-pr","ready-pr","history-seeds","deployment"]
+assert.equal(rules.length,ids.length,"Keep the README session examples and their filenames together")
+validate(rules.map((block,i)=>parseRule(ids[i]!,block[1]!)))
+for (const [source,prompt,scenario] of [
+  [readme,"Deploy to production.","The target is production."],
+  [design,"Yes","The user agrees."]
+] as const) {
+  const input=localInput({kind:"prompt",text:prompt},"codex")
+  const {requests}=planSessionRequests(input,[scenarioQuestion(scenario)],{format:"gemini",model:"gemini-decision-2"})
+  assert.equal(requests.length,1)
+  const example=source.match(/^```json\n([\s\S]*?)^```$/m)
+  assert(example,"Missing documented Gemini request for "+prompt)
+  assert.deepEqual(JSON.parse(example[1]!),JSON.parse(requests[0]!.body))
+}
+console.log("Verified README session rules and both documented Gemini requests")
 
 const html=await Bun.file("site/index.html").text()
 const prompt=html.match(/aria-label="Setup prompt text">([^<]+)<\/textarea>/)?.[1]

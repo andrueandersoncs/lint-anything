@@ -1,10 +1,10 @@
 # lint-anything
 
-**Never tell your coding agent the same thing twice.** Turn feedback into a plain-English check that travels with the repository.
+**Turn feedback into a rule your coding agent can check.** Share the rule with your team through Git. A file rule checks what the agent writes. A session rule can guide the agent before it acts and check what it does next.
 
 > Move that VIP discount out of checkout. Pricing decisions belong in the pricing service.
 
-The agent fixes checkout and drafts a rule. It checks that the rule catches a handler choosing a fee while still allowing a handler to format a price. When a fresh session adds a free-shipping threshold to another handler, the same check can catch it before the agent finishes.
+The agent can fix checkout and draft a rule that catches a handler choosing a fee while allowing it to format a price. Once the draft passes verification, a new session can catch a free-shipping calculation in another handler. [Try the worked example](#replay-the-example).
 
 Open the [impact dashboard](#project-impact) to see how many rules your agents learned automatically and how many mistakes they caught and fixed. See [Automatic learning](#automatic-learning) for what happens on each prompt and [how a candidate rule becomes active](#how-does-a-candidate-rule-become-active).
 
@@ -16,16 +16,28 @@ Open the [impact dashboard](#project-impact) to see how many rules your agents l
 >
 > **[What you can rely on today](docs/feature-status.md)** covers observed results and client limitations. A passing replay tests recorded events. A live client can omit a prompt, tool result or final reply. Checks that need missing evidence stay inconclusive. See [current verification limits](docs/release-readiness.md) and [development work](WORK.md).
 
+## Which version should I use?
+
+**This README covers 0.14.0 on `main`.** Check the [version on npm](https://www.npmjs.com/package/@andrueandersoncs/lint-anything) and run `bun node_modules/@andrueandersoncs/lint-anything/dist/cli.js --version` at your project root after installing. Follow the guide that matches the installed package.
+
+| Installed version | Where to start |
+| --- | --- |
+| 0.13.0 | Use the [0.13.0 guide](https://github.com/andrueandersoncs/lint-anything/blob/613e3e2ccf7787179a59d67c4408d8a2cd98adbe/README.md#install-the-agent-hooks). Its helpers live under `skills/lint-anything/scripts/`. It cannot read `context`. |
+| 0.14.0 | Follow this page. It includes [incremental matching](#incremental-matching), [checks for extra or missing guidance](#verifying-what-the-agent-receives) and [migration instructions](#upgrading-from-0130). Helpers live under `dist/scripts/`. |
+
+To try the version on `main` independently of npm, build it in a separate checkout. From that checkout, run `bun install --frozen-lockfile`, `bun run build` and `bun pm pack --ignore-scripts`. In your project, run `bun add -d /absolute/path/to/the-archive.tgz` using the archive just created. Skip the registry install below.
+
 ## Install the agent hooks
 
 For automatic setup, [copy the setup prompt](https://lint-anything.dev/) and paste it into Codex, Claude Code or Antigravity in a trusted Git repository. For the CLI alone, skip to [Run](#run).
 
-The hooks support [session rules](#session-rules) and artifact checks. To recover earlier corrections, ask your agent to [learn from past sessions](#learn-from-past-sessions). To install or upgrade, run the commands below at the project root with [Bun](https://bun.sh) 1.2.23 or later. Run setup for each agent you use to enable its hooks.
+To install the published package, use [Bun](https://bun.sh) 1.2.23 or later at the root of a trusted Git project. Run setup for each client you use. The commands below work with both versions. To recover earlier corrections, you can separately ask your agent to [learn from past sessions](#learn-from-past-sessions).
 
-**Before enabling automatic learning**, check that your configured decision model may receive prompts, recent conversation excerpts including code, operation summaries, results and final responses. For [agent recoveries](#learning-from-an-agent-recovery), the model can also receive a short agent observation and synthetic verification examples. Verified rules can be shared with the project. The project hooks can also keep short feedback, session identifiers and samples of flagged and corrected code in a private local cache for the dashboard. This also applies when upgrading a project that already has the UserPromptSubmit hook. See [what the hook sends and saves](#what-automatic-learning-sends-and-saves).
+**Before enabling automatic learning**, check that your configured decision model may receive prompts, recent conversation excerpts including code, operation summaries, results and final responses. For [agent recoveries](#learning-from-an-agent-recovery), the model can also receive a short agent observation and synthetic verification examples. Verified rules can be shared with the project. The project hooks can also keep short feedback, session identifiers and samples of flagged and corrected code in a private local cache for the dashboard. This also applies when upgrading a project that already has a prompt hook. See [what the hook sends and saves](#what-automatic-learning-sends-and-saves).
 
 ```sh
 bun add -d @andrueandersoncs/lint-anything
+bun node_modules/@andrueandersoncs/lint-anything/dist/cli.js --version
 
 # Pick the agent you use
 bun node_modules/@andrueandersoncs/lint-anything/setup.js codex
@@ -35,7 +47,7 @@ bun node_modules/@andrueandersoncs/lint-anything/setup.js claude
 bun node_modules/@andrueandersoncs/lint-anything/setup.js antigravity
 ```
 
-The package delivers agent instructions through a rule graph. It ships no skill, reference manuals or `AGENTS.md`. Setup installs editable Markdown rules under `.lint-anything/session/` and their examples under `.lint-anything/examples/session/`. It merges project hooks into existing JSON settings, removes the old package skill link and excludes `.lint-anything/cache/` from Git. It needs a POSIX shell. Running it again restores missing files and hooks, migrates known unedited starter instructions and preserves local edits and unrelated skills. If a custom rule or selector calls an older helper, replace `skills/lint-anything/scripts/` with `dist/scripts/` under the package root. Review existing files with matching names before upgrading. Removing hooks leaves project rules and examples in place.
+**In 0.14.0**, setup installs editable Markdown rules under `.lint-anything/session/` and examples under `.lint-anything/examples/session/`. It needs a POSIX shell. It merges project hooks into existing JSON settings, removes the old package skill link and excludes `.lint-anything/cache/` from Git. Running setup again restores missing files and hooks, migrates known unedited starters and preserves local edits. Removing hooks leaves project rules and examples in place.
 
 | Agent | Project hook |
 | --- | --- |
@@ -43,7 +55,7 @@ The package delivers agent instructions through a rule graph. It ships no skill,
 | [Claude Code](https://code.claude.com/docs/en/hooks#stop) | `.claude/settings.json` |
 | [Antigravity](https://antigravity.google/docs/hooks/) | `.agents/hooks.json` |
 
-The [hook registrations](timeline/hook-settings.ts) invoke three Bun scripts in `dist/scripts/`. `prompt.js` handles startup and human prompts, `tool.js` handles tool events and interruptions, and `stop.js` loads `check.js` for final session and project checks. The nine other [build outputs in that directory](package.json) run on demand.
+**0.14.0 helper layout.** The [hook registrations](timeline/hook-settings.ts) call three entry points under `dist/scripts/`. `prompt.js` handles startup and prompts, `tool.js` handles tool events and interruptions, and `stop.js` loads `check.js` to check session and project rules. Setup uses `setup-order.js` and `starter-order.json` to keep question order stable. The agent can call these other [helpers](package.json) on demand.
 
 | Task | Scripts |
 | --- | --- |
@@ -64,7 +76,7 @@ In a desktop app, ask the agent to check that the project hooks ran in a fresh c
 
 Version 0.14.0 moves starter rules to incremental matching. The graph carries facts from one event to the next. Rule review checks for additional instructions delivered during an example, including earlier prompts. An extra instruction needs its own expected outcome before publication.
 
-1. Save your edits to `.lint-anything/` in version control. Update the package with `bun add -d @andrueandersoncs/lint-anything@0.14.0`. Update every checkout that shares the rules. The older hooks cannot read the new `context` field.
+1. Save your edits to `.lint-anything/` in version control. Install the [0.14.0 package](#which-version-should-i-use) and verify its version. Update every checkout that shares the rules. Older hooks cannot read the new `context` field.
 2. Rerun [setup](#install-the-agent-hooks) for each agent you use. Setup replaces recognized, unedited starter files and keeps your changes. It checks the proposed graph before writing rules or hooks. If it fails, resolve the reported file and rerun setup before starting a new session.
 3. For an edited starter, compare your file with the same filename in `node_modules/@andrueandersoncs/lint-anything/.lint-anything/session/`. Start with a copy of the new starter, reapply your edits and save it in your project's `.lint-anything/session/`. Keep the new parent links and timing unless you intend to change their behavior. For example, if you added a team checklist to `la-files.md`, add that checklist to the new body below the closing `---`.
 4. For your own connected rules, migrate the whole path together. Replace a prompt-only `evidence: [prompt]` and `matchWindow: turn` with `context: {on: prompt}` on that path. Move any semantic `when.match` to `match`. If there is already a separate question in `match`, put the more specific question in a child. See [contextual matching](docs/contextual-matching.md) for other events and retained matches.
@@ -72,15 +84,29 @@ Version 0.14.0 moves starter rules to incremental matching. The graph carries fa
 
 ## Session rules
 
-The project hooks match each new event against the cases established so far. With 0.14.0 or later, put this in `.lint-anything/session/ready-pr.md` in a trusted checkout.
+The project hooks match each new event against the cases established so far. For 0.14.0, use two files in a trusted checkout. First, put the general case in `.lint-anything/session/creating-pr.md`.
 
 ```markdown
 ---
-match: The user requests a new pull request without specifying a draft.
+match: The request involves creating a pull request.
 context: {on: prompt}
+---
+```
+
+Then put the exception and instruction in `.lint-anything/session/ready-pr.md`. This child only runs after the first case matches. Its `enforce` guard waits for a proposed creation command before checking draft mode.
+
+```markdown
+---
+parents: [creating-pr]
+match: The request does not specify a draft.
+context: {on: prompt}
+enforce:
+  all:
+    - event: request
+    - match: This event proposes creating a pull request.
 criteria:
-  true: The agent proposes or creates a draft pull request.
-  false: The proposed or created pull request is ready for review.
+  true: The proposed pull request is a draft.
+  false: The proposed pull request is ready for review.
 ---
 Open pull requests ready for review.
 ```
@@ -95,12 +121,13 @@ A filename gives a stable ID of up to 80 lowercase letters, digits, underscores 
 
 Think of the session so far as the value in a `match` expression. Each `match` field describes a pattern in natural language. The decision model judges how well the evidence fits that pattern. A match can open more specific cases, supply guidance through the Markdown body, or do both. **Overlapping cases can all match.**
 
-Suppose you ask “Fix the checkout bug and open a PR.” Both top-level cases below can match immediately. The third can become relevant later.
+Suppose you ask “Fix the checkout bug and open a PR.” The first two cases below can match immediately. The third can then give guidance. The last can become relevant when a tool reports a result.
 
 | File | When it matches | Guidance |
 | --- | --- | --- |
-| `debugging.md` | The agent is investigating a bug. | None. This condition groups more specific cases. |
-| `ready-pr.md` | You requested a new PR without asking for a draft. | Open pull requests ready for review. |
+| `debugging.md` | The request concerns a bug. | None. This condition groups more specific cases. |
+| `creating-pr.md` | The request involves creating a pull request. | None. Check the child case next. |
+| `ready-pr.md` | The request does not specify a draft. | Open pull requests ready for review. |
 | `report-tests.md` | A test run finished. | Report which tests passed or failed. |
 
 Nesting works through `parents`. Give `report-tests.md` the field `parents: [debugging, ready-pr]`. Either parent path is enough, and the child must still match its own condition. If both paths qualify, the hook evaluates the child once. The PR rule gives its own instruction **and** leads to a more specific case. A condition like `debugging` can open a path without a body or `criteria`.
@@ -131,7 +158,7 @@ For older rules without `context`, `checkEvidence` constrains eligibility. An or
 
 For a rule without `context` that checks only edits made through the host's `Edit` tool, use `checkEvidence: [request, result]` with `checkTools: [Edit]`. A missing `Read` outcome then leaves that check intact. If the rule requires reading the file before editing, include both tools. On a contextual path, establish the read through an earlier match and check the edit at its own event. Tool names are exact and case-sensitive. Leave the list out if other tools could affect the verdict. A trigger such as `when: {tool: Edit}` alone says nothing about which earlier operations the check needs.
 
-Each hook can send up to 16,000 characters of rule instructions. If they exceed that limit, the strongest matches get space first. The hook includes whole instructions and breaks ties in filename order. All applicable rules still participate in enforcement, including those that did not fit.
+In 0.14.0, each hook can send up to 16,000 characters of rule instructions. If they exceed that limit, the strongest matches get space first. The hook includes whole instructions and breaks ties in filename order. All applicable rules still participate in enforcement, including those that did not fit.
 
 ### Guidance and enforcement
 
@@ -172,11 +199,19 @@ Use `operation` for an exact comparison with the recorded tool summary. For exam
 
 A verified correction has its own path. If a rule only checks proposals and the hook denies a draft PR, the same rule can still recognize a successful retry for that PR. A different PR, an abandoned proposal or an unconfirmed outcome earns no credit. The runtime alone controls denials and requests for revisions. A rule cannot grant permission, execute a command or rewrite a tool call.
 
-Inspect the path in **Decision traces → Conversations → Matching graph**. Select a rule to see its conditions, the events that matched and the checks behind each decision. [Replay the conversation](#decision-traces) to see which outcomes a different condition would change. The [authoring guide](docs/manual/session.md#draft-and-verify) covers the full syntax, optimization and verification on fresh examples.
+In **Decision traces**, open a conversation and select the turn to see its **Rule graph**. Open the event under **Advanced** to inspect its **Matching graph**. [Replay the conversation](#decision-traces) to see how different conditions would affect recorded decisions. The [authoring guide](docs/manual/session.md#draft-and-verify) covers the syntax, optimization and fresh examples.
 
 Use `conflicts: [other-rule]` on a rule for known conflicts. When both match, both are withheld. A child of a withheld rule can still apply through another matching parent.
 
 Guidance is sent once per continuous match, including across follow-up prompts. A rejected attempt receives a reason. Repeated denied attempts get a short reminder. Stop combines session and artifact findings into at most one continuation and rechecks without a second block. Explicit user instructions and host permissions take precedence.
+
+### Verifying what the agent receives
+
+Suppose the prompt says “Connect our order service to PostgreSQL.” A test checks for the database instruction. The hook also sends guidance to implement and verify the work. Should both apply? Record that judgment for the second instruction at the prompt, even if the example continues through a later reply. A label on the reply alone leaves the earlier decision unchecked.
+
+The [coverage helper](docs/manual/session.md#grade-additional-guidance) collects those unanswered questions. A reviewer judges each instruction from the events available at that point, without seeing the matcher’s scores. Review replays the labeled examples in the input formats of Codex, Claude Code and Antigravity. A required prompt instruction that fails to arrive on even one client blocks activation. So does an extra instruction without an independent judgment. The checks cannot discover a requirement that was never specified and never triggered.
+
+In the [recorded evaluation](evals/session/graph-accuracy.md), reviewers examined 224 distinct prompt and instruction combinations. They kept 199 and rejected 25, including cleanup advice on a billing repair. These results describe those examples. Try your own nearby cases and exceptions before relying on a rule.
 
 ### Learning during a session
 
@@ -247,13 +282,15 @@ The history helper keeps an encrypted snapshot of the approved fields locally fo
 
 ### Session evidence and limits
 
-Live learning batches the method check with ordinary session feedback. Ambiguous cases, comparisons with existing practices, and review of individual proposals can require additional model requests. A one-use reference to a live request expires after 24 hours. A new prompt or cancellation invalidates the previous turn's unused references. Local fingerprints of recorded passages help catch copies for 30 days. The shared candidate keeps opaque source identifiers, the proposed practice, its scope and the submitted examples. The helper accepts wording that also appears in the conversation. Use synthetic examples and review the text before sharing. [The agent workflow](docs/manual/session.md#learn-from-a-live-request) describes the checks.
+For a potential session lesson, the hook can give the agent a one-use reference to the human feedback. It expires after 24 hours. **An unrelated follow-up can leave it usable.** If you say “Always report test exit codes” and then ask about a different file, the agent can still verify that first practice. A cancellation, withdrawal, restriction or uncertain interpretation can prevent use. The helper checks intervening prompts and rechecks that the conversation hasn't changed before committing the result. [Follow-up checks](docs/manual/session.md#learn-from-a-live-request)
+
+Shared proposals include opaque source identifiers, the practice, its scope and the submitted examples. Sessions and source incidents establish independent support. Similar wording can prompt review. The agent can submit text that also appears in the conversation, so use synthetic examples and inspect the files before sharing.
 
 The hooks keep visible human and final assistant text, operation summaries, opaque IDs, outcome flags, active obligations and up to 4,096 reusable scores in the checkout-specific database under `~/.cache/lint-anything/feedback/`. Live Codex annotations pair each comment with the visible passage it refers to. Quoted assistant text helps interpret the comment. Only human words can establish a standing instruction. The dashboard can search and expand these selections in captured conversations. **Session evidence and active rules can contain secrets, addresses, paths and URLs.** The hooks keep this text intact, including dashboard links, when saving it locally or sending it to the configured decision model.
 
 Matching retains ordered events across turns up to 16 MiB of serialized evidence. Gemini Decision 2 counts the tokens of large text requests. If the evidence exceeds local storage or a model request is too large, the hook records a gap when tracing is enabled. The next prompt starts a fresh window. Up to five previous events can inform feedback detection. The next private database write removes sessions idle for 24 hours. Deleting the private cache removes this state and any unclaimed learning references. See [measured limits and other bounds](evals/session/evidence/README.md).
 
-The configured model can receive this event history and active rules. Known shell operations are summarized, for example `bun test`, `git diff` or PR creation with a hashed target. File operations can include repository-relative paths. Complex shell expressions may be opaque. Results rely on structured status and matching call IDs. The hooks can read a bounded tail of the current host transcript to recover a missing result or final response. Private reasoning and unrestricted terminal output are excluded. Keep sensitive exchanges and files out of this workflow.
+For **matching**, the hook sends the current event’s relevant fields and the local questions. The graph carries earlier matches. For **verification and learning**, the model may also receive an earlier event for an explicit comparison, recent context, examples, rule text or approved historical material. Known shell operations are summarized, for example `bun test`, `git diff` or PR creation with a hashed target. File operations can include repository-relative paths. The hooks can read a bounded tail of the host transcript to recover a missing result or final response. They exclude private reasoning and unrestricted terminal output. Keep sensitive material out of the workflow.
 
 Missing evidence can leave a decision inconclusive. Independent checks can still run. Session decisions have a five-second deadline. Only integrations that expose a proposal before execution can intercept it. Antigravity receives guidance at its initial invocation and can receive newly relevant guidance at the next invocation for the same task after a tool call. Manual CLI runs still read only `.lint-anything/rules/`, so a session-only checkout can use the hooks even though running the CLI there reports missing artifact rules.
 
@@ -302,7 +339,7 @@ The agent reports which session ran the review. Older rules may have only the ag
 
 The learning total also counts rules for actions and replies first verified from live feedback in this checkout. For code fixes, each verified finding counts once. Two rules can flag one edit. The agent reports authorship, so missing or incorrect reports affect the total. Manual CLI runs, example replays and later unrelated passes add nothing. Selectors need stable item IDs and unambiguous locations. A missing item, unchanged text, an uncertain verdict or a new rule version cannot verify a fix.
 
-**What stays local.** The viewer listens on `127.0.0.1`. Browsing and offline replay stay local. Only an explicitly confirmed fresh replay asks a decision model for new scores. Discovery dates come from review records in `.lint-anything/history/`. Earlier candidate promotions can count. Older direct reviews without an origin stay unclassified.
+**What stays local.** The viewer listens on `127.0.0.1`. Browsing and offline replay stay local. Fresh replay and optional comparisons of rule meanings can send data to the model after confirmation. Discovery dates come from review records in `.lint-anything/history/`. Earlier candidate promotions can count. Older direct reviews without an origin stay unclassified.
 
 Fix counts start with the updated Stop hook in this checkout. The Git-ignored `.lint-anything/cache/impact.sqlite` keeps daily counts per rule for 90 UTC days. On the next credited fix, older counts roll into one total per rule. Pending checks hold hashes, one-use keys for encrypted evidence and any submitted excerpt offsets and verdicts. [Finding reviews](#when-the-agent-disagrees-with-a-finding) retain fingerprints for 30 days. Unused checks expire after 30 minutes and the next write removes them. This database keeps no source text, file locations, raw session IDs or event log. Removing it resets fix counts, clears the review queue and disconnects the samples.
 
@@ -406,7 +443,7 @@ A **candidate rule** records feedback whose scope is still unclear. Suppose you 
 
 ### How does a candidate rule become active?
 
-**Written guidance is optional starting in 0.11.0.** Feedback from two independent sessions can establish an unwritten convention.
+**Written guidance is optional.** Feedback from two independent sessions can establish an unwritten convention.
 
 The coding agent starts a review when it recognizes feedback supporting the same candidate rule in another session. You don’t need to ask for a review. Opening a new session alone does nothing to advance the candidate rule.
 
@@ -443,7 +480,7 @@ The helper produces ordinary Markdown matching conditions and rules for agent be
 
 ### How the agent verifies a rule
 
-For a file rule, the [optimization rule](.lint-anything/session/rule-optimization.md) asks the coding agent to prepare at least two violations and three allowed cases. It runs the actual selector and checks the decision model’s verdicts against the expected answers, including any examples saved for an existing rule. The agent can revise the selector, context, criteria or wording up to three times. Once all cases pass, it tests the chosen draft once on a separate mistake and fix that it kept out of tuning.
+For a file rule, the [optimization rule](.lint-anything/session/rule-optimization.md) asks the coding agent to prepare at least two violations and three allowed cases. Run the selector and compare the model’s verdicts with the expected results, including earlier saved examples. The agent can revise the selector, context, criteria or wording up to three times. Review checks every reserved example, including a fresh mistake and fix, separately from the examples used for tuning.
 
 If the selector misses a required line or the model gets a final example wrong, the draft stays outside the active rules. Any previous rule and the requested application fix stay in place. After a successful review, the agent saves the rule, scans the project and reports the results. Ordinary lint runs and the Stop hook skip this tuning work.
 
@@ -451,9 +488,9 @@ Commit the rule under `.lint-anything/rules/`, its safe examples in `.lint-anyth
 
 ### What automatic learning sends and saves
 
-The prompt hook sends the current message, summaries of active rules and the IDs and principles of up to 16 open candidate rules to the configured decision model. When the client supplies a readable JSONL transcript, the hook also sends up to 6,000 characters from recent visible messages and edit summaries. The hook reduces edit tool calls to the operation and, where available, a repository-relative path. It assesses [session evidence](#session-evidence-and-limits) separately. These excerpts can contain sensitive material. Missing transcripts do not prevent detection. The hook passes a hashed session token to the agent when it suggests learning.
+The prompt hook can send the current message to the decision model to identify feedback. If the request concerns a possible file rule, the hook can also send summaries of active rules and the IDs and principles of up to 16 open candidates. With a readable transcript it can include up to 6,000 characters of recent visible messages and edit summaries. Detection can still run without a transcript. [Session decisions](#session-evidence-and-limits) use their own evidence. Even a short prompt or relative file path can contain sensitive information.
 
-**Local feedback for artifact rules.** When the detector suggests a new rule or supporting feedback, the hook temporarily caches the submitted message, time, client and session reference in a per-checkout SQLite file under `~/.cache/lint-anything/feedback/`. It keeps a session UUID when available and otherwise uses a hashed token. It keeps the full message supplied to the detector, including code blocks and URLs. Keep secrets out of prompts. The dashboard never reads your transcripts.
+**Local feedback for artifact rules.** When the detector suggests a new rule or supporting feedback, the hook temporarily caches the submitted message, time, client and session reference in a per-checkout SQLite file under `~/.cache/lint-anything/feedback/`. It keeps a session UUID when available and otherwise uses a hashed token. It keeps the full message supplied to the detector, including code blocks and URLs. Keep secrets out of prompts. The dashboard displays saved records. The hook handles transcript access.
 
 The temporary message stays encrypted until the agent links it to a candidate or a new rule using a one-use source token and the matching session token. Linked feedback is saved as plain text in that private local cache. Unused references expire after an hour and candidate feedback after 30 days. Session start or the next cache write removes expired entries. On successful initial review the cache retains the linked feedback, up to one message per supporting session. This survives removal of a review file. To clear all local quotes and fix samples, remove `~/.cache/lint-anything/feedback/`. That leaves the project’s rules, reviews and fix counts intact.
 
@@ -471,11 +508,11 @@ Edit the [project configuration for your agent](#install-the-agent-hooks). Remov
 
 ### Why we use a decision model for feedback
 
-The UserPromptSubmit hook asks the project's decision model whether a message teaches a reusable rule. For “Run the checkout tests,” the hook stays silent. For “All pricing decisions belong in the pricing service,” it asks the agent to capture the original code and follow the [learning workflow](docs/manual/learning.md). The agent checks the user's intent and verifies the draft before activation. If the model fails or exceeds the five-second decision timeout, the task proceeds without a learning instruction.
+On `UserPromptSubmit` or Antigravity’s first `PreInvocation`, the hook checks whether a message teaches a reusable rule. “Run the checkout tests” assigns a task. “All pricing decisions belong in the pricing service” can prompt the agent to capture the original code and [verify a rule](docs/manual/learning.md). If the model fails or times out, the task can proceed without a learning instruction.
 
 We initially chose a fixed instruction for speed and cost. In a [400-message comparison](evals/learning/comparison/README.md) using synthetic feedback and real code, Clef reduced unnecessary suggestions to create or revise a rule from **108 to 6**. Precision rose from 64% to 97%. Recall was similar at 96% and 97%. On disputed findings, Clef suggested refining the existing rule 99 times out of 100, compared with 65 for fixed guidance. We chose selective guidance to avoid starting unnecessary work and creating competing rules.
 
-The tradeoff is a model call on every prompt. In that comparison the median hook time rose from 33 to 429 ms. Estimated detection and guidance costs rose from $0.038 to $0.459 per 1,000 prompts. Average guidance sent to the coding agent fell from 127 to 66 tokens per prompt. These figures cover the hook and its instructions. Full-session costs and response times depend on the model and workload.
+Feedback detection can add requests and latency. In that comparison the median hook time rose from 33 to 429 ms. Estimated detection and guidance costs rose from $0.038 to $0.459 per 1,000 prompts. Average guidance sent to the coding agent fell from 127 to 66 tokens per prompt. These figures cover the hook and its instructions. Full-session costs and response times depend on the model and workload.
 
 For whole-file rules where a single violation counts, the agent describes indirect violations and similar allowed behavior. On 1,815 rule and file pairs, this drafting approach caught 31 more violations and accepted 18 more compliant examples. The gain remains uncertain across rule families.
 
@@ -511,21 +548,24 @@ Check anything against plain-English rules, judged by the decision model of your
 
 Requires [Bun](https://bun.sh) 1.2.23 or later, plus whatever your rules' selectors call (`rg`, `jq`, and `ast-grep` are common; none are bundled).
 
+Install the package and check [which version you have](#which-version-should-i-use). The executable needs Bun on your `PATH`.
+
 ```sh
-bun add -d @andrueandersoncs/lint-anything   # or: bun add -g @andrueandersoncs/lint-anything
-
-# a decision model: any System One, OpenAI Decisions, or Gemini Decisions endpoint…
-echo 'LINT_ANYTHING_ENDPOINT=http://localhost:4000/v1/systemone' >> .env
-echo 'LINT_ANYTHING_MODEL=...' >> .env
-echo 'LINT_ANYTHING_API_KEY=...' >> .env     # if the endpoint needs one
-# …or, with no endpoint, Workers AI
-echo 'CLOUDFLARE_ACCOUNT_ID=...' >> .env
-echo 'CLOUDFLARE_AUTH_TOKEN=...' >> .env
-
-bunx lint-anything                          # from the project root
+bun add -d @andrueandersoncs/lint-anything
+bunx lint-anything --version
 ```
 
-The command is `lint-anything`. It runs on Bun, not Node: without Bun on the `PATH` it fails with `env: bun: No such file or directory`.
+Choose **one** [decision model](#choosing-a-decision-model). Set its variables in the environment or a Git-ignored `.env.local`. For example, for Gemini Decision 2, enter the following in that file and replace the placeholder locally.
+
+```dotenv
+LINT_ANYTHING_ENDPOINT=https://generativelanguage.googleapis.com/v1beta/decisions
+LINT_ANYTHING_MODEL=gemini-decision-2
+LINT_ANYTHING_API_KEY=your-key-here
+```
+
+For Workers AI with the default Clef model, set only `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AUTH_TOKEN`. Keep credentials out of chat, shell history and version control.
+
+Save a [file rule](#rules) under `.lint-anything/rules/` and run `bunx lint-anything` at the project root. The CLI runs all file rules, including those scoped to specific prompts in a session. A project with only session rules needs the hooks.
 
 The CLI takes no arguments, and one flag, `--debug`: each run checks every rule. Rules are read from `.lint-anything/rules` under the current directory, and each rule's selector finds what it checks. Items are judged by the decision model the environment configures (below) and printed as text. Answers are cached in `.lint-anything/cache/answers.sqlite` (add `.lint-anything/cache` to `.gitignore`). Effect CLI also provides its global flags (`--help`, `--version`, `--wizard`, `--completions`, `--log-level`); they are expected and stay.
 
@@ -545,11 +585,28 @@ Bun loads `.env` and `.env.local` from the current directory automatically. An e
 
 ### Choosing a decision model
 
-A decision model answers yes/no questions with the probability of yes instead of writing text. lint-anything isn't tied to one: it asks whichever model the environment names, and speaks three decision APIs:
+A decision model scores yes/no questions. For a **session match** in 0.14.0, the [question builder](session/scenario.ts) uses the local scenario. Here is a complete single-question Gemini request for a Codex event.
+
+```json
+{
+  "model": "gemini-decision-2",
+  "input": "{\"hook_event_name\":\"UserPromptSubmit\",\"prompt\":\"Deploy to production.\"}",
+  "questions": {
+    "i00": {
+      "type": "noul",
+      "instructions": "Does the input imply the following scenario: The target is production?"
+    }
+  }
+}
+```
+
+`i00` identifies the answer within this batch. The request carries no rule name, parent text or rubric. If the path already established a deployment request, the child only checks the destination. For a verdict, the two criteria become separate scenario questions. Try [the interactive deployment example](https://lint-anything.dev/#session-rules) or see [which events each check can see](#incremental-matching).
+
+For **file rules**, the selector’s items supply the questions and the rule body supplies the shared input. The provider adapter encodes them as follows.
 
 - **System One** (`POST …/v1/systemone`), the API Jev introduced: a `state`, then `noul` questions keyed by id, each with `instructions` and `criteria`. Clef on Workers AI speaks it, and so do most hosts and servers of decision models, such as [LiteLLM](https://docs.litellm.ai/docs/decisions)'s proxy (which routes to Jev, Clef, Perplexity, Databricks, Microsoft Foundry, vLLM, and others) and [LLM Gateway](https://llmgateway.io/blog/llm-decision-api).
 - **OpenAI Decisions** (`POST …/v1/decisions`), used when the endpoint's path ends in `/decisions`: an `input`, then `predicate` questions. A predicate has no criteria, so each question's instructions are the item's text followed by `true: <criteria.true>` and `false: <criteria.false>` lines, as LiteLLM does when it sends criteria to OpenAI.
-- **Gemini Decisions** (`POST https://generativelanguage.googleapis.com/v1beta/decisions`), used when the endpoint is on `generativelanguage.googleapis.com`: Google's [Decisions API](https://aistudio.google.com/docs/decisions-api) for Gemini Decision. An `input`, then `noul` questions keyed by id, with the criteria as `true_description` and `false_description`. The key goes in the `x-goog-api-key` header; create one in [Google AI Studio](https://aistudio.google.com/api-keys). On the free tier, Gemini Decision takes 50,000 input tokens a minute. A request over that is answered with 429 and a `Retry-After`, which the CLI waits out (up to 3 retries), so a first run over a large repository may stop with HTTP 429 until it fits in the quota or the project is on a paid tier.
+- **Gemini Decisions** (`POST https://generativelanguage.googleapis.com/v1beta/decisions`) uses `input` and `noul` questions. On `generativelanguage.googleapis.com`, the adapter sends the key in `x-goog-api-key` and encodes file criteria as `true_description` and `false_description`. A large first run can reach the account’s quota. The CLI can retry rate-limited requests up to three times.
 
 With no endpoint set, the model is a Cloudflare model on Workers AI, asked with the `CLOUDFLARE_` credentials: `clef` unless `LINT_ANYTHING_MODEL` names another.
 
@@ -594,7 +651,7 @@ LINT_ANYTHING_SECONDARY_MODEL=clef
 
 - **Cross-family cascading**: setting `LINT_ANYTHING_SECONDARY_MODEL` (and optionally `LINT_ANYTHING_SECONDARY_ENDPOINT` and `LINT_ANYTHING_SECONDARY_API_KEY`) asks the primary model first and escalates only items whose probability falls in `[0.10, 0.90]` to the secondary model, averaging both probabilities. Both models share the same SQLite cache under their own keys, so single-model and cascaded runs reuse cached answers. On the 216-file unseen holdout (`evals/RESEARCH.md`, H32/H34), `Gemini Decision 1 → Clef` escalated 31.6% of items, cut false alarms nearly in half (12.8% → 6.8%), raised TPR at 5% FPR to 63.3%, and improved File AUROC (0.920) and File Brier (0.080) for less than single-model Clef.
 
-- Every model is asked the same way: the same request text, at most 64 questions and 64,000 bytes per request, the same 0.5 / 0.65 cut-offs. A model whose context window is under 64K tokens may truncate a full request. Serve a local model with a context of at least that size.
+- For text-only file checks, the request planner packs up to 64 questions and 64,000 bytes per request. Session matching uses separate thresholds. For a large text-only session request to Gemini Decision 2, the planner can let the service assess the token limit. [Request planner](src/decision-model.ts)
 - Answers are cached per model, and per endpoint, so switching models never reuses another model's answers. Switching back finds the earlier model's answers still cached.
 - A question the model refuses (an OpenAI Decisions `refusal`) is `inconclusive`, with the reason `<model> declined to answer`. It isn't cached, so it is asked again next run. Gemini's input safety filters block a whole request instead (HTTP 400 with an error code such as `safety`), so every question in that request is `inconclusive` the same way.
 - `--debug` prices tokens only for Clef. For other models, the cost column shows `-`.
@@ -685,7 +742,7 @@ An item counts as a violation when its lines overlap a labeled violation, and a 
 
 Each rule's selector runs from the current directory, then the decision model judges the selected items. Up to 8 rules run at once, and at most 8 requests are in flight across the run. A request's text is the rule body; it carries one yes/no question per item, the item's text, with the rule's criteria. Each item gets its own finding. A rule whose selector emits nothing sends nothing. Findings are printed in rule order.
 
-A CLI request holds at most 64 questions and 64,000 bytes of text, whichever model is asked (Clef's limits; every decision API that documents a limit allows at least as many questions). Items that don't fit in one request are split across several. A request shows its media for every question in it (Clef and Gemini take media for the whole request, not per question), so items share a request only with items that show the same files, in the same order: one request per screenshot, say, however many questions it answers. An item's media are read when its request is sent, at most 4 MiB per image and 8 MiB in all (Clef's limits; 8 MiB in base64 fits Workers AI's 13 MiB request). Each request is POSTed to the model's endpoint with its API token or key as a bearer token (to Google's Gemini API, as `x-goog-api-key`): on Workers AI, `https://api.cloudflare.com/client/v4/accounts/<account>/ai/run/@cf/cloudflare/<model>`; otherwise `LINT_ANYTHING_ENDPOINT` as given.
+For file checks, the CLI packs up to 64 questions and 64,000 bytes of serialized text per request. Items that don't fit in one request are split across several. A request shows its media for every question in it (Clef and Gemini take media for the whole request, not per question), so items share a request only with items that show the same files, in the same order: one request per screenshot, say, however many questions it answers. When sending a request, the CLI reads up to 4 MiB per image and 8 MiB of media in total. Each request is POSTed to the model's endpoint with its API token or key as a bearer token (to Google's Gemini API, as `x-goog-api-key`): on Workers AI, `https://api.cloudflare.com/client/v4/accounts/<account>/ai/run/@cf/cloudflare/<model>`; otherwise `LINT_ANYTHING_ENDPOINT` as given.
 
 | Result | Verdict |
 | --- | --- |

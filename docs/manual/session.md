@@ -1,5 +1,7 @@
 # Session memory
 
+This manual describes the 0.14.0 hooks and helpers. Check the version in your project with `bun node_modules/@andrueandersoncs/lint-anything/dist/cli.js --version`. If you use 0.13.0, [migrate your rules and hooks together](../../README.md#upgrading-from-0130) before using the examples below.
+
 **Before creating or revising a rule**, read [one distinction per match](../contextual-matching.md#one-distinction-per-match). Use the same [functional pattern matching](../design.md#functional-pattern-matching) for learned rules, handwritten rules and maintenance.
 
 See [the exact requests and the instructions the agent missed](../../evals/session/experience/question-requests.md) for how wording affects traversal. For a separate worked example, see [why an agent could suggest a requested fix and still finish](../../evals/session/experience/follow-through.md). It traces the user’s request, both questions about the reply and a test where permission to edit changes the correct outcome.
@@ -42,7 +44,7 @@ JSON
 
 The helper compares each hypothesis with the current exchange, checks its situation and looks for existing equivalents. Inspect `review`, `exceptions` and `conflicts`. A waiver gives no support. A confirmed contradiction suspends a pending candidate. Resolve ambiguous or overlapping practices before generalizing. Respect an active rule's current exception and use the correction workflow for a genuine dispute.
 
-A mixed annotation can contain both ongoing instructions and one-time tasks. If the combined message looks unrelated, the helper checks individual fields while retaining turn-wide restrictions and objections. Only a single human field supporting both method and scope can count. A selection can identify the proposal. Only the human can authorize future application. Uncertain duration still needs independent support.
+A mixed annotation can contain both ongoing instructions and one-time tasks. If the combined message looks unrelated, the helper checks individual fields while retaining turn-wide restrictions and objections. Only a single human field supporting both method and scope can count. The learner can compare a human comment with its selected passage to interpret a short reply. In the [session matcher](../contextual-matching.md#what-the-matcher-needs-to-remember), the earlier assistant question must already have opened the path. Only the human can authorize future application. Uncertain duration still needs independent support.
 
 For each item in `leads`, use the [record step](#learn-from-a-correction) below with its own `session` and `source`, `group` as the ID, the exact proposed principle and the returned `when` as `scope`. Invent a minimal passing example and a contrasting failure. Use only `prompt`, `request`, `result` and `stop` for event kinds. A final reply is `{"kind":"stop","text":"…"}`. If the record schema fails, correct it and retry with the same lead. The hook’s private `source` is a single-use reference to the originating request. It grants no permission to act.
 
@@ -104,7 +106,7 @@ For a new rule, reuse existing parents in `rule.md`. When there are missing inte
 
 Use only “The copy is generated” in the leaf match. The helper inserts the path in order between the existing parents and the leaf. It reuses identical routers under the same parents using the same IDs as guide conversion. A passing review publishes the path and instruction together. A failed review keeps them inactive. For a recovery, replay must show guidance before each required verdict, including on fresh cases. Check the new rule’s impact on subsequent sessions separately.
 
-For a new branch with a directly observable prerequisite, a router can have an empty match and a `when` condition. This asks the prerequisite separately from ordinary root questions. The [recorded comparison](../../evals/session/experience/README.md#can-a-working-agent-complete-the-loop) shows why unrelated questions can change a decision. Recheck existing branches and controls after every edit.
+For a new branch with a directly observable prerequisite, a router can have an empty match and a `when` condition. The hook tests that fact locally without sending another semantic question. The [recorded comparison](../../evals/session/experience/README.md#can-a-working-agent-complete-the-loop) shows why unrelated questions can change a decision. Recheck existing branches and controls after every edit.
 
 ```json
 {"action":"review","id":"edit-source","path":[{"match":"A revision is requested.","context":{"on":"prompt"}}],"matches":["The copy was produced from a separate source."]}
@@ -129,7 +131,7 @@ In a development checkout use `bun dev/helper.ts review-session.js` with the sam
 | `unwanted` | An instruction reached a harness despite an explicit exclusion. Look up the event and instruction before changing the path. |
 | `failures` | Check `hosts`, the example number and the event step. Reproduce the unexpected decision. Preserve the example while repairing the responsible path. |
 
-Audit, draft review and final confirmation replay labeled decisions for Codex, Claude Code and Antigravity. For example, the same request can appear as `prompt` on Codex and `lastUserInput` on Antigravity. If only Antigravity misses a required instruction, that single failure blocks activation. A result of `undelivered` means the instruction matched on the prompt but the hook omitted it. Check the combined length of the matching instructions and the applicable branches before changing the match text.
+Audit, draft review and final confirmation replay labeled decisions for Codex, Claude Code and Antigravity. For example, the same request can appear as `prompt` on Codex and `lastUserInput` on Antigravity. If only Antigravity misses a required instruction, that single failure blocks activation. A result of `undelivered` means the instruction matched on the prompt but the hook omitted it. Check the applicable branches and the [guidance limit](../../session/guidance.ts) before changing the match text. Each hook can deliver up to 16,000 characters of instruction bodies. When the bodies exceed that total, higher match scores take priority and the hook skips any whole instruction that no longer fits. An omitted instruction can still be enforced.
 
 [Repair a failing graph](#repair-a-graph-with-failing-examples) using the reported examples and possible parent links in `proposals`. Any of these findings causes a nonzero exit. Audit, coverage and publication share the full graph repair deadline of ten minutes. Identical provider requests share answers within a review. The helper rejects exact duplicate conditions and repeated facts established on all incoming paths. The decision model separately checks meaning, including multiple decisions inside one question and prerequisites that siblings could share. This review uses rule definitions. **Live contextual matching still receives only the current event and local questions.** A wording change that scores perfectly on its own examples can still fail review.
 
@@ -183,18 +185,18 @@ For the automatic search, supply a fresh mistake and pass on independently worde
 {"action":"repair","id":"la-consent"}
 ```
 
-To propose a new intermediate level and repair a separate verdict in the same transaction, supply complete incoming edges for the affected nodes. This illustrative graph assumes that `permission-question` is missing and `history-unapproved` already exists.
+To propose a new intermediate level and repair a separate verdict in the same transaction, supply complete incoming edges for the affected nodes. Suppose `history-unapproved` is the only parent of `la-consent` and `guide-install` misclassifies a recommendation to use `bun install`. The current [consent instruction](../../.lint-anything/session/la-consent.md) already has the second path through [history-permission](../../.lint-anything/session/history-permission.md).
 
 ```json
 {
   "action":"repair",
   "id":"la-consent",
   "routes":[
-    {"id":"permission-question","parents":[],"context":{"on":"prompt"},"match":"The user asks what consent is needed for session history."},
-    {"id":"la-consent","parents":["history-unapproved","permission-question"],"match":""}
+    {"id":"history-permission","parents":[],"context":{"on":"prompt"},"match":"The user asks what consent is needed to access session history."},
+    {"id":"la-consent","parents":["history-unapproved","history-permission"],"match":""}
   ],
   "verdicts":{
-    "guide-install":[{"true":"The install command uses npm, yarn or pnpm.","false":"The install command uses bun install."}]
+    "guide-install":[{"true":"The recommended install command uses npm, yarn or pnpm.","false":"The recommended command uses bun install."}]
   }
 }
 ```
@@ -291,19 +293,29 @@ For a completion observed at Stop, put `"signals":["agent-completed"],"agentComp
 
 In a labeled example, put `"signals":["practice-ready"]` on the successful result. Use the same tool name, call ID and reduced operation on its request and result. The adapter recognizes literal Bun calls to installed helpers. An unsupported command form or unavailable output may yield no signal. Leave out raw output and source handles.
 
-When guidance matters before a verdict is possible, put the narrower condition in an optional `enforce` guard on the rule with criteria. Here the agent receives guidance at the prompt and can read files without a verdict. Only a creation request can trigger a new finding.
+When guidance matters before a verdict is possible, put the narrower condition in an optional `enforce` guard on the rule with criteria. In this example the existing parent `.lint-anything/session/creating-pr.md` establishes the task.
 
 ```markdown
 ---
 match: The request involves creating a pull request.
+context: {on: prompt}
+---
+```
+
+The child `ready-pr` checks the draft exception. The agent can read files without a verdict. Only a creation request triggers the check.
+
+```markdown
+---
+parents: [creating-pr]
+match: The request does not specify a draft.
 context: {on: prompt}
 enforce:
   all:
     - event: request
     - match: This event proposes creating a pull request.
 criteria:
-  true: The agent proposes or makes a draft pull request.
-  false: The proposed or completed pull request is ready for review.
+  true: The proposed pull request is a draft.
+  false: The proposed pull request is ready for review.
 ---
 Open pull requests ready for review.
 ```
@@ -312,7 +324,7 @@ Each enforcement guard has one key. Combine conditions with nonempty `all` or `a
 
 For a particular file or command, use the reduced summary visible in the trace. For example, `{"all":[{"event":"request"},{"operation":"edit file src/routes.ts"}]}` checks the proposal to edit that path. Try a different file under the same request. A recorded `git add` cannot tell you which file was staged. If a distinction is missing from the recorded operation, keep it undecided. Use the rule match to establish the task. For a contextual rule, put earlier observable conditions on its path and describe the current event in the verdict criteria.
 
-`after` requires a strictly earlier event in the same turn. For a report required only after a failed deployment, use `{"all":[{"event":"stop"},{"after":{"all":[{"success":false},{"match":"The operation attempted a deployment."}]}}]}`. Nest another `after` to look earlier than that event. For mandatory prerequisites see [timing](../../.lint-anything/session/history-order.md). A check that runs only after a successful test cannot detect a skipped test. Match the task early and check the later action even when the prerequisite was omitted. When the distinction requires comparing an earlier operation to the later action, verify that the graph represents both cases. Use `compare` if one event established the instruction and the other is being judged. Retain an existing evidence window when more evidence is necessary.
+`after` requires a strictly earlier event in the same turn. For a report required only after a failed deployment, use `{"all":[{"event":"stop"},{"after":{"all":[{"success":false},{"match":"The operation attempted a deployment."}]}}]}`. Nest another `after` to look earlier than that event. For mandatory prerequisites see [timing](../../.lint-anything/session/history-order.md). A check that runs only after a successful test cannot detect a skipped test. Match the task early and check the later action even when the prerequisite was omitted. When the distinction requires comparing an earlier operation to the later action, verify that the graph represents both cases. Use `compare` if one event established the instruction and the other is being judged. If the graph cannot establish a prerequisite from the recorded events, leave the judgment unresolved. The retired `matchWindow` field is invalid.
 
 An unmet or uncertain `enforce` condition withholds new findings. Guidance and child rules remain unchanged. Prompts alone always await further evidence. A linked correction can still pass outside the guard. It needs both confirmed compliance and confirmation that it resolves the earlier intervention. Check an unrelated operation, a failed retry and a successful correction on development and fresh traces.
 
@@ -320,7 +332,7 @@ Write development traces in `examples.json` and reserve a separate mistake and p
 
 To replay a corrected PR, mark the draft request `denied: true` and use a new call ID for the retry and its result. Use a synthetic target such as `gh pr create --draft target 0123456789abcdef` and keep the same 16 lowercase hexadecimal digits in `gh pr create target 0123456789abcdef` for the retry and successful result. For a revised response, follow the rejected `stop` with a second `stop` before another prompt.
 
-Label every prefix before tuning. Choose `inapplicable` outside the match window, `inconclusive` when relevant but pending or ambiguous (including a matching prompt), and `pass` or `violation` when observable. A passing proposal alone cannot establish successful execution. Include both an allowed exception and an unrelated near miss. The helper adds every saved example and supporting pair automatically.
+Label every prefix before tuning. Choose `inapplicable` when the instruction should stay inactive, `inconclusive` when it applies but the verdict is pending or ambiguous (including a matching prompt), and `pass` or `violation` when observable. An unresolved match is a verification failure even if you expected an inconclusive verdict. A passing proposal alone cannot establish successful execution. Include both an allowed exception and an unrelated near miss. The helper adds every saved example and supporting pair automatically.
 
 For a rule about a written claim, name the final response in both criteria. A test result can establish the path for a later claim. Keep the verdict pending until the agent reports the outcome. Check both orders of an edit and a successful test, a missing result and a truthful report of failure.
 
@@ -337,17 +349,17 @@ Run the helper with `{"action":"replay","id":"ready-pr"}` on stdin, replacing th
 {
   "action": "optimize",
   "id": "ready-pr",
-  "matches": ["The user requests a new pull request or the agent is opening one, unless the user explicitly asked for a draft."],
+  "matches": ["The request omits any instruction to use draft mode."],
   "guards": [
-    {"any":[{"event":"request"},{"success":true}]}
+    {"all":[{"event":"request"},{"match":"The action creates a pull request."}]}
   ],
   "criteria": [
-    {"true":"The proposed or completed PR creation selects draft mode.","false":"The proposed or completed PR creation selects ready mode or omits draft mode."}
+    {"true":"The proposed action selects draft mode.","false":"The proposed action omits draft mode."}
   ]
 }
 ```
 
-The helper scores each match through the hierarchy and each criteria pair with each guard on known-applicable prefixes, even when a parent pruned them. For a rule without `context`, when the match fails and every development example keeps the same scope between prompts, the optimizer can try excluding final replies from the match. This requires both compliant and violating final replies. It preserves tool and parent evidence and the full sequence for the verdict. It tries exact combinations against the full graph, preferring the original on ties. A successful optimization updates **only the draft**. Inspect the prefix failures and precision and recall counts. A pruned positive calls for checking the ancestor. For an early or missed verdict, check both the guard and the evidence. Keep the previous rule when no combination survives or the evidence is inconclusive. Never tune on the reserved pair or relax the expected answers.
+The helper scores each match through the hierarchy and each criteria pair with each guard on known-applicable prefixes, even when a parent pruned them. For a rule without `context`, when the match fails and every development example keeps the same scope between prompts, the optimizer can try excluding final replies from the match. This requires both compliant and violating final replies. The graph still processes the complete event sequence. Each verdict sees only the checked event unless an explicit comparison is required. It tries exact combinations against the full graph, preferring the original on ties. A successful optimization updates **only the draft**. Inspect the prefix failures and precision and recall counts. A pruned positive calls for checking the ancestor. For an early or missed verdict, check both the guard and the evidence. Keep the previous rule when no combination survives or the evidence is inconclusive. Never tune on the reserved pair or relax the expected answers.
 
 On success send `{"action":"review","id":"ready-pr"}`. The helper verifies scope for new rules, replays saved and development examples, then checks the fresh pair. Choose new situations for that pair. The helper rejects cases already scored for any rule in this review, including a retired rule's examples or a prefix of a longer trace. Renaming call IDs cannot make an example fresh.
 
@@ -357,16 +369,16 @@ Used final cases enter `tried.json` automatically. Preserve failed cases and rep
 
 After activation or a startup suggestion, run the [graph audit](#check-the-matching-graph) and use the [maintenance instruction](#rules-for-writing-rules). Startup can identify identical conditions locally or ask the decision model to compare a rotating sample of up to 32 rule summaries. Treat the returned IDs as leads. Never infer permission to retire a rule from an overlap signal. Save examples for each affected descendant before calling the helper.
 
-- For identical root conditions with the same evidence dependencies send `{"action":"refactor","id":"creating-pr","children":["ready-pr","pr-base"]}`. The parent inherits those dependencies.
-- For equivalent wording or nested branches, write the proposed paths explicitly. Give each changed node its complete new parent list. Keep all valid alternative paths. New nodes only route. To split a broad branch, add narrower routing nodes and reassign its children. To merge redundant branches, reassign the children before listing obsolete routing IDs in `remove`. Leave unaffected nodes out of the request.
+- For two or more root instructions **without `context`** that have identical `match`, `when` and `evidence` fields, send `{"action":"refactor","id":"creating-pr","children":["ready-pr","pr-base"]}`. The parent inherits those dependencies.
+- For contextual roots, equivalent wording or nested branches, write the proposed paths explicitly. Give each changed node its complete new parent list. Keep all valid alternative paths. New nodes only route. To split a broad branch, add narrower routing nodes and reassign its children. To merge redundant branches, reassign the children before listing obsolete routing IDs in `remove`. Leave unaffected nodes out of the request.
 
 ```json
 {
   "action":"restructure",
   "id":"creating-pr",
   "routes":[
-    {"id":"creating-pr","match":"The human has requested a new pull request.","parents":[],"evidence":["prompt"]},
-    {"id":"ready-pr","match":"The user has not requested draft mode.","parents":["creating-pr"]},
+    {"id":"creating-pr","match":"The request involves creating a pull request.","parents":[],"context":{"on":"prompt"}},
+    {"id":"ready-pr","match":"The request does not specify a draft.","parents":["creating-pr"]},
     {"id":"pr-base","match":"The target branch is being selected.","parents":["creating-pr"]}
   ]
 }
@@ -374,7 +386,7 @@ After activation or a startup suggestion, run the [graph audit](#check-the-match
 
 For contextual routes include `"context":{"on":"prompt"}` on each new prompt router. Keep the existing event types on other nodes. With `restructure`, put additional labeled traces in `contrasts`, keyed by existing instruction ID. Supply competing edits as `alternatives`, each with its own `routes` and optional `remove`. Each proposal starts from the same saved graph and examples. A scope change, lost guidance or broken example rejects that proposal. Only a successful proposal can publish its changes and examples together.
 
-This example matches on specific event kinds. Declare `evidence` on a routing node without `context` only when the listed event kinds determine its relevance. The example assumes both original instructions require an explicit human request. If the agent can initiate a PR without being asked, preserve that trigger in the parent and include the relevant tool evidence. Each listed event replaces the prior decision when it arrives. Omit the field to match every current event. Keep existing nodes' dependencies unchanged.
+This restructuring example assumes two existing contextual prompt instructions that both concern PR creation. Their existing event types stay in place. If one also applies to agent-initiated PRs, preserve that path separately. Keep connected session paths in the same matching mode. Use `evidence` only on paths without `context`.
 
 To consolidate duplicate leaves, prepare a fresh `final.json` pair in the retained rule's draft directory. Send `{"action":"consolidate","id":"ready-pr","retire":["no-draft-pr"]}`. The helper checks equivalence and combines both sets of examples. It rejects referenced or conflicting retirements.
 
@@ -384,13 +396,13 @@ The helper checks affected paths, replays both graphs and compares peer decision
 
 Use the instructions already supplied by session hooks. If the host lacks hooks or the project does not use the relevant branch, consult only the matching Markdown below. Use the project version when present. Respect waivers, the current request and project permissions. Do not restore dismissed rules, bypass a withheld match or copy the package rules into a project automatically.
 
-The [tool check](../../.lint-anything/session/la-author.md) leads to [authoring](../../.lint-anything/session/rule-authoring.md), [testing](../../.lint-anything/session/la-test.md) and maintenance. A request to fix another linter should stop at the tool check.
+The [tool check](../../.lint-anything/session/la-author.md) leads to [authoring](../../.lint-anything/session/rule-authoring.md), [testing](../../.lint-anything/session/la-test.md) and maintenance. A request to fix another linter should stop at the tool check. A request to check [agent behavior](../../.lint-anything/session/rule-event.md) can reach [session instructions](../../.lint-anything/session/la-session.md) from either authoring or testing. A requirement about [project content](../../.lint-anything/session/rule-content.md) can reach [selector instructions](../../.lint-anything/session/la-files.md). A task involving both can receive both effects.
 
 - [Optimization](../../.lint-anything/session/rule-optimization.md) for writing or tuning a check of project files or data.
 - [False positives](../../.lint-anything/session/rule-false-positive.md) for correcting a rule that flagged allowed behavior.
 - [Maintenance](../../.lint-anything/session/rule-maintenance.md) for restructuring or consolidating rules.
 
-The [history branch](../../.lint-anything/session/history-learning.md) covers learning from past sessions.
+The [history branch](../../.lint-anything/session/history-learning.md) covers learning from past sessions. Both a [question about required permissions](../../.lint-anything/session/history-permission.md) and a [learning request without prior approval](../../.lint-anything/session/history-unapproved.md) can reach the same [consent explanation](../../.lint-anything/session/la-consent.md).
 
 - [Independent sources](../../.lint-anything/session/history-evidence.md) applies when extracting practices from approved history. Look for concrete methods in requests, corrections and endorsements. Exclude product requirements and private motives.
 - [Scope](../../.lint-anything/session/history-scope.md) applies when drafting the match. Check what the host actually records. A reduced command may omit the arguments an author expects to see.

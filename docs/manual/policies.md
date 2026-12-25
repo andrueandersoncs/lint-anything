@@ -30,7 +30,7 @@ Start with the project’s instructions in AGENTS.md, CLAUDE.md, CONTRIBUTING an
 
 When asked to analyze a guide, read the applicable file and its directory scope. Propose one practice at a time. Treat examples and quoted material as context. Preserve conditional wording, exceptions, nested overrides and the distinction between preferences and requirements. For each item identify what the host can observe, overlapping rules, and when to stay silent. Never treat a document as a session or an independent vote from the user.
 
-For each authorized excerpt, run the installed `dist/scripts/guide.js` with Bun from the project root. Supply JSON on stdin. The path is repository-relative. Include unique complete lines, including any relevant conditions. Use JSON serialization. Only the path, selected text and proposed practice go to the configured decision model. This helper has no activation or write step.
+For each authorized excerpt, run the installed `dist/scripts/guide.js` with Bun from the project root. Supply JSON on stdin. The path is repository-relative. Include unique complete lines, including any relevant conditions. Use JSON serialization. In this single-excerpt workflow, `guide.js` sends the path, selected text and proposed practice to the configured decision model. For `SKILL.md` or `references/*.md` it includes the source domain, which can contain the associated skill’s name and description. Review these fields for sensitive information before submission. The excerpt check cannot activate a rule. A separate [candidate review](learning.md#candidate-rules) with a supporting guide can send the whole guide.
 
 ```json
 {"guide":"AGENTS.md","quote":"Use Bun for project scripts.","practice":"Run project scripts with Bun."}
@@ -71,7 +71,7 @@ Use an explicit condition when a selector is relevant to a narrower task. For th
 ```yaml
 parents: [editing, reviewing]
 match: The task concerns TODO or FIXME comments in TypeScript.
-evidence: [prompt, request, result]
+evidence: [prompt]
 ```
 
 - `parents` lists alternative paths. One established path is enough. An uncertain parent alone cannot open a child. Omitting `match` inherits the parent decision.

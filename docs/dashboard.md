@@ -2,6 +2,21 @@
 
 Someone arriving from a shared screen should be able to answer three questions. What has lint-anything done for this project? How did it help? What could I tell my coding agent next time?
 
+## Inspect a real project
+
+From a project with the package installed, run `bun node_modules/@andrueandersoncs/lint-anything/timeline/server.ts`. Open the full address it prints and keep it private. Each checkout has its own activity and fix counts. **View example** opens fictional data. See [Project impact](../README.md#project-impact) for counting and storage details.
+
+To check why a particular instruction appeared, open **Decision traces → Advanced → Capture settings**, enable **Capture future events** and save. Capture is optional. It can retain prompts, code and replies that include sensitive text. Reproduce the task, refresh the page and select the relevant decision under **Conversations**.
+
+| Question | What to inspect |
+| --- | --- |
+| Did this condition match? | Follow the graph from the matched parent to the child. A skipped child can inherit uncertainty without the model seeing a question about it. |
+| What did the model receive? | Open **Model requests** when present. Compare the input, questions and scores. One request can contain several questions. |
+| Did the hook send guidance? | Inspect **Hook response**. The instruction shown in a rule definition is what the rule calls for. The returned response shows what was sent. |
+| Did it help? | Look for a linked intervention and a verified correction. A correct first attempt alone tells you nothing about what the agent would have done without the reminder. |
+
+**Diagnostics** shows captured usage, cache reuse and timing. **Experiments** can compare a different graph using the same recorded agent actions. Replaying a conversation leaves the project rules untouched. A live comparison requires confirmation before it sends data to the configured model. [Decision traces and replay](../README.md#decision-traces)
+
 ## A first visit
 
 This walkthrough simulates a first visit to the [dashboard and example project](../README.md#project-impact). Try reading only the visible screen at each step.

@@ -8,25 +8,40 @@
 
 > Every level asks a question about observable session state.
 
-A decision model tests a rule’s condition against the available evidence. A match can trigger a [permitted consequence](design.md#enforcement-and-agent-authority) and lead to more specific questions. Each child is itself a rule, so the same operation applies at every depth. Several branches can match at once.
+Treat the session as a value in a [functional pattern match](design.md#functional-pattern-matching). Start with broad cases. **Each child assumes what its path established and tests one more observable fact.** A match can send guidance, open its children, or do both. Several branches can match at once, and a shared child can qualify through any complete incoming path.
 
 In the [design’s example](design.md#one-correction-across-two-sessions), an agent opens a draft pull request. The maintainer says, “Always open PRs ready for review.” In a later session, the maintainer asks a different agent to open a PR.
 
-| Use | Parent question | Child question | What a match enables |
+| Use | Parent case | Next distinction | What a match enables |
 |---|---|---|---|
-| [Learning](design.md#learning-detector--december-19-2026) | Is the maintainer correcting the agent? | Does the correction express a standing convention? | Ask the agent to draft and verify a rule. |
-| [Progressive disclosure](design.md#progressive-disclosure) | Is the agent working with Git? | Is the agent creating a PR? | Tell the agent to open PRs ready for review. |
-| [Enforcement](design.md#enforcement-and-agent-authority) | Is the agent creating a PR? | Is it about to submit a draft? | Intercept the attempt where supported and explain the rule. |
+| [Learning](design.md#learning-detector--december-19-2026) | The maintainer corrects the agent. | The correction states a standing convention. | Ask the agent to draft and verify a rule. |
+| [Progressive disclosure](design.md#progressive-disclosure) | The request involves a pull request. | The requested action is creation. | Tell the agent to open PRs ready for review. |
+| [Enforcement](design.md#enforcement-and-agent-authority) | The proposed action creates a PR. | The proposal specifies draft mode. | Intercept the attempt where supported and explain the rule. |
 
 **Learning changes what can match next time.** Once the proposed rule passes verification, it joins the hierarchy. Its pattern identifies PR creation, its instruction states the convention, and its criteria define a violation.
 
-**The child question for disclosure becomes the parent question for enforcement.** A request to create a PR makes the instruction useful immediately. A deeper match on a proposed draft makes intervention appropriate. The coding agent decides how to correct the proposal.
+**A request and a proposed action are separate observations.** The request makes the instruction useful immediately. A later tool call can show that the agent is about to submit a draft. The coding agent decides how to correct the proposal.
 
 > **Hierarchical matching is the mechanism. Progressive disclosure is the resulting behavior.**
 
 [Incremental matching](design.md#incremental-matching) preserves the PR creation match while the agent reads the diff. When the proposed action arrives, the system can evaluate the deeper question without repeating the instruction.
 
-**Context across turns.** Suppose the agent asks whether to open that PR. The next case can simply say “The user agrees.” The path supplies the subject of the agreement. [Contextual pattern matching](contextual-matching.md) explains how the same answer can mean something different on another path.
+**Context across turns.** Suppose the agent asks whether to open that PR. The graph can match and retain that question when it appears. On a linked reply the child can simply say “The user agrees.” The path supplies the subject of the agreement. For a Codex reply of “Yes”, the [session matcher](../session/scenario.ts) and [Gemini adapter](../src/decision-model.ts) generated this single-question request body offline.
+
+```json
+{
+  "model": "gemini-decision-2",
+  "input": "{\"hook_event_name\":\"UserPromptSubmit\",\"prompt\":\"Yes\"}",
+  "questions": {
+    "i00": {
+      "type": "noul",
+      "instructions": "Does the input imply the following scenario: The user agrees?"
+    }
+  }
+}
+```
+
+The adapter can batch several questions about the current event. The earlier proposal stays in the graph. [Contextual pattern matching](contextual-matching.md) explains which path a reply can continue.
 
 ## One mechanism, two independent tests
 
@@ -35,7 +50,7 @@ In the [design’s example](design.md#one-correction-across-two-sessions), an ag
 
 [Applicability and violation detection](design.md#semantic-pattern-matching) need separate tests. A rule can catch every proposed draft yet interrupt someone who only wants to know how drafts work. Before activation, the system [replays contrasting examples](design.md#learning-from-feedback) to check both decisions.
 
-The [same hierarchy](design.md#principles) can also lead to a check on a repository file or an ordered sequence of session events. [Event order matters](design.md#evidence-and-observability). A test that passed before the last edit cannot verify that edit.
+The [same hierarchy](design.md#principles) can also lead to a check on a repository file or an ordered sequence of session events. [Event order matters](design.md#evidence-and-observability). A test that passed before the last edit cannot verify that edit. When the verdict must compare two values, such as the requested rule ID and the path the agent returned, [`compare: true`](../README.md#incremental-matching) supplies the event establishing the obligation alongside the current event. It changes the verdict input only.
 
 ## Learning can refine its own rules
 
@@ -45,13 +60,13 @@ Suppose the maintainer makes a one-time exception for a draft PR and the system 
 
 > The repository learns **how to organize what it has learned**.
 
-If a dozen rules ask whether the agent is creating a PR, the system can ask once and group them beneath that shared question. The revised hierarchy must [pass every affected rule’s existing examples](design.md#learning-from-feedback).
+If a dozen rules ask whether the agent is creating a PR, a revision can group them beneath a shared question. The [review helper](manual/session.md#check-the-matching-graph) replays labeled examples across each client’s event format. An instruction delivered without an independent expectation needs [a judgment](manual/session.md#grade-additional-guidance) before publication. The agent can then repair the graph and verify the revision on fresh examples.
 
 ## What counts as impact?
 
 > **Did the agent comply with the repository's learned expectations?**
 
-After an intervention, the same branch can ask one more question. Did the host confirm that the agent opened the requested PR ready for review? That confirmation establishes a **verified correction**. A revised proposal alone leaves the result unknown.
+After an intervention, did the host confirm that the agent opened the requested PR ready for review? A **verified correction** requires a passing retry for the same case and rule version, linked to a successful result. For example, a shell command opening a different head branch cannot resolve the original blocked draft. A revised proposal alone leaves the result unknown. [Guidance and enforcement](../README.md#guidance-and-enforcement)
 
 A ready PR on the first attempt shows **compliance**. It cannot tell us whether guidance changed the agent’s behavior. Across sessions, [recurrence](design.md#one-measurement-system) measures how often the maintainer has to repeat the lesson.
 

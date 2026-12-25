@@ -7,7 +7,7 @@ lint-anything          # check every artifact rule
 lint-anything --debug  # also prints per-rule cost to stderr
 ```
 
-If `lint-anything` isn't found, install it with `bun add -d @andrueandersoncs/lint-anything` and run it as `bunx lint-anything`. It needs Bun 1.2.23 or later; it doesn't run on Node.
+If `lint-anything` isn't found, [restore or install the package](../../README.md#install-the-agent-hooks) and run `bunx lint-anything`. It needs Bun 1.2.23 or later; it doesn't run on Node.
 
 - **No arguments.** The CLI runs all artifact rules under `.lint-anything/rules/`, including rules with narrower hook conditions. It accepts no file, rule name, threshold or output format arguments. [Session rules](session.md) run through hooks. To check less, change the selector. Use `--debug` for costs, `--help` for usage and `--version` to [choose the right guide](../../README.md#which-version-should-i-use).
 - **The working directory matters.** Rules are read from `./.lint-anything/rules`, and selectors run in the current directory. Run from a subdirectory and you get `error: cannot read policies in .lint-anything/rules`: there is no upward search.

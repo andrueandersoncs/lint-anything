@@ -3,6 +3,7 @@
 import assert from "node:assert/strict"
 import { configs, pkg, project } from "../../hosts-project.ts"
 import { operation } from "../../../../session/hosts.ts"
+import { matches } from "../../../../session/engine.ts"
 import { parseRule, validate } from "../../../../session/rules.ts"
 import { localInput, scenarioQuestion } from "../../../../session/scenario.ts"
 import { planSessionRequests } from "../../../../src/decision-model.ts"
@@ -12,9 +13,36 @@ import { planSessionRequests } from "../../../../src/decision-model.ts"
 const readme=await Bun.file("README.md").text()
 const design=await Bun.file("docs/design-model.md").text()
 const rules=[...readme.matchAll(/^```markdown\n([\s\S]*?)^```$/gm)]
-const ids=["creating-pr","ready-pr","history-seeds","deployment"]
+const ids=["creating-pr","ready-pr","debugging","report-tests","history-seeds","deployment"]
 assert.equal(rules.length,ids.length,"Keep the README session examples and their filenames together")
-validate(rules.map((block,i)=>parseRule(ids[i]!,block[1]!)))
+const examples=rules.map((block,i)=>parseRule(ids[i]!,block[1]!))
+validate(examples)
+
+// Exercise the shared child on the later tool result. Supply the two root
+// scores independently so neither parent can hide a broken path in the other.
+for (const [prompt,bug,pr] of [
+  ["Fix the checkout bug and open a PR.",true,true],
+  ["Fix the checkout bug.",true,false],
+  ["Open a PR.",false,true],
+  ["Run the tests.",false,false]
+] as const) {
+  let checks=0
+  const result=await matches(examples,[
+    {kind:"prompt",text:prompt},
+    {kind:"request",tool:"Bash",text:"bun test",call:"tests"},
+    {kind:"result",tool:"Bash",text:"bun test",call:"tests",success:true}
+  ],async(_,questions)=>questions.map(q=>{
+    if(q.label==="Match [debugging]")return Number(bug)
+    if(q.label==="Match [creating-pr]")return Number(pr)
+    if(q.label==="Match [deployment]"||q.label?.startsWith("Conflict ["))return 0
+    if(q.label==="Match [ready-pr]"||q.label?.startsWith("Compatible ["))return 1
+    assert.equal(q.label,"Match [report-tests]")
+    checks++
+    return 1
+  }))
+  assert.equal(result.get("report-tests"),bug||pr,prompt)
+  assert.equal(checks,Number(bug||pr),prompt)
+}
 for (const [source,prompt,scenario] of [
   [readme,"Deploy to production.","The target is production."],
   [design,"Yes","The user agrees."]

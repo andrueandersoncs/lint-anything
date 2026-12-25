@@ -35,10 +35,18 @@ To install the published package, use [Bun](https://bun.sh) 1.2.23 or later at t
 
 **Before enabling automatic learning**, check that your configured decision model may receive prompts, recent conversation excerpts including code, operation summaries, results and final responses. For [agent recoveries](#learning-from-an-agent-recovery), the model can also receive a short agent observation and synthetic verification examples. Verified rules can be shared with the project. The project hooks can also keep short feedback, session identifiers and samples of flagged and corrected code in a private local cache for the dashboard. This also applies when upgrading a project that already has a prompt hook. See [what the hook sends and saves](#what-automatic-learning-sends-and-saves).
 
-```sh
-bun add -d @andrueandersoncs/lint-anything
-bun node_modules/@andrueandersoncs/lint-anything/dist/cli.js --version
+**Existing checkout?** If `package.json` already declares lint-anything, restore the project dependencies with `bun install --frozen-lockfile` (use `bun install` without a Bun lockfile). Running `bun add` again can replace a pinned build with a different registry version. If session rules contain `context` and the installed version is 0.13.0, [install the matching version](#which-version-should-i-use) before running setup.
 
+```sh
+# Only when the project does not already declare lint-anything
+bun add -d @andrueandersoncs/lint-anything
+```
+
+```sh
+bun node_modules/@andrueandersoncs/lint-anything/dist/cli.js --version
+```
+
+```sh
 # Pick the agent you use
 bun node_modules/@andrueandersoncs/lint-anything/setup.js codex
 # or
@@ -125,12 +133,41 @@ Suppose you ask “Fix the checkout bug and open a PR.” The first two cases be
 
 | File | When it matches | Guidance |
 | --- | --- | --- |
-| `debugging.md` | The request concerns a bug. | None. This condition groups more specific cases. |
+| `debugging.md` | The request concerns a bug. | Report the investigation outcome. |
 | `creating-pr.md` | The request involves creating a pull request. | None. Check the child case next. |
 | `ready-pr.md` | The request does not specify a draft. | Open pull requests ready for review. |
 | `report-tests.md` | A test run finished. | Report which tests passed or failed. |
 
-Nesting works through `parents`. Give `report-tests.md` the field `parents: [debugging, ready-pr]`. Either parent path is enough, and the child must still match its own condition. If both paths qualify, the hook evaluates the child once. The PR rule gives its own instruction **and** leads to a more specific case. A condition like `debugging` can open a path without a body or `criteria`.
+In this example `creating-pr.md` opens a path **on the prompt only**. A routing node without a body or `criteria` does not automatically stay open for a later tool result. The two instructions `debugging.md` and `ready-pr.md` have `criteria`, so each can support a child through the rest of that turn. Use [`keep: true` and a closing condition](docs/contextual-matching.md#writing-a-contextual-case) for a fact that should survive across turns.
+
+Add `.lint-anything/session/debugging.md` alongside the PR rules above.
+
+```markdown
+---
+context: {on: prompt}
+match: The request concerns a bug.
+enforce: {event: stop}
+criteria:
+  true: The reply omits the investigation outcome.
+  false: The reply reports what the investigation found.
+---
+Report the investigation outcome.
+```
+
+Then add `.lint-anything/session/report-tests.md`. Either parent path is enough. If both qualify, the hook evaluates this child once when the result arrives.
+
+```markdown
+---
+parents: [debugging, ready-pr]
+context: {on: result}
+match: A test run finished.
+enforce: {event: stop}
+criteria:
+  true: The reply omits the test results.
+  false: The reply reports the test results.
+---
+Report which tests passed or failed.
+```
 
 Notice that `report-tests` says nothing about debugging or PRs. **The path supplies that context.** The child asks only whether a test run finished. Shared children make the hierarchy a directed acyclic graph. The review helper rejects cycles and missing parents. See [how to recognize a missing level](docs/contextual-matching.md#one-distinction-per-match) and the [design principle](docs/design.md#functional-pattern-matching).
 
@@ -548,12 +585,7 @@ Check anything against plain-English rules, judged by the decision model of your
 
 Requires [Bun](https://bun.sh) 1.2.23 or later, plus whatever your rules' selectors call (`rg`, `jq`, and `ast-grep` are common; none are bundled).
 
-Install the package and check [which version you have](#which-version-should-i-use). The executable needs Bun on your `PATH`.
-
-```sh
-bun add -d @andrueandersoncs/lint-anything
-bunx lint-anything --version
-```
+[Restore or install the package](#install-the-agent-hooks), skipping the hook setup commands for a CLI-only installation. Check [which version you have](#which-version-should-i-use) with `bunx lint-anything --version`. The executable needs Bun on your `PATH`.
 
 Choose **one** [decision model](#choosing-a-decision-model). Set its variables in the environment or a Git-ignored `.env.local`. For example, for Gemini Decision 2, enter the following in that file and replace the placeholder locally.
 

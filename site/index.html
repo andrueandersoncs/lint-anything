@@ -320,9 +320,9 @@
         <button type="button" class="close" aria-label="Close prompt">×</button>
       </div>
       <p>Paste this into Codex, Claude Code or Antigravity in your project. Automatic learning and session checks send prompts, recent conversation excerpts, operation summaries, outcomes and final responses to your decision model. Session text can contain secrets without redaction. Hooks can save feedback, session identifiers and code samples locally. Checks run shell commands and send selected code.</p>
-      <textarea readonly spellcheck="false" aria-label="Setup prompt text">Install and verify lint-anything for my coding agent in this trusted Git project. Preserve existing hooks, settings and local edits.
+      <textarea readonly spellcheck="false" aria-label="Setup prompt text">Install and verify lint-anything in this trusted Git project. Preserve hooks, settings and edits.
 
-At the Git root use Bun 1.2.23+ and a POSIX shell. If missing, run `bun add -d @andrueandersoncs/lint-anything`. Check `bun node_modules/@andrueandersoncs/lint-anything/dist/cli.js --version`. Follow the README and session rules in the installed package. Use its helper paths and syntax. Do not add context fields to 0.13.0 rules.
+At the Git root use Bun 1.2.23+ and a POSIX shell. Restore declared dependencies with `bun install` (use --frozen-lockfile with a Bun lockfile). Only if undeclared, run `bun add -d @andrueandersoncs/lint-anything`. Check `bun node_modules/@andrueandersoncs/lint-anything/dist/cli.js --version`. Follow the installed README and rules. If session rules use context, resolve any 0.13.0 mismatch before setup.
 
 Inspect setup.js and the hooks. Before enabling them explain selector commands and what the model can receive (selected code, prompts, excerpts, operation summaries, outcomes, final replies, rule summaries, examples and cited guides). Explain local storage of session evidence, feedback, code samples and traces. Text can contain secrets without redaction.
 
@@ -332,7 +332,7 @@ Run `bun node_modules/@andrueandersoncs/lint-anything/setup.js codex` for Codex,
 
 Offer learning from past sessions separately. Before reading history explain retention and get approval for checkout, worktrees, dates, exports and sharing messages with you and the model. Ask separately for final replies, operation summaries and outcomes. Get separate approval for quoted assistant passages. Continue setup if I decline.
 
-Test one clear project file rule from a guide or ask me for one. Inspect selectors. Test a mistake, its fix, a second violation and similar allowed cases in isolation. Verify on fresh examples. Save only verified rules and safe examples. Run `bunx lint-anything` and confirm it checked real items. Check guidance in a fresh session if possible. Report what passed and any pending approvals or restarts.</textarea>
+Test a file rule from a guide or ask me for one. Inspect selectors. Test a mistake, its fix, a second violation and similar allowed cases in isolation. Verify on fresh examples. Save only verified rules and safe examples. Run `bunx lint-anything` and confirm it checked real items. Check guidance in a fresh session if possible. Report what passed and any pending approvals or restarts.</textarea>
       <div class="dialog-actions">
         <button type="button" class="btn btn-primary" data-copy><span>Copy setup prompt</span></button>
         <p role="status"></p>
